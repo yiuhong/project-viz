@@ -1,0 +1,12 @@
+@import url("shared.css");
+.cover-illustrated .title-block { top: 1.05in; }
+.cover-illustrated .author { top: 2.28in; bottom: auto; color: #f7f1e8; }
+.cover-illustrated .book-title { color: #f7f1e8; }
+.cover-illustrated {
+    background-color: #15233b;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center top;
+    color: #f7f1e8;
+}
+.cover-a-drift { background-image: url("images/cover-bg-a-with-drift.jpg"); }

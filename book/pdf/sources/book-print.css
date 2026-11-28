@@ -1,0 +1,239 @@
+/* Body pages and the list of figures. Cover and the approved front
+   matter keep shared.css and cover.css. */
+
+.body-page {
+    background: #ffffff;
+    color: #000000;
+}
+
+.body-inner,
+.measure-col {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55em;
+    font-family: var(--font-text);
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #000000;
+}
+
+.body-inner {
+    position: absolute;
+    top: var(--margin-top);
+    bottom: var(--margin-bottom);
+    left: var(--margin-left);
+    right: var(--margin-right);
+    overflow: hidden;
+}
+
+.measure-col {
+    width: 4.25in;
+}
+
+.body-page h1.chapter-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 22pt;
+    line-height: 1.08;
+}
+
+.body-page h2 {
+    margin: 0;
+    padding-top: 0.28em;
+    font-family: var(--font-text);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 12pt;
+    line-height: 1.25;
+}
+
+.body-page h3 {
+    margin: 0;
+    padding-top: 0.15em;
+    font-family: var(--font-text);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 11pt;
+    line-height: 1.3;
+}
+
+.body-page p,
+.ol-item,
+.ul-item,
+.formula-item,
+.ref-item {
+    margin: 0;
+    font-family: var(--font-text);
+    font-size: 10.5pt;
+    line-height: 1.45;
+}
+
+.book-subhead {
+    margin: 0;
+    font-family: var(--font-text);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 10.5pt;
+    line-height: 1.35;
+}
+
+.book-label {
+    margin: 0;
+    padding-top: 0.15em;
+    font-family: var(--font-text);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 10.5pt;
+    line-height: 1.35;
+}
+
+.book-bridge {
+    border-top: 0.75pt solid #000000;
+    padding-top: 0.5em;
+}
+
+.book-bridge .book-label {
+    padding-top: 0;
+}
+
+.book-bridge p {
+    margin-top: 0.25em;
+}
+
+.ol-item,
+.ul-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45em;
+}
+
+.ol-num,
+.ul-mark {
+    flex: 0 0 1.2em;
+}
+
+.ul-mark {
+    flex-basis: 0.85em;
+}
+
+.formula-item {
+    border: 0.6pt solid #000000;
+    padding: 0.38em 0.55em 0.42em;
+    font-size: 10pt;
+    line-height: 1.4;
+}
+
+.connection-formula-line,
+.connection-gloss-line,
+.connection-symbols-line {
+    display: block;
+}
+
+.connection-formula-line {
+    font-weight: 700;
+}
+
+.formula-item sub,
+.ref-item sub,
+.body-page sub {
+    font-size: 0.75em;
+    line-height: 0;
+    position: relative;
+    top: 0.3em;
+}
+
+.formula-item sup,
+.ref-item sup,
+.body-page sup {
+    font-size: 0.75em;
+    line-height: 0;
+    position: relative;
+    top: -0.45em;
+}
+
+.ref-item {
+    font-size: 9.5pt;
+    line-height: 1.4;
+    padding-left: 1.15em;
+    text-indent: -1.15em;
+}
+
+figure.book-fig {
+    margin: 0;
+}
+
+figure.book-fig img {
+    display: block;
+    max-width: 100%;
+    max-height: 5.15in;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    border: 0.6pt solid #000000;
+    background: #ffffff;
+}
+
+figure.book-fig figcaption {
+    margin: 0.32em 0 0;
+    font-family: var(--font-text);
+    font-size: 9pt;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.35;
+}
+
+.figures h1 {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 22pt;
+    line-height: 1;
+    margin: 0 0 0.38in 0;
+}
+
+.figure-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-text);
+    font-size: 10pt;
+    line-height: 1.35;
+}
+
+.figure-list .chapter-name {
+    margin: 0;
+    padding: 0.72em 0 0.18em;
+    font-weight: 700;
+    font-size: 10.5pt;
+}
+
+.figure-list .chapter-name:first-child {
+    padding-top: 0;
+}
+
+.figure-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7em;
+    margin: 0;
+    padding: 0 0 0.22em;
+}
+
+.figure-row .caption {
+    flex: 1 1 auto;
+}
+
+.figure-row .figure-page {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.measure-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4.25in;
+}

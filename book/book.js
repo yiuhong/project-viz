@@ -344,6 +344,13 @@
             }
             panel.appendChild(block);
         });
+        var download = document.createElement("p");
+        download.className = "book-menu-download";
+        var downloadLink = document.createElement("a");
+        downloadLink.href = "visual-demonstrations.pdf";
+        downloadLink.textContent = "Draft PDF";
+        download.appendChild(downloadLink);
+        panel.appendChild(download);
     }
 
     var contentsPanel = document.getElementById("book-menu-panel");

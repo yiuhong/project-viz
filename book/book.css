@@ -180,6 +180,15 @@ button.book-menu-toggle {
     text-decoration: none;
 }
 
+.book-menu-download {
+    margin: 0.35rem 0 0.15rem;
+}
+
+.book-menu .book-menu-download a {
+    font-size: 0.92rem;
+    font-weight: normal;
+}
+
 .book-menu a.book-demo-link,
 .book-menu a.book-selftest-link {
     min-height: 44px;

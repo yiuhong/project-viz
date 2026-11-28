@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Cite & reuse and the README state how generative AI was used in preparing the library. The note says the author reviewed, edited, and takes responsibility for the content, that generative AI is not an author, and that figures and screenshots on the site are of the demonstrations. About this library adds a short line that points to that note. The contributor rule is unchanged. The citation version is unchanged.
 
+- Book view links to a 6×9 inch draft PDF, [`book/visual-demonstrations.pdf`](book/visual-demonstrations.pdf), from the contents menu and the footer. Page 1 is the illustrated cover. The front matter is the approved draft, with the generative-AI note updated for that cover. The body is the Book view introduction and chapters 1–4, without the self-tests. Rebuild it with `node book/pdf/build.mjs`. The citation version is unchanged.
+
 ### Changed
 
 - On a phone, the Catalog’s menu keeps the notebook grid. Closed or open, the bar is organised on the same sheet as the wide rail: the same lines and the same spacing. The wide rail is unchanged. The citation version is unchanged.
