@@ -30,11 +30,12 @@
  * Those clicks, and a pasted topic or track address, leave for the
  * chapter. Back from a demonstration returns to that track, and Back
  * in the rail returns to the focused topic or the full overview.
- * A phone shows the tree first. On Catalog the desktop rail lists the
- * curriculum groups, and the pane holds every group's cards. Search
- * covers the whole catalog. Back to browse restores the grid. On a
- * phone the groups and cards are the first screen. Back from a
- * demonstration returns to them.
+ * A phone shows the tree first. On Catalog the desktop rail lists
+ * Introduction, then the curriculum groups, and the pane opens on
+ * that introduction and every group's cards. Search covers the whole
+ * catalog. Introduction, at the top of the rail, restores the grid.
+ * On a phone the introduction, the groups, and the cards are the
+ * first screen. Back from a demonstration returns to them.
  */
 (function () {
     var page = document.body.getAttribute("data-viz-page");
@@ -1196,6 +1197,23 @@
         }, "", buildUrl(""));
     }
 
+    function openCatalogIntro() {
+        currentHref = "";
+        highlight("");
+        var url = buildUrl("");
+        url.hash = "";
+        history.replaceState({
+            vizShell: "catalog",
+            category: "",
+            demo: "",
+            pushed: false
+        }, "", url);
+        if (window.ProjectVizCatalog && window.ProjectVizCatalog.sync) {
+            window.ProjectVizCatalog.sync({ demoOpen: false, explicit: false });
+        }
+        showDemoChrome(false);
+    }
+
     function backCatalog() {
         // Closing a demonstration does not use history.back(). The iframe
         // navigation sits in the same session history, so one Back would
@@ -1342,6 +1360,12 @@
         if (back && (!rail || rail.contains(back))) {
             event.preventDefault();
             backCatalog();
+            return;
+        }
+        var intro = event.target.closest ? event.target.closest("a.catalog-intro-link") : null;
+        if (intro && (!rail || rail.contains(intro))) {
+            event.preventDefault();
+            openCatalogIntro();
             return;
         }
         var choice = event.target.closest ? event.target.closest("a.catalog-choice") : null;

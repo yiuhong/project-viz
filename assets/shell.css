@@ -200,9 +200,9 @@ button.catalog-rail-back {
     background: #ffffff !important;
 }
 
-/* While a Catalog demonstration is open, the rail keeps Back to browse
- * in its own band and scrolls the demo list beneath it. A sticky button
- * inside the same scrollport stays on top and covers later rows. */
+/* While a Catalog demonstration is open, Introduction stays in its own
+ * band and the demo list scrolls beneath it. A sticky control inside
+ * the same scrollport would cover later rows. */
 
 @media screen and (min-width: 737px) {
     body.viz-app[data-viz-page="catalog"].is-demo-open .viz-rail {
@@ -221,12 +221,28 @@ button.catalog-rail-back {
     }
 
     body.viz-app[data-viz-page="catalog"].is-demo-open #catalog-rail {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        padding-top: 0.15rem;
+        padding-bottom: 0.85rem;
+    }
+
+    /* Introduction stays at the top. The demonstration list scrolls
+       under it, the way Back to browse used to stay put. */
+    body.viz-app[data-viz-page="catalog"].is-demo-open #catalog-rail > a.catalog-intro-link {
+        flex: 0 0 auto;
+        border-bottom: 1px solid #000000;
+    }
+
+    body.viz-app[data-viz-page="catalog"].is-demo-open #catalog-rail > .catalog-demo-rail {
         flex: 1 1 auto;
         min-height: 0;
         overflow: auto;
         overscroll-behavior: contain;
-        padding-top: 0.15rem;
-        padding-bottom: 0.85rem;
+        padding-bottom: 0.35rem;
         scroll-padding-top: 0.35rem;
         scroll-padding-bottom: 0.5rem;
     }

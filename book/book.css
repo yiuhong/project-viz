@@ -1,10 +1,9 @@
 /*
- * Book view chapters. One scrolling document on a phone and on a
- * wide screen. On a chapter the side menu is the table of contents,
- * and it stays on screen while the chapter scrolls. The overview
- * has no side menu. Each live demonstration sits in the flow at a
- * fixed reading size. It does not fill the viewport unless the card
- * is opened.
+ * Book view. One scrolling document on a phone and on a wide screen.
+ * The side menu is the table of contents on the introduction and on
+ * each chapter, and it stays on screen while the page scrolls. Each
+ * live demonstration sits in the flow at a fixed reading size. It
+ * does not fill the viewport unless the card is opened.
  */
 
 .book-page {
@@ -176,6 +175,12 @@ button.book-menu-toggle {
     font-weight: normal;
 }
 
+/* One line of text, so the item number starts where a demonstration
+   number starts. The bookmark sits after the word Self-test. */
+.book-menu a.book-selftest-link .book-selftest-menu-label {
+    min-width: 0;
+}
+
 .book-menu ul {
     margin: 0 0 0.85rem;
     padding: 0;
@@ -257,47 +262,6 @@ button.book-menu-toggle {
 
 .book-doc li:last-child {
     margin-bottom: 0;
-}
-
-.book-doc .book-chapters {
-    margin: 0.35rem 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.book-doc .book-chapters li {
-    margin: 0;
-}
-
-.book-doc .book-chapters a {
-    display: inline-block;
-    box-sizing: border-box;
-    max-width: 100%;
-    min-height: 44px;
-    padding: 0.62rem 0.15rem;
-    border-bottom: 0;
-    font-size: 1.05em;
-    font-weight: bold;
-    line-height: 1.35;
-    text-decoration-line: underline;
-    text-decoration-style: dotted;
-    text-decoration-thickness: 1px;
-    text-decoration-color: rgba(0, 0, 0, 0.4);
-    text-underline-offset: 0.15em;
-    touch-action: manipulation;
-}
-
-.book-doc .book-chapters a:focus {
-    outline: none;
-}
-
-.book-doc .book-chapters a:focus-visible {
-    outline: 2px solid #000000;
-    outline-offset: 2px;
-}
-
-.book-status {
-    font-size: 0.95em;
 }
 
 .book-subhead,
@@ -613,12 +577,6 @@ a.book-selftest > .book-still-arrow {
 
     .book-shell.is-menu-collapsed {
         grid-template-columns: 44px minmax(0, 1fr);
-    }
-
-    /* The overview has no side menu. One column, so the introduction
-       uses the width instead of leaving the menu's column empty. */
-    body.book-overview .book-shell {
-        display: block;
     }
 
     /* The side column and the hide control fill the scrolling pane,

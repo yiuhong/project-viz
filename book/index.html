@@ -4,17 +4,17 @@
     <script src="../assets/notebook.js"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Book view - Project Viz</title>
+    <title>Book view · Introduction - Project Viz</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/book/">
-    <meta name="description" content="Book view is organized as chapters, listed in the table of contents. Interactive demonstrations illustrate key concepts.">
-    <meta property="og:title" content="Book view - Project Viz">
-    <meta property="og:description" content="Book view is organized as chapters, listed in the table of contents. Interactive demonstrations illustrate key concepts.">
+    <meta name="description" content="This book curates interactive demonstrations of statistical concepts into chapters.">
+    <meta property="og:title" content="Book view · Introduction - Project Viz">
+    <meta property="og:description" content="This book curates interactive demonstrations of statistical concepts into chapters.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/book/">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Book view - Project Viz">
-    <meta name="twitter:description" content="Book view is organized as chapters, listed in the table of contents. Interactive demonstrations illustrate key concepts.">
+    <meta name="twitter:title" content="Book view · Introduction - Project Viz">
+    <meta name="twitter:description" content="This book curates interactive demonstrations of statistical concepts into chapters.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/book/">
     <!-- /site-share -->
     <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="../assets/notebook.css">
     <link rel="stylesheet" href="book.css">
 </head>
-<body class="book-page book-overview">
+<body class="book-page">
     <header class="viz-topbar">
         <nav aria-label="Library">
             <ul>
@@ -36,17 +36,38 @@
         </nav>
     </header>
     <div class="book-shell">
-    <article class="book-doc" aria-label="Book view">
-<h1>Book view</h1>
-<p>Book view is organized as chapters, listed in the table of contents. Interactive demonstrations illustrate key concepts. A self-test comes at the end of each section. Score 8 or more out of 10 to get a collectible bookmark.</p>
-<nav aria-label="Chapters">
-<ul class="book-chapters">
-<li><a href="chapter-1.html#describing-data">Chapter 1 – Describing data</a></li>
-<li><a href="chapter-2.html#probability-and-sampling">Chapter 2 – Probability &amp; sampling</a></li>
-<li><a href="chapter-3.html#comparing-means">Chapter 3 – Comparing means</a></li>
-<li><a href="chapter-4.html#association">Chapter 4 – Association</a></li>
-</ul>
+<nav class="book-menu" aria-label="Table of contents">
+<button type="button" class="book-menu-toggle" id="book-menu-toggle" aria-expanded="true" aria-controls="book-menu-panel" aria-label="Hide table of contents"><span class="book-menu-label">Table of contents</span><span class="book-menu-arrow" aria-hidden="true"></span></button>
+<div id="book-menu-panel"></div>
 </nav>
+<script>
+    (function () {
+        var topbar = document.querySelector(".viz-topbar");
+        if (topbar) {
+            var topbarHeight = topbar.getBoundingClientRect().height;
+            if (topbarHeight > 0) document.documentElement.style.setProperty("--book-menu-top", topbarHeight + "px");
+        }
+        var menu = document.querySelector(".book-menu");
+        var button = document.getElementById("book-menu-toggle");
+        var open = window.matchMedia("(min-width: 960px)").matches;
+        if (!menu || !button) return;
+        menu.classList.toggle("is-collapsed", !open);
+        var shell = document.querySelector(".book-shell");
+        if (shell) shell.classList.toggle("is-menu-collapsed", !open);
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        button.setAttribute("aria-label", open ? "Hide table of contents" : "Show table of contents");
+    })();
+</script>
+<script src="book.js"></script>
+    <article class="book-doc" aria-label="Book view, Introduction">
+<header id="introduction" data-book-section>
+<h1>Introduction</h1>
+<p>This book curates interactive demonstrations of statistical concepts into chapters. Each chapter opens with learning goals, then sections. Each demonstration follows the same structure: Why, Key points, and Try this. Score 8 or more out of 10 on the end-of-section self-tests to get a collectible bookmark.</p>
+<p>Chapter 1 starts where honest analysis starts: with description. Before a test or a model, you need to know where the values sit, how spread out they are, and what shape they make. The chapter works through center and spread, pictures of shape, a check against a reference curve, and a closing caution that matching summaries can still hide a different graph.</p>
+<p>Chapter 2 turns from this sample to the process behind it. It builds a statistical claim in levels, from a parameter to a distribution to an inference, and places the normal curve among the models it connects to. Counts, arrivals, and a Galton board show how those models arise. Repeated sample means settle toward a normal curve; a confidence interval's percentage is the long-run coverage of the procedure, not a chance for one interval. The path ends with chi-square, and with telling a goodness-of-fit test from a test of independence.</p>
+<p>Chapter 3 compares means. When the spread is estimated from the same data, the reference curve has heavier tails than z — that t curve is used for two groups, or for one difference per person. Power is the chance of detecting an effect that is really there, and it rises with a larger effect or a larger sample. The same question then extends past two groups: variation is partitioned across factors, repeated measures, and mixed designs, read as one linear model, under the usual conditions for an F test.</p>
+<p>Chapter 4 asks how variables move together. Covariance records shared movement in the units of both variables; correlation puts that movement on a scale from −1 to 1. Ordinary least squares chooses the line, then the plane, that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. Coding a predictor as 0 or 1 turns that same model into an analysis of covariance or an ANOVA. Squaring a correlation turns it into a share of variance; a positive association widens a sum and narrows a difference.</p>
+</header>
     </article>
     </div>
 

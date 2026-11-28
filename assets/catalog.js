@@ -3,11 +3,12 @@
  * The page opens on the curriculum groups and their cards. Search
  * covers every demonstration. A subject in the file is not a step
  * the visitor has to open.
- * Desktop: the rail lists the groups. The pane is the grouped card
- * grid. Opening a card switches the rail to that grouped demo list
- * and loads the demonstration. Back to browse restores the grid.
- * Phone: the groups and cards are the first screen, then the
- * demonstration. Back returns to the groups.
+ * Desktop: the rail lists Introduction, then the groups. The pane is
+ * the introduction and the grouped card grid. Opening a card switches
+ * the rail to that grouped demo list and loads the demonstration.
+ * Introduction, at the top of that list, restores the grid.
+ * Phone: the introduction, the groups, and the cards are the first
+ * screen, then the demonstration. Back returns to that screen.
  * The rail paints when demos.json arrives, even if the shell is late.
  * A hung or failed fetch shows an error and Retry. The shell still
  * attaches navigation when it loads.
@@ -242,8 +243,10 @@
         return "";
     }
 
+    var CATALOG_INTRO = "This catalog lists every interactive demonstration of statistical concepts, grouped in the order of the curriculum.";
+
     function stageTitle() {
-        return "Catalog";
+        return "Introduction";
     }
 
     function paintStageTitle() {
@@ -430,12 +433,31 @@
         if (!mount) return;
         var token = hashToken();
         mount.querySelectorAll("a.catalog-choice").forEach(function (link) {
+            if (link.classList.contains("catalog-intro-link")) return;
             var group = link.getAttribute("data-group") || "";
             var on = !!token && group === token;
             link.classList.toggle("is-current", on);
             if (on) link.setAttribute("aria-current", "location");
             else link.removeAttribute("aria-current");
         });
+    }
+
+    function introLink(current) {
+        var link = el("a", "catalog-choice catalog-intro-link", "Introduction");
+        link.href = "catalog.html";
+        if (current) {
+            link.classList.add("is-current");
+            link.setAttribute("aria-current", "page");
+        }
+        return link;
+    }
+
+    function browseHead() {
+        var head = el("div", "catalog-browse-head");
+        head.appendChild(el("h2", "catalog-browse-title", "Introduction"));
+        head.appendChild(el("p", "catalog-browse-intro", CATALOG_INTRO));
+        head.appendChild(searchField());
+        return head;
     }
 
     function renderGroupNav() {
@@ -448,6 +470,9 @@
         }
         var list = el("ul", "catalog-chooser");
         list.setAttribute("aria-label", "Curriculum groups");
+        var introItem = el("li");
+        introItem.appendChild(introLink(true));
+        list.appendChild(introItem);
         var i;
         var j;
         for (i = 0; i < categories.length; i++) {
@@ -471,8 +496,9 @@
 
     function renderCompactList() {
         clear(mount);
-        placeBack(true, "Back to browse", "Back to browse");
+        placeBack(false);
         setLandingChrome(false);
+        mount.appendChild(introLink(false));
         var nav = el("nav", "catalog-demo-rail");
         nav.setAttribute("aria-label", "Demonstrations");
         appendCatalog(nav, true);
@@ -484,8 +510,7 @@
         placeBack(false);
         setLandingChrome(true);
         var body = el("div", "catalog-phone-list");
-        body.appendChild(el("p", "catalog-browse-kicker", "Pick a demonstration"));
-        body.appendChild(searchField());
+        body.appendChild(browseHead());
         body.appendChild(noResultsNote());
         var nav = el("nav");
         nav.setAttribute("aria-label", "Catalog");
@@ -499,10 +524,7 @@
         if (!browse) return;
         clear(browse);
         browse.hidden = false;
-        var head = el("div", "catalog-browse-head");
-        head.appendChild(el("p", "catalog-browse-kicker", "Pick a demonstration"));
-        head.appendChild(searchField());
-        browse.appendChild(head);
+        browse.appendChild(browseHead());
         browse.appendChild(noResultsNote());
         var nav = el("nav");
         nav.setAttribute("aria-label", "Catalog");
