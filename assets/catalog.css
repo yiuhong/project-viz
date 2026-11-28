@@ -366,10 +366,28 @@ a.demo-card:focus-visible .demo-tag.is-draft {
     margin: 0 0 0.35rem;
 }
 
-.catalog-browse-kicker {
-    margin: 0 0 0.75rem;
-    font-size: 0.92rem;
-    line-height: 1.4;
+.catalog-browse-title {
+    margin: 0 0 0.45rem;
+    font-size: 1.35rem;
+    font-weight: bold;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+}
+
+.catalog-browse-intro {
+    margin: 0 0 0.85rem;
+    max-width: 42rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.viz-rail .catalog-phone-list .catalog-browse-title {
+    margin: 0.15rem 0 0.4rem;
+    font-size: 1.2rem !important;
+    font-weight: bold;
+    letter-spacing: -0.02em;
+    line-height: 1.25 !important;
+    text-transform: none;
 }
 
 #catalog-browse .search-container,
