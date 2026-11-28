@@ -116,6 +116,10 @@
 <div class="viz-pane-stage"></div>
 </section>
 </div>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>Once the spread is estimated, the reference has heavier tails than z, and a small sample makes them heavier still. The next comparison uses that t curve for two groups that do not share people, with a standard error built from the spreads inside the groups.</p>
+</div>
 </section>
 <section class="book-demo" id="demo-independent-t-test-simulation" data-book-section>
 <h3>Independent Samples t-Test</h3>
@@ -163,7 +167,7 @@
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">dᵢ = xᵢ,post − xᵢ,pre</span><span class="connection-gloss-line">one person’s change, later score minus earlier score.</span><span class="connection-symbols-line">xᵢ,post is the later score, and xᵢ,pre is the earlier one.</span></li>
-<li><span class="connection-formula-line">t = d̄ / (s<sub>d</sub> / √n), with μ₀ = 0</span><span class="connection-gloss-line">the mean change set against a t curve, for a hypothesized change of zero.</span><span class="connection-symbols-line">d̄ is the mean difference, s<sub>d</sub> its standard deviation, n how many pairs, and μ₀ that hypothesized mean.</span></li>
+<li><span class="connection-formula-line">t = d̄ / (s<sub>d</sub> / √n), with μ₀ = 0</span><span class="connection-gloss-line">the mean change set against a t curve, for a hypothesised change of zero.</span><span class="connection-symbols-line">d̄ is the mean difference, s<sub>d</sub> its standard deviation, n how many pairs, and μ₀ that hypothesised mean.</span></li>
 <li><span class="connection-formula-line">df = n − 1</span><span class="connection-gloss-line">degrees of freedom, one less than the number of pairs.</span><span class="connection-symbols-line">n is how many pairs.</span></li>
 </ul>
 <p class="book-label">Try this</p>
@@ -242,7 +246,7 @@
 <li><span class="connection-formula-line">SE shrinks as 1/√n</span><span class="connection-gloss-line">the standard error gets smaller as the sample grows, in proportion to one over the square root of n.</span><span class="connection-symbols-line">SE is that standard error, and n is the sample size.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>The curve is the power of a two-sided, equal-variance, two-sample t test. Move the total sample size, Cohen’s d, how the sample is split between the groups, and the significance level. The curve shows how the chance of detecting a real effect changes with those choices.</p>
+<p>The curve is the power of a two-sided, equal-variance, two-sample t-test. Move the total sample size, Cohen’s d, how the sample is split between the groups, and the significance level. The curve shows how the chance of detecting a real effect changes with those choices.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/power_curve.html">
 <span class="book-still-media">
@@ -280,7 +284,7 @@
 <li><span class="connection-formula-line">for two groups, t² = F</span><span class="connection-gloss-line">the squared two-group t equals this F.</span><span class="connection-symbols-line">t is that t statistic, and F is the ratio of the mean squares.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Two groups are drawn side by side. Move the two means and the spread inside the groups. One part of the picture is the distance among the means; the other is the scatter left inside the groups. For these two equal groups the t test and the ANOVA describe the same gap, and t² equals F.</p>
+<p>Two groups are drawn side by side. Move the two means and the spread inside the groups. One part of the picture is the distance among the means; the other is the scatter left inside the groups. For these two equal groups the t-test and the ANOVA describe the same gap, and t² equals F.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/t_test_to_anova.html">
 <span class="book-still-media">
@@ -310,7 +314,7 @@
 <h3>From Paired t-Test to RM-ANOVA</h3>
 <p class="book-subhead">Individual differences set aside</p>
 <p class="book-label">Why</p>
-<p>The difference-score standard deviation already has the pre–post correlation built into it. A more positive covariance shrinks s<sub>D</sub>: when scores move together, people who score high at one timepoint tend to score high at the other, so individual change scores stay small — and that smaller s<sub>D</sub> is what feeds Residual. The same positive covariance enlarges SS Subjects, because subject sums of squares track how far each person&#x27;s average sits from the grand mean. Together, SS Subjects and Residual make up within-conditions: the scatter around each timepoint mean. By partitioning out those individual differences, the paired t and repeated-measures ANOVA cut noise that an independent test would leave intact. An independent test treats all of within-conditions as residual.</p>
+<p>The difference-score standard deviation already has the pre–post correlation built into it. A more positive covariance shrinks s<sub>D</sub>: when scores move together, people who score high at one timepoint tend to score high at the other, so individual change scores stay small — and that smaller s<sub>D</sub> is what feeds Residual. The same positive covariance enlarges SS Subjects, because subject sums of squares track how far each person’s average sits from the grand mean. Together, SS Subjects and Residual make up within-conditions: the scatter around each timepoint mean. By partitioning out those individual differences, the paired t and repeated-measures ANOVA cut noise that an independent test would leave intact. An independent test treats all of within-conditions as residual.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">s<sub>D</sub>² = s₁² + s₂² − 2 r s₁ s₂</span><span class="connection-gloss-line">the variance of the person-by-person differences.</span><span class="connection-symbols-line">s₁ and s₂ are the standard deviations at the two times, and r is their correlation.</span></li>
@@ -339,6 +343,10 @@
 </div>
 <div class="viz-pane-stage"></div>
 </section>
+</div>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>Two timepoints set individual differences aside as one split, subjects and residual, and the squared paired t matches the repeated-measures F. More factors, and designs that mix groups with repeated measures, break the same total into more bricks: each main effect, each interaction, and an error term that matches its stratum.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-partitioning-sum-of-squares-anova" data-book-section>
@@ -529,6 +537,21 @@
 </div>
 </section>
 <a class="book-selftest" id="self-test-anova" href="../statistics/anova_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: ANOVA</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
+</section>
+<section class="book-references">
+<h2 id="references" data-book-section>References</h2>
+<ul class="book-ref-list">
+<li>Cohen (1988). <em>Statistical power analysis for the behavioral sciences</em> (2nd ed.).</li>
+<li>Cornfield, J., &amp; Tukey, J. W. (1956). Average values of mean squares in factorials. <em>JASA, 51</em>(274), 307–369.</li>
+<li>Keppel, G., &amp; Wickens, T. D. (2004). <em>Design and analysis: a researcher’s handbook</em> (4th ed.). Pearson.</li>
+<li>Kirk, R. E. (2012). <em>Experimental design: procedures for the behavioral sciences</em> (4th ed.). Sage.</li>
+<li>Kutner, M. H., Nachtsheim, C. J., Neter, J., &amp; Li, W. (2005). <em>Applied linear statistical models</em> (5th ed.). McGraw-Hill.</li>
+<li>Montgomery, D. C. (2012). <em>Design and analysis of experiments</em> (8th ed.). Wiley.</li>
+<li>Oehlert, G. W. (2010). <em>A first course in design and analysis of experiments</em>. W. H. Freeman.</li>
+<li>Student (1908). The probable error of a mean. <em>Biometrika, 6</em>, 1–25.</li>
+<li>Welch (1938). The significance of the difference between two means when the population variances are unequal. <em>Biometrika, 29</em>, 350–362.</li>
+<li>Winer, B. J. (1971). <em>Statistical principles in experimental design</em> (2nd ed.). McGraw-Hill.</li>
+</ul>
 </section>
     </article>
     </div>

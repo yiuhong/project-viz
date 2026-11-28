@@ -348,12 +348,16 @@
 <div class="viz-pane-stage"></div>
 </section>
 </div>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>Those means settle toward a normal curve, and the spread written on that curve is σ / √n, taken from the population. Horowitz’s classroom simulation draws samples of 10 again and again so the pile of means can be watched, and each sample estimates that spread with s / √n.</p>
+</div>
 </section>
 <section class="book-demo" id="demo-horowitz-1974-simulation-CLT" data-book-section>
 <h3>Horowitz (1974) CLT Simulation</h3>
 <p class="book-subhead">Watching sample means accumulate</p>
 <p class="book-label">Why</p>
-<p>The central limit theorem is easier to trust when you can watch sample means accumulate. Horowitz&#x27;s 1974 classroom simulation draws samples of 10 again and again from about 1,000 scores, roughly N(50, 15.8); the collection of sample means takes on a normal shape. The spread of those means is about σ / √10. Each sample also estimates that spread with s / √n, and the average of those estimates settles near it (Horowitz, 1974, pp. 179–182).</p>
+<p>The central limit theorem is easier to trust when you can watch sample means accumulate. Horowitz’s 1974 classroom simulation draws samples of 10 again and again from about 1,000 scores, roughly N(50, 15.8); the collection of sample means takes on a normal shape. The spread of those means is about σ / √10. Each sample also estimates that spread with s / √n, and the average of those estimates settles near it (Horowitz, 1974, pp. 179–182).</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">X̄ₙ → N(μ, σ²/n) as n grows</span><span class="connection-gloss-line">the distribution of the sample mean approaches a normal curve.</span><span class="connection-symbols-line">X̄ₙ is the mean of n scores, μ and σ the population mean and standard deviation, and n the sample size.</span></li>
@@ -462,10 +466,10 @@
 <h2>From chi-square to goodness-of-fit</h2>
 <p>This path is for the chi-square curve, the goodness-of-fit test that uses it, and the same formula read as a test of independence. By the end you can read that curve as a sum of squared standard normals, see the sum as squared distance from a bullseye, follow a count from a z score to Pearson’s statistic, test observed counts against the counts a known model expects, and tell that reading from one whose expected counts come from the sample margins.</p>
 <section class="book-demo" id="demo-chi-square-distribution-2" data-book-section>
-<h3>Chi-Square Distribution</h3>
+<h3>Chi-Square Distribution, Recalled</h3>
 <p class="book-subhead">A sum of squares, and its curve</p>
 <p class="book-label">Why</p>
-<p>Not every sampling story is about a mean. Square independent standard normal draws and add them up; the sum follows a chi-square distribution, the usual sampling model for a variance. The degrees of freedom are how many squares went in: one square spikes at zero, and further squares move the curve to the right. The same page can drop a sum of squared count residuals onto that curve. That mark is still one draw from the sampling distribution, not a test of a model.</p>
+<p>This is the same curve as in the sampling section: square independent standard normals and add them, and the degrees of freedom are how many squares went in. One square spikes at zero, and further squares move the curve to the right. A sum of squared count residuals can sit on that curve. The mark is still one draw from the sampling distribution. Goodness-of-fit will keep a mark like that and ask whether it sits past a critical value.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">χ²<sub>ν</sub> = Z₁² + … + Z<sub>ν</sub>²</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
@@ -473,18 +477,18 @@
 <li>ν = number of squared normals</li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Set the degrees of freedom and draw samples. Each draw squares that many standard normals and adds them; the histogram is those sums, set against the chi-square curve. One square piles up near zero, and further squares move the pile to the right. The counts case places a sum of squared count residuals on the same curve.</p>
+<p>The degrees of freedom and the histogram are the sampling picture again. Each draw squares that many standard normals and sets the sum against the chi-square curve. The counts case is the piece this path keeps: one sum of squared count residuals, marked on the curve, not yet compared with a critical value.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/chi_square_distribution.html">
 <span class="book-still-media">
 <img src="stills/chi-square-distribution.png" width="2028" height="1926" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
-<span class="book-still-title"><span class="book-still-name">Chi-Square Distribution</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+<span class="book-still-title"><span class="book-still-name">Chi-Square Distribution, Recalled</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
-<section class="viz-pane book-live" aria-label="Chi-Square Distribution" aria-hidden="true" inert>
+<section class="viz-pane book-live" aria-label="Chi-Square Distribution, Recalled" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
-<p class="book-pane-title">Chi-Square Distribution</p>
+<p class="book-pane-title">Chi-Square Distribution, Recalled</p>
 <div class="viz-mode-switch" role="radiogroup" aria-label="Teach or Learn">
 <button type="button" data-viz-teach-choice="teach">Teach</button>
 <button type="button" data-viz-teach-choice="learn">Learn</button>
@@ -503,7 +507,7 @@
 <h3>Chi-Square as Squared Distance</h3>
 <p class="book-subhead">Squared distance from a bullseye</p>
 <p class="book-label">Why</p>
-<p>Give each of those normals a spread, and the sum of squares is squared distance from a bullseye. A dart from a Gaussian cloud lands on a rail, a board, or in a chamber. Unequal spreads stretch the cloud, and each axis keeps its own weight: a generalized chi-square. Equal spreads make circles, and the squared distance is one variance times a standard chi-square. Divide each axis by its spread and the squared distance is the standard chi-square from the previous step.</p>
+<p>Give each of those normals a spread, and the sum of squares is squared distance from a bullseye. A dart from a Gaussian cloud lands on a rail, a board, or in a chamber. Unequal spreads stretch the cloud, and each axis keeps its own weight: a generalised chi-square. Equal spreads make circles, and the squared distance is one variance times a standard chi-square. Divide each axis by its spread and the squared distance is the standard chi-square from the previous step.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">Q = σ<sub>1</sub>² Z<sub>1</sub>² + … + σ<sub>ν</sub>² Z<sub>ν</sub>²</span><span class="connection-gloss-line">squared distance from the bullseye when each axis has its own spread.</span><span class="connection-symbols-line">Q is that distance, σ<sub>1</sub>² the variance on the first axis, Z<sub>1</sub> a standard normal on that axis, and ν how many axes.</span></li>
@@ -511,7 +515,7 @@
 <li><span class="connection-formula-line">divide each axis by its spread: Q = Z<sub>1</sub>² + … + Z<sub>ν</sub>²</span><span class="connection-gloss-line">after scaling each axis by its spread, the distance is a standard chi-square.</span><span class="connection-symbols-line">Each Z is a standard normal, and ν is how many axes.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>A dart is thrown from a Gaussian cloud at a bullseye, on a rail, a board, or in space. You choose one, two, or three axes, and whether the spreads on those axes match. The squared distance is read as a generalized chi-square, a scaled chi-square, or a standard chi-square, and repeated throws fill out the distribution of that distance.</p>
+<p>A dart is thrown from a Gaussian cloud at a bullseye, on a rail, a board, or in space. You choose one, two, or three axes, and whether the spreads on those axes match. The squared distance is read as a generalised chi-square, a scaled chi-square, or a standard chi-square, and repeated throws fill out the distribution of that distance.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/chi_square_squared_distance.html">
 <span class="book-still-media">
@@ -553,7 +557,7 @@
 <li><span class="connection-formula-line">Cochran: each Eᵢ ≥ 5</span><span class="connection-gloss-line">trust the normal and chi-square curves when every expected count is at least 5.</span><span class="connection-symbols-line">Eᵢ is the expected count.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Draw a coin or a die, standardize one category, and compare its squared z with the Pearson cell. Repeated draws fill the chi-square histogram.</p>
+<p>Draw a coin or a die, standardise one category, and compare its squared z with the Pearson cell. Repeated draws fill the chi-square histogram.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/binomial_counts_to_chi_square.html">
 <span class="book-still-media">
