@@ -1,14 +1,18 @@
 /*
- * Book view chapters. The chapter scrolls. A still opens its
- * demonstration over the screen, and Exit returns to the same place.
+ * Book view. The introduction and each chapter scroll. A still opens
+ * its demonstration over the screen, and Exit returns to the same place.
  * This file does not turn pages. The side menu is the table of
- * contents on a chapter page, and it stays under the top bar while
- * the chapter scrolls. The overview lists its four chapter titles
- * in the page and does not load this file. A chapter page expands
- * only the open chapter.
+ * contents, and it stays under the top bar while the page scrolls.
+ * Introduction is the first entry. A page expands only the open chapter.
  */
 (function () {
     var BOOK_CONTENTS = [
+        {
+            file: "index.html",
+            id: "introduction",
+            title: "Introduction",
+            sections: []
+        },
         {
             file: "chapter-1.html",
             id: "describing-data",
@@ -163,7 +167,10 @@
     function chapterFile() {
         var path = window.location.pathname || "";
         var slash = path.lastIndexOf("/");
-        return slash >= 0 ? path.slice(slash + 1) : path;
+        var name = slash >= 0 ? path.slice(slash + 1) : path;
+        /* book/ and book/index.html are the introduction. */
+        if (!name || name === "index.html") return "index.html";
+        return name;
     }
 
     function itemHref(file, id, onThisPage) {
@@ -199,6 +206,29 @@
     function itemLabel(chapter, chapterIndex, sectionIndex, itemIndex) {
         var item = chapter.sections[sectionIndex].items[itemIndex];
         return itemNumber(chapter, chapterIndex, sectionIndex, itemIndex) + " " + item[2];
+    }
+
+    /* The number stays at the same start as a demonstration number.
+       The bookmark follows the word Self-test, then the colon and title.
+       The in-page self-test row is a different control and is not built here. */
+    function appendSelfTestLabel(link, label) {
+        var mark = document.createElement("span");
+        mark.className = "book-selftest-mark";
+        mark.setAttribute("aria-hidden", "true");
+        mark.textContent = "🔖";
+        var row = document.createElement("span");
+        row.className = "book-selftest-menu-label";
+        var word = "Self-test";
+        var at = label.indexOf(word + ":");
+        if (at === -1) {
+            row.appendChild(document.createTextNode(label));
+            link.appendChild(row);
+            return;
+        }
+        row.appendChild(document.createTextNode(label.slice(0, at + word.length) + " "));
+        row.appendChild(mark);
+        row.appendChild(document.createTextNode(label.slice(at + word.length)));
+        link.appendChild(row);
     }
 
     /* The section heading is the h2 whose words match the contents
@@ -296,16 +326,8 @@
                     var label = itemLabel(chapter, chapterIndex, sectionIndex, itemIndex);
                     link.className = kind === "selftest" ? "book-selftest-link" : "book-demo-link";
                     link.href = itemHref(chapter.file, item[1], onThisPage);
-                    if (kind === "selftest") {
-                        var mark = document.createElement("span");
-                        mark.className = "book-selftest-mark";
-                        mark.setAttribute("aria-hidden", "true");
-                        mark.textContent = "🔖";
-                        link.appendChild(mark);
-                        link.appendChild(document.createTextNode(" " + label));
-                    } else {
-                        link.textContent = label;
-                    }
+                    if (kind === "selftest") appendSelfTestLabel(link, label);
+                    else link.textContent = label;
                     li.appendChild(link);
                     list.appendChild(li);
                 });
