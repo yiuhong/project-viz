@@ -1,6 +1,7 @@
 /*
  * Home page. Cycles the featured plates.
- * Plate copy starts in the HTML and is refreshed from demos.json.
+ * Plate titles start in the HTML and are refreshed from demos.json.
+ * The question under each title stays in the HTML.
  */
 (function () {
     var slides = Array.prototype.slice.call(document.querySelectorAll(".home-slide"));
@@ -100,8 +101,7 @@
                     seen[href] = true;
                     if (typeof demo.title === "string" && demo.title.trim()) {
                         byHref[href] = {
-                            title: demo.title.trim(),
-                            description: typeof demo.description === "string" ? demo.description.trim() : ""
+                            title: demo.title.trim()
                         };
                     }
                 });
@@ -112,7 +112,6 @@
             var hit = byHref[href];
             if (!hit) return;
             setText(slide.querySelector(".home-slide-title"), hit.title);
-            setText(slide.querySelector(".home-hook"), hit.description);
         });
     }
 
