@@ -24,7 +24,7 @@
                     items: [
                         ["demo", "demo-mean-mode-median-dot-plot", "Mean, Median, and Mode"],
                         ["demo", "demo-moments-as-averages", "Moments"],
-                        ["demo", "demo-bessels-correction-simulation", "Bessel's Correction"],
+                        ["demo", "demo-bessels-correction-simulation", "Bessel’s Correction"],
                         ["selftest", "self-test-center-and-spread", "Self-test: Center and spread"]
                     ]
                 },
@@ -91,7 +91,7 @@
                     id: "from-chi-square-to-goodness-of-fit",
                     title: "From chi-square to goodness-of-fit",
                     items: [
-                        ["demo", "demo-chi-square-distribution-2", "Chi-Square Distribution"],
+                        ["demo", "demo-chi-square-distribution-2", "Chi-Square Distribution, Recalled"],
                         ["demo", "demo-chi-square-squared-distance", "Chi-Square as Squared Distance"],
                         ["demo", "demo-binomial-counts-to-chi-square", "From Binomial Counts to Chi-Square"],
                         ["demo", "demo-chi-square-goodness-of-fit", "Pearson’s χ² Goodness-of-Fit"],
@@ -140,7 +140,8 @@
                         ["selftest", "self-test-anova", "Self-test: ANOVA"]
                     ]
                 }
-            ]
+            ],
+            references: "references"
         },
         {
             file: "chapter-4.html",
@@ -160,7 +161,8 @@
                         ["selftest", "self-test-association", "Self-test: Association"]
                     ]
                 }
-            ]
+            ],
+            references: "references"
         }
     ];
 
