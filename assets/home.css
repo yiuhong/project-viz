@@ -302,6 +302,31 @@ button.home-dot:focus-visible {
     .clt-bar { transform: scaleY(1); }
 }
 
+p.hub-cite-label {
+    margin: 0 0 0.35rem 0;
+    color: #222222;
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+
+p.hub-cite-label a {
+    margin-left: 0.9rem;
+    color: #000000 !important;
+    font-weight: bold;
+    text-decoration: none;
+    border-bottom: 1px solid #000000;
+}
+
+p.hub-cite-label a:hover,
+p.hub-cite-label a:focus-visible {
+    background: #000000;
+    color: #ffffff !important;
+}
+
+p.hub-cite-label a:focus {
+    outline: none;
+}
+
 p.library-preferred-cite {
     margin: 0 0 1.5em 0;
     padding: 0.85em 1em;
