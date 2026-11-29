@@ -750,10 +750,11 @@ function wireFrontMatter(front, nav) {
         html = html.replace("<h1>Contents</h1>", '<h1 id="dest-contents">Contents</h1>');
         html = html.replace("<h1>List of demonstrations</h1>", '<h1 id="dest-demos">List of demonstrations</h1>');
         html = html.replace("<h1>Preface</h1>", '<h1 id="dest-preface">Preface</h1>');
+        html = html.replace("<h1>Acknowledgements</h1>", '<h1 id="dest-acknowledgements">Acknowledgements</h1>');
         html = html.replace('aria-label="Copyright and citation">', 'aria-label="Copyright and citation"><span id="dest-copyright"></span>');
         html = html.replace('aria-label="Title page">', 'aria-label="Title page"><span id="dest-title"></span>');
         if (html.includes('class="toc"')) {
-            html = linkListItems(html, "front", ["dest-ai", "dest-preface", intro.dest], used.front);
+            html = linkListItems(html, "front", ["dest-ai", "dest-preface", "dest-acknowledgements", intro.dest], used.front);
             html = linkListItems(html, "chapter", chapters, used.chapter);
             html = linkListItems(html, "section", sections, used.section);
             html = linkListItems(html, "refs", refs, used.refs);
@@ -767,7 +768,7 @@ function wireFrontMatter(front, nav) {
         return html;
     });
     const expect = [
-        ["contents front matter", used.front.i, 3],
+        ["contents front matter", used.front.i, 4],
         ["contents chapters", used.chapter.i, chapters.length],
         ["contents sections", used.section.i, sections.length],
         ["contents references", used.refs.i, refs.length],
@@ -827,11 +828,15 @@ function renderBody(page, em) {
     }).join("\n");
 }
 
-function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman, nav, em) {
+function replaceFolio(article, folio) {
+    if (!article.includes('<div class="folio">')) throw new Error("Front-matter page has no folio");
+    return article.replace(/<div class="folio">[^<]*<\/div>/, `<div class="folio">${folio}</div>`);
+}
+
+function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman, acknowledgementsRoman, nav, em) {
     const front = wireFrontMatter(frontHtml, nav).map((article) => {
-        if (article.includes('aria-label="Preface"')) {
-            return article.replace('<div class="folio">ix</div>', `<div class="folio">${prefaceRoman}</div>`);
-        }
+        if (article.includes('aria-label="Preface"')) return replaceFolio(article, prefaceRoman);
+        if (article.includes('aria-label="Acknowledgements"')) return replaceFolio(article, acknowledgementsRoman);
         return article;
     });
     const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface"'));
@@ -976,6 +981,48 @@ function assertBackMatterPrint(layout, blocks, figures) {
     }
     if (preface.text.includes("part of psychology programmes")) throw new Error("The preface still says psychology programmes alone");
     if (preface.text.includes("draft for Yiu Hong Ko")) throw new Error("The draft preface banner is still printed");
+    const acknowledgements = layout.acknowledgements;
+    if (!acknowledgements) throw new Error("Acknowledgements page was not printed");
+    if (acknowledgements.head) throw new Error("Acknowledgements opening has a running head");
+    if (!acknowledgements.opening) throw new Error("Acknowledgements opening is not treated as a front-matter opening");
+    if (!/^[ivx]+$/.test(acknowledgements.folio)) {
+        throw new Error(`Acknowledgements folio is not roman (${acknowledgements.folio})`);
+    }
+    if (deroman(acknowledgements.folio) !== deroman(preface.folio) + 1) {
+        throw new Error(`Acknowledgements folio ${acknowledgements.folio} does not follow the preface folio ${preface.folio}`);
+    }
+    if (acknowledgements.heading !== "Acknowledgements") {
+        throw new Error(`Acknowledgements heading is “${acknowledgements.heading}”`);
+    }
+    const sentence = "I would like to thank all contributors, and my students, for the valuable feedback they have given me.";
+    if (acknowledgements.paragraphs !== 1) {
+        throw new Error(`Acknowledgements has ${acknowledgements.paragraphs} paragraphs`);
+    }
+    if (acknowledgements.paragraph !== sentence) {
+        throw new Error("Acknowledgements paragraph is not the author’s sentence");
+    }
+    if (parseFloat(acknowledgements.indent) !== 0) {
+        throw new Error(`Acknowledgements first paragraph is indented (${acknowledgements.indent})`);
+    }
+    const fronts = acknowledgements.fronts;
+    const prefaceAt = fronts.indexOf("Preface");
+    const acknowledgementsAt = fronts.indexOf("Acknowledgements");
+    const introductionAt = fronts.indexOf("Introduction");
+    if (prefaceAt < 0 || acknowledgementsAt !== prefaceAt + 1 || introductionAt !== acknowledgementsAt + 1) {
+        throw new Error(`Contents does not list Acknowledgements after Preface (${fronts.join(" | ")})`);
+    }
+}
+
+function deroman(value) {
+    const digits = { m: 1000, d: 500, c: 100, l: 50, x: 10, v: 5, i: 1 };
+    let total = 0;
+    for (let index = 0; index < value.length; index++) {
+        const current = digits[value[index]];
+        const next = digits[value[index + 1]] || 0;
+        if (!current) throw new Error(`Folio is not roman (${value})`);
+        total += current < next ? -current : current;
+    }
+    return total;
 }
 
 async function main() {
@@ -1027,13 +1074,22 @@ async function main() {
             }
             const listPages = pack(list, measured.pageH, 0);
             const filled = fillListPages(listPages, figures);
-            const prefaceRoman = roman(9 + filled.length);
             const cover = extractArticles(readFileSync(path.join(HERE, "sources", "cover.html"), "utf8"));
             const front = extractArticles(readFileSync(path.join(HERE, "sources", "front-matter.html"), "utf8"));
             if (cover.length !== 1) throw new Error("Cover source should be one page");
             const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface"'));
             if (prefaceAt < 0) throw new Error("Preface page not found in front matter");
-            const bodyStart = 1 + prefaceAt + filled.length + 1;
+            const acknowledgementsAt = front.findIndex((article) => article.includes('aria-label="Acknowledgements"'));
+            if (acknowledgementsAt < 0) throw new Error("Acknowledgements page not found in front matter");
+            if (acknowledgementsAt !== prefaceAt + 1) throw new Error("Acknowledgements does not follow the Preface");
+            /* Outline pages are 0-based. The figure list is inserted just
+               before the preface, so both openings shift by that length.
+               The body starts after every front-matter page, including
+               the acknowledgements. */
+            const prefaceIndex = 1 + prefaceAt + filled.length;
+            const prefaceRoman = roman(prefaceIndex);
+            const acknowledgementsRoman = roman(prefaceIndex + 1);
+            const bodyStart = 1 + front.length + filled.length;
             const destPage = new Map();
             bodyPages.forEach((page, index) => {
                 for (const block of page) {
@@ -1047,11 +1103,12 @@ async function main() {
                 { title: "Contents", page: 6, children: [] },
                 { title: "List of demonstrations", page: 7, children: [] },
                 { title: "List of figures", page: 1 + prefaceAt, children: [] },
-                { title: "Preface", page: 1 + prefaceAt + filled.length, children: [] },
+                { title: "Preface", page: prefaceIndex, children: [] },
+                { title: "Acknowledgements", page: prefaceIndex + 1, children: [] },
                 ...outlineTree(nav, destPage),
             ];
             await writeFile(path.join(BUILD, "outline.json"), JSON.stringify(outline));
-            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman, nav, measured.em);
+            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman, acknowledgementsRoman, nav, measured.em);
             const bookPath = path.join(BUILD, "book.html");
             await writeFile(bookPath, html);
             await cdp.navigate(`${http.origin}/book/pdf/build/book.html`);
@@ -1208,6 +1265,22 @@ async function main() {
                             opening: page.classList.contains("opening"),
                         };
                     })(),
+                    acknowledgements: (() => {
+                        const page = document.querySelector('article[aria-label="Acknowledgements"]');
+                        if (!page) return null;
+                        const para = page.querySelector("h1 + p");
+                        const heading = page.querySelector("h1");
+                        return {
+                            head: !!page.querySelector(".running-head"),
+                            folio: page.querySelector(".folio") ? page.querySelector(".folio").textContent.trim() : "",
+                            heading: heading ? heading.textContent.trim() : "",
+                            paragraph: para ? (para.textContent || "").replace(/\\u00ad/g, "") : "",
+                            paragraphs: page.querySelectorAll("p").length,
+                            indent: para ? getComputedStyle(para).textIndent : "",
+                            opening: page.classList.contains("opening"),
+                            fronts: [...document.querySelectorAll(".toc .front a")].map((link) => link.textContent),
+                        };
+                    })(),
                     wideNotation: [...document.querySelectorAll(".formula-text, .symbol")].filter((el) => el.scrollWidth > el.clientWidth + 2).map((el) => el.textContent).slice(0, 4),
                 };
             })()`);
@@ -1269,7 +1342,7 @@ async function main() {
             await writeFile(path.join(BUILD, "cover-render.png"), shot);
             console.log(`Pages in HTML: ${layout.pages.length}`);
             console.log(`Body pages: ${bodyPages.length}`);
-            console.log(`List of figures pages: ${filled.length} (preface folio ${prefaceRoman})`);
+            console.log(`List of figures pages: ${filled.length} (preface folio ${prefaceRoman}, acknowledgements folio ${acknowledgementsRoman})`);
             console.log(`Figures: ${figures.length}`);
             console.log(`Wrote ${path.relative(ROOT, PDF_PATH)}`);
         });

@@ -368,6 +368,7 @@ html, body {
 .contents h1,
 .demos h1,
 .preface h1,
+.acknowledgements h1,
 .note-page h1 {
     font-family: var(--font-display);
     font-style: italic;
@@ -379,7 +380,8 @@ html, body {
     hyphens: manual;
 }
 
-.preface h1 {
+.preface h1,
+.acknowledgements h1 {
     margin-bottom: 0.28in;
 }
 
@@ -402,8 +404,9 @@ html, body {
     margin: 0 0 0.12em 0;
 }
 
+/* Close enough that the front-matter lines and the contents note stay on this page. */
 .toc .chapter {
-    margin-top: 0.85em;
+    margin-top: 0.5em;
     font-weight: 600;
 }
 
@@ -470,6 +473,7 @@ html, body {
 }
 
 .preface p,
+.acknowledgements p,
 .note-page p {
     font-family: var(--font-text);
     font-size: 10.5pt;
@@ -484,6 +488,7 @@ html, body {
 }
 
 .preface h1 + p,
+.acknowledgements h1 + p,
 .note-page h1 + p {
     text-indent: 0;
 }
