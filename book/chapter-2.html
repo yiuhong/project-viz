@@ -78,7 +78,7 @@
 <h1>Chapter 2 – Probability &amp; sampling</h1>
 <h2>Chapter learning goals</h2>
 <p>By the end of this chapter, you should be able to:</p>
-<ul><li>Explain a statistical claim in levels from a parameter to inference, and place a normal curve, fixed by a center and a spread, among the distributions it connects to.</li><li>Read a binomial count of successes in a fixed number of trials, a Poisson count of arrivals in a stretch of time, and a Galton board that piles binomial sums into a bell.</li><li>Explain how repeated sample means settle toward a normal curve, how a chi-square is a sum of squared standard normals, and why a confidence interval’s percentage is long-run coverage for the procedure.</li><li>Read a chi-square as squared distance from a bullseye, follow a count from a z score to Pearson’s χ², and tell a goodness-of-fit test (expected counts from a known model) from a test of independence (expected counts from the sample margins).</li></ul>
+<ul><li>Explain a statistical claim in levels from a <em class="key-term">parameter</em> to <em class="key-term">inference</em>, and place a normal curve, fixed by a center and a spread, among the <em class="key-term">distributions</em> it connects to.</li><li>Read a <em class="key-term">binomial</em> count of successes in a fixed number of trials, a Poisson count of arrivals in a stretch of time, and a Galton board that piles binomial sums into a bell.</li><li>Explain how repeated sample means settle toward a normal curve, how a <em class="key-term">chi-square</em> is a sum of squared standard normals, and why a <em class="key-term">confidence interval</em>’s percentage is long-run coverage for the procedure.</li><li>Read a chi-square as squared distance from a bullseye, follow a count from a z score to Pearson’s χ², and tell a <em class="key-term">goodness-of-fit</em> test (expected counts from a known model) from a <em class="key-term">test of independence</em> (expected counts from the sample margins).</li></ul>
 </header>
 <section class="book-section" id="from-process-to-distribution" data-book-section>
 <h2>From process to distribution</h2>
@@ -87,7 +87,7 @@
 <h3>The 5-Level Conceptual Hierarchy of Statistics</h3>
 <p class="book-subhead">A claim built in levels</p>
 <p class="book-label">Why</p>
-<p>A statistical claim is built in levels. A parameter is a fixed rule of the process. The process produces one outcome. A random variable turns that outcome into a number. The distribution is the pattern of those numbers. Inference uses the sample to say something about the parameter you cannot see.</p>
+<p>A statistical claim is built in levels. A parameter is a fixed rule of the process. The process produces one outcome. A <em class="key-term">random variable</em> turns that outcome into a number. The distribution is the pattern of those numbers. Inference uses the sample to say something about the parameter you cannot see.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li>parameter θ fixes the process</li>
@@ -126,7 +126,7 @@
 <h3>Building the Normal Distribution</h3>
 <p class="book-subhead">A curve fixed by center and spread</p>
 <p class="book-label">Why</p>
-<p>Many descriptions of data end by asking whether the shape looks like a familiar smooth curve. The normal distribution is one such curve, fixed by a center and a spread. Putting the curve together shows what the model is made of.</p>
+<p>Many descriptions of data end by asking whether the shape looks like a familiar smooth curve. The <em class="key-term">normal distribution</em> is one such curve, fixed by a center and a spread. Putting the curve together shows what the model is made of.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">f(x) = (1 / (σ√(2π))) exp(−(x − μ)² / (2σ²))</span><span class="connection-gloss-line">the height of the normal curve at x.</span><span class="connection-symbols-line">x is a point on the axis, μ the center, σ the spread, π is pi, and exp is the exponential.</span></li>
@@ -203,7 +203,7 @@
 <h3>Binomial Distribution &amp; Bernoulli Process</h3>
 <p class="book-subhead">Counting heads in n tosses</p>
 <p class="book-label">Why</p>
-<p>A coin toss is a Bernoulli trial: two outcomes, the same chance of heads every time, and no memory of the tosses before it. The trial and the binomial count are the model in Bernoulli (1713), Ars conjectandi. Count the heads in n tosses and that count is binomial, the sum of those trials. The bars are the exact probabilities.</p>
+<p>A coin toss is a <em class="key-term">Bernoulli trial</em>: two outcomes, the same chance of heads every time, and no memory of the tosses before it. The trial and the binomial count are the model in Bernoulli (1713), Ars conjectandi. Count the heads in n tosses and that count is binomial, the sum of those trials. The bars are the exact probabilities.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">Xᵢ ~ Bernoulli(p),  P(Xᵢ = 1) = p</span><span class="connection-gloss-line">one trial.</span><span class="connection-symbols-line">Xᵢ is 1 for a success and 0 otherwise, and p is the chance of success.</span></li>
@@ -242,7 +242,7 @@
 <h3>Poisson Distribution &amp; Poisson Point Process</h3>
 <p class="book-subhead">Arrivals in a stretch of time</p>
 <p class="book-label">Why</p>
-<p>A coin toss fixes the number of trials and counts the successes. A Poisson process fixes a stretch of time and counts arrivals that have no memory of one another. The count distribution is the one in Poisson (1837), Recherches sur la probabilité des jugements en matière criminelle et en matière civile. The waiting time between arrivals is exponential with the same rate, and the count in an interval of length t is Poisson(λt). Chop that interval into many short bins and each bin is nearly a Bernoulli trial. As the bins get finer, the binomial count approaches the Poisson count.</p>
+<p>A coin toss fixes the number of trials and counts the successes. A <em class="key-term">Poisson process</em> fixes a stretch of time and counts arrivals that have no memory of one another. The count distribution is the one in Poisson (1837), Recherches sur la probabilité des jugements en matière criminelle et en matière civile. The waiting time between arrivals is exponential with the same rate, and the count in an interval of length t is Poisson(λt). Chop that interval into many short bins and each bin is nearly a Bernoulli trial. As the bins get finer, the binomial count approaches the Poisson count.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">N(t) ~ Poisson(λt)</span><span class="connection-gloss-line">the number of arrivals in a window of length t.</span><span class="connection-symbols-line">λ is the rate, arrivals per unit of time.</span></li>
@@ -320,7 +320,7 @@
 <h3>Central Limit Theorem (CLT)</h3>
 <p class="book-subhead">Many means, one curve</p>
 <p class="book-label">Why</p>
-<p>A single sample mean is one summary of one set of numbers. If you imagine drawing many samples of the same size, those means themselves form a distribution. As each sample gets larger, that distribution of means settles toward a normal curve, whatever shape the raw observations had. The central limit theorem is that statement about means. The spread of those means is the standard error, σ / √n, so a larger sample pulls them in tighter.</p>
+<p>A single sample mean is one summary of one set of numbers. If you imagine drawing many samples of the same size, those means themselves form a distribution. As each sample gets larger, that distribution of means settles toward a normal curve, whatever shape the raw observations had. The <em class="key-term">central limit theorem</em> is that statement about means. The spread of those means is the <em class="key-term">standard error</em>, σ / √n, so a larger sample pulls them in tighter.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">X̄ ≈ N(μ, σ²/n) for large n</span><span class="connection-gloss-line">the distribution of the sample mean is about normal.</span><span class="connection-symbols-line">X̄ is that mean, μ and σ the population mean and standard deviation, n the sample size, and N(mean, variance) a normal curve.</span></li>

@@ -262,6 +262,11 @@ body.book-page #footer a.book-pdf-link .book-pdf-icon {
 }
 
 
+.book-doc em.key-term {
+    font-style: italic;
+    font-weight: inherit;
+}
+
 .book-doc h1 {
     /* The article title. The side menus use a smaller heading. */
     font-size: 1.35rem;

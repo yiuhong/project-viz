@@ -78,7 +78,7 @@
 <h1>Chapter 4 – Association</h1>
 <h2>Chapter learning goals</h2>
 <p>By the end of this chapter, you should be able to:</p>
-<ul><li>Explain covariance as shared movement in the units of both variables, and correlation as that movement on a scale from −1 to 1.</li><li>Explain how ordinary least squares chooses the line, and the plane on two predictors, that minimises the squared vertical gaps, and how that fit splits the total sum of squares into the part accounted for and the part left over.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA.</li><li>Explain how squaring a correlation turns it into a share of variance, and why sums of squares add as variances do, with a positive association widening a sum and narrowing a difference.</li></ul>
+<ul><li>Explain <em class="key-term">covariance</em> as shared movement in the units of both variables, and <em class="key-term">correlation</em> as that movement on a scale from −1 to 1.</li><li>Explain how <em class="key-term">ordinary least squares</em> chooses the line, and the plane on two predictors, that minimises the squared vertical gaps, and how that fit splits the total <em class="key-term">sum of squares</em> into the part accounted for and the part left over.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an <em class="key-term">analysis of covariance</em>, a 2×2 ANOVA, or a one-way ANOVA.</li><li>Explain how squaring a correlation turns it into a share of variance, and why sums of squares add as variances do, with a positive association widening a sum and narrowing a difference.</li></ul>
 <h2>Association</h2>
 <p>This path is for how variables move together, from shared movement to the straight line that minimises squared error, then to the plane that splits the same total into model and error. Coding a predictor as 0 or 1 turns that same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA. The path then turns a correlation into a share of variance. By the end, sum of squares is the same idea as variance, and positive correlation widens a sum and narrows a difference.</p>
 <section class="book-demo" id="demo-covariance-and-correlation" data-book-section>
@@ -122,7 +122,7 @@
 <h3>Ordinary Least Squares (OLS)</h3>
 <p class="book-subhead">The smallest squared gaps</p>
 <p class="book-label">Why</p>
-<p>A straight line through paired measurements is a claim about how one variable changes with the other. Ordinary least squares chooses the intercept and the slope that make the squared vertical gaps as small as they can be. That minimum is the error sum of squares. The same line splits the total sum of squares into a part the line accounts for and a part left over. The share the line accounts for is the proportion of variance in the outcome that the straight line explains.</p>
+<p>A straight line through paired measurements is a claim about how one variable changes with the other. Ordinary least squares chooses the intercept and the slope that make the squared vertical gaps as small as they can be. That minimum is the <em class="key-term">error sum of squares</em>. The same line splits the total sum of squares into a part the line accounts for and a part left over. The share the line accounts for is the proportion of variance in the outcome that the straight line explains.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">SSE(b₀, b₁) = Σ (yᵢ − b₀ − b₁ xᵢ)²</span><span class="connection-gloss-line">the sum of squared vertical gaps for a chosen line.</span><span class="connection-symbols-line">yᵢ is an outcome, xᵢ its predictor, b₀ the intercept, b₁ the slope, and Σ adds the gaps.</span></li>
@@ -162,7 +162,7 @@
 <h3>Multiple Regression</h3>
 <p class="book-subhead">From a line to a plane</p>
 <p class="book-label">Why</p>
-<p>Ordinary least squares on one predictor draws a line and splits the total sum of squares into the part that line accounts for and the part left over: SST = SSR + SSE. With two predictors the fitted surface is a plane, and the same split is written SST = SSM + SSE. SSM is the sum of squared distances from the fitted values to the mean of Y, and SSE is the sum of squared vertical gaps the plane does not close. R² is the share SSM takes of SST.</p>
+<p>Ordinary least squares on one predictor draws a line and splits the total sum of squares into the part that line accounts for and the part left over: SST = SSR + SSE. With two predictors the fitted surface is a plane, and the same split is written SST = SSM + SSE. SSM is the sum of squared distances from the fitted values to the mean of Y, and SSE is the sum of squared vertical gaps the plane does not close. <em class="key-term">R²</em> is the share SSM takes of SST.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">Ŷ = b₀ + b₁X₁ + b₂X₂</span><span class="connection-gloss-line">the fitted plane.</span><span class="connection-symbols-line">Ŷ is a fitted value, b₀ the intercept, and b₁ and b₂ the slopes on the predictors X₁ and X₂.</span></li>
