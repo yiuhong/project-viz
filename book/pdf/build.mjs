@@ -994,6 +994,38 @@ async function main() {
                         margins: margins(page),
                     };
                 });
+                function refLineLefts(el, measure) {
+                    const lines = [];
+                    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                    let node;
+                    while ((node = walker.nextNode())) {
+                        const text = node.textContent;
+                        for (let i = 0; i < text.length; i++) {
+                            if (text[i].trim() === "") continue;
+                            const range = document.createRange();
+                            range.setStart(node, i);
+                            range.setEnd(node, i + 1);
+                            const box = range.getClientRects()[0];
+                            if (!box || box.width < 0.2) continue;
+                            const found = lines.find((item) => Math.abs(item.top - box.top) < 1.5);
+                            if (!found) lines.push({ top: box.top, left: box.left - measure });
+                            else if (box.left - measure < found.left) found.left = box.left - measure;
+                        }
+                    }
+                    lines.sort((a, b) => a.top - b.top);
+                    return lines.map((line) => Math.round(line.left * 10) / 10);
+                }
+                const refs = [...document.querySelectorAll(".body-page p.ref-item")].map((el) => {
+                    const style = getComputedStyle(el);
+                    const measure = el.parentElement.getBoundingClientRect().left;
+                    return {
+                        text: el.textContent.slice(0, 48),
+                        indent: style.textIndent,
+                        align: style.textAlign,
+                        hyphens: style.hyphens,
+                        lines: refLineLefts(el, measure),
+                    };
+                });
                 const prose = [...document.querySelectorAll(".body-page p")].filter((para) => !para.classList.contains("book-label") && !para.classList.contains("book-subhead") && !para.classList.contains("ref-item") && !para.closest(".book-bridge"));
                 const flush = prose.find((para) => para.classList.contains("flush"));
                 const indented = prose.find((para) => !para.classList.contains("flush"));
@@ -1016,6 +1048,7 @@ async function main() {
                     sampled,
                     flushIndent: flush ? getComputedStyle(flush).textIndent : "",
                     indentedIndent: indented ? getComputedStyle(indented).textIndent : "",
+                    refs,
                     authorFont: author ? getComputedStyle(author).fontFamily : "",
                     bodyFont: bodyPara ? getComputedStyle(bodyPara).fontFamily : "",
                     coverLeft: coverTitle ? px(getComputedStyle(coverTitle).left) : 0,
@@ -1042,6 +1075,22 @@ async function main() {
             if (!layout.authorFont.includes("Liberation Sans")) throw new Error(`Title-page author face is ${layout.authorFont}`);
             if (parseFloat(layout.flushIndent) !== 0) throw new Error(`First paragraph after a heading is indented (${layout.flushIndent})`);
             if (!(parseFloat(layout.indentedIndent) > 8)) throw new Error(`Body paragraph has no first-line indent (${layout.indentedIndent})`);
+            if (!layout.refs.length) throw new Error("No chapter reference entries were printed");
+            for (const ref of layout.refs) {
+                if (!String(ref.indent).startsWith("-")) throw new Error(`Reference indent is not hanging (${ref.indent}): ${ref.text}`);
+                if (ref.align !== "left") throw new Error(`Reference is ${ref.align}, not left-aligned: ${ref.text}`);
+                if (ref.hyphens !== "manual") throw new Error(`Reference hyphenation is ${ref.hyphens}: ${ref.text}`);
+                if (!ref.lines.length) throw new Error(`Reference has no measured lines: ${ref.text}`);
+                if (Math.abs(ref.lines[0]) > 2) throw new Error(`Reference first line is off the measure (${ref.lines.join(", ")}): ${ref.text}`);
+                const wraps = ref.lines.slice(1);
+                if (!wraps.length) continue;
+                const hang = wraps[0];
+                if (hang < 8) throw new Error(`Reference wrap is not indented (${ref.lines.join(", ")}): ${ref.text}`);
+                for (const left of wraps) {
+                    if (left < 8) throw new Error(`Reference fragment sits on the measure (${ref.lines.join(", ")}): ${ref.text}`);
+                    if (Math.abs(left - hang) > 2) throw new Error(`Reference wraps are not even (${ref.lines.join(", ")}): ${ref.text}`);
+                }
+            }
             if (layout.hyphenBreaks < 1) throw new Error("Hyphenation did not break any sampled word");
             const offSize = layout.pages.filter((page) => Math.abs(page.w - 576) > 1 || Math.abs(page.h - 864) > 1);
             if (offSize.length) throw new Error(`Page box is not 6×9 CSS inches: ${offSize[0].w}×${offSize[0].h}`);
@@ -1054,6 +1103,9 @@ async function main() {
             if (badHeads.length) throw new Error(`Running head is on the wrong side of page ${badHeads[0].index + 1}`);
             console.log(`Hyphenation breaks in sample: ${layout.hyphenBreaks}`);
             console.log(`Indents: flush ${layout.flushIndent}, paragraph ${layout.indentedIndent}`);
+            const wrappedRefs = layout.refs.filter((ref) => ref.lines.length > 1);
+            const hang = wrappedRefs.length ? wrappedRefs[0].lines[1] : 0;
+            console.log(`References: ${layout.refs.length} (${wrappedRefs.length} wrapped, hang ${hang}px)`);
             const pdf = await cdp.printPdf();
             await writeFile(PDF_PATH, pdf);
             const shot = await cdp.screenshot({ x: 0, y: 0, width: 576, height: 864, scale: 200 / 96 });
