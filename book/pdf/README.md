@@ -19,9 +19,9 @@ That writes `book/visual-demonstrations.pdf`. The script loads KaTeX 0.19.1 thro
 1. Reads `book/index.html` and `book/chapter-1.html` through `book/chapter-4.html`.
 2. Uses the stills already in `book/stills/`, one figure per demonstration, plus the later-page figures named in `book/pdf/extra-figures.json`.
 3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
-4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface and acknowledgements folios to match.
+4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface, acknowledgements, and about-the-author folios to match.
 5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, sections, and the back matter.
-6. Adds a glossary and a notation and formula summary after the chapters, from `book/pdf/back-matter.mjs`. A figure caption links the demonstration name to that demonstration’s page. The build checks those links, the back matter, the first-use italics, and the acknowledgements page.
+6. Adds a glossary and a notation and formula summary after the chapters, from `book/pdf/back-matter.mjs`. A figure caption links the demonstration name to that demonstration’s page. The build checks those links, the back matter, the first-use italics, the acknowledgements page, and the about the author page.
 
 Self-tests are left out. The interactive pages are not screenshotted again unless you refresh the extra figures.
 

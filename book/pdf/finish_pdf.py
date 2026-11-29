@@ -126,9 +126,17 @@ def page_prose(page):
     """Join visual line breaks so a sentence can be matched exactly.
 
     A hyphen at the end of a line is a break, not part of the wording,
-    when the next line continues in lowercase.
+    when the next line continues in lowercase. Ligatures are expanded
+    so a word set with an fi or fl glyph still matches the source.
     """
     raw = (page.extract_text() or "").replace("\u00ad", "")
+    raw = raw.translate({
+        0xFB00: "ff",
+        0xFB01: "fi",
+        0xFB02: "fl",
+        0xFB03: "ffi",
+        0xFB04: "ffl",
+    })
     joined = []
     for line in raw.splitlines():
         if joined and joined[-1].endswith("-") and line[:1].islower():
@@ -204,15 +212,15 @@ def main():
 
     needed = ["Title page", "Copyright", "Use of generative AI", "Contents",
               "List of demonstrations", "List of figures", "Preface", "Acknowledgements",
-              "Introduction",
+              "About the author", "Introduction",
               "Chapter 1 – Describing data", "1.1 Center and spread", "4.1 Association",
               "Glossary", "Notation and formulas"]
     for title in needed:
         if title not in titles:
             raise SystemExit(f"Outline is missing {title}")
     pivot = titles.index("Preface")
-    if titles[pivot:pivot + 3] != ["Preface", "Acknowledgements", "Introduction"]:
-        raise SystemExit(f"Outline order around the preface is {titles[pivot:pivot + 3]}")
+    if titles[pivot:pivot + 4] != ["Preface", "Acknowledgements", "About the author", "Introduction"]:
+        raise SystemExit(f"Outline order around the preface is {titles[pivot:pivot + 4]}")
     ack_index = page_index(check, named(check, "dest-acknowledgements"))
     ack_page = check.pages[ack_index]
     ack_text = page_prose(ack_page)
@@ -223,12 +231,33 @@ def main():
         raise SystemExit("Acknowledgements page has a running head")
     if not any(line.strip() and set(line.strip()) <= set("ivx") for line in (ack_page.extract_text() or "").splitlines()):
         raise SystemExit("Acknowledgements folio is not roman")
+    about_index = page_index(check, named(check, "dest-about-author"))
+    if about_index != ack_index + 1:
+        raise SystemExit(f"About the author is page {about_index + 1}, not the page after Acknowledgements")
+    about_page = check.pages[about_index]
+    about_text = page_prose(about_page)
+    about_first = "Yiu Hong Ko is an Assistant Lecturer in the Department of Social Sciences at Hong Kong Metropolitan University. He received his BSSc in Social Work from the Chinese University of Hong Kong and a jointly awarded Ph.D. in psychology and cognitive neuroscience from the University of Melbourne and the University of Cologne. His research focuses on metacognition, decision confidence, and the cognitive and neural basis of decision making. He is also a Registered Social Worker (RSW) in Hong Kong."
+    about_second = "He develops interactive teaching materials for statistics and research methods, including the Project Viz library from which this book is drawn."
+    heading_at = about_text.find("About the author")
+    first_at = about_text.find(about_first)
+    second_at = about_text.find(about_second)
+    if not (0 <= heading_at < first_at < second_at):
+        raise SystemExit(f"About the author page {about_index + 1} does not carry the author’s two paragraphs")
+    if ack_sentence in about_text:
+        raise SystemExit("About the author page repeats the acknowledgements")
+    if "Visual Demonstrations of Statistical Concepts" in about_text:
+        raise SystemExit("About the author page has a running head")
+    if not any(line.strip() and set(line.strip()) <= set("ivx") for line in (about_page.extract_text() or "").splitlines()):
+        raise SystemExit("About the author folio is not roman")
     contents_text = page_prose(check.pages[page_headed(check, "Contents")])
     preface_at = contents_text.find("Preface")
     ack_at = contents_text.find("Acknowledgements")
+    about_at = contents_text.find("About the author")
     intro_at = contents_text.find("Introduction")
     if not (0 <= preface_at < ack_at < intro_at):
         raise SystemExit("Contents does not list Acknowledgements after Preface")
+    if not (ack_at < about_at < intro_at):
+        raise SystemExit("Contents does not list About the author after Acknowledgements")
     if any(title.startswith("Figure ") for title in titles):
         raise SystemExit("Outline lists individual figures")
 
