@@ -3,10 +3,12 @@
  * The page opens on the curriculum groups and their cards. Search
  * covers every demonstration. A subject in the file is not a step
  * the visitor has to open.
- * Desktop: the rail lists Introduction, then the groups. The pane is
- * the introduction and the grouped card grid. Opening a card switches
- * the rail to that grouped demo list and loads the demonstration.
- * Introduction, at the top of that list, restores the grid.
+ * Desktop: the rail lists Introduction, then the groups, beside a
+ * vertical Catalog bar that collapses like the Book view contents.
+ * The pane is the introduction and the grouped card grid. Opening a
+ * card switches the rail to that grouped demo list and loads the
+ * demonstration. Introduction, at the top of that list, restores the
+ * grid.
  * Under 960px the same groups are a bar that starts closed, like the
  * Book view contents. The cards stay on the page, and Back from a
  * demonstration returns to them.
@@ -568,7 +570,8 @@
 
     /* Phone, including a landscape phone under 960px: the same split as
        Book view. The groups are a bar that starts closed. The cards are
-       the page. A wide window keeps the rail beside the cards. */
+       the page. A wide window keeps the rail beside the cards, and the
+       same control tucks that column. */
     function syncDocumentMode() {
         var want = !menuWide.matches && !demoOpen;
         var had = document.body.classList.contains("is-catalog-document");
@@ -584,7 +587,9 @@
 
     function applyMenu() {
         if (!rail || !menuButton) return;
-        var open = menuWide.matches || (menuChosen ? menuOpen : false);
+        /* Same choice as Book view. A wide window starts open and a
+           phone starts closed, until the visitor uses the control. */
+        var open = menuChosen ? menuOpen : menuWide.matches;
         rail.classList.toggle("is-collapsed", !open);
         menuButton.setAttribute("aria-expanded", open ? "true" : "false");
         menuButton.setAttribute("aria-label", open ? "Hide catalog" : "Show catalog");

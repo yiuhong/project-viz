@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On a wide screen, the Catalog side menu collapses like the Book view contents. A 44px bar on the menu’s right edge reads Catalog, set vertically, in the same bold type. The bar has the same paper fill, the same black edges, and the same black fill with white type on hover. Closing it leaves that bar and gives the cards the rest of the window. The menu keeps the notebook grid. On a phone the Catalog bar stays under the top bar, and its control uses that same paper fill, so the two bars match there too. The footer stays in the page under 960px and pinned from 960px. Search, the groups, the counts, and the open demonstration list stay. The citation version is unchanged.
+
 - The draft PDF copyright page gives the book its own citation, then the library citation. The book citation reads “Ko, Y. H. (2026). Visual demonstrations of statistical concepts (Version 0.1.8) [Draft]. https://yiuhong.github.io/project-viz/book/visual-demonstrations.pdf”. The library citation remains the formal citation of the Project Viz library, version 0.1.8, and its wording is unchanged. No publisher, ISBN, or DOI is added. The citation version is unchanged.
 
 - The draft PDF front cover is four overlapping density hills on a deep slate field. The hills are specified in the cover source, in blue, teal, amber, and red, with the blue hill cropped on the left. The title and the author stay in the same type and in the same places. The interior title page stays black and white. The generative-AI note now says the hills and the type are in code, and that this cover is not a generative-AI image. The citation version is unchanged.
