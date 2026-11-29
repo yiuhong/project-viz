@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On a phone, the Catalog’s menu keeps the notebook grid. Closed or open, the bar is organised on the same sheet as the wide rail: the same lines and the same spacing. The wide rail is unchanged. The citation version is unchanged.
+
 - On a phone, the Catalog’s side menu is organised like Book view. It starts closed, under the top bar, and the control reads Catalog. Opening it lists the curriculum groups in the height that remains, and choosing a group or Introduction closes it. The footer stays in the page: a short page rests it on the bottom edge, and a long page shows it when you scroll to the end. From 960px the side menu stays open beside the cards and the footer stays pinned. Turning the phone sideways does not enlarge the type. Search, the introduction, the groups, and Teach/Learn stay. The citation version is unchanged.
 
 - Book view keeps its type size when a phone is turned sideways. iPhone Safari was enlarging the chapter prose and the title on its own once the column was as wide as a landscape screen, often about 700–900px across and short. The sizes stay the ones already set for Book view: body text on the 16px root, and the title at 1.35rem. A portrait phone is unchanged. A tablet and a desktop window are unchanged, including the two-column chapter from 960px. The contents page and Chapters 1–4 are covered. The citation version is unchanged.

@@ -534,7 +534,7 @@ body.viz-app.is-catalog-document .viz-rail {
     padding: 0;
     border-right: 0;
     border-bottom: 1px solid #000000;
-    background: #ffffff;
+    background-color: #ffffff;
 }
 
 body.viz-app.is-catalog-document .viz-rail:not(.is-collapsed) {
@@ -588,7 +588,7 @@ body.viz-app.is-catalog-document button.catalog-menu-toggle {
     border: 0;
     border-top: 1px solid #000000;
     border-radius: 0 !important;
-    background: #ffffff;
+    background-color: transparent;
     background-image: none;
     box-shadow: none;
     color: #000000;
@@ -639,9 +639,31 @@ body.viz-app.is-catalog-document .sub-category-section[id] {
     scroll-margin-top: calc(var(--catalog-menu-top, 4rem) + 45px + 0.5rem);
 }
 
+/* The wide rail is clear, so the page sheet shows through it. This
+   bar has to be opaque or the cards show through while it sticks.
+   It paints that same sheet: the same ink, the same 28px cell, fixed
+   to the window so the lines sit where they do on the wide rail. */
 html.viz-notebook body.viz-app.is-catalog-document .viz-rail {
     padding-left: 0;
     background-color: var(--notebook-paper) !important;
+    background-image:
+        linear-gradient(to right, var(--notebook-ink) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--notebook-ink) 1px, transparent 1px) !important;
+    background-size: var(--notebook-cell) var(--notebook-cell) !important;
+    background-repeat: repeat !important;
+    background-attachment: fixed !important;
+}
+
+html.viz-notebook body.viz-app.is-catalog-document button.catalog-menu-toggle {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+@media (forced-colors: active) {
+    html.viz-notebook body.viz-app.is-catalog-document .viz-rail {
+        background-image: none !important;
+        background-color: Canvas !important;
+    }
 }
 
 html.viz-notebook body.viz-app.is-catalog-document .viz-rail::before {
