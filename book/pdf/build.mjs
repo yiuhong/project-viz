@@ -753,7 +753,7 @@ function wireFrontMatter(front, nav) {
         html = html.replace('aria-label="Copyright and citation">', 'aria-label="Copyright and citation"><span id="dest-copyright"></span>');
         html = html.replace('aria-label="Title page">', 'aria-label="Title page"><span id="dest-title"></span>');
         if (html.includes('class="toc"')) {
-            html = linkListItems(html, "front", ["dest-ai", intro.dest], used.front);
+            html = linkListItems(html, "front", ["dest-ai", "dest-preface", intro.dest], used.front);
             html = linkListItems(html, "chapter", chapters, used.chapter);
             html = linkListItems(html, "section", sections, used.section);
             html = linkListItems(html, "refs", refs, used.refs);
@@ -767,7 +767,7 @@ function wireFrontMatter(front, nav) {
         return html;
     });
     const expect = [
-        ["contents front matter", used.front.i, 2],
+        ["contents front matter", used.front.i, 3],
         ["contents chapters", used.chapter.i, chapters.length],
         ["contents sections", used.section.i, sections.length],
         ["contents references", used.refs.i, refs.length],
@@ -829,12 +829,12 @@ function renderBody(page, em) {
 
 function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman, nav, em) {
     const front = wireFrontMatter(frontHtml, nav).map((article) => {
-        if (article.includes('aria-label="Preface draft"')) {
+        if (article.includes('aria-label="Preface"')) {
             return article.replace('<div class="folio">ix</div>', `<div class="folio">${prefaceRoman}</div>`);
         }
         return article;
     });
-    const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface draft"'));
+    const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface"'));
     if (prefaceAt < 0) throw new Error("Preface page not found in front matter");
     const articles = [coverHtml];
     for (let index = 0; index < front.length; index++) {
@@ -960,6 +960,20 @@ function assertBackMatterPrint(layout, blocks, figures) {
     if (layout.wideNotation && layout.wideNotation.length) {
         throw new Error(`Notation overflows the measure: ${layout.wideNotation.join(" | ")}`);
     }
+    const preface = layout.preface;
+    if (!preface) throw new Error("Preface page was not printed");
+    if (preface.head) throw new Error("Preface opening has a running head");
+    if (!preface.opening) throw new Error("Preface opening is not treated as a front-matter opening");
+    if (!/^[ivx]+$/.test(preface.folio)) throw new Error(`Preface folio is not roman (${preface.folio})`);
+    if (preface.toc !== "Preface") throw new Error("Contents does not link to the Preface");
+    const prefaceText = [
+        "From my learning and teaching experience in psychology, it is clear that understanding statistical concepts is challenging.",
+        "I have also found that visualisations are often effective in making complicated ideas intuitive.",
+    ];
+    for (const sentence of prefaceText) {
+        if (!preface.text.includes(sentence)) throw new Error(`Preface is missing the author’s sentence: ${sentence.slice(0, 48)}`);
+    }
+    if (preface.text.includes("draft for Yiu Hong Ko")) throw new Error("The draft preface banner is still printed");
 }
 
 async function main() {
@@ -1015,7 +1029,7 @@ async function main() {
             const cover = extractArticles(readFileSync(path.join(HERE, "sources", "cover.html"), "utf8"));
             const front = extractArticles(readFileSync(path.join(HERE, "sources", "front-matter.html"), "utf8"));
             if (cover.length !== 1) throw new Error("Cover source should be one page");
-            const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface draft"'));
+            const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface"'));
             if (prefaceAt < 0) throw new Error("Preface page not found in front matter");
             const bodyStart = 1 + prefaceAt + filled.length + 1;
             const destPage = new Map();
@@ -1180,6 +1194,18 @@ async function main() {
                         bad: !!term.closest("h1, h2, h3, figcaption, .book-label, .book-subhead, .connection-formula-line, .formula-text"),
                     })),
                     citationHits: ((document.querySelector(".copyright") || {}).textContent || "").match(/Version 0\\.1\\.8/g)?.length || 0,
+                    preface: (() => {
+                        const page = document.querySelector('article[aria-label="Preface"]');
+                        if (!page) return null;
+                        const link = document.querySelector('.toc a[href="#dest-preface"]');
+                        return {
+                            head: !!page.querySelector(".running-head"),
+                            folio: page.querySelector(".folio") ? page.querySelector(".folio").textContent.trim() : "",
+                            text: (page.textContent || "").replace(/\\u00ad/g, ""),
+                            toc: link ? link.textContent : "",
+                            opening: page.classList.contains("opening"),
+                        };
+                    })(),
                     wideNotation: [...document.querySelectorAll(".formula-text, .symbol")].filter((el) => el.scrollWidth > el.clientWidth + 2).map((el) => el.textContent).slice(0, 4),
                 };
             })()`);
