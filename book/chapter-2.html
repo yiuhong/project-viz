@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="../assets/connection-page.css">
     <link rel="stylesheet" href="../assets/notebook.css">
     <link rel="stylesheet" href="book.css">
+    <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
     <script>
         (function () {
             try {
@@ -90,10 +91,10 @@
 <p>A statistical claim is built in levels. A parameter is a fixed rule of the process. The process produces one outcome. A <em class="key-term">random variable</em> turns that outcome into a number. The distribution is the pattern of those numbers. Inference uses the sample to say something about the parameter you cannot see.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li>parameter θ fixes the process</li>
-<li><span class="connection-formula-line">X : Ω → ℝ</span><span class="connection-gloss-line">a random variable turns an outcome into a number.</span><span class="connection-symbols-line">X is that number, Ω is the set of outcomes, and ℝ is the real numbers.</span></li>
-<li><span class="connection-formula-line">μ = E[X],  σ² = Var(X)</span><span class="connection-gloss-line">the mean and the variance of X.</span><span class="connection-symbols-line">E[X] is the expected value, the long-run average, and Var(X) is the average squared deviation from it.</span></li>
-<li><span class="connection-formula-line">X̄ ± 1.96 · (s / √M)</span><span class="connection-gloss-line">an interval for the mean from one sample.</span><span class="connection-symbols-line">X̄ is the sample mean, s the sample standard deviation, M how many observations, and 1.96 the normal cutoff for about 95%.</span></li>
+<li><span class="connection-formula-line">parameter $\theta$ fixes the process</span></li>
+<li><span class="connection-formula-line">$$X : \Omega \to \mathbb{R}$$</span><span class="connection-gloss-line">a random variable turns an outcome into a number.</span><span class="connection-symbols-line">X is that number, Ω is the set of outcomes, and ℝ is the real numbers.</span></li>
+<li><span class="connection-formula-line">$$\mu = \mathrm{E}[X],\quad \sigma^2 = \mathrm{Var}(X)$$</span><span class="connection-gloss-line">the mean and the variance of X.</span><span class="connection-symbols-line">E[X] is the expected value, the long-run average, and Var(X) is the average squared deviation from it.</span></li>
+<li><span class="connection-formula-line">$$\bar{X} \pm 1.96 \cdot \frac{s}{\sqrt{M}}$$</span><span class="connection-gloss-line">an interval for the mean from one sample.</span><span class="connection-symbols-line">X̄ is the sample mean, s the sample standard deviation, M how many observations, and 1.96 the normal cutoff for about 95%.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>A random walk and a series of coin tosses are drawn as five levels at once. You see the parameter, the process as it unfolds, the number taken from one outcome, the distribution of those numbers, and the inference that tries to recover the parameter. You can step one outcome at a time, or let the outcomes play.</p>
@@ -129,9 +130,9 @@
 <p>Many descriptions of data end by asking whether the shape looks like a familiar smooth curve. The <em class="key-term">normal distribution</em> is one such curve, fixed by a center and a spread. Putting the curve together shows what the model is made of.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">f(x) = (1 / (σ√(2π))) exp(−(x − μ)² / (2σ²))</span><span class="connection-gloss-line">the height of the normal curve at x.</span><span class="connection-symbols-line">x is a point on the axis, μ the center, σ the spread, π is pi, and exp is the exponential.</span></li>
-<li>μ = center</li>
-<li>σ = spread</li>
+<li><span class="connection-formula-line">$$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$</span><span class="connection-gloss-line">the height of the normal curve at x.</span><span class="connection-symbols-line">x is a point on the axis, μ the center, σ the spread, π is pi, and exp is the exponential.</span></li>
+<li><span class="connection-formula-line">$\mu = \text{center}$</span></li>
+<li><span class="connection-formula-line">$\sigma = \text{spread}$</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>The normal curve is assembled in stages on one graph. It begins as an exponential that runs away on one side, then as a peak that falls on both sides of the center, then as a smooth bell. Spread and center come in after that, and the last stage holds the area under the curve at 1, however wide or shifted the bell is.</p>
@@ -167,9 +168,9 @@
 <p>The normal curve is one model among many. This map places sixteen common distributions in five neighborhoods and draws three kinds of link: a special case that fixes a parameter, a transformation or a sum, and a limit. Binomial(n, p) with n = 1 is Bernoulli(p). As n grows and np settles on λ, the binomial count approaches Poisson(λ). As n grows, the binomial count also approaches a normal curve, the shape the previous step built. That limit is the de Moivre–Laplace theorem: de Moivre (1738), The doctrine of chances (2nd ed.), and Laplace (1812), Théorie analytique des probabilités.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">Binomial(1, p) = Bernoulli(p)</span><span class="connection-gloss-line">one trial with success chance p is a Bernoulli trial.</span><span class="connection-symbols-line">p is that chance.</span></li>
-<li><span class="connection-formula-line">Binomial(n, p) → Poisson(λ) as n → ∞ and np → λ</span><span class="connection-gloss-line">the binomial count approaches a Poisson count as the trials grow and the mean np settles on λ.</span><span class="connection-symbols-line">n is how many trials, p the success chance, and λ the Poisson mean.</span></li>
-<li><span class="connection-formula-line">Binomial(n, p) → Normal as n → ∞ (de Moivre–Laplace)</span><span class="connection-gloss-line">with many trials the same count approaches a normal curve.</span><span class="connection-symbols-line">n is how many trials, and p is the success chance.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{Binomial}(1, p) = \mathrm{Bernoulli}(p)$$</span><span class="connection-gloss-line">one trial with success chance p is a Bernoulli trial.</span><span class="connection-symbols-line">p is that chance.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{Binomial}(n, p) \to \mathrm{Poisson}(\lambda) \text{ as } n \to \infty \text{ and } np \to \lambda$$</span><span class="connection-gloss-line">the binomial count approaches a Poisson count as the trials grow and the mean np settles on λ.</span><span class="connection-symbols-line">n is how many trials, p the success chance, and λ the Poisson mean.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{Binomial}(n, p) \to \mathrm{Normal} \text{ as } n \to \infty$$ (de Moivre–Laplace)</span><span class="connection-gloss-line">with many trials the same count approaches a normal curve.</span><span class="connection-symbols-line">n is how many trials, and p is the success chance.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>Filter a neighborhood, or select a distribution and read its links: a special case, a transform, or a limit.</p>
@@ -206,10 +207,10 @@
 <p>A coin toss is a <em class="key-term">Bernoulli trial</em>: two outcomes, the same chance of heads every time, and no memory of the tosses before it. The trial and the binomial count are the model in Bernoulli (1713), Ars conjectandi. Count the heads in n tosses and that count is binomial, the sum of those trials. The bars are the exact probabilities.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">Xᵢ ~ Bernoulli(p),  P(Xᵢ = 1) = p</span><span class="connection-gloss-line">one trial.</span><span class="connection-symbols-line">Xᵢ is 1 for a success and 0 otherwise, and p is the chance of success.</span></li>
-<li><span class="connection-formula-line">X = X₁ + … + Xₙ ~ Binomial(n, p)</span><span class="connection-gloss-line">the count of successes in n trials.</span><span class="connection-symbols-line">Each Xᵢ is one trial, n is how many, and p is the chance of success on each.</span></li>
-<li><span class="connection-formula-line">P(X = k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ</span><span class="connection-gloss-line">the chance of exactly k successes.</span><span class="connection-symbols-line">C(n, k) is the number of ways to place those k successes in n trials, and p is the chance of one success.</span></li>
-<li><span class="connection-formula-line">μ = np,  σ = √(np(1 − p))</span><span class="connection-gloss-line">the mean and the standard deviation of that count.</span><span class="connection-symbols-line">n is how many trials, and p is the chance of success.</span></li>
+<li><span class="connection-formula-line">$$X_i \sim \mathrm{Bernoulli}(p),\quad P(X_i = 1) = p$$</span><span class="connection-gloss-line">one trial.</span><span class="connection-symbols-line">Xᵢ is 1 for a success and 0 otherwise, and p is the chance of success.</span></li>
+<li><span class="connection-formula-line">$$X = X_1 + \cdots + X_n \sim \mathrm{Binomial}(n, p)$$</span><span class="connection-gloss-line">the count of successes in n trials.</span><span class="connection-symbols-line">Each Xᵢ is one trial, n is how many, and p is the chance of success on each.</span></li>
+<li><span class="connection-formula-line">$$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$$</span><span class="connection-gloss-line">the chance of exactly k successes.</span><span class="connection-symbols-line">C(n, k) is the number of ways to place those k successes in n trials, and p is the chance of one success.</span></li>
+<li><span class="connection-formula-line">$$\mu = np,\quad \sigma = \sqrt{np(1 - p)}$$</span><span class="connection-gloss-line">the mean and the standard deviation of that count.</span><span class="connection-symbols-line">n is how many trials, and p is the chance of success.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>Set how many coins there are and the chance of heads. One trial shows that sequence of tosses. Many trials mark how often each number of heads appeared, and those marks settle onto the bars, which are the exact binomial probabilities.</p>
@@ -245,10 +246,10 @@
 <p>A coin toss fixes the number of trials and counts the successes. A <em class="key-term">Poisson process</em> fixes a stretch of time and counts arrivals that have no memory of one another. The count distribution is the one in Poisson (1837), Recherches sur la probabilité des jugements en matière criminelle et en matière civile. The waiting time between arrivals is exponential with the same rate, and the count in an interval of length t is Poisson(λt). Chop that interval into many short bins and each bin is nearly a Bernoulli trial. As the bins get finer, the binomial count approaches the Poisson count.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">N(t) ~ Poisson(λt)</span><span class="connection-gloss-line">the number of arrivals in a window of length t.</span><span class="connection-symbols-line">λ is the rate, arrivals per unit of time.</span></li>
-<li><span class="connection-formula-line">P(N(t) = k) = e<sup>−λt</sup> (λt)<sup>k</sup> / k!</span><span class="connection-gloss-line">the chance of exactly k arrivals.</span><span class="connection-symbols-line">λt is the mean count, e is the exponential base, and k! is k factorial: 1 × 2 × … × k, and 0! = 1.</span></li>
-<li><span class="connection-formula-line">μ = λt</span><span class="connection-gloss-line">the mean number of arrivals.</span><span class="connection-symbols-line">λ is the rate per unit of time, and t is the length of the window.</span></li>
-<li><span class="connection-formula-line">Binomial(n, μ/n) → Poisson(μ) as n → ∞</span><span class="connection-gloss-line">split the window into n bins and the binomial count approaches the Poisson count.</span><span class="connection-symbols-line">μ is the mean count, and n is how many bins.</span></li>
+<li><span class="connection-formula-line">$$N(t) \sim \mathrm{Poisson}(\lambda t)$$</span><span class="connection-gloss-line">the number of arrivals in a window of length t.</span><span class="connection-symbols-line">λ is the rate, arrivals per unit of time.</span></li>
+<li><span class="connection-formula-line">$$P(N(t) = k) = \frac{e^{-\lambda t}(\lambda t)^k}{k!}$$</span><span class="connection-gloss-line">the chance of exactly k arrivals.</span><span class="connection-symbols-line">λt is the mean count, e is the exponential base, and k! is k factorial: 1 × 2 × … × k, and 0! = 1.</span></li>
+<li><span class="connection-formula-line">$$\mu = \lambda t$$</span><span class="connection-gloss-line">the mean number of arrivals.</span><span class="connection-symbols-line">λ is the rate per unit of time, and t is the length of the window.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{Binomial}(n, \mu/n) \to \mathrm{Poisson}(\mu) \text{ as } n \to \infty$$</span><span class="connection-gloss-line">split the window into n bins and the binomial count approaches the Poisson count.</span><span class="connection-symbols-line">μ is the mean count, and n is how many bins.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>Set the rate and the window and watch the arrivals. The bars are the Poisson probabilities, and a finer binomial count approaches them.</p>
@@ -284,9 +285,9 @@
 <p>Each bead on a Galton board takes a left or right bounce at every peg, the same Bernoulli trial as a coin toss. The bin it reaches is the count of right bounces, a binomial sum of independent steps. With more rows, those counts pile up into a bell shape, and the binomial distribution approximates a normal distribution. The board is the quincunx in Galton (1889), Natural inheritance.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">X = X₁ + … + Xₙ ~ Binomial(n, p)</span><span class="connection-gloss-line">the bin is a count of right bounces.</span><span class="connection-symbols-line">Each Xᵢ is one bounce, n is the number of rows, and p is the chance of a right bounce.</span></li>
-<li><span class="connection-formula-line">μ = np,  σ = √(np(1 − p))</span><span class="connection-gloss-line">the mean and the standard deviation of that count of bounces.</span><span class="connection-symbols-line">n is the number of rows, and p is the chance of a right bounce.</span></li>
-<li><span class="connection-formula-line">P(X = k) ≈ (1 / (σ√(2π))) exp(−(k − μ)² / (2σ²))</span><span class="connection-gloss-line">with many rows, the chance of bin k is about this normal height.</span><span class="connection-symbols-line">k is the bin, μ the mean count, σ its spread, π is pi, and exp is the exponential.</span></li>
+<li><span class="connection-formula-line">$$X = X_1 + \cdots + X_n \sim \mathrm{Binomial}(n, p)$$</span><span class="connection-gloss-line">the bin is a count of right bounces.</span><span class="connection-symbols-line">Each Xᵢ is one bounce, n is the number of rows, and p is the chance of a right bounce.</span></li>
+<li><span class="connection-formula-line">$$\mu = np,\quad \sigma = \sqrt{np(1 - p)}$$</span><span class="connection-gloss-line">the mean and the standard deviation of that count of bounces.</span><span class="connection-symbols-line">n is the number of rows, and p is the chance of a right bounce.</span></li>
+<li><span class="connection-formula-line">$$P(X = k) \approx \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(k - \mu)^2}{2\sigma^2}\right)$$</span><span class="connection-gloss-line">with many rows, the chance of bin k is about this normal height.</span><span class="connection-symbols-line">k is the bin, μ the mean count, σ its spread, π is pi, and exp is the exponential.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>Beads fall through rows of pegs. You can let them flow or drop a burst, change the number of rows, and change the chance of a right bounce. Each bead’s bin is its count of right bounces. Marks show the exact binomial probabilities, and a normal curve is drawn over the same bins; more rows pull the pile toward that bell.</p>
@@ -320,14 +321,14 @@
 <h3>Central Limit Theorem (CLT)</h3>
 <p class="book-subhead">Many means, one curve</p>
 <p class="book-label">Why</p>
-<p>A single sample mean is one summary of one set of numbers. If you imagine drawing many samples of the same size, those means themselves form a distribution. As each sample gets larger, that distribution of means settles toward a normal curve, whatever shape the raw observations had. The <em class="key-term">central limit theorem</em> is that statement about means. The spread of those means is the <em class="key-term">standard error</em>, σ / √n, so a larger sample pulls them in tighter.</p>
+<p>A single sample mean is one summary of one set of numbers. If you imagine drawing many samples of the same size, those means themselves form a distribution. As each sample gets larger, that distribution of means settles toward a normal curve, whatever shape the raw observations had. The <em class="key-term">central limit theorem</em> is that statement about means. The spread of those means is the <em class="key-term">standard error</em>, $\sigma/\sqrt{n}$, so a larger sample pulls them in tighter.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">X̄ ≈ N(μ, σ²/n) for large n</span><span class="connection-gloss-line">the distribution of the sample mean is about normal.</span><span class="connection-symbols-line">X̄ is that mean, μ and σ the population mean and standard deviation, n the sample size, and N(mean, variance) a normal curve.</span></li>
-<li><span class="connection-formula-line">SE = σ / √n</span><span class="connection-gloss-line">the standard error: how widely those means spread.</span><span class="connection-symbols-line">σ is the population standard deviation, and n is the sample size.</span></li>
+<li><span class="connection-formula-line">$$\bar{X} \approx N\left(\mu, \frac{\sigma^2}{n}\right) \text{ for large } n$$</span><span class="connection-gloss-line">the distribution of the sample mean is about normal.</span><span class="connection-symbols-line">X̄ is that mean, μ and σ the population mean and standard deviation, n the sample size, and N(mean, variance) a normal curve.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{SE} = \frac{\sigma}{\sqrt{n}}$$</span><span class="connection-gloss-line">the standard error: how widely those means spread.</span><span class="connection-symbols-line">σ is the population standard deviation, and n is the sample size.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Choose the population’s shape — skewed, flat, bell-shaped, or two peaks — and a sample size, then draw many samples. One plot is the population. The other is the pile of sample means, which narrows and settles toward a normal curve as each sample gets larger. This simulation uses the population standard deviation. With one real sample, that spread is estimated by s / √n.</p>
+<p>Choose the population’s shape — skewed, flat, bell-shaped, or two peaks — and a sample size, then draw many samples. One plot is the population. The other is the pile of sample means, which narrows and settles toward a normal curve as each sample gets larger. This simulation uses the population standard deviation. With one real sample, that spread is estimated by $s/\sqrt{n}$.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/central_limit_theorem.html">
 <span class="book-still-media">
@@ -350,20 +351,20 @@
 </div>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>Those means settle toward a normal curve, and the spread written on that curve is σ / √n, taken from the population. Horowitz’s classroom simulation draws samples of 10 again and again so the pile of means can be watched, and each sample estimates that spread with s / √n.</p>
+<p>Those means settle toward a normal curve, and the spread written on that curve is $\sigma/\sqrt{n}$, taken from the population. Horowitz’s classroom simulation draws samples of 10 again and again so the pile of means can be watched, and each sample estimates that spread with $s/\sqrt{n}$.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-horowitz-1974-simulation-CLT" data-book-section>
 <h3>Horowitz (1974) CLT Simulation</h3>
 <p class="book-subhead">Watching sample means accumulate</p>
 <p class="book-label">Why</p>
-<p>The central limit theorem is easier to trust when you can watch sample means accumulate. Horowitz’s 1974 classroom simulation draws samples of 10 again and again from about 1,000 scores, roughly N(50, 15.8); the collection of sample means takes on a normal shape. The spread of those means is about σ / √10. Each sample also estimates that spread with s / √n, and the average of those estimates settles near it (Horowitz, 1974, pp. 179–182).</p>
+<p>The central limit theorem is easier to trust when you can watch sample means accumulate. Horowitz’s 1974 classroom simulation draws samples of 10 again and again from about 1,000 scores, roughly $N(50, 15.8)$; the collection of sample means takes on a normal shape. The spread of those means is about $\sigma/\sqrt{10}$. Each sample also estimates that spread with $s/\sqrt{n}$, and the average of those estimates settles near it (Horowitz, 1974, pp. 179–182).</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">X̄ₙ → N(μ, σ²/n) as n grows</span><span class="connection-gloss-line">the distribution of the sample mean approaches a normal curve.</span><span class="connection-symbols-line">X̄ₙ is the mean of n scores, μ and σ the population mean and standard deviation, and n the sample size.</span></li>
+<li><span class="connection-formula-line">$$\bar{X}_n \to N\left(\mu, \frac{\sigma^2}{n}\right) \text{ as } n \text{ grows}$$</span><span class="connection-gloss-line">the distribution of the sample mean approaches a normal curve.</span><span class="connection-symbols-line">X̄ₙ is the mean of n scores, μ and σ the population mean and standard deviation, and n the sample size.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>About 1,000 scores are on the page, and each draw takes 10 of them with replacement. You see the population, that sample, and the growing pile of sample means. Each sample’s s / √n estimates the spread of those means.</p>
+<p>About 1,000 scores are on the page, and each draw takes 10 of them with replacement. You see the population, that sample, and the growing pile of sample means. Each sample’s $s/\sqrt{n}$ estimates the spread of those means.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/horowitz_1974_simulation_CLT.html">
 <span class="book-still-media">
@@ -386,7 +387,7 @@
 </div>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>Those sample means settle into a normal shape, and each sample’s s / √n estimates the spread of the means. The spread has its own sampling story. Independent standard normals, squared and added, follow a chi-square curve, and the number of squares is the degrees of freedom.</p>
+<p>Those sample means settle into a normal shape, and each sample’s $s/\sqrt{n}$ estimates the spread of the means. The spread has its own sampling story. Independent standard normals, squared and added, follow a chi-square curve, and the number of squares is the degrees of freedom.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-chi-square-distribution" data-book-section>
@@ -396,9 +397,9 @@
 <p>Not every sampling story is about a mean. Square independent standard normal draws and add them up; the sum follows a chi-square distribution, the usual sampling model for a variance. The degrees of freedom are how many squares went in: one square spikes at zero, and further squares move the curve to the right. The same page can drop a sum of squared count residuals onto that curve. That mark is still one draw from the sampling distribution, not a test of a model.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">χ²<sub>ν</sub> = Z₁² + … + Z<sub>ν</sub>²</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
-<li><span class="connection-formula-line">Zᵢ ~ N(0, 1), independent</span><span class="connection-gloss-line">each draw is a standard normal, and the draws are independent.</span><span class="connection-symbols-line">Zᵢ is one draw, and N(0, 1) has mean 0 and variance 1.</span></li>
-<li>ν = number of squared normals</li>
+<li><span class="connection-formula-line">$$\chi^2_\nu = Z_1^2 + \cdots + Z_\nu^2$$</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
+<li><span class="connection-formula-line">$$Z_i \sim N(0, 1),\ \text{independent}$$</span><span class="connection-gloss-line">each draw is a standard normal, and the draws are independent.</span><span class="connection-symbols-line">Zᵢ is one draw, and N(0, 1) has mean 0 and variance 1.</span></li>
+<li><span class="connection-formula-line">$\nu =$ number of squared normals</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>Set the degrees of freedom and draw samples. Each draw squares that many standard normals and adds them; the histogram is those sums, set against the chi-square curve. One square piles up near zero, and further squares move the pile to the right. The counts case places a sum of squared count residuals on the same curve.</p>
@@ -434,8 +435,8 @@
 <p>A confidence interval is a range computed from a sample. In the target analogy the unknown value stays fixed and each interval is a shot, so the stated percentage describes the procedure over many samples — not the chance that this one interval covers that value.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">CI = X̄ ± z* · (σ / √n)</span><span class="connection-gloss-line">an interval around the sample mean.</span><span class="connection-symbols-line">X̄ is that mean, z* the normal cutoff for the stated percentage, σ the population standard deviation, and n the sample size.</span></li>
-<li><span class="connection-formula-line">coverage ≈ 1 − α over repeated samples</span><span class="connection-gloss-line">the share of repeated intervals that hit the fixed value.</span><span class="connection-symbols-line">α is the share that miss.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{CI} = \bar{X} \pm z^* \cdot \frac{\sigma}{\sqrt{n}}$$</span><span class="connection-gloss-line">an interval around the sample mean.</span><span class="connection-symbols-line">X̄ is that mean, z* the normal cutoff for the stated percentage, σ the population standard deviation, and n the sample size.</span></li>
+<li><span class="connection-formula-line">coverage $\approx 1 - \alpha$ over repeated samples</span><span class="connection-gloss-line">the share of repeated intervals that hit the fixed value.</span><span class="connection-symbols-line">α is the share that miss.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>The same interval is shown in three pictures. Many samples show where means land around a fixed true value. One sample shows a single interval aimed at that value. A long run counts how many intervals cross it. The shooter’s skill and the stated percentage, about 68%, 95%, or 99.7%, change how wide each interval is.</p>
@@ -472,9 +473,9 @@
 <p>This is the same curve as in the sampling section: square independent standard normals and add them, and the degrees of freedom are how many squares went in. One square spikes at zero, and further squares move the curve to the right. A sum of squared count residuals can sit on that curve. The mark is still one draw from the sampling distribution. Goodness-of-fit will keep a mark like that and ask whether it sits past a critical value.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">χ²<sub>ν</sub> = Z₁² + … + Z<sub>ν</sub>²</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
-<li><span class="connection-formula-line">Zᵢ ~ N(0, 1), independent</span><span class="connection-gloss-line">each draw is a standard normal, and the draws are independent.</span><span class="connection-symbols-line">Zᵢ is one draw, and N(0, 1) has mean 0 and variance 1.</span></li>
-<li>ν = number of squared normals</li>
+<li><span class="connection-formula-line">$$\chi^2_\nu = Z_1^2 + \cdots + Z_\nu^2$$</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
+<li><span class="connection-formula-line">$$Z_i \sim N(0, 1),\ \text{independent}$$</span><span class="connection-gloss-line">each draw is a standard normal, and the draws are independent.</span><span class="connection-symbols-line">Zᵢ is one draw, and N(0, 1) has mean 0 and variance 1.</span></li>
+<li><span class="connection-formula-line">$\nu =$ number of squared normals</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>The degrees of freedom and the histogram are the sampling picture again. Each draw squares that many standard normals and sets the sum against the chi-square curve. The counts case is the piece this path keeps: one sum of squared count residuals, marked on the curve, not yet compared with a critical value.</p>
@@ -510,9 +511,9 @@
 <p>Give each of those normals a spread, and the sum of squares is squared distance from a bullseye. A dart from a Gaussian cloud lands on a rail, a board, or in a chamber. Unequal spreads stretch the cloud, and each axis keeps its own weight: a generalised chi-square. Equal spreads make circles, and the squared distance is one variance times a standard chi-square. Divide each axis by its spread and the squared distance is the standard chi-square from the previous step.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">Q = σ<sub>1</sub>² Z<sub>1</sub>² + … + σ<sub>ν</sub>² Z<sub>ν</sub>²</span><span class="connection-gloss-line">squared distance from the bullseye when each axis has its own spread.</span><span class="connection-symbols-line">Q is that distance, σ<sub>1</sub>² the variance on the first axis, Z<sub>1</sub> a standard normal on that axis, and ν how many axes.</span></li>
-<li><span class="connection-formula-line">equal spreads: Q = σ² χ²<sub>ν</sub></span><span class="connection-gloss-line">when every axis has the same spread, the distance is that variance times a standard chi-square.</span><span class="connection-symbols-line">σ² is the shared variance, and ν is how many axes.</span></li>
-<li><span class="connection-formula-line">divide each axis by its spread: Q = Z<sub>1</sub>² + … + Z<sub>ν</sub>²</span><span class="connection-gloss-line">after scaling each axis by its spread, the distance is a standard chi-square.</span><span class="connection-symbols-line">Each Z is a standard normal, and ν is how many axes.</span></li>
+<li><span class="connection-formula-line">$$Q = \sigma_1^2 Z_1^2 + \cdots + \sigma_\nu^2 Z_\nu^2$$</span><span class="connection-gloss-line">squared distance from the bullseye when each axis has its own spread.</span><span class="connection-symbols-line">Q is that distance, σ<sub>1</sub>² the variance on the first axis, Z<sub>1</sub> a standard normal on that axis, and ν how many axes.</span></li>
+<li><span class="connection-formula-line">equal spreads: $$Q = \sigma^2 \chi^2_\nu$$</span><span class="connection-gloss-line">when every axis has the same spread, the distance is that variance times a standard chi-square.</span><span class="connection-symbols-line">σ² is the shared variance, and ν is how many axes.</span></li>
+<li><span class="connection-formula-line">divide each axis by its spread: $$Q = Z_1^2 + \cdots + Z_\nu^2$$</span><span class="connection-gloss-line">after scaling each axis by its spread, the distance is a standard chi-square.</span><span class="connection-symbols-line">Each Z is a standard normal, and ν is how many axes.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>A dart is thrown from a Gaussian cloud at a bullseye, on a rail, a board, or in space. You choose one, two, or three axes, and whether the spreads on those axes match. The squared distance is read as a generalised chi-square, a scaled chi-square, or a standard chi-square, and repeated throws fill out the distribution of that distance.</p>
@@ -548,13 +549,13 @@
 <p>A category from a coin or a die is a binomial count. The expected count is np, and the central limit theorem approximates that count with a normal curve. Dividing the error by the binomial standard deviation produces a z score. With two categories the errors are opposites, so the squared z equals Pearson’s chi-square and there is 1 degree of freedom. With more categories the counts are tied, so the degrees of freedom are k − 1, and one squared z is not that category’s Pearson cell: the squared z divides by E(1 − p), and the cell divides by E. The cells add to the chi-square. Cochran’s rule asks that every expected count be at least 5 before those curves are trusted. Pearson’s criterion is Pearson (1900), On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The expected-count check is Cochran (1954), Some methods for strengthening the common χ² tests.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">Eᵢ = n pᵢ</span><span class="connection-gloss-line">the count the model expects in category i.</span><span class="connection-symbols-line">n is how many trials, and pᵢ is the model’s chance for that category.</span></li>
-<li><span class="connection-formula-line">Zᵢ = (Oᵢ − Eᵢ) / √(n pᵢ (1 − pᵢ))</span><span class="connection-gloss-line">that count, scaled into a z score.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, n how many trials, and pᵢ the category’s chance.</span></li>
-<li><span class="connection-formula-line">Pearson cell = (Oᵢ − Eᵢ)² / Eᵢ</span><span class="connection-gloss-line">that category’s contribution to the chi-square.</span><span class="connection-symbols-line">Oᵢ is the observed count, and Eᵢ is the expected count.</span></li>
-<li><span class="connection-formula-line">χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ,   df = k − 1</span><span class="connection-gloss-line">the cells add to a chi-square, with degrees of freedom one less than the categories.</span><span class="connection-symbols-line">Oᵢ is observed, Eᵢ expected, df degrees of freedom, k how many categories, and Σ adds the cells.</span></li>
-<li><span class="connection-formula-line">k = 2: Z² = χ²</span><span class="connection-gloss-line">with two categories, the squared z equals the chi-square.</span><span class="connection-symbols-line">k is how many categories.</span></li>
-<li><span class="connection-formula-line">k &gt; 2: Z² divides by Eᵢ(1 − pᵢ)</span><span class="connection-gloss-line">with more categories the squared z uses the binomial variance, so it is not the Pearson cell.</span><span class="connection-symbols-line">Eᵢ is the expected count, and pᵢ is the category’s chance.</span></li>
-<li><span class="connection-formula-line">Cochran: each Eᵢ ≥ 5</span><span class="connection-gloss-line">trust the normal and chi-square curves when every expected count is at least 5.</span><span class="connection-symbols-line">Eᵢ is the expected count.</span></li>
+<li><span class="connection-formula-line">$$E_i = np_i$$</span><span class="connection-gloss-line">the count the model expects in category i.</span><span class="connection-symbols-line">n is how many trials, and pᵢ is the model’s chance for that category.</span></li>
+<li><span class="connection-formula-line">$$Z_i = \frac{O_i - E_i}{\sqrt{np_i(1 - p_i)}}$$</span><span class="connection-gloss-line">that count, scaled into a z score.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, n how many trials, and pᵢ the category’s chance.</span></li>
+<li><span class="connection-formula-line">$$\text{Pearson cell} = \frac{(O_i - E_i)^2}{E_i}$$</span><span class="connection-gloss-line">that category’s contribution to the chi-square.</span><span class="connection-symbols-line">Oᵢ is the observed count, and Eᵢ is the expected count.</span></li>
+<li><span class="connection-formula-line">$$\chi^2 = \sum \frac{(O_i - E_i)^2}{E_i},\quad \mathrm{df} = k - 1$$</span><span class="connection-gloss-line">the cells add to a chi-square, with degrees of freedom one less than the categories.</span><span class="connection-symbols-line">Oᵢ is observed, Eᵢ expected, df degrees of freedom, k how many categories, and Σ adds the cells.</span></li>
+<li><span class="connection-formula-line">$$k = 2:\ Z^2 = \chi^2$$</span><span class="connection-gloss-line">with two categories, the squared z equals the chi-square.</span><span class="connection-symbols-line">k is how many categories.</span></li>
+<li><span class="connection-formula-line">k > 2: $Z^2$ divides by $E_i(1 - p_i)$</span><span class="connection-gloss-line">with more categories the squared z uses the binomial variance, so it is not the Pearson cell.</span><span class="connection-symbols-line">Eᵢ is the expected count, and pᵢ is the category’s chance.</span></li>
+<li><span class="connection-formula-line">Cochran: each $E_i \geq 5$</span><span class="connection-gloss-line">trust the normal and chi-square curves when every expected count is at least 5.</span><span class="connection-symbols-line">Eᵢ is the expected count.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>Draw a coin or a die, standardise one category, and compare its squared z with the Pearson cell. Repeated draws fill the chi-square histogram.</p>
@@ -580,20 +581,20 @@
 </div>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>Repeated draws already drop Σ (O − E)² / E onto the chi-square curve. Goodness-of-fit keeps one of those sums and asks whether it sits past a critical value on the same curve. Past that value, the counts are surprising if the model behind the expected counts is true.</p>
+<p>Repeated draws already drop $\sum \frac{(O - E)^2}{E}$ onto the chi-square curve. Goodness-of-fit keeps one of those sums and asks whether it sits past a critical value on the same curve. Past that value, the counts are surprising if the model behind the expected counts is true.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-chi-square-goodness-of-fit" data-book-section>
 <h3>Pearson’s χ² Goodness-of-Fit</h3>
 <p class="book-subhead">Counts tested against a model</p>
 <p class="book-label">Why</p>
-<p>Pearson’s goodness-of-fit test compares observed counts with the counts a stated model expects. Each category contributes (O − E)² / E, the Pearson cell from the previous step, and the contributions add to a chi-square with k − 1 degrees of freedom. That statistic is one point on the sampling curve from the first step. Past the critical value, the counts are surprising if the model is true. Cochran’s rule still asks that each expected count be at least 5 before that curve is a fair reference. Pearson’s criterion is Pearson (1900), On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The expected-count check is Cochran (1954), Some methods for strengthening the common χ² tests.</p>
+<p>Pearson’s goodness-of-fit test compares observed counts with the counts a stated model expects. Each category contributes $\frac{(O - E)^2}{E}$, the Pearson cell from the previous step, and the contributions add to a chi-square with k − 1 degrees of freedom. That statistic is one point on the sampling curve from the first step. Past the critical value, the counts are surprising if the model is true. Cochran’s rule still asks that each expected count be at least 5 before that curve is a fair reference. Pearson’s criterion is Pearson (1900), On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The expected-count check is Cochran (1954), Some methods for strengthening the common χ² tests.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ</span><span class="connection-gloss-line">observed counts against the counts a model expects, added up.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, and Σ adds the categories.</span></li>
-<li><span class="connection-formula-line">Eᵢ = n pᵢ under the model</span><span class="connection-gloss-line">the count the stated model expects.</span><span class="connection-symbols-line">n is the total count, and pᵢ is the model’s chance for category i.</span></li>
-<li><span class="connection-formula-line">df = k − 1</span><span class="connection-gloss-line">degrees of freedom, one less than the number of categories.</span><span class="connection-symbols-line">k is how many categories.</span></li>
-<li><span class="connection-formula-line">a large χ² falls past the critical value</span><span class="connection-gloss-line">the counts are then surprising if the model is true.</span><span class="connection-symbols-line">χ² is the goodness-of-fit statistic.</span></li>
+<li><span class="connection-formula-line">$$\chi^2 = \sum \frac{(O_i - E_i)^2}{E_i}$$</span><span class="connection-gloss-line">observed counts against the counts a model expects, added up.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, and Σ adds the categories.</span></li>
+<li><span class="connection-formula-line">$$E_i = np_i \text{ under the model}$$</span><span class="connection-gloss-line">the count the stated model expects.</span><span class="connection-symbols-line">n is the total count, and pᵢ is the model’s chance for category i.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{df} = k - 1$$</span><span class="connection-gloss-line">degrees of freedom, one less than the number of categories.</span><span class="connection-symbols-line">k is how many categories.</span></li>
+<li><span class="connection-formula-line">a large $\chi^2$ falls past the critical value</span><span class="connection-gloss-line">the counts are then surprising if the model is true.</span><span class="connection-symbols-line">χ² is the goodness-of-fit statistic.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>Spin a wheel and compare the counts you get with the counts a stated model expects. Each category shows its own contribution to the chi-square, and the sum is marked on the sampling curve. The wheel can match the model, or its true chances can differ from the probabilities the test assumes.</p>
@@ -629,10 +630,10 @@
 <p>The same chi-square compares each observed count with an expected count. In a goodness-of-fit reading the expected counts come from probabilities stated before the sample. Nothing is estimated from the data, so a 2×2 table has 3 degrees of freedom. A test of independence builds those expected counts from the sample’s own row and column totals. Estimating the two margins spends 2 degrees of freedom, and the same four cells are judged on 1 degree of freedom. The sum does not change its form. What changes is where each expected count comes from.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ</span><span class="connection-gloss-line">the same sum of squared gaps.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, and Σ adds the cells.</span></li>
-<li><span class="connection-formula-line">goodness-of-fit: Eᵢ = n pᵢ, and pᵢ is known</span><span class="connection-gloss-line">expected counts from chances stated before the sample.</span><span class="connection-symbols-line">n is the total count, Eᵢ the expected count, and pᵢ that known chance.</span></li>
-<li><span class="connection-formula-line">independence: E = (row total × column total) / n</span><span class="connection-gloss-line">expected counts built from the sample’s own margins.</span><span class="connection-symbols-line">E is the expected count in a cell, and n is the grand total.</span></li>
-<li><span class="connection-formula-line">2×2: df = 3 when pᵢ is known, and df = 1 from the margins</span><span class="connection-gloss-line">four cells, judged on 3 degrees of freedom when the chances are known and on 1 when the margins supply the expected counts.</span><span class="connection-symbols-line">df is degrees of freedom, and pᵢ is a chance stated in advance.</span></li>
+<li><span class="connection-formula-line">$$\chi^2 = \sum \frac{(O_i - E_i)^2}{E_i}$$</span><span class="connection-gloss-line">the same sum of squared gaps.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, and Σ adds the cells.</span></li>
+<li><span class="connection-formula-line">goodness-of-fit: $E_i = np_i$, and $p_i$ is known</span><span class="connection-gloss-line">expected counts from chances stated before the sample.</span><span class="connection-symbols-line">n is the total count, Eᵢ the expected count, and pᵢ that known chance.</span></li>
+<li><span class="connection-formula-line">independence: $$E = \frac{\text{row total} \times \text{column total}}{n}$$</span><span class="connection-gloss-line">expected counts built from the sample’s own margins.</span><span class="connection-symbols-line">E is the expected count in a cell, and n is the grand total.</span></li>
+<li><span class="connection-formula-line">2×2: $\mathrm{df} = 3$ when $p_i$ is known, and $\mathrm{df} = 1$ from the margins</span><span class="connection-gloss-line">four cells, judged on 3 degrees of freedom when the chances are known and on 1 when the margins supply the expected counts.</span><span class="connection-symbols-line">df is degrees of freedom, and pᵢ is a chance stated in advance.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <p>One set of spins fills a 2×2 table from the wheel. Read those same counts as a goodness-of-fit test, with expected counts taken from probabilities stated in advance, or as a test of independence, with expected counts taken from the sample’s own margins. The expected counts, the degrees of freedom, and the curve change together.</p>

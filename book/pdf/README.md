@@ -14,7 +14,7 @@ From the repository root, with Node and Google Chrome:
 node book/pdf/build.mjs
 ```
 
-That writes `book/visual-demonstrations.pdf`. The script:
+That writes `book/visual-demonstrations.pdf`. The script loads KaTeX 0.19.1 through [`assets/vendor-loader.js`](../../assets/vendor-loader.js) and waits until the formulas are typeset and the KaTeX fonts are ready before it measures or prints. The script:
 
 1. Reads `book/index.html` and `book/chapter-1.html` through `book/chapter-4.html`.
 2. Uses the stills already in `book/stills/`, one figure per demonstration, plus the later-page figures named in `book/pdf/extra-figures.json`.
@@ -29,7 +29,7 @@ Self-tests are left out. The interactive pages are not screenshotted again unles
 
 The interior is a bound 6×9 page. Body prose is 10.5pt Crimson Text, line-height 1.3, justified, with a 1.2em first-line indent and English hyphenation (`lang="en-GB"` and `hyphens: auto` on the prose). Headless Chrome hyphenates only when its hyphenation dictionaries are installed, so the build copies `sources/hyphen-data/` into the temporary Chrome profile before it measures or prints. Do not delete that folder.
 
-Margins are mirrored. Odd pages are recto: inner 1.0in, outer 0.8in, top 0.85in, bottom 0.9in. The text measure is 4.2in. The cover keeps its own type inset. Liberation Sans stays on the cover and title-page author line, and on the formula boxes. Running heads use the full book title on even pages and the chapter title on odd pages. Chapter openings, the cover, the title page, and the copyright page have no running head. Glossary and notation pages keep a running head too: the full title on the verso, and Glossary or Notation and formulas on the recto.
+Margins are mirrored. Odd pages are recto: inner 1.0in, outer 0.8in, top 0.85in, bottom 0.9in. The text measure is 4.2in. The cover keeps its own type inset. Liberation Sans stays on the cover and the title-page author line. Equations in the chapters and in the notation appendix are LaTeX in the chapter source, typeset by KaTeX at the body size in black. The gloss under an equation stays in Crimson Text. Running heads use the full book title on even pages and the chapter title on odd pages. Chapter openings, the cover, the title page, and the copyright page have no running head. Glossary and notation pages keep a running head too: the full title on the verso, and Glossary or Notation and formulas on the recto.
 
 ## Extra figures
 

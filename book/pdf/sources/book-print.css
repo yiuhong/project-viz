@@ -176,9 +176,10 @@ a:visited {
 .formula-item {
     border: 0.6pt solid #000000;
     padding: 0.38em 0.55em 0.42em;
-    font-family: var(--font-sans);
-    font-size: 10pt;
-    line-height: 1.4;
+    font-family: var(--font-text);
+    font-size: 10.5pt;
+    font-weight: 400;
+    line-height: 1.35;
     text-align: left;
     hyphens: manual;
     text-indent: 0;
@@ -191,7 +192,9 @@ a:visited {
 }
 
 .connection-formula-line {
-    font-weight: 700;
+    font-weight: 400;
+    text-align: center;
+    color: #000000;
 }
 
 .formula-item sub,
@@ -423,12 +426,30 @@ figure.book-fig figcaption {
 
 .formula-text {
     display: block;
-    font-family: var(--font-sans);
+    font-family: var(--font-text);
     font-weight: 400;
     font-style: normal;
-    font-size: 10pt;
+    font-size: 10.5pt;
     line-height: 1.35;
+    text-align: center;
+    color: #000000;
     min-width: 0;
+}
+
+/* KaTeX’s own sheet sets the display margin and can inherit a link
+   colour. These rules follow that sheet in the print document only
+   when the loader writes it first; the extra class keeps them ahead
+   either way. Math stays the body size and the body ink. */
+.body-page .katex,
+.page .katex {
+    color: #000000;
+    font-size: 1em;
+}
+
+.body-page .katex-display,
+.page .katex-display {
+    margin: 0.12em 0 0.16em;
+    color: #000000;
 }
 
 .formula-gloss {

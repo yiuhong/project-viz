@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="../assets/connection-page.css">
     <link rel="stylesheet" href="../assets/notebook.css">
     <link rel="stylesheet" href="book.css">
+    <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
     <script>
         (function () {
             try {
@@ -94,7 +95,7 @@
 <p>Learning to watch them move — not only to compute them — is the first step toward reading a distribution rather than a single number.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">x̄ = (Σ xᵢ) / n</span><span class="connection-gloss-line">the mean: add the scores and divide by how many.</span><span class="connection-symbols-line">xᵢ is one score, n is how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$\bar{x} = \frac{\sum x_i}{n}$$</span><span class="connection-gloss-line">the mean: add the scores and divide by how many.</span><span class="connection-symbols-line">xᵢ is one score, n is how many, and Σ adds them.</span></li>
 <li>median = middle after sorting</li>
 <li>mode = most frequent value</li>
 </ul>
@@ -136,9 +137,9 @@
 <p>Seeing moments as “averages of powers” keeps the idea concrete: you are still summarising the same sample, just asking a richer question of it.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">m₁ = x̄</span><span class="connection-gloss-line">the first moment is the mean.</span><span class="connection-symbols-line">m₁ is that moment, and x̄ is the mean.</span></li>
-<li><span class="connection-formula-line">m₂ = Σ (xᵢ − x̄)² / n</span><span class="connection-gloss-line">the second moment: an average of squared deviations, a number for spread.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
-<li><span class="connection-formula-line">m₃ = Σ (xᵢ − x̄)³ / n</span><span class="connection-gloss-line">the third moment: an average of cubed deviations, a number for skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$m_1 = \bar{x}$$</span><span class="connection-gloss-line">the first moment is the mean.</span><span class="connection-symbols-line">m₁ is that moment, and x̄ is the mean.</span></li>
+<li><span class="connection-formula-line">$$m_2 = \frac{\sum (x_i - \bar{x})^2}{n}$$</span><span class="connection-gloss-line">the second moment: an average of squared deviations, a number for spread.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$m_3 = \frac{\sum (x_i - \bar{x})^3}{n}$$</span><span class="connection-gloss-line">the third moment: an average of cubed deviations, a number for skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <ol><li>Start with a small sample and note the first, second, and third moments.</li><li>Move one extreme point farther out. Compare how m₂ (spread) and m₃ (skew-related) respond.</li><li>Notice that these calculations treat the sample mean as if it were already known — a quiet assumption that matters once you estimate variance from the same data.</li></ol>
@@ -178,8 +179,8 @@
 <p>Dividing the sum of squared deviations by (n) tends to undershoot the true variance. The demo lets you see the difference across many simulated samples, not just in a formula.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">s² = Σ (xᵢ − x̄)² / (n − 1)</span><span class="connection-gloss-line">the sample variance. Dividing by n − 1 instead of n corrects for using the sample mean.</span><span class="connection-symbols-line">xᵢ is one score, x̄ that mean, n how many, and Σ adds them.</span></li>
-<li><span class="connection-formula-line">s = √(s²)</span><span class="connection-gloss-line">the sample standard deviation, the square root of the sample variance.</span><span class="connection-symbols-line">s² is that variance.</span></li>
+<li><span class="connection-formula-line">$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}$$</span><span class="connection-gloss-line">the sample variance. Dividing by n − 1 instead of n corrects for using the sample mean.</span><span class="connection-symbols-line">xᵢ is one score, x̄ that mean, n how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$s = \sqrt{s^2}$$</span><span class="connection-gloss-line">the sample standard deviation, the square root of the sample variance.</span><span class="connection-symbols-line">s² is that variance.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <ol><li>Run the simulation and compare the average variance estimate when dividing by (n) versus (n - 1).</li><li>Note where each average sits relative to the true variance line.</li><li>Change sample size if the controls allow, and ask whether the gap between the two divisors shrinks as (n) grows.</li></ol>
@@ -220,8 +221,8 @@
 <p>A single skew number is useful, but the same idea is often clearer when you watch the three averages separate as the shape changes.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">skew = (1/n) Σ ((xᵢ − x̄) / σ)³</span><span class="connection-gloss-line">average cubed deviation, after scaling by the spread. Positive when the long tail is on the right.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.</span></li>
-<li><span class="connection-formula-line">σ² = Σ (xᵢ − x̄)² / n</span><span class="connection-gloss-line">the average squared deviation that scales the skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, σ² that average, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{skew} = \frac{1}{n} \sum \left(\frac{x_i - \bar{x}}{\sigma}\right)^3$$</span><span class="connection-gloss-line">average cubed deviation, after scaling by the spread. Positive when the long tail is on the right.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$\sigma^2 = \frac{\sum (x_i - \bar{x})^2}{n}$$</span><span class="connection-gloss-line">the average squared deviation that scales the skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, σ² that average, and Σ adds them.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <ol><li>Drag the skew control from near-symmetric toward a strong right skew. Watch mean, median, and mode separate.</li><li>Flip or reverse toward left skew if available, and confirm the mean moves into the long tail again.</li><li>Pause on a moderately skewed shape and decide which average you would quote in a methods section — and what caveat you would add.</li></ol>
@@ -261,8 +262,8 @@
 <p>Reading both together on one sample trains you to match a pile of bars to a five-number story.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">Q₁, Q₂ (median), Q₃</span><span class="connection-gloss-line">the first quartile, the median, and the third quartile.</span><span class="connection-symbols-line">About a quarter of the sorted values sit at or below Q₁, and about three quarters at or below Q₃.</span></li>
-<li><span class="connection-formula-line">IQR = Q₃ − Q₁</span><span class="connection-gloss-line">the interquartile range, the width of the middle half.</span><span class="connection-symbols-line">Q₁ is the first quartile, and Q₃ is the third.</span></li>
+<li><span class="connection-formula-line">$Q_1$, $Q_2$ (median), $Q_3$</span><span class="connection-gloss-line">the first quartile, the median, and the third quartile.</span><span class="connection-symbols-line">About a quarter of the sorted values sit at or below Q₁, and about three quarters at or below Q₃.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{IQR} = Q_3 - Q_1$$</span><span class="connection-gloss-line">the interquartile range, the width of the middle half.</span><span class="connection-symbols-line">Q₁ is the first quartile, and Q₃ is the third.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <ol><li>Look at the histogram first: where is the tallest bar, and is there a visible tail?</li><li>Match that picture to the boxplot: locate the median line and the box edges (Q₁, Q₃).</li><li>Trace the whiskers and ask how they relate to the outer values in the histogram.</li><li>Mentally sketch what would change if a few extreme scores appeared on one side.</li></ol>
@@ -302,8 +303,8 @@
 <p>The whiskers stop at the farthest non-outlier; points beyond the fences are flagged.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">lower fence = Q₁ − 1.5 × IQR</span><span class="connection-gloss-line">a point below this is marked unusual.</span><span class="connection-symbols-line">Q₁ is the first quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
-<li><span class="connection-formula-line">upper fence = Q₃ + 1.5 × IQR</span><span class="connection-gloss-line">a point above this is marked unusual.</span><span class="connection-symbols-line">Q₃ is the third quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
+<li><span class="connection-formula-line">$$\text{lower fence} = Q_1 - 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">a point below this is marked unusual.</span><span class="connection-symbols-line">Q₁ is the first quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
+<li><span class="connection-formula-line">$$\text{upper fence} = Q_3 + 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">a point above this is marked unusual.</span><span class="connection-symbols-line">Q₃ is the third quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <ol><li>Identify Q₁, the median, Q₃, and the dashed fence lines on the plot.</li><li>Switch among a symmetric shape and the two skewed shapes, and watch which points fall outside the fences.</li><li>Hide the points, then the outliers, and see what the box and the whiskers still show.</li><li>Ask: would you drop that point, winsorise it, or keep it and discuss it? (The demo shows the flag; your methods section decides the policy.)</li></ol>
@@ -343,7 +344,7 @@
 <p>The same smooth curve underlies violin plots, and a half of it is the cloud in a raincloud plot — so once you can read a KDE, those modern displays feel less mysterious.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">f̂(x) = (1/(n h)) Σ K((x − xᵢ) / h)</span><span class="connection-gloss-line">the smooth density at x: average a kernel placed on every point.</span><span class="connection-symbols-line">x is a place on the axis, xᵢ one point, n how many, h the bandwidth, K the kernel, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$\hat{f}(x) = \frac{1}{nh} \sum K\left(\frac{x - x_i}{h}\right)$$</span><span class="connection-gloss-line">the smooth density at x: average a kernel placed on every point.</span><span class="connection-symbols-line">x is a place on the axis, xᵢ one point, n how many, h the bandwidth, K the kernel, and Σ adds them.</span></li>
 <li>h = bandwidth</li>
 </ul>
 <p class="book-label">Try this</p>
@@ -425,7 +426,7 @@
 <p>Switch shapes and those summaries stay put. Drag a point and they move. Re-lock them and the strange picture can return with the same numbers.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">same x̄, sₓ, ȳ, sᵧ, and r across shapes</span><span class="connection-gloss-line">those summaries can match while the picture changes.</span><span class="connection-symbols-line">x̄ and ȳ are the two means, sₓ and sᵧ the two standard deviations, and r the correlation.</span></li>
+<li><span class="connection-formula-line">same $\bar{x}$, $s_x$, $\bar{y}$, $s_y$, and $r$ across shapes</span><span class="connection-gloss-line">those summaries can match while the picture changes.</span><span class="connection-symbols-line">x̄ and ȳ are the two means, sₓ and sᵧ the two standard deviations, and r the correlation.</span></li>
 </ul>
 <p class="book-label">Try this</p>
 <ol><li>Open the demo and switch among Anscombe panels or Datasaurus shapes. Confirm the shared summaries while the scatter changes.</li><li>Drag a point and watch the means, SDs, and correlation move.</li><li>Re-lock the summaries if the controls allow, and see whether a strange picture can return with the same numbers.</li><li>Ask: if a paper reported only those summaries, what would a reader miss about the relationship?</li></ol>
