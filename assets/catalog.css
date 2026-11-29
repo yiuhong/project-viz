@@ -407,7 +407,8 @@ a.demo-card:focus-visible .demo-tag.is-draft {
     margin: 0 0 1.35rem;
 }
 
-.catalog-topic[id] {
+.catalog-topic[id],
+.catalog-browse-head[id] {
     scroll-margin-top: 0.75rem;
 }
 
@@ -427,6 +428,8 @@ a.demo-card:focus-visible .demo-tag.is-draft {
 
 .catalog-topic[hidden],
 .catalog-group[hidden],
+.catalog-browse-intro[hidden],
+.catalog-browse-results[hidden],
 a.demo-card[hidden],
 .no-results[hidden] {
     display: none !important;
@@ -634,6 +637,7 @@ body.viz-app.is-catalog-document .catalog-menu-toggle:focus-visible {
 }
 
 body.viz-app.is-catalog-document .catalog-topic[id],
+body.viz-app.is-catalog-document .catalog-browse-head[id],
 body.viz-app.is-catalog-document .catalog-anchor,
 body.viz-app.is-catalog-document .sub-category-section[id] {
     scroll-margin-top: calc(var(--catalog-menu-top, 4rem) + 45px + 0.5rem);

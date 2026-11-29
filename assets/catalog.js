@@ -1,17 +1,19 @@
 /*
  * Catalog page. Cards come from demos.json.
- * The page opens on the curriculum groups and their cards. Search
- * covers every demonstration. A subject in the file is not a step
- * the visitor has to open.
+ * The page opens on an introduction: a heading, a short sentence, and
+ * a search field. With the search box empty and no group chosen, the
+ * pane lists no cards. Search covers every demonstration and shows
+ * matching cards. A subject in the file is not a step the visitor
+ * has to open.
  * Desktop: the rail lists Introduction, then the groups, beside a
  * vertical Catalog bar that collapses like the Book view contents.
- * The pane is the introduction and the grouped card grid. Opening a
+ * Choosing a group shows that group's heading and cards. Opening a
  * card switches the rail to that grouped demo list and loads the
  * demonstration. Introduction, at the top of that list, restores the
- * grid.
+ * introduction.
  * Under 960px the same groups are a bar that starts closed, like the
- * Book view contents. The cards stay on the page, and Back from a
- * demonstration returns to them.
+ * Book view contents. The introduction, a search, or one group is the
+ * page, and Back from a demonstration returns to it.
  * The rail paints when demos.json arrives, even if the shell is late.
  * A hung or failed fetch shows an error and Retry. The shell still
  * attaches navigation when it loads.
@@ -32,6 +34,7 @@
     var explicit = false;
     var demoOpen = false;
     var searchTerm = "";
+    var browseView = "";
     var loadToken = 0;
     var loadTimer = null;
     var loadAbort = null;
@@ -246,6 +249,45 @@
         return "";
     }
 
+    function findGroup(token) {
+        if (!token) return null;
+        var i;
+        var j;
+        for (i = 0; i < categories.length; i++) {
+            var subs = categories[i].subcategories;
+            for (j = 0; j < subs.length; j++) {
+                if (subs[j].anchor === token) {
+                    return { category: categories[i], sub: subs[j] };
+                }
+            }
+        }
+        return null;
+    }
+
+    function activeGroupToken() {
+        if (normalize(searchTerm)) return "";
+        var token = hashToken();
+        return findGroup(token) ? token : "";
+    }
+
+    function plainDescription(text) {
+        if (descriptionHtml(text) == null) return text;
+        return text.replace(/<\/?(sub|sup|em|i|b|strong|br)\s*\/?>/gi, "");
+    }
+
+    function topicHay(sub) {
+        var names = [sub.title];
+        if (sub.group) names.push(sub.group);
+        return normalize(names.join(" "));
+    }
+
+    function demoMatches(demo, sub, term) {
+        if (!term) return true;
+        var visible = demo.title + plainDescription(demo.description);
+        var hay = normalize(keywordText(demo) + " " + visible);
+        return hay.indexOf(term) !== -1 || topicHay(sub).indexOf(term) !== -1;
+    }
+
     var CATALOG_INTRO = "This catalog lists every interactive demonstration of statistical concepts, grouped in the order of the curriculum.";
 
     function stageTitle() {
@@ -358,39 +400,17 @@
         }
     }
 
-    function topicHaystack(card) {
-        var names = [];
-        var topic = card.closest ? card.closest("[data-topic]") : null;
-        while (topic) {
-            names.push(topic.getAttribute("data-topic") || "");
-            topic = topic.parentElement && topic.parentElement.closest
-                ? topic.parentElement.closest("[data-topic]")
-                : null;
+    function leaveGroupForSearch() {
+        if (!normalize(searchTerm) || !findGroup(hashToken())) return;
+        var url;
+        try {
+            url = new URL(window.location.href);
+        } catch (err) {
+            return;
         }
-        return normalize(names.join(" "));
-    }
-
-    function applySearch(root) {
-        if (!root) return;
-        var term = normalize(searchTerm);
-        var visible = 0;
-        root.querySelectorAll("a.demo-card").forEach(function (card) {
-            var hay = normalize((card.getAttribute("data-keywords") || "") + " " + card.textContent);
-            var show = term === "" || hay.indexOf(term) !== -1 || topicHaystack(card).indexOf(term) !== -1;
-            card.hidden = !show;
-            if (show) visible++;
-        });
-        root.querySelectorAll("[data-topic]").forEach(function (topic) {
-            var any = false;
-            var cards = topic.querySelectorAll("a.demo-card");
-            var i;
-            for (i = 0; i < cards.length; i++) {
-                if (!cards[i].hidden) any = true;
-            }
-            topic.hidden = !any;
-        });
-        var empty = root.querySelector(".no-results");
-        if (empty) empty.hidden = visible !== 0;
+        url.hash = "";
+        var state = history.state || { vizShell: "catalog", category: "", demo: "", pushed: false };
+        history.replaceState(state, "", url);
     }
 
     function searchField() {
@@ -405,7 +425,9 @@
         input.setAttribute("autocomplete", "off");
         input.addEventListener("input", function () {
             searchTerm = input.value;
-            applySearch(input.closest("#catalog-browse, .catalog-phone-list"));
+            leaveGroupForSearch();
+            markGroups();
+            paintBrowse();
         });
         wrap.appendChild(label);
         wrap.appendChild(input);
@@ -434,15 +456,23 @@
 
     function markGroups() {
         if (!mount) return;
-        var token = hashToken();
+        var token = activeGroupToken();
+        var groupOn = false;
         mount.querySelectorAll("a.catalog-choice").forEach(function (link) {
             if (link.classList.contains("catalog-intro-link")) return;
             var group = link.getAttribute("data-group") || "";
             var on = !!token && group === token;
+            if (on) groupOn = true;
             link.classList.toggle("is-current", on);
             if (on) link.setAttribute("aria-current", "location");
             else link.removeAttribute("aria-current");
         });
+        if (demoOpen) return;
+        var intro = mount.querySelector("a.catalog-intro-link");
+        if (!intro) return;
+        intro.classList.toggle("is-current", !groupOn);
+        if (!groupOn) intro.setAttribute("aria-current", "page");
+        else intro.removeAttribute("aria-current");
     }
 
     function introLink(current) {
@@ -474,7 +504,7 @@
         var list = el("ul", "catalog-chooser");
         list.setAttribute("aria-label", "Curriculum groups");
         var introItem = el("li");
-        introItem.appendChild(introLink(true));
+        introItem.appendChild(introLink(!activeGroupToken()));
         list.appendChild(introItem);
         var i;
         var j;
@@ -508,24 +538,135 @@
         mount.appendChild(nav);
     }
 
-    function renderGrid() {
-        if (!browse) return;
+    function renderTopicDemos(sub, category, demos) {
+        var section = el("section", "catalog-topic");
+        section.setAttribute("data-topic", sub.title);
+        if (sub.anchor) section.id = sub.anchor;
+        section.appendChild(el("h3", null, sub.title));
+        var grid = el("div", "card-grid");
+        demos.forEach(function (demo) {
+            grid.appendChild(renderCard(demo, category.id));
+        });
+        section.appendChild(grid);
+        return section;
+    }
+
+    function appendTopicMatches(parent, sub, category, term) {
+        var demos = [];
+        var i;
+        for (i = 0; i < sub.demos.length; i++) {
+            if (demoMatches(sub.demos[i], sub, term)) demos.push(sub.demos[i]);
+        }
+        if (!demos.length) return 0;
+        parent.appendChild(renderTopicDemos(sub, category, demos));
+        return demos.length;
+    }
+
+    function appendMatches(parent, term) {
+        var visible = 0;
+        var i;
+        for (i = 0; i < categories.length; i++) {
+            var subs = categories[i].subcategories;
+            var index = 0;
+            while (index < subs.length) {
+                var sub = subs[index];
+                if (!sub.group) {
+                    visible += appendTopicMatches(parent, sub, categories[i], term);
+                    index++;
+                    continue;
+                }
+                var name = sub.group;
+                var group = el("div", "catalog-group");
+                group.setAttribute("data-topic", name);
+                var before = visible;
+                group.appendChild(el("h3", "catalog-group-title", name));
+                while (index < subs.length && subs[index].group === name) {
+                    visible += appendTopicMatches(group, subs[index], categories[i], term);
+                    index++;
+                }
+                if (visible > before) parent.appendChild(group);
+            }
+        }
+        return visible;
+    }
+
+    function renderGroupCards(group) {
+        var section = el("section", "catalog-topic");
+        section.setAttribute("data-topic", group.sub.title);
+        var grid = el("div", "card-grid");
+        group.sub.demos.forEach(function (demo) {
+            grid.appendChild(renderCard(demo, group.category.id));
+        });
+        section.appendChild(grid);
+        return section;
+    }
+
+    function ensureBrowseChrome() {
+        if (!browse || browse.querySelector("#searchInput")) return;
         clear(browse);
-        browse.hidden = false;
         browse.appendChild(browseHead());
         browse.appendChild(noResultsNote());
-        var nav = el("nav");
+        var nav = el("nav", "catalog-browse-results");
         nav.setAttribute("aria-label", "Catalog");
-        appendCatalog(nav, false);
         browse.appendChild(nav);
-        applySearch(browse);
-        if (!hashToken()) browse.scrollTop = 0;
+    }
+
+    function paintBrowse() {
+        if (!browse || demoOpen) return;
+        browse.hidden = false;
+        ensureBrowseChrome();
+        var term = normalize(searchTerm);
+        var group = term ? null : findGroup(hashToken());
+        var view = group ? "group:" + group.sub.anchor : (term ? "search" : "intro");
+        var title = browse.querySelector(".catalog-browse-title");
+        var intro = browse.querySelector(".catalog-browse-intro");
+        var note = browse.querySelector(".no-results");
+        var nav = browse.querySelector(".catalog-browse-results");
+        var head = browse.querySelector(".catalog-browse-head");
+        if (title) title.textContent = group ? group.sub.title : "Introduction";
+        if (intro) intro.hidden = !!group;
+        if (head) {
+            if (group && group.sub.anchor) head.id = group.sub.anchor;
+            else if (!group && categories.length && categories[0].domId) head.id = categories[0].domId;
+            else head.removeAttribute("id");
+        }
+        if (nav) {
+            clear(nav);
+            var count = 0;
+            if (group) {
+                nav.appendChild(renderGroupCards(group));
+                count = group.sub.demos.length;
+                nav.setAttribute("aria-label", group.sub.title);
+            } else if (term) {
+                count = appendMatches(nav, term);
+                nav.setAttribute("aria-label", "Catalog");
+            } else {
+                nav.setAttribute("aria-label", "Catalog");
+            }
+            nav.hidden = !group && !term;
+            if (note) note.hidden = !term || count !== 0;
+        }
+        var input = document.getElementById("searchInput");
+        if (input && input.value !== searchTerm) input.value = searchTerm;
+        if (view !== browseView) {
+            browseView = view;
+            browse.scrollTop = 0;
+            if (document.body.classList.contains("is-catalog-document")) {
+                window.scrollTo(0, 0);
+            }
+        }
+    }
+
+    function renderGrid() {
+        browseView = "";
+        paintBrowse();
     }
 
     function hideBrowse() {
         if (!browse) return;
         browse.hidden = true;
         clear(browse);
+        browseView = "";
     }
 
     function revealHash() {
@@ -793,12 +934,15 @@
     window.addEventListener("hashchange", function () {
         if (!ready || failed) return;
         markGroups();
+        if (!demoOpen) paintBrowse();
         revealHash();
     });
 
     document.addEventListener("click", function (event) {
         if (!event.isTrusted || event.button !== 0) return;
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        var intro = event.target && event.target.closest ? event.target.closest("a.catalog-intro-link") : null;
+        if (intro && mount && mount.contains(intro)) searchTerm = "";
         var link = event.target && event.target.closest ? event.target.closest("a.catalog-choice[data-group]") : null;
         if (!link || !mount || !mount.contains(link)) return;
         var id = link.getAttribute("data-group") || "";
@@ -808,11 +952,11 @@
             searchTerm = "";
             var input = document.getElementById("searchInput");
             if (input) input.value = "";
-            applySearch(browse);
         }
         var current = hashToken();
         if (current === id) {
             markGroups();
+            if (!demoOpen) paintBrowse();
             revealHash();
             return;
         }

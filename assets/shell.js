@@ -31,11 +31,13 @@
  * chapter. Back from a demonstration returns to that track, and Back
  * in the rail returns to the focused topic or the full overview.
  * A phone shows the tree first. On Catalog the desktop rail lists
- * Introduction, then the curriculum groups, and the pane opens on
- * that introduction and every group's cards. Search covers the whole
- * catalog. Introduction, at the top of the rail, restores the grid.
- * Under 960px the groups are a bar that starts closed, and the cards
- * are the page. Back from a demonstration returns to that page.
+ * Introduction, then the curriculum groups. The pane opens on the
+ * introduction, with no cards until a search or a group. Search covers
+ * the whole catalog. Choosing a group shows that group's cards.
+ * Introduction, at the top of the rail, restores the introduction.
+ * Under 960px the groups are a bar that starts closed, and the same
+ * introduction or group is the page. Back from a demonstration returns
+ * to that page.
  */
 (function () {
     var page = document.body.getAttribute("data-viz-page");
@@ -716,7 +718,6 @@
             url.searchParams.delete("step");
             url.searchParams.delete("track");
             url.searchParams.delete("category");
-            if (href) url.hash = "";
         }
         return url;
     }
@@ -942,7 +943,6 @@
         listUrl.searchParams.delete("step");
         if (page === "catalog") {
             listUrl.searchParams.delete("category");
-            listUrl.hash = "";
             history.replaceState({
                 vizShell: "catalog",
                 category: "",
