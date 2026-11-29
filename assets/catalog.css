@@ -466,9 +466,9 @@ a.demo-card[hidden],
 
 /* Phone, and a landscape phone under 960px. Book view uses this same
    cutoff (book/book.css): a bar under the top bar, closed at first,
-   and the page scrolls, including the footer. From 960px none of
-   this applies, so the rail stays beside the cards and the footer
-   stays pinned in the app shell. The control is hidden there.
+   and the page scrolls, including the footer. From 960px the rail
+   stays beside the cards, the footer stays pinned, and the control
+   is the vertical edge of that column (see the side-column block).
    iPhone Safari enlarges text on its own when that full-width column
    is turned sideways. 100% keeps the sizes already set. Pinch zoom
    still works. This is the catalog page only. */
@@ -588,7 +588,7 @@ body.viz-app.is-catalog-document button.catalog-menu-toggle {
     border: 0;
     border-top: 1px solid #000000;
     border-radius: 0 !important;
-    background-color: transparent;
+    background-color: #ffffff;
     background-image: none;
     box-shadow: none;
     color: #000000;
@@ -655,7 +655,7 @@ html.viz-notebook body.viz-app.is-catalog-document .viz-rail {
 }
 
 html.viz-notebook body.viz-app.is-catalog-document button.catalog-menu-toggle {
-    background-color: transparent !important;
+    background-color: var(--notebook-paper) !important;
     background-image: none !important;
 }
 
@@ -687,19 +687,214 @@ html.viz-notebook body.viz-app.is-catalog-document #catalog-rail {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    body.viz-app.is-catalog-document button.catalog-menu-toggle:hover,
-    body.viz-app.is-catalog-document button.catalog-menu-toggle:focus-visible {
+    body.viz-app[data-viz-page="catalog"] button.catalog-menu-toggle:hover,
+    body.viz-app[data-viz-page="catalog"] button.catalog-menu-toggle:focus-visible {
         background: #000000;
         color: #ffffff;
     }
 
-    html.viz-notebook body.viz-app.is-catalog-document button.catalog-menu-toggle:hover,
-    html.viz-notebook body.viz-app.is-catalog-document button.catalog-menu-toggle:focus-visible {
+    html.viz-notebook body.viz-app[data-viz-page="catalog"] button.catalog-menu-toggle:hover,
+    html.viz-notebook body.viz-app[data-viz-page="catalog"] button.catalog-menu-toggle:focus-visible {
         background-color: #000000 !important;
         color: #ffffff;
     }
 
-    html.viz-notebook body.viz-app.is-catalog-document button.catalog-menu-toggle:focus-visible {
+    html.viz-notebook body.viz-app[data-viz-page="catalog"] button.catalog-menu-toggle:focus-visible {
+        outline-color: #ffffff;
+    }
+}
+
+/* Wide screen, and a tablet width once a demonstration is open.
+   The phone document (under 960px, no demonstration) keeps the bar
+   above. Here the rail sits beside the page, and the control is the
+   Book view contents edge: a 44px column on the right, Catalog set
+   vertically, paper with black rules, black with white type on hover.
+   Closing it leaves that bar. The notebook grid stays on the rail.
+   The footer stays pinned, because this is not the phone document. */
+
+@media (min-width: 737px) {
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-workspace:has(.viz-rail.is-collapsed) {
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        position: relative;
+        height: auto;
+        min-height: 0;
+        overflow: hidden;
+        margin: 0;
+        padding: 0;
+        border-right: 0;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail.is-collapsed {
+        width: 44px;
+        max-width: 44px;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail.is-collapsed #catalog-rail {
+        display: none;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) #catalog-rail {
+        flex: 1 1 auto;
+        align-self: stretch;
+        min-width: 0;
+        min-height: 0;
+        padding: 0.75rem 0.9rem 1.4rem 1rem;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document):not(.is-demo-open) #catalog-rail {
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail > h1 {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        clip-path: inset(50%) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) button.catalog-menu-toggle,
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail:not(.is-collapsed) button.catalog-menu-toggle {
+        -webkit-appearance: none;
+        appearance: none;
+        position: relative;
+        z-index: 2;
+        order: 2;
+        display: flex;
+        flex: 0 0 44px;
+        flex-direction: column;
+        align-self: stretch;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        box-sizing: border-box;
+        width: 44px;
+        max-width: 44px;
+        height: auto;
+        min-height: 44px;
+        max-height: none;
+        margin: 0;
+        padding: 0.85rem 0;
+        border: 0;
+        border-top: 0;
+        border-bottom: 0;
+        border-left: 1px solid #000000;
+        border-right: 1px solid #000000;
+        border-radius: 0 !important;
+        background: #ffffff;
+        background-image: none;
+        box-shadow: none;
+        color: #000000;
+        font: inherit;
+        line-height: 1;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail.is-collapsed button.catalog-menu-toggle {
+        width: 44px;
+        height: 100%;
+        border-left: 0;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .catalog-menu-label {
+        flex: 0 0 auto;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        font-size: 1.05rem;
+        font-weight: bold;
+        letter-spacing: 0;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .catalog-menu-arrow {
+        display: block;
+        width: 0.55rem;
+        height: 0.55rem;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+    }
+
+    /* The menu sits on the left. Right opens it; left tucks it. */
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail.is-collapsed .catalog-menu-arrow {
+        transform: rotate(-45deg);
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail:not(.is-collapsed) .catalog-menu-arrow {
+        transform: rotate(135deg);
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .catalog-menu-toggle:focus {
+        outline: none;
+    }
+
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .catalog-menu-toggle:focus-visible {
+        outline: 2px solid #000000;
+        outline-offset: -3px;
+    }
+
+    /* notebook.css indents the rail and hangs the margin line on that
+       padding. This column does not scroll as one piece, so the line
+       is painted on the rail, and the list keeps the same inset. */
+    html.viz-notebook body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail {
+        padding-left: 0;
+    }
+
+    html.viz-notebook body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) button.catalog-menu-toggle {
+        background-color: var(--notebook-paper) !important;
+        background-image: none !important;
+    }
+
+    html.viz-notebook body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) #catalog-rail {
+        padding-left: calc(var(--notebook-rule) + 0.75rem);
+    }
+
+    html.viz-notebook body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail::before {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: var(--notebook-rule);
+        height: auto;
+        margin: 0;
+        pointer-events: none;
+        border-right: 1px solid var(--notebook-margin);
+    }
+
+    html.viz-notebook body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-rail.is-collapsed::before {
+        width: 0.65rem;
+    }
+}
+
+/* After the paper fill above. That fill is !important, and it is the
+   same control as Book view: black with white type on hover. */
+@media (hover: hover) and (pointer: fine) {
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) button.catalog-menu-toggle:hover,
+    html body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) button.catalog-menu-toggle:focus-visible {
+        background: #000000;
+        color: #ffffff;
+    }
+
+    html.viz-notebook body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) button.catalog-menu-toggle:hover,
+    html.viz-notebook body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) button.catalog-menu-toggle:focus-visible {
+        background-color: #000000 !important;
+        color: #ffffff;
+    }
+
+    html.viz-notebook body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) button.catalog-menu-toggle:focus-visible {
         outline-color: #ffffff;
     }
 }
