@@ -18,7 +18,7 @@ That writes `book/visual-demonstrations.pdf`. The script:
 
 1. Reads `book/index.html` and `book/chapter-1.html` through `book/chapter-4.html`.
 2. Uses the stills already in `book/stills/`, one figure per demonstration, plus the later-page figures named in `book/pdf/extra-figures.json`.
-3. Prints the locked cover from `book/pdf/sources/cover.html` and `sources/images/cover-bg-a-with-drift.jpg`.
+3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface folio to match.
 5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, and sections.
 
@@ -41,10 +41,10 @@ node book/pdf/build.mjs
 
 ## Cover and front matter
 
-`sources/` is the locked cover and the approved front matter. The cover background is `sources/images/cover-bg-a-with-drift.jpg`. Do not draw a new cover. The interior title page stays black and white.
+`sources/` is the cover and the approved front matter. The cover is four overlapping density hills, drawn as inline SVG in `cover.html` and coloured in `cover.css`: a deep slate field, white type, and hills in blue, teal, amber, and red, with the blue hill cropped on the left. The interior title page stays black and white.
 
-The generative-AI note says the cover and front matter were prepared with generative AI, and that the type on the cover was overlaid in code. The figures are screenshots of the demonstrations. The library citation on the copyright page stays Version 0.1.8.
+The generative-AI note says the front matter was prepared with generative AI. The density hills on the cover are specified in code, and the type is overlaid in code. This cover is not a generative-AI image. The figures are screenshots of the demonstrations. The copyright page cites the book first, then the library. The library citation stays Version 0.1.8, and it remains the formal citation of the Project Viz library.
 
-`sources/cover-locked-6x9.pdf` is the approved cover render. The build prints the cover from the HTML and that background image.
+`sources/cover-locked-6x9.pdf` is the cover render for this design. The build prints the cover from the HTML.
 
 Jacket, spine, and back cover are not part of this PDF.
