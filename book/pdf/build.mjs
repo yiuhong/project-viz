@@ -155,7 +155,12 @@ function loadBook(extras) {
         if (!article) throw new Error(`${file}: no book article`);
         walkChildren(article.children, { html, chapterNum: "", sectionIndex: 0, itemIndex: 0, numbered: false, demo: null }, blocks, figures, extras);
     }
-    return { blocks, figures };
+    const nav = blocks.filter((block) => block.navKind && block.dest).map((block) => ({
+        title: block.navTitle,
+        dest: block.dest,
+        kind: block.navKind,
+    }));
+    return { blocks, figures, nav };
 }
 
 function findDescendant(node, predicate) {
@@ -251,9 +256,14 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
                    Resetting here would leave that section at 4.0. */
                 if (!ctx.numbered) ctx.sectionIndex = 0;
             }
+            const dest = chapter ? `dest-chapter-${chapter[1]}` : (title === "Introduction" ? "dest-introduction" : "");
+            const navKind = chapter ? "chapter" : (title === "Introduction" ? "intro" : "");
             push(blocks, {
                 kind: "h1",
-                html: `<h1 class="chapter-title">${sliceInner(ctx.html, node)}</h1>`,
+                dest,
+                navKind,
+                navTitle: title,
+                html: `<h1 class="chapter-title"${dest ? ` id="${dest}"` : ""}>${sliceInner(ctx.html, node)}</h1>`,
                 keep: true,
                 breakBefore: Boolean(chapter),
             });
@@ -262,20 +272,40 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
         if (node.tag === "h2") {
             let inner = sliceInner(ctx.html, node);
             const heading = plain(node);
+            let dest = "";
+            let navKind = "";
+            let navTitle = heading;
             /* book.js numbers the h2 whose words match the section
                title. Chapter learning goals shares Chapter 4's section
                and stays unnumbered on the live page. */
-            if (numberedSectionHeading && heading !== "Chapter learning goals") {
+            if (heading === "References" && ctx.chapterNum) {
+                dest = `dest-references-${ctx.chapterNum}`;
+                navKind = "references";
+            } else if (numberedSectionHeading && heading !== "Chapter learning goals") {
+                dest = `dest-section-${ctx.chapterNum}-${ctx.sectionIndex}`;
+                navTitle = `${ctx.chapterNum}.${ctx.sectionIndex} ${heading}`;
+                navKind = "section";
                 inner = `${ctx.chapterNum}.${ctx.sectionIndex} ${inner}`;
                 numberedSectionHeading = false;
             }
-            push(blocks, { kind: "h2", html: `<h2>${inner}</h2>`, keep: true });
+            push(blocks, {
+                kind: "h2",
+                dest,
+                navKind,
+                navTitle,
+                html: `<h2${dest ? ` id="${dest}"` : ""}>${inner}</h2>`,
+                keep: true,
+            });
             continue;
         }
         if (node.tag === "h3" && ctx.demo) {
+            const dest = `dest-demo-${ctx.demo.number.replace(/\./g, "-")}`;
             push(blocks, {
                 kind: "h3",
-                html: `<h3>${esc(ctx.demo.number)} ${sliceInner(ctx.html, node)}</h3>`,
+                dest,
+                navKind: "demo",
+                navTitle: ctx.demo.title,
+                html: `<h3 id="${dest}">${esc(ctx.demo.number)} ${sliceInner(ctx.html, node)}</h3>`,
                 keep: true,
             });
             continue;
@@ -449,26 +479,31 @@ function extractArticles(html) {
     return (body?.children || []).filter((node) => node.tag === "article").map((node) => html.slice(node.start, node.end));
 }
 
-function listBlocks(figures) {
+function listBlocks(figures, nav) {
+    const chapterDest = new Map(nav.filter((item) => item.kind === "chapter").map((item) => [item.title, item.dest]));
     const blocks = [{
         kind: "h1",
         keep: true,
-        html: "<h1>List of figures</h1>",
+        html: '<h1 id="dest-figures">List of figures</h1>',
     }];
     let chapter = "";
     for (const figure of figures) {
         if (figure.chapterTitle && figure.chapterTitle !== chapter) {
             chapter = figure.chapterTitle;
+            const dest = chapterDest.get(chapter);
+            const label = esc(chapter);
             blocks.push({
                 kind: "chapter",
                 keep: true,
-                html: `<li class="chapter-name">${esc(chapter)}</li>`,
+                html: dest
+                    ? `<li class="chapter-name"><a class="quiet-link" href="#${dest}">${label}</a></li>`
+                    : `<li class="chapter-name">${label}</li>`,
             });
         }
         blocks.push({
             kind: "row",
             figureId: figure.id,
-            html: `<li class="figure-row"><span class="caption">${esc(figure.caption)}</span><span class="figure-page">00</span></li>`,
+            html: `<li class="figure-row"><a class="quiet-link" href="#${figure.id}"><span class="caption">${esc(figure.caption)}</span><span class="figure-page">00</span></a></li>`,
         });
     }
     return blocks;
@@ -482,7 +517,7 @@ function fillListPages(pages, figures) {
             const pageNumber = byId.get(block.figureId);
             return block.html.replace(">00<", `>${pageNumber}<`);
         }).join("");
-        const heading = index === 0 ? "<h1>List of figures</h1>" : "";
+        const heading = index === 0 ? '<h1 id="dest-figures">List of figures</h1>' : "";
         const label = index === 0 ? "List of figures" : "List of figures, continued";
         return { heading, rows, label };
     });
@@ -506,7 +541,7 @@ function shell(styles) {
 function measureDocument(blocks, list) {
     const body = blocks.map((block, index) => `<div class="block" id="b${index}">${block.html}</div>`).join("");
     const rows = list.map((block, index) => {
-        if (block.kind === "h1") return `<div class="figures" id="list-h-wrap">${block.html.replace("<h1>", '<h1 id="list-h">')}</div>`;
+        if (block.kind === "h1") return `<div class="figures" id="list-h-wrap">${block.html.replace('<h1 id="dest-figures">', '<h1 id="list-h">')}</div>`;
         return `<div class="figures"><ul class="figure-list" id="l${index}">${block.html}</ul></div>`;
     }).join("");
     return `${shell(`<style>
@@ -529,8 +564,100 @@ function measureDocument(blocks, list) {
 </body></html>`;
 }
 
-function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman) {
-    const front = frontHtml.map((article) => {
+function labels(html, className) {
+    const found = [];
+    const re = new RegExp(`<li class="${className}"[^>]*>([\\s\\S]*?)</li>`, "g");
+    let match;
+    while ((match = re.exec(html))) found.push(decode(match[1]));
+    return found;
+}
+
+function assertSameLabels(label, found, expected) {
+    if (found.length !== expected.length || found.some((item, index) => item !== expected[index])) {
+        const mismatch = found.findIndex((item, index) => item !== expected[index]);
+        throw new Error(`${label} do not match the book at ${mismatch}: ${JSON.stringify(found[mismatch])} vs ${JSON.stringify(expected[mismatch])}`);
+    }
+}
+
+function linkListItems(html, className, dests, cursor) {
+    const re = new RegExp(`<li class="${className}"([^>]*)>([\\s\\S]*?)</li>`, "g");
+    return html.replace(re, (full, attrs, inner) => {
+        if (inner.includes("<a ")) return full;
+        const dest = dests[cursor.i++];
+        if (!dest) throw new Error(`No destination for .${className}: ${inner.slice(0, 80)}`);
+        return `<li class="${className}"${attrs}><a class="quiet-link" href="#${dest}">${inner}</a></li>`;
+    });
+}
+
+function linkifyUrls(html) {
+    return html.replace(/https:\/\/(?:<wbr>|[^\s<"'])+/g, (match, offset, source) => {
+        const previous = source[offset - 1];
+        if (previous === '"' || previous === "'") return match;
+        const trimmed = match.replace(/[).,;]+$/g, "");
+        const suffix = match.slice(trimmed.length);
+        const href = trimmed.replace(/<wbr>/g, "");
+        return `<a class="quiet-link" href="${esc(href)}">${trimmed}</a>${suffix}`;
+    });
+}
+
+function wireFrontMatter(front, nav) {
+    const chapters = nav.filter((item) => item.kind === "chapter").map((item) => item.dest);
+    const sections = nav.filter((item) => item.kind === "section").map((item) => item.dest);
+    const demos = nav.filter((item) => item.kind === "demo").map((item) => item.dest);
+    const refs = nav.filter((item) => item.kind === "references").map((item) => item.dest);
+    const intro = nav.find((item) => item.kind === "intro");
+    if (!intro) throw new Error("Introduction heading was not found");
+    const joined = front.join("\n");
+    assertSameLabels("contents chapters", labels(joined, "chapter"), nav.filter((item) => item.kind === "chapter").map((item) => item.title));
+    assertSameLabels("contents sections", labels(joined, "section"), nav.filter((item) => item.kind === "section").map((item) => item.title));
+    assertSameLabels("demonstration titles", labels(joined, "demo"), nav.filter((item) => item.kind === "demo").map((item) => item.title));
+    const used = {
+        front: { i: 0 },
+        chapter: { i: 0 },
+        section: { i: 0 },
+        refs: { i: 0 },
+        demoChapter: { i: 0 },
+        demoSection: { i: 0 },
+        demo: { i: 0 },
+    };
+    const linked = front.map((article) => {
+        let html = article;
+        html = html.replace("<h1>Use of generative AI</h1>", '<h1 id="dest-ai">Use of generative AI</h1>');
+        html = html.replace("<h1>Contents</h1>", '<h1 id="dest-contents">Contents</h1>');
+        html = html.replace("<h1>List of demonstrations</h1>", '<h1 id="dest-demos">List of demonstrations</h1>');
+        html = html.replace("<h1>Preface</h1>", '<h1 id="dest-preface">Preface</h1>');
+        html = html.replace('aria-label="Copyright and citation">', 'aria-label="Copyright and citation"><span id="dest-copyright"></span>');
+        html = html.replace('aria-label="Title page">', 'aria-label="Title page"><span id="dest-title"></span>');
+        if (html.includes('class="toc"')) {
+            html = linkListItems(html, "front", ["dest-ai", intro.dest], used.front);
+            html = linkListItems(html, "chapter", chapters, used.chapter);
+            html = linkListItems(html, "section", sections, used.section);
+            html = linkListItems(html, "refs", refs, used.refs);
+        }
+        if (html.includes('class="demo-list"')) {
+            html = linkListItems(html, "chapter-name", chapters, used.demoChapter);
+            html = linkListItems(html, "section-name", sections, used.demoSection);
+            html = linkListItems(html, "demo", demos, used.demo);
+        }
+        return html;
+    });
+    const expect = [
+        ["contents front matter", used.front.i, 2],
+        ["contents chapters", used.chapter.i, chapters.length],
+        ["contents sections", used.section.i, sections.length],
+        ["contents references", used.refs.i, refs.length],
+        ["demonstration chapters", used.demoChapter.i, chapters.length],
+        ["demonstration sections", used.demoSection.i, sections.length],
+        ["demonstrations", used.demo.i, demos.length],
+    ];
+    for (const [label, got, want] of expect) {
+        if (got !== want) throw new Error(`${label}: linked ${got}, expected ${want}`);
+    }
+    return linked;
+}
+
+function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman, nav) {
+    const front = wireFrontMatter(frontHtml, nav).map((article) => {
         if (article.includes('aria-label="Preface draft"')) {
             return article.replace('<div class="folio">ix</div>', `<div class="folio">${prefaceRoman}</div>`);
         }
@@ -555,18 +682,38 @@ ${page.map((block) => block.html).join("\n")}
 </div>
 <div class="folio">${index + 1}</div>
 </article>`).join("\n");
-    return `${shell()}
+    return linkifyUrls(`${shell()}
 ${coverHtml}
 ${front.join("\n")}
 ${body}
-</body></html>`;
+</body></html>`);
+}
+
+function outlineTree(nav, destPage) {
+    const items = [];
+    let chapter = null;
+    for (const entry of nav) {
+        if (entry.kind === "demo") continue;
+        const page = destPage.get(entry.dest);
+        if (page == null) throw new Error(`No page for outline destination ${entry.dest}`);
+        const item = { title: entry.title, page, children: [] };
+        if (entry.kind === "intro" || entry.kind === "chapter") {
+            chapter = item;
+            items.push(item);
+        } else if (chapter) {
+            chapter.children.push({ title: entry.title, page });
+        } else {
+            items.push(item);
+        }
+    }
+    return items;
 }
 
 async function main() {
     const extras = JSON.parse(await readFile(path.join(HERE, "extra-figures.json"), "utf8"));
-    const { blocks, figures } = loadBook(extras);
+    const { blocks, figures, nav } = loadBook(extras);
     if (!figures.length) throw new Error("No figures were found in the book chapters");
-    const list = listBlocks(figures);
+    const list = listBlocks(figures, nav);
     await mkdir(BUILD, { recursive: true });
     const measurePath = path.join(BUILD, "measure.html");
     await writeFile(measurePath, measureDocument(blocks, list));
@@ -610,7 +757,27 @@ async function main() {
             const cover = extractArticles(readFileSync(path.join(HERE, "sources", "cover.html"), "utf8"));
             const front = extractArticles(readFileSync(path.join(HERE, "sources", "front-matter.html"), "utf8"));
             if (cover.length !== 1) throw new Error("Cover source should be one page");
-            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman);
+            const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface draft"'));
+            if (prefaceAt < 0) throw new Error("Preface page not found in front matter");
+            const bodyStart = 1 + prefaceAt + filled.length + 1;
+            const destPage = new Map();
+            bodyPages.forEach((page, index) => {
+                for (const block of page) {
+                    if (block.dest) destPage.set(block.dest, bodyStart + index);
+                }
+            });
+            const outline = [
+                { title: "Title page", page: 3, children: [] },
+                { title: "Copyright", page: 4, children: [] },
+                { title: "Use of generative AI", page: 5, children: [] },
+                { title: "Contents", page: 6, children: [] },
+                { title: "List of demonstrations", page: 7, children: [] },
+                { title: "List of figures", page: 1 + prefaceAt, children: [] },
+                { title: "Preface", page: 1 + prefaceAt + filled.length, children: [] },
+                ...outlineTree(nav, destPage),
+            ];
+            await writeFile(path.join(BUILD, "outline.json"), JSON.stringify(outline));
+            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman, nav);
             const bookPath = path.join(BUILD, "book.html");
             await writeFile(bookPath, html);
             await cdp.navigate(`${http.origin}/book/pdf/build/book.html`);
@@ -649,15 +816,11 @@ async function main() {
 
 function checkPdf(file) {
     return new Promise((resolve, reject) => {
-        const child = spawn("python3", ["-c", `
-from pypdf import PdfReader
-reader = PdfReader(${JSON.stringify(file)})
-boxes = sorted({(round(float(page.mediabox.width), 2), round(float(page.mediabox.height), 2)) for page in reader.pages})
-print(len(reader.pages))
-print(boxes)
-text = reader.pages[0].extract_text() or ""
-print(text.replace("\\n", " | "))
-`], { stdio: ["ignore", "pipe", "pipe"] });
+        const child = spawn("python3", [
+            path.join(HERE, "finish_pdf.py"),
+            file,
+            path.join(BUILD, "outline.json"),
+        ], { stdio: ["ignore", "pipe", "pipe"] });
         let out = "";
         let err = "";
         child.stdout.on("data", (chunk) => { out += chunk; });

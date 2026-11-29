@@ -20,6 +20,7 @@ That writes `book/visual-demonstrations.pdf`. The script:
 2. Uses the stills already in `book/stills/`, one figure per demonstration, plus the later-page figures named in `book/pdf/extra-figures.json`.
 3. Prints the locked cover from `book/pdf/sources/cover.html` and `sources/images/cover-bg-a-with-drift.jpg`.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface folio to match.
+5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, and sections.
 
 Self-tests are left out. The interactive pages are not screenshotted again unless you refresh the extra figures.
 

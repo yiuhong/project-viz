@@ -1,5 +1,21 @@
 /* Body pages and the list of figures. Cover and the approved front
-   matter keep shared.css and cover.css. */
+   matter keep shared.css and cover.css.
+   Links stay the same colour as the surrounding type. */
+
+a,
+a:visited {
+    color: inherit;
+    text-decoration: none;
+}
+
+.figure-row > a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7em;
+    flex: 1 1 auto;
+    color: inherit;
+    text-decoration: none;
+}
 
 .body-page {
     background: #ffffff;
