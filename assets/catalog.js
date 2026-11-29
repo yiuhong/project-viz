@@ -7,8 +7,9 @@
  * the introduction and the grouped card grid. Opening a card switches
  * the rail to that grouped demo list and loads the demonstration.
  * Introduction, at the top of that list, restores the grid.
- * Phone: the introduction, the groups, and the cards are the first
- * screen, then the demonstration. Back returns to that screen.
+ * Under 960px the same groups are a bar that starts closed, like the
+ * Book view contents. The cards stay on the page, and Back from a
+ * demonstration returns to them.
  * The rail paints when demos.json arrives, even if the shell is late.
  * A hung or failed fetch shows an error and Retry. The shell still
  * attaches navigation when it loads.
@@ -17,7 +18,11 @@
     var rail = document.getElementById("viz-rail");
     var mount = document.getElementById("catalog-rail");
     var browse = document.getElementById("catalog-browse");
-    var phoneQuery = window.matchMedia("(max-width: 736px)");
+    var menuButton = document.getElementById("catalog-menu-toggle");
+    var menuWide = window.matchMedia("(min-width: 960px)");
+    var menuChosen = false;
+    var menuOpen = false;
+    var documentScroll = 0;
     var categories = [];
     var ready = false;
     var failed = false;
@@ -29,10 +34,6 @@
     var loadTimer = null;
     var loadAbort = null;
     var LOAD_LIMIT_MS = 12000;
-
-    function isPhone() {
-        return phoneQuery.matches;
-    }
 
     function el(tag, className, text) {
         var node = document.createElement(tag);
@@ -505,21 +506,6 @@
         mount.appendChild(nav);
     }
 
-    function renderPhoneBrowse() {
-        clear(mount);
-        placeBack(false);
-        setLandingChrome(true);
-        var body = el("div", "catalog-phone-list");
-        body.appendChild(browseHead());
-        body.appendChild(noResultsNote());
-        var nav = el("nav");
-        nav.setAttribute("aria-label", "Catalog");
-        appendCatalog(nav, false);
-        body.appendChild(nav);
-        mount.appendChild(body);
-        applySearch(body);
-    }
-
     function renderGrid() {
         if (!browse) return;
         clear(browse);
@@ -560,20 +546,63 @@
         if (!categoryId && categories.length) categoryId = categories[0].id;
         currentId = categoryId || "";
         document.title = "Catalog - Project Viz";
+        syncDocumentMode();
         if (!categories.length) {
             renderGroupNav();
             hideBrowse();
             paintStageTitle();
+            revealMenuMessage();
             return currentId;
         }
-        if (isPhone()) renderPhoneBrowse();
-        else if (demoOpen) renderCompactList();
-        else renderGroupNav();
-        if (!isPhone() && !demoOpen) renderGrid();
-        else hideBrowse();
+        if (demoOpen) {
+            renderCompactList();
+            hideBrowse();
+        } else {
+            renderGroupNav();
+            renderGrid();
+        }
         paintStageTitle();
         revealHash();
         return currentId;
+    }
+
+    /* Phone, including a landscape phone under 960px: the same split as
+       Book view. The groups are a bar that starts closed. The cards are
+       the page. A wide window keeps the rail beside the cards. */
+    function syncDocumentMode() {
+        var want = !menuWide.matches && !demoOpen;
+        var had = document.body.classList.contains("is-catalog-document");
+        if (had && !want) documentScroll = window.scrollY || document.documentElement.scrollTop || 0;
+        document.body.classList.toggle("is-catalog-document", want);
+        applyMenu();
+        if (!had && want && documentScroll) {
+            window.requestAnimationFrame(function () {
+                window.scrollTo(0, documentScroll);
+            });
+        }
+    }
+
+    function applyMenu() {
+        if (!rail || !menuButton) return;
+        var open = menuWide.matches || (menuChosen ? menuOpen : false);
+        rail.classList.toggle("is-collapsed", !open);
+        menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+        menuButton.setAttribute("aria-label", open ? "Hide catalog" : "Show catalog");
+    }
+
+    function revealMenuMessage() {
+        if (!mount || !mount.querySelector(".catalog-message")) return;
+        if (!document.body.classList.contains("is-catalog-document")) return;
+        menuChosen = true;
+        menuOpen = true;
+        applyMenu();
+    }
+
+    function syncMenuTop() {
+        var topbar = document.querySelector(".viz-topbar");
+        if (!topbar) return;
+        var height = topbar.getBoundingClientRect().height;
+        if (height > 0) document.documentElement.style.setProperty("--catalog-menu-top", height + "px");
     }
 
     function demoFromLocation() {
@@ -649,6 +678,10 @@
         if (empty) {
             empty.hidden = false;
             empty.textContent = "The catalog could not be loaded.";
+        }
+        if (!menuWide.matches) {
+            document.body.classList.add("is-catalog-document");
+            revealMenuMessage();
         }
     }
 
@@ -781,12 +814,46 @@
         window.location.hash = id;
     });
 
-    if (phoneQuery.addEventListener) {
-        phoneQuery.addEventListener("change", function () {
-            if (!ready || failed) return;
-            if (window.ProjectVizShell && window.ProjectVizShell.syncCatalog) {
-                window.ProjectVizShell.syncCatalog();
+    syncMenuTop();
+    window.addEventListener("resize", syncMenuTop);
+    if (typeof ResizeObserver === "function") {
+        var menuTopbar = document.querySelector(".viz-topbar");
+        if (menuTopbar) new ResizeObserver(syncMenuTop).observe(menuTopbar);
+    }
+
+    if (menuButton) {
+        menuButton.addEventListener("click", function () {
+            menuChosen = true;
+            menuOpen = menuButton.getAttribute("aria-expanded") !== "true";
+            applyMenu();
+        });
+    }
+
+    if (rail) {
+        rail.addEventListener("click", function (event) {
+            if (menuWide.matches) return;
+            var link = event.target && event.target.closest ? event.target.closest("a") : null;
+            if (!link || !rail.contains(link)) return;
+            menuChosen = true;
+            menuOpen = false;
+            applyMenu();
+            if (link.classList.contains("catalog-intro-link")) {
+                documentScroll = 0;
+                window.requestAnimationFrame(function () {
+                    window.scrollTo(0, 0);
+                });
             }
+        });
+    }
+
+    if (menuWide.addEventListener) {
+        menuWide.addEventListener("change", function () {
+            if (!ready || failed) {
+                document.body.classList.toggle("is-catalog-document", !menuWide.matches);
+                applyMenu();
+                return;
+            }
+            syncDocumentMode();
         });
     }
 
