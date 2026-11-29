@@ -11,7 +11,7 @@ Reads ``demos.json``, ``tracks.json``, and ``families.json`` at the repo root:
 * each concept map names catalog demos by href (titles stay in demos.json), in before / backbone / after order, and opts into the tracks page (hub) or a real catalog section
 * LICENSE states CC BY 4.0 for content and MIT for code, and LICENSE-CODE is the MIT text
 * index.html, catalog.html, tracks.html, cite.html, license.html, and each demo carry the site chrome, those five pages use the shared horizontal top bar, those five pages do not credit HTML5 UP, and no HTML page says "All rights reserved"
-* the cite page has cite, license, reuse, credit, accessibility, and report sections, an ORCID link, and a per-demo example whose title matches demos.json
+* the cite page has cite, license, reuse, credit, accessibility, report, and generative-AI sections, an ORCID link, and a per-demo example whose title matches demos.json
 * CITATION.cff matches the current version, and the cite page links the machine-readable citation
 * CHANGELOG.md and CONTRIBUTING.md are present, and the changelog names the current version
 * robots.txt allows crawling and names sitemap.xml, that sitemap lists the public pages taken from the library pages, demos.json, and tracks.json, and each of those pages carries the shared site-share block. Regenerate with ``python3 scripts/site_visibility.py``
@@ -574,6 +574,9 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
                     'id="credit"',
                     'id="report"',
                     'id="about"',
+                    'id="generative-ai"',
+                    "Use of generative AI",
+                    "Generative AI is not an author of this work.",
                     'id="contribute"',
                     "What you may do",
                     "What is not OK",
@@ -620,6 +623,8 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
                     'id="library-about"',
                     'id="library-preferred-cite"',
                     "Full cite",
+                    "cite.html#generative-ai",
+                    "Generative AI is not an author of this work.",
                     "data-site-apa",
                     'id="hub-spine"',
                     'id="colophon"',
@@ -786,6 +791,8 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
         problems.append("README.md: file not found")
     elif "CITATION.cff" not in readme or "machine-readable citation" not in readme.lower():
         problems.append("README.md: missing the machine-readable citation link")
+    if readme is not None and "Use of generative AI" not in readme:
+        problems.append("README.md: missing the generative AI note")
 
     changelog = read_text(ROOT / "CHANGELOG.md")
     if changelog is None:

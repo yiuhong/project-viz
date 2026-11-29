@@ -74,7 +74,8 @@
 
 p.hub-section-note,
 p.hub-quiet,
-p.hub-colophon-lead {
+p.hub-colophon-lead,
+p.hub-colophon-note {
     margin: 0 0 1rem 0;
     color: #222222 !important;
 }
@@ -374,9 +375,22 @@ a.hub-track-card:focus-visible .hub-track-count {
 }
 
 #colophon .hub-colophon-links a:hover,
-#colophon .hub-colophon-links a:focus-visible {
+#colophon .hub-colophon-links a:focus-visible,
+#colophon p.hub-colophon-note a:hover,
+#colophon p.hub-colophon-note a:focus-visible {
     background: #000000;
     color: #ffffff !important;
+}
+
+#colophon p.hub-colophon-note {
+    margin: 0;
+}
+
+#colophon p.hub-colophon-note a {
+    color: #000000 !important;
+    font-weight: bold;
+    text-decoration: none;
+    border-bottom: 1px solid #000000;
 }
 
 @media screen and (max-width: 736px) {
