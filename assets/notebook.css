@@ -95,9 +95,17 @@ html.viz-notebook body.book-page #footer {
     position: relative;
 }
 
-html.viz-notebook body.viz-home #wrapper::before {
+/* On a wide screen #wrapper is the scroller, and this line used to be
+ * absolute inside it. That box is only as tall as the visible pane, so
+ * the rule scrolled away before About this library. #footer is the next
+ * sibling and paints its own paper, so the rule stopped again there.
+ * One fixed rule stays in the left margin from under the top bar to the
+ * bottom of the page. The top bar sits above it. The footer links start
+ * to the right of the rule. */
+
+html.viz-notebook body.viz-home::before {
     content: "";
-    position: absolute;
+    position: fixed;
     z-index: 2;
     top: 0;
     bottom: 0;
@@ -105,6 +113,10 @@ html.viz-notebook body.viz-home #wrapper::before {
     width: var(--notebook-rule);
     pointer-events: none;
     border-right: 1px solid var(--notebook-margin);
+}
+
+html.viz-notebook body.viz-home #footer.viz-section > .inner {
+    padding-left: calc(var(--notebook-rule) + 0.85rem) !important;
 }
 
 html.viz-notebook body.viz-home #colophon {
@@ -361,6 +373,7 @@ html.viz-notebook body.viz-app .viz-pane:-webkit-full-screen .viz-pane-chrome {
     }
 
     html.viz-notebook .viz-topbar::after,
+    html.viz-notebook body.viz-home::before,
     html.viz-notebook body.viz-home #wrapper::before,
     html.viz-notebook body.viz-home #footer::before,
     html.viz-notebook body.book-page #footer::before,
