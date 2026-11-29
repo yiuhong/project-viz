@@ -348,9 +348,56 @@
         download.className = "book-menu-download";
         var downloadLink = document.createElement("a");
         downloadLink.href = "visual-demonstrations.pdf";
-        downloadLink.textContent = "Draft PDF";
+        downloadLink.className = "book-pdf-link";
+        downloadLink.appendChild(pdfFileIcon());
+        downloadLink.appendChild(document.createTextNode("Download PDF"));
         download.appendChild(downloadLink);
         panel.appendChild(download);
+    }
+
+    /* A document with a folded corner and a PDF mark. The mark is
+       decorative. The words on the link stay the accessible name.
+       currentColor follows the row, including the black hover fill. */
+    function pdfFileIcon() {
+        var ns = "http://www.w3.org/2000/svg";
+        var svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "book-pdf-icon");
+        svg.setAttribute("viewBox", "0 0 22 24");
+        svg.setAttribute("width", "18");
+        svg.setAttribute("height", "20");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        function addPath(d, filled) {
+            var node = document.createElementNS(ns, "path");
+            node.setAttribute("d", d);
+            if (filled) {
+                node.setAttribute("fill", "currentColor");
+                node.setAttribute("fill-rule", "evenodd");
+            } else {
+                node.setAttribute("fill", "none");
+                node.setAttribute("stroke", "currentColor");
+                node.setAttribute("stroke-width", "1.35");
+                node.setAttribute("stroke-linejoin", "round");
+            }
+            svg.appendChild(node);
+        }
+        addPath("M2.2 1.6h10.2l6.4 6.4V22.4H2.2z", false);
+        addPath("M12.4 1.6v6.4h6.4", false);
+        addPath("M3.5 12.2h2.7c1.55 0 2.35.7 2.35 1.95 0 1.25-.8 1.95-2.35 1.95H4.6V20.2H3.5V12.2zm1.1.95v2.05h1.4c.85 0 1.25-.35 1.25-1.02 0-.68-.4-1.03-1.25-1.03H4.6z", true);
+        addPath("M9.3 12.2h2.35c2.05 0 3.15 1.25 3.15 4s-1.1 4-3.15 4H9.3V12.2zm1.1 1v6h1.15c1.35 0 2.05-.85 2.05-3s-.7-3-2.05-3h-1.15z", true);
+        addPath("M15.5 12.2h3.15v1h-2.05v1.55h1.85v.95h-1.85V20.2h-1.1V12.2z", true);
+        return svg;
+    }
+
+    /* The footer link is in the page. The contents link is built above.
+       Both use this icon. The address and the click stay as written. */
+    function mountFooterPdf() {
+        var links = document.querySelectorAll('#footer a[href="visual-demonstrations.pdf"]');
+        Array.prototype.forEach.call(links, function (link) {
+            link.classList.add("book-pdf-link");
+            if (link.querySelector(".book-pdf-icon")) return;
+            link.insertBefore(pdfFileIcon(), link.firstChild);
+        });
     }
 
     var contentsPanel = document.getElementById("book-menu-panel");
@@ -374,7 +421,9 @@
 
     function boot() {
         /* book.js is above the article, so the headings exist only
-           after the document has loaded. */
+           after the document has loaded. The footer is below this
+           script, so the PDF icon is added here too. */
+        mountFooterPdf();
         numberSectionHeadings();
         numberItemLabels();
         var menu = document.querySelector(".book-menu");

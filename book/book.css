@@ -185,8 +185,28 @@ button.book-menu-toggle {
 }
 
 .book-menu .book-menu-download a {
+    gap: 0.4rem;
     font-size: 0.92rem;
     font-weight: normal;
+}
+
+/* The same file mark as the footer control. It takes the link colour,
+   so a contents row turns the mark white on the black hover fill. */
+.book-pdf-icon {
+    display: block;
+    width: 1.05em;
+    height: 1.22em;
+    flex: 0 0 auto;
+}
+
+/* The footer type is smaller than the contents row. The mark stays
+   inline, on the same dotted rule as the other footer links. */
+body.book-page #footer a.book-pdf-link .book-pdf-icon {
+    display: inline-block;
+    width: 0.95em;
+    height: 1.1em;
+    margin-right: 0.3em;
+    vertical-align: -0.18em;
 }
 
 .book-menu a.book-demo-link,
