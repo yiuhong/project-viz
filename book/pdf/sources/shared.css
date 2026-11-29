@@ -1,7 +1,7 @@
 /* Project Viz book cover and front matter.
    Colors and type families taken from the live site:
    assets/shell.css, assets/foundation.css, assets/home.css, book/book.css.
-   The illustrated cover uses cover.css with images/cover-bg-a-with-drift.jpg.
+   The cover uses cover.css. Its density hills are the inline SVG in cover.html.
    book/pdf/build.mjs prints these pages with the book body. */
 
 :root {

@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The draft PDF front cover is four overlapping density hills on a deep slate field. The hills are specified in the cover source, in blue, teal, amber, and red, with the blue hill cropped on the left. The title and the author stay in the same type and in the same places. The interior title page stays black and white. The generative-AI note now says the hills and the type are in code, and that this cover is not a generative-AI image. The citation version is unchanged.
+
 - On a phone, the Catalog’s menu keeps the notebook grid. Closed or open, the bar is organised on the same sheet as the wide rail: the same lines and the same spacing. The wide rail is unchanged. The citation version is unchanged.
 
 - On a phone, the Catalog’s side menu is organised like Book view. It starts closed, under the top bar, and the control reads Catalog. Opening it lists the curriculum groups in the height that remains, and choosing a group or Introduction closes it. The footer stays in the page: a short page rests it on the bottom edge, and a long page shows it when you scroll to the end. From 960px the side menu stays open beside the cards and the footer stays pinned. Turning the phone sideways does not enlarge the type. Search, the introduction, the groups, and Teach/Learn stay. The citation version is unchanged.
