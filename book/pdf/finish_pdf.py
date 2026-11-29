@@ -114,6 +114,30 @@ def outline_titles_from(items, titles):
         index += 1
 
 
+def page_headed(reader, heading):
+    for index, page in enumerate(reader.pages):
+        lines = [line.strip() for line in (page.extract_text() or "").splitlines()]
+        if heading in lines:
+            return index
+    raise SystemExit(f"No page is headed {heading}")
+
+
+def page_prose(page):
+    """Join visual line breaks so a sentence can be matched exactly.
+
+    A hyphen at the end of a line is a break, not part of the wording,
+    when the next line continues in lowercase.
+    """
+    raw = (page.extract_text() or "").replace("\u00ad", "")
+    joined = []
+    for line in raw.splitlines():
+        if joined and joined[-1].endswith("-") and line[:1].islower():
+            joined[-1] = joined[-1][:-1] + line.strip()
+        else:
+            joined.append(line.strip())
+    return " ".join(" ".join(joined).split())
+
+
 def main():
     pdf_path, outline_path, links_path = sys.argv[1], sys.argv[2], sys.argv[3]
     outline = json.loads(open(outline_path, encoding="utf-8").read())
@@ -179,12 +203,32 @@ def main():
             raise SystemExit(f"Caption link is not a demonstration page: {url}")
 
     needed = ["Title page", "Copyright", "Use of generative AI", "Contents",
-              "List of demonstrations", "List of figures", "Preface", "Introduction",
+              "List of demonstrations", "List of figures", "Preface", "Acknowledgements",
+              "Introduction",
               "Chapter 1 – Describing data", "1.1 Center and spread", "4.1 Association",
               "Glossary", "Notation and formulas"]
     for title in needed:
         if title not in titles:
             raise SystemExit(f"Outline is missing {title}")
+    pivot = titles.index("Preface")
+    if titles[pivot:pivot + 3] != ["Preface", "Acknowledgements", "Introduction"]:
+        raise SystemExit(f"Outline order around the preface is {titles[pivot:pivot + 3]}")
+    ack_index = page_index(check, named(check, "dest-acknowledgements"))
+    ack_page = check.pages[ack_index]
+    ack_text = page_prose(ack_page)
+    ack_sentence = "I would like to thank all contributors, and my students, for the valuable feedback they have given me."
+    if "Acknowledgements" not in ack_text or ack_sentence not in ack_text:
+        raise SystemExit(f"Acknowledgements page {ack_index + 1} does not carry the author’s sentence")
+    if "Visual Demonstrations of Statistical Concepts" in ack_text:
+        raise SystemExit("Acknowledgements page has a running head")
+    if not any(line.strip() and set(line.strip()) <= set("ivx") for line in (ack_page.extract_text() or "").splitlines()):
+        raise SystemExit("Acknowledgements folio is not roman")
+    contents_text = page_prose(check.pages[page_headed(check, "Contents")])
+    preface_at = contents_text.find("Preface")
+    ack_at = contents_text.find("Acknowledgements")
+    intro_at = contents_text.find("Introduction")
+    if not (0 <= preface_at < ack_at < intro_at):
+        raise SystemExit("Contents does not list Acknowledgements after Preface")
     if any(title.startswith("Figure ") for title in titles):
         raise SystemExit("Outline lists individual figures")
 
