@@ -212,13 +212,19 @@ a:visited {
     top: -0.45em;
 }
 
-.ref-item {
+/* Each reference is a paragraph, so `.body-page p` (first-line indent,
+   justify, hyphenation) and `.body-page h2 + p` (indent cleared on the
+   first entry) outrank a bare `.ref-item`. The hanging indent has to
+   win on its own, or the first line sits in from the wraps and a
+   hyphenated tail drops to the left measure. */
+.body-page p.ref-item {
     font-size: 9.5pt;
     line-height: 1.35;
     padding-left: 1.15em;
     text-indent: -1.15em;
     text-align: left;
     hyphens: manual;
+    -webkit-hyphens: manual;
 }
 
 figure.book-fig {
