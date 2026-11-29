@@ -1,6 +1,6 @@
 # Book PDF
 
-A 6×9 inch draft of *Visual Demonstrations of Statistical Concepts*. Book view links to the built file as Draft PDF:
+A 6×9 inch draft of *Visual Demonstrations of Statistical Concepts*. Book view links to the built file as Download PDF:
 
 `book/visual-demonstrations.pdf`
 
