@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- About this library names the draft book after the lead. The new sentence reads “A draft book, Visual Demonstrations of Statistical Concepts, collects the demonstrations into chapters.” The title is italic, as the library title is in that block, and it links to [`book/visual-demonstrations.pdf`](book/visual-demonstrations.pdf). Book view shows that title next to Download PDF, in the contents menu and in the footer. The Download PDF label and its address stay. The Book view feature card on the homepage is unchanged. The citation version is unchanged.
+
 - The draft PDF preface uses the author’s wording. Statistics is described as taught “as part of programmes in psychology and social sciences”. The heading is Preface. The first paragraph after the heading is flush, and the paragraph that follows has a first-line indent. The opening page has no running head, and the folio stays roman. The contents lists Preface before Introduction. The Book Introduction is unchanged. The citation version is unchanged.
 
 - The draft PDF chapter reference lists hang the indent. The first line of each entry is flush with the left measure, and wrapped lines are indented by the same amount and set left-aligned. A hyphenated tail no longer drops to the measure. Body paragraphs keep the first-line indent. Book view typography is unchanged. The citation version is unchanged.
