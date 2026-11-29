@@ -968,11 +968,13 @@ function assertBackMatterPrint(layout, blocks, figures) {
     if (preface.toc !== "Preface") throw new Error("Contents does not link to the Preface");
     const prefaceText = [
         "From my learning and teaching experience in psychology, it is clear that understanding statistical concepts is challenging.",
+        "Statistics is often taught as part of programmes in psychology and social sciences, yet it is covered in only a few courses.",
         "I have also found that visualisations are often effective in making complicated ideas intuitive.",
     ];
     for (const sentence of prefaceText) {
         if (!preface.text.includes(sentence)) throw new Error(`Preface is missing the author’s sentence: ${sentence.slice(0, 48)}`);
     }
+    if (preface.text.includes("part of psychology programmes")) throw new Error("The preface still says psychology programmes alone");
     if (preface.text.includes("draft for Yiu Hong Ko")) throw new Error("The draft preface banner is still printed");
 }
 

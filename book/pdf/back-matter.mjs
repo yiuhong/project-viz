@@ -1,7 +1,9 @@
 /*
- * Glossary and notation for the draft PDF. Definitions, symbol
- * meanings, and formula glosses are passages from the chapter HTML.
- * applyKeyTerms marks the first eligible use of each glossary term.
+ * Glossary and notation for the draft PDF. Glossary definitions are
+ * passages from the chapter HTML. Notation explanations restate those
+ * passages in a fuller register, without adding a claim the chapter
+ * does not make. applyKeyTerms marks the first eligible use of each
+ * glossary term.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -29,27 +31,27 @@ export const CHAPTERS = [
             { term: "Q–Q plot", pattern: "Q–Q plots?", flags: "i", definition: "A Q–Q plot lines the sample’s quantiles up against a reference distribution, often the normal." },
         ],
         symbols: [
-            ["xᵢ", "one score"],
-            ["n", "how many"],
-            ["Σ", "adds them"],
-            ["x̄", "the mean"],
-            ["s²", "the sample variance"],
-            ["s", "the sample standard deviation"],
-            ["σ", "the spread"],
-            ["Q₁", "the first quartile"],
-            ["Q₃", "the third quartile"],
-            ["IQR", "the width of the middle half"],
-            ["h", "the bandwidth"],
-            ["K", "the kernel"],
+            ["xᵢ", "One score in the set being summarised."],
+            ["n", "The number of scores in that set."],
+            ["Σ", "Adds the scores, or the terms written after it."],
+            ["x̄", "The mean: the scores added together and divided by how many there are."],
+            ["s²", "The sample variance. Squared deviations from the sample mean are divided by n − 1 rather than by n, which corrects for using that mean."],
+            ["s", "The sample standard deviation, the square root of the sample variance."],
+            ["σ", "The spread used to scale a deviation. Its square, σ², is the average squared deviation that scales the skew."],
+            ["Q₁", "The first quartile. About a quarter of the sorted values sit at or below it."],
+            ["Q₃", "The third quartile. About three quarters of the sorted values sit at or below it."],
+            ["IQR", "The interquartile range, the width of the middle half. It equals Q₃ − Q₁."],
+            ["h", "The bandwidth: how wide each kernel is. A narrow kernel keeps the spikes in the density, and a wide one flattens them."],
+            ["K", "The kernel placed on each point. Its shape — Gaussian, Epanechnikov, or boxcar — is how the weights fall away from that point."],
         ],
         formulas: [
-            ["x̄ = (Σ xᵢ) / n", "the mean: add the scores and divide by how many."],
-            ["m₂ = Σ (xᵢ − x̄)² / n", "the second moment: an average of squared deviations, a number for spread."],
-            ["s² = Σ (xᵢ − x̄)² / (n − 1)", "the sample variance. Dividing by n − 1 instead of n corrects for using the sample mean."],
-            ["s = √(s²)", "the sample standard deviation, the square root of the sample variance."],
-            ["skew = (1/n) Σ ((xᵢ − x̄) / σ)³", "average cubed deviation, after scaling by the spread. Positive when the long tail is on the right."],
-            ["IQR = Q₃ − Q₁", "the interquartile range, the width of the middle half."],
-            ["f̂(x) = (1/(n h)) Σ K((x − xᵢ) / h)", "the smooth density at x: average a kernel placed on every point."],
+            ["x̄ = (Σ xᵢ) / n", "The mean. Add the scores and divide by how many there are. xᵢ is one score, n is the number of scores, and Σ adds them."],
+            ["m₂ = Σ (xᵢ − x̄)² / n", "The second moment: an average of squared deviations from the mean, and so a number for spread. The mean is the first moment. This average treats the sample mean as if it were already known."],
+            ["s² = Σ (xᵢ − x̄)² / (n − 1)", "The sample variance. Dividing by n − 1 instead of n corrects for using the sample mean, which was taken from the same values. Dividing by n tends to produce an estimate that is a little too small."],
+            ["s = √(s²)", "The sample standard deviation, the square root of the sample variance."],
+            ["skew = (1/n) Σ ((xᵢ − x̄) / σ)³", "The average cubed deviation, after each deviation has been scaled by the spread. The value is positive when the long tail is on the right. That tail pulls the mean toward itself, so the mean, the median, and the mode sit in different places."],
+            ["IQR = Q₃ − Q₁", "The interquartile range, the width of the middle half. About a quarter of the sorted values sit at or below the first quartile, and about three quarters at or below the third."],
+            ["f̂(x) = (1/(n h)) Σ K((x − xᵢ) / h)", "The smooth density at a place x on the axis: an average of a kernel placed on every point. A histogram’s bars move when the bin edges move; the kernel density follows the same pile without those cuts. xᵢ is one point, n is how many points there are, h is the bandwidth, K is the kernel, and Σ adds the kernels."],
         ],
     },
     {
@@ -72,36 +74,36 @@ export const CHAPTERS = [
             { term: "test of independence", pattern: "test of independence", flags: "i", definition: "A test of independence builds those expected counts from the sample’s own row and column totals." },
         ],
         symbols: [
-            ["X", "a random variable turns an outcome into a number"],
-            ["Ω", "the set of outcomes"],
-            ["ℝ", "the real numbers"],
-            ["μ", "the center"],
-            ["σ", "the spread"],
-            ["E[X]", "the expected value, the long-run average"],
-            ["p", "the chance of success"],
-            ["n", "how many trials"],
-            ["λ", "the Poisson mean"],
-            ["X̄", "the sample mean"],
-            ["SE", "the standard error: how widely those means spread"],
-            ["ν", "how many squares"],
-            ["α", "the share that miss"],
-            ["Oᵢ", "the observed count"],
-            ["Eᵢ", "the expected count"],
-            ["df", "degrees of freedom"],
-            ["k", "how many categories"],
+            ["X", "A random variable: it turns an outcome into a number. X is that number."],
+            ["Ω", "The set of outcomes. The random variable maps an outcome in this set to a number."],
+            ["ℝ", "The real numbers, the values to which a random variable sends an outcome."],
+            ["μ", "The center of a normal curve, and the population mean in the sampling formulas. As the mean of a random variable it is the expected value, the long-run average."],
+            ["σ", "The spread of a normal curve, and the population standard deviation when a standard error is formed from it. The variance of a random variable is the average squared deviation from its expected value."],
+            ["E[X]", "The expected value of X, its long-run average."],
+            ["p", "The chance of success on one trial."],
+            ["n", "The number of trials in a binomial count, and the sample size when a mean is being studied."],
+            ["λ", "The Poisson mean. For arrivals, λ is the rate per unit of time, and λt is the mean count in a window of length t."],
+            ["X̄", "The sample mean, the mean of the scores in one sample."],
+            ["SE", "The standard error: how widely sample means spread. Written σ / √n, it pulls those means in more tightly as the sample grows."],
+            ["ν", "How many squared standard normals are added. That number is the degrees of freedom of the chi-square. One square spikes at zero, and further squares move the curve to the right."],
+            ["α", "The share of repeated intervals that miss a value held fixed. The coverage of the procedure over repeated samples is about 1 − α."],
+            ["Oᵢ", "The observed count in category i."],
+            ["Eᵢ", "The expected count in category i, the count a stated model assigns to that category."],
+            ["df", "Degrees of freedom. For a chi-square of counts they are one less than the number of categories. In a 2×2 table they are 3 when the chances are stated before the sample, and 1 when the expected counts are built from the sample’s own margins."],
+            ["k", "A count of successes, or the number of categories, according to the formula in which it appears."],
         ],
         formulas: [
-            ["X : Ω → ℝ", "a random variable turns an outcome into a number."],
-            ["f(x) = (1 / (σ√(2π))) exp(−(x − μ)² / (2σ²))", "the height of the normal curve at x."],
-            ["P(X = k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ", "the chance of exactly k successes."],
-            ["N(t) ~ Poisson(λt)", "the number of arrivals in a window of length t."],
-            ["P(N(t) = k) = e<sup>−λt</sup> (λt)<sup>k</sup> / k!", "the chance of exactly k arrivals."],
-            ["SE = σ / √n", "the standard error: how widely those means spread."],
-            ["X̄ ≈ N(μ, σ²/n) for large n", "the distribution of the sample mean is about normal."],
-            ["χ²<sub>ν</sub> = Z₁² + … + Z<sub>ν</sub>²", "a chi-square value is this sum of squared standard normals."],
-            ["CI = X̄ ± z* · (σ / √n)", "an interval around the sample mean."],
-            ["χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ", "observed counts against the counts a model expects, added up."],
-            ["E = (row total × column total) / n", "expected counts built from the sample’s own margins."],
+            ["X : Ω → ℝ", "A random variable turns an outcome into a number. X is that number, Ω is the set of outcomes, and ℝ is the real numbers."],
+            ["f(x) = (1 / (σ√(2π))) exp(−(x − μ)² / (2σ²))", "The height of the normal curve at a point x. The curve is fixed by a center μ and a spread σ. π is pi, and exp is the exponential. Once center and spread are in place, the area under the curve is held at 1."],
+            ["P(X = k) = C(n, k) · pᵏ · (1 − p)ⁿ⁻ᵏ", "The chance of exactly k successes in n trials. Each trial has two outcomes, the same chance p of success, and no memory of the trials before it. C(n, k) is the number of ways to place those k successes among the n trials."],
+            ["N(t) ~ Poisson(λt)", "The number of arrivals in a window of length t. A Poisson process fixes that stretch of time and counts arrivals that have no memory of one another. λ is the rate, arrivals per unit of time."],
+            ["P(N(t) = k) = e<sup>−λt</sup> (λt)<sup>k</sup> / k!", "The chance of exactly k arrivals in the window. λt is the mean count, e is the exponential base, and k! is k factorial, the product 1 × 2 × … × k, with 0! = 1."],
+            ["SE = σ / √n", "The standard error: how widely sample means spread. σ is the population standard deviation and n is the sample size. A larger sample pulls the means in more tightly. With one real sample, that spread is estimated by s / √n."],
+            ["X̄ ≈ N(μ, σ²/n) for large n", "For a large sample, the distribution of the sample mean is about a normal curve, whatever shape the raw observations had. X̄ is that mean, μ and σ are the population mean and standard deviation, and N(mean, variance) names a normal curve. This is the central limit theorem’s statement about means."],
+            ["χ²<sub>ν</sub> = Z₁² + … + Z<sub>ν</sub>²", "A chi-square value is a sum of squared standard normals. ν is how many squares are added, and each Z is one standard normal, drawn independently from a curve with mean 0 and variance 1. The sum is the usual sampling model for a variance."],
+            ["CI = X̄ ± z* · (σ / √n)", "An interval around the sample mean. X̄ is that mean, z* is the normal cutoff for the stated percentage, σ is the population standard deviation, and n is the sample size. The percentage describes the procedure over many samples, not the chance that this one interval covers a value held fixed."],
+            ["χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ", "Observed counts set against the counts a stated model expects, added over the categories. Oᵢ is the observed count and Eᵢ the expected count. The degrees of freedom are one less than the number of categories. A large value falls past the critical value, and the counts are then surprising if the model is true."],
+            ["E = (row total × column total) / n", "The expected count in a cell when the same chi-square is read as a test of independence. The expected counts are built from the sample’s own row and column totals, and n is the grand total. Nothing is estimated when the chances are known in advance, so a 2×2 table then has 3 degrees of freedom; estimating the two margins leaves 1."],
         ],
     },
     {
@@ -119,30 +121,30 @@ export const CHAPTERS = [
             { term: "residual", pattern: "\\bresiduals?\\b", flags: "i", definition: "Those lines and planes leave a residual, the part the fit does not explain" },
         ],
         symbols: [
-            ["X̄", "the sample mean"],
-            ["μ", "the population mean"],
-            ["σ", "the known standard deviation"],
-            ["s", "the sample standard deviation"],
-            ["n", "the sample size"],
-            ["SE", "the standard error of their difference"],
-            ["s<sub>p</sub>²", "the pooled variance"],
-            ["d̄", "the mean difference"],
-            ["H₀", "the null, no effect"],
-            ["H₁", "the alternative, a real effect"],
-            ["MS", "a sum of squares divided by its degrees of freedom"],
-            ["F", "the ratio of the mean squares"],
+            ["X̄", "A sample mean. Where two groups are compared, X̄₁ and X̄₂ are the two group means."],
+            ["μ", "The population mean, or the value a sample mean is compared with. For a paired comparison, μ₀ is the hypothesised mean change, here zero."],
+            ["σ", "The known standard deviation. A z comparison uses this population spread rather than an estimate from the sample."],
+            ["s", "The sample standard deviation, the spread estimated from the same data. Using it, rather than a known σ, gives the reference curve heavier tails."],
+            ["n", "The sample size. For two groups, n₁ and n₂ are the two sizes. For pairs, n is the number of pairs."],
+            ["SE", "The standard error of the difference between two means. It combines the spreads within the groups."],
+            ["s<sub>p</sub>²", "The pooled variance: the two group variances combined, each weighted by one less than its sample size."],
+            ["d̄", "The mean of the person-by-person differences. Each difference is one person’s later score minus that person’s earlier score."],
+            ["H₀", "The null, no effect. A significance cutoff is set on the sampling distribution that holds when the null is true."],
+            ["H₁", "The alternative, a real effect. It shifts the sampling distribution of the test statistic away from the null."],
+            ["MS", "A mean square: a sum of squares divided by its degrees of freedom."],
+            ["F", "A ratio of mean squares. Variation among means is compared with variation left inside the groups, or with the error term that matches the effect."],
         ],
         formulas: [
-            ["z = (X̄ − μ) / (σ / √n)", "a sample mean compared with a known spread."],
-            ["t = (X̄ − μ) / (s / √n)", "the same comparison when the spread is estimated from the sample, so the tails are heavier."],
-            ["t = (X̄₁ − X̄₂) / SE", "how far the two means stand apart, in standard errors."],
-            ["s<sub>p</sub>² = ((n₁ − 1) s₁² + (n₂ − 1) s₂²) / (n₁ + n₂ − 2)", "the pooled variance, the two group spreads combined."],
-            ["t = d̄ / (s<sub>d</sub> / √n), with μ₀ = 0", "the mean change set against a t curve, for a hypothesised change of zero."],
-            ["power = P(reject H₀ | H₁ true)", "the chance of detecting an effect that is really there."],
-            ["α = P(reject H₀ | H₀ true)", "the chance of a false detection when there is no effect."],
-            ["F = MS<sub>between</sub> / MS<sub>within</sub>", "variation among the means, relative to variation inside the groups."],
-            ["SS<sub>total</sub> = SS<sub>A</sub> + SS<sub>B</sub> + SS<sub>AB</sub> + SS<sub>error</sub>", "the total sum of squares splits into factor A, factor B, their interaction, and error."],
-            ["Z = b₀ + b₁(Factor 1) + e", "one line for separate groups."],
+            ["z = (X̄ − μ) / (σ / √n)", "A sample mean compared with a known spread. X̄ is the sample mean, μ the population mean, σ the known standard deviation, and n the sample size. When the standard deviation is known, a z curve is the usual reference."],
+            ["t = (X̄ − μ) / (s / √n)", "The same comparison when the spread is estimated from the sample, so the tails are heavier than those of z. s is the sample standard deviation. The tails are heavier still in a small sample, and that wider curve is the t distribution. For this one sample the degrees of freedom are n − 1."],
+            ["t = (X̄₁ − X̄₂) / SE", "How far two group means stand apart, in standard errors of their difference. The groups do not share people. The test asks whether the means differ by more than the spread within the groups would lead one to expect."],
+            ["s<sub>p</sub>² = ((n₁ − 1) s₁² + (n₂ − 1) s₂²) / (n₁ + n₂ − 2)", "The pooled variance, the two group spreads combined. s₁² and s₂² are the group variances, and n₁ and n₂ are the sample sizes. The standard error of the difference is then the square root of this pooled variance times (1/n₁ + 1/n₂)."],
+            ["t = d̄ / (s<sub>d</sub> / √n), with μ₀ = 0", "The mean of the paired differences, set against a t curve, for a hypothesised change of zero. Each person contributes one difference, later score minus earlier score, which sets that person’s own level aside. d̄ is the mean difference, s_d its standard deviation, and n the number of pairs. The degrees of freedom are one less than the number of pairs."],
+            ["power = P(reject H₀ | H₁ true)", "The chance of detecting an effect that is really there: the share of the alternative distribution that lands beyond the cutoff set under the null. Power is not a fixed number. It rises with the size of the effect and with the sample size."],
+            ["α = P(reject H₀ | H₀ true)", "The chance of a false detection when there is no effect. α is that rate. The cutoff used for power is this significance cutoff, set under the null."],
+            ["F = MS<sub>between</sub> / MS<sub>within</sub>", "Variation among the group means, relative to the variation left inside the groups. Each mean square is a sum of squares divided by its degrees of freedom. With two groups the squared t equals this F, so the two procedures describe the same gap."],
+            ["SS<sub>total</sub> = SS<sub>A</sub> + SS<sub>B</sub> + SS<sub>AB</sub> + SS<sub>error</sub>", "The total sum of squares splits into factor A, factor B, their interaction, and error. Each factor has its own main effect, and the interaction is the pattern that appears only when the factors are combined. Each piece is tested by dividing its mean square by the error mean square."],
+            ["Z = b₀ + b₁(Factor 1) + e", "One line for separate groups, read as a single linear model. Z is the score, b₀ the intercept, b₁ the slope on the coded factor, and e the residual the line does not explain. Each person’s baseline stays in that residual, so the residual lines are long."],
         ],
     },
     {
@@ -158,30 +160,30 @@ export const CHAPTERS = [
             { term: "analysis of covariance", pattern: "analysis of covariance", flags: "i", definition: "Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes." },
         ],
         symbols: [
-            ["x̄, ȳ", "the two means"],
-            ["s<sub>x</sub>, s<sub>y</sub>", "the two standard deviations"],
-            ["r", "the correlation"],
-            ["b₀", "the intercept"],
-            ["b₁", "the slope"],
-            ["SST", "the total"],
-            ["SSR", "the regression sum of squares"],
-            ["SSE", "the error sum of squares"],
-            ["SSM", "the model sum of squares"],
-            ["R²", "the share of the total that the line accounts for"],
-            ["Cov", "the covariance"],
-            ["SP", "the sum of products of the paired deviations"],
+            ["x̄, ȳ", "The means of the two variables measured together."],
+            ["s<sub>x</sub>, s<sub>y</sub>", "The standard deviations of those two variables. Dividing the covariance by them places the shared movement on a fixed scale."],
+            ["r", "The correlation. It records shared movement on a scale from −1 to 1. The sign says whether the points rise together or one falls as the other rises."],
+            ["b₀", "The intercept of a fitted line or plane. For one predictor it is the intercept that accompanies the least-squares slope."],
+            ["b₁", "The slope on a predictor: how the outcome changes with that predictor. A second predictor has its own slope, b₂."],
+            ["SST", "The total sum of squares. For an outcome it is the sum of squared deviations from the mean of that outcome."],
+            ["SSR", "The regression sum of squares: the part of the total that a fitted line accounts for."],
+            ["SSE", "The error sum of squares: the sum of squared vertical gaps that the line or the plane does not close. The least-squares fit makes this sum as small as it can be."],
+            ["SSM", "The model sum of squares for a plane: squared distances from the fitted values to the mean of the outcome, the part the plane accounts for."],
+            ["R²", "The share of the total sum of squares that the line or the plane accounts for. Squaring a correlation produces the same kind of share for a straight line."],
+            ["Cov", "The covariance: shared movement of two variables, kept in the units of both. A positive covariance widens the variance of a sum and narrows the variance of a difference."],
+            ["SP", "The sum of products of the paired deviations. Sums of squares follow the same relation as variances, with this sum of products in the place of the covariance."],
         ],
         formulas: [
-            ["cov(X, Y) = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1)", "shared movement, in the units of both variables."],
-            ["r = cov(X, Y) / (s<sub>x</sub> s<sub>y</sub>)", "that shared movement on a scale from −1 to 1."],
-            ["β̂₁ = Σ (xᵢ − x̄)(yᵢ − ȳ) / Σ (xᵢ − x̄)²", "the slope that makes those squared gaps as small as they can be."],
-            ["SST = SSR + SSE", "the total sum of squares splits into the part the line accounts for and the part left over."],
-            ["R² = SSR / SST", "the share of the total that the line accounts for."],
-            ["Ŷ = b₀ + b₁X₁ + b₂X₂", "the fitted plane."],
-            ["SST = SSM + SSE", "the total is the plane’s share plus the leftover."],
-            ["R² = r²", "square the correlation and the result is a share of variance."],
-            ["Ŷ = b₀ + b₁D₁ + b₂D₂", "dummy codes for three groups, the same fit as a one-way ANOVA."],
-            ["Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y)", "the variance of a sum. A positive covariance widens it."],
+            ["cov(X, Y) = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1)", "Shared movement, in the units of both variables. Each pair contributes the product of its two deviations from the means, and those products are averaged with the same n − 1 divisor used for a sample variance."],
+            ["r = cov(X, Y) / (s<sub>x</sub> s<sub>y</sub>)", "The covariance divided by the two standard deviations, so the shared movement lies on a scale from −1 to 1. s_x and s_y are those standard deviations."],
+            ["β̂₁ = Σ (xᵢ − x̄)(yᵢ − ȳ) / Σ (xᵢ − x̄)²", "The slope that makes the squared vertical gaps as small as they can be. xᵢ and yᵢ are one pair, and x̄ and ȳ are the two means. The intercept that goes with this slope is ȳ − β̂₁ x̄."],
+            ["SST = SSR + SSE", "The total sum of squares splits into the part the line accounts for and the part left over. SSR is the regression sum of squares and SSE is the error sum of squares, the minimum of the squared vertical gaps."],
+            ["R² = SSR / SST", "The share of the total that the line accounts for. It is the proportion of variance in the outcome that the straight line explains."],
+            ["Ŷ = b₀ + b₁X₁ + b₂X₂", "The fitted plane for two predictors. Ŷ is a fitted value, b₀ the intercept, and b₁ and b₂ the slopes on the predictors. The least-squares plane is the choice of intercept and slopes that makes the vertical gaps as small as they can be."],
+            ["SST = SSM + SSE", "The same split, lifted from a line to a plane. SSM is the part the plane accounts for, the sum of squared distances from the fitted values to the mean of the outcome, and SSE is the sum of squared vertical gaps the plane does not close."],
+            ["R² = r²", "Squaring the correlation turns its strength into a share of variance. That share is the same kind of share a linear model calls R²: the proportion of variance in one variable that a straight-line relationship with the other accounts for."],
+            ["Ŷ = b₀ + b₁D₁ + b₂D₂", "Dummy codes for three groups. D₁ and D₂ are 0 or 1, b₀ is the reference group’s mean, and each other coefficient is a difference from that mean. The fit is the same as a one-way ANOVA."],
+            ["Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y)", "The variance of a sum. A positive covariance widens it. The variance of a difference changes the sign of that covariance term, so a positive covariance narrows the difference. Sums of squares obey the same relation, with a sum of products in place of the covariance."],
         ],
     },
 ];
@@ -256,7 +258,7 @@ export function backMatterBlocks() {
     });
     push(blocks, {
         kind: "p",
-        html: "<p>Symbols used in each chapter, and the formulas that chapter turns on.</p>",
+        html: "<p>The symbols of each chapter, followed by the formulas that chapter turns on.</p>",
     });
     for (const chapter of CHAPTERS) {
         push(blocks, {
@@ -415,10 +417,11 @@ function chapterPlain(root, file) {
     return { html, plain: decode(html) };
 }
 
-/* Definitions, symbol lines, and formulas must be passages of the
-   chapter that introduces them. First-use italics must already match
-   applyKeyTerms, one wrap per glossary term, outside headings, labels,
-   formula boxes, and captions. */
+/* Glossary definitions remain passages of the chapter. The formulas
+   themselves must still be the chapter’s formulas. Their explanations
+   are longer restatements, so they are checked for length rather than
+   for a verbatim copy. First-use italics must already match
+   applyKeyTerms. */
 export function assertBackMatter(root) {
     const seen = new Set();
     for (const chapter of CHAPTERS) {
@@ -441,18 +444,20 @@ export function assertBackMatter(root) {
             seen.add(entry.term);
         }
         for (const [symbol, meaning] of chapter.symbols) {
-            if (!plain.includes(decode(meaning))) {
-                throw new Error(`${chapter.file}: symbol meaning is not in the chapter text: ${meaning}`);
-            }
+            const text = decode(meaning);
             if (!symbol.trim()) throw new Error(`${chapter.file}: empty symbol`);
+            if (text.length < 24 || !text.endsWith(".")) {
+                throw new Error(`${chapter.file}: symbol explanation is still a fragment: ${meaning}`);
+            }
         }
         for (const [formula, gloss] of chapter.formulas) {
             const formulaText = decode(formula);
             if (!plain.includes(formulaText)) {
                 throw new Error(`${chapter.file}: formula is not in the chapter text: ${formulaText}`);
             }
-            if (!plain.includes(gloss)) {
-                throw new Error(`${chapter.file}: formula gloss is not in the chapter text: ${gloss}`);
+            const text = decode(gloss);
+            if (text.length < 40 || !text.endsWith(".")) {
+                throw new Error(`${chapter.file}: formula explanation is still a fragment: ${gloss}`);
             }
         }
     }
