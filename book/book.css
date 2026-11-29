@@ -551,6 +551,34 @@ a.book-selftest > .book-still-arrow {
     margin-bottom: 0.85em;
 }
 
+/* Formula boxes on the book page are equations, not a monospace
+   listing. KaTeX sets the equation; the gloss stays in the text face.
+   Specificity stays above katex.min.css so the ink and the display
+   margin do not fall back to the library defaults. */
+.book-page .book-doc .connection-formulae li {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.45;
+    white-space: normal;
+}
+
+.book-page .book-doc .connection-formula-line {
+    font-weight: 400;
+    text-align: center;
+    color: #000000;
+}
+
+.book-page .katex {
+    color: #000000;
+    font-size: 1em;
+}
+
+.book-page .katex-display {
+    margin: 0.28em 0 0.12em;
+    color: #000000;
+}
+
 .book-page a:hover {
     color: #000000;
     border-bottom-color: rgba(0, 0, 0, 0.4);

@@ -648,9 +648,44 @@ function shell(styles) {
     <link rel="stylesheet" href="/book/pdf/sources/cover.css">
     <link rel="stylesheet" href="/book/pdf/sources/book-print.css">
     ${styles || ""}
+    <script src="../../../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
 </head>
 <body>
 `;
+}
+
+/* KaTeX runs from the pinned vendor loader. Measurement and print both
+   read the typeset size, so this has to finish, fonts included, first. */
+async function typesetMath(cdp) {
+    const status = await cdp.evaluate(`(async () => {
+        if (typeof renderMathInElement !== "function") {
+            return { error: "KaTeX did not load" };
+        }
+        const options = {
+            delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false }
+            ],
+            throwOnError: true
+        };
+        renderMathInElement(document.body, options);
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const unrendered = [...document.querySelectorAll(".connection-formula-line, .formula-text, .symbol")]
+            .filter((el) => /\\$/.test(el.textContent) && !el.querySelector(".katex"))
+            .map((el) => el.textContent.replace(/\\s+/g, " ").trim().slice(0, 140));
+        return {
+            katex: document.querySelectorAll(".katex").length,
+            errors: document.querySelectorAll(".katex-error").length,
+            unrendered,
+            leftover: (document.body.innerText || "").includes("$$")
+        };
+    })()`);
+    if (!status || status.error) throw new Error(status && status.error ? status.error : "KaTeX did not report a status");
+    if (status.errors) throw new Error(`KaTeX left ${status.errors} errors`);
+    if (!status.katex) throw new Error("KaTeX did not typeset any formula");
+    if (status.unrendered.length) throw new Error(`Unrendered formula: ${status.unrendered[0]}`);
+    if (status.leftover) throw new Error("A display delimiter was left untypeset");
+    console.log(`KaTeX formulas: ${status.katex}`);
 }
 
 function measureDocument(blocks, list) {
@@ -1039,6 +1074,7 @@ async function main() {
     try {
         await withChrome(async (cdp) => {
             await cdp.navigate(`${http.origin}/book/pdf/build/measure.html`);
+            await typesetMath(cdp);
             const measured = await cdp.evaluate(`(() => {
                 const column = document.getElementById("col");
                 const em = parseFloat(getComputedStyle(column).fontSize) || 0;
@@ -1112,6 +1148,7 @@ async function main() {
             const bookPath = path.join(BUILD, "book.html");
             await writeFile(bookPath, html);
             await cdp.navigate(`${http.origin}/book/pdf/build/book.html`);
+            await typesetMath(cdp);
             const layout = await cdp.evaluate(`(() => {
                 function px(value) { return parseFloat(value) || 0; }
                 function margins(page) {
