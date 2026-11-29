@@ -346,10 +346,6 @@
         });
         var download = document.createElement("p");
         download.className = "book-menu-download";
-        var downloadTitle = document.createElement("em");
-        downloadTitle.textContent = "Visual Demonstrations of Statistical Concepts";
-        download.appendChild(downloadTitle);
-        download.appendChild(document.createTextNode(" · "));
         var downloadLink = document.createElement("a");
         downloadLink.href = "visual-demonstrations.pdf";
         downloadLink.className = "book-pdf-link";
