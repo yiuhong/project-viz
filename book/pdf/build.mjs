@@ -786,10 +786,11 @@ function wireFrontMatter(front, nav) {
         html = html.replace("<h1>List of demonstrations</h1>", '<h1 id="dest-demos">List of demonstrations</h1>');
         html = html.replace("<h1>Preface</h1>", '<h1 id="dest-preface">Preface</h1>');
         html = html.replace("<h1>Acknowledgements</h1>", '<h1 id="dest-acknowledgements">Acknowledgements</h1>');
+        html = html.replace("<h1>About the author</h1>", '<h1 id="dest-about-author">About the author</h1>');
         html = html.replace('aria-label="Copyright and citation">', 'aria-label="Copyright and citation"><span id="dest-copyright"></span>');
         html = html.replace('aria-label="Title page">', 'aria-label="Title page"><span id="dest-title"></span>');
         if (html.includes('class="toc"')) {
-            html = linkListItems(html, "front", ["dest-ai", "dest-preface", "dest-acknowledgements", intro.dest], used.front);
+            html = linkListItems(html, "front", ["dest-ai", "dest-preface", "dest-acknowledgements", "dest-about-author", intro.dest], used.front);
             html = linkListItems(html, "chapter", chapters, used.chapter);
             html = linkListItems(html, "section", sections, used.section);
             html = linkListItems(html, "refs", refs, used.refs);
@@ -803,7 +804,7 @@ function wireFrontMatter(front, nav) {
         return html;
     });
     const expect = [
-        ["contents front matter", used.front.i, 4],
+        ["contents front matter", used.front.i, 5],
         ["contents chapters", used.chapter.i, chapters.length],
         ["contents sections", used.section.i, sections.length],
         ["contents references", used.refs.i, refs.length],
@@ -868,10 +869,11 @@ function replaceFolio(article, folio) {
     return article.replace(/<div class="folio">[^<]*<\/div>/, `<div class="folio">${folio}</div>`);
 }
 
-function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman, acknowledgementsRoman, nav, em) {
+function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman, acknowledgementsRoman, aboutAuthorRoman, nav, em) {
     const front = wireFrontMatter(frontHtml, nav).map((article) => {
         if (article.includes('aria-label="Preface"')) return replaceFolio(article, prefaceRoman);
         if (article.includes('aria-label="Acknowledgements"')) return replaceFolio(article, acknowledgementsRoman);
+        if (article.includes('aria-label="About the author"')) return replaceFolio(article, aboutAuthorRoman);
         return article;
     });
     const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface"'));
@@ -1042,9 +1044,45 @@ function assertBackMatterPrint(layout, blocks, figures) {
     const fronts = acknowledgements.fronts;
     const prefaceAt = fronts.indexOf("Preface");
     const acknowledgementsAt = fronts.indexOf("Acknowledgements");
+    const aboutAt = fronts.indexOf("About the author");
     const introductionAt = fronts.indexOf("Introduction");
-    if (prefaceAt < 0 || acknowledgementsAt !== prefaceAt + 1 || introductionAt !== acknowledgementsAt + 1) {
+    if (prefaceAt < 0 || acknowledgementsAt !== prefaceAt + 1) {
         throw new Error(`Contents does not list Acknowledgements after Preface (${fronts.join(" | ")})`);
+    }
+    if (aboutAt !== acknowledgementsAt + 1 || introductionAt !== aboutAt + 1) {
+        throw new Error(`Contents does not list About the author after Acknowledgements (${fronts.join(" | ")})`);
+    }
+    const about = layout.aboutAuthor;
+    if (!about) throw new Error("About the author page was not printed");
+    if (about.head) throw new Error("About the author opening has a running head");
+    if (!about.opening) throw new Error("About the author opening is not treated as a front-matter opening");
+    if (!/^[ivx]+$/.test(about.folio)) {
+        throw new Error(`About the author folio is not roman (${about.folio})`);
+    }
+    if (deroman(about.folio) !== deroman(acknowledgements.folio) + 1) {
+        throw new Error(`About the author folio ${about.folio} does not follow the acknowledgements folio ${acknowledgements.folio}`);
+    }
+    if (about.heading !== "About the author") {
+        throw new Error(`About the author heading is “${about.heading}”`);
+    }
+    const aboutParagraphs = [
+        "Yiu Hong Ko is an Assistant Lecturer in the Department of Social Sciences at Hong Kong Metropolitan University. He received his BSSc in Social Work from the Chinese University of Hong Kong and a jointly awarded Ph.D. in psychology and cognitive neuroscience from the University of Melbourne and the University of Cologne. His research focuses on metacognition, decision confidence, and the cognitive and neural basis of decision making. He is also a Registered Social Worker (RSW) in Hong Kong.",
+        "He develops interactive teaching materials for statistics and research methods, including the Project Viz library from which this book is drawn.",
+    ];
+    if (about.paragraphs !== aboutParagraphs.length) {
+        throw new Error(`About the author has ${about.paragraphs} paragraphs`);
+    }
+    if (about.paragraph !== aboutParagraphs[0]) {
+        throw new Error("About the author first paragraph is not the author’s wording");
+    }
+    if (about.second !== aboutParagraphs[1]) {
+        throw new Error("About the author second paragraph is not the author’s wording");
+    }
+    if (parseFloat(about.indent) !== 0) {
+        throw new Error(`About the author first paragraph is indented (${about.indent})`);
+    }
+    if (!(parseFloat(about.secondIndent) > 8)) {
+        throw new Error(`About the author second paragraph has no first-line indent (${about.secondIndent})`);
     }
 }
 
@@ -1118,13 +1156,17 @@ async function main() {
             const acknowledgementsAt = front.findIndex((article) => article.includes('aria-label="Acknowledgements"'));
             if (acknowledgementsAt < 0) throw new Error("Acknowledgements page not found in front matter");
             if (acknowledgementsAt !== prefaceAt + 1) throw new Error("Acknowledgements does not follow the Preface");
+            const aboutAt = front.findIndex((article) => article.includes('aria-label="About the author"'));
+            if (aboutAt < 0) throw new Error("About the author page not found in front matter");
+            if (aboutAt !== acknowledgementsAt + 1) throw new Error("About the author does not follow the Acknowledgements");
             /* Outline pages are 0-based. The figure list is inserted just
-               before the preface, so both openings shift by that length.
+               before the preface, so the openings shift by that length.
                The body starts after every front-matter page, including
-               the acknowledgements. */
+               the acknowledgements and about the author. */
             const prefaceIndex = 1 + prefaceAt + filled.length;
             const prefaceRoman = roman(prefaceIndex);
             const acknowledgementsRoman = roman(prefaceIndex + 1);
+            const aboutAuthorRoman = roman(prefaceIndex + 2);
             const bodyStart = 1 + front.length + filled.length;
             const destPage = new Map();
             bodyPages.forEach((page, index) => {
@@ -1141,10 +1183,11 @@ async function main() {
                 { title: "List of figures", page: 1 + prefaceAt, children: [] },
                 { title: "Preface", page: prefaceIndex, children: [] },
                 { title: "Acknowledgements", page: prefaceIndex + 1, children: [] },
+                { title: "About the author", page: prefaceIndex + 2, children: [] },
                 ...outlineTree(nav, destPage),
             ];
             await writeFile(path.join(BUILD, "outline.json"), JSON.stringify(outline));
-            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman, acknowledgementsRoman, nav, measured.em);
+            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman, acknowledgementsRoman, aboutAuthorRoman, nav, measured.em);
             const bookPath = path.join(BUILD, "book.html");
             await writeFile(bookPath, html);
             await cdp.navigate(`${http.origin}/book/pdf/build/book.html`);
@@ -1318,6 +1361,24 @@ async function main() {
                             fronts: [...document.querySelectorAll(".toc .front a")].map((link) => link.textContent),
                         };
                     })(),
+                    aboutAuthor: (() => {
+                        const page = document.querySelector('article[aria-label="About the author"]');
+                        if (!page) return null;
+                        const paras = [...page.querySelectorAll("p")];
+                        const heading = page.querySelector("h1");
+                        const plain = (el) => (el ? (el.textContent || "").replace(/\\u00ad/g, "") : "");
+                        return {
+                            head: !!page.querySelector(".running-head"),
+                            folio: page.querySelector(".folio") ? page.querySelector(".folio").textContent.trim() : "",
+                            heading: heading ? heading.textContent.trim() : "",
+                            paragraph: plain(paras[0]),
+                            second: plain(paras[1]),
+                            paragraphs: paras.length,
+                            indent: paras[0] ? getComputedStyle(paras[0]).textIndent : "",
+                            secondIndent: paras[1] ? getComputedStyle(paras[1]).textIndent : "",
+                            opening: page.classList.contains("opening"),
+                        };
+                    })(),
                     wideNotation: [...document.querySelectorAll(".formula-text, .symbol")].filter((el) => el.scrollWidth > el.clientWidth + 2).map((el) => el.textContent).slice(0, 4),
                 };
             })()`);
@@ -1379,7 +1440,7 @@ async function main() {
             await writeFile(path.join(BUILD, "cover-render.png"), shot);
             console.log(`Pages in HTML: ${layout.pages.length}`);
             console.log(`Body pages: ${bodyPages.length}`);
-            console.log(`List of figures pages: ${filled.length} (preface folio ${prefaceRoman}, acknowledgements folio ${acknowledgementsRoman})`);
+            console.log(`List of figures pages: ${filled.length} (preface folio ${prefaceRoman}, acknowledgements folio ${acknowledgementsRoman}, about the author folio ${aboutAuthorRoman})`);
             console.log(`Figures: ${figures.length}`);
             console.log(`Wrote ${path.relative(ROOT, PDF_PATH)}`);
         });
