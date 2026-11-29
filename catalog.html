@@ -77,6 +77,7 @@
 
     <div class="viz-workspace">
         <aside class="viz-rail" id="viz-rail" aria-label="Catalog">
+            <button type="button" class="catalog-menu-toggle" id="catalog-menu-toggle" aria-expanded="true" aria-controls="catalog-rail" aria-label="Hide catalog"><span class="catalog-menu-label">Catalog</span><span class="catalog-menu-arrow" aria-hidden="true"></span></button>
             <h1>Catalog</h1>
             <div id="catalog-rail" aria-live="polite">
                 <p id="catalog-status" class="catalog-message">Loading catalog…</p>
@@ -85,6 +86,24 @@
                 <p class="catalog-message">The catalog needs JavaScript.</p>
             </noscript>
         </aside>
+        <script>
+            (function () {
+                var topbar = document.querySelector(".viz-topbar");
+                if (topbar) {
+                    var topbarHeight = topbar.getBoundingClientRect().height;
+                    if (topbarHeight > 0) document.documentElement.style.setProperty("--catalog-menu-top", topbarHeight + "px");
+                }
+                var narrow = window.matchMedia("(max-width: 959px)").matches;
+                var deep = document.documentElement.classList.contains("viz-deep-demo");
+                var rail = document.getElementById("viz-rail");
+                var button = document.getElementById("catalog-menu-toggle");
+                if (!narrow || deep || !rail || !button) return;
+                document.body.classList.add("is-catalog-document");
+                rail.classList.add("is-collapsed");
+                button.setAttribute("aria-expanded", "false");
+                button.setAttribute("aria-label", "Show catalog");
+            })();
+        </script>
 
         <section class="viz-pane" id="viz-pane" aria-label="Demonstration">
             <div class="viz-pane-chrome">

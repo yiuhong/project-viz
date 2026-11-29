@@ -463,3 +463,243 @@ a.demo-card[hidden],
         justify-content: flex-start;
     }
 }
+
+/* Phone, and a landscape phone under 960px. Book view uses this same
+   cutoff (book/book.css): a bar under the top bar, closed at first,
+   and the page scrolls, including the footer. From 960px none of
+   this applies, so the rail stays beside the cards and the footer
+   stays pinned in the app shell. The control is hidden there.
+   iPhone Safari enlarges text on its own when that full-width column
+   is turned sideways. 100% keeps the sizes already set. Pinch zoom
+   still works. This is the catalog page only. */
+
+html,
+body.viz-app[data-viz-page="catalog"] {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+button.catalog-menu-toggle {
+    display: none;
+}
+
+body.viz-app.is-catalog-document {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+}
+
+body.viz-app.is-catalog-document .viz-workspace {
+    display: block;
+    flex: 1 0 auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+
+body.viz-app.is-catalog-document .viz-pane,
+body.viz-app.is-catalog-document .viz-pane-stage {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+
+body.viz-app.is-catalog-document .viz-pane-chrome {
+    display: none;
+}
+
+body.viz-app.is-catalog-document #catalog-browse {
+    position: static;
+    inset: auto;
+    height: auto;
+    overflow: visible;
+}
+
+body.viz-app.is-catalog-document #footer.viz-section {
+    margin-top: auto !important;
+}
+
+body.viz-app.is-catalog-document .viz-rail {
+    position: sticky;
+    top: var(--catalog-menu-top, 4rem);
+    z-index: 12;
+    display: block;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border-right: 0;
+    border-bottom: 1px solid #000000;
+    background-color: #ffffff;
+}
+
+body.viz-app.is-catalog-document .viz-rail:not(.is-collapsed) {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--catalog-menu-top, 4rem));
+    overflow: hidden;
+}
+
+body.viz-app.is-catalog-document .viz-rail:not(.is-collapsed) #catalog-rail {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.7rem 1rem 0.9rem;
+}
+
+body.viz-app.is-catalog-document .viz-rail.is-collapsed #catalog-rail {
+    display: none;
+}
+
+body.viz-app.is-catalog-document .viz-rail > h1 {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+body.viz-app.is-catalog-document button.catalog-menu-toggle {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    margin: 0;
+    padding: 0 0.85rem 0 calc(var(--notebook-rule, 1.55rem) + 0.45rem);
+    border: 0;
+    border-top: 1px solid #000000;
+    border-radius: 0 !important;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: #000000;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+body.viz-app.is-catalog-document .catalog-menu-label {
+    flex: 0 0 auto;
+    font-size: 1rem;
+    font-weight: normal;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+body.viz-app.is-catalog-document .viz-rail:not(.is-collapsed) button.catalog-menu-toggle {
+    border-bottom: 1px solid #000000;
+}
+
+body.viz-app.is-catalog-document .catalog-menu-arrow {
+    display: block;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+body.viz-app.is-catalog-document .viz-rail:not(.is-collapsed) .catalog-menu-arrow {
+    transform: rotate(-135deg);
+}
+
+body.viz-app.is-catalog-document .catalog-menu-toggle:focus {
+    outline: none;
+}
+
+body.viz-app.is-catalog-document .catalog-menu-toggle:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: -3px;
+}
+
+body.viz-app.is-catalog-document .catalog-topic[id],
+body.viz-app.is-catalog-document .catalog-anchor,
+body.viz-app.is-catalog-document .sub-category-section[id] {
+    scroll-margin-top: calc(var(--catalog-menu-top, 4rem) + 45px + 0.5rem);
+}
+
+/* The wide rail is clear, so the page sheet shows through it. This
+   bar has to be opaque or the cards show through while it sticks.
+   It paints that same sheet: the same ink, the same 28px cell, fixed
+   to the window so the lines sit where they do on the wide rail. */
+html.viz-notebook body.viz-app.is-catalog-document .viz-rail {
+    padding-left: 0;
+    background-color: var(--notebook-paper) !important;
+    background-image:
+        linear-gradient(to right, var(--notebook-ink) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--notebook-ink) 1px, transparent 1px) !important;
+    background-size: var(--notebook-cell) var(--notebook-cell) !important;
+    background-repeat: repeat !important;
+    background-attachment: fixed !important;
+}
+
+html.viz-notebook body.viz-app.is-catalog-document button.catalog-menu-toggle {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+@media (forced-colors: active) {
+    html.viz-notebook body.viz-app.is-catalog-document .viz-rail {
+        background-image: none !important;
+        background-color: Canvas !important;
+    }
+}
+
+html.viz-notebook body.viz-app.is-catalog-document .viz-rail::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--notebook-rule);
+    height: auto;
+    margin: 0;
+    pointer-events: none;
+    border-right: 1px solid var(--notebook-margin);
+}
+
+html.viz-notebook body.viz-app.is-catalog-document .viz-rail.is-collapsed::before {
+    width: 0.65rem;
+}
+
+html.viz-notebook body.viz-app.is-catalog-document #catalog-rail {
+    padding-left: calc(var(--notebook-rule) + 0.75rem);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    body.viz-app.is-catalog-document button.catalog-menu-toggle:hover,
+    body.viz-app.is-catalog-document button.catalog-menu-toggle:focus-visible {
+        background: #000000;
+        color: #ffffff;
+    }
+
+    html.viz-notebook body.viz-app.is-catalog-document button.catalog-menu-toggle:hover,
+    html.viz-notebook body.viz-app.is-catalog-document button.catalog-menu-toggle:focus-visible {
+        background-color: #000000 !important;
+        color: #ffffff;
+    }
+
+    html.viz-notebook body.viz-app.is-catalog-document button.catalog-menu-toggle:focus-visible {
+        outline-color: #ffffff;
+    }
+}

@@ -34,8 +34,8 @@
  * Introduction, then the curriculum groups, and the pane opens on
  * that introduction and every group's cards. Search covers the whole
  * catalog. Introduction, at the top of the rail, restores the grid.
- * On a phone the introduction, the groups, and the cards are the
- * first screen. Back from a demonstration returns to them.
+ * Under 960px the groups are a bar that starts closed, and the cards
+ * are the page. Back from a demonstration returns to that page.
  */
 (function () {
     var page = document.body.getAttribute("data-viz-page");
