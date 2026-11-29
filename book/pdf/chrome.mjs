@@ -3,8 +3,9 @@
  */
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { cpSync, createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -61,9 +62,20 @@ function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function seedHyphenation(userData) {
+    const src = path.join(path.dirname(fileURLToPath(import.meta.url)), "sources", "hyphen-data");
+    mkdirSync(userData, { recursive: true });
+    cpSync(src, path.join(userData, "hyphen-data"), { recursive: true });
+}
+
 export async function withChrome(fn, extraFlags = []) {
     const port = 9400 + Math.floor(Math.random() * 500);
     const userData = `/tmp/book-pdf-chrome-${port}`;
+    /* Headless Chrome hyphenates only after its hyphen-data component is
+       on disk. Seeding the profile makes `hyphens: auto` actually break
+       English words. Background updates stay off so this copy is the one
+       that loads. */
+    seedHyphenation(userData);
     const proc = spawn("/usr/local/bin/google-chrome", [
         "--headless=new",
         "--no-first-run",
