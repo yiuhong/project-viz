@@ -19,6 +19,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const BUILD = path.join(HERE, "build");
 const PDF_PATH = path.join(ROOT, "book", "visual-demonstrations.pdf");
+const BOOK_TITLE = "Visual Demonstrations of Statistical Concepts";
 
 const CHAPTERS = [
     "book/index.html",
@@ -263,6 +264,7 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
                 dest,
                 navKind,
                 navTitle: title,
+                runningTitle: title,
                 html: `<h1 class="chapter-title"${dest ? ` id="${dest}"` : ""}>${sliceInner(ctx.html, node)}</h1>`,
                 keep: true,
                 breakBefore: Boolean(chapter),
@@ -413,7 +415,65 @@ function push(blocks, block) {
     blocks.push({ keep: false, breakBefore: false, ...block });
 }
 
-function pack(blocks, pageH, gap) {
+const FLUSH_AFTER = new Set(["h1", "h2", "h3", "subhead", "label", "figure"]);
+
+function prepareBlocks(blocks) {
+    let prev = null;
+    for (const block of blocks) {
+        block.flush = block.kind === "p" && (!prev || FLUSH_AFTER.has(prev.kind));
+        prev = block;
+    }
+}
+
+/* Space before a block, in pixels. Consecutive body paragraphs are
+   closed up; the first-line indent does that work. Headings, figures,
+   lists, and formulas keep space around them. `em` is the body size. */
+function spaceBefore(prev, next, em) {
+    if (!prev || !next || !em) return 0;
+    const p = prev.kind;
+    const n = next.kind;
+    let factor = 0.4;
+    if (p === "p" && n === "p") factor = 0;
+    else if (n === "h1") factor = 0;
+    else if (n === "h2") factor = 1.15;
+    else if (n === "h3") factor = 1.0;
+    else if (n === "subhead") factor = 0.05;
+    else if (n === "label") factor = 0.72;
+    else if (n === "figure") factor = 0.85;
+    else if (n === "bridge") factor = 0.8;
+    else if (n === "formula") factor = p === "formula" ? 0.4 : 0.55;
+    else if (n === "ol" || n === "ul") factor = (p === "ol" || p === "ul") ? 0.18 : 0.48;
+    else if (n === "ref") factor = p === "ref" ? 0.34 : 0.6;
+    else if (n === "p") {
+        if (p === "h1" || p === "h2" || p === "h3" || p === "subhead") factor = 0.32;
+        else if (p === "label") factor = 0.2;
+        else if (p === "figure") factor = 0.7;
+        else if (p === "ol" || p === "ul" || p === "formula" || p === "ref" || p === "bridge") factor = 0.48;
+        else factor = 0.36;
+    }
+    return factor * em;
+}
+
+function blockHtml(block) {
+    let html = block.html;
+    if (!block.flush) return html;
+    return html.replace(/^<p\b([^>]*)>/, (full, attrs) => {
+        if (/\bclass="/.test(attrs)) return `<p${attrs.replace(/class="/, 'class="flush ')}>`;
+        return `<p class="flush"${attrs}>`;
+    });
+}
+
+function withMargin(html, marginTop) {
+    if (!(marginTop > 0.4)) return html;
+    const value = `margin-top:${marginTop.toFixed(2)}px`;
+    return html.replace(/^<([a-z0-9]+)([^>]*)>/i, (full, tag, attrs) => {
+        if (/style="/.test(attrs)) return `<${tag}${attrs.replace(/style="/, `style="${value};`)}>`;
+        return `<${tag}${attrs} style="${value}">`;
+    });
+}
+
+function pack(blocks, pageH, gapFor) {
+    const gap = typeof gapFor === "function" ? gapFor : (prev) => (prev ? gapFor : 0);
     const pages = [];
     let current = [];
     let used = 0;
@@ -422,7 +482,7 @@ function pack(blocks, pageH, gap) {
         current = [];
         used = 0;
     }
-    function glueCount(index) {
+    function groupHeight(index) {
         let count = 1;
         let height = blocks[index].h;
         while (
@@ -431,31 +491,56 @@ function pack(blocks, pageH, gap) {
             blocks[index + count - 1].keep &&
             height < pageH * 0.82
         ) {
-            height += gap + blocks[index + count].h;
+            height += gap(blocks[index + count - 1], blocks[index + count]) + blocks[index + count].h;
             count += 1;
         }
-        return count;
+        return height;
     }
     for (let index = 0; index < blocks.length; index++) {
         const block = blocks[index];
-        if (block.h <= 0) continue;
+        if (!(block.h > 0)) continue;
         if (block.breakBefore && current.length) flush();
-        const glue = glueCount(index);
-        let glueHeight = 0;
-        for (let step = 0; step < glue; step++) {
-            glueHeight += blocks[index + step].h;
-            if (step) glueHeight += gap;
-        }
-        const leading = current.length ? gap : 0;
-        if (current.length && used + leading + glueHeight > pageH + 0.75) flush();
+        const prev = current[current.length - 1];
+        const leading = prev ? gap(prev, block) : 0;
+        if (prev && used + leading + groupHeight(index) > pageH + 1) flush();
         if (block.h > pageH + 1) {
             console.warn(`Block taller than a page (${block.kind}, ${block.h.toFixed(1)}px)`);
         }
-        const gapNow = current.length ? gap : 0;
+        const gapNow = current.length ? gap(current[current.length - 1], block) : 0;
         current.push(block);
         used += gapNow + block.h;
     }
     flush();
+    return pages;
+}
+
+function contentHeight(page, gap) {
+    let used = 0;
+    for (let index = 0; index < page.length; index++) {
+        used += (index ? gap(page[index - 1], page[index]) : 0) + page[index].h;
+    }
+    return used;
+}
+
+/* A heading left as the last thing on a page is a widow. Move trailing
+   keep-blocks onto the next page when that page can take them and is
+   not a fresh chapter opening. */
+function rescueWidows(pages, pageH, gap) {
+    for (let index = 0; index < pages.length - 1; index++) {
+        const page = pages[index];
+        const next = pages[index + 1];
+        if (!next.length || next[0].breakBefore) continue;
+        while (page.length && page[page.length - 1].keep) {
+            const block = page[page.length - 1];
+            if (contentHeight([block, ...next], gap) > pageH + 1) break;
+            page.pop();
+            next.unshift(block);
+        }
+        if (!page.length) {
+            pages.splice(index, 1);
+            index -= 1;
+        }
+    }
     return pages;
 }
 
@@ -525,7 +610,7 @@ function fillListPages(pages, figures) {
 
 function shell(styles) {
     return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="utf-8">
     <title>Visual Demonstrations of Statistical Concepts</title>
@@ -539,18 +624,18 @@ function shell(styles) {
 }
 
 function measureDocument(blocks, list) {
-    const body = blocks.map((block, index) => `<div class="block" id="b${index}">${block.html}</div>`).join("");
+    const body = blocks.map((block, index) => `<div class="block" id="b${index}">${blockHtml(block)}</div>`).join("");
     const rows = list.map((block, index) => {
         if (block.kind === "h1") return `<div class="figures" id="list-h-wrap">${block.html.replace('<h1 id="dest-figures">', '<h1 id="list-h">')}</div>`;
         return `<div class="figures"><ul class="figure-list" id="l${index}">${block.html}</ul></div>`;
     }).join("");
     return `${shell(`<style>
         #list-stack { position: absolute; top: 0; left: 6in; }
-        #list-stack .figures { width: 4.25in; }
+        #list-stack .figures { width: var(--measure); }
         #col.body-inner {
             position: static;
             overflow: visible;
-            width: 4.25in;
+            width: var(--measure);
             height: auto;
             top: auto;
             right: auto;
@@ -560,7 +645,7 @@ function measureDocument(blocks, list) {
     </style>`)}
 <div class="body-page"><div class="body-inner" id="col">${body}</div></div>
 <div id="list-stack">${rows}</div>
-<div id="sentinel" style="position:absolute;left:-20in;top:0;height:7in;width:4.25in"></div>
+<div id="sentinel" style="position:absolute;left:-20in;top:0;width:var(--measure);height:calc(var(--page-height) - var(--margin-top) - var(--margin-bottom))"></div>
 </body></html>`;
 }
 
@@ -589,6 +674,12 @@ function linkListItems(html, className, dests, cursor) {
     });
 }
 
+function softBreakUrl(url) {
+    /* Break opportunities after / and . so a justified line can take
+       part of a web address instead of stretching the words before it. */
+    return url.replace(/<wbr>/g, "").replace(/(?<=[^:][/.])/g, "<wbr>");
+}
+
 function linkifyUrls(html) {
     return html.replace(/https:\/\/(?:<wbr>|[^\s<"'])+/g, (match, offset, source) => {
         const previous = source[offset - 1];
@@ -596,7 +687,7 @@ function linkifyUrls(html) {
         const trimmed = match.replace(/[).,;]+$/g, "");
         const suffix = match.slice(trimmed.length);
         const href = trimmed.replace(/<wbr>/g, "");
-        return `<a class="quiet-link" href="${esc(href)}">${trimmed}</a>${suffix}`;
+        return `<a class="quiet-link" href="${esc(href)}">${softBreakUrl(trimmed)}</a>${suffix}`;
     });
 }
 
@@ -656,7 +747,52 @@ function wireFrontMatter(front, nav) {
     return linked;
 }
 
-function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman, nav) {
+function runningHead(pageNumber, rectoTitle, folio) {
+    const verso = pageNumber % 2 === 0;
+    const text = verso ? BOOK_TITLE : (rectoTitle || BOOK_TITLE);
+    const side = verso ? "verso" : "recto";
+    return `<div class="running-head ${side}"><span class="folio">${esc(String(folio))}</span><span class="running-head-text">${esc(text)}</span></div>`;
+}
+
+function addClass(html, className) {
+    return html.replace(/^(<article\b[^>]*\bclass=")([^"]*)"/, `$1$2 ${className}"`);
+}
+
+function frontKind(html) {
+    if (
+        html.includes("half-title")
+        || html.includes("title-page")
+        || html.includes('class="page blank')
+        || html.includes(" copyright")
+    ) return "display";
+    if (/<h1[\s>]/.test(html)) return "opening";
+    return "text";
+}
+
+function continuationTitle(html) {
+    if (html.includes("demo-list") || html.includes("List of demonstrations")) return "List of demonstrations";
+    if (html.includes("figure-list") || html.includes("List of figures")) return "List of figures";
+    return BOOK_TITLE;
+}
+
+function dressFront(html, pdfPage) {
+    const kind = frontKind(html);
+    if (kind === "display") return html;
+    if (kind === "opening") return addClass(html, "opening");
+    const folio = (html.match(/<div class="folio">([^<]*)<\/div>/) || [])[1] || "";
+    const stripped = addClass(html.replace(/\s*<div class="folio">[^<]*<\/div>/, ""), "text-page");
+    const head = runningHead(pdfPage, continuationTitle(stripped), folio);
+    return stripped.replace(/^(<article\b[^>]*>)/, `$1\n${head}`);
+}
+
+function renderBody(page, em) {
+    return page.map((block, index) => {
+        const margin = index ? spaceBefore(page[index - 1], block, em) : 0;
+        return withMargin(blockHtml(block), margin);
+    }).join("\n");
+}
+
+function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman, nav, em) {
     const front = wireFrontMatter(frontHtml, nav).map((article) => {
         if (article.includes('aria-label="Preface draft"')) {
             return article.replace('<div class="folio">ix</div>', `<div class="folio">${prefaceRoman}</div>`);
@@ -664,28 +800,49 @@ function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman,
         return article;
     });
     const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface draft"'));
-    const figureHtml = listPages.map((page, index) => {
-        const folio = roman(9 + index);
-        return `<article class="page interior figures" aria-label="${esc(page.label)}">
+    if (prefaceAt < 0) throw new Error("Preface page not found in front matter");
+    const articles = [coverHtml];
+    for (let index = 0; index < front.length; index++) {
+        if (index === prefaceAt) {
+            listPages.forEach((page, figureIndex) => {
+                const folio = roman(9 + figureIndex);
+                const opening = figureIndex === 0;
+                const pdfPage = articles.length + 1;
+                const furniture = opening
+                    ? `<div class="folio">${folio}</div>`
+                    : runningHead(pdfPage, "List of figures", folio);
+                articles.push(`<article class="page interior figures ${opening ? "opening" : "text-page"}" aria-label="${esc(page.label)}">
 ${page.heading}
 <ul class="figure-list">
 ${page.rows}
 </ul>
-<div class="folio">${folio}</div>
-</article>`;
-    }).join("\n");
-    if (prefaceAt < 0) throw new Error("Preface page not found in front matter");
-    front.splice(prefaceAt, 0, figureHtml);
-    const body = bodyPages.map((page, index) => `<article class="page body-page" aria-label="Page ${index + 1}">
+${furniture}
+</article>`);
+            });
+        }
+        articles.push(dressFront(front[index], articles.length + 1));
+    }
+    let chapterTitle = "";
+    bodyPages.forEach((page, index) => {
+        for (const block of page) {
+            if (block.kind === "h1" && block.runningTitle) chapterTitle = block.runningTitle;
+        }
+        const pdfPage = articles.length + 1;
+        const opening = Boolean(page[0] && page[0].kind === "h1");
+        const folio = String(index + 1);
+        const furniture = opening
+            ? `<div class="folio">${folio}</div>`
+            : runningHead(pdfPage, chapterTitle, folio);
+        articles.push(`<article class="page body-page${opening ? " chapter-open" : " text-page"}" aria-label="Page ${folio}">
+${opening ? "" : furniture}
 <div class="body-inner">
-${page.map((block) => block.html).join("\n")}
+${renderBody(page, em)}
 </div>
-<div class="folio">${index + 1}</div>
-</article>`).join("\n");
+${opening ? furniture : ""}
+</article>`);
+    });
     return linkifyUrls(`${shell()}
-${coverHtml}
-${front.join("\n")}
-${body}
+${articles.join("\n")}
 </body></html>`);
 }
 
@@ -714,6 +871,7 @@ async function main() {
     const { blocks, figures, nav } = loadBook(extras);
     if (!figures.length) throw new Error("No figures were found in the book chapters");
     const list = listBlocks(figures, nav);
+    prepareBlocks(blocks);
     await mkdir(BUILD, { recursive: true });
     const measurePath = path.join(BUILD, "measure.html");
     await writeFile(measurePath, measureDocument(blocks, list));
@@ -722,7 +880,8 @@ async function main() {
         await withChrome(async (cdp) => {
             await cdp.navigate(`${http.origin}/book/pdf/build/measure.html`);
             const measured = await cdp.evaluate(`(() => {
-                const gap = parseFloat(getComputedStyle(document.getElementById("col")).gap) || 0;
+                const column = document.getElementById("col");
+                const em = parseFloat(getComputedStyle(column).fontSize) || 0;
                 const pageH = document.getElementById("sentinel").getBoundingClientRect().height;
                 const blocks = [...document.querySelectorAll("#col .block")].map((el) => el.getBoundingClientRect().height);
                 const listHeading = document.getElementById("list-h");
@@ -730,17 +889,19 @@ async function main() {
                 const listH = listHeading.getBoundingClientRect().height + parseFloat(listStyle.marginTop) + parseFloat(listStyle.marginBottom);
                 const rows = [...document.querySelectorAll("#list-stack ul")].map((el) => el.getBoundingClientRect().height);
                 const pending = [...document.images].filter((img) => !img.complete).length;
-                return { gap, pageH, blocks, listH, rows, pending };
+                return { em, pageH, blocks, listH, rows, pending };
             })()`);
             if (measured.pending) throw new Error(`${measured.pending} images did not load`);
             if (!measured.pageH) throw new Error("Could not measure the page height");
+            if (!measured.em) throw new Error("Could not measure the body em");
             blocks.forEach((block, index) => {
                 block.h = measured.blocks[index];
             });
             list.forEach((block, index) => {
                 block.h = index === 0 ? measured.listH : measured.rows[index - 1];
             });
-            const bodyPages = pack(blocks, measured.pageH, measured.gap);
+            const gap = (prev, next) => spaceBefore(prev, next, measured.em);
+            const bodyPages = rescueWidows(pack(blocks, measured.pageH, gap), measured.pageH, gap);
             const pageOf = new Map();
             bodyPages.forEach((page, index) => {
                 for (const block of page) {
@@ -777,27 +938,122 @@ async function main() {
                 ...outlineTree(nav, destPage),
             ];
             await writeFile(path.join(BUILD, "outline.json"), JSON.stringify(outline));
-            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman, nav);
+            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman, nav, measured.em);
             const bookPath = path.join(BUILD, "book.html");
             await writeFile(bookPath, html);
             await cdp.navigate(`${http.origin}/book/pdf/build/book.html`);
             const layout = await cdp.evaluate(`(() => {
+                function px(value) { return parseFloat(value) || 0; }
+                function margins(page) {
+                    const inner = page.querySelector(".body-inner");
+                    if (inner) {
+                        const style = getComputedStyle(inner);
+                        return { left: px(style.left), right: px(style.right) };
+                    }
+                    const style = getComputedStyle(page);
+                    return { left: px(style.paddingLeft), right: px(style.paddingRight) };
+                }
+                function wordBreaks(el) {
+                    const nodes = [];
+                    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                    let node;
+                    while ((node = walker.nextNode())) nodes.push(node);
+                    let count = 0;
+                    let lastTop = null;
+                    let lastCh = "";
+                    for (const textNode of nodes) {
+                        const text = textNode.textContent;
+                        for (let i = 0; i < text.length; i++) {
+                            const ch = text[i];
+                            if (ch === "\\u00ad") continue;
+                            const range = document.createRange();
+                            range.setStart(textNode, i);
+                            range.setEnd(textNode, i + 1);
+                            const box = range.getClientRects()[0];
+                            if (!box) continue;
+                            if (lastTop != null && box.top - lastTop > 2 && /[A-Za-z]/.test(lastCh) && /[a-z]/.test(ch)) count += 1;
+                            lastTop = box.top;
+                            lastCh = ch;
+                        }
+                    }
+                    return count;
+                }
                 const pages = [...document.querySelectorAll("article.page")].map((page, index) => {
                     const box = page.getBoundingClientRect();
+                    const inner = page.querySelector(".body-inner");
+                    const head = page.querySelector(".running-head-text");
+                    const side = page.querySelector(".running-head");
                     return {
                         index,
                         w: box.width,
                         h: box.height,
-                        overflow: page.scrollHeight - page.clientHeight,
+                        overflow: Math.max(page.scrollHeight - page.clientHeight, inner ? inner.scrollHeight - inner.clientHeight : 0),
+                        head: head ? head.textContent : "",
+                        headOverflow: head ? head.scrollWidth - head.clientWidth : 0,
+                        side: side ? side.className : "",
+                        margins: margins(page),
                     };
                 });
-                return { pages, images: document.images.length, pending: [...document.images].filter((img) => !img.complete).length };
+                const prose = [...document.querySelectorAll(".body-page p")].filter((para) => !para.classList.contains("book-label") && !para.classList.contains("book-subhead") && !para.classList.contains("ref-item") && !para.closest(".book-bridge"));
+                const flush = prose.find((para) => para.classList.contains("flush"));
+                const indented = prose.find((para) => !para.classList.contains("flush"));
+                let hyphenBreaks = 0;
+                let sampled = 0;
+                for (const para of prose) {
+                    if (para.textContent.length < 280) continue;
+                    hyphenBreaks += wordBreaks(para);
+                    sampled += 1;
+                    if (sampled >= 14) break;
+                }
+                const coverTitle = document.querySelector(".cover .title-block");
+                const author = document.querySelector(".title-page .author");
+                const bodyPara = prose[0];
+                return {
+                    pages,
+                    images: document.images.length,
+                    pending: [...document.images].filter((img) => !img.complete).length,
+                    hyphenBreaks,
+                    sampled,
+                    flushIndent: flush ? getComputedStyle(flush).textIndent : "",
+                    indentedIndent: indented ? getComputedStyle(indented).textIndent : "",
+                    authorFont: author ? getComputedStyle(author).fontFamily : "",
+                    bodyFont: bodyPara ? getComputedStyle(bodyPara).fontFamily : "",
+                    coverLeft: coverTitle ? px(getComputedStyle(coverTitle).left) : 0,
+                    lang: document.documentElement.lang,
+                };
             })()`);
             const overflow = layout.pages.filter((page) => page.overflow > 2);
             if (overflow.length) {
                 console.warn("Pages with content past the trim:", overflow.map((page) => `${page.index + 1}:${Math.round(page.overflow)}`).join(", "));
             }
+            const clipped = overflow.filter((page) => page.overflow > 6);
+            if (clipped.length) {
+                throw new Error(`Content is clipped: ${clipped.map((page) => `${page.index + 1}:${Math.round(page.overflow)}`).join(", ")}`);
+            }
+            const tightHeads = layout.pages.filter((page) => page.headOverflow > 1);
+            if (tightHeads.length) {
+                throw new Error(`Running head does not fit on one line: ${tightHeads.map((page) => page.head).join(" | ")}`);
+            }
             if (layout.pending) throw new Error(`${layout.pending} images missing from the print document`);
+            if (layout.lang !== "en-GB") throw new Error(`Print document lang is ${layout.lang}`);
+            if (!layout.bodyFont.startsWith('"Crimson Text"') && !layout.bodyFont.startsWith("Crimson Text")) {
+                throw new Error(`Body face is ${layout.bodyFont}`);
+            }
+            if (!layout.authorFont.includes("Liberation Sans")) throw new Error(`Title-page author face is ${layout.authorFont}`);
+            if (parseFloat(layout.flushIndent) !== 0) throw new Error(`First paragraph after a heading is indented (${layout.flushIndent})`);
+            if (!(parseFloat(layout.indentedIndent) > 8)) throw new Error(`Body paragraph has no first-line indent (${layout.indentedIndent})`);
+            if (layout.hyphenBreaks < 1) throw new Error("Hyphenation did not break any sampled word");
+            const offSize = layout.pages.filter((page) => Math.abs(page.w - 576) > 1 || Math.abs(page.h - 864) > 1);
+            if (offSize.length) throw new Error(`Page box is not 6×9 CSS inches: ${offSize[0].w}×${offSize[0].h}`);
+            const odd = layout.pages[4];
+            const even = layout.pages[5];
+            if (!(odd.margins.left > odd.margins.right + 8)) throw new Error(`Recto margins are not mirrored (${odd.margins.left}/${odd.margins.right})`);
+            if (!(even.margins.left + 8 < even.margins.right)) throw new Error(`Verso margins are not mirrored (${even.margins.left}/${even.margins.right})`);
+            if (Math.abs(layout.coverLeft - 86.4) > 2) throw new Error(`Cover type inset moved (${layout.coverLeft})`);
+            const badHeads = layout.pages.filter((page) => page.side && ((page.index % 2 === 1) !== page.side.includes("verso")));
+            if (badHeads.length) throw new Error(`Running head is on the wrong side of page ${badHeads[0].index + 1}`);
+            console.log(`Hyphenation breaks in sample: ${layout.hyphenBreaks}`);
+            console.log(`Indents: flush ${layout.flushIndent}, paragraph ${layout.indentedIndent}`);
             const pdf = await cdp.printPdf();
             await writeFile(PDF_PATH, pdf);
             const shot = await cdp.screenshot({ x: 0, y: 0, width: 576, height: 864, scale: 200 / 96 });
