@@ -9,11 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The draft PDF has a glossary and a notation and formula summary at the back, after the chapters. Each is grouped under the chapter that introduces it. The glossary is a selection of terms in that chapter’s own wording. Those terms are italic on first use in the chapter text, and left roman in headings, labels, captions, and formula boxes. The notation explanations are written out in a fuller register from the same chapter text, so the list can be read on its own. Where a figure caption names a demonstration, that name links to the demonstration’s live page. List of demonstrations and List of figures stay separate lists, and the contents adds Glossary and Notation and formulas. The citation version is unchanged.
+
 - Cite & reuse and the README state how generative AI was used in preparing the library. The note says the author reviewed, edited, and takes responsibility for the content, that generative AI is not an author, and that figures and screenshots on the site are of the demonstrations. About this library adds a short line that points to that note. The contributor rule is unchanged. The citation version is unchanged.
 
 - Book view links to a 6×9 inch draft PDF, [`book/visual-demonstrations.pdf`](book/visual-demonstrations.pdf), from the contents menu and the footer. Page 1 is the illustrated cover. The front matter is the approved draft, with the generative-AI note updated for that cover. The body is the Book view introduction and chapters 1–4, without the self-tests. Rebuild it with `node book/pdf/build.mjs`. The citation version is unchanged.
 
 ### Changed
+
+- The draft PDF preface uses the author’s wording. Statistics is described as taught “as part of programmes in psychology and social sciences”. The heading is Preface. The first paragraph after the heading is flush, and the paragraph that follows has a first-line indent. The opening page has no running head, and the folio stays roman. The contents lists Preface before Introduction. The Book Introduction is unchanged. The citation version is unchanged.
 
 - The draft PDF chapter reference lists hang the indent. The first line of each entry is flush with the left measure, and wrapped lines are indented by the same amount and set left-aligned. A hyphenated tail no longer drops to the measure. Body paragraphs keep the first-line indent. Book view typography is unchanged. The citation version is unchanged.
 

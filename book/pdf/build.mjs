@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { serve, withChrome } from "./chrome.mjs";
+import { assertBackMatter, backMatterBlocks } from "./back-matter.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -138,6 +139,27 @@ function esc(value) {
         .replace(/>/g, "&gt;");
 }
 
+const DEMO_SITE = "https://yiuhong.github.io/project-viz/";
+
+function liveDemoUrl(dataDemo) {
+    const rel = String(dataDemo || "").replace(/^\.\.\//, "");
+    if (!/^statistics\/[A-Za-z0-9_.-]+\.html$/.test(rel)) {
+        throw new Error(`Unexpected demonstration path: ${dataDemo}`);
+    }
+    if (!existsSync(path.join(ROOT, rel))) {
+        throw new Error(`Demonstration page is not in the repo: ${rel}`);
+    }
+    return `${DEMO_SITE}${rel}`;
+}
+
+function captionMarkup(figure) {
+    if (!figure.href) return esc(figure.caption);
+    const title = figure.linkTitle || "";
+    const at = figure.caption.indexOf(title);
+    if (!title || at < 0) throw new Error(`Caption does not name the demonstration: ${figure.caption}`);
+    return `${esc(figure.caption.slice(0, at))}<a class="quiet-link" href="${esc(figure.href)}">${esc(title)}</a>${esc(figure.caption.slice(at + title.length))}`;
+}
+
 function captionFor(number, title, subhead, letter, label) {
     if (letter) {
         const text = label.endsWith(".") ? label : `${label}.`;
@@ -156,6 +178,7 @@ function loadBook(extras) {
         if (!article) throw new Error(`${file}: no book article`);
         walkChildren(article.children, { html, chapterNum: "", sectionIndex: 0, itemIndex: 0, numbered: false, demo: null }, blocks, figures, extras);
     }
+    blocks.push(...backMatterBlocks());
     const nav = blocks.filter((block) => block.navKind && block.dest).map((block) => ({
         title: block.navTitle,
         dest: block.dest,
@@ -371,6 +394,8 @@ function emitList(node, ctx, blocks) {
 function emitFigure(node, ctx, blocks, figures, extras) {
     const img = findImg(node);
     if (!img || !ctx.demo) return;
+    const button = findDescendant(node, (item) => item.tag === "button" && item.attrs && item.attrs["data-demo"]);
+    if (!button) throw new Error(`No demonstration page for ${ctx.demo.id}`);
     const src = img.attrs.src || "";
     const mainCaption = captionFor(ctx.demo.number, ctx.demo.title, ctx.demo.subhead);
     pushFigure(blocks, figures, {
@@ -381,6 +406,8 @@ function emitFigure(node, ctx, blocks, figures, extras) {
         number: ctx.demo.number,
         letter: "",
         chapterTitle: ctx.demo.chapterTitle,
+        href: liveDemoUrl(button.attrs["data-demo"]),
+        linkTitle: ctx.demo.title,
     });
     const more = extras[ctx.demo.id] || [];
     for (const extra of more) {
@@ -406,7 +433,7 @@ function pushFigure(blocks, figures, figure) {
     push(blocks, {
         kind: "figure",
         figureId: id,
-        html: `<figure class="book-fig" id="${id}"><img src="${esc(figure.src)}"${dims} alt="${esc(figure.caption)}"><figcaption>${esc(figure.caption)}</figcaption></figure>`,
+        html: `<figure class="book-fig" id="${id}"><img src="${esc(figure.src)}"${dims} alt="${esc(figure.caption)}"><figcaption>${captionMarkup(figure)}</figcaption></figure>`,
     });
     figures.push({ ...figure, id, blockIndex: blocks.length - 1 });
 }
@@ -444,6 +471,9 @@ function spaceBefore(prev, next, em) {
     else if (n === "formula") factor = p === "formula" ? 0.4 : 0.55;
     else if (n === "ol" || n === "ul") factor = (p === "ol" || p === "ul") ? 0.18 : 0.48;
     else if (n === "ref") factor = p === "ref" ? 0.34 : 0.6;
+    else if (n === "gloss") factor = p === "gloss" ? 0.38 : 0.5;
+    else if (n === "symbol") factor = p === "symbol" ? 0.08 : 0.22;
+    else if (n === "formula-note") factor = p === "formula-note" ? 0.46 : 0.4;
     else if (n === "p") {
         if (p === "h1" || p === "h2" || p === "h3" || p === "subhead") factor = 0.32;
         else if (p === "label") factor = 0.2;
@@ -696,11 +726,13 @@ function wireFrontMatter(front, nav) {
     const sections = nav.filter((item) => item.kind === "section").map((item) => item.dest);
     const demos = nav.filter((item) => item.kind === "demo").map((item) => item.dest);
     const refs = nav.filter((item) => item.kind === "references").map((item) => item.dest);
+    const backs = nav.filter((item) => item.kind === "back").map((item) => item.dest);
     const intro = nav.find((item) => item.kind === "intro");
     if (!intro) throw new Error("Introduction heading was not found");
     const joined = front.join("\n");
     assertSameLabels("contents chapters", labels(joined, "chapter"), nav.filter((item) => item.kind === "chapter").map((item) => item.title));
     assertSameLabels("contents sections", labels(joined, "section"), nav.filter((item) => item.kind === "section").map((item) => item.title));
+    assertSameLabels("contents back matter", labels(joined, "back"), nav.filter((item) => item.kind === "back").map((item) => item.title));
     assertSameLabels("demonstration titles", labels(joined, "demo"), nav.filter((item) => item.kind === "demo").map((item) => item.title));
     const used = {
         front: { i: 0 },
@@ -710,6 +742,7 @@ function wireFrontMatter(front, nav) {
         demoChapter: { i: 0 },
         demoSection: { i: 0 },
         demo: { i: 0 },
+        back: { i: 0 },
     };
     const linked = front.map((article) => {
         let html = article;
@@ -720,10 +753,11 @@ function wireFrontMatter(front, nav) {
         html = html.replace('aria-label="Copyright and citation">', 'aria-label="Copyright and citation"><span id="dest-copyright"></span>');
         html = html.replace('aria-label="Title page">', 'aria-label="Title page"><span id="dest-title"></span>');
         if (html.includes('class="toc"')) {
-            html = linkListItems(html, "front", ["dest-ai", intro.dest], used.front);
+            html = linkListItems(html, "front", ["dest-ai", "dest-preface", intro.dest], used.front);
             html = linkListItems(html, "chapter", chapters, used.chapter);
             html = linkListItems(html, "section", sections, used.section);
             html = linkListItems(html, "refs", refs, used.refs);
+            html = linkListItems(html, "back", backs, used.back);
         }
         if (html.includes('class="demo-list"')) {
             html = linkListItems(html, "chapter-name", chapters, used.demoChapter);
@@ -733,10 +767,11 @@ function wireFrontMatter(front, nav) {
         return html;
     });
     const expect = [
-        ["contents front matter", used.front.i, 2],
+        ["contents front matter", used.front.i, 3],
         ["contents chapters", used.chapter.i, chapters.length],
         ["contents sections", used.section.i, sections.length],
         ["contents references", used.refs.i, refs.length],
+        ["contents back matter", used.back.i, backs.length],
         ["demonstration chapters", used.demoChapter.i, chapters.length],
         ["demonstration sections", used.demoSection.i, sections.length],
         ["demonstrations", used.demo.i, demos.length],
@@ -794,12 +829,12 @@ function renderBody(page, em) {
 
 function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman, nav, em) {
     const front = wireFrontMatter(frontHtml, nav).map((article) => {
-        if (article.includes('aria-label="Preface draft"')) {
+        if (article.includes('aria-label="Preface"')) {
             return article.replace('<div class="folio">ix</div>', `<div class="folio">${prefaceRoman}</div>`);
         }
         return article;
     });
-    const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface draft"'));
+    const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface"'));
     if (prefaceAt < 0) throw new Error("Preface page not found in front matter");
     const articles = [coverHtml];
     for (let index = 0; index < front.length; index++) {
@@ -823,12 +858,18 @@ ${furniture}
         articles.push(dressFront(front[index], articles.length + 1));
     }
     let chapterTitle = "";
+    let backMatter = false;
     bodyPages.forEach((page, index) => {
+        let pageBack = backMatter;
         for (const block of page) {
-            if (block.kind === "h1" && block.runningTitle) chapterTitle = block.runningTitle;
+            if (block.kind === "h1" && block.runningTitle) {
+                chapterTitle = block.runningTitle;
+                backMatter = Boolean(block.backMatter);
+                pageBack = backMatter;
+            }
         }
         const pdfPage = articles.length + 1;
-        const opening = Boolean(page[0] && page[0].kind === "h1");
+        const opening = Boolean(page[0] && page[0].kind === "h1") && !pageBack;
         const folio = String(index + 1);
         const furniture = opening
             ? `<div class="folio">${folio}</div>`
@@ -854,7 +895,10 @@ function outlineTree(nav, destPage) {
         const page = destPage.get(entry.dest);
         if (page == null) throw new Error(`No page for outline destination ${entry.dest}`);
         const item = { title: entry.title, page, children: [] };
-        if (entry.kind === "intro" || entry.kind === "chapter") {
+        if (entry.kind === "back") {
+            chapter = null;
+            items.push(item);
+        } else if (entry.kind === "intro" || entry.kind === "chapter") {
             chapter = item;
             items.push(item);
         } else if (chapter) {
@@ -866,7 +910,76 @@ function outlineTree(nav, destPage) {
     return items;
 }
 
+function assertBackMatterPrint(layout, blocks, figures) {
+    if (!layout.glossary) throw new Error("Glossary was not printed");
+    if (!layout.notation) throw new Error("Notation and formulas was not printed");
+    const glossCount = blocks.filter((block) => block.kind === "gloss").length;
+    const symbolCount = blocks.filter((block) => block.kind === "symbol").length;
+    const formulaCount = blocks.filter((block) => block.kind === "formula-note").length;
+    if (layout.glossTerms !== glossCount) throw new Error(`Printed ${layout.glossTerms} glossary terms, expected ${glossCount}`);
+    if (layout.symbolItems !== symbolCount) throw new Error(`Printed ${layout.symbolItems} symbols, expected ${symbolCount}`);
+    if (layout.formulaNotes !== formulaCount) throw new Error(`Printed ${layout.formulaNotes} formulas, expected ${formulaCount}`);
+    if (layout.backChapters !== 8) throw new Error(`Printed ${layout.backChapters} back-matter chapter groups, expected 8`);
+    if (layout.citationHits < 2) throw new Error("Copyright page no longer cites version 0.1.8 for the book and the library");
+    if (layout.letteredCaptionLinks) throw new Error("A lettered figure caption links a demonstration name it does not carry");
+    if (layout.proseFigureLinks) throw new Error("An in-text Figure reference is a link");
+    const linked = figures.filter((figure) => figure.href);
+    if (!linked.length || linked.length !== figures.filter((figure) => !figure.letter).length) {
+        throw new Error("A main figure has no demonstration link");
+    }
+    if (layout.captionLinks.length !== linked.length) {
+        throw new Error(`Printed ${layout.captionLinks.length} caption links, expected ${linked.length}`);
+    }
+    linked.forEach((figure, index) => {
+        const link = layout.captionLinks[index];
+        if (link.href !== figure.href || link.text !== figure.linkTitle) {
+            throw new Error(`Caption link ${index + 1} is “${link.text}” → ${link.href}`);
+        }
+        if (link.color !== "rgb(0, 0, 0)") throw new Error(`Caption link is not the caption ink (${link.color})`);
+        if (link.style !== "italic") throw new Error(`Caption link is ${link.style}, not the caption italic`);
+        if (link.weight !== "400" && link.weight !== "normal") throw new Error(`Caption link weight is ${link.weight}`);
+        if (/click here|^here$/i.test(link.text)) throw new Error("Caption link uses UI copy");
+    });
+    if (!layout.keyTerms.length) throw new Error("No first-use italics were printed");
+    for (const term of layout.keyTerms) {
+        if (term.style !== "italic") throw new Error(`A key term is ${term.style}`);
+        if (term.weight !== "400" && term.weight !== "normal") throw new Error(`A key term is weight ${term.weight}`);
+        if (term.bad) throw new Error("A key term is italicised in a heading, label, caption, or formula");
+    }
+    for (const kind of ["glossary", "notation"]) {
+        const pages = layout.pages.filter((page) => page.back === kind);
+        if (!pages.length) throw new Error(`No ${kind} page was printed`);
+        const title = kind === "glossary" ? "Glossary" : "Notation and formulas";
+        for (const page of pages) {
+            if (!page.side) throw new Error(`${title} page ${page.index + 1} has no running head`);
+            const want = page.side.includes("verso") ? BOOK_TITLE : title;
+            if (page.head !== want) throw new Error(`Running head on page ${page.index + 1} is “${page.head}”, expected “${want}”`);
+        }
+    }
+    if (layout.pages.some((page) => page.back === "mixed")) throw new Error("Glossary and notation share a page");
+    if (layout.wideNotation && layout.wideNotation.length) {
+        throw new Error(`Notation overflows the measure: ${layout.wideNotation.join(" | ")}`);
+    }
+    const preface = layout.preface;
+    if (!preface) throw new Error("Preface page was not printed");
+    if (preface.head) throw new Error("Preface opening has a running head");
+    if (!preface.opening) throw new Error("Preface opening is not treated as a front-matter opening");
+    if (!/^[ivx]+$/.test(preface.folio)) throw new Error(`Preface folio is not roman (${preface.folio})`);
+    if (preface.toc !== "Preface") throw new Error("Contents does not link to the Preface");
+    const prefaceText = [
+        "From my learning and teaching experience in psychology, it is clear that understanding statistical concepts is challenging.",
+        "Statistics is often taught as part of programmes in psychology and social sciences, yet it is covered in only a few courses.",
+        "I have also found that visualisations are often effective in making complicated ideas intuitive.",
+    ];
+    for (const sentence of prefaceText) {
+        if (!preface.text.includes(sentence)) throw new Error(`Preface is missing the author’s sentence: ${sentence.slice(0, 48)}`);
+    }
+    if (preface.text.includes("part of psychology programmes")) throw new Error("The preface still says psychology programmes alone");
+    if (preface.text.includes("draft for Yiu Hong Ko")) throw new Error("The draft preface banner is still printed");
+}
+
 async function main() {
+    assertBackMatter(ROOT);
     const extras = JSON.parse(await readFile(path.join(HERE, "extra-figures.json"), "utf8"));
     const { blocks, figures, nav } = loadBook(extras);
     if (!figures.length) throw new Error("No figures were found in the book chapters");
@@ -918,7 +1031,7 @@ async function main() {
             const cover = extractArticles(readFileSync(path.join(HERE, "sources", "cover.html"), "utf8"));
             const front = extractArticles(readFileSync(path.join(HERE, "sources", "front-matter.html"), "utf8"));
             if (cover.length !== 1) throw new Error("Cover source should be one page");
-            const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface draft"'));
+            const prefaceAt = front.findIndex((article) => article.includes('aria-label="Preface"'));
             if (prefaceAt < 0) throw new Error("Preface page not found in front matter");
             const bodyStart = 1 + prefaceAt + filled.length + 1;
             const destPage = new Map();
@@ -978,6 +1091,14 @@ async function main() {
                     }
                     return count;
                 }
+                function backKind(page) {
+                    const glossary = page.querySelector("#dest-glossary, .gloss-item");
+                    const notation = page.querySelector("#dest-notation, .symbol-item, .formula-note");
+                    if (glossary && notation) return "mixed";
+                    if (glossary) return "glossary";
+                    if (notation) return "notation";
+                    return "";
+                }
                 const pages = [...document.querySelectorAll("article.page")].map((page, index) => {
                     const box = page.getBoundingClientRect();
                     const inner = page.querySelector(".body-inner");
@@ -992,6 +1113,7 @@ async function main() {
                         headOverflow: head ? head.scrollWidth - head.clientWidth : 0,
                         side: side ? side.className : "",
                         margins: margins(page),
+                        back: backKind(page),
                     };
                 });
                 function refLineLefts(el, measure) {
@@ -1053,6 +1175,40 @@ async function main() {
                     bodyFont: bodyPara ? getComputedStyle(bodyPara).fontFamily : "",
                     coverLeft: coverTitle ? px(getComputedStyle(coverTitle).left) : 0,
                     lang: document.documentElement.lang,
+                    glossary: !!document.getElementById("dest-glossary"),
+                    notation: !!document.getElementById("dest-notation"),
+                    backChapters: document.querySelectorAll("h2.back-chapter").length,
+                    glossTerms: document.querySelectorAll(".gloss-term").length,
+                    symbolItems: document.querySelectorAll(".symbol-item").length,
+                    formulaNotes: document.querySelectorAll(".formula-note").length,
+                    captionLinks: [...document.querySelectorAll("figure.book-fig figcaption a")].map((link) => ({
+                        href: link.getAttribute("href"),
+                        text: link.textContent,
+                        color: getComputedStyle(link).color,
+                        style: getComputedStyle(link).fontStyle,
+                        weight: getComputedStyle(link).fontWeight,
+                    })),
+                    letteredCaptionLinks: [...document.querySelectorAll("figure.book-fig")].filter((fig) => /[a-z]$/.test(fig.id) && fig.querySelector("figcaption a")).length,
+                    proseFigureLinks: [...document.querySelectorAll(".body-inner p a, .body-inner .ol-item a, .body-inner .ul-item a")].filter((link) => /^Figure\\b/.test(link.textContent)).length,
+                    keyTerms: [...document.querySelectorAll("em.key-term")].map((term) => ({
+                        style: getComputedStyle(term).fontStyle,
+                        weight: String(getComputedStyle(term).fontWeight),
+                        bad: !!term.closest("h1, h2, h3, figcaption, .book-label, .book-subhead, .connection-formula-line, .formula-text"),
+                    })),
+                    citationHits: ((document.querySelector(".copyright") || {}).textContent || "").match(/Version 0\\.1\\.8/g)?.length || 0,
+                    preface: (() => {
+                        const page = document.querySelector('article[aria-label="Preface"]');
+                        if (!page) return null;
+                        const link = document.querySelector('.toc a[href="#dest-preface"]');
+                        return {
+                            head: !!page.querySelector(".running-head"),
+                            folio: page.querySelector(".folio") ? page.querySelector(".folio").textContent.trim() : "",
+                            text: (page.textContent || "").replace(/\\u00ad/g, ""),
+                            toc: link ? link.textContent : "",
+                            opening: page.classList.contains("opening"),
+                        };
+                    })(),
+                    wideNotation: [...document.querySelectorAll(".formula-text, .symbol")].filter((el) => el.scrollWidth > el.clientWidth + 2).map((el) => el.textContent).slice(0, 4),
                 };
             })()`);
             const overflow = layout.pages.filter((page) => page.overflow > 2);
@@ -1101,6 +1257,7 @@ async function main() {
             if (Math.abs(layout.coverLeft - 86.4) > 2) throw new Error(`Cover type inset moved (${layout.coverLeft})`);
             const badHeads = layout.pages.filter((page) => page.side && ((page.index % 2 === 1) !== page.side.includes("verso")));
             if (badHeads.length) throw new Error(`Running head is on the wrong side of page ${badHeads[0].index + 1}`);
+            assertBackMatterPrint(layout, blocks, figures);
             console.log(`Hyphenation breaks in sample: ${layout.hyphenBreaks}`);
             console.log(`Indents: flush ${layout.flushIndent}, paragraph ${layout.indentedIndent}`);
             const wrappedRefs = layout.refs.filter((ref) => ref.lines.length > 1);
@@ -1119,6 +1276,10 @@ async function main() {
     } finally {
         await http.close();
     }
+    await writeFile(
+        path.join(BUILD, "caption-links.json"),
+        JSON.stringify(figures.filter((figure) => figure.href).map((figure) => figure.href)),
+    );
     await checkPdf(PDF_PATH);
 }
 
@@ -1128,6 +1289,7 @@ function checkPdf(file) {
             path.join(HERE, "finish_pdf.py"),
             file,
             path.join(BUILD, "outline.json"),
+            path.join(BUILD, "caption-links.json"),
         ], { stdio: ["ignore", "pipe", "pipe"] });
         let out = "";
         let err = "";

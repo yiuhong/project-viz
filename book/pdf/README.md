@@ -20,7 +20,8 @@ That writes `book/visual-demonstrations.pdf`. The script:
 2. Uses the stills already in `book/stills/`, one figure per demonstration, plus the later-page figures named in `book/pdf/extra-figures.json`.
 3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface folio to match.
-5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, and sections.
+5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, sections, and the back matter.
+6. Adds a glossary and a notation and formula summary after the chapters, from `book/pdf/back-matter.mjs`. A figure caption links the demonstration name to that demonstration’s page. The build checks those links, the back matter, and the first-use italics.
 
 Self-tests are left out. The interactive pages are not screenshotted again unless you refresh the extra figures.
 
@@ -28,7 +29,7 @@ Self-tests are left out. The interactive pages are not screenshotted again unles
 
 The interior is a bound 6×9 page. Body prose is 10.5pt Crimson Text, line-height 1.3, justified, with a 1.2em first-line indent and English hyphenation (`lang="en-GB"` and `hyphens: auto` on the prose). Headless Chrome hyphenates only when its hyphenation dictionaries are installed, so the build copies `sources/hyphen-data/` into the temporary Chrome profile before it measures or prints. Do not delete that folder.
 
-Margins are mirrored. Odd pages are recto: inner 1.0in, outer 0.8in, top 0.85in, bottom 0.9in. The text measure is 4.2in. The cover keeps its own type inset. Liberation Sans stays on the cover and title-page author line, and on the formula boxes. Running heads use the full book title on even pages and the chapter title on odd pages. Chapter openings, the cover, the title page, and the copyright page have no running head.
+Margins are mirrored. Odd pages are recto: inner 1.0in, outer 0.8in, top 0.85in, bottom 0.9in. The text measure is 4.2in. The cover keeps its own type inset. Liberation Sans stays on the cover and title-page author line, and on the formula boxes. Running heads use the full book title on even pages and the chapter title on odd pages. Chapter openings, the cover, the title page, and the copyright page have no running head. Glossary and notation pages keep a running head too: the full title on the verso, and Glossary or Notation and formulas on the recto.
 
 ## Extra figures
 

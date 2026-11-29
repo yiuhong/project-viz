@@ -2,6 +2,7 @@
 
 import json
 import sys
+from collections import Counter
 
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ArrayObject, NameObject, NumberObject
@@ -114,8 +115,9 @@ def outline_titles_from(items, titles):
 
 
 def main():
-    pdf_path, outline_path = sys.argv[1], sys.argv[2]
+    pdf_path, outline_path, links_path = sys.argv[1], sys.argv[2], sys.argv[3]
     outline = json.loads(open(outline_path, encoding="utf-8").read())
+    expected_links = json.loads(open(links_path, encoding="utf-8").read())
     reader = PdfReader(pdf_path)
     writer = PdfWriter()
     writer.append(reader)
@@ -166,9 +168,20 @@ def main():
             raise SystemExit(f"{name} lands on page {index + 1}, which does not contain {snippet!r}")
         landed.append(f"{name} -> page {index + 1}")
 
+    found_uris = Counter(item.rstrip("/") for item in uris)
+    wanted = Counter(item.rstrip("/") for item in expected_links)
+    if not wanted:
+        raise SystemExit("No caption links were expected")
+    for url, count in sorted(wanted.items()):
+        if found_uris[url] < count:
+            raise SystemExit(f"Caption link {url} appears {found_uris[url]} times, expected at least {count}")
+        if "/statistics/" not in url or not url.endswith(".html"):
+            raise SystemExit(f"Caption link is not a demonstration page: {url}")
+
     needed = ["Title page", "Copyright", "Use of generative AI", "Contents",
               "List of demonstrations", "List of figures", "Preface", "Introduction",
-              "Chapter 1 – Describing data", "1.1 Center and spread", "4.1 Association"]
+              "Chapter 1 – Describing data", "1.1 Center and spread", "4.1 Association",
+              "Glossary", "Notation and formulas"]
     for title in needed:
         if title not in titles:
             raise SystemExit(f"Outline is missing {title}")

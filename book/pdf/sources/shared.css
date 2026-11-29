@@ -383,6 +383,10 @@ html, body {
     margin-bottom: 0.28in;
 }
 
+.contents h1 {
+    margin-bottom: 0.28in;
+}
+
 .toc {
     margin: 0;
     padding: 0;
@@ -418,6 +422,15 @@ html, body {
 .toc .refs {
     padding-left: 1.15em;
     font-weight: 400;
+}
+
+.toc .back {
+    margin-top: 0.55em;
+    font-weight: 600;
+}
+
+.toc .back + .back {
+    margin-top: 0.16em;
 }
 
 .toc .folio-hint {
@@ -456,20 +469,6 @@ html, body {
     font-style: normal;
 }
 
-.preface .draft-banner {
-    font-family: var(--font-text);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 9.5pt;
-    line-height: 1.35;
-    margin: 0 0 0.7em 0;
-    max-width: none;
-    text-align: left;
-    text-indent: 0;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-}
-
 .preface p,
 .note-page p {
     font-family: var(--font-text);
@@ -485,8 +484,7 @@ html, body {
 }
 
 .preface h1 + p,
-.note-page h1 + p,
-.preface .draft-banner + p {
+.note-page h1 + p {
     text-indent: 0;
 }
 
@@ -503,7 +501,7 @@ cite {
 }
 
 .contents-note {
-    margin: 0.35in 0 0 0;
+    margin: 0.14in 0 0 0;
     font-size: 9.5pt;
     line-height: 1.4;
     max-width: 28em;

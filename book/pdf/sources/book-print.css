@@ -355,3 +355,121 @@ figure.book-fig figcaption {
     grid-column: 3;
     justify-self: end;
 }
+
+/* Back matter. The glossary headword is italic. Formulas in the
+   notation summary stay in the sans at regular weight. Caption links
+   keep the caption’s italic and its ink. */
+.body-page h1.back-title {
+    margin: 0 0 0.28in 0;
+    padding-top: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 22pt;
+    line-height: 1.05;
+    text-align: left;
+    hyphens: manual;
+}
+
+.body-page em.key-term {
+    font-style: italic;
+    font-weight: 400;
+}
+
+.body-page p.gloss-item {
+    padding-left: 1.15em;
+    text-indent: -1.15em;
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 6 3 3;
+}
+
+.gloss-term {
+    font-style: italic;
+    font-weight: 400;
+}
+
+.body-page p.symbol-item {
+    display: grid;
+    grid-template-columns: 1.55in minmax(0, 1fr);
+    column-gap: 0.45em;
+    align-items: baseline;
+    text-indent: 0;
+    text-align: left;
+    hyphens: manual;
+    min-width: 0;
+}
+
+.symbol-item .symbol {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-style: normal;
+    font-size: 10pt;
+    line-height: 1.35;
+    min-width: 0;
+}
+
+.symbol-item .symbol-meaning {
+    min-width: 0;
+}
+
+.formula-note {
+    min-width: 0;
+    max-width: 100%;
+    text-align: left;
+    hyphens: manual;
+}
+
+.formula-text {
+    display: block;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-style: normal;
+    font-size: 10pt;
+    line-height: 1.35;
+    min-width: 0;
+}
+
+.formula-gloss {
+    display: block;
+    margin-top: 0.12em;
+    font-family: var(--font-text);
+    font-size: 10pt;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.35;
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 6 3 3;
+}
+
+.symbol-item .symbol-meaning {
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 6 3 3;
+}
+
+.formula-note sub,
+.symbol-item sub {
+    font-size: 0.75em;
+    line-height: 0;
+    position: relative;
+    top: 0.25em;
+}
+
+.formula-note sup,
+.symbol-item sup {
+    font-size: 0.75em;
+    line-height: 0;
+    position: relative;
+    top: -0.4em;
+}
+
+figure.book-fig figcaption a {
+    color: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+    text-decoration: none;
+}

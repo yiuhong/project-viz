@@ -78,7 +78,7 @@
 <h1>Chapter 3 – Comparing means</h1>
 <h2>Chapter learning goals</h2>
 <p>By the end of this chapter, you should be able to:</p>
-<ul><li>Explain why an estimated spread gives a t curve heavier tails than a z curve, and compare two means when the scores come from separate groups or from the same people.</li><li>Explain power as the chance of detecting a real effect, and how a larger effect or a larger sample raises that chance.</li><li>Explain how a comparison of means extends past two groups, and how that variation is partitioned: two factors and their interaction, repeated measures that set individual differences aside, and a mixed design that tests a group between people and time within people.</li><li>Read a between-subjects, within-subjects, or mixed design as one linear model (a shared plane, a line for each person, or two cohorts), and state the usual conditions for an F test: residuals roughly normal, similar spreads, and independent observations.</li></ul>
+<ul><li>Explain why an estimated spread gives a t curve heavier tails than a <em class="key-term">z curve</em>, and compare two means when the scores come from separate groups or from the same people.</li><li>Explain <em class="key-term">power</em> as the chance of detecting a real effect, and how a larger effect or a larger sample raises that chance.</li><li>Explain how a comparison of means extends past two groups, and how that variation is partitioned: two factors and their <em class="key-term">interaction</em>, repeated measures that set individual differences aside, and a mixed design that tests a group between people and time within people.</li><li>Read a between-subjects, within-subjects, or mixed design as one linear model (a shared plane, a line for each person, or two cohorts), and state the usual conditions for an F test: <em class="key-term">residuals</em> roughly normal, similar spreads, and independent observations.</li></ul>
 </header>
 <section class="book-section" id="t-test" data-book-section>
 <h2>t-test</h2>
@@ -87,7 +87,7 @@
 <h3>z-Distribution vs t-Distribution</h3>
 <p class="book-subhead">Estimated spread, heavier tails</p>
 <p class="book-label">Why</p>
-<p>When a mean is compared against a known standard deviation, a z curve is the usual reference. In practice that standard deviation is almost always estimated from the same data, and the extra uncertainty shows up as heavier tails than z. When that estimate of the spread comes out small, the statistic is pushed farther into the tail. Those tails are heavier still in a small sample; that wider curve is the t distribution, and it is the reference you will use for the two comparisons that follow.</p>
+<p>When a mean is compared against a known standard deviation, a z curve is the usual reference. In practice that standard deviation is almost always estimated from the same data, and the extra uncertainty shows up as heavier tails than z. When that estimate of the spread comes out small, the statistic is pushed farther into the tail. Those tails are heavier still in a small sample; that wider curve is the <em class="key-term">t distribution</em>, and it is the reference you will use for the two comparisons that follow.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">z = (X̄ − μ) / (σ / √n)</span><span class="connection-gloss-line">a sample mean compared with a known spread.</span><span class="connection-symbols-line">X̄ is the sample mean, μ the population mean, σ the known standard deviation, and n the sample size.</span></li>
@@ -125,7 +125,7 @@
 <h3>Independent Samples t-Test</h3>
 <p class="book-subhead">Two groups that do not share people</p>
 <p class="book-label">Why</p>
-<p>One common comparison is two groups that do not share people — each person is in one group only. An independent-samples t-test asks whether the two group means differ by more than you would expect from the spread within the groups, using a t curve whose standard error combines those two spreads.</p>
+<p>One common comparison is two groups that do not share people — each person is in one group only. An <em class="key-term">independent-samples t-test</em> asks whether the two group means differ by more than you would expect from the spread within the groups, using a t curve whose standard error combines those two spreads.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">t = (X̄₁ − X̄₂) / SE</span><span class="connection-gloss-line">how far the two means stand apart, in standard errors.</span><span class="connection-symbols-line">X̄₁ and X̄₂ are the group means, and SE is the standard error of their difference.</span></li>
@@ -163,7 +163,7 @@
 <h3>Paired Sample t-Test</h3>
 <p class="book-subhead">One difference per person</p>
 <p class="book-label">Why</p>
-<p>In a paired design, the two scores from each person become one difference. That removes person-to-person variation before the mean difference is set against a t curve. The path ends here: the same family of reference curve, and two designs for which scores enter the comparison.</p>
+<p>In a <em class="key-term">paired design</em>, the two scores from each person become one difference. That removes person-to-person variation before the mean difference is set against a t curve. The path ends here: the same family of reference curve, and two designs for which scores enter the comparison.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">dᵢ = xᵢ,post − xᵢ,pre</span><span class="connection-gloss-line">one person’s change, later score minus earlier score.</span><span class="connection-symbols-line">xᵢ,post is the later score, and xᵢ,pre is the earlier one.</span></li>
@@ -202,7 +202,7 @@
 <h3>Statistical Power</h3>
 <p class="book-subhead">The chance of detecting a real effect</p>
 <p class="book-label">Why</p>
-<p>A significance cutoff is set under the null, but a real effect shifts the sampling distribution of the test statistic. Power is the chance of detecting an effect that is really there: the share of that alternative distribution that lands beyond the null cutoff.</p>
+<p>A significance cutoff is set under the <em class="key-term">null</em>, but a real effect shifts the sampling distribution of the test statistic. Power is the chance of detecting an effect that is really there: the share of that alternative distribution that lands beyond the null cutoff.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">power = P(reject H₀ | H₁ true)</span><span class="connection-gloss-line">the chance of detecting an effect that is really there.</span><span class="connection-symbols-line">H₀ is the null, no effect, and H₁ is the alternative, a real effect.</span></li>
@@ -277,7 +277,7 @@
 <h3>From t-Test to ANOVA</h3>
 <p class="book-subhead">The same question for more means</p>
 <p class="book-label">Why</p>
-<p>With two groups, a t-test asks whether the means differ by more than the scatter inside the groups. ANOVA asks the same kind of question when there may be more than two means: is the variation among group means large relative to the variation left inside groups?</p>
+<p>With two groups, a t-test asks whether the means differ by more than the scatter inside the groups. <em class="key-term">ANOVA</em> asks the same kind of question when there may be more than two means: is the variation among group means large relative to the variation left inside groups?</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">F = MS<sub>between</sub> / MS<sub>within</sub></span><span class="connection-gloss-line">variation among the means, relative to variation inside the groups.</span><span class="connection-symbols-line">MS<sub>between</sub> and MS<sub>within</sub> are those mean squares: a sum of squares divided by its degrees of freedom.</span></li>
