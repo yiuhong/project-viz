@@ -244,8 +244,12 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
             const chapter = /^Chapter (\d+)/.exec(title);
             if (chapter) {
                 ctx.chapterNum = chapter[1];
-                ctx.sectionIndex = 0;
                 ctx.chapterTitle = title;
+                /* Chapters 1–3 put the h1 in the header, before any
+                   numbered section. Chapter 4's h1 sits inside
+                   section#association, which has already taken 4.1.
+                   Resetting here would leave that section at 4.0. */
+                if (!ctx.numbered) ctx.sectionIndex = 0;
             }
             push(blocks, {
                 kind: "h1",
@@ -257,7 +261,11 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
         }
         if (node.tag === "h2") {
             let inner = sliceInner(ctx.html, node);
-            if (numberedSectionHeading) {
+            const heading = plain(node);
+            /* book.js numbers the h2 whose words match the section
+               title. Chapter learning goals shares Chapter 4's section
+               and stays unnumbered on the live page. */
+            if (numberedSectionHeading && heading !== "Chapter learning goals") {
                 inner = `${ctx.chapterNum}.${ctx.sectionIndex} ${inner}`;
                 numberedSectionHeading = false;
             }
