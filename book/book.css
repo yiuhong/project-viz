@@ -4,7 +4,20 @@
  * each chapter, and it stays on screen while the page scrolls. Each
  * live demonstration sits in the flow at a fixed reading size. It
  * does not fill the viewport unless the card is opened.
+ *
+ * iPhone Safari enlarges text on its own when a phone is turned
+ * sideways. The chapter column is then as wide as that short screen,
+ * often about 700–900px across, and the prose and the title jump
+ * well past the sizes below. 100% keeps those sizes. Pinch zoom
+ * still works. A portrait phone, a tablet, and a desktop window
+ * already use them, including the two-column chapter from 960px.
  */
+
+html,
+body.book-page {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
 
 .book-page {
     --bg-base: #ffffff;
