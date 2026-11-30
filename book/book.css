@@ -452,14 +452,14 @@ a.book-selftest > .book-still-arrow {
    caption, after both panels, so it does not split the figure. */
 .book-still-panels .book-panel-tag {
     display: block;
-    padding: 0.4rem 0 0.2rem;
+    padding: 0.55rem 0 0.35rem 0.7rem;
     font-weight: 600;
     line-height: 1.3;
     text-align: left;
 }
 
 .book-still-panels .book-panel:first-child .book-panel-tag {
-    padding-top: 0.35rem;
+    padding-top: 0.6rem;
 }
 
 .book-still-panels .book-panel + .book-panel {
@@ -473,8 +473,8 @@ a.book-selftest > .book-still-arrow {
 }
 
 .book-still-panels > .book-still-open {
-    top: 0.22rem;
-    right: 0.4rem;
+    top: 0.45rem;
+    right: 0.45rem;
     z-index: 2;
 }
 
