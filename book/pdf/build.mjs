@@ -505,13 +505,32 @@ function pushFigure(blocks, figures, figure) {
     figures.push({ ...figure, id, blockIndex: blocks.length - 1 });
 }
 
+/* The text measure, and the tallest a panel picture may be. Both
+   match book-print.css (--measure, and the cap this width encodes).
+   A stacked pair shares one frame width: the narrower of the two
+   widths each still would take on its own. Unequal aspect ratios
+   then keep the same left edge and the same right edge. */
+const PANEL_MEASURE_IN = 4.2;
+const PANEL_MAX_HEIGHT_IN = 3.15;
+
+function panelDisplayWidth(panel) {
+    const w = Number(panel.width);
+    const h = Number(panel.height);
+    if (!w || !h) return PANEL_MEASURE_IN;
+    const heightAtMeasure = PANEL_MEASURE_IN * (h / w);
+    if (heightAtMeasure <= PANEL_MAX_HEIGHT_IN) return PANEL_MEASURE_IN;
+    return PANEL_MAX_HEIGHT_IN * (w / h);
+}
+
 /* Two panels, one caption, one list entry. The identifier stays the
    only link. The panel letters are not links and are not figure numbers. */
 function pushPanelFigure(blocks, figures, figure) {
     const id = `fig-${figure.number.replace(/\./g, "-")}`;
+    const shared = Math.min(...figure.panels.map(panelDisplayWidth));
+    const frame = ` style="width:${shared.toFixed(4)}in"`;
     const panels = figure.panels.map((panel) => {
         const dims = panel.width && panel.height ? ` width="${esc(panel.width)}" height="${esc(panel.height)}"` : "";
-        return `<div class="fig-panel"><img src="${esc(panel.src)}"${dims} alt=""><p class="fig-panel-tag">(${esc(panel.letter)})</p></div>`;
+        return `<div class="fig-panel"${frame}><img src="${esc(panel.src)}"${dims} alt=""><p class="fig-panel-tag">(${esc(panel.letter)})</p></div>`;
     }).join("");
     push(blocks, {
         kind: "figure",
