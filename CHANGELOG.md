@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Chapter 1 panel letters sit immediately above each panel, on the left. The shared caption under the figure is unchanged. The citation version is unchanged.
+
 - Chapter 1 sequence stills, and the Anscombe still recaptured for this chapter, have a small white margin inside the figure frame, so axis lines and labels are not flush with the border. The citation version is unchanged.
 
 - Chapter 1 sequences are panels of one figure. Mean, median, and mode, moments, the kernel density estimate, and the Q–Q plot each keep two stills, labeled (a) and (b), under one caption. They are no longer separate figures such as Figure 1.1.1 and Figure 1.1.1a, and the list of figures has one entry for each. The caption identifier stays the only link. The sentences that only retold those pictures are cut. The citation version is unchanged.

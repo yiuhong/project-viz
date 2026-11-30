@@ -447,15 +447,19 @@ a.book-selftest > .book-still-arrow {
     margin: 1.1rem 0 1.4rem;
 }
 
-/* Two panels of one demonstration, inside one still. The label sits
-   under its picture. The control bar is the caption, after both
-   panels, so it does not split the figure. */
+/* Two panels of one demonstration, inside one still. The letter sits
+   immediately above its picture, on the left. The control bar is the
+   caption, after both panels, so it does not split the figure. */
 .book-still-panels .book-panel-tag {
     display: block;
-    padding: 0.28rem 0.85rem 0.4rem;
+    padding: 0.4rem 0 0.2rem;
     font-weight: 600;
     line-height: 1.3;
     text-align: left;
+}
+
+.book-still-panels .book-panel:first-child .book-panel-tag {
+    padding-top: 0.35rem;
 }
 
 .book-still-panels .book-panel + .book-panel {

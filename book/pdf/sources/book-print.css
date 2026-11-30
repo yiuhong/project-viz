@@ -254,7 +254,7 @@ figure.fig-panels .fig-panel img {
 }
 
 figure.fig-panels .fig-panel-tag {
-    margin: 0.12em 0 0.28em;
+    margin: 0.32em 0 0.1em;
     font-family: var(--font-text);
     font-size: 9pt;
     font-style: italic;
@@ -262,6 +262,10 @@ figure.fig-panels .fig-panel-tag {
     line-height: 1.2;
     text-align: left;
     hyphens: manual;
+}
+
+figure.fig-panels .fig-panel:first-child .fig-panel-tag {
+    margin-top: 0;
 }
 
 figure.book-fig figcaption {
