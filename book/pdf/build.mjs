@@ -5,8 +5,10 @@
  *   node book/pdf/build.mjs
  *
  * Writes book/visual-demonstrations.pdf.
- * Extra figures are book/pdf/figures/, named in book/pdf/extra-figures.json.
- * Refresh those with: node book/pdf/capture_extras.mjs
+ * Later-chapter extra figures are book/pdf/figures/, named in
+ * book/pdf/extra-figures.json. Chapter 1 sequences are lettered
+ * sub-figures in the chapter HTML, with the PNGs in book/stills/.
+ * Refresh either with: node book/pdf/capture_extras.mjs
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
@@ -122,14 +124,22 @@ function findChild(node, tag, className) {
     return (node.children || []).find((child) => child.tag === tag && (!className || classes(child).has(className)));
 }
 
-function findImg(node) {
+function findImg(node, skipSubfig) {
     if (!node || node.text) return null;
+    if (skipSubfig && node.tag === "figure" && classes(node).has("book-subfig")) return null;
     if (node.tag === "img") return node;
     for (const child of node.children || []) {
-        const found = findImg(child);
+        const found = findImg(child, skipSubfig);
         if (found) return found;
     }
     return null;
+}
+
+function findAll(node, predicate, out = []) {
+    if (!node || node.text) return out;
+    if (predicate(node)) out.push(node);
+    for (const child of node.children || []) findAll(child, predicate, out);
+    return out;
 }
 
 function esc(value) {
@@ -393,15 +403,19 @@ function emitList(node, ctx, blocks) {
     });
 }
 
+function bookSrc(src) {
+    return src.startsWith("/") ? src : `/book/${src.replace(/^\.\//, "")}`;
+}
+
 function emitFigure(node, ctx, blocks, figures, extras) {
-    const img = findImg(node);
+    const img = findImg(node, true);
     if (!img || !ctx.demo) return;
     const button = findDescendant(node, (item) => item.tag === "button" && item.attrs && item.attrs["data-demo"]);
     if (!button) throw new Error(`No demonstration page for ${ctx.demo.id}`);
     const src = img.attrs.src || "";
     const mainCaption = captionFor(ctx.demo.number, ctx.demo.title, ctx.demo.subhead);
     pushFigure(blocks, figures, {
-        src: src.startsWith("/") ? src : `/book/${src.replace(/^\.\//, "")}`,
+        src: bookSrc(src),
         width: img.attrs.width || "",
         height: img.attrs.height || "",
         caption: mainCaption,
@@ -410,6 +424,40 @@ function emitFigure(node, ctx, blocks, figures, extras) {
         chapterTitle: ctx.demo.chapterTitle,
         href: liveDemoUrl(button.attrs["data-demo"]),
     });
+    const subfigs = findAll(node, (item) => item.tag === "figure" && classes(item).has("book-subfig"));
+    if (subfigs.length > 2) {
+        throw new Error(`${ctx.demo.id} has ${subfigs.length} sub-figures; a sequence stops at two`);
+    }
+    if (subfigs.length) {
+        subfigs.forEach((sub, index) => {
+            const letter = sub.attrs["data-letter"] || "";
+            const label = sub.attrs["data-label"] || "";
+            const expect = index === 0 ? "a" : "b";
+            if (letter !== expect) {
+                throw new Error(`${ctx.demo.id} sub-figure ${index + 1} is “${letter}”, expected “${expect}”`);
+            }
+            if (!label || /\.$/.test(label)) {
+                throw new Error(`${ctx.demo.id} sub-figure ${letter} needs a label without a final period`);
+            }
+            const subImg = findImg(sub, false);
+            if (!subImg) throw new Error(`${ctx.demo.id} sub-figure ${letter} has no image`);
+            const subSrc = subImg.attrs.src || "";
+            const file = path.join(ROOT, "book", subSrc.replace(/^\.\//, ""));
+            if (!existsSync(file)) {
+                throw new Error(`Missing sub-figure ${subSrc}. Run node book/pdf/capture_extras.mjs chapter-1`);
+            }
+            pushFigure(blocks, figures, {
+                src: bookSrc(subSrc),
+                width: subImg.attrs.width || "",
+                height: subImg.attrs.height || "",
+                caption: captionFor(ctx.demo.number, ctx.demo.title, "", letter, label),
+                number: ctx.demo.number,
+                letter,
+                chapterTitle: ctx.demo.chapterTitle,
+            });
+        });
+        return;
+    }
     const more = extras[ctx.demo.id] || [];
     for (const extra of more) {
         const file = path.join(HERE, extra.src);
@@ -698,6 +746,11 @@ function measureDocument(blocks, list) {
     return `${shell(`<style>
         #list-stack { position: absolute; top: 0; left: 6in; }
         #list-stack .figures { width: var(--measure); }
+        /* Each row is measured in its own list, so a chapter name is
+           :first-child and would lose the gap it has mid-page. Keep
+           that gap in the measurement. A name that actually opens a
+           page still prints without it. */
+        #list-stack .chapter-name:first-child { padding-top: 0.72em; }
         #col.body-inner {
             position: static;
             overflow: visible;

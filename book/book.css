@@ -447,6 +447,32 @@ a.book-selftest > .book-still-arrow {
     margin: 1.1rem 0 1.4rem;
 }
 
+/* A lettered frame of the same demonstration. It is not a second
+   control: the still above it opens the live demonstration. The
+   picture stays left-aligned, with the same border as that still. */
+.book-subfig {
+    margin: 0.85rem 0 0;
+    max-width: 60rem;
+}
+
+.book-subfig img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #000000;
+    background: #ffffff;
+}
+
+.book-subfig figcaption {
+    margin: 0.35rem 0 0;
+    color: #000000;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+}
+
 /* The still is the whole figure. On a phone, a tablet, and a modest
    two-column laptop it uses the chapter column, and those widths
    already read well: about 350px on a phone, about 730px at 768px,
