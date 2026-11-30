@@ -17,13 +17,13 @@ node book/pdf/build.mjs
 That writes `book/visual-demonstrations.pdf`. The script loads KaTeX 0.19.1 through [`assets/vendor-loader.js`](../../assets/vendor-loader.js) and waits until the formulas are typeset and the KaTeX fonts are ready before it measures or prints. The script:
 
 1. Reads `book/index.html` and `book/chapter-1.html` through `book/chapter-4.html`.
-2. Uses the stills already in `book/stills/`, one figure per demonstration, plus the later-page figures named in `book/pdf/extra-figures.json`.
+2. Uses the stills already in `book/stills/`. A Chapter 1 sequence is two panels of one figure. Later chapters add the pages named in `book/pdf/extra-figures.json`.
 3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface, acknowledgements, and about-the-author folios to match.
 5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, sections, and the back matter.
 6. Adds a glossary and a notation and formula summary after the chapters, from `book/pdf/back-matter.mjs`. In a main figure caption, the figure identifier (the word Figure and the number, not the period after the number) links to that demonstration’s live page and is underlined with a thin rule in the caption ink. The demonstration title and the subhead are not links. Lettered sub-figure captions are not links. The build checks those links, the back matter, the first-use italics, the acknowledgements page, and the about the author page.
 
-Self-tests are left out. The interactive pages are not screenshotted again unless you refresh the extra figures.
+Self-tests are left out. The interactive pages are not screenshotted again unless you refresh the extra figures or the Chapter 1 sequences.
 
 ## Typography
 
@@ -33,13 +33,15 @@ Margins are mirrored. Odd pages are recto: inner 1.0in, outer 0.8in, top 0.85in,
 
 ## Extra figures
 
-Six stills are a second or third figure for a demonstration whose chapter text already walks through a later page:
+A Chapter 1 sequence is two panels, (a) and (b), of one figure. The caption names both panels. Book view and the PDF both show that figure. The build reads the panels from the chapter, so they are not listed in `extra-figures.json` and they are not extra figure numbers.
+
+Six stills for later chapters are a second or third figure for a demonstration whose chapter text already walks through a later page. Those stay in the PDF only:
 
 - Building the Normal Distribution: exponential growth, then the smooth bell. The Book view still remains the finished curve.
 - ANOVA Assumptions: similar spread, then independence. The Book view still remains the normality page.
 - Multiple Regression and ANOVA Equivalence: one binary predictor, then dummy codes for three groups. The Book view still remains the two-continuous page.
 
-Refresh those PNGs from the demonstrations, then rebuild:
+Refresh the later-chapter PNGs, or the Chapter 1 sequences, then rebuild. `chapter-1` refreshes only the Chapter 1 stills; `later` refreshes only the six below.
 
 ```bash
 node book/pdf/capture_extras.mjs

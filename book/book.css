@@ -447,6 +447,37 @@ a.book-selftest > .book-still-arrow {
     margin: 1.1rem 0 1.4rem;
 }
 
+/* Two panels of one demonstration, inside one still. The letter sits
+   immediately above its picture, on the left. The control bar is the
+   caption, after both panels, so it does not split the figure. */
+.book-still-panels .book-panel-tag {
+    display: block;
+    padding: 0.55rem 0 0.35rem 0.7rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+}
+
+.book-still-panels .book-panel:first-child .book-panel-tag {
+    padding-top: 0.6rem;
+}
+
+.book-still-panels .book-panel + .book-panel {
+    border-top: 1px solid #000000;
+}
+
+/* The open control belongs to the card, on the same row as (a),
+   not on the first picture. */
+.book-still-panels {
+    position: relative;
+}
+
+.book-still-panels > .book-still-open {
+    top: 0.45rem;
+    right: 0.45rem;
+    z-index: 2;
+}
+
 /* The still is the whole figure. On a phone, a tablet, and a modest
    two-column laptop it uses the chapter column, and those widths
    already read well: about 350px on a phone, about 730px at 768px,

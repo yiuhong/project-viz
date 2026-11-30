@@ -19,6 +19,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Stacked PDF panels sit in one frame. The rule between them is the lower panel's top border, so the join is a single stroke with no overlapped corner. The citation version is unchanged.
+
+- Stacked two-panel figures in the draft PDF share one frame width, so the left edges and the right edges line up when the stills have different aspect ratios. The citation version is unchanged.
+
+- In the draft PDF, each Chapter 1 panel frame has a white band above the picture, and (a) and (b) sit in that band, clear of the top rule. The citation version is unchanged.
+
+- In the draft PDF, the Chapter 1 panel letters sit further down inside each frame, with a clearer gap under the top rule. The citation version is unchanged.
+
+- Chapter 1 panel letters are inset from the frame in the draft PDF and from the still-card edge in Book view, so (a) and (b) do not sit on the margin. The citation version is unchanged.
+
+- In the draft PDF, the Chapter 1 panel letters sit in the upper-left corner inside each panel frame. In Book view they stay above each picture, and the open control sits at the top-right of the still card, on the same row as (a). The citation version is unchanged.
+
+- Chapter 1 panel letters sit immediately above each panel, on the left. The shared caption under the figure is unchanged. The citation version is unchanged.
+
+- Chapter 1 sequence stills, and the Anscombe still recaptured for this chapter, have a small white margin inside the figure frame, so axis lines and labels are not flush with the border. The citation version is unchanged.
+
+- Chapter 1 sequences are panels of one figure. Mean, median, and mode, moments, the kernel density estimate, and the Q–Q plot each keep two stills, labeled (a) and (b), under one caption. They are no longer separate figures such as Figure 1.1.1 and Figure 1.1.1a, and the list of figures has one entry for each. The caption identifier stays the only link. The sentences that only retold those pictures are cut. The citation version is unchanged.
+
+- Chapter 1 can be read from the prose and the figures, without opening a demonstration. Where one still already showed the point, it stays a single figure and the text now says what to notice: Bessel’s correction, the skewed distribution (normal and right skew already share the frame), the boxplot with its histogram, the boxplot with its fences, and Anscombe’s quartet. Short sequences, lettered (a) on the same figure number, were added only where the point is a change between two settings: mean, median, and mode (a balanced pile, then a right tail); moments (a tight cluster, then one point pulled out); the kernel density estimate (a narrow kernel, then a wide one) on the same bimodal sample; and the Q–Q plot (a normal sample on the reference line, then a right skew). Book view and the draft PDF use the same frames and the same text. Lettered sub-figure captions stay unlinked. The citation version is unchanged.
+
 - Book view sets Download PDF in bold type, in the contents menu and in the footer. The label, the PDF file icon, and the address stay. The other footer links stay regular. On the homepage, Download PDF next to the Book label was already bold, black, and underlined. The citation version is unchanged.
 
 - In each main caption of the draft PDF, the figure identifier is the link to the live demonstration, and that identifier carries a thin underline in the same black ink as the caption. The identifier is the word Figure plus the number, for example “Figure 1.1.1”, without the period after the number. The demonstration title and the short subhead stay unmarked and unlinked. Lettered sub-figure captions stay unlinked, and in-text Figure mentions stay unlinked. Contents, the list of demonstrations, the list of figures, copyright-page addresses, and reference DOI links stay unmarked. The link annotation has no colored box. The citation version is unchanged.

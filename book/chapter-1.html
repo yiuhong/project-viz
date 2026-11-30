@@ -92,7 +92,7 @@
 <p class="book-subhead">Three kinds of average</p>
 <p class="book-label">Why</p>
 <p>We often describe data by their averages: numerical summaries that answer where the numbers sit. The mean, the median, and the mode are three such answers; they line up when the numbers are roughly balanced, and they pull apart when the shape is not. When they disagree, the next question is what other kinds of average can capture spread and shape, not only center.</p>
-<p>Learning to watch them move — not only to compute them — is the first step toward reading a distribution rather than a single number.</p>
+<p>Where the three marks sit, not only the formula for each, is the first step toward reading a distribution rather than a single number.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\bar{x} = \frac{\sum x_i}{n}$$</span><span class="connection-gloss-line">the mean: add the scores and divide by how many.</span><span class="connection-symbols-line">xᵢ is one score, n is how many, and Σ adds them.</span></li>
@@ -100,15 +100,23 @@
 <li>mode = most frequent value</li>
 </ul>
 <p class="book-label">Try this</p>
-<ol><li>Notice where the three averages sit on the current dot plot.</li><li>Add dots out in a long right-hand tail, or choose the positively skewed sample. Watch which average moves farthest.</li><li>Take those extra dots away, or return to a roughly symmetric sample. Confirm that mean, median, and mode come close again.</li><li>Ask yourself: if you had to report <em>one</em> center for a skewed sample, which average would you defend — and why?</li></ol>
-<p>The dot plot is one sample, with the mean, the median, and the mode marked on it. Adding or removing a dot, or loading a skewed or a symmetric sample, moves those three averages. They sit close together when the pile is balanced, and they pull apart when a tail stretches one side.</p>
+<ol><li>Compare the two panels, then decide which center you would report for the tailed sample, and why.</li></ol>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/mean_mode_median_dot_plot.html">
-<span class="book-still-media">
-<img src="stills/mean-mode-median.png" width="1724" height="1184" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/mean_mode_median_dot_plot.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A balanced pile">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/mean-mode-median.png" width="1772" height="680" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Mean, Median, and Mode</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="A right tail">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/mean-mode-median-tail.png" width="1772" height="680" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 1.1.1. Mean, Median, and Mode. (a) A balanced pile. (b) A right tail.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Mean, Median, and Mode" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -142,15 +150,23 @@
 <li><span class="connection-formula-line">$$m_3 = \frac{\sum (x_i - \bar{x})^3}{n}$$</span><span class="connection-gloss-line">the third moment: an average of cubed deviations, a number for skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<ol><li>Start with a small sample and note the first, second, and third moments.</li><li>Move one extreme point farther out. Compare how m₂ (spread) and m₃ (skew-related) respond.</li><li>Notice that these calculations treat the sample mean as if it were already known — a quiet assumption that matters once you estimate variance from the same data.</li></ol>
-<p>The same points feed four averages: the mean, the average of the squared deviations, and the averages that describe skew and tail weight. You can show or hide each of those on the chart. Moving a point far from the center changes the higher averages more than it changes the mean.</p>
+<ol><li>Compare the two panels. What moves more, the mean or the spread?</li><li>Both still take those averages around the sample mean, as if that mean were already known.</li></ol>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/moments_as_averages.html">
-<span class="book-still-media">
-<img src="stills/moments.png" width="1544" height="772" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/moments_as_averages.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A tight cluster">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/moments.png" width="2052" height="836" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Moments</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="One point pulled out">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/moments-extreme.png" width="2052" height="836" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 1.1.2. Moments. (a) A tight cluster. (b) One point pulled out.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Moments" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -176,15 +192,14 @@
 <p class="book-subhead">Why divide by n − 1</p>
 <p class="book-label">Why</p>
 <p>When we use the data to estimate how spread out they are, the usual average of squared deviations is a little too small, because the sample mean was taken from those same values. Dividing by n − 1 instead of n corrects for that.</p>
-<p>Dividing the sum of squared deviations by (n) tends to undershoot the true variance. The demo lets you see the difference across many simulated samples, not just in a formula.</p>
+<p>Dividing the sum of squared deviations by n tends to undershoot the true variance. The figure is that difference across many samples from one population.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}$$</span><span class="connection-gloss-line">the sample variance. Dividing by n − 1 instead of n corrects for using the sample mean.</span><span class="connection-symbols-line">xᵢ is one score, x̄ that mean, n how many, and Σ adds them.</span></li>
 <li><span class="connection-formula-line">$$s = \sqrt{s^2}$$</span><span class="connection-gloss-line">the sample standard deviation, the square root of the sample variance.</span><span class="connection-symbols-line">s² is that variance.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<ol><li>Run the simulation and compare the average variance estimate when dividing by (n) versus (n - 1).</li><li>Note where each average sits relative to the true variance line.</li><li>Change sample size if the controls allow, and ask whether the gap between the two divisors shrinks as (n) grows.</li></ol>
-<p>Run many samples and see which divisor lands nearer the true variance on average.</p>
+<ol><li>Which divisor tracks the true variance, and which one falls short?</li></ol>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/bessels_correction_simulation.html">
 <span class="book-still-media">
@@ -218,15 +233,14 @@
 <p class="book-subhead">When a long tail pulls the mean</p>
 <p class="book-label">Why</p>
 <p>Not every set of numbers is balanced around its center; a long tail on one side pulls the mean toward itself, so mean, median, and mode sit in different places. That imbalance is skew. A number for skew is useful, but the same shape is easier to see in a picture of how the values pile up and where the middle of the data sits.</p>
-<p>A single skew number is useful, but the same idea is often clearer when you watch the three averages separate as the shape changes.</p>
+<p>A single skew number is useful, but the same shape is clearer set beside a normal curve: the density, the box, and the Q–Q plot. A left skew is that picture mirrored.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{skew} = \frac{1}{n} \sum \left(\frac{x_i - \bar{x}}{\sigma}\right)^3$$</span><span class="connection-gloss-line">average cubed deviation, after scaling by the spread. Positive when the long tail is on the right.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.</span></li>
 <li><span class="connection-formula-line">$$\sigma^2 = \frac{\sum (x_i - \bar{x})^2}{n}$$</span><span class="connection-gloss-line">the average squared deviation that scales the skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, σ² that average, and Σ adds them.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<ol><li>Drag the skew control from near-symmetric toward a strong right skew. Watch mean, median, and mode separate.</li><li>Flip or reverse toward left skew if available, and confirm the mean moves into the long tail again.</li><li>Pause on a moderately skewed shape and decide which average you would quote in a methods section — and what caveat you would add.</li></ol>
-<p>A skew control shapes a density and sets it beside a normal curve. The mean, the median, and the mode are marked, and boxplots and a Q–Q plot update with the shape. You can view the raw scores, or the same scores standardised to a mean of 0 and a variance of 1.</p>
+<ol><li>Which average would you quote for the skewed shape, and what caveat would you add?</li></ol>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/skewed_distribution.html">
 <span class="book-still-media">
@@ -266,8 +280,7 @@
 <li><span class="connection-formula-line">$$\mathrm{IQR} = Q_3 - Q_1$$</span><span class="connection-gloss-line">the interquartile range, the width of the middle half.</span><span class="connection-symbols-line">Q₁ is the first quartile, and Q₃ is the third.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<ol><li>Look at the histogram first: where is the tallest bar, and is there a visible tail?</li><li>Match that picture to the boxplot: locate the median line and the box edges (Q₁, Q₃).</li><li>Trace the whiskers and ask how they relate to the outer values in the histogram.</li><li>Mentally sketch what would change if a few extreme scores appeared on one side.</li></ol>
-<p>One sample is drawn as a histogram, the pile of values, and as a box, the five-number summary. Handles on the box are the minimum, the first quartile, the median, the third quartile, and the maximum. Moving a handle redraws the pile so that it matches the box.</p>
+<ol><li>Read the pile and the box as one sample.</li></ol>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/boxplot_histogram.html">
 <span class="book-still-media">
@@ -307,8 +320,7 @@
 <li><span class="connection-formula-line">$$\text{upper fence} = Q_3 + 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">a point above this is marked unusual.</span><span class="connection-symbols-line">Q₃ is the third quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<ol><li>Identify Q₁, the median, Q₃, and the dashed fence lines on the plot.</li><li>Switch among a symmetric shape and the two skewed shapes, and watch which points fall outside the fences.</li><li>Hide the points, then the outliers, and see what the box and the whiskers still show.</li><li>Ask: would you drop that point, winsorise it, or keep it and discuss it? (The demo shows the flag; your methods section decides the policy.)</li></ol>
-<p>The same sample size is drawn as a symmetric pile, a left skew, or a right skew. Whiskers stop at the fences, and points past the fences are marked on their own. You can hide the points or the outliers and still read the box.</p>
+<ol><li>A point past a fence is an alert. Dropping it, winsorising it, or keeping it is a choice the figure does not make.</li></ol>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/boxplot_outliers.html">
 <span class="book-still-media">
@@ -348,15 +360,23 @@
 <li>h = bandwidth</li>
 </ul>
 <p class="book-label">Try this</p>
-<ol><li>Compare the histogram and the smooth KDE on the same sample. Where do they agree?</li><li>Change the bandwidth: try a narrow h (spiky) and a wide h (over-smoothed). Find a middle setting that still shows the main peak without inventing noise.</li><li>If kernel shape options appear (Gaussian, Epanechnikov, boxcar), switch among them and notice that bandwidth usually matters more than the exact kernel for a first look.</li><li>Mentally link the curve to a violin or raincloud: same density idea, different packaging beside a box.</li></ol>
-<p>Change the sample, the bandwidth, and the kernel. The histogram, the smooth curve, the violin, and the raincloud update together.</p>
+<ol><li>The two panels are one sample. A bandwidth between them keeps the main peaks without the extra spikes.</li></ol>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/kde_plots.html">
-<span class="book-still-media">
-<img src="stills/kde.png" width="1956" height="1608" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/kde_plots.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A narrow kernel">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/kde.png" width="2412" height="1808" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Kernel Density Estimate (KDE)</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="A wide kernel">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/kde-wide.png" width="2412" height="1880" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 1.2.4. Kernel Density Estimate (KDE). (a) A narrow kernel. (b) A wide kernel.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Kernel Density Estimate (KDE)" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -389,15 +409,23 @@
 <li><span class="connection-formula-line">plot (theoretical quantile, sample quantile) for each order statistic</span><span class="connection-gloss-line">one point for each sorted place. A quantile is the value that cuts off a given share.</span><span class="connection-symbols-line">An order statistic is the sample lined up from smallest to largest.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<ol><li>Open the demo and compare sample quantiles to the reference line.</li><li>Note where points sit in the middle versus the tails — tails often peel away first.</li><li>Ask what a banana-shaped departure (or an S-curve) would imply about skew or heavy tails relative to the reference.</li><li>Tie it back: if the Q–Q plot looks poor, revisit skew, outliers, and whether a mean-based summary is still your best friend.</li></ol>
-<p>Sample quantiles are plotted against normal quantiles, with a histogram for each axis. Choose a normal sample, a right or left skew, or heavy or light tails. A normal sample sits on the reference line. Skew bends the points, and tails that are heavier or lighter than normal peel away at the ends.</p>
+<ol><li>A bend in one tail is skew. Heavier or lighter tails than normal peel away at both ends.</li></ol>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/q_q_plot.html">
-<span class="book-still-media">
-<img src="stills/qq-plot.png" width="1632" height="1632" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/q_q_plot.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A normal sample">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/qq-plot.png" width="1516" height="1516" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Q–Q Plot</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="A right skew">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/qq-plot-skew.png" width="1516" height="1516" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 1.3.1. Q–Q Plot. (a) A normal sample. (b) A right skew.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Q–Q Plot" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -422,19 +450,18 @@
 <h3>Limitations of summary statistics</h3>
 <p class="book-subhead">Same summaries, different pictures</p>
 <p class="book-label">Why</p>
-<p>A Q–Q plot can show that a sample’s shape and a reference shape differ. Summaries of center, spread, and correlation can still agree while the pictures do not. Anscombe’s quartet (Anscombe, 1973) and the Datasaurus dozen (Matejka &amp; Fitzmaurice, 2017) keep the means, the standard deviations, and r fixed, and the graph changes from a line to a curve, a stack, a star, or a dinosaur. When the averages match, the graph is still part of the description.</p>
-<p>Switch shapes and those summaries stay put. Drag a point and they move. Re-lock them and the strange picture can return with the same numbers.</p>
+<p>A Q–Q plot can show that a sample’s shape and a reference shape differ. Summaries of center, spread, and correlation can still agree while the pictures do not. Anscombe’s quartet (Anscombe, 1973) keeps the means, the standard deviations, and r fixed across four graphs. The Datasaurus dozen (Matejka &amp; Fitzmaurice, 2017) holds a different set of those summaries fixed across further shapes, a ring, a star, and a dinosaur among them. When the averages match, the graph is still part of the description.</p>
+<p>Moving a point would change the summaries. These four are the graphs that keep them.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">same $\bar{x}$, $s_x$, $\bar{y}$, $s_y$, and $r$ across shapes</span><span class="connection-gloss-line">those summaries can match while the picture changes.</span><span class="connection-symbols-line">x̄ and ȳ are the two means, sₓ and sᵧ the two standard deviations, and r the correlation.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<ol><li>Open the demo and switch among Anscombe panels or Datasaurus shapes. Confirm the shared summaries while the scatter changes.</li><li>Drag a point and watch the means, SDs, and correlation move.</li><li>Re-lock the summaries if the controls allow, and see whether a strange picture can return with the same numbers.</li><li>Ask: if a paper reported only those summaries, what would a reader miss about the relationship?</li></ol>
-<p>Anscombe’s quartet and the Datasaurus dozen are scatters that share the same means, standard deviations, and correlation. The picture can be a line, a curve, a stack, a star, or a dinosaur while those summaries stay fixed. Moving a point lets the summaries change, and locking them again can put a strange picture back onto the same numbers.</p>
+<ol><li>If a paper reported only the means, the standard deviations, and the correlation, what would a reader miss?</li></ol>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/limitations_of_summary_statistics.html">
 <span class="book-still-media">
-<img src="stills/limitations.png" width="1392" height="1392" alt="">
+<img src="stills/limitations.png" width="1920" height="2015" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Limitations of summary statistics</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -459,7 +486,7 @@
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
 <p>You can now look at a dataset and say more than “the average is…”. You can choose among mean, median, and mode; connect higher moments and Bessel’s correction to a fairer sense of spread; name skew when the three averages separate; and read that shape in a histogram, boxplot, KDE, and Q–Q plot, including Tukey fences for unusual points. You also know why matching means, SDs, and correlation (Anscombe / Datasaurus) are not enough without the graph. That descriptive fluency is what honest inference needs next.</p>
-<p>When you are ready, move toward Chapter 2 on probability and sampling: how summaries behave across repeated samples, and why the picture of this sample is only the start of the story. Keep using the live demos as you go.</p>
+<p>When you are ready, move toward Chapter 2 on probability and sampling: how summaries behave across repeated samples, and why the picture of this sample is only the start of the story. The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
 <h2 id="references" data-book-section>References</h2>

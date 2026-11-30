@@ -303,6 +303,7 @@ function badOpen(tag, classes, stack) {
         || classes.has("book-pane-title")
         || classes.has("book-ref-list")
         || classes.has("book-still")
+        || classes.has("book-subfig")
     ) return true;
     return stack.some((item) => item.bad);
 }
