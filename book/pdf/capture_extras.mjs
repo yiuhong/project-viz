@@ -12,6 +12,7 @@
  * Book view and the PDF show the same frames. Pass "chapter-1" to
  * refresh only those, or "later" to refresh only the JSON figures.
  */
+import { spawnSync } from "node:child_process";
 import { writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,7 +44,29 @@ async function clipOf(cdp, selector) {
     return box;
 }
 
-async function saveClip(cdp, selector, file) {
+/* White inside the figure frame. The clip is the plot itself, and the
+   PDF draws a hairline on the image, so a flush crop puts the axis on
+   the border. 40 device pixels is a small even margin at this scale. */
+const STILL_PAD = 40;
+
+function padStill(file) {
+    const script = `
+from PIL import Image
+im = Image.open(${JSON.stringify(file)}).convert("RGB")
+pad = ${STILL_PAD}
+canvas = Image.new("RGB", (im.width + pad * 2, im.height + pad * 2), (255, 255, 255))
+canvas.paste(im, (pad, pad))
+canvas.save(${JSON.stringify(file)})
+print(f"{canvas.width}x{canvas.height}")
+`;
+    const result = spawnSync("python3", ["-c", script], { encoding: "utf8" });
+    if (result.status !== 0) {
+        throw new Error(result.stderr || `Could not pad ${file}`);
+    }
+    return result.stdout.trim();
+}
+
+async function saveClip(cdp, selector, file, pad) {
     const box = await clipOf(cdp, selector);
     const png = await cdp.screenshot({
         x: Math.max(0, box.x),
@@ -53,10 +76,11 @@ async function saveClip(cdp, selector, file) {
         scale: 1,
     });
     await writeFile(file, png);
-    console.log(`${path.basename(file)} ${Math.round(box.width)}×${Math.round(box.height)}`);
+    const size = pad ? padStill(file) : `${Math.round(box.width)}x${Math.round(box.height)}`;
+    console.log(`${path.basename(file)} ${size}`);
 }
 
-async function saveBox(cdp, box, file) {
+async function saveBox(cdp, box, file, pad) {
     if (!box || box.width < 20 || box.height < 20) {
         throw new Error(`No box for ${path.basename(file)}`);
     }
@@ -68,7 +92,8 @@ async function saveBox(cdp, box, file) {
         scale: 1,
     });
     await writeFile(file, png);
-    console.log(`${path.basename(file)} ${Math.round(box.width)}×${Math.round(box.height)}`);
+    const size = pad ? padStill(file) : `${Math.round(box.width)}x${Math.round(box.height)}`;
+    console.log(`${path.basename(file)} ${size}`);
 }
 
 /* A seeded replacement for Math.random, so a recapture of a random
@@ -112,7 +137,7 @@ async function captureChapter1(cdp, origin) {
             width: top.width,
             height: bottom.bottom - top.top,
         };
-    })()`), path.join(STILLS, "mean-mode-median.png"));
+    })()`), path.join(STILLS, "mean-mode-median.png"), true);
     await cdp.evaluate(`loadDataset("positive")`);
     await sleep(250);
     await saveBox(cdp, await cdp.evaluate(`(() => {
@@ -126,7 +151,7 @@ async function captureChapter1(cdp, origin) {
             width: top.width,
             height: bottom.bottom - top.top,
         };
-    })()`), path.join(STILLS, "mean-mode-median-tail.png"));
+    })()`), path.join(STILLS, "mean-mode-median-tail.png"), true);
 
     await cdp.navigate(`${origin}/statistics/moments_as_averages.html?teach=1`);
     await sleep(700);
@@ -169,9 +194,9 @@ async function captureChapter1(cdp, origin) {
         })()`);
     }
     await setMoments([4, 5, 5, 5, 6]);
-    await saveBox(cdp, await momentsBox(), path.join(STILLS, "moments.png"));
+    await saveBox(cdp, await momentsBox(), path.join(STILLS, "moments.png"), true);
     await setMoments([4, 5, 5, 5, 10]);
-    await saveBox(cdp, await momentsBox(), path.join(STILLS, "moments-extreme.png"));
+    await saveBox(cdp, await momentsBox(), path.join(STILLS, "moments-extreme.png"), true);
 
     await cdp.send("Emulation.setDeviceMetricsOverride", {
         width: 1200,
@@ -211,11 +236,11 @@ async function captureChapter1(cdp, origin) {
     await setBandwidth("0.20");
     const narrowLabel = await cdp.evaluate(`document.getElementById("val-kde-bw").textContent`);
     if (narrowLabel !== "0.20") throw new Error(`Expected bandwidth 0.20, got ${narrowLabel}`);
-    await saveBox(cdp, await kdeBox(), path.join(STILLS, "kde.png"));
+    await saveBox(cdp, await kdeBox(), path.join(STILLS, "kde.png"), true);
     await setBandwidth("1.80");
     const wideLabel = await cdp.evaluate(`document.getElementById("val-kde-bw").textContent`);
     if (wideLabel !== "1.80") throw new Error(`Expected bandwidth 1.80, got ${wideLabel}`);
-    await saveBox(cdp, await kdeBox(), path.join(STILLS, "kde-wide.png"));
+    await saveBox(cdp, await kdeBox(), path.join(STILLS, "kde-wide.png"), true);
 
     await cdp.send("Emulation.setDeviceMetricsOverride", {
         width: 1000,
@@ -230,12 +255,12 @@ async function captureChapter1(cdp, origin) {
     /* The dots transition for 750ms. A shot during that move looks
        like a short streak instead of a finished Q–Q plot. */
     await sleep(1100);
-    await saveClip(cdp, "#chart-div", path.join(STILLS, "qq-plot.png"));
+    await saveClip(cdp, "#chart-div", path.join(STILLS, "qq-plot.png"), true);
     await cdp.evaluate(`updateData("pos-skew")`);
     await sleep(1100);
     const skewState = await cdp.evaluate(`document.getElementById("dynamic-description").textContent`);
     if (!/skew|right/i.test(skewState)) throw new Error(`Expected a right skew, got ${skewState}`);
-    await saveClip(cdp, "#chart-div", path.join(STILLS, "qq-plot-skew.png"));
+    await saveClip(cdp, "#chart-div", path.join(STILLS, "qq-plot-skew.png"), true);
 
     await cdp.send("Emulation.setDeviceMetricsOverride", {
         width: 1280,
@@ -263,7 +288,7 @@ async function captureChapter1(cdp, origin) {
     await sleep(400);
     const anscombe = await cdp.evaluate(`document.getElementById("posterWorkspace").className`);
     if (!/anscombe/.test(anscombe)) throw new Error(`Expected the Anscombe grid, got ${anscombe}`);
-    await saveClip(cdp, "#posterWorkspace", path.join(STILLS, "limitations.png"));
+    await saveClip(cdp, "#posterWorkspace", path.join(STILLS, "limitations.png"), true);
 }
 
 async function main() {
