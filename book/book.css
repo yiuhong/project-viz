@@ -184,10 +184,12 @@ button.book-menu-toggle {
     margin: 0.35rem 0 0.15rem;
 }
 
+/* Download PDF is a control, so the words are bold. The row stays
+   the demonstration size. */
 .book-menu .book-menu-download a {
     gap: 0.4rem;
     font-size: 0.92rem;
-    font-weight: normal;
+    font-weight: bold;
 }
 
 /* The same file mark as the footer control. It takes the link colour,
@@ -199,8 +201,13 @@ button.book-menu-toggle {
     flex: 0 0 auto;
 }
 
-/* The footer type is smaller than the contents row. The mark stays
-   inline, on the same dotted rule as the other footer links. */
+/* The words are bold so this control reads apart from the other
+   footer links. The size and the dotted rule stay. The mark stays
+   inline, on that same rule. */
+body.book-page #footer a.book-pdf-link {
+    font-weight: bold;
+}
+
 body.book-page #footer a.book-pdf-link .book-pdf-icon {
     display: inline-block;
     width: 0.95em;
