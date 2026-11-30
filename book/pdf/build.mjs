@@ -154,10 +154,12 @@ function liveDemoUrl(dataDemo) {
 
 function captionMarkup(figure) {
     if (!figure.href) return esc(figure.caption);
-    const title = figure.linkTitle || "";
-    const at = figure.caption.indexOf(title);
-    if (!title || at < 0) throw new Error(`Caption does not name the demonstration: ${figure.caption}`);
-    return `${esc(figure.caption.slice(0, at))}<a class="quiet-link" href="${esc(figure.href)}">${esc(title)}</a>${esc(figure.caption.slice(at + title.length))}`;
+    const id = `Figure ${figure.number}`;
+    const rest = figure.caption.slice(id.length);
+    if (!figure.number || !rest.startsWith(".")) {
+        throw new Error(`Caption does not open with the figure identifier: ${figure.caption}`);
+    }
+    return `<a class="caption-id" href="${esc(figure.href)}">${esc(id)}</a>${esc(rest)}`;
 }
 
 function captionFor(number, title, subhead, letter, label) {
@@ -407,7 +409,6 @@ function emitFigure(node, ctx, blocks, figures, extras) {
         letter: "",
         chapterTitle: ctx.demo.chapterTitle,
         href: liveDemoUrl(button.attrs["data-demo"]),
-        linkTitle: ctx.demo.title,
     });
     const more = extras[ctx.demo.id] || [];
     for (const extra of more) {
@@ -963,7 +964,7 @@ function assertBackMatterPrint(layout, blocks, figures) {
     if (layout.formulaNotes !== formulaCount) throw new Error(`Printed ${layout.formulaNotes} formulas, expected ${formulaCount}`);
     if (layout.backChapters !== 8) throw new Error(`Printed ${layout.backChapters} back-matter chapter groups, expected 8`);
     if (layout.citationHits < 2) throw new Error("Copyright page no longer cites version 0.1.8 for the book and the library");
-    if (layout.letteredCaptionLinks) throw new Error("A lettered figure caption links a demonstration name it does not carry");
+    if (layout.letteredCaptionLinks) throw new Error("A lettered figure caption is linked");
     if (layout.proseFigureLinks) throw new Error("An in-text Figure reference is a link");
     const linked = figures.filter((figure) => figure.href);
     if (!linked.length || linked.length !== figures.filter((figure) => !figure.letter).length) {
@@ -974,14 +975,41 @@ function assertBackMatterPrint(layout, blocks, figures) {
     }
     linked.forEach((figure, index) => {
         const link = layout.captionLinks[index];
-        if (link.href !== figure.href || link.text !== figure.linkTitle) {
-            throw new Error(`Caption link ${index + 1} is “${link.text}” → ${link.href}`);
+        const identifier = `Figure ${figure.number}`;
+        if (link.href !== figure.href || link.text !== identifier) {
+            throw new Error(`Caption link ${index + 1} is “${link.text}” → ${link.href}, expected “${identifier}”`);
         }
+        if (!link.periodOutside) throw new Error(`The period after ${identifier} is inside the link`);
         if (link.color !== "rgb(0, 0, 0)") throw new Error(`Caption link is not the caption ink (${link.color})`);
         if (link.style !== "italic") throw new Error(`Caption link is ${link.style}, not the caption italic`);
         if (link.weight !== "400" && link.weight !== "normal") throw new Error(`Caption link weight is ${link.weight}`);
+        if (link.decoration !== "underline") throw new Error(`Caption link is not underlined (${link.decoration})`);
+        if (link.decorationColor !== "rgb(0, 0, 0)") throw new Error(`Caption underline is ${link.decorationColor}`);
+        if (!(link.thickness > 0.5 && link.thickness < 0.85)) {
+            throw new Error(`Caption underline is not a thin rule (${link.thickness}px)`);
+        }
+        if (link.skip !== "none") throw new Error(`Caption underline skips ink (${link.skip})`);
+        /* Crimson Text italic puts the top of its underline 125/1024 em
+           below the baseline. text-underline-offset is added to that,
+           and the stroke is centered on the result. Chrome’s print
+           snaps that position: 0.30em is the step that leaves a gap
+           under the italic g, and a smaller offset still meets the tail. */
+        if (!(link.offsetEm >= 0.29)) {
+            throw new Error(`Caption underline offset does not clear the italic descender (${link.offsetEm}em)`);
+        }
+        if (!(link.gap >= 0.6)) {
+            throw new Error(`Caption underline does not clear the italic descender (gap ${link.gap}px)`);
+        }
         if (/click here|^here$/i.test(link.text)) throw new Error("Caption link uses UI copy");
     });
+    const unmarked = layout.unmarkedLinks;
+    for (const [name, count] of Object.entries(unmarked.counts)) {
+        if (!count) throw new Error(`No ${name} links were printed to check`);
+    }
+    if (unmarked.faults.length) {
+        const fault = unmarked.faults[0];
+        throw new Error(`A ${fault.name} link is marked (${fault.deco}, ${fault.color}): ${fault.text}`);
+    }
     if (!layout.keyTerms.length) throw new Error("No first-use italics were printed");
     for (const term of layout.keyTerms) {
         if (term.style !== "italic") throw new Error(`A key term is ${term.style}`);
@@ -1318,13 +1346,62 @@ async function main() {
                     glossTerms: document.querySelectorAll(".gloss-term").length,
                     symbolItems: document.querySelectorAll(".symbol-item").length,
                     formulaNotes: document.querySelectorAll(".formula-note").length,
-                    captionLinks: [...document.querySelectorAll("figure.book-fig figcaption a")].map((link) => ({
-                        href: link.getAttribute("href"),
-                        text: link.textContent,
-                        color: getComputedStyle(link).color,
-                        style: getComputedStyle(link).fontStyle,
-                        weight: getComputedStyle(link).fontWeight,
-                    })),
+                    captionLinks: [...document.querySelectorAll("figure.book-fig figcaption a")].map((link) => {
+                        const style = getComputedStyle(link);
+                        const fontSize = parseFloat(style.fontSize);
+                        const canvas = document.createElement("canvas");
+                        const ctx = canvas.getContext("2d");
+                        ctx.font = style.font;
+                        const descent = ctx.measureText(link.textContent).actualBoundingBoxDescent;
+                        const offset = parseFloat(style.textUnderlineOffset);
+                        const thickness = parseFloat(style.textDecorationThickness);
+                        const fontUnderline = (125 / 1024) * fontSize;
+                        const rest = link.nextSibling && link.nextSibling.nodeType === Node.TEXT_NODE ? link.nextSibling.textContent : "";
+                        return {
+                            href: link.getAttribute("href"),
+                            text: link.textContent,
+                            periodOutside: rest.startsWith("."),
+                            color: style.color,
+                            style: style.fontStyle,
+                            weight: style.fontWeight,
+                            decoration: style.textDecorationLine,
+                            decorationColor: style.textDecorationColor,
+                            thickness,
+                            offset,
+                            offsetEm: offset / fontSize,
+                            descent,
+                            gap: fontUnderline + offset - thickness / 2 - descent,
+                            skip: style.textDecorationSkipInk,
+                        };
+                    }),
+                    unmarkedLinks: (() => {
+                        const groups = {
+                            contents: ".toc a",
+                            demonstrations: ".demo-list a",
+                            figures: ".figure-row a",
+                            copyright: ".copyright a",
+                            references: ".ref-item a",
+                        };
+                        const counts = {};
+                        const faults = [];
+                        for (const name of Object.keys(groups)) {
+                            const links = [...document.querySelectorAll(groups[name])];
+                            counts[name] = links.length;
+                            for (const link of links) {
+                                const style = getComputedStyle(link);
+                                if (style.textDecorationLine !== "none" || style.color !== "rgb(0, 0, 0)") {
+                                    faults.push({
+                                        name,
+                                        text: link.textContent.replace(/\\s+/g, " ").trim().slice(0, 80),
+                                        deco: style.textDecorationLine,
+                                        color: style.color,
+                                    });
+                                    break;
+                                }
+                            }
+                        }
+                        return { counts, faults };
+                    })(),
                     letteredCaptionLinks: [...document.querySelectorAll("figure.book-fig")].filter((fig) => /[a-z]$/.test(fig.id) && fig.querySelector("figcaption a")).length,
                     proseFigureLinks: [...document.querySelectorAll(".body-inner p a, .body-inner .ol-item a, .body-inner .ul-item a")].filter((link) => /^Figure\\b/.test(link.textContent)).length,
                     keyTerms: [...document.querySelectorAll("em.key-term")].map((term) => ({
