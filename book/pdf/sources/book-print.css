@@ -494,3 +494,18 @@ figure.book-fig figcaption a {
     font-weight: inherit;
     text-decoration: none;
 }
+
+/* The live-demonstration link is the figure identifier only
+   (“Figure 1.1.1”, not the period or the title). The rule is a
+   hairline in the caption ink. 0.30em is the offset that stays
+   clear of the italic g once Chrome snaps the rule in the PDF;
+   a tighter offset still meets the tail. This class is the only
+   underlined link, so contents, lists, copyright addresses, and
+   reference DOIs stay unmarked. */
+figure.book-fig figcaption a.caption-id {
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 0.5pt;
+    text-underline-offset: 0.30em;
+    text-decoration-skip-ink: none;
+}
