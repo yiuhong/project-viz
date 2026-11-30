@@ -17,7 +17,7 @@ node book/pdf/build.mjs
 That writes `book/visual-demonstrations.pdf`. The script loads KaTeX 0.19.1 through [`assets/vendor-loader.js`](../../assets/vendor-loader.js) and waits until the formulas are typeset and the KaTeX fonts are ready before it measures or prints. The script:
 
 1. Reads `book/index.html` and `book/chapter-1.html` through `book/chapter-4.html`.
-2. Uses the stills already in `book/stills/`. Chapter 1 may add a lettered frame from that same folder. Later chapters add the pages named in `book/pdf/extra-figures.json`.
+2. Uses the stills already in `book/stills/`. A Chapter 1 sequence is two panels of one figure. Later chapters add the pages named in `book/pdf/extra-figures.json`.
 3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface, acknowledgements, and about-the-author folios to match.
 5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, sections, and the back matter.
@@ -33,7 +33,7 @@ Margins are mirrored. Odd pages are recto: inner 1.0in, outer 0.8in, top 0.85in,
 
 ## Extra figures
 
-Chapter 1 sequences are lettered sub-figures in `book/chapter-1.html`, with the PNGs in `book/stills/`. Book view and the PDF both show those frames. The build reads them from the chapter, so they are not listed in `extra-figures.json`. A sequence is the main still plus at most two lettered frames.
+A Chapter 1 sequence is two panels, (a) and (b), of one figure. The caption names both panels. Book view and the PDF both show that figure. The build reads the panels from the chapter, so they are not listed in `extra-figures.json` and they are not extra figure numbers.
 
 Six stills for later chapters are a second or third figure for a demonstration whose chapter text already walks through a later page. Those stay in the PDF only:
 

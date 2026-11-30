@@ -6,8 +6,8 @@
  *
  * Writes book/visual-demonstrations.pdf.
  * Later-chapter extra figures are book/pdf/figures/, named in
- * book/pdf/extra-figures.json. Chapter 1 sequences are lettered
- * sub-figures in the chapter HTML, with the PNGs in book/stills/.
+ * book/pdf/extra-figures.json. A Chapter 1 sequence is two panels of
+ * one figure, marked in the chapter HTML, with the PNGs in book/stills/.
  * Refresh either with: node book/pdf/capture_extras.mjs
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -407,11 +407,63 @@ function bookSrc(src) {
     return src.startsWith("/") ? src : `/book/${src.replace(/^\.\//, "")}`;
 }
 
+function panelCaption(number, title, panels) {
+    const parts = panels.map((panel) => `(${panel.letter}) ${panel.label}.`).join(" ");
+    return `Figure ${number}. ${title}. ${parts}`;
+}
+
 function emitFigure(node, ctx, blocks, figures, extras) {
     const img = findImg(node, true);
     if (!img || !ctx.demo) return;
     const button = findDescendant(node, (item) => item.tag === "button" && item.attrs && item.attrs["data-demo"]);
     if (!button) throw new Error(`No demonstration page for ${ctx.demo.id}`);
+    const href = liveDemoUrl(button.attrs["data-demo"]);
+    const panels = findAll(node, (item) => !item.text && classes(item).has("book-panel"));
+    if (panels.length) {
+        if (panels.length !== 2) {
+            throw new Error(`${ctx.demo.id} has ${panels.length} panels; a figure has two`);
+        }
+        const specs = panels.map((panel, index) => {
+            const letter = panel.attrs["data-panel"] || "";
+            const label = panel.attrs["data-panel-label"] || "";
+            const expect = index === 0 ? "a" : "b";
+            if (letter !== expect) {
+                throw new Error(`${ctx.demo.id} panel ${index + 1} is “${letter}”, expected “${expect}”`);
+            }
+            if (!label || /\.$/.test(label)) {
+                throw new Error(`${ctx.demo.id} panel ${letter} needs a label without a final period`);
+            }
+            const panelImg = findImg(panel, false);
+            if (!panelImg) throw new Error(`${ctx.demo.id} panel ${letter} has no image`);
+            const panelSrc = panelImg.attrs.src || "";
+            const file = path.join(ROOT, "book", panelSrc.replace(/^\.\//, ""));
+            if (!existsSync(file)) {
+                throw new Error(`Missing panel ${panelSrc}. Run node book/pdf/capture_extras.mjs chapter-1`);
+            }
+            return {
+                letter,
+                label,
+                src: bookSrc(panelSrc),
+                width: panelImg.attrs.width || "",
+                height: panelImg.attrs.height || "",
+            };
+        });
+        const caption = panelCaption(ctx.demo.number, ctx.demo.title, specs);
+        const name = findDescendant(node, (item) => !item.text && classes(item).has("book-still-name"));
+        const written = plain(name).replace(/\s+/g, " ").trim();
+        if (written !== caption) {
+            throw new Error(`${ctx.demo.id} caption is “${written}”, expected “${caption}”`);
+        }
+        pushPanelFigure(blocks, figures, {
+            panels: specs,
+            caption,
+            number: ctx.demo.number,
+            letter: "",
+            chapterTitle: ctx.demo.chapterTitle,
+            href,
+        });
+        return;
+    }
     const src = img.attrs.src || "";
     const mainCaption = captionFor(ctx.demo.number, ctx.demo.title, ctx.demo.subhead);
     pushFigure(blocks, figures, {
@@ -422,42 +474,8 @@ function emitFigure(node, ctx, blocks, figures, extras) {
         number: ctx.demo.number,
         letter: "",
         chapterTitle: ctx.demo.chapterTitle,
-        href: liveDemoUrl(button.attrs["data-demo"]),
+        href,
     });
-    const subfigs = findAll(node, (item) => item.tag === "figure" && classes(item).has("book-subfig"));
-    if (subfigs.length > 2) {
-        throw new Error(`${ctx.demo.id} has ${subfigs.length} sub-figures; a sequence stops at two`);
-    }
-    if (subfigs.length) {
-        subfigs.forEach((sub, index) => {
-            const letter = sub.attrs["data-letter"] || "";
-            const label = sub.attrs["data-label"] || "";
-            const expect = index === 0 ? "a" : "b";
-            if (letter !== expect) {
-                throw new Error(`${ctx.demo.id} sub-figure ${index + 1} is “${letter}”, expected “${expect}”`);
-            }
-            if (!label || /\.$/.test(label)) {
-                throw new Error(`${ctx.demo.id} sub-figure ${letter} needs a label without a final period`);
-            }
-            const subImg = findImg(sub, false);
-            if (!subImg) throw new Error(`${ctx.demo.id} sub-figure ${letter} has no image`);
-            const subSrc = subImg.attrs.src || "";
-            const file = path.join(ROOT, "book", subSrc.replace(/^\.\//, ""));
-            if (!existsSync(file)) {
-                throw new Error(`Missing sub-figure ${subSrc}. Run node book/pdf/capture_extras.mjs chapter-1`);
-            }
-            pushFigure(blocks, figures, {
-                src: bookSrc(subSrc),
-                width: subImg.attrs.width || "",
-                height: subImg.attrs.height || "",
-                caption: captionFor(ctx.demo.number, ctx.demo.title, "", letter, label),
-                number: ctx.demo.number,
-                letter,
-                chapterTitle: ctx.demo.chapterTitle,
-            });
-        });
-        return;
-    }
     const more = extras[ctx.demo.id] || [];
     for (const extra of more) {
         const file = path.join(HERE, extra.src);
@@ -483,6 +501,22 @@ function pushFigure(blocks, figures, figure) {
         kind: "figure",
         figureId: id,
         html: `<figure class="book-fig" id="${id}"><img src="${esc(figure.src)}"${dims} alt="${esc(figure.caption)}"><figcaption>${captionMarkup(figure)}</figcaption></figure>`,
+    });
+    figures.push({ ...figure, id, blockIndex: blocks.length - 1 });
+}
+
+/* Two panels, one caption, one list entry. The identifier stays the
+   only link. The panel letters are not links and are not figure numbers. */
+function pushPanelFigure(blocks, figures, figure) {
+    const id = `fig-${figure.number.replace(/\./g, "-")}`;
+    const panels = figure.panels.map((panel) => {
+        const dims = panel.width && panel.height ? ` width="${esc(panel.width)}" height="${esc(panel.height)}"` : "";
+        return `<div class="fig-panel"><img src="${esc(panel.src)}"${dims} alt=""><p class="fig-panel-tag">(${esc(panel.letter)})</p></div>`;
+    }).join("");
+    push(blocks, {
+        kind: "figure",
+        figureId: id,
+        html: `<figure class="book-fig fig-panels" id="${id}">${panels}<figcaption>${captionMarkup(figure)}</figcaption></figure>`,
     });
     figures.push({ ...figure, id, blockIndex: blocks.length - 1 });
 }

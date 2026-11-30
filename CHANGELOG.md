@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Chapter 1 sequences are panels of one figure. Mean, median, and mode, moments, the kernel density estimate, and the Q–Q plot each keep two stills, labeled (a) and (b), under one caption. They are no longer separate figures such as Figure 1.1.1 and Figure 1.1.1a, and the list of figures has one entry for each. The caption identifier stays the only link. The sentences that only retold those pictures are cut. The citation version is unchanged.
+
 - Chapter 1 can be read from the prose and the figures, without opening a demonstration. Where one still already showed the point, it stays a single figure and the text now says what to notice: Bessel’s correction, the skewed distribution (normal and right skew already share the frame), the boxplot with its histogram, the boxplot with its fences, and Anscombe’s quartet. Short sequences, lettered (a) on the same figure number, were added only where the point is a change between two settings: mean, median, and mode (a balanced pile, then a right tail); moments (a tight cluster, then one point pulled out); the kernel density estimate (a narrow kernel, then a wide one) on the same bimodal sample; and the Q–Q plot (a normal sample on the reference line, then a right skew). Book view and the draft PDF use the same frames and the same text. Lettered sub-figure captions stay unlinked. The citation version is unchanged.
 
 - Book view sets Download PDF in bold type, in the contents menu and in the footer. The label, the PDF file icon, and the address stay. The other footer links stay regular. On the homepage, Download PDF next to the Book label was already bold, black, and underlined. The citation version is unchanged.

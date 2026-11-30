@@ -245,6 +245,25 @@ figure.book-fig img {
     background: #ffffff;
 }
 
+/* A two-panel figure is one caption. Each panel is capped so the
+   pair, the tags, and the caption fit the text height of one page.
+   The pictures sit on the left of the measure. */
+figure.fig-panels .fig-panel img {
+    margin: 0;
+    max-height: 3.15in;
+}
+
+figure.fig-panels .fig-panel-tag {
+    margin: 0.12em 0 0.28em;
+    font-family: var(--font-text);
+    font-size: 9pt;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: left;
+    hyphens: manual;
+}
+
 figure.book-fig figcaption {
     margin: 0.32em 0 0;
     font-family: var(--font-text);
