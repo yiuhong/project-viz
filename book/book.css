@@ -466,6 +466,18 @@ a.book-selftest > .book-still-arrow {
     border-top: 1px solid #000000;
 }
 
+/* The open control belongs to the card, on the same row as (a),
+   not on the first picture. */
+.book-still-panels {
+    position: relative;
+}
+
+.book-still-panels > .book-still-open {
+    top: 0.22rem;
+    right: 0.4rem;
+    z-index: 2;
+}
+
 /* The still is the whole figure. On a phone, a tablet, and a modest
    two-column laptop it uses the chapter column, and those widths
    already read well: about 350px on a phone, about 730px at 768px,

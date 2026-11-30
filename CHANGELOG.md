@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- In the draft PDF, the Chapter 1 panel letters sit in the upper-left corner inside each panel frame. In Book view they stay above each picture, and the open control sits at the top-right of the still card, on the same row as (a). The citation version is unchanged.
+
 - Chapter 1 panel letters sit immediately above each panel, on the left. The shared caption under the figure is unchanged. The citation version is unchanged.
 
 - Chapter 1 sequence stills, and the Anscombe still recaptured for this chapter, have a small white margin inside the figure frame, so axis lines and labels are not flush with the border. The citation version is unchanged.

@@ -511,7 +511,7 @@ function pushPanelFigure(blocks, figures, figure) {
     const id = `fig-${figure.number.replace(/\./g, "-")}`;
     const panels = figure.panels.map((panel) => {
         const dims = panel.width && panel.height ? ` width="${esc(panel.width)}" height="${esc(panel.height)}"` : "";
-        return `<div class="fig-panel"><p class="fig-panel-tag">(${esc(panel.letter)})</p><img src="${esc(panel.src)}"${dims} alt=""></div>`;
+        return `<div class="fig-panel"><img src="${esc(panel.src)}"${dims} alt=""><p class="fig-panel-tag">(${esc(panel.letter)})</p></div>`;
     }).join("");
     push(blocks, {
         kind: "figure",
