@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- In the draft PDF, each Chapter 1 panel frame has a white band above the picture, and (a) and (b) sit in that band, clear of the top rule. The citation version is unchanged.
+
 - In the draft PDF, the Chapter 1 panel letters sit further down inside each frame, with a clearer gap under the top rule. The citation version is unchanged.
 
 - Chapter 1 panel letters are inset from the frame in the draft PDF and from the still-card edge in Book view, so (a) and (b) do not sit on the margin. The citation version is unchanged.

@@ -247,21 +247,36 @@ figure.book-fig img {
 
 /* A two-panel figure is one caption. Each panel is capped so the
    pair, the tags, and the caption fit the text height of one page.
-   The pictures sit on the left of the measure. */
+   The pictures sit on the left of the measure. The frame is on the
+   panel, with a white band above the picture, so the letter can sit
+   clear of the plot. The picture itself has no border. */
+figure.fig-panels .fig-panel {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    border: 0.6pt solid #000000;
+    padding-top: 0.26in;
+    background: #ffffff;
+}
+
+figure.fig-panels .fig-panel + .fig-panel {
+    margin-top: -0.6pt;
+}
+
 figure.fig-panels .fig-panel img {
     margin: 0;
     max-height: 3.15in;
+    border: 0;
 }
 
-/* The letter sits in the upper-left white of the still, inside the
-   frame. It is not a link, and it is not part of the caption. */
-figure.fig-panels .fig-panel {
-    position: relative;
-}
-
+/* The letter sits in the white band, inside the frame, with the same
+   inset the left side already uses. It is not a link, and it is not
+   part of the caption. */
 figure.fig-panels .fig-panel-tag {
     position: absolute;
-    top: 0.04in;
+    top: 0.08in;
     left: 0.08in;
     padding: 0;
     margin: 0;
