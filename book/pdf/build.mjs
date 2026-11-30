@@ -530,12 +530,12 @@ function pushPanelFigure(blocks, figures, figure) {
     const frame = ` style="width:${shared.toFixed(4)}in"`;
     const panels = figure.panels.map((panel) => {
         const dims = panel.width && panel.height ? ` width="${esc(panel.width)}" height="${esc(panel.height)}"` : "";
-        return `<div class="fig-panel"${frame}><img src="${esc(panel.src)}"${dims} alt=""><p class="fig-panel-tag">(${esc(panel.letter)})</p></div>`;
+        return `<div class="fig-panel"><img src="${esc(panel.src)}"${dims} alt=""><p class="fig-panel-tag">(${esc(panel.letter)})</p></div>`;
     }).join("");
     push(blocks, {
         kind: "figure",
         figureId: id,
-        html: `<figure class="book-fig fig-panels" id="${id}">${panels}<figcaption>${captionMarkup(figure)}</figcaption></figure>`,
+        html: `<figure class="book-fig fig-panels" id="${id}"><div class="fig-panels-frame"${frame}>${panels}</div><figcaption>${captionMarkup(figure)}</figcaption></figure>`,
     });
     figures.push({ ...figure, id, blockIndex: blocks.length - 1 });
 }

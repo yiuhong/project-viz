@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Stacked PDF panels sit in one frame. The rule between them is the lower panel's top border, so the join is a single stroke with no overlapped corner. The citation version is unchanged.
+
 - Stacked two-panel figures in the draft PDF share one frame width, so the left edges and the right edges line up when the stills have different aspect ratios. The citation version is unchanged.
 
 - In the draft PDF, each Chapter 1 panel frame has a white band above the picture, and (a) and (b) sit in that band, clear of the top rule. The citation version is unchanged.
