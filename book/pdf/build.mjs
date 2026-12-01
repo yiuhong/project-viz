@@ -1248,8 +1248,11 @@ function assertPdfIntroduction(blocks) {
     const text = para.html.replace(/<[^>]+>/g, "");
     const bookOnly = "Score 8 or more out of 10 on the end-of-section self-tests to get a collectible bookmark.";
     const pdfLine = "In the online Book view, a score of 8 or more out of 10 on the end-of-section self-tests earns a collectible bookmark.";
+    const lookLine = "Each demonstration follows the same structure: Why, Key points, and Look. Look describes the figure on the page, and the figure number opens the live demonstration.";
     if (text.includes(bookOnly)) throw new Error("PDF introduction still tells the reader to score a self-test");
     if (!text.includes(pdfLine)) throw new Error("PDF introduction does not name the Book view self-test");
+    if (!text.includes(lookLine)) throw new Error("PDF introduction does not use the Look convention");
+    if (text.includes("Try this")) throw new Error("PDF introduction still names Try this");
     if (/book-only|pdf-only/.test(para.html)) throw new Error("A medium span leaked into the PDF introduction");
 }
 

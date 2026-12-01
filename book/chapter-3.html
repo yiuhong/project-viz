@@ -95,7 +95,7 @@
 <li><span class="connection-formula-line">$$t = \frac{\bar{X} - \mu}{\frac{s}{\sqrt{n}}}$$</span><span class="connection-gloss-line">the same comparison when the spread is estimated from the sample, so the tails are heavier.</span><span class="connection-symbols-line">X̄ is the sample mean, μ the comparison value, s the sample standard deviation, and n the sample size.</span></li>
 <li><span class="connection-formula-line">$$\mathrm{df} = n - 1$$</span><span class="connection-gloss-line">degrees of freedom for this one sample.</span><span class="connection-symbols-line">n is the sample size.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>A small sample. The z curve uses a known spread. The t curve uses a spread estimated from the data, and its tails are heavier.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/z_distribution_vs_t_distribution.html">
@@ -133,7 +133,7 @@
 <li><span class="connection-formula-line">$$\mathrm{SE} = \sqrt{s_p^2 \left(\frac{1}{n_1} + \frac{1}{n_2}\right)}$$</span><span class="connection-gloss-line">that standard error, from one pooled variance.</span><span class="connection-symbols-line">s<sub>p</sub>² is the pooled variance, and n₁ and n₂ are the two sample sizes.</span></li>
 <li><span class="connection-formula-line">$$s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}$$</span><span class="connection-gloss-line">the pooled variance, the two group spreads combined.</span><span class="connection-symbols-line">s₁² and s₂² are the group variances, and n₁ and n₂ are the sample sizes.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>(a) is two groups that do not share people, each with its own mean. (b) is the differences of those means, repeated, as a pile.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/independent_t_test_simulation.html">
@@ -180,7 +180,7 @@
 <li><span class="connection-formula-line">$$t = \frac{\bar{d}}{\frac{s_d}{\sqrt{n}}},\ \text{with } \mu_0 = 0$$</span><span class="connection-gloss-line">the mean change set against a t curve, for a hypothesised change of zero.</span><span class="connection-symbols-line">d̄ is the mean difference, s<sub>d</sub> its standard deviation, n how many pairs, and μ₀ that hypothesised mean.</span></li>
 <li><span class="connection-formula-line">$$\mathrm{df} = n - 1$$</span><span class="connection-gloss-line">degrees of freedom, one less than the number of pairs.</span><span class="connection-symbols-line">n is how many pairs.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>(a) is one difference for each person, from a pre score to a post score. (b) is the means of those paired differences, repeated, as a pile.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/paired_t_test_simulation.html">
@@ -227,7 +227,7 @@
 <li><span class="connection-formula-line">$$\mathrm{power} = P(\text{reject } H_0 \mid H_1 \text{ true})$$</span><span class="connection-gloss-line">the chance of detecting an effect that is really there.</span><span class="connection-symbols-line">H₀ is the null, no effect, and H₁ is the alternative, a real effect.</span></li>
 <li><span class="connection-formula-line">$$\alpha = P(\text{reject } H_0 \mid H_0 \text{ true})$$</span><span class="connection-gloss-line">the chance of a false detection when there is no effect.</span><span class="connection-symbols-line">α is that rate, and H₀ is the null.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>A null curve and a shifted alternative, with a cutoff. The shaded share of the shifted curve, past that cutoff, is the power.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/statistical_power.html">
@@ -264,7 +264,7 @@
 <li><span class="connection-formula-line">power rises with $|\mathrm{effect}|$ and with n</span><span class="connection-gloss-line">a larger effect or a larger sample makes a real effect easier to detect.</span><span class="connection-symbols-line">n is the sample size, and |effect| is the size of the effect, ignoring its sign.</span></li>
 <li><span class="connection-formula-line">$$\mathrm{SE} \text{ shrinks as } \frac{1}{\sqrt{n}}$$</span><span class="connection-gloss-line">the standard error gets smaller as the sample grows, in proportion to one over the square root of n.</span><span class="connection-symbols-line">SE is that standard error, and n is the sample size.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>Power against total sample size for one two-sample t-test. The marked point is where the curve crosses 0.80.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/power_curve.html">
@@ -302,7 +302,7 @@
 <li><span class="connection-formula-line">$$F = \frac{\mathrm{MS}_{\mathrm{between}}}{\mathrm{MS}_{\mathrm{within}}}$$</span><span class="connection-gloss-line">variation among the means, relative to variation inside the groups.</span><span class="connection-symbols-line">MS<sub>between</sub> and MS<sub>within</sub> are those mean squares: a sum of squares divided by its degrees of freedom.</span></li>
 <li><span class="connection-formula-line">for two groups, $$t^2 = F$$</span><span class="connection-gloss-line">the squared two-group t equals this F.</span><span class="connection-symbols-line">t is that t statistic, and F is the ratio of the mean squares.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>Two groups of scores, the distance between the group means, and the scatter of the points inside each group. For these two groups, $t^2 = F$.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/t_test_to_anova.html">
@@ -341,7 +341,7 @@
 <li><span class="connection-formula-line">$$\mathrm{SS}_{\mathrm{Residual}} = \frac{(N - 1) s_D^2}{2}$$</span><span class="connection-gloss-line">the leftover sum of squares after person differences are set aside.</span><span class="connection-symbols-line">N is how many people, and s<sub>D</sub>² is the variance of the differences.</span></li>
 <li><span class="connection-formula-line">for $k = 2$, $$t^2 = F$$</span><span class="connection-gloss-line">with two timepoints, the squared paired t equals the repeated-measures F.</span><span class="connection-symbols-line">k is how many timepoints, t that paired statistic, and F the ratio of mean squares.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>Each line is one person’s scores across time. (a) The correlation is near zero, and the changes between timepoints run both ways. (b) The correlation is strongly positive, and the lines move together.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/paired_t_to_rm_anova.html">
@@ -389,7 +389,7 @@
 <li><span class="connection-formula-line">within-subjects: each repeated factor has its own error stratum</span><span class="connection-gloss-line">the error term that belongs to that repeated factor.</span></li>
 <li><span class="connection-formula-line">$$F = \frac{\mathrm{MS}_{\mathrm{effect}}}{\mathrm{MS}_{\mathrm{error}}} \text{ for the matching stratum}$$</span><span class="connection-gloss-line">an effect tested against its own error term.</span><span class="connection-symbols-line">MS<sub>effect</sub> and MS<sub>error</sub> are mean squares: a sum of squares divided by its degrees of freedom.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>A tree of the total sum of squares for a two-factor between-subjects design: each main effect, the interaction, and one error term. A within-subjects or mixed design gives each repeated factor its own error.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/partitioning_sum_of_squares_anova.html">
@@ -426,7 +426,7 @@
 <li><span class="connection-formula-line">$$\mathrm{SS}_{\mathrm{total}} = \mathrm{SS}_A + \mathrm{SS}_B + \mathrm{SS}_{AB} + \mathrm{SS}_{\mathrm{error}}$$</span><span class="connection-gloss-line">the total sum of squares splits into factor A, factor B, their interaction, and error.</span><span class="connection-symbols-line">Each SS is a sum of squares.</span></li>
 <li><span class="connection-formula-line">$$F_A = \frac{\mathrm{MS}_A}{\mathrm{MS}_{\mathrm{error}}},\ \text{and likewise for } B \text{ and } AB$$</span><span class="connection-gloss-line">factor A’s mean square divided by the error mean square, and the same for B and the interaction.</span><span class="connection-symbols-line">A mean square is a sum of squares divided by its degrees of freedom.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>Cell means for two groups and two sexes. (a) The two lines are parallel. (b) The two lines cross.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/two_way_anova.html">
@@ -474,7 +474,7 @@
 <li><span class="connection-formula-line">$$F_{\mathrm{group}} = \frac{\mathrm{MS}_{\mathrm{group}}}{\mathrm{MS}_{\mathrm{error(between)}}}$$</span><span class="connection-gloss-line">the group effect, tested against differences between people.</span><span class="connection-symbols-line">Each MS is a mean square: a sum of squares divided by its degrees of freedom.</span></li>
 <li><span class="connection-formula-line">$$F_{\mathrm{time}} = \frac{\mathrm{MS}_{\mathrm{time}}}{\mathrm{MS}_{\mathrm{error(within)}}}$$</span><span class="connection-gloss-line">the time effect, tested against how people vary in their change.</span><span class="connection-symbols-line">Each MS is a mean square: a sum of squares divided by its degrees of freedom.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>Two groups, each measured before and after. Each person is a thin line, and the heavy lines are the group means. The slopes do not match.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/mixed_anova_2x2.html">
@@ -512,7 +512,7 @@
 <li><span class="connection-formula-line">within-subjects: $$Z = (b_0 + u_0) + b_1(\text{Factor 1}) + e$$</span><span class="connection-gloss-line">a line for each person, with that person’s baseline set aside.</span><span class="connection-symbols-line">Z is the score, b₀ a shared intercept, u₀ the person’s own baseline, b₁ the slope, and e the residual.</span></li>
 <li>mixed: two cohorts of lines, and the slopes need not match</li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>(a) is one line for separate groups, with a long residual from each point to the line. (b) is a line for each person, and those residuals are short.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/geometric_anova_regression.html">
@@ -559,7 +559,7 @@
 <li>group variances similar</li>
 <li>observations independent</li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>(a) sets the residuals against a normal reference line. (b) shows the absolute residuals in three groups of similar spread. Independence is the third condition, and this figure does not draw it.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/anova_assumptions.html">

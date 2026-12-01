@@ -99,7 +99,7 @@
 <li>median = middle after sorting</li>
 <li>mode = most frequent value</li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>(a) is a pile of scores with the mean, the median, and the mode on the same mark. (b) is that pile with a right tail, so the three marks no longer agree. Which center would you report for the tailed sample?</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/mean_mode_median_dot_plot.html">
@@ -149,7 +149,7 @@
 <li><span class="connection-formula-line">$$m_2 = \frac{\sum (x_i - \bar{x})^2}{n}$$</span><span class="connection-gloss-line">the second moment: an average of squared deviations, a number for spread.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
 <li><span class="connection-formula-line">$$m_3 = \frac{\sum (x_i - \bar{x})^3}{n}$$</span><span class="connection-gloss-line">the third moment: an average of cubed deviations, a number for skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>(a) is a tight cluster: the mean, a band for the spread, and a curve for the shape. (b) pulls one point out to the right. The spread moves more than the mean.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/moments_as_averages.html">
@@ -198,7 +198,7 @@
 <li><span class="connection-formula-line">$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}$$</span><span class="connection-gloss-line">the sample variance. Dividing by n − 1 instead of n corrects for using the sample mean.</span><span class="connection-symbols-line">xᵢ is one score, x̄ that mean, n how many, and Σ adds them.</span></li>
 <li><span class="connection-formula-line">$$s = \sqrt{s^2}$$</span><span class="connection-gloss-line">the sample standard deviation, the square root of the sample variance.</span><span class="connection-symbols-line">s² is that variance.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>Many samples from one population. One running average divides by n, one divides by n − 1, and the dashed line is the true variance. Dividing by n stays a little under that line.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/bessels_correction_simulation.html">
@@ -239,7 +239,7 @@
 <li><span class="connection-formula-line">$$\mathrm{skew} = \frac{1}{n} \sum \left(\frac{x_i - \bar{x}}{\sigma}\right)^3$$</span><span class="connection-gloss-line">average cubed deviation, after scaling by the spread. Positive when the long tail is on the right.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.</span></li>
 <li><span class="connection-formula-line">$$\sigma^2 = \frac{\sum (x_i - \bar{x})^2}{n}$$</span><span class="connection-gloss-line">the average squared deviation that scales the skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, σ² that average, and Σ adds them.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>A normal sample and a right-skewed sample, drawn three ways: a density, a boxplot, and a Q–Q plot.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/skewed_distribution.html">
@@ -279,7 +279,7 @@
 <li><span class="connection-formula-line">$Q_1$, $Q_2$ (median), $Q_3$</span><span class="connection-gloss-line">the first quartile, the median, and the third quartile.</span><span class="connection-symbols-line">About a quarter of the sorted values sit at or below Q₁, and about three quarters at or below Q₃.</span></li>
 <li><span class="connection-formula-line">$$\mathrm{IQR} = Q_3 - Q_1$$</span><span class="connection-gloss-line">the interquartile range, the width of the middle half.</span><span class="connection-symbols-line">Q₁ is the first quartile, and Q₃ is the third.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>One sample, twice: a boxplot of the five-number summary above a histogram of the same scores.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/boxplot_histogram.html">
@@ -319,7 +319,7 @@
 <li><span class="connection-formula-line">$$\text{lower fence} = Q_1 - 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">a point below this is marked unusual.</span><span class="connection-symbols-line">Q₁ is the first quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
 <li><span class="connection-formula-line">$$\text{upper fence} = Q_3 + 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">a point above this is marked unusual.</span><span class="connection-symbols-line">Q₃ is the third quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>One sample in a boxplot. The whiskers stop at the last point inside the fences, and the points past the fences are marked. Keeping, winsorising, or dropping one of those points is a choice the figure does not make.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/boxplot_outliers.html">
@@ -359,7 +359,7 @@
 <li><span class="connection-formula-line">$$\hat{f}(x) = \frac{1}{nh} \sum K\left(\frac{x - x_i}{h}\right)$$</span><span class="connection-gloss-line">the smooth density at x: average a kernel placed on every point.</span><span class="connection-symbols-line">x is a place on the axis, xᵢ one point, n how many, h the bandwidth, K the kernel, and Σ adds them.</span></li>
 <li>h = bandwidth</li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>Both panels are one bimodal sample, drawn as a histogram with a smooth curve and as a violin. (a) uses a narrow kernel. (b) uses a wide one. A bandwidth between them keeps the main peaks without the extra spikes.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/kde_plots.html">
@@ -408,7 +408,7 @@
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">plot (theoretical quantile, sample quantile) for each order statistic</span><span class="connection-gloss-line">one point for each sorted place. A quantile is the value that cuts off a given share.</span><span class="connection-symbols-line">An order statistic is the sample lined up from smallest to largest.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>(a) lines a normal sample’s quantiles up against a normal reference, with the histogram in the margin. (b) is a right-skewed sample on the same axes. A bend in one tail is skew. Tails heavier or lighter than normal peel away at both ends.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/q_q_plot.html">
@@ -456,7 +456,7 @@
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">same $\bar{x}$, $s_x$, $\bar{y}$, $s_y$, and $r$ across shapes</span><span class="connection-gloss-line">those summaries can match while the picture changes.</span><span class="connection-symbols-line">x̄ and ȳ are the two means, sₓ and sᵧ the two standard deviations, and r the correlation.</span></li>
 </ul>
-<p class="book-label">Try this</p>
+<p class="book-label">Look</p>
 <p>Anscombe’s four scatter plots, each with the same fitted line: a noisy line, a curve, a line with one outlier, and a cloud with one distant point. The summaries match. The pictures do not.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/limitations_of_summary_statistics.html">
