@@ -234,6 +234,8 @@ figure.book-fig {
     margin: 0;
 }
 
+/* The still sits in the middle of the measure. A full-width crop
+   has no spare space; a shorter crop, held by the height cap, does. */
 figure.book-fig img {
     display: block;
     max-width: 100%;
@@ -247,14 +249,17 @@ figure.book-fig img {
 
 /* A two-panel figure is one caption and one frame. The builder sets
    the frame width to the narrower of the two stills at the 3.15in cap,
-   so both pictures share a left edge and a right edge. The frame is a
-   single 0.6pt rectangle. The lower panel's top border is the only
-   rule between the pictures, and it meets that rectangle. A white band
-   above each picture holds the letter clear of the plot. */
+   so both pictures share a left edge and a right edge. The frame is
+   centered in the measure. It is a single 0.6pt rectangle. The lower
+   panel's top border is the only rule between the pictures, and it
+   meets that rectangle. A white band above each picture holds the
+   letter clear of the plot. */
 figure.fig-panels .fig-panels-frame {
     display: block;
     box-sizing: border-box;
     max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
     border: 0.6pt solid #000000;
     background: #ffffff;
     /* The picture fills the frame. Clip it to the inner edge so a
@@ -312,7 +317,7 @@ figure.book-fig figcaption {
     font-weight: 400;
     font-style: italic;
     line-height: 1.35;
-    text-align: left;
+    text-align: center;
     text-indent: 0;
     hyphens: manual;
 }

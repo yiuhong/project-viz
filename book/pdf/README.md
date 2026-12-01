@@ -37,7 +37,9 @@ These settings were confirmed on 1 Dec 2026. Book view and the PDF use them for 
 
 One figure per demonstration. A second view is panels (a) and (b) of that one figure, under one caption: “Figure 2.1.1. Title. (a) … (b) …”. There is no figure number such as 2.1.1a, and a lettered panel has no List of figures entry of its own. A sequence that would crowd a 6×9 page stays in the prose. The Datasaurus dozen in Chapter 1 is the example. ANOVA’s independence check, and the 2×2 reading of the regression–ANOVA equivalence, are named in the prose for the same reason.
 
-Stills are left-aligned crops of the live demonstrations, the plot rather than the controls, with about 40 device pixels of white padding on every side so the axis labels sit inside the frame.
+Stills are crops of the live demonstrations, the plot rather than the controls, with about 40 device pixels of white padding on every side so the axis labels sit inside the frame.
+
+In the PDF the figure block is centered in the measure. That block is the single still, or the `.fig-panels-frame` when two panels share a width. A narrow frame, such as a pair of tall stills, keeps that shared width and sits in the middle. The caption under the figure is centered too. The caption-id underline is unchanged. Book view stills stay left-aligned.
 
 In the PDF, stacked panels sit in one outer `.fig-panels-frame` rectangle: one 0.6pt black border, white background, overflow hidden. Each `.fig-panel` has border 0, margin 0, padding-top 0.26in, and a white background. Images have border 0. The divider is only the lower panel’s top border, `.fig-panel + .fig-panel { border-top: 0.6pt solid #000000; }`. The letters (a) and (b) are italic 9pt overlays, not baked into the PNGs and not links, at top 0.08in and left 0.08in in the white band above the picture.
 
@@ -48,6 +50,10 @@ In Book view the same two stills sit in one card (`.book-still-panels`). The let
 The caption treatment is unchanged. Only the figure identifier — the word Figure and the number, not the period after the number — is underlined, in the caption ink, and is the link to the live demonstration. The title and the short subhead are unmarked. Lettered panel labels are not links. In-text “Figure” mentions are not links. Contents, the list of demonstrations, the list of figures, copyright-page addresses, and reference DOIs stay unmarked.
 
 The list of demonstrations is unchanged. The list of figures picks up each new figure from the chapter HTML. `extra-figures.json` stays empty: a later chapter does not add a second figure number.
+
+Figures 3.1.2 and 3.1.3 were recaptured on 1 Dec 2026 so each still shows the design its caption names. Each demonstration stays one figure, with two panels. (a) is the current independent samples, or the current paired sample, pre to post and the difference. (b) is the sampling-distribution pile. The independent pile is labeled by the heading above the chart, Mean Diff (X̄₂ − X̄₁), because that chart has no axis title. The paired pile keeps its axis titles, Frequency and Sample Mean Difference.
+
+The pile shot waits until that run has finished and the chart has stopped moving. The bars ease in through a short height transition, and the frequency axis eases in after the domain grows, so an early shot leaves the bars hanging above the axis on the opening 0–10 scale. The capture waits until each bar’s rendered height matches its final height and the frequency ticks have stayed still, then removes the page’s resize listener so the screenshot cannot rebuild the chart and start those transitions again. A finished independent pile of 1,000 runs rescales that frequency axis. The paired pile of 100 runs keeps the scale that run settles on.
 
 Refresh the stills, then rebuild. `chapter-1` refreshes only Chapter 1. `chapters` refreshes Chapters 2–4. An optional third argument refreshes one of those slugs.
 

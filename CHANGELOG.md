@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Figures 3.1.2 and 3.1.3 are two panels of the one demonstration. (a) is the design the caption names: two separate samples, or one difference per person. (b) is the pile of mean differences. The shared caption names both panels, and the list of figures has one entry for each. The citation version is unchanged.
+
+- In the draft PDF, every figure and its caption is centered in the measure. A narrow frame stays at its shared width and sits in the middle. Book view stills stay left-aligned. The citation version is unchanged.
+
+- The sampling-distribution piles in Figures 3.1.2 and 3.1.3 are captured after the bars and the frequency axis have finished drawing, so the bars sit on the axis. The independent pile of 1,000 runs uses that finished frequency scale. The citation version is unchanged.
+
 - Chapters 2–4 can be read from the prose and the figures, on the same model as Chapter 1. Each demonstration is one figure. A second view is panels (a) and (b) under that one caption, in Book view and in the draft PDF. The stills are crops of the live demonstrations. The sentences that only told the reader to operate a control are cut. Figure settings for the panels are recorded in `book/pdf/README.md`. The list of demonstrations is unchanged. The citation version is unchanged.
 
 - Stacked PDF panels sit in one frame. The rule between them is the lower panel's top border, so the join is a single stroke with no overlapped corner. The citation version is unchanged.
