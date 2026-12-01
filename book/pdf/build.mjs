@@ -190,6 +190,144 @@ function captionFor(number, title, subhead, letter, label) {
     return sub ? `Figure ${number}. ${title}. ${sub}` : `Figure ${number}. ${title}.`;
 }
 
+/* Suggested answers is a Book view page and the last PDF back-matter
+   section. An h2 is a chapter. An h3.back-section is that chapter’s
+   section. An h3.book-check-title is one Check, and the two
+   p.answer-item children are (a) and (b). A later chapter is another
+   h2 in book/suggested-answers.html, then its sections and checks. */
+function answersBlocks() {
+    const file = "book/suggested-answers.html";
+    const html = readFileSync(path.join(ROOT, file), "utf8");
+    const article = findArticle(html);
+    if (!article) throw new Error(`${file}: no book article`);
+    const blocks = [];
+    walkAnswers(article.children, html, blocks);
+    const ids = [];
+    for (const block of blocks) {
+        const found = /id="(check-\d+(?:-\d+)?)"/.exec(block.html);
+        if (found) ids.push(found[1]);
+    }
+    const expect = expectedCheckAnchors();
+    if (ids.join(",") !== expect.join(",")) {
+        throw new Error(`Suggested answers checks are ${ids.join(", ")}, expected ${expect.join(", ")}`);
+    }
+    const answers = blocks.filter((block) => block.kind === "answer");
+    if (answers.length !== expect.length * 2) {
+        throw new Error(`Suggested answers has ${answers.length} answers, expected ${expect.length * 2}`);
+    }
+    if (blocks.some((block) => block.html.includes("key-term"))) {
+        throw new Error("Suggested answers italicises a glossary term");
+    }
+    const counts = [9, 15, 12, 6];
+    counts.forEach((count, chapterIndex) => {
+        const chapter = chapterIndex + 1;
+        const file = readFileSync(path.join(ROOT, `book/chapter-${chapter}.html`), "utf8");
+        if ((file.match(/book-check-pointer/g) || []).length !== count) {
+            throw new Error(`Chapter ${chapter} does not have one pointer under each check`);
+        }
+        if ((file.match(/<h2>Chapter wrap<\/h2>/g) || []).length !== 1) {
+            throw new Error(`Chapter ${chapter} is missing its chapter wrap`);
+        }
+        for (let index = 1; index <= count; index += 1) {
+            const anchor = chapter === 1 ? `check-${index}` : `check-${chapter}-${index}`;
+            if (!file.includes(`<p class="book-check-title">Check ${index}</p>`)) {
+                throw new Error(`Chapter ${chapter} is missing Check ${index}`);
+            }
+            if (!file.includes(`href="suggested-answers.html#${anchor}"`) || !file.includes(`href="#${anchor}"`)) {
+                throw new Error(`Chapter ${chapter} Check ${index} does not link to ${anchor}`);
+            }
+        }
+    });
+    return blocks;
+}
+
+function expectedCheckAnchors() {
+    const counts = [9, 15, 12, 6];
+    const ids = [];
+    counts.forEach((count, chapterIndex) => {
+        const chapter = chapterIndex + 1;
+        for (let index = 1; index <= count; index += 1) {
+            ids.push(chapter === 1 ? `check-${index}` : `check-${chapter}-${index}`);
+        }
+    });
+    return ids;
+}
+
+function pushAnswer(blocks, block) {
+    blocks.push({ keep: false, breakBefore: false, backMatter: true, ...block });
+}
+
+function walkAnswers(nodes, html, blocks) {
+    for (const node of nodes || []) {
+        if (!node || node.text) continue;
+        const cls = classes(node);
+        if (node.tag === "header" || node.tag === "section") {
+            walkAnswers(node.children, html, blocks);
+            continue;
+        }
+        if (node.tag === "h1") {
+            const title = plain(node);
+            if (title !== "Suggested answers") throw new Error(`Answers title is “${title}”`);
+            pushAnswer(blocks, {
+                kind: "h1",
+                dest: "dest-answers",
+                navKind: "back",
+                navTitle: title,
+                runningTitle: title,
+                keep: true,
+                breakBefore: true,
+                html: `<h1 class="back-title" id="dest-answers">${esc(title)}</h1>`,
+            });
+            continue;
+        }
+        if (node.tag === "h2") {
+            const title = plain(node);
+            if (!title.startsWith("Chapter ")) throw new Error(`Answers chapter heading is “${title}”`);
+            const id = node.attrs.id ? ` id="${esc(node.attrs.id)}"` : "";
+            pushAnswer(blocks, {
+                kind: "h2",
+                keep: true,
+                html: `<h2 class="back-chapter"${id}>${esc(title)}</h2>`,
+            });
+            continue;
+        }
+        if (node.tag === "h3" && cls.has("back-section")) {
+            const id = node.attrs.id ? ` id="${esc(node.attrs.id)}"` : "";
+            pushAnswer(blocks, {
+                kind: "h3",
+                keep: true,
+                html: `<h3 class="back-section"${id}>${esc(plain(node))}</h3>`,
+            });
+            continue;
+        }
+        if (node.tag === "h3" && cls.has("book-check-title")) {
+            const id = node.attrs.id || "";
+            if (!/^check-\d+(?:-\d+)?$/.test(id)) throw new Error(`Check heading needs an id: ${plain(node)}`);
+            pushAnswer(blocks, {
+                kind: "h3",
+                keep: true,
+                html: `<h3 class="book-check-title" id="${esc(id)}">${esc(plain(node))}</h3>`,
+            });
+            continue;
+        }
+        if (node.tag === "p" && cls.has("answer-item")) {
+            const text = plain(node);
+            if (!/^\([ab]\) /.test(text)) throw new Error(`Answer does not open with (a) or (b): ${text.slice(0, 48)}`);
+            pushAnswer(blocks, {
+                kind: "answer",
+                keep: text.startsWith("(a)"),
+                html: `<p class="answer-item">${sliceInner(html, node)}</p>`,
+            });
+            continue;
+        }
+        if (node.tag === "p") {
+            pushAnswer(blocks, { kind: "p", html: `<p>${sliceInner(html, node)}</p>` });
+            continue;
+        }
+        throw new Error(`Unexpected answers markup <${node.tag}>`);
+    }
+}
+
 function loadBook(extras) {
     const blocks = [];
     const figures = [];
@@ -200,6 +338,7 @@ function loadBook(extras) {
         walkChildren(article.children, { html, chapterNum: "", sectionIndex: 0, itemIndex: 0, numbered: false, demo: null }, blocks, figures, extras);
     }
     blocks.push(...backMatterBlocks());
+    blocks.push(...answersBlocks());
     const nav = blocks.filter((block) => block.navKind && block.dest).map((block) => ({
         title: block.navTitle,
         dest: block.dest,
@@ -364,6 +503,21 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
             push(blocks, { kind: "label", html: `<p class="book-label">${sliceInner(ctx.html, node)}</p>`, keep: true });
             continue;
         }
+        if (node.tag === "p" && cls.has("book-check-title")) {
+            push(blocks, {
+                kind: "check-title",
+                html: `<p class="book-check-title">${sliceInner(ctx.html, node)}</p>`,
+                keep: true,
+            });
+            continue;
+        }
+        if (node.tag === "p" && cls.has("book-check-pointer")) {
+            push(blocks, {
+                kind: "p",
+                html: `<p class="book-check-pointer">${sliceInner(ctx.html, node)}</p>`,
+            });
+            continue;
+        }
         if (node.tag === "div" && cls.has("book-bridge")) {
             push(blocks, { kind: "bridge", html: `<div class="book-bridge">${sliceInner(ctx.html, node)}</div>` });
             continue;
@@ -386,6 +540,18 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
 function emitList(node, ctx, blocks) {
     const cls = classes(node);
     const items = (node.children || []).filter((child) => child.tag === "li");
+    if (node.tag === "ol" && cls.has("book-check")) {
+        const letters = "abcdefghijklmnopqrstuvwxyz";
+        items.forEach((item, index) => {
+            const letter = letters[index];
+            if (!letter) throw new Error("A check has more questions than letters");
+            push(blocks, {
+                kind: "ol",
+                html: `<div class="ol-item ol-check"><span class="ol-num">(${letter})</span><div>${sliceInner(ctx.html, item)}</div></div>`,
+            });
+        });
+        return;
+    }
     const formula = cls.has("connection-formulae");
     const refs = cls.has("book-ref-list");
     items.forEach((item, index) => {
@@ -580,7 +746,9 @@ function spaceBefore(prev, next, em) {
     else if (n === "figure") factor = 0.85;
     else if (n === "bridge") factor = 0.8;
     else if (n === "formula") factor = p === "formula" ? 0.4 : 0.55;
-    else if (n === "ol" || n === "ul") factor = (p === "ol" || p === "ul") ? 0.18 : 0.48;
+    else if (n === "ol" || n === "ul") factor = (p === "ol" || p === "ul") ? 0.18 : (p === "check-title" ? 0.2 : 0.48);
+    else if (n === "check-title") factor = 0.16;
+    else if (n === "answer") factor = p === "answer" ? 0.28 : 0.36;
     else if (n === "ref") factor = p === "ref" ? 0.34 : 0.6;
     else if (n === "gloss") factor = p === "gloss" ? 0.38 : 0.5;
     else if (n === "symbol") factor = p === "symbol" ? 0.08 : 0.22;
@@ -1077,7 +1245,24 @@ function assertBackMatterPrint(layout, blocks, figures) {
     if (layout.glossTerms !== glossCount) throw new Error(`Printed ${layout.glossTerms} glossary terms, expected ${glossCount}`);
     if (layout.symbolItems !== symbolCount) throw new Error(`Printed ${layout.symbolItems} symbols, expected ${symbolCount}`);
     if (layout.formulaNotes !== formulaCount) throw new Error(`Printed ${layout.formulaNotes} formulas, expected ${formulaCount}`);
-    if (layout.backChapters !== 8) throw new Error(`Printed ${layout.backChapters} back-matter chapter groups, expected 8`);
+    if (layout.backChapters !== 12) throw new Error(`Printed ${layout.backChapters} back-matter chapter groups, expected 12`);
+    if (!layout.answers) throw new Error("Suggested answers was not printed");
+    const expectPointers = expectedCheckAnchors().map((id) => `#${id}`);
+    if (layout.answerItems !== expectPointers.length * 2) {
+        throw new Error(`Printed ${layout.answerItems} suggested answers, expected ${expectPointers.length * 2}`);
+    }
+    if (layout.answerChecks !== expectPointers.length) {
+        throw new Error(`Printed ${layout.answerChecks} checks in Suggested answers, expected ${expectPointers.length}`);
+    }
+    if (layout.chapterChecks !== expectPointers.length) {
+        throw new Error(`Printed ${layout.chapterChecks} checks in the chapters, expected ${expectPointers.length}`);
+    }
+    if (!layout.pointers || layout.pointers.join(",") !== expectPointers.join(",")) {
+        throw new Error(`Check pointers are ${(layout.pointers || []).join(", ")}`);
+    }
+    if (!layout.answerIds || layout.answerIds.join(",") !== expectPointers.map((href) => href.slice(1)).join(",")) {
+        throw new Error(`Suggested answers anchors are ${(layout.answerIds || []).join(", ")}`);
+    }
     if (layout.citationHits < 2) throw new Error("Copyright page no longer cites version 0.1.8 for the book and the library");
     if (layout.letteredCaptionLinks) throw new Error("A lettered figure caption is linked");
     if (layout.proseFigureLinks) throw new Error("An in-text Figure reference is a link");
@@ -1131,17 +1316,17 @@ function assertBackMatterPrint(layout, blocks, figures) {
         if (term.weight !== "400" && term.weight !== "normal") throw new Error(`A key term is weight ${term.weight}`);
         if (term.bad) throw new Error("A key term is italicised in a heading, learning goals, label, caption, or formula");
     }
-    for (const kind of ["glossary", "notation"]) {
+    for (const kind of ["glossary", "notation", "answers"]) {
         const pages = layout.pages.filter((page) => page.back === kind);
         if (!pages.length) throw new Error(`No ${kind} page was printed`);
-        const title = kind === "glossary" ? "Glossary" : "Notation and formulas";
+        const title = kind === "glossary" ? "Glossary" : kind === "notation" ? "Notation and formulas" : "Suggested answers";
         for (const page of pages) {
             if (!page.side) throw new Error(`${title} page ${page.index + 1} has no running head`);
             const want = page.side.includes("verso") ? BOOK_TITLE : title;
             if (page.head !== want) throw new Error(`Running head on page ${page.index + 1} is “${page.head}”, expected “${want}”`);
         }
     }
-    if (layout.pages.some((page) => page.back === "mixed")) throw new Error("Glossary and notation share a page");
+    if (layout.pages.some((page) => page.back === "mixed")) throw new Error("Back-matter sections share a page");
     if (layout.wideNotation && layout.wideNotation.length) {
         throw new Error(`Notation overflows the measure: ${layout.wideNotation.join(" | ")}`);
     }
@@ -1390,10 +1575,10 @@ async function main() {
                 function backKind(page) {
                     const glossary = page.querySelector("#dest-glossary, .gloss-item");
                     const notation = page.querySelector("#dest-notation, .symbol-item, .formula-note");
-                    if (glossary && notation) return "mixed";
-                    if (glossary) return "glossary";
-                    if (notation) return "notation";
-                    return "";
+                    const answers = page.querySelector("#dest-answers, h3.book-check-title, p.answer-item");
+                    const kinds = [glossary && "glossary", notation && "notation", answers && "answers"].filter(Boolean);
+                    if (kinds.length > 1) return "mixed";
+                    return kinds[0] || "";
                 }
                 const pages = [...document.querySelectorAll("article.page")].map((page, index) => {
                     const box = page.getBoundingClientRect();
@@ -1473,6 +1658,12 @@ async function main() {
                     lang: document.documentElement.lang,
                     glossary: !!document.getElementById("dest-glossary"),
                     notation: !!document.getElementById("dest-notation"),
+                    answers: !!document.getElementById("dest-answers"),
+                    answerItems: document.querySelectorAll("p.answer-item").length,
+                    answerChecks: document.querySelectorAll("h3.book-check-title").length,
+                    answerIds: [...document.querySelectorAll("h3.book-check-title")].map((el) => el.id),
+                    chapterChecks: document.querySelectorAll("p.book-check-title").length,
+                    pointers: [...document.querySelectorAll("p.book-check-pointer a")].map((el) => el.getAttribute("href")),
                     backChapters: document.querySelectorAll("h2.back-chapter").length,
                     glossTerms: document.querySelectorAll(".gloss-term").length,
                     symbolItems: document.querySelectorAll(".symbol-item").length,

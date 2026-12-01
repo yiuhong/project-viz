@@ -3,7 +3,8 @@
  * its demonstration over the screen, and Exit returns to the same place.
  * This file does not turn pages. The side menu is the table of
  * contents, and it stays under the top bar while the page scrolls.
- * Introduction is the first entry. A page expands only the open chapter.
+ * Introduction is the first entry. Suggested answers is the last.
+ * A page expands only the open chapter, or the open back-matter page.
  */
 (function () {
     var BOOK_CONTENTS = [
@@ -163,6 +164,53 @@
                 }
             ],
             references: "references"
+        }
+    ];
+
+    /* Back matter is not a chapter, so it is not numbered 5.1.
+       A later chapter’s answers are another entry in chapters. */
+    var BOOK_BACK = [
+        {
+            file: "suggested-answers.html",
+            id: "suggested-answers",
+            title: "Suggested answers",
+            chapters: [
+                {
+                    id: "answers-chapter-1",
+                    title: "Chapter 1 – Describing data",
+                    sections: [
+                        ["answers-1-1", "1.1 Center and spread"],
+                        ["answers-1-2", "1.2 Shape and pictures"],
+                        ["answers-1-3", "1.3 Same summaries, different graphs"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-2",
+                    title: "Chapter 2 – Probability & sampling",
+                    sections: [
+                        ["answers-2-1", "2.1 From process to distribution"],
+                        ["answers-2-2", "2.2 Counts, arrivals, and the board"],
+                        ["answers-2-3", "2.3 Sampling distributions and intervals"],
+                        ["answers-2-4", "2.4 From chi-square to goodness-of-fit"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-3",
+                    title: "Chapter 3 – Comparing means",
+                    sections: [
+                        ["answers-3-1", "3.1 t-test"],
+                        ["answers-3-2", "3.2 Statistical power"],
+                        ["answers-3-3", "3.3 ANOVA"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-4",
+                    title: "Chapter 4 – Association",
+                    sections: [
+                        ["answers-4-1", "4.1 Association"]
+                    ]
+                }
+            ]
         }
     ];
 
@@ -341,6 +389,40 @@
                 refLink.href = itemHref(chapter.file, chapter.references, true);
                 refLink.textContent = "References";
                 block.appendChild(refLink);
+            }
+            panel.appendChild(block);
+        });
+        BOOK_BACK.forEach(function (entry) {
+            var onThisPage = entry.file === here;
+            var block = document.createElement("div");
+            block.className = "book-toc-chapter" + (onThisPage ? " is-current" : "");
+            var heading = document.createElement("p");
+            heading.className = "book-menu-chapter";
+            var link = document.createElement("a");
+            link.href = itemHref(entry.file, entry.id, onThisPage);
+            link.textContent = entry.title;
+            if (onThisPage) link.setAttribute("aria-current", "page");
+            heading.appendChild(link);
+            block.appendChild(heading);
+            if (onThisPage) {
+                entry.chapters.forEach(function (chapter) {
+                    var chapterLink = document.createElement("a");
+                    chapterLink.className = "book-section-link";
+                    chapterLink.href = itemHref(entry.file, chapter.id, true);
+                    chapterLink.textContent = chapter.title;
+                    block.appendChild(chapterLink);
+                    var list = document.createElement("ul");
+                    chapter.sections.forEach(function (section) {
+                        var li = document.createElement("li");
+                        var sectionLink = document.createElement("a");
+                        sectionLink.className = "book-back-section";
+                        sectionLink.href = itemHref(entry.file, section[0], true);
+                        sectionLink.textContent = section[1];
+                        li.appendChild(sectionLink);
+                        list.appendChild(li);
+                    });
+                    block.appendChild(list);
+                });
             }
             panel.appendChild(block);
         });

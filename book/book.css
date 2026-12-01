@@ -223,7 +223,8 @@ body.book-page #footer a.book-pdf-link .book-pdf-icon {
 }
 
 .book-menu a.book-demo-link,
-.book-menu a.book-selftest-link {
+.book-menu a.book-selftest-link,
+.book-menu a.book-back-section {
     min-height: 44px;
     padding-left: 1.45rem;
     font-size: 0.92rem;
@@ -886,4 +887,50 @@ body.book-page:has(.book-live.is-live) #footer {
     color: #000000;
     font-weight: bold;
     line-height: 1.35;
+}
+
+/* Check your understanding. The pair is Check N, then (a) and (b).
+   Those numbers are not section numbers and not figure numbers. */
+.book-doc p.book-check-title {
+    margin: 0.2em 0 0.4em;
+    font-weight: bold;
+}
+
+.book-doc ol.book-check {
+    list-style: none;
+    margin: 0 0 0.45em;
+    padding-left: 0;
+    counter-reset: book-check;
+}
+
+.book-doc ol.book-check li {
+    position: relative;
+    margin: 0 0 0.35em;
+    padding-left: 1.8em;
+    counter-increment: book-check;
+}
+
+.book-doc ol.book-check li::before {
+    content: "(" counter(book-check, lower-alpha) ") ";
+    position: absolute;
+    left: 0;
+}
+
+.book-doc p.book-check-pointer {
+    margin: 0.15em 0 0.85em;
+}
+
+.book-doc h3.back-section {
+    margin: 1.35rem 0 0.45rem;
+}
+
+.book-doc h3.book-check-title {
+    margin: 1.15em 0 0.4em;
+    font-size: 1.05rem;
+}
+
+.book-doc p.answer-item {
+    margin: 0 0 0.55em;
+    padding-left: 1.75em;
+    text-indent: -1.75em;
 }

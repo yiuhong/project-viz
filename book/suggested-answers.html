@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" class="viz-notebook">
+<head>
+    <script src="../assets/notebook.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book view · Suggested answers - Project Viz</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/book/suggested-answers.html">
+    <meta name="description" content="Suggested answers for the Check your understanding questions in Visual Demonstrations of Statistical Concepts.">
+    <meta property="og:title" content="Book view · Suggested answers - Project Viz">
+    <meta property="og:description" content="Suggested answers for the Check your understanding questions in Visual Demonstrations of Statistical Concepts.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/book/suggested-answers.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Book view · Suggested answers - Project Viz">
+    <meta name="twitter:description" content="Suggested answers for the Check your understanding questions in Visual Demonstrations of Statistical Concepts.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/book/suggested-answers.html">
+    <!-- /site-share -->
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/foundation.css">
+    <link rel="stylesheet" href="../assets/library-nav.css">
+    <link rel="stylesheet" href="../assets/shell.css">
+    <link rel="stylesheet" href="../assets/notebook.css">
+    <link rel="stylesheet" href="book.css">
+</head>
+<body class="book-page">
+    <header class="viz-topbar">
+        <nav aria-label="Library">
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../catalog.html">Catalog</a></li>
+                <li><a href="./">Book view</a></li>
+                <li><a class="about-yiu" rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">About Yiu Hong</a></li>
+            </ul>
+        </nav>
+    </header>
+    <div class="book-shell">
+<nav class="book-menu" aria-label="Table of contents">
+<button type="button" class="book-menu-toggle" id="book-menu-toggle" aria-expanded="true" aria-controls="book-menu-panel" aria-label="Hide table of contents"><span class="book-menu-label">Table of contents</span><span class="book-menu-arrow" aria-hidden="true"></span></button>
+<div id="book-menu-panel"></div>
+</nav>
+<script>
+    (function () {
+        var topbar = document.querySelector(".viz-topbar");
+        if (topbar) {
+            var topbarHeight = topbar.getBoundingClientRect().height;
+            if (topbarHeight > 0) document.documentElement.style.setProperty("--book-menu-top", topbarHeight + "px");
+        }
+        var menu = document.querySelector(".book-menu");
+        var button = document.getElementById("book-menu-toggle");
+        var open = window.matchMedia("(min-width: 960px)").matches;
+        if (!menu || !button) return;
+        menu.classList.toggle("is-collapsed", !open);
+        var shell = document.querySelector(".book-shell");
+        if (shell) shell.classList.toggle("is-menu-collapsed", !open);
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        button.setAttribute("aria-label", open ? "Hide table of contents" : "Show table of contents");
+    })();
+</script>
+<script src="book.js"></script>
+    <article class="book-doc" aria-label="Book view, Suggested answers">
+<header data-book-section>
+<h1 id="suggested-answers">Suggested answers</h1>
+<p>Suggestions for the Check your understanding questions, grouped under the chapter and section where they appear. Another good answer can also be right.</p>
+</header>
+<section class="book-section" id="answers-chapter-1" data-book-section>
+<h2>Chapter 1 – Describing data</h2>
+<section class="book-section" id="answers-1-1" data-book-section>
+<h3 class="back-section">1.1 Center and spread</h3>
+<h3 class="book-check-title" id="check-1">Check 1</h3>
+<p class="answer-item">(a) The mean. A long tail on the right pulls the mean toward itself, so the mean sits farthest into that tail. The mode stays with the most frequent value, and the median stays at the middle after sorting.</p>
+<p class="answer-item">(b) One example is a study of household income. A few very high incomes pull the mean above what most households earn, so the median is a fairer picture of a typical household. Another good example can also be right.</p>
+<h3 class="book-check-title" id="check-2">Check 2</h3>
+<p class="answer-item">(a) The second moment is an average of squared deviations from the mean, a number for spread, while the first moment is only the mean.</p>
+<p class="answer-item">(b) The mean in that formula was taken from the same scores. Treating it as already known makes the average of squared deviations a little too small once you use it to estimate how spread out the population is.</p>
+<h3 class="book-check-title" id="check-3">Check 3</h3>
+<p class="answer-item">(a) The deviations are measured from the sample mean, which was taken from those same values, so the sum of squared deviations is a little too small. Dividing that sum by n keeps the estimate under the true variance.</p>
+<p class="answer-item">(b) It corrects for using the sample mean, by dividing by n − 1 instead of n. The sample standard deviation you report is the square root of that corrected variance, so it is less likely to undershoot the spread.</p>
+</section>
+<section class="book-section" id="answers-1-2" data-book-section>
+<h3 class="back-section">1.2 Shape and pictures</h3>
+<h3 class="book-check-title" id="check-4">Check 4</h3>
+<p class="answer-item">(a) To the right of the median, toward the long tail. The tail pulls the mean toward itself.</p>
+<p class="answer-item">(b) Most of the scores can sit well away from that mean. A single mean then sounds like a typical value when the long tail is what pulled it there.</p>
+<h3 class="book-check-title" id="check-5">Check 5</h3>
+<p class="answer-item">(a) The median is one point, the middle after sorting. The width of the box is the interquartile range, the width of the middle half, so it says how spread out that half is.</p>
+<p class="answer-item">(b) A histogram shows how the values pile up. A boxplot packs the center and the spread into a box and whiskers, which makes the middle of the same sample easy to see. Another pair of advantages can also be right.</p>
+<h3 class="book-check-title" id="check-6">Check 6</h3>
+<p class="answer-item">(a) From the first quartile, step down 1.5 times the interquartile range. From the third quartile, step up by the same distance. A point outside those fences is marked unusual.</p>
+<p class="answer-item">(b) It flags a score that sits far from the middle of this sample. Keeping it, winsorising it, or dropping it is still a choice, and a point outside the fence can be a real score rather than a mistake.</p>
+<h3 class="book-check-title" id="check-7">Check 7</h3>
+<p class="answer-item">(a) A histogram’s bars move when the bin edges move, even though the numbers have not. The smooth curve follows the same pile without those cuts.</p>
+<p class="answer-item">(b) The curve flattens. A bandwidth that is much too wide smooths the spikes away, including peaks that are really in the sample.</p>
+</section>
+<section class="book-section" id="answers-1-3" data-book-section>
+<h3 class="back-section">1.3 Same summaries, different graphs</h3>
+<h3 class="book-check-title" id="check-8">Check 8</h3>
+<p class="answer-item">(a) The sample’s right tail is longer than the normal reference, so the points bend upward there. Those high quantiles stretch farther than the reference shape.</p>
+<p class="answer-item">(b) A boxplot and its fences flag points far from the middle of this sample. A Q–Q plot asks whether the sample’s shape matches a reference curve. One does not replace the other: a sample can match the middle of a box and still bend away from the reference line.</p>
+<h3 class="book-check-title" id="check-9">Check 9</h3>
+<p class="answer-item">(a) The summaries: the means, the standard deviations, and the correlation. Anscombe’s quartet keeps that set fixed across four graphs, and the Datasaurus dozen holds a set of those summaries fixed across further shapes. The scatter plots change.</p>
+<p class="answer-item">(b) The pictures can still differ. A noisy line, a curve, a line with one outlier, and a cloud with one distant point can share those summaries. When the averages match, the graph is still part of the description.</p>
+</section>
+</section>
+<section class="book-section" id="answers-chapter-2" data-book-section>
+<h2>Chapter 2 – Probability &amp; sampling</h2>
+<section class="book-section" id="answers-2-1" data-book-section>
+<h3 class="back-section">2.1 From process to distribution</h3>
+<h3 class="book-check-title" id="check-2-1">Check 1</h3>
+<p class="answer-item">(a) A parameter is a fixed number that sets the process, such as its mean or a chance of success. The sample does not compute it.</p>
+<p class="answer-item">(b) The parameter you cannot see. The distribution is the pattern of the numbers; inference is the step that reaches back to the parameter.</p>
+<h3 class="book-check-title" id="check-2-2">Check 2</h3>
+<p class="answer-item">(a) The area under the curve is 1, so the curve is a probability model and not only a shape. The mean is the center and the standard deviation is the spread.</p>
+<p class="answer-item">(b) A different center or a different spread is a different curve. Naming those two numbers is what distinguishes one normal curve from another.</p>
+<h3 class="book-check-title" id="check-2-3">Check 3</h3>
+<p class="answer-item">(a) One link is a special case that fixes a parameter. Another is a transformation or a sum, and another is a limit. Another good answer can also be right.</p>
+<p class="answer-item">(b) If the mean count np settles on λ, the count approaches a Poisson count. If the number of trials grows without that settling, the same count approaches a normal curve.</p>
+</section>
+<section class="book-section" id="answers-2-2" data-book-section>
+<h3 class="back-section">2.2 Counts, arrivals, and the board</h3>
+<h3 class="book-check-title" id="check-2-4">Check 4</h3>
+<p class="answer-item">(a) The chance of success stays the same, and the trial has no memory of the tosses before it. There are two outcomes.</p>
+<p class="answer-item">(b) The successes, such as the heads, in a fixed number of trials. The bars of the model are the exact probabilities of each count.</p>
+<h3 class="book-check-title" id="check-2-5">Check 5</h3>
+<p class="answer-item">(a) A stretch of time. It counts arrivals that have no memory of one another. The count in a window of length t is Poisson with mean λt.</p>
+<p class="answer-item">(b) Each short bin is nearly a Bernoulli trial. As the bins get finer, that binomial count approaches the Poisson count.</p>
+<h3 class="book-check-title" id="check-2-6">Check 6</h3>
+<p class="answer-item">(a) Right bounces. Each bounce is a Bernoulli trial, and the bin is the binomial sum of those independent steps.</p>
+<p class="answer-item">(b) The counts pile up into a bell, and the binomial distribution approximates a normal distribution.</p>
+</section>
+<section class="book-section" id="answers-2-3" data-book-section>
+<h3 class="back-section">2.3 Sampling distributions and intervals</h3>
+<h3 class="book-check-title" id="check-2-7">Check 7</h3>
+<p class="answer-item">(a) The sample mean. Draw many samples of the same size and those means form a distribution. As each sample gets larger, that distribution settles toward a normal curve, whatever shape the raw observations had.</p>
+<p class="answer-item">(b) It pulls the means in tighter. Their spread is the standard error, σ divided by the square root of n.</p>
+<h3 class="book-check-title" id="check-2-8">Check 8</h3>
+<p class="answer-item">(a) Sample means, drawn again and again. Each mean comes from a sample of 10.</p>
+<p class="answer-item">(b) The spread of the pile of means. That spread is about σ divided by the square root of 10, and the average of the sample estimates settles near it.</p>
+<h3 class="book-check-title" id="check-2-9">Check 9</h3>
+<p class="answer-item">(a) Squared standard normals, drawn independently. The degrees of freedom are how many of those squares are added. One square spikes at zero, and further squares move the curve to the right.</p>
+<p class="answer-item">(b) The sum is the usual sampling model for a variance. A mean has a different sampling curve: the one the central limit theorem describes.</p>
+<h3 class="book-check-title" id="check-2-10">Check 10</h3>
+<p class="answer-item">(a) The unknown value stays fixed. Each interval is a shot computed from one sample.</p>
+<p class="answer-item">(b) The procedure over many samples: the share of such intervals that cover the value held fixed. A few miss. The percentage is about the shots, not about one of them.</p>
+</section>
+<section class="book-section" id="answers-2-4" data-book-section>
+<h3 class="back-section">2.4 From chi-square to goodness-of-fit</h3>
+<h3 class="book-check-title" id="check-2-11">Check 11</h3>
+<p class="answer-item">(a) The degrees of freedom: how many squared standard normals were added. One square spikes at zero, and further squares move the curve to the right.</p>
+<p class="answer-item">(b) Whether the draw sits past the cutoff. Goodness-of-fit keeps a mark like that and asks the question. The critical value is that cutoff.</p>
+<h3 class="book-check-title" id="check-2-12">Check 12</h3>
+<p class="answer-item">(a) The cloud stretches, and each axis keeps its own weight, so the distance is longer along the wide axis. Equal spreads make circles, and the squared distance is one variance times a standard chi-square.</p>
+<p class="answer-item">(b) Divide each axis by its spread. The squared distance is then the standard chi-square from the previous step.</p>
+<h3 class="book-check-title" id="check-2-13">Check 13</h3>
+<p class="answer-item">(a) The gap between the observed count and the expected count np is divided by the binomial spread. That quotient is a z: how many standard deviations the count sits from what the model expects.</p>
+<p class="answer-item">(b) The two errors are opposites, so they are not two free squares. The squared z equals Pearson’s chi-square, and the degrees of freedom are 1. With more categories the counts are still tied, and the degrees of freedom are one less than the number of categories.</p>
+<h3 class="book-check-title" id="check-2-14">Check 14</h3>
+<p class="answer-item">(a) From a stated model. Each category contributes (O − E) squared over E, and those contributions add to a chi-square with one fewer degree of freedom than there are categories.</p>
+<p class="answer-item">(b) The counts are surprising if that model is true. The curve is a fair reference only when each expected count is at least 5.</p>
+<h3 class="book-check-title" id="check-2-15">Check 15</h3>
+<p class="answer-item">(a) Where each expected count comes from. Goodness-of-fit takes them from probabilities stated before the sample. A test of independence builds them from the sample’s own row and column totals.</p>
+<p class="answer-item">(b) Estimating the two margins spends 2 degrees of freedom, so the four cells are judged on 1. Nothing is estimated when the chances are known in advance, and the same table then has 3.</p>
+</section>
+</section>
+
+<section class="book-section" id="answers-chapter-3" data-book-section>
+<h2>Chapter 3 – Comparing means</h2>
+<section class="book-section" id="answers-3-1" data-book-section>
+<h3 class="back-section">3.1 t-test</h3>
+<h3 class="book-check-title" id="check-3-1">Check 1</h3>
+<p class="answer-item">(a) z is the reference when the standard deviation is known. In practice that spread is almost always estimated from the same data, and the reference is then t.</p>
+<p class="answer-item">(b) Using an estimate of the spread adds uncertainty, and a small estimate pushes the statistic farther into the tail. The degrees of freedom are n − 1. A small sample leaves few of them, so the curve is wider.</p>
+<h3 class="book-check-title" id="check-3-2">Check 2</h3>
+<p class="answer-item">(a) Whether the means differ by more than you would expect from the spread within the groups. Each person is in one group only, so person-to-person differences stay inside the standard error.</p>
+<p class="answer-item">(b) Each group variance is weighted by one less than its sample size. The standard error is how widely the difference of the two sample means spreads from sample to sample.</p>
+<h3 class="book-check-title" id="check-3-3">Check 3</h3>
+<p class="answer-item">(a) One difference, the later score minus the earlier score. That sets the person’s own level aside, so person-to-person variation is not left inside the comparison.</p>
+<p class="answer-item">(b) The mean difference was estimated from those same pairs. The degrees of freedom are one less than the number of pairs.</p>
+</section>
+<section class="book-section" id="answers-3-2" data-book-section>
+<h3 class="back-section">3.2 Statistical power</h3>
+<h3 class="book-check-title" id="check-3-4">Check 4</h3>
+<p class="answer-item">(a) The chance of detecting an effect that is really there.</p>
+<p class="answer-item">(b) The alternative, the sampling distribution shifted by a real effect. The cutoff itself was set where the null says there is no effect. Power is the share of the shifted curve that lands beyond that cutoff.</p>
+<h3 class="book-check-title" id="check-3-5">Check 5</h3>
+<p class="answer-item">(a) A larger effect, or a larger sample. Another good pair can also be right.</p>
+<p class="answer-item">(b) The standard error shrinks as 1 over the square root of n, so more of the shifted distribution counts as a detection. A larger effect moves that distribution farther past the cutoff on its own.</p>
+</section>
+<section class="book-section" id="answers-3-3" data-book-section>
+<h3 class="back-section">3.3 ANOVA</h3>
+<h3 class="book-check-title" id="check-3-6">Check 6</h3>
+<p class="answer-item">(a) Whether the variation among the group means is large relative to the variation left inside the groups, when there may be more than two means.</p>
+<p class="answer-item">(b) The squared t equals F. The two procedures are two readings of the same gap between the means and the scatter inside the groups.</p>
+<h3 class="book-check-title" id="check-3-7">Check 7</h3>
+<p class="answer-item">(a) People who score high at one time tend to score high at the other, so the individual changes stay small. That smaller spread is what feeds the residual.</p>
+<p class="answer-item">(b) Individual differences, the part that says how far each person’s average sits from the grand mean. The paired t and the repeated-measures F set that part aside and test what remains.</p>
+<h3 class="book-check-title" id="check-3-8">Check 8</h3>
+<p class="answer-item">(a) A part between the groups and a part left inside the groups. With more factors the total breaks into more pieces: each main effect, each interaction, and an error term that matches its stratum.</p>
+<p class="answer-item">(b) Each person is in one group only, so the variation left inside the groups is the error for every effect. A repeated factor has its own error stratum, the layer used to test that factor.</p>
+<h3 class="book-check-title" id="check-3-9">Check 9</h3>
+<p class="answer-item">(a) A main effect is one factor’s own contribution. The interaction is the pattern that appears only in the combination.</p>
+<p class="answer-item">(b) One error term, the variation left inside the groups. The usual reading of these F tests still depends on the conditions on the residuals.</p>
+<h3 class="book-check-title" id="check-3-10">Check 10</h3>
+<p class="answer-item">(a) The group effect is tested against differences between people. The time effect and the group-by-time interaction are tested against how people vary in their change.</p>
+<p class="answer-item">(b) The group separates people, so its error is between people. Time measures the same people twice, so its error is within people. The error follows the stratum.</p>
+<h3 class="book-check-title" id="check-3-11">Check 11</h3>
+<p class="answer-item">(a) Each person’s baseline stays in the residual. The fit is one line for the groups, so that personal level is still in the distance from the point to the line.</p>
+<p class="answer-item">(b) The person’s own baseline. The residuals are then short, because they are what remains after that level is set aside. In a mixed design those lines sit in two cohorts, and the cohorts need not share a slope.</p>
+<h3 class="book-check-title" id="check-3-12">Check 12</h3>
+<p class="answer-item">(a) Residuals that are roughly normal, groups with similar spread, and observations that are independent of one another. Knowing one score should not change what you expect for another.</p>
+<p class="answer-item">(b) The Type I error under the null, the power under the alternative, or both. The Type I error is the chance of declaring an effect when there is none.</p>
+</section>
+</section>
+
+<section class="book-section" id="answers-chapter-4" data-book-section>
+<h2>Chapter 4 – Association</h2>
+<section class="book-section" id="answers-4-1" data-book-section>
+<h3 class="back-section">4.1 Association</h3>
+<h3 class="book-check-title" id="check-4-1">Check 1</h3>
+<p class="answer-item">(a) Covariance keeps the units of both variables. It is the average of the products of paired deviations from the two means, with the same n − 1 divisor as a sample variance. Correlation divides by the two standard deviations, so the shared movement lies on a scale from −1 to 1.</p>
+<p class="answer-item">(b) A positive value means the variables rise together. A negative value means one falls as the other rises.</p>
+<h3 class="book-check-title" id="check-4-2">Check 2</h3>
+<p class="answer-item">(a) The squared vertical gaps between the outcomes and the line. The error sum of squares is that smallest sum. The intercept that goes with the slope is the outcome mean minus the slope times the predictor mean.</p>
+<p class="answer-item">(b) The part the line accounts for, and the part left over. The share the line accounts for is the proportion of variance in the outcome that the straight line explains.</p>
+<h3 class="book-check-title" id="check-4-3">Check 3</h3>
+<p class="answer-item">(a) A plane. Start at the intercept, then add each slope times its predictor. That height is the fitted value.</p>
+<p class="answer-item">(b) SSE, the sum of squared vertical gaps. SSM is the sum of squared distances from the fitted values to the mean of the outcome, and R² is the share SSM takes of the total.</p>
+<h3 class="book-check-title" id="check-4-4">Check 4</h3>
+<p class="answer-item">(a) One slope for each group, and the product coefficient is the difference between those slopes. That reading is an analysis of covariance. Coding both predictors as 0 or 1 is a 2×2, and the same product is the interaction.</p>
+<p class="answer-item">(b) The reference group’s mean. Each other coefficient is a difference from that mean. The fit is the same as a one-way ANOVA.</p>
+<h3 class="book-check-title" id="check-4-5">Check 5</h3>
+<p class="answer-item">(a) A share of variance, a number from 0 to 1.</p>
+<p class="answer-item">(b) It is the proportion of variance in one variable that a straight-line relationship with the other accounts for. That is the share the linear model calls R².</p>
+<h3 class="book-check-title" id="check-4-6">Check 6</h3>
+<p class="answer-item">(a) Sum of squares. Squared deviations are always positive, so those totals add cleanly. Variance is the same idea kept as an average.</p>
+<p class="answer-item">(b) A positive covariance widens the variance of a sum and narrows the variance of a difference. Sums of squares follow the same relation, with a sum of products in place of the covariance.</p>
+</section>
+</section>
+    </article>
+    </div>
+
+    <footer id="footer" class="viz-section viz-section--alt">
+        <div class="inner">
+            <ul class="menu">
+                <li><a rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">Yiu Hong Ko</a> · <a href="mailto:yiuhong.ko@gmail.com">yiuhong.ko@gmail.com</a> · <a href="https://orcid.org/0000-0003-4436-0166" aria-label="ORCID iD 0000-0003-4436-0166">ORCID</a></li>
+                <li>Content <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="../LICENSE-CODE">MIT</a></li>
+                <li><a href="../cite.html">Cite &amp; reuse</a></li>
+                <li><a class="book-pdf-link" href="visual-demonstrations.pdf">Download PDF</a></li>
+                <li><a href="../license.html">Licenses</a></li>
+                <li><a href="../CHANGELOG.md">Changelog</a></li>
+                <li><a href="../CONTRIBUTING.md">Contribute</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
+                <li>Version <span data-site-field="version">0.1.8</span> · Updated <time datetime="2026-11-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 November 2026</time></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>

@@ -16,12 +16,12 @@ node book/pdf/build.mjs
 
 That writes `book/visual-demonstrations.pdf`. The script loads KaTeX 0.19.1 through [`assets/vendor-loader.js`](../../assets/vendor-loader.js) and waits until the formulas are typeset and the KaTeX fonts are ready before it measures or prints. The script:
 
-1. Reads `book/index.html` and `book/chapter-1.html` through `book/chapter-4.html`.
+1. Reads `book/index.html`, `book/chapter-1.html` through `book/chapter-4.html`, and `book/suggested-answers.html`.
 2. Uses the stills already in `book/stills/`. Each demonstration is one figure. A second view is panels (a) and (b) of that figure, read from the chapter HTML.
 3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface, acknowledgements, and about-the-author folios to match.
 5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, sections, and the back matter.
-6. Adds a glossary and a notation and formula summary after the chapters, from `book/pdf/back-matter.mjs`. In a main figure caption, the figure identifier (the word Figure and the number, not the period after the number) links to that demonstration’s live page and is underlined with a thin rule in the caption ink. The demonstration title and the subhead are not links. Lettered sub-figure captions are not links. The build checks those links, the back matter, the first-use italics, the acknowledgements page, and the about the author page.
+6. Adds a glossary, a notation and formula summary, and the suggested answers after the chapters. The glossary and the notation summary come from `book/pdf/back-matter.mjs`. Suggested answers is the Book view page `book/suggested-answers.html`, printed after Notation and formulas. In a main figure caption, the figure identifier (the word Figure and the number, not the period after the number) links to that demonstration’s live page and is underlined with a thin rule in the caption ink. The demonstration title and the subhead are not links. Lettered sub-figure captions are not links. The build checks those links, the back matter, the first-use italics, the acknowledgements page, and the about the author page.
 
 Self-tests are left out. The interactive pages are not screenshotted again unless you refresh the stills.
 
@@ -29,7 +29,7 @@ Self-tests are left out. The interactive pages are not screenshotted again unles
 
 The interior is a bound 6×9 page. Body prose is 10.5pt Crimson Text, line-height 1.3, justified, with a 1.2em first-line indent and English hyphenation (`lang="en-GB"` and `hyphens: auto` on the prose). Headless Chrome hyphenates only when its hyphenation dictionaries are installed, so the build copies `sources/hyphen-data/` into the temporary Chrome profile before it measures or prints. Do not delete that folder.
 
-Margins are mirrored. Odd pages are recto: inner 1.0in, outer 0.8in, top 0.85in, bottom 0.9in. The text measure is 4.2in. The cover keeps its own type inset. Liberation Sans stays on the cover and the title-page author line. Equations in the chapters and in the notation appendix are LaTeX in the chapter source, typeset by KaTeX at the body size in black. The gloss under an equation stays in Crimson Text. Running heads use the full book title on even pages and the chapter title on odd pages. Chapter openings, the cover, the title page, and the copyright page have no running head. Glossary and notation pages keep a running head too: the full title on the verso, and Glossary or Notation and formulas on the recto.
+Margins are mirrored. Odd pages are recto: inner 1.0in, outer 0.8in, top 0.85in, bottom 0.9in. The text measure is 4.2in. The cover keeps its own type inset. Liberation Sans stays on the cover and the title-page author line. Equations in the chapters and in the notation appendix are LaTeX in the chapter source, typeset by KaTeX at the body size in black. The gloss under an equation stays in Crimson Text. Running heads use the full book title on even pages and the chapter title on odd pages. Chapter openings, the cover, the title page, and the copyright page have no running head. Glossary, notation, and suggested-answers pages keep a running head too: the full title on the verso, and Glossary, Notation and formulas, or Suggested answers on the recto.
 
 ## Figure settings
 

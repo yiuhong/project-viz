@@ -114,6 +114,10 @@
 <div class="viz-pane-stage"></div>
 </section>
 </div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 1</p>
+<ol class="book-check"><li>Covariance keeps something that correlation removes. What is it, and what scale does correlation use instead?</li><li>What does the sign of a correlation say about the two variables?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-1">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-1">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Covariance records shared movement in the units of both variables, and correlation puts that movement on a scale from −1 to 1. A straight line through the points is a claim about how one changes with the other. <em class="key-term">Ordinary least squares</em> chooses the line that minimises the squared vertical gaps.</p>
@@ -163,6 +167,10 @@
 <div class="viz-pane-stage"></div>
 </section>
 </div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 2</p>
+<ol class="book-check"><li>What does ordinary least squares make as small as it can?</li><li>Once that line is chosen, what two parts does the total sum of squares split into?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-2">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-2">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>One predictor draws a line, and the total sum of squares splits into the part that line accounts for and the part left over. Two predictors lift the same split onto a plane: the part the plane accounts for, and the vertical gaps it does not close.</p>
@@ -204,6 +212,10 @@
 <div class="viz-pane-stage"></div>
 </section>
 </div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 3</p>
+<ol class="book-check"><li>What is the fitted surface once there are two predictors, and how is a fitted value read off it?</li><li>In the split of the total into SSM and SSE, which piece is the part the plane does not close?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-3">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The plane so far uses two continuous predictors. Coding a predictor as 0 or 1 keeps the same equation and changes the reading: a slope for each group, a 2×2 with an interaction, or group-mean codes whose fit is a one-way ANOVA.</p>
@@ -252,6 +264,10 @@
 <div class="viz-pane-stage"></div>
 </section>
 </div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 4</p>
+<ol class="book-check"><li>Coding one predictor as 0 or 1 keeps the same equation. What does the product term then mean?</li><li>Dummy codes for three groups use two 0/1 predictors and no product. What is the intercept?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-4">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Whether the predictors are continuous or coded 0 and 1, the fit still accounts for a share of the outcome. Squaring a correlation is that share for a straight line: the proportion of variance in one variable that the relationship with the other accounts for.</p>
@@ -289,6 +305,10 @@
 <div class="viz-pane-stage"></div>
 </section>
 </div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 5</p>
+<ol class="book-check"><li>Squaring a correlation turns its strength into what?</li><li>Why is that square the same kind of number a straight line calls R²?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-5">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Squaring a correlation turns shared movement into a share of variance. When two sources share nothing, that share is zero, the covariance drops out, and the variances add — and so do the sums of squares. A positive association puts the covariance back, widening a sum and narrowing a difference.</p>
@@ -337,8 +357,17 @@
 <div class="viz-pane-stage"></div>
 </section>
 </div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 6</p>
+<ol class="book-check"><li>Sum of squares and variance measure the same kind of deviation. Which one is kept as a total rather than an average?</li><li>When the association is positive, why does a sum of the two variables spread differently from their difference?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-6">Suggested answers are at the end of the book.</a></span></p>
 </section>
 <a class="book-selftest" id="self-test-association" href="../statistics/association_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Association</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
+</section>
+<section class="book-section" id="chapter-wrap" data-book-section>
+<h2>Chapter wrap</h2>
+<p>You can now say how two variables move together, in the units of both and on a scale from −1 to 1. Ordinary least squares chooses the line, then the plane, that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. Coding a predictor as 0 or 1 turns that same fit into a comparison of group means. A positive association widens a sum and narrows a difference, so the arithmetic of shared movement is not finished when the correlation has been named.</p>
+<p>The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
 <h2 id="references" data-book-section>References</h2>

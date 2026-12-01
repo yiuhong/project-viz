@@ -403,12 +403,13 @@ html, body {
 }
 
 .toc li {
-    margin: 0 0 0.12em 0;
+    margin: 0 0 0.08em 0;
 }
 
-/* Close enough that the front-matter lines and the contents note stay on this page. */
+/* Close enough that the front-matter lines, Suggested answers, and the
+   contents note stay on this page. */
 .toc .chapter {
-    margin-top: 0.42em;
+    margin-top: 0.26em;
     font-weight: 600;
 }
 
@@ -510,7 +511,7 @@ cite {
 }
 
 .contents-note {
-    margin: 0.14in 0 0 0;
+    margin: 0.10in 0 0 0;
     font-size: 9.5pt;
     line-height: 1.4;
     max-width: 28em;

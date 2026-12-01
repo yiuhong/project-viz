@@ -574,3 +574,31 @@ figure.book-fig figcaption a.caption-id {
     text-underline-offset: 0.30em;
     text-decoration-skip-ink: none;
 }
+
+/* Check numbers in the chapter, and the suggested answers that follow
+   the notation summary. (a) and (b) hang. The caption rule above stays
+   the only underline. */
+.body-page p.book-check-title {
+    font-weight: 600;
+    text-align: left;
+    text-indent: 0;
+    hyphens: manual;
+}
+
+.body-page p.book-check-pointer {
+    text-indent: 0;
+}
+
+.ol-check .ol-num {
+    flex-basis: 1.8em;
+}
+
+.body-page h3.book-check-title {
+    font-size: 10.5pt;
+    font-weight: 600;
+}
+
+.body-page p.answer-item {
+    padding-left: 1.7em;
+    text-indent: -1.7em;
+}

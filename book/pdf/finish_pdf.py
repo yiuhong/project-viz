@@ -191,6 +191,8 @@ def main():
         "fig-2-3-3": "Chi-Square Distribution",
         "fig-4-1-4": "One binary predictor",
         "dest-introduction": "Introduction",
+        "dest-answers": "Suggested answers",
+        "check-1": "household income",
     }
     landed = []
     for name, snippet in samples.items():
@@ -214,10 +216,12 @@ def main():
               "List of demonstrations", "List of figures", "Preface", "Acknowledgements",
               "About the author", "Introduction",
               "Chapter 1 – Describing data", "1.1 Center and spread", "4.1 Association",
-              "Glossary", "Notation and formulas"]
+              "Glossary", "Notation and formulas", "Suggested answers"]
     for title in needed:
         if title not in titles:
             raise SystemExit(f"Outline is missing {title}")
+    if titles[-3:] != ["Glossary", "Notation and formulas", "Suggested answers"]:
+        raise SystemExit(f"Outline does not end with the back matter ({titles[-3:]})")
     pivot = titles.index("Preface")
     if titles[pivot:pivot + 4] != ["Preface", "Acknowledgements", "About the author", "Introduction"]:
         raise SystemExit(f"Outline order around the preface is {titles[pivot:pivot + 4]}")
