@@ -4,13 +4,12 @@
  *
  *   node book/pdf/capture_extras.mjs
  *
- * Writes the PNGs named in extra-figures.json. The PDF build reads those
- * files; it does not recapture them.
+ * Chapter 1 sequences land in book/stills/ and are referenced from
+ * chapter-1.html. Pass "chapter-1" to refresh only those.
  *
- * Chapter 1 sequences are the other half of the same capture. Those
- * PNGs land in book/stills/ and are referenced from chapter-1.html, so
- * Book view and the PDF show the same frames. Pass "chapter-1" to
- * refresh only those, or "later" to refresh only the JSON figures.
+ * Chapters 2–4 use the same stills directory and the same panel model.
+ * Pass "chapters" to refresh those frames. An optional third argument
+ * refreshes one slug. The old lettered extra figures are not recaptured.
  */
 import { spawnSync } from "node:child_process";
 import { writeFile, mkdir } from "node:fs/promises";
@@ -48,6 +47,56 @@ async function clipOf(cdp, selector) {
    PDF draws a hairline on the image, so a flush crop puts the axis on
    the border. 40 device pixels is a small even margin at this scale. */
 const STILL_PAD = 40;
+
+/* The confidence-interval svg is as tall as its column, and it draws a
+   full-width rule under the stack of intervals. Drop that rule and the
+   empty band above it, and keep the same white margin the other stills use. */
+function trimBottomRule(file) {
+    const script = `
+from PIL import Image
+im = Image.open(${JSON.stringify(file)}).convert("RGB")
+w, h = im.size
+step = 4
+
+def dark(y):
+    n = 0
+    for x in range(0, w, step):
+        p = im.getpixel((x, y))
+        if p[0] < 30 and p[1] < 30 and p[2] < 30:
+            n += 1
+    return n > (w / step) * 0.75
+
+bar = None
+for y in range(h - 1, h // 2, -1):
+    if dark(y):
+        bar = y
+        break
+if bar is None:
+    print(f"{w}x{h}")
+else:
+    last = bar
+    while last > 0 and dark(last):
+        last -= 1
+    while last > 0:
+        blank = True
+        for x in range(0, w, step):
+            if im.getpixel((x, last)) != (255, 255, 255):
+                blank = False
+                break
+        if not blank:
+            break
+        last -= 1
+    cropped = im.crop((0, 0, w, last + 1))
+    pad = ${STILL_PAD}
+    canvas = Image.new("RGB", (w, cropped.height + pad), (255, 255, 255))
+    canvas.paste(cropped, (0, 0))
+    canvas.save(${JSON.stringify(file)})
+    print(f"{canvas.width}x{canvas.height}")
+`;
+    const result = spawnSync("python3", ["-c", script], { encoding: "utf8" });
+    if (result.status !== 0) throw new Error(result.stderr || `Could not trim ${file}`);
+    console.log(`${path.basename(file)} trimmed ${result.stdout.trim()}`);
+}
 
 function padStill(file) {
     const script = `
@@ -291,6 +340,458 @@ async function captureChapter1(cdp, origin) {
     await saveClip(cdp, "#posterWorkspace", path.join(STILLS, "limitations.png"), true);
 }
 
+async function click(cdp, selector) {
+    const ok = await cdp.evaluate(`(() => {
+        const el = document.querySelector(${JSON.stringify(selector)});
+        if (!el) return false;
+        el.click();
+        return true;
+    })()`);
+    if (!ok) throw new Error(`No element ${selector}`);
+}
+
+async function setRange(cdp, selector, value) {
+    await cdp.evaluate(`(() => {
+        const el = document.querySelector(${JSON.stringify(selector)});
+        if (!el) throw new Error(${JSON.stringify("Missing " + selector)});
+        el.value = ${JSON.stringify(String(value))};
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+    })()`);
+}
+
+async function waitUntil(cdp, expression, label, timeout = 12000) {
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+        if (await cdp.evaluate(expression)) return;
+        await sleep(120);
+    }
+    throw new Error(`Timed out: ${label}`);
+}
+
+async function shot(cdp, selector, file) {
+    await cdp.evaluate(`(() => {
+        const el = document.querySelector(${JSON.stringify(selector)});
+        if (!el) return;
+        el.style.background = "#ffffff";
+        el.style.boxShadow = "none";
+    })()`);
+    await saveClip(cdp, selector, file, true);
+}
+
+/* Chapters 2–4. One crop per frame, the plot rather than the controls.
+   A second file is panel (b) of the same figure. */
+async function captureChapters(cdp, origin, slug) {
+    await mkdir(STILLS, { recursive: true });
+    await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: SEED_RANDOM });
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+        width: 1280,
+        height: 1100,
+        deviceScaleFactor: 2,
+        mobile: false,
+    });
+    const want = (name) => !slug || slug === name;
+    const jobs = [];
+    const fail = [];
+
+    async function go(url) {
+        await cdp.navigate(`${origin}${url}`);
+        await sleep(700);
+    }
+
+    if (want("hierarchy")) jobs.push(async () => {
+        await go("/statistics/stats_conceptual_hierarchy.html?teach=1");
+        await click(cdp, "#batch100Btn");
+        await waitUntil(cdp, `/Complete/.test(document.getElementById("processStatusText") ? document.getElementById("processStatusText").textContent : "")`, "hierarchy batch");
+        await shot(cdp, "#processCanvas", path.join(STILLS, "hierarchy-process.png"));
+        await shot(cdp, "#distributionChart", path.join(STILLS, "hierarchy-distribution.png"));
+    });
+
+    if (want("normal")) jobs.push(async () => {
+        await go("/statistics/building_normal_distribution.html?teach=1");
+        await shot(cdp, "#canvas-container", path.join(STILLS, "normal-exponential.png"));
+        for (let step = 0; step < 7; step++) {
+            await click(cdp, "#btn-next");
+            await sleep(200);
+        }
+        const label = await cdp.evaluate(`document.getElementById("step-indicator").textContent`);
+        if (!/Step 8 /.test(label)) throw new Error(`Expected step 8, got ${label}`);
+        await shot(cdp, "#canvas-container", path.join(STILLS, "normal-bell.png"));
+    });
+
+    if (want("map")) jobs.push(async () => {
+        await go("/statistics/probability_distributions_map.html?teach=1");
+        await cdp.evaluate(`(() => {
+            document.querySelectorAll(".zoom-controls, .map-overlay-bottom, #map-tooltip, .inspector-panel").forEach((el) => {
+                el.style.display = "none";
+            });
+            const map = document.getElementById("map-container");
+            map.style.width = "1100px";
+            map.style.height = "720px";
+            map.style.flex = "none";
+        })()`);
+        await sleep(400);
+        if (await cdp.evaluate(`!!document.getElementById("btn-reset")`)) {
+            await click(cdp, "#btn-reset");
+            await sleep(300);
+        }
+        await shot(cdp, "#network-svg", path.join(STILLS, "distributions-map.png"));
+    });
+
+    if (want("binomial")) jobs.push(async () => {
+        await go("/statistics/binomial_bernoulli.html?teach=1");
+        await setRange(cdp, "#slider-n", "10");
+        await setRange(cdp, "#slider-p", "0.5");
+        await click(cdp, "#btn-run-500");
+        await waitUntil(cdp, `document.getElementById("total-trials").textContent.trim() === "500"`, "binomial trials");
+        await shot(cdp, "#pmf-svg", path.join(STILLS, "binomial-bernoulli.png"));
+    });
+
+    if (want("poisson")) jobs.push(async () => {
+        await go("/statistics/poisson_point_process.html?teach=1");
+        await click(cdp, "#btn-reset");
+        await sleep(200);
+        await setRange(cdp, "#slider-bins", "20");
+        await click(cdp, "#btn-fast-100");
+        await sleep(400);
+        await shot(cdp, "#sim-canvas", path.join(STILLS, "poisson-arrivals.png"));
+        await shot(cdp, "#pmf-canvas", path.join(STILLS, "poisson-bars.png"));
+    });
+
+    if (want("galton")) jobs.push(async () => {
+        await go("/statistics/galton_board.html?teach=1");
+        await sleep(400);
+        const flowing = await cdp.evaluate(`document.getElementById("playPauseText").textContent`);
+        if (/Flow/.test(flowing)) await click(cdp, "#btnPlayPause");
+        await click(cdp, "#btnReset");
+        await setRange(cdp, "#sliderSpeed", "2.5");
+        await setRange(cdp, "#sliderDropCount", "100");
+        for (let burst = 0; burst < 4; burst++) {
+            await click(cdp, "#btnBurst");
+            await waitUntil(cdp, `document.getElementById("activeBallsBadge").textContent.trim() === "0 active"`, "galton beads", 20000);
+        }
+        await sleep(200);
+        await shot(cdp, "#galtonCanvas", path.join(STILLS, "galton-board.png"));
+    });
+
+    if (want("clt")) jobs.push(async () => {
+        await go("/statistics/central_limit_theorem.html?teach=1");
+        await cdp.evaluate(`(() => {
+            const select = document.getElementById("dist-select");
+            select.value = "exponential";
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        })()`);
+        await setRange(cdp, "#sample-size", "30");
+        await setRange(cdp, "#iterations", "400");
+        await sleep(200);
+        await shot(cdp, "#pop-canvas", path.join(STILLS, "clt-population.png"));
+        await click(cdp, "#run-btn");
+        await waitUntil(cdp, `document.getElementById("run-btn").textContent.trim() === "Run Simulation" && !document.getElementById("run-btn").disabled`, "clt run", 20000);
+        await shot(cdp, "#sample-canvas", path.join(STILLS, "clt-means.png"));
+    });
+
+    if (want("horowitz")) jobs.push(async () => {
+        await go("/statistics/horowitz_1974_simulation_CLT.html?teach=1");
+        await click(cdp, "#btn-draw-all");
+        await waitUntil(cdp, `/96 \\/ 96/.test(document.getElementById("stats-counter").textContent)`, "horowitz draws");
+        await shot(cdp, "#sampling-dist-chart svg", path.join(STILLS, "horowitz-clt.png"));
+    });
+
+    if (want("chisq")) jobs.push(async () => {
+        await go("/statistics/chi_square_distribution.html?teach=1");
+        async function atK(k, file) {
+            await setRange(cdp, "#k-slider", String(k));
+            await sleep(250);
+            await click(cdp, "#btn-draw-1000");
+            await sleep(600);
+            await shot(cdp, "#chart-chi svg", file);
+        }
+        await atK(1, path.join(STILLS, "chi-square-df1.png"));
+        await atK(5, path.join(STILLS, "chi-square-df5.png"));
+    });
+
+    if (want("chisq-counts")) jobs.push(async () => {
+        await go("/statistics/chi_square_distribution.html?teach=1");
+        await click(cdp, "#btn-case-counts");
+        await sleep(300);
+        await click(cdp, "#btn-example-coin");
+        await sleep(300);
+        await click(cdp, "#btn-draw-1000");
+        await sleep(700);
+        await shot(cdp, "#chart-chi svg", path.join(STILLS, "chi-square-counts.png"));
+    });
+
+    if (want("intervals")) jobs.push(async () => {
+        await go("/statistics/target_analogy_confidence_intervals.html?teach=1");
+        await cdp.evaluate(`(() => {
+            document.querySelector(".multiplier-btn[data-mult='1.96']").click();
+            setMode(3);
+            generateData();
+            updateVisualization();
+        })()`);
+        await sleep(500);
+        /* scrollHeight on this svg runs past the plot into the next rule. */
+        await saveBox(cdp, await cdp.evaluate(`(() => {
+            const el = document.querySelector("#ci-container svg");
+            const r = el.getBoundingClientRect();
+            return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height };
+        })()`), path.join(STILLS, "confidence-intervals.png"), true);
+        trimBottomRule(path.join(STILLS, "confidence-intervals.png"));
+    });
+
+    if (want("distance")) jobs.push(async () => {
+        await go("/statistics/chi_square_squared_distance.html?teach=1");
+        await click(cdp, "#df-btn-2");
+        await click(cdp, "#mode-2");
+        await sleep(200);
+        await click(cdp, "#btn-reset");
+        await click(cdp, "#btn-throw-100");
+        await sleep(400);
+        await shot(cdp, "#board-canvas", path.join(STILLS, "distance-equal.png"));
+        await click(cdp, "#mode-1");
+        await sleep(200);
+        await click(cdp, "#btn-reset");
+        await click(cdp, "#btn-throw-100");
+        await sleep(400);
+        await shot(cdp, "#board-canvas", path.join(STILLS, "distance-unequal.png"));
+    });
+
+    if (want("counts")) jobs.push(async () => {
+        await go("/statistics/binomial_counts_to_chi_square.html?teach=1");
+        await click(cdp, "#btnK2");
+        await setRange(cdp, "#sliderN", "40");
+        await click(cdp, "#btnRun1000");
+        await sleep(700);
+        await shot(cdp, "#canvasStage2Bot", path.join(STILLS, "counts-z.png"));
+        await shot(cdp, "#canvasStage3", path.join(STILLS, "counts-chi.png"));
+    });
+
+    if (want("gof")) jobs.push(async () => {
+        await go("/statistics/chi_square_goodness_of_fit.html?teach=1");
+        await click(cdp, "#btnBiasPreset");
+        await sleep(300);
+        await cdp.evaluate(`performBatchSpins(80)`);
+        await sleep(400);
+        await shot(cdp, "#barChartSvg", path.join(STILLS, "gof-counts.png"));
+        await shot(cdp, "#pdfChartSvg", path.join(STILLS, "gof-curve.png"));
+    });
+
+    if (want("independence")) jobs.push(async () => {
+        await go("/statistics/chi_square_independence_2x2.html?teach=1");
+        await cdp.evaluate(`applyPreset("fair_hl")`);
+        await sleep(400);
+        await click(cdp, "#btnTestGOF");
+        await sleep(250);
+        await shot(cdp, "#distCanvas", path.join(STILLS, "independence-gof.png"));
+        await click(cdp, "#btnTestIND");
+        await sleep(250);
+        await shot(cdp, "#distCanvas", path.join(STILLS, "independence-ind.png"));
+    });
+
+    if (want("z-t")) jobs.push(async () => {
+        await go("/statistics/z_distribution_vs_t_distribution.html?teach=1");
+        await setRange(cdp, "#sample-size", "6");
+        await sleep(500);
+        if (await cdp.evaluate(`!!document.getElementById("run-sim")`)) {
+            await click(cdp, "#run-sim");
+            await sleep(900);
+        }
+        await shot(cdp, "#distributionChart", path.join(STILLS, "z-vs-t.png"));
+    });
+
+    if (want("independent-t")) jobs.push(async () => {
+        await go("/statistics/independent_t_test_simulation.html?teach=1");
+        await click(cdp, "#btn-draw-all");
+        await sleep(500);
+        await shot(cdp, "#sampling-dist-chart svg", path.join(STILLS, "independent-t.png"));
+    });
+
+    if (want("paired-t")) jobs.push(async () => {
+        await go("/statistics/paired_t_test_simulation.html?teach=1");
+        await click(cdp, "#btn-draw-all");
+        await sleep(500);
+        await shot(cdp, "#sampling-dist-chart svg", path.join(STILLS, "paired-t.png"));
+    });
+
+    if (want("power")) jobs.push(async () => {
+        await go("/statistics/statistical_power.html?teach=1");
+        await sleep(300);
+        await shot(cdp, "#chart svg", path.join(STILLS, "statistical-power.png"));
+    });
+
+    if (want("power-curve")) jobs.push(async () => {
+        await go("/statistics/power_curve.html?teach=1");
+        await shot(cdp, "#powerChart", path.join(STILLS, "power-curve.png"));
+    });
+
+    if (want("t-anova")) jobs.push(async () => {
+        await go("/statistics/t_test_to_anova.html?teach=1");
+        await cdp.evaluate(`(() => {
+            for (const id of ["t-toggle-between", "t-toggle-within"]) {
+                const el = document.getElementById(id);
+                if (el && !el.checked) el.click();
+            }
+        })()`);
+        await sleep(300);
+        await shot(cdp, "#t-test-viz svg", path.join(STILLS, "t-to-anova.png"));
+    });
+
+    if (want("rm-anova")) jobs.push(async () => {
+        await go("/statistics/paired_t_to_rm_anova.html?teach=1");
+        await cdp.evaluate(`(() => {
+            const select = document.getElementById("subject-select");
+            select.value = "all";
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        })()`);
+        await click(cdp, "#preset-zero");
+        await sleep(300);
+        await shot(cdp, "#main-dot-svg", path.join(STILLS, "rm-anova-zero.png"));
+        await click(cdp, "#preset-high");
+        await sleep(300);
+        await shot(cdp, "#main-dot-svg", path.join(STILLS, "rm-anova-high.png"));
+    });
+
+    if (want("partition")) jobs.push(async () => {
+        await go("/statistics/partitioning_sum_of_squares_anova.html?teach=1");
+        await cdp.evaluate(`setNumFactors(2)`);
+        await sleep(400);
+        await shot(cdp, "#tree-root", path.join(STILLS, "partitioning-ss.png"));
+    });
+
+    if (want("twoway")) jobs.push(async () => {
+        await go("/statistics/two_way_anova.html?teach=1");
+        async function twoway(preset, file) {
+            await click(cdp, `[data-preset='${preset}']`);
+            await setRange(cdp, "#n-size", "10");
+            await setRange(cdp, "#s-all", "2");
+            await click(cdp, "#resample-btn");
+            await sleep(400);
+            await shot(cdp, "#interaction-plot", file);
+        }
+        await twoway("mainAB", path.join(STILLS, "twoway-parallel.png"));
+        await twoway("crossover", path.join(STILLS, "twoway-cross.png"));
+    });
+
+    if (want("mixed")) jobs.push(async () => {
+        await go("/statistics/mixed_anova_2x2.html?teach=1");
+        await cdp.evaluate(`applyPreset(2)`);
+        await sleep(400);
+        await shot(cdp, "#traj-svg", path.join(STILLS, "mixed-anova.png"));
+    });
+
+    if (want("geometric")) jobs.push(async () => {
+        await go("/statistics/geometric_anova_regression.html?teach=1");
+        await sleep(600);
+        await click(cdp, "[data-model='1']");
+        await sleep(400);
+        await shot(cdp, "#plot-2d", path.join(STILLS, "geometric-between.png"));
+        await click(cdp, "[data-model='3']");
+        await sleep(400);
+        await shot(cdp, "#plot-2d", path.join(STILLS, "geometric-within.png"));
+    });
+
+    if (want("assumptions")) jobs.push(async () => {
+        await go("/statistics/anova_assumptions.html?teach=1");
+        await sleep(800);
+        await shot(cdp, "#canvasDiagnostic", path.join(STILLS, "anova-normal.png"));
+        await click(cdp, "#assumptionTabs [data-tab='homoscedasticity']");
+        await sleep(700);
+        await shot(cdp, "#canvasDiagnostic", path.join(STILLS, "anova-spread.png"));
+    });
+
+    if (want("covariance")) jobs.push(async () => {
+        await go("/statistics/covariance_and_correlation.html?teach=1");
+        await sleep(400);
+        await shot(cdp, "#viz", path.join(STILLS, "covariance-correlation.png"));
+    });
+
+    if (want("ols")) jobs.push(async () => {
+        await go("/statistics/ols_simple_linear_regression.html?teach=1");
+        await cdp.evaluate(`(() => {
+            const cand = document.getElementById("chkShowCandLine");
+            const nil = document.getElementById("chkShowNullLine");
+            const ols = document.getElementById("chkShowOLSLine");
+            if (cand.checked) cand.click();
+            if (nil.checked) nil.click();
+            if (!ols.checked) ols.click();
+        })()`);
+        await click(cdp, "#btnSnapOLS");
+        await sleep(400);
+        await shot(cdp, "#scatterSvg", path.join(STILLS, "ols-line.png"));
+        await shot(cdp, "#lossCanvas", path.join(STILLS, "ols-loss.png"));
+    });
+
+    if (want("multiple")) jobs.push(async () => {
+        await go("/statistics/multiple_regression_sst_ssm_sse.html?teach=1");
+        await sleep(800);
+        await cdp.evaluate(`(() => {
+            document.querySelectorAll("#story-text, #inspector-card, #top-overlay").forEach((el) => {
+                if (el) el.style.display = "none";
+            });
+        })()`);
+        await click(cdp, "#btn-fit-ols");
+        await click(cdp, "#cam-iso");
+        await sleep(500);
+        await cdp.evaluate(`(() => {
+            const chrome = document.getElementById("plot-chrome");
+            if (chrome) chrome.style.display = "none";
+        })()`);
+        await sleep(300);
+        await shot(cdp, "#viewport-container", path.join(STILLS, "multiple-regression.png"));
+    });
+
+    if (want("equivalence")) jobs.push(async () => {
+        await go("/statistics/multiple_regression_anova_equivalence.html?teach=1");
+        await sleep(1200);
+        await cdp.evaluate(`(() => {
+            document.querySelectorAll(".hud-legend, #hud-card, .sidebar, header").forEach((el) => {
+                el.style.display = "none";
+            });
+            document.documentElement.classList.add("step-desc-collapsed");
+        })()`);
+        await cdp.evaluate(`setPage(2); animateUnfoldTo(1);`);
+        await sleep(1200);
+        await shot(cdp, "#webgl-canvas", path.join(STILLS, "equivalence-binary.png"));
+        await cdp.evaluate(`setPage(4); animateUnfoldTo(1);`);
+        await sleep(1200);
+        await shot(cdp, "#webgl-canvas", path.join(STILLS, "equivalence-dummy.png"));
+    });
+
+    if (want("variance")) jobs.push(async () => {
+        await go("/statistics/variance_explained.html?teach=1");
+        await cdp.evaluate(`(() => {
+            for (const id of ["show-mean", "show-residuals", "show-predicted", "show-ss-total", "show-ss-explained"]) {
+                const el = document.getElementById(id);
+                if (el && !el.checked) el.click();
+            }
+        })()`);
+        await sleep(400);
+        await shot(cdp, "#scatterplot svg", path.join(STILLS, "variance-explained.png"));
+    });
+
+    if (want("additivity")) jobs.push(async () => {
+        await go("/statistics/additivity_of_variance.html?teach=1");
+        await setRange(cdp, "#corr-slider", "0.8");
+        await sleep(300);
+        await click(cdp, "#btn-mode-sum");
+        await sleep(250);
+        await shot(cdp, "#vis-container svg", path.join(STILLS, "additivity-sum.png"));
+        await click(cdp, "#btn-mode-diff");
+        await sleep(250);
+        await shot(cdp, "#vis-container svg", path.join(STILLS, "additivity-diff.png"));
+    });
+
+    for (const job of jobs) {
+        try {
+            await job();
+        } catch (error) {
+            console.error(`FAIL ${error.message}`);
+            fail.push(error.message);
+        }
+    }
+    if (fail.length) throw new Error(`${fail.length} capture(s) failed`);
+}
+
 async function main() {
     const only = process.argv[2] || "";
     await mkdir(FIG, { recursive: true });
@@ -301,75 +802,11 @@ async function main() {
                 await captureChapter1(cdp, http.origin);
                 return;
             }
-            await cdp.send("Emulation.setDeviceMetricsOverride", {
-                width: 1440,
-                height: 1100,
-                deviceScaleFactor: 2,
-                mobile: false,
-            });
-
-            await cdp.navigate(`${http.origin}/statistics/building_normal_distribution.html?teach=1`);
-            await sleep(600);
-            await saveClip(cdp, ".norm-plot", path.join(FIG, "normal-exponential.png"));
-            for (let step = 0; step < 3; step++) {
-                await cdp.evaluate(`document.getElementById("btn-next").click()`);
-                await sleep(350);
+            if (only === "chapters") {
+                await captureChapters(cdp, http.origin, process.argv[3] || "");
+                return;
             }
-            const stepLabel = await cdp.evaluate(`document.getElementById("step-indicator").textContent`);
-            if (!/Step 4 /.test(stepLabel)) throw new Error(`Expected step 4, got ${stepLabel}`);
-            await saveClip(cdp, ".norm-plot", path.join(FIG, "normal-bell.png"));
-
-            await cdp.navigate(`${http.origin}/statistics/anova_assumptions.html?teach=1`);
-            await sleep(1200);
-            await cdp.evaluate(`(() => {
-                document.querySelectorAll("header, footer, .demo-topbar").forEach((el) => {
-                    el.style.display = "none";
-                });
-                document.body.style.height = "auto";
-                document.body.style.overflow = "visible";
-                document.querySelectorAll("main, #lab-grid, #plot-column").forEach((el) => {
-                    el.style.height = "auto";
-                    el.style.maxHeight = "none";
-                    el.style.overflow = "visible";
-                });
-                const pager = document.getElementById("bottomPageIndicator");
-                if (pager && pager.parentElement) pager.parentElement.style.display = "none";
-            })()`);
-            await cdp.evaluate(`document.getElementById("btnNextPage").click()`);
-            await sleep(1800);
-            const assumption2 = await cdp.evaluate(`document.getElementById("pageHeaderTitle").textContent`);
-            if (!/Homogeneity|spread|Variance/i.test(assumption2)) {
-                throw new Error(`Expected the spread page, got ${assumption2}`);
-            }
-            await saveClip(cdp, "#plot-column", path.join(FIG, "anova-similar-spread.png"));
-            await cdp.evaluate(`document.getElementById("btnNextPage").click()`);
-            await sleep(1800);
-            const assumption3 = await cdp.evaluate(`document.getElementById("pageHeaderTitle").textContent`);
-            if (!/Independence/i.test(assumption3)) {
-                throw new Error(`Expected the independence page, got ${assumption3}`);
-            }
-            await saveClip(cdp, "#plot-column", path.join(FIG, "anova-independence.png"));
-
-            await cdp.navigate(`${http.origin}/statistics/multiple_regression_anova_equivalence.html?teach=1`);
-            await sleep(2000);
-            await cdp.evaluate(`(() => {
-                document.documentElement.classList.add("step-desc-collapsed");
-                const side = document.querySelector(".sidebar");
-                const header = document.querySelector("header");
-                if (side) side.style.display = "none";
-                if (header) header.style.display = "none";
-                window.dispatchEvent(new Event("resize"));
-            })()`);
-            await sleep(400);
-            await cdp.evaluate(`document.getElementById("step-2").click()`);
-            await sleep(1600);
-            await saveClip(cdp, ".workspace", path.join(FIG, "regression-binary.png"));
-            await cdp.evaluate(`document.getElementById("step-4").click()`);
-            await sleep(1600);
-            const stage = await cdp.evaluate(`document.getElementById("hud-stage").textContent`);
-            if (!/Stage 4/.test(stage)) throw new Error(`Expected stage 4, got ${stage}`);
-            await saveClip(cdp, ".workspace", path.join(FIG, "regression-dummy.png"));
-            if (only !== "later") await captureChapter1(cdp, http.origin);
+            throw new Error("Pass chapter-1 or chapters");
         }, ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]);
     } finally {
         await http.close();

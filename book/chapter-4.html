@@ -93,11 +93,11 @@
 <li><span class="connection-formula-line">$$r = \frac{\mathrm{cov}(X, Y)}{s_x s_y}$$</span><span class="connection-gloss-line">that shared movement on a scale from −1 to 1.</span><span class="connection-symbols-line">s<sub>x</sub> and s<sub>y</sub> are the two standard deviations.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>The figure is a scatter of points you can move, add, or remove. Each point has a rectangle whose sides are its deviations from the two means, and covariance is the average of those areas. A dashed box is one standard deviation wide and one tall. The filled fraction of that box is the size of the correlation. The sign says whether the points rise together or one falls as the other rises.</p>
+<p>Which rectangles add to the covariance, and which subtract?</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/covariance_and_correlation.html">
 <span class="book-still-media">
-<img src="stills/covariance-correlation.png" width="2024" height="1764" alt="">
+<img src="stills/covariance-correlation.png" width="1780" height="2040" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Covariance and Correlation</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -133,14 +133,23 @@
 <li><span class="connection-formula-line">$$R^2 = \frac{\mathrm{SSR}}{\mathrm{SST}}$$</span><span class="connection-gloss-line">the share of the total that the line accounts for.</span><span class="connection-symbols-line">SSR is the regression sum of squares, and SST is the total.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Move the line or the points. The squared vertical gaps are the loss, and a plot over the intercept and the slope shows where that loss is smallest. The total sum of squares splits into the part the least-squares line accounts for and the part left over. Anscombe’s four scatters are here as well, so a line fitted to matching summaries can still meet a curve or a single odd point.</p>
+<p>The line minimises the squared gaps. The second panel is that minimum, over the intercept and the slope.</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/ols_simple_linear_regression.html">
-<span class="book-still-media">
-<img src="stills/ols.png" width="1378" height="1200" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/ols_simple_linear_regression.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="The line and the squared gaps">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/ols-line.png" width="1966" height="1280" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Ordinary Least Squares (OLS)</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="Where that loss is smallest">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/ols-loss.png" width="2530" height="2258" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.2. Ordinary Least Squares (OLS). (a) The line and the squared gaps. (b) Where that loss is smallest.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Ordinary Least Squares (OLS)" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -174,11 +183,11 @@
 <li><span class="connection-formula-line">$$R^2 = \frac{\mathrm{SSM}}{\mathrm{SST}}$$</span><span class="connection-gloss-line">the share of the total that the plane accounts for.</span><span class="connection-symbols-line">SSM is the model sum of squares, and SST is the total.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Points and a plane are drawn in three dimensions, with two predictors and an outcome. Set the intercept and the two slopes. The total sum of squares splits into the part the plane accounts for and the vertical gaps left over. The least-squares plane is the setting of the intercept and the two slopes that makes those vertical gaps as small as they can be.</p>
+<p>The vertical gaps are the part the plane does not close.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/multiple_regression_sst_ssm_sse.html">
 <span class="book-still-media">
-<img src="stills/multiple-regression.png" width="2040" height="1928" alt="">
+<img src="stills/multiple-regression.png" width="1800" height="2208" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Multiple Regression</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -213,14 +222,23 @@
 <li><span class="connection-formula-line">$$\hat{Y} = b_0 + b_1 D_1 + b_2 D_2$$</span><span class="connection-gloss-line">dummy codes for three groups, the same fit as a one-way ANOVA.</span><span class="connection-symbols-line">D₁ and D₂ are 0 or 1, b₀ is the reference group’s mean, and each other coefficient is a difference from that mean.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Move from two continuous predictors to one binary predictor, then to two binary factors, then to dummy codes for three groups, and morph each 3D fit into the matching 2D plot.</p>
+<p>One binary predictor, then dummy codes for three groups.</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/multiple_regression_anova_equivalence.html">
-<span class="book-still-media">
-<img src="stills/regression-anova.png" width="2120" height="1750" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/multiple_regression_anova_equivalence.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="One binary predictor">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/equivalence-binary.png" width="2640" height="2208" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Multiple Regression and ANOVA Equivalence</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="Dummy codes for three groups">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/equivalence-dummy.png" width="2640" height="2208" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.4. Multiple Regression and ANOVA Equivalence. (a) One binary predictor. (b) Dummy codes for three groups.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Multiple Regression and ANOVA Equivalence" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -250,11 +268,11 @@
 <li><span class="connection-formula-line">$$R^2 = \frac{\mathrm{SS}_{\mathrm{line}}}{\mathrm{SS}_{\mathrm{total}}}$$</span><span class="connection-gloss-line">the same share: the part a straight line accounts for, over the total.</span><span class="connection-symbols-line">SS<sub>line</sub> is the line’s sum of squares, and SS<sub>total</sub> is the total.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Move how tightly one variable follows the other. The scatter can show the points, the mean, the fitted values, and the residuals, and it can mark the vertical gaps that make up the total and the part the relationship accounts for. That share is the squared correlation. The same picture can use a continuous predictor or a set of group means.</p>
+<p>The line’s share of those vertical gaps is the squared correlation.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/variance_explained.html">
 <span class="book-still-media">
-<img src="stills/variance-explained.png" width="1238" height="850" alt="">
+<img src="stills/variance-explained.png" width="1270" height="842" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Variance Explained</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -289,14 +307,23 @@
 <li><span class="connection-formula-line">$$\mathrm{SS}(X - Y) = \mathrm{SS}(X) + \mathrm{SS}(Y) - 2\,\mathrm{SP}(X, Y)$$</span><span class="connection-gloss-line">a positive sum of products narrows the difference.</span><span class="connection-symbols-line">SS is a sum of squares, and SP is the sum of products of the paired deviations.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Two variables are drawn together, and you choose their sum or their difference. Change the correlation. Contours on the scatter are lines of constant sum or constant difference, and bars show the variance and the sum of squares of the result. A positive correlation widens the sum and narrows the difference.</p>
+<p>The same positive correlation. Which result is wider, the sum or the difference?</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/additivity_of_variance.html">
-<span class="book-still-media">
-<img src="stills/additivity.png" width="1514" height="1430" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/additivity_of_variance.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A positive correlation, the sum">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/additivity-sum.png" width="1320" height="1320" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Additivity of Variance &amp; SS</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The same correlation, the difference">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/additivity-diff.png" width="1320" height="1320" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.6. Additivity of Variance &amp; SS. (a) A positive correlation, the sum. (b) The same correlation, the difference.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Additivity of Variance &amp; SS" aria-hidden="true" inert>
 <div class="viz-pane-chrome">

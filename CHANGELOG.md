@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Chapters 2–4 can be read from the prose and the figures, on the same model as Chapter 1. Each demonstration is one figure. A second view is panels (a) and (b) under that one caption, in Book view and in the draft PDF. The stills are crops of the live demonstrations. The sentences that only told the reader to operate a control are cut. Figure settings for the panels are recorded in `book/pdf/README.md`. The list of demonstrations is unchanged. The citation version is unchanged.
+
 - Stacked PDF panels sit in one frame. The rule between them is the lower panel's top border, so the join is a single stroke with no overlapped corner. The citation version is unchanged.
 
 - Stacked two-panel figures in the draft PDF share one frame width, so the left edges and the right edges line up when the stills have different aspect ratios. The citation version is unchanged.

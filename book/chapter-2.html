@@ -97,14 +97,23 @@
 <li><span class="connection-formula-line">$$\bar{X} \pm 1.96 \cdot \frac{s}{\sqrt{M}}$$</span><span class="connection-gloss-line">an interval for the mean from one sample.</span><span class="connection-symbols-line">X̄ is the sample mean, s the sample standard deviation, M how many observations, and 1.96 the normal cutoff for about 95%.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>A random walk and a series of coin tosses are drawn as five levels at once. You see the parameter, the process as it unfolds, the number taken from one outcome, the distribution of those numbers, and the inference that tries to recover the parameter. You can step one outcome at a time, or let the outcomes play.</p>
+<p>Compare the paths with the pile of endpoints.</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/stats_conceptual_hierarchy.html">
-<span class="book-still-media">
-<img src="stills/conceptual-hierarchy.png" width="2880" height="2250" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/stats_conceptual_hierarchy.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="The process">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/hierarchy-process.png" width="1184" height="962" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">The 5-Level Conceptual Hierarchy of Statistics</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The distribution">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/hierarchy-distribution.png" width="1343" height="748" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.1.1. The 5-Level Conceptual Hierarchy of Statistics. (a) The process. (b) The distribution.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="The 5-Level Conceptual Hierarchy of Statistics" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -135,14 +144,23 @@
 <li><span class="connection-formula-line">$\sigma = \text{spread}$</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>The normal curve is assembled in stages on one graph. It begins as an exponential that runs away on one side, then as a peak that falls on both sides of the center, then as a smooth bell. Spread and center come in after that, and the last stage holds the area under the curve at 1, however wide or shifted the bell is.</p>
+<p>The first curve is not yet a probability. The second is that curve once a center, a spread, and area 1 are in it.</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/building_normal_distribution.html">
-<span class="book-still-media">
-<img src="stills/normal-distribution.png" width="2064" height="1602" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/building_normal_distribution.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Exponential growth">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/normal-exponential.png" width="1772" height="1622" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Building the Normal Distribution</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The finished bell">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/normal-bell.png" width="1772" height="1622" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.1.2. Building the Normal Distribution. (a) Exponential growth. (b) The finished bell.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Building the Normal Distribution" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -173,11 +191,11 @@
 <li><span class="connection-formula-line">$$\mathrm{Binomial}(n, p) \to \mathrm{Normal} \text{ as } n \to \infty$$ (de Moivre–Laplace)</span><span class="connection-gloss-line">with many trials the same count approaches a normal curve.</span><span class="connection-symbols-line">n is how many trials, and p is the success chance.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Filter a neighborhood, or select a distribution and read its links: a special case, a transform, or a limit.</p>
+<p>Binomial’s links are the three kinds named above.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/probability_distributions_map.html">
 <span class="book-still-media">
-<img src="stills/distributions-map.png" width="1956" height="1576" alt="">
+<img src="stills/distributions-map.png" width="2280" height="1520" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Probability Distributions Map</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -213,11 +231,11 @@
 <li><span class="connection-formula-line">$$\mu = np,\quad \sigma = \sqrt{np(1 - p)}$$</span><span class="connection-gloss-line">the mean and the standard deviation of that count.</span><span class="connection-symbols-line">n is how many trials, and p is the chance of success.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Set how many coins there are and the chance of heads. One trial shows that sequence of tosses. Many trials mark how often each number of heads appeared, and those marks settle onto the bars, which are the exact binomial probabilities.</p>
+<p>The open bars are the exact probabilities. The filled bars are one run of trials.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/binomial_bernoulli.html">
 <span class="book-still-media">
-<img src="stills/binomial-bernoulli.png" width="1740" height="1768" alt="">
+<img src="stills/binomial-bernoulli.png" width="1624" height="760" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Binomial Distribution &amp; Bernoulli Process</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -252,14 +270,23 @@
 <li><span class="connection-formula-line">$$\mathrm{Binomial}(n, \mu/n) \to \mathrm{Poisson}(\mu) \text{ as } n \to \infty$$</span><span class="connection-gloss-line">split the window into n bins and the binomial count approaches the Poisson count.</span><span class="connection-symbols-line">μ is the mean count, and n is how many bins.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Set the rate and the window and watch the arrivals. The bars are the Poisson probabilities, and a finer binomial count approaches them.</p>
+<p>One window of arrivals, and the count a fine binomial approaches.</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/poisson_point_process.html">
-<span class="book-still-media">
-<img src="stills/poisson.png" width="2800" height="1230" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/poisson_point_process.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Arrivals in one window">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/poisson-arrivals.png" width="1360" height="848" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Poisson Distribution &amp; Poisson Point Process</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="Poisson bars, and a binomial count">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/poisson-bars.png" width="1088" height="836" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.2.2. Poisson Distribution &amp; Poisson Point Process. (a) Arrivals in one window. (b) Poisson bars, and a binomial count.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Poisson Distribution &amp; Poisson Point Process" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -290,11 +317,11 @@
 <li><span class="connection-formula-line">$$P(X = k) \approx \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(k - \mu)^2}{2\sigma^2}\right)$$</span><span class="connection-gloss-line">with many rows, the chance of bin k is about this normal height.</span><span class="connection-symbols-line">k is the bin, μ the mean count, σ its spread, π is pi, and exp is the exponential.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Beads fall through rows of pegs. You can let them flow or drop a burst, change the number of rows, and change the chance of a right bounce. Each bead’s bin is its count of right bounces. Marks show the exact binomial probabilities, and a normal curve is drawn over the same bins; more rows pull the pile toward that bell.</p>
+<p>Each bin is a count of right bounces. The marks are the exact probabilities, and the curve is the normal approximation.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/galton_board.html">
 <span class="book-still-media">
-<img src="stills/galton-board.png" width="1504" height="1282" alt="">
+<img src="stills/galton-board.png" width="1398" height="1360" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Galton Board</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -328,14 +355,23 @@
 <li><span class="connection-formula-line">$$\mathrm{SE} = \frac{\sigma}{\sqrt{n}}$$</span><span class="connection-gloss-line">the standard error: how widely those means spread.</span><span class="connection-symbols-line">σ is the population standard deviation, and n is the sample size.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Choose the population’s shape — skewed, flat, bell-shaped, or two peaks — and a sample size, then draw many samples. One plot is the population. The other is the pile of sample means, which narrows and settles toward a normal curve as each sample gets larger. This simulation uses the population standard deviation. With one real sample, that spread is estimated by $s/\sqrt{n}$.</p>
+<p>The population is skewed. The means are not. This picture uses the population standard deviation; one real sample estimates that spread with $s/\sqrt{n}$.</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/central_limit_theorem.html">
-<span class="book-still-media">
-<img src="stills/central-limit-theorem.png" width="2304" height="1254" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/central_limit_theorem.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A skewed population">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/clt-population.png" width="1108" height="1145" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Central Limit Theorem (CLT)</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The means of samples from it">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/clt-means.png" width="1108" height="851" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.3.1. Central Limit Theorem (CLT). (a) A skewed population. (b) The means of samples from it.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Central Limit Theorem (CLT)" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -364,11 +400,11 @@
 <li><span class="connection-formula-line">$$\bar{X}_n \to N\left(\mu, \frac{\sigma^2}{n}\right) \text{ as } n \text{ grows}$$</span><span class="connection-gloss-line">the distribution of the sample mean approaches a normal curve.</span><span class="connection-symbols-line">X̄ₙ is the mean of n scores, μ and σ the population mean and standard deviation, and n the sample size.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>About 1,000 scores are on the page, and each draw takes 10 of them with replacement. You see the population, that sample, and the growing pile of sample means. Each sample’s $s/\sqrt{n}$ estimates the spread of those means.</p>
+<p>Samples of 10, again and again. Each sample’s $s/\sqrt{n}$ estimates the spread of this pile.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/horowitz_1974_simulation_CLT.html">
 <span class="book-still-media">
-<img src="stills/horowitz-clt.png" width="2304" height="1212" alt="">
+<img src="stills/horowitz-clt.png" width="732" height="778" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Horowitz (1974) CLT Simulation</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -402,14 +438,23 @@
 <li><span class="connection-formula-line">$\nu =$ number of squared normals</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Set the degrees of freedom and draw samples. Each draw squares that many standard normals and adds them; the histogram is those sums, set against the chi-square curve. One square piles up near zero, and further squares move the pile to the right. The counts case places a sum of squared count residuals on the same curve.</p>
+<p>What moves when more squares go into the sum?</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/chi_square_distribution.html">
-<span class="book-still-media">
-<img src="stills/chi-square-distribution.png" width="2028" height="1926" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/chi_square_distribution.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="One square">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/chi-square-df1.png" width="1860" height="828" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Chi-Square Distribution</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="Five squares">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/chi-square-df5.png" width="1860" height="828" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.3.3. Chi-Square Distribution. (a) One square. (b) Five squares.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Chi-Square Distribution" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -439,11 +484,11 @@
 <li><span class="connection-formula-line">coverage $\approx 1 - \alpha$ over repeated samples</span><span class="connection-gloss-line">the share of repeated intervals that hit the fixed value.</span><span class="connection-symbols-line">α is the share that miss.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>The same interval is shown in three pictures. Many samples show where means land around a fixed true value. One sample shows a single interval aimed at that value. A long run counts how many intervals cross it. The shooter’s skill and the stated percentage, about 68%, 95%, or 99.7%, change how wide each interval is.</p>
+<p>A long run at about 95%. The percentage is the share of these intervals that cross the fixed value.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/target_analogy_confidence_intervals.html">
 <span class="book-still-media">
-<img src="stills/confidence-intervals.png" width="2080" height="1490" alt="">
+<img src="stills/confidence-intervals.png" width="1084" height="1655" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Target Analogy of Confidence Intervals</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -478,11 +523,11 @@
 <li><span class="connection-formula-line">$\nu =$ number of squared normals</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>The degrees of freedom and the histogram are the sampling picture again. Each draw squares that many standard normals and sets the sum against the chi-square curve. The counts case is the piece this path keeps: one sum of squared count residuals, marked on the curve, not yet compared with a critical value.</p>
+<p>One sum of squared count residuals, marked on the curve, and not yet compared with a critical value.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/chi_square_distribution.html">
 <span class="book-still-media">
-<img src="stills/chi-square-distribution.png" width="2028" height="1926" alt="">
+<img src="stills/chi-square-counts.png" width="1860" height="828" alt="">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
 </span>
 <span class="book-still-title"><span class="book-still-name">Chi-Square Distribution, Recalled</span><span class="book-still-arrow" aria-hidden="true"></span></span>
@@ -516,14 +561,23 @@
 <li><span class="connection-formula-line">divide each axis by its spread: $$Q = Z_1^2 + \cdots + Z_\nu^2$$</span><span class="connection-gloss-line">after scaling each axis by its spread, the distance is a standard chi-square.</span><span class="connection-symbols-line">Each Z is a standard normal, and ν is how many axes.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>A dart is thrown from a Gaussian cloud at a bullseye, on a rail, a board, or in space. You choose one, two, or three axes, and whether the spreads on those axes match. The squared distance is read as a generalised chi-square, a scaled chi-square, or a standard chi-square, and repeated throws fill out the distribution of that distance.</p>
+<p>Equal spreads, then unequal ones. The rings are squared distance from the centre.</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/chi_square_squared_distance.html">
-<span class="book-still-media">
-<img src="stills/chi-square-distance.png" width="2296" height="1052" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/chi_square_squared_distance.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Equal spreads">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/distance-equal.png" width="1106" height="876" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Chi-Square as Squared Distance</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="Unequal spreads">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/distance-unequal.png" width="1106" height="876" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.4.2. Chi-Square as Squared Distance. (a) Equal spreads. (b) Unequal spreads.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Chi-Square as Squared Distance" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -558,14 +612,23 @@
 <li><span class="connection-formula-line">Cochran: each $E_i \geq 5$</span><span class="connection-gloss-line">trust the normal and chi-square curves when every expected count is at least 5.</span><span class="connection-symbols-line">Eᵢ is the expected count.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Draw a coin or a die, standardise one category, and compare its squared z with the Pearson cell. Repeated draws fill the chi-square histogram.</p>
+<p>The z from one category, and the chi-square the repeated draws fill.</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/binomial_counts_to_chi_square.html">
-<span class="book-still-media">
-<img src="stills/counts-to-chi-square.png" width="2296" height="1734" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/binomial_counts_to_chi_square.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A count scaled to a z">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/counts-z.png" width="787" height="496" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">From Binomial Counts to Chi-Square</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The same draws on the chi-square curve">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/counts-chi.png" width="787" height="756" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.4.3. From Binomial Counts to Chi-Square. (a) A count scaled to a z. (b) The same draws on the chi-square curve.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="From Binomial Counts to Chi-Square" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -597,14 +660,23 @@
 <li><span class="connection-formula-line">a large $\chi^2$ falls past the critical value</span><span class="connection-gloss-line">the counts are then surprising if the model is true.</span><span class="connection-symbols-line">χ² is the goodness-of-fit statistic.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>Spin a wheel and compare the counts you get with the counts a stated model expects. Each category shows its own contribution to the chi-square, and the sum is marked on the sampling curve. The wheel can match the model, or its true chances can differ from the probabilities the test assumes.</p>
+<p>Would you call these counts surprising if the stated model were true?</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/chi_square_goodness_of_fit.html">
-<span class="book-still-media">
-<img src="stills/goodness-of-fit.png" width="1746" height="1044" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/chi_square_goodness_of_fit.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Observed counts against the model">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/gof-counts.png" width="1148" height="557" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">Pearson’s χ² Goodness-of-Fit</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The statistic on the curve">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/gof-curve.png" width="1148" height="557" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.4.4. Pearson’s χ² Goodness-of-Fit. (a) Observed counts against the model. (b) The statistic on the curve.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="Pearson’s χ² Goodness-of-Fit" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
@@ -636,14 +708,23 @@
 <li><span class="connection-formula-line">2×2: $\mathrm{df} = 3$ when $p_i$ is known, and $\mathrm{df} = 1$ from the margins</span><span class="connection-gloss-line">four cells, judged on 3 degrees of freedom when the chances are known and on 1 when the margins supply the expected counts.</span><span class="connection-symbols-line">df is degrees of freedom, and pᵢ is a chance stated in advance.</span></li>
 </ul>
 <p class="book-label">Try this</p>
-<p>One set of spins fills a 2×2 table from the wheel. Read those same counts as a goodness-of-fit test, with expected counts taken from probabilities stated in advance, or as a test of independence, with expected counts taken from the sample’s own margins. The expected counts, the degrees of freedom, and the curve change together.</p>
+<p>The same spins. The critical value changes with the source of the expected counts.</p>
 <div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/chi_square_independence_2x2.html">
-<span class="book-still-media">
-<img src="stills/chi-square-independence.png" width="1838" height="1224" alt="">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/chi_square_independence_2x2.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Expected counts from a known model">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/independence-gof.png" width="1263" height="540" alt="">
 </span>
-<span class="book-still-title"><span class="book-still-name">χ² Roulette: Goodness-of-Fit vs Independence</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="Expected counts from the sample margins">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/independence-ind.png" width="1263" height="540" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.4.5. χ² Roulette: Goodness-of-Fit vs Independence. (a) Expected counts from a known model. (b) Expected counts from the sample margins.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 <section class="viz-pane book-live" aria-label="χ² Roulette: Goodness-of-Fit vs Independence" aria-hidden="true" inert>
 <div class="viz-pane-chrome">
