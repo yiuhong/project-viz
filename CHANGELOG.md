@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Key points that only named a term now say what it is and how a beginner gets it. The median is the middle value after the scores are lined up from smallest to largest, including the case of two middle scores, and the same pass covers the mode, the quartiles and the five-number summary, the bandwidth, a parameter, degrees of freedom where a key point only gave a count, and the other slogans in Chapters 1–4. A few terms that were only a name in the prose — population, kurtosis, winsorising, critical value, and the Type I error — now have a short definition at that first mention. The citation version is unchanged.
+
+- The glossary quotes those fuller sentences where the chapter wording changed, and the notation lines for the mean, the sample standard deviation, the interquartile range, the null and the alternative, covariance, and the second moment restate the same wording. The citation version is unchanged.
+
 - The section label is Look. Look opens with a description of the figure on the page, and of what (a) and (b) show when a figure has two panels. The introduction says that this description is the Look, and that the figure number opens the live demonstration. The citation version is unchanged.
 
 - The introduction’s self-test sentence is written for the reader in hand. Book view keeps “Score 8 or more out of 10 on the end-of-section self-tests to get a collectible bookmark.” The draft PDF says that score is a feature of the online Book view. In Chi-Square Distribution, the line that said this page can drop a residual mark now says the live demonstration can. The citation version is unchanged.
