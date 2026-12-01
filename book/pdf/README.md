@@ -17,13 +17,13 @@ node book/pdf/build.mjs
 That writes `book/visual-demonstrations.pdf`. The script loads KaTeX 0.19.1 through [`assets/vendor-loader.js`](../../assets/vendor-loader.js) and waits until the formulas are typeset and the KaTeX fonts are ready before it measures or prints. The script:
 
 1. Reads `book/index.html` and `book/chapter-1.html` through `book/chapter-4.html`.
-2. Uses the stills already in `book/stills/`. A Chapter 1 sequence is two panels of one figure. Later chapters add the pages named in `book/pdf/extra-figures.json`.
+2. Uses the stills already in `book/stills/`. Each demonstration is one figure. A second view is panels (a) and (b) of that figure, read from the chapter HTML.
 3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface, acknowledgements, and about-the-author folios to match.
 5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, sections, and the back matter.
 6. Adds a glossary and a notation and formula summary after the chapters, from `book/pdf/back-matter.mjs`. In a main figure caption, the figure identifier (the word Figure and the number, not the period after the number) links to that demonstration’s live page and is underlined with a thin rule in the caption ink. The demonstration title and the subhead are not links. Lettered sub-figure captions are not links. The build checks those links, the back matter, the first-use italics, the acknowledgements page, and the about the author page.
 
-Self-tests are left out. The interactive pages are not screenshotted again unless you refresh the extra figures or the Chapter 1 sequences.
+Self-tests are left out. The interactive pages are not screenshotted again unless you refresh the stills.
 
 ## Typography
 
@@ -31,20 +31,29 @@ The interior is a bound 6×9 page. Body prose is 10.5pt Crimson Text, line-heigh
 
 Margins are mirrored. Odd pages are recto: inner 1.0in, outer 0.8in, top 0.85in, bottom 0.9in. The text measure is 4.2in. The cover keeps its own type inset. Liberation Sans stays on the cover and the title-page author line. Equations in the chapters and in the notation appendix are LaTeX in the chapter source, typeset by KaTeX at the body size in black. The gloss under an equation stays in Crimson Text. Running heads use the full book title on even pages and the chapter title on odd pages. Chapter openings, the cover, the title page, and the copyright page have no running head. Glossary and notation pages keep a running head too: the full title on the verso, and Glossary or Notation and formulas on the recto.
 
-## Extra figures
+## Figure settings
 
-A Chapter 1 sequence is two panels, (a) and (b), of one figure. The caption names both panels. Book view and the PDF both show that figure. The build reads the panels from the chapter, so they are not listed in `extra-figures.json` and they are not extra figure numbers.
+These settings were confirmed on 1 Dec 2026. Book view and the PDF use them for every chapter. Do not mint a second system.
 
-Six stills for later chapters are a second or third figure for a demonstration whose chapter text already walks through a later page. Those stay in the PDF only:
+One figure per demonstration. A second view is panels (a) and (b) of that one figure, under one caption: “Figure 2.1.1. Title. (a) … (b) …”. There is no figure number such as 2.1.1a, and a lettered panel has no List of figures entry of its own. A sequence that would crowd a 6×9 page stays in the prose. The Datasaurus dozen in Chapter 1 is the example. ANOVA’s independence check, and the 2×2 reading of the regression–ANOVA equivalence, are named in the prose for the same reason.
 
-- Building the Normal Distribution: exponential growth, then the smooth bell. The Book view still remains the finished curve.
-- ANOVA Assumptions: similar spread, then independence. The Book view still remains the normality page.
-- Multiple Regression and ANOVA Equivalence: one binary predictor, then dummy codes for three groups. The Book view still remains the two-continuous page.
+Stills are left-aligned crops of the live demonstrations, the plot rather than the controls, with about 40 device pixels of white padding on every side so the axis labels sit inside the frame.
 
-Refresh the later-chapter PNGs, or the Chapter 1 sequences, then rebuild. `chapter-1` refreshes only the Chapter 1 stills; `later` refreshes only the six below.
+In the PDF, stacked panels sit in one outer `.fig-panels-frame` rectangle: one 0.6pt black border, white background, overflow hidden. Each `.fig-panel` has border 0, margin 0, padding-top 0.26in, and a white background. Images have border 0. The divider is only the lower panel’s top border, `.fig-panel + .fig-panel { border-top: 0.6pt solid #000000; }`. The letters (a) and (b) are italic 9pt overlays, not baked into the PNGs and not links, at top 0.08in and left 0.08in in the white band above the picture.
+
+The wrapping frame has one shared inline width: the narrower of the two stills at the 3.15in height cap, inside the 4.2in measure (`PANEL_MEASURE_IN`, `PANEL_MAX_HEIGHT_IN`, `panelDisplayWidth`). `.fig-panel` and `.fig-panel img` are `width: 100%`, and the image is `height: auto`. The image rule does not set `max-height: 3.15in`.
+
+In Book view the same two stills sit in one card (`.book-still-panels`). The letters are bold and left-aligned, immediately above each picture, inset from the card edge (`.book-panel-tag` padding `0.55rem 0 0.35rem 0.7rem`, and `0.6rem` on top for the first). The open control is at the top-right of the card (`.book-still-open` at `top: 0.45rem; right: 0.45rem`), on the same row as (a), not on the first picture. The caption bar comes after both panels and opens the live demonstration.
+
+The caption treatment is unchanged. Only the figure identifier — the word Figure and the number, not the period after the number — is underlined, in the caption ink, and is the link to the live demonstration. The title and the short subhead are unmarked. Lettered panel labels are not links. In-text “Figure” mentions are not links. Contents, the list of demonstrations, the list of figures, copyright-page addresses, and reference DOIs stay unmarked.
+
+The list of demonstrations is unchanged. The list of figures picks up each new figure from the chapter HTML. `extra-figures.json` stays empty: a later chapter does not add a second figure number.
+
+Refresh the stills, then rebuild. `chapter-1` refreshes only Chapter 1. `chapters` refreshes Chapters 2–4. An optional third argument refreshes one of those slugs.
 
 ```bash
-node book/pdf/capture_extras.mjs
+node book/pdf/capture_extras.mjs chapter-1
+node book/pdf/capture_extras.mjs chapters
 node book/pdf/build.mjs
 ```
 

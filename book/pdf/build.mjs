@@ -5,10 +5,10 @@
  *   node book/pdf/build.mjs
  *
  * Writes book/visual-demonstrations.pdf.
- * Later-chapter extra figures are book/pdf/figures/, named in
- * book/pdf/extra-figures.json. A Chapter 1 sequence is two panels of
- * one figure, marked in the chapter HTML, with the PNGs in book/stills/.
- * Refresh either with: node book/pdf/capture_extras.mjs
+ * Every chapter sequence is one figure, marked in the chapter HTML,
+ * with the PNGs in book/stills/. A second view is panels (a) and (b)
+ * of that figure. Refresh with: node book/pdf/capture_extras.mjs chapter-1
+ * or node book/pdf/capture_extras.mjs chapters
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
@@ -438,7 +438,7 @@ function emitFigure(node, ctx, blocks, figures, extras) {
             const panelSrc = panelImg.attrs.src || "";
             const file = path.join(ROOT, "book", panelSrc.replace(/^\.\//, ""));
             if (!existsSync(file)) {
-                throw new Error(`Missing panel ${panelSrc}. Run node book/pdf/capture_extras.mjs chapter-1`);
+                throw new Error(`Missing panel ${panelSrc}. Run node book/pdf/capture_extras.mjs chapter-1 or chapters`);
             }
             return {
                 letter,
