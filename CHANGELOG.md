@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Book view and the draft PDF use section language for book structure. Chapter 1’s leads say “This first section”, “The next section”, and “The last section”. Chapters 2–4 open each section with “This section is for…”. In the Introduction, the Chapter 2 overview says the chapter ends with chi-square. After the paired t-test, the t-test section says the section ends there. In Association, the section then turns a correlation into a share of variance. The Look caption for The 5-Level Conceptual Hierarchy of Statistics still describes sample paths in the figure. The citation version is unchanged.
+
 - Key points that only named a term now say what it is and how a beginner gets it. The median is the middle value after the scores are lined up from smallest to largest, including the case of two middle scores, and the same pass covers the mode, the quartiles and the five-number summary, the bandwidth, a parameter, degrees of freedom where a key point only gave a count, and the other slogans in Chapters 1–4. A few terms that were only a name in the prose — population, kurtosis, winsorising, critical value, and the Type I error — now have a short definition at that first mention. The citation version is unchanged.
 
 - The glossary quotes those fuller sentences where the chapter wording changed, and the notation lines for the mean, the sample standard deviation, the interquartile range, the null and the alternative, covariance, and the second moment restate the same wording. The citation version is unchanged.
