@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The glossary quotes those fuller sentences where the chapter wording changed, and the notation lines for the mean, the sample standard deviation, the interquartile range, the null and the alternative, covariance, and the second moment restate the same wording. The citation version is unchanged.
 
+- Fuller definitions now sit in the prose, and Key points boxes keep real formulas and one-line glosses. The median and the mode are defined in the Why, not under word headers in formula boxes. New glossary terms from those definitions are italic on first use. The citation version is unchanged.
+
 - The section label is Look. Look opens with a description of the figure on the page, and of what (a) and (b) show when a figure has two panels. The introduction says that this description is the Look, and that the figure number opens the live demonstration. The citation version is unchanged.
 
 - The introduction’s self-test sentence is written for the reader in hand. Book view keeps “Score 8 or more out of 10 on the end-of-section self-tests to get a collectible bookmark.” The draft PDF says that score is a feature of the online Book view. In Chi-Square Distribution, the line that said this page can drop a residual mark now says the live demonstration can. The citation version is unchanged.

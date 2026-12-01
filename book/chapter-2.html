@@ -88,10 +88,10 @@
 <h3>The 5-Level Conceptual Hierarchy of Statistics</h3>
 <p class="book-subhead">A claim built in levels</p>
 <p class="book-label">Why</p>
-<p>A statistical claim is built in levels. A parameter is a fixed rule of the process. The process produces one outcome. A <em class="key-term">random variable</em> turns that outcome into a number. The distribution is the pattern of those numbers. Inference uses the sample to say something about the parameter you cannot see.</p>
+<p>A statistical claim is built in levels. A parameter is a fixed number that sets the process, such as its mean or a chance of success. It is not computed from the sample. The process produces one outcome. A <em class="key-term">random variable</em> turns that outcome into a number. The distribution is the pattern of those numbers. Inference uses the sample to say something about the parameter you cannot see.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">parameter $\theta$ fixes the process</span><span class="connection-gloss-line">A parameter is a fixed number that sets the process, such as its mean or a chance of success. It is not computed from the sample.</span></li>
+<li><span class="connection-formula-line">parameter $\theta$ fixes the process</span></li>
 <li><span class="connection-formula-line">$$X : \Omega \to \mathbb{R}$$</span><span class="connection-gloss-line">a random variable turns an outcome into a number.</span><span class="connection-symbols-line">X is that number, Ω is the set of outcomes, and ℝ is the real numbers.</span></li>
 <li><span class="connection-formula-line">$$\mu = \mathrm{E}[X],\quad \sigma^2 = \mathrm{Var}(X)$$</span><span class="connection-gloss-line">the mean and the variance of X.</span><span class="connection-symbols-line">E[X] is the expected value, the long-run average, and Var(X) is the average squared deviation from it.</span></li>
 <li><span class="connection-formula-line">$$\bar{X} \pm 1.96 \cdot \frac{s}{\sqrt{M}}$$</span><span class="connection-gloss-line">an interval for the mean from one sample.</span><span class="connection-symbols-line">X̄ is the sample mean, s the sample standard deviation, M how many observations, and 1.96 the normal cutoff for about 95%.</span></li>
@@ -136,12 +136,12 @@
 <h3>Building the Normal Distribution</h3>
 <p class="book-subhead">A curve fixed by center and spread</p>
 <p class="book-label">Why</p>
-<p>Many descriptions of data end by asking whether the shape looks like a familiar smooth curve. The <em class="key-term">normal distribution</em> is one such curve, fixed by a center and a spread. Putting the curve together shows what the model is made of.</p>
+<p>Many descriptions of data end by asking whether the shape looks like a familiar smooth curve. The <em class="key-term">normal distribution</em> is one such curve, fixed by a center and a spread. μ is the mean, the center the curve is balanced around. σ is the standard deviation, its spread, and the area under the curve is 1. Putting the curve together shows what the model is made of.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$</span><span class="connection-gloss-line">the height of the normal curve at x.</span><span class="connection-symbols-line">x is a point on the axis, μ the center, σ the spread, π is pi, and exp is the exponential.</span></li>
-<li><span class="connection-formula-line">$\mu = \text{center}$</span><span class="connection-gloss-line">μ is the mean, the center the normal curve is balanced around.</span></li>
-<li><span class="connection-formula-line">$\sigma = \text{spread}$</span><span class="connection-gloss-line">σ is the standard deviation, the spread of that curve. A larger σ makes a wider curve, and the area under the curve stays 1.</span></li>
+<li><span class="connection-formula-line">$\mu = \text{center}$</span></li>
+<li><span class="connection-formula-line">$\sigma = \text{spread}$</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>(a) is a rising exponential curve, not yet a probability. (b) is that curve once a center, a spread, and area 1 are in it.</p>
@@ -225,7 +225,7 @@
 <p>A coin toss is a <em class="key-term">Bernoulli trial</em>: two outcomes, the same chance of heads every time, and no memory of the tosses before it. The trial and the binomial count are the model in Bernoulli (1713), Ars conjectandi. Count the heads in n tosses and that count is binomial, the sum of those trials. The bars are the exact probabilities.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">$$X_i \sim \mathrm{Bernoulli}(p),\quad P(X_i = 1) = p$$</span><span class="connection-gloss-line">One Bernoulli trial has two outcomes. It is 1, a success, with chance p, and 0 otherwise.</span><span class="connection-symbols-line">Xᵢ is 1 for a success and 0 otherwise, and p is the chance of success.</span></li>
+<li><span class="connection-formula-line">$$X_i \sim \mathrm{Bernoulli}(p),\quad P(X_i = 1) = p$$</span><span class="connection-gloss-line">one trial.</span><span class="connection-symbols-line">Xᵢ is 1 for a success and 0 otherwise, and p is the chance of success.</span></li>
 <li><span class="connection-formula-line">$$X = X_1 + \cdots + X_n \sim \mathrm{Binomial}(n, p)$$</span><span class="connection-gloss-line">the count of successes in n trials.</span><span class="connection-symbols-line">Each Xᵢ is one trial, n is how many, and p is the chance of success on each.</span></li>
 <li><span class="connection-formula-line">$$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$$</span><span class="connection-gloss-line">the chance of exactly k successes.</span><span class="connection-symbols-line">C(n, k) is the number of ways to place those k successes in n trials, and p is the chance of one success.</span></li>
 <li><span class="connection-formula-line">$$\mu = np,\quad \sigma = \sqrt{np(1 - p)}$$</span><span class="connection-gloss-line">the mean and the standard deviation of that count.</span><span class="connection-symbols-line">n is how many trials, and p is the chance of success.</span></li>
@@ -423,19 +423,19 @@
 </div>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>Those sample means settle into a normal shape, and each sample’s $s/\sqrt{n}$ estimates the spread of the means. The spread has its own sampling story. Independent standard normals, squared and added, follow a chi-square curve, and the number of squares is the degrees of freedom.</p>
+<p>Those sample means settle into a normal shape, and each sample’s $s/\sqrt{n}$ estimates the spread of the means. The spread has its own sampling story. Independent standard normals, squared and added, follow a chi-square curve, and the number of squares names that curve.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-chi-square-distribution" data-book-section>
 <h3>Chi-Square Distribution</h3>
 <p class="book-subhead">Squared normals, added up</p>
 <p class="book-label">Why</p>
-<p>Not every sampling story is about a mean. Square independent standard normal draws and add them up; the sum follows a chi-square distribution, the usual sampling model for a variance. The degrees of freedom are how many squares went in: one square spikes at zero, and further squares move the curve to the right. The live demonstration can drop a sum of squared count residuals onto that curve. That mark is still one draw from the sampling distribution, not a test of a model.</p>
+<p>Not every sampling story is about a mean. Square independent standard normal draws and add them up; the sum follows a chi-square distribution, the usual sampling model for a variance. The <em class="key-term">degrees of freedom</em> are how many independent squared standard normals are added. One square spikes at zero, and further squares move the curve to the right. The live demonstration can drop a sum of squared count residuals onto that curve. That mark is still one draw from the sampling distribution, not a test of a model.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\chi^2_\nu = Z_1^2 + \cdots + Z_\nu^2$$</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
 <li><span class="connection-formula-line">$$Z_i \sim N(0, 1),\ \text{independent}$$</span><span class="connection-gloss-line">each draw is a standard normal, and the draws are independent.</span><span class="connection-symbols-line">Zᵢ is one draw, and N(0, 1) has mean 0 and variance 1.</span></li>
-<li><span class="connection-formula-line">$\nu =$ number of squared normals</span><span class="connection-gloss-line">The degrees of freedom, ν, are how many independent squared standard normals are added. That count names which chi-square curve the sum follows.</span></li>
+<li><span class="connection-formula-line">$\nu =$ number of squared normals</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>(a) is one squared standard normal: the curve spikes at zero. (b) adds five squares: the curve moves right, and its mean sits farther along the axis.</p>
@@ -515,12 +515,12 @@
 <h3>Chi-Square Distribution, Recalled</h3>
 <p class="book-subhead">A sum of squares, and its curve</p>
 <p class="book-label">Why</p>
-<p>This is the same curve as in the sampling section: square independent standard normals and add them, and the degrees of freedom are how many squares went in. One square spikes at zero, and further squares move the curve to the right. A sum of squared count residuals can sit on that curve. The mark is still one draw from the sampling distribution. Goodness-of-fit will keep a mark like that and ask whether it sits past a critical value, the cutoff on the curve.</p>
+<p>This is the same curve as in the sampling section: square independent standard normals and add them, and the degrees of freedom are how many squares went in. One square spikes at zero, and further squares move the curve to the right. A sum of squared count residuals can sit on that curve. The mark is still one draw from the sampling distribution. Goodness-of-fit will keep a mark like that and ask whether it sits past the cutoff. The <em class="key-term">critical value</em> is the cutoff on the chi-square curve.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\chi^2_\nu = Z_1^2 + \cdots + Z_\nu^2$$</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
 <li><span class="connection-formula-line">$$Z_i \sim N(0, 1),\ \text{independent}$$</span><span class="connection-gloss-line">each draw is a standard normal, and the draws are independent.</span><span class="connection-symbols-line">Zᵢ is one draw, and N(0, 1) has mean 0 and variance 1.</span></li>
-<li><span class="connection-formula-line">$\nu =$ number of squared normals</span><span class="connection-gloss-line">The degrees of freedom, ν, are how many independent squared standard normals are added. That count names which chi-square curve the sum follows.</span></li>
+<li><span class="connection-formula-line">$\nu =$ number of squared normals</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>The chi-square curve for one square, with one sum of squared count residuals marked on it. The mark is not yet set against a critical value.</p>
@@ -600,11 +600,11 @@
 <h3>From Binomial Counts to Chi-Square</h3>
 <p class="book-subhead">A count, a z, then a chi-square</p>
 <p class="book-label">Why</p>
-<p>A category from a coin or a die is a binomial count. The expected count is np, and the central limit theorem approximates that count with a normal curve. Dividing the error by the binomial standard deviation produces a z score. With two categories the errors are opposites, so the squared z equals Pearson’s chi-square and there is 1 degree of freedom. With more categories the counts are tied, so the degrees of freedom are k − 1, and one squared z is not that category’s Pearson cell: the squared z divides by E(1 − p), and the cell divides by E. The cells add to the chi-square. Cochran’s rule asks that every expected count be at least 5 before those curves are trusted. Pearson’s criterion is Pearson (1900), On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The expected-count check is Cochran (1954), Some methods for strengthening the common χ² tests.</p>
+<p>A category from a coin or a die is a binomial count. The expected count is np, and the central limit theorem approximates that count with a normal curve. Dividing the error by the binomial standard deviation produces a z score: how many standard deviations the observed count sits from the count the model expects. With two categories the errors are opposites, so the squared z equals Pearson’s chi-square and there is 1 degree of freedom. With more categories the counts are tied, so the degrees of freedom are k − 1, and one squared z is not that category’s Pearson cell: the squared z divides by E(1 − p), and the cell divides by E. The cells add to the chi-square. Cochran’s rule asks that every expected count be at least 5 before those curves are trusted. Pearson’s criterion is Pearson (1900), On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. The expected-count check is Cochran (1954), Some methods for strengthening the common χ² tests.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$E_i = np_i$$</span><span class="connection-gloss-line">the count the model expects in category i.</span><span class="connection-symbols-line">n is how many trials, and pᵢ is the model’s chance for that category.</span></li>
-<li><span class="connection-formula-line">$$Z_i = \frac{O_i - E_i}{\sqrt{np_i(1 - p_i)}}$$</span><span class="connection-gloss-line">A z score says how many standard deviations the observed count sits from the count the model expects.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, n how many trials, and pᵢ the category’s chance.</span></li>
+<li><span class="connection-formula-line">$$Z_i = \frac{O_i - E_i}{\sqrt{np_i(1 - p_i)}}$$</span><span class="connection-gloss-line">that count, scaled into a z score.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, n how many trials, and pᵢ the category’s chance.</span></li>
 <li><span class="connection-formula-line">$$\text{Pearson cell} = \frac{(O_i - E_i)^2}{E_i}$$</span><span class="connection-gloss-line">that category’s contribution to the chi-square.</span><span class="connection-symbols-line">Oᵢ is the observed count, and Eᵢ is the expected count.</span></li>
 <li><span class="connection-formula-line">$$\chi^2 = \sum \frac{(O_i - E_i)^2}{E_i},\quad \mathrm{df} = k - 1$$</span><span class="connection-gloss-line">the cells add to a chi-square, with degrees of freedom one less than the categories.</span><span class="connection-symbols-line">Oᵢ is observed, Eᵢ expected, df degrees of freedom, k how many categories, and Σ adds the cells.</span></li>
 <li><span class="connection-formula-line">$$k = 2:\ Z^2 = \chi^2$$</span><span class="connection-gloss-line">with two categories, the squared z equals the chi-square.</span><span class="connection-symbols-line">k is how many categories.</span></li>
@@ -656,8 +656,8 @@
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\chi^2 = \sum \frac{(O_i - E_i)^2}{E_i}$$</span><span class="connection-gloss-line">observed counts against the counts a model expects, added up.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, and Σ adds the categories.</span></li>
 <li><span class="connection-formula-line">$$E_i = np_i \text{ under the model}$$</span><span class="connection-gloss-line">the count the stated model expects.</span><span class="connection-symbols-line">n is the total count, and pᵢ is the model’s chance for category i.</span></li>
-<li><span class="connection-formula-line">$$\mathrm{df} = k - 1$$</span><span class="connection-gloss-line">The degrees of freedom are one less than the number of categories, because the counts are tied: they add to a fixed total.</span><span class="connection-symbols-line">k is how many categories.</span></li>
-<li><span class="connection-formula-line">a large $\chi^2$ falls past the critical value</span><span class="connection-gloss-line">The critical value is the cutoff on the chi-square curve. A statistic past it is surprising if the model is true.</span><span class="connection-symbols-line">χ² is the goodness-of-fit statistic.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{df} = k - 1$$</span><span class="connection-gloss-line">degrees of freedom, one less than the number of categories.</span><span class="connection-symbols-line">k is how many categories.</span></li>
+<li><span class="connection-formula-line">a large $\chi^2$ falls past the critical value</span><span class="connection-gloss-line">the counts are then surprising if the model is true.</span><span class="connection-symbols-line">χ² is the goodness-of-fit statistic.</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>(a) sets the observed counts beside the counts a stated model expects. (b) marks the chi-square from those gaps on the curve, past the critical value.</p>

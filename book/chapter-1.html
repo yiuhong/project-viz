@@ -92,12 +92,11 @@
 <p class="book-subhead">Three kinds of average</p>
 <p class="book-label">Why</p>
 <p>We often describe data by their averages: numerical summaries that answer where the numbers sit. The mean, the median, and the mode are three such answers; they line up when the numbers are roughly balanced, and they pull apart when the shape is not. When they disagree, the next question is what other kinds of average can capture spread and shape, not only center.</p>
+<p>The median is the middle value after the scores are lined up from smallest to largest. When one score sits in the middle, that score is the median. When two scores sit in the middle, the median is their average. The mode is the score that appears most often. When two scores share that highest count, both are modes.</p>
 <p>Where the three marks sit, not only the formula for each, is the first step toward reading a distribution rather than a single number.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\bar{x} = \frac{\sum x_i}{n}$$</span><span class="connection-gloss-line">The mean is the average that adds the scores and divides by how many there are.</span><span class="connection-symbols-line">xᵢ is one score, n is how many, and Σ adds them.</span></li>
-<li><span class="connection-formula-line">median</span><span class="connection-gloss-line">The median is the middle value after the scores are lined up from smallest to largest. When one score sits in the middle, that score is the median. When two scores sit in the middle, the median is their average.</span></li>
-<li><span class="connection-formula-line">mode</span><span class="connection-gloss-line">The mode is the score that appears most often. When two scores share that highest count, both are modes.</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>(a) is a pile of scores with the mean, the median, and the mode on the same mark. (b) is that pile with a right tail, so the three marks no longer agree. Which center would you report for the tailed sample?</p>
@@ -141,13 +140,13 @@
 <h3>Moments</h3>
 <p class="book-subhead">Averages of spread and skew</p>
 <p class="book-label">Why</p>
-<p>There are different types of averages, and in statistics those averages of powers of the values (or of their deviations) are called moments. The mean is the first moment; higher moments give numbers for spread and for skew. Raising the deviations to a higher power, or changing the center and the scale, is what turns that average into the variance, the skewness, or the kurtosis, a number for how heavy the tails are. Those numbers still treat the sample mean as if it were already known, which matters once variance is estimated from the same data.</p>
+<p>A <em class="key-term">deviation</em> is the score minus the mean. There are different types of averages, and in statistics those averages of powers of the values (or of their deviations) are called moments. The mean is the first moment; higher moments give numbers for spread and for skew. Raising the deviations to a higher power, or changing the center and the scale, is what turns that average into the variance, the skewness, or the kurtosis, a number for how heavy the tails are. Those numbers still treat the sample mean as if it were already known, which matters once variance is estimated from the same data.</p>
 <p>Seeing moments as “averages of powers” keeps the idea concrete: you are still summarising the same sample, just asking a richer question of it.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$m_1 = \bar{x}$$</span><span class="connection-gloss-line">the first moment is the mean.</span><span class="connection-symbols-line">m₁ is that moment, and x̄ is the mean.</span></li>
-<li><span class="connection-formula-line">$$m_2 = \frac{\sum (x_i - \bar{x})^2}{n}$$</span><span class="connection-gloss-line">The second moment is the average of the squared deviations from the mean, and so a number for spread. A deviation is the score minus the mean.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
-<li><span class="connection-formula-line">$$m_3 = \frac{\sum (x_i - \bar{x})^3}{n}$$</span><span class="connection-gloss-line">The third moment is the average of the cubed deviations from the mean, and so a number for skew. It is positive when the long tail is on the right.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$m_2 = \frac{\sum (x_i - \bar{x})^2}{n}$$</span><span class="connection-gloss-line">the second moment: an average of squared deviations, a number for spread.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$m_3 = \frac{\sum (x_i - \bar{x})^3}{n}$$</span><span class="connection-gloss-line">the third moment: an average of cubed deviations, a number for skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>(a) is a tight cluster: the mean, a band for the spread, and a curve for the shape. (b) pulls one point out to the right. The spread moves more than the mean.</p>
@@ -191,12 +190,12 @@
 <h3>Bessel’s Correction</h3>
 <p class="book-subhead">Why divide by n − 1</p>
 <p class="book-label">Why</p>
-<p>When we use the data to estimate how spread out they are, the usual average of squared deviations is a little too small, because the sample mean was taken from those same values. Dividing by n − 1 instead of n corrects for that.</p>
+<p>When we use the data to estimate how spread out they are, the usual average of squared deviations is a little too small, because the sample mean was taken from those same values. The sample variance is a number for spread: the average of the squared deviations from the sample mean. Dividing by n − 1 instead of n corrects for using that mean. The <em class="key-term">sample standard deviation</em> is a typical distance from the mean. It is the square root of the sample variance.</p>
 <p>Dividing the sum of squared deviations by n tends to undershoot the true variance. The figure is that difference across many samples from one population, the larger set the samples are drawn from.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}$$</span><span class="connection-gloss-line">The sample variance is a number for spread: the average of the squared deviations from the sample mean. Dividing by n − 1 instead of n corrects for using that mean.</span><span class="connection-symbols-line">xᵢ is one score, x̄ that mean, n how many, and Σ adds them.</span></li>
-<li><span class="connection-formula-line">$$s = \sqrt{s^2}$$</span><span class="connection-gloss-line">The sample standard deviation is a typical distance from the mean. It is the square root of the sample variance.</span><span class="connection-symbols-line">s² is that variance.</span></li>
+<li><span class="connection-formula-line">$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}$$</span><span class="connection-gloss-line">the sample variance. Dividing by n − 1 instead of n corrects for using the sample mean.</span><span class="connection-symbols-line">xᵢ is one score, x̄ that mean, n how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$s = \sqrt{s^2}$$</span><span class="connection-gloss-line">the square root of the sample variance.</span><span class="connection-symbols-line">s² is that variance.</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>Many samples from one population. One running average divides by n, one divides by n − 1, and the dashed line is the true variance. Dividing by n stays a little under that line.</p>
@@ -221,13 +220,13 @@
 </section>
 </div>
 <p class="book-label">Check your understanding</p>
-<ol><li>Why does dividing by (n) tend to produce a variance estimate that is a little too small?</li><li>In your own words, what does Bessel’s correction buy you when you report <em class="key-term">sample standard deviation</em>?</li></ol>
+<ol><li>Why does dividing by (n) tend to produce a variance estimate that is a little too small?</li><li>In your own words, what does Bessel’s correction buy you when you report sample standard deviation?</li></ol>
 </section>
 <a class="book-selftest" id="self-test-center-and-spread" href="../statistics/center_and_spread_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Center and spread</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
 <section class="book-section" id="shape-and-pictures" data-book-section>
 <h2>Shape and pictures</h2>
-<p>The next sub-path turns to shape: a long tail that pulls the averages apart, then pictures of the same pile — histogram and boxplot, fences for unusual points, and a smooth density curve.</p>
+<p>The next sub-path turns to shape: a long tail that pulls the averages apart, then pictures of the same pile — histogram and boxplot, cutoffs for unusual points, and a smooth density curve.</p>
 <section class="book-demo" id="demo-skewed-distribution" data-book-section>
 <h3>Skewed Distribution</h3>
 <p class="book-subhead">When a long tail pulls the mean</p>
@@ -236,7 +235,7 @@
 <p>A single skew number is useful, but the same shape is clearer set beside a normal curve: the density, the box, and the Q–Q plot. A left skew is that picture mirrored.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">$$\mathrm{skew} = \frac{1}{n} \sum \left(\frac{x_i - \bar{x}}{\sigma}\right)^3$$</span><span class="connection-gloss-line">Skew is the average of the cubed deviations from the mean, after each deviation has been divided by the spread. It is positive when the long tail is on the right.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{skew} = \frac{1}{n} \sum \left(\frac{x_i - \bar{x}}{\sigma}\right)^3$$</span><span class="connection-gloss-line">average cubed deviation, after scaling by the spread. Positive when the long tail is on the right.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.</span></li>
 <li><span class="connection-formula-line">$$\sigma^2 = \frac{\sum (x_i - \bar{x})^2}{n}$$</span><span class="connection-gloss-line">the average squared deviation that scales the skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, σ² that average, and Σ adds them.</span></li>
 </ul>
 <p class="book-label">Look</p>
@@ -273,10 +272,11 @@
 <p class="book-subhead">The pile beside the box</p>
 <p class="book-label">Why</p>
 <p>Numbers for center, spread, and skew summarise a shape; pictures show that shape directly. A histogram shows how values pile up; a boxplot packs the center and spread of the same data into a box and whiskers. Reading both together also shows how far a point can sit before it looks unusual against the middle of the data.</p>
+<p>Sort the scores from smallest to largest. The first <em class="key-term">quartile</em>, Q₁, is the value with about a quarter of the scores at or below it. Q₂ is the median. The third quartile, Q₃, is the value with about three quarters of the scores at or below it. The <em class="key-term">five-number summary</em> is the minimum, Q₁, the median, Q₃, and the maximum.</p>
 <p>Reading both together on one sample trains you to match a pile of bars to a five-number story.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">$Q_1$, $Q_2$ (median), $Q_3$</span><span class="connection-gloss-line">Sort the scores from smallest to largest. The first quartile, Q₁, is the value with about a quarter of the scores at or below it. Q₂ is the median. The third quartile, Q₃, is the value with about three quarters of the scores at or below it. The five-number summary is the minimum, Q₁, the median, Q₃, and the maximum.</span><span class="connection-symbols-line">Q₁ is the first quartile, Q₂ the median, and Q₃ the third quartile.</span></li>
+<li><span class="connection-formula-line">$Q_1$, $Q_2$ (median), $Q_3$</span><span class="connection-gloss-line">the first quartile, the median, and the third quartile.</span><span class="connection-symbols-line">About a quarter of the sorted values sit at or below Q₁, and about three quarters at or below Q₃.</span></li>
 <li><span class="connection-formula-line">$$\mathrm{IQR} = Q_3 - Q_1$$</span><span class="connection-gloss-line">The interquartile range is the width of the middle half of the sorted scores: the third quartile minus the first.</span><span class="connection-symbols-line">Q₁ is the first quartile, and Q₃ is the third.</span></li>
 </ul>
 <p class="book-label">Look</p>
@@ -305,19 +305,19 @@
 <ol><li>What does the width of the box (the <em class="key-term">IQR</em>) tell you that the median alone does not?</li><li>Give one advantage of the histogram and one advantage of the boxplot for the same sample.</li></ol>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>Reading both displays together also raises a sharper question: how far can a point sit before it looks <em>unusual</em> against the middle of the data? That is the job of fences and outlier rules.</p>
+<p>Reading both displays together also raises a sharper question: how far can a point sit before it looks <em>unusual</em> against the middle of the data? That is the job of a cutoff for unusual points.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-boxplot-outliers" data-book-section>
 <h3>Boxplot and Outliers</h3>
 <p class="book-subhead">Points past the fence</p>
 <p class="book-label">Why</p>
-<p>Once you can see the middle of the data in a boxplot, the next question is which points sit so far out that they count as unusual. The whiskers mark how far a point can sit from the quartiles before it counts as an outlier; the fence is a multiple of the spread inside the box. Those 1.5 × IQR fences are Tukey (1977), Exploratory data analysis. The histogram’s bars still depend on where the bin edges fall. A smooth curve can follow the same pile without those cuts.</p>
+<p>Once you can see the middle of the data in a boxplot, the next question is which points sit so far out that they count as unusual. The whiskers mark how far a point can sit from the quartiles before it counts as an outlier. The lower <em class="key-term">fence</em> is a cutoff 1.5 times the interquartile range below the first quartile, and the upper fence is the same distance above the third quartile. A point beyond either fence is marked unusual. Those 1.5 × IQR fences are Tukey (1977), Exploratory data analysis. The histogram’s bars still depend on where the bin edges fall. A smooth curve can follow the same pile without those cuts.</p>
 <p>The whiskers stop at the farthest non-outlier; points beyond the fences are flagged.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">$$\text{lower fence} = Q_1 - 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">The lower fence is a cutoff 1.5 times the interquartile range below the first quartile. A point below it is marked unusual.</span><span class="connection-symbols-line">Q₁ is the first quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
-<li><span class="connection-formula-line">$$\text{upper fence} = Q_3 + 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">The upper fence is a cutoff 1.5 times the interquartile range above the third quartile. A point above it is marked unusual.</span><span class="connection-symbols-line">Q₃ is the third quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
+<li><span class="connection-formula-line">$$\text{lower fence} = Q_1 - 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">a point below this is marked unusual.</span><span class="connection-symbols-line">Q₁ is the first quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
+<li><span class="connection-formula-line">$$\text{upper fence} = Q_3 + 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">a point above this is marked unusual.</span><span class="connection-symbols-line">Q₃ is the third quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>One sample in a boxplot. The whiskers stop at the last point inside the fences, and the points past the fences are marked. Keeping a point, winsorising it (replacing it with the value at the fence), or dropping it is a choice the figure does not make.</p>
@@ -356,8 +356,8 @@
 <p>The same smooth curve underlies violin plots, and a half of it is the cloud in a raincloud plot — so once you can read a KDE, those modern displays feel less mysterious.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">$$\hat{f}(x) = \frac{1}{nh} \sum K\left(\frac{x - x_i}{h}\right)$$</span><span class="connection-gloss-line">The smooth density at a place x is an average of the kernels on the points. A kernel is a small weight, highest at its point and falling away as you move off it.</span><span class="connection-symbols-line">x is a place on the axis, xᵢ one point, n how many, h the bandwidth, K the kernel, and Σ adds them.</span></li>
-<li><span class="connection-formula-line">$h$ = bandwidth</span><span class="connection-gloss-line">The bandwidth is how wide each kernel is. A narrow kernel keeps the spikes in the curve, and a wide one flattens them.</span></li>
+<li><span class="connection-formula-line">$$\hat{f}(x) = \frac{1}{nh} \sum K\left(\frac{x - x_i}{h}\right)$$</span><span class="connection-gloss-line">the smooth density at x: average a kernel placed on every point.</span><span class="connection-symbols-line">x is a place on the axis, xᵢ one point, n how many, h the bandwidth, K the kernel, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$h$ = bandwidth</span><span class="connection-gloss-line">how wide each kernel is.</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>Both panels are one bimodal sample, drawn as a histogram with a smooth curve and as a violin. (a) uses a narrow kernel. (b) uses a wide one. A bandwidth between them keeps the main peaks without the extra spikes.</p>
@@ -402,11 +402,11 @@
 <h3>Q–Q Plot</h3>
 <p class="book-subhead">The sample against a reference curve</p>
 <p class="book-label">Why</p>
-<p>A few extreme points are one way a set of numbers can look unusual; another is that the overall shape does not match a familiar reference curve. A Q–Q plot lines the sample’s <em class="key-term">quantiles</em> up against a reference distribution, often the normal. A curve away from the straight line means the sample’s shape and the reference shape differ. That check still describes one sample. The next question is whether another picture could carry the same means, the same spread, and the same correlation.</p>
+<p>A few extreme points are one way a set of numbers can look unusual; another is that the overall shape does not match a familiar reference curve. A Q–Q plot lines the sample’s <em class="key-term">quantiles</em> up against a reference distribution, often the normal. A quantile is the value that cuts off a stated share of a sorted list. The median is the quantile that cuts off half. Each point pairs a sample quantile with the quantile the reference distribution gives for that same share. A curve away from the straight line means the sample’s shape and the reference shape differ. That check still describes one sample. The next question is whether another picture could carry the same means, the same spread, and the same correlation.</p>
 <p>Points near a straight line suggest a good match. It is a last check on whether the description you built fits a familiar model.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
-<li><span class="connection-formula-line">plot (theoretical quantile, sample quantile) for each order statistic</span><span class="connection-gloss-line">A quantile is the value that cuts off a stated share of a sorted list. The median is the quantile that cuts off half. For each place in the sample, lined up from smallest to largest, the plot pairs the sample’s quantile with the quantile the reference distribution gives for that same share.</span><span class="connection-symbols-line">An order statistic is the sample lined up from smallest to largest.</span></li>
+<li><span class="connection-formula-line">plot (theoretical quantile, sample quantile) for each order statistic</span><span class="connection-gloss-line">one point for each sorted place.</span><span class="connection-symbols-line">An order statistic is the sample lined up from smallest to largest.</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>(a) lines a normal sample’s quantiles up against a normal reference, with the histogram in the margin. (b) is a right-skewed sample on the same axes. A bend in one tail is skew. Tails heavier or lighter than normal peel away at both ends.</p>
