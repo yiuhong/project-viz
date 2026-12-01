@@ -4,7 +4,7 @@ A 6×9 inch draft of *Visual Demonstrations of Statistical Concepts*. Book view 
 
 `book/visual-demonstrations.pdf`
 
-The generator reads the live Book view. It does not keep a separate copy of the chapter prose.
+The generator reads the live Book view. It does not keep a separate copy of the chapter prose. A span marked book-only stays on the website. A span marked pdf-only is what this PDF prints in its place.
 
 ## Rebuild
 

@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The introduction’s self-test sentence is written for the reader in hand. Book view keeps “Score 8 or more out of 10 on the end-of-section self-tests to get a collectible bookmark.” The draft PDF says that score is a feature of the online Book view. In Chi-Square Distribution, the line that said this page can drop a residual mark now says the live demonstration can. The citation version is unchanged.
+
 - Figures 3.1.2 and 3.1.3 are two panels of the one demonstration. (a) is the design the caption names: two separate samples, or one difference per person. (b) is the pile of mean differences. The shared caption names both panels, and the list of figures has one entry for each. The citation version is unchanged.
 
 - In the draft PDF, every figure and its caption is centered in the measure. A narrow frame stays at its shared width and sits in the middle. Book view stills stay left-aligned. The citation version is unchanged.

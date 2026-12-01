@@ -117,7 +117,16 @@ function plain(node) {
 
 function sliceInner(html, node) {
     if (!node || node.closeStart == null) return "";
-    return html.slice(node.openEnd, node.closeStart);
+    return forPrint(html.slice(node.openEnd, node.closeStart));
+}
+
+/* Book view and the PDF share the chapter HTML. A span.book-only
+   stays on the website. A span.pdf-only is the wording this PDF
+   prints in its place. Book view hides that span. */
+function forPrint(html) {
+    return html
+        .replace(/<span\b[^>]*\bclass="book-only"[^>]*>[\s\S]*?<\/span>/g, "")
+        .replace(/<span\b[^>]*\bclass="pdf-only"[^>]*>([\s\S]*?)<\/span>/g, "$1");
 }
 
 function findChild(node, tag, className) {
@@ -1232,11 +1241,24 @@ function deroman(value) {
     return total;
 }
 
+function assertPdfIntroduction(blocks) {
+    const intro = blocks.find((block) => block.kind === "h1" && block.navKind === "intro");
+    const para = intro ? blocks[blocks.indexOf(intro) + 1] : null;
+    if (!para || para.kind !== "p") throw new Error("Introduction has no opening paragraph");
+    const text = para.html.replace(/<[^>]+>/g, "");
+    const bookOnly = "Score 8 or more out of 10 on the end-of-section self-tests to get a collectible bookmark.";
+    const pdfLine = "In the online Book view, a score of 8 or more out of 10 on the end-of-section self-tests earns a collectible bookmark.";
+    if (text.includes(bookOnly)) throw new Error("PDF introduction still tells the reader to score a self-test");
+    if (!text.includes(pdfLine)) throw new Error("PDF introduction does not name the Book view self-test");
+    if (/book-only|pdf-only/.test(para.html)) throw new Error("A medium span leaked into the PDF introduction");
+}
+
 async function main() {
     assertBackMatter(ROOT);
     const extras = JSON.parse(await readFile(path.join(HERE, "extra-figures.json"), "utf8"));
     const { blocks, figures, nav } = loadBook(extras);
     if (!figures.length) throw new Error("No figures were found in the book chapters");
+    assertPdfIntroduction(blocks);
     const list = listBlocks(figures, nav);
     prepareBlocks(blocks);
     await mkdir(BUILD, { recursive: true });
