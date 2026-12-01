@@ -112,8 +112,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def allows_notebook(rel: str) -> bool:
-    """Home, Catalog, the tracks player, and Book view (overview and chapters)."""
-    if rel in ("index.html", "catalog.html", "tracks.html", "book/index.html"):
+    """Home, Catalog, the tracks player, and Book view (overview, chapters, and suggested answers)."""
+    if rel in (
+        "index.html",
+        "catalog.html",
+        "tracks.html",
+        "book/index.html",
+        "book/suggested-answers.html",
+    ):
         return True
     return rel.startswith("book/chapter-") and rel.endswith(".html")
 
@@ -763,6 +769,7 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
         "book/chapter-2.html",
         "book/chapter-3.html",
         "book/chapter-4.html",
+        "book/suggested-answers.html",
     ):
         text = read_text(ROOT / name)
         if text is None:
