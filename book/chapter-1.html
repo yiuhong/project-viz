@@ -77,26 +77,28 @@
     <article class="book-doc" aria-label="Book view, Chapter 1, Describing data">
 <header id="describing-data" data-book-section>
 <h1>Chapter 1 – Describing data</h1>
-<h2>Chapter learning goals</h2>
-<p>By the end of this chapter, you should be able to:</p>
-<ul><li>Explain how <em class="key-term">mean</em>, <em class="key-term">median</em>, and <em class="key-term">mode</em> summarise a distribution, and when each is appropriate.</li><li>Connect <em class="key-term">moments</em>, <em class="key-term">skew</em>, and visual summaries (dot plot, boxplot, histogram, KDE) to the shape of data.</li><li>Use <em class="key-term">Q–Q plots</em> and outlier displays to judge how well a sample matches a reference distribution.</li><li>Explain why matching summary statistics (means, SDs, correlation) can still hide different graphs (Anscombe / Datasaurus).</li></ul>
+<h2 class="book-goals">Chapter learning goals</h2>
+<p class="book-goals">By the end of this chapter, you should be able to:</p>
+<ul class="book-goals"><li>Explain how mean, median, and mode summarise a distribution, and when each is appropriate.</li><li>Connect moments, skew, and visual summaries (dot plot, boxplot, histogram, KDE) to the shape of data.</li><li>Use Q–Q plots and outlier displays to judge how well a sample matches a reference distribution.</li><li>Explain why matching summary statistics (means, SDs, correlation) can still hide different graphs (Anscombe / Datasaurus).</li></ul>
 <h2>Why describe data first?</h2>
-<p>Before you test a hypothesis or build a model, you need a clear picture of the numbers in front of you. Descriptive summaries answer three everyday questions: <em>Where do the values sit?</em> <em>How spread out are they?</em> <em>What shape do they make?</em> Those answers are not busywork. They decide whether a mean is a fair summary, whether a long tail is pulling the story, whether a few extreme scores deserve a second look, and — by the end of the chapter — why a matching set of summaries can still hide a different graph.</p>
-<p>In psychology and methods courses, the temptation is to jump straight to testing and inference. Hold off for a moment. A careful description of the sample is the foundation for honest claims later: if the shape is skewed, if outliers crowd one side, or if the sample looks nothing like the reference distribution you assumed, later analyses will be shaky even if the software runs cleanly.</p>
+<p>Before you test a hypothesis or build a model, you need a clear picture of the numbers in front of you. Descriptive summaries answer three everyday questions: <em>Where do the values sit?</em> <em>How spread out are they?</em> <em>What shape do they make?</em> Those answers are not busywork. They decide whether an average is a fair summary, whether a long tail is pulling the story, whether a few extreme scores deserve a second look, and — by the end of the chapter — why a matching set of summaries can still hide a different graph.</p>
+<p>In psychology and methods courses, the temptation is to jump straight to testing and inference. Hold off. A careful description of the sample is the foundation for honest claims later: if the shape is skewed, if outliers crowd one side, or if the sample looks nothing like the reference distribution you assumed, later analyses will be shaky even if the software runs cleanly.</p>
 </header>
 <section class="book-section" id="center-and-spread" data-book-section>
 <h2>Center and spread</h2>
-<p>This first sub-path is about where a set of numbers sits and how wide they are: three kinds of average, moments as averages of spread and skew, and why a <em class="key-term">sample variance</em> divides by n − 1.</p>
+<p>This first sub-path is about where a set of numbers sits and how wide they are: three kinds of average, <em class="key-term">moments</em> as averages of spread and <em class="key-term">skew</em>, and why a <em class="key-term">sample variance</em> divides by n − 1.</p>
 <section class="book-demo" id="demo-mean-mode-median-dot-plot" data-book-section>
 <h3>Mean, Median, and Mode</h3>
 <p class="book-subhead">Three kinds of average</p>
 <p class="book-label">Why</p>
-<p>We often describe data by their averages: numerical summaries that answer where the numbers sit. The mean, the median, and the mode are three such answers; they line up when the numbers are roughly balanced, and they pull apart when the shape is not. When they disagree, the next question is what other kinds of average can capture spread and shape, not only center.</p>
-<p>The median is the middle value after the scores are lined up from smallest to largest. When one score sits in the middle, that score is the median. When two scores sit in the middle, the median is their average. The mode is the score that appears most often. When two scores share that highest count, both are modes.</p>
+<p>We often describe data by their averages: numerical summaries that answer where the numbers sit. The <em class="key-term">mean</em> is the average that adds the scores and divides by how many there are. The <em class="key-term">median</em> is the middle value after the scores are lined up from smallest to largest. When one score sits in the middle, that score is the median. When two scores sit in the middle, the median is their average. The <em class="key-term">mode</em> is the score that appears most often. When two scores share that highest count, both are modes. These three line up when the numbers are roughly balanced, and they pull apart when the shape is not. When they disagree, the next question is what other kinds of average can capture spread and shape, not only center.</p>
 <p>Where the three marks sit, not only the formula for each, is the first step toward reading a distribution rather than a single number.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\bar{x} = \frac{\sum x_i}{n}$$</span><span class="connection-gloss-line">The mean is the average that adds the scores and divides by how many there are.</span><span class="connection-symbols-line">xᵢ is one score, n is how many, and Σ adds them.</span></li>
+<li><span class="connection-formula-line">$$x_{(1)} \le \cdots \le x_{(n)}$$</span><span class="connection-gloss-line">the scores lined up from smallest to largest.</span><span class="connection-symbols-line">$x_{(i)}$ is the i-th score in that order, and n is how many.</span></li>
+<li><span class="connection-formula-line">$$\tilde{x} = x_{((n+1)/2)} \text{ when } n \text{ is odd}$$</span><span class="connection-gloss-line">when one score sits in the middle, that score is the median.</span><span class="connection-symbols-line">$\tilde{x}$ is the median, and $x_{((n+1)/2)}$ is that middle score.</span></li>
+<li><span class="connection-formula-line">$$\tilde{x} = \frac{x_{(n/2)} + x_{(n/2+1)}}{2} \text{ when } n \text{ is even}$$</span><span class="connection-gloss-line">when two scores sit in the middle, the median is their average.</span><span class="connection-symbols-line">$x_{(n/2)}$ and $x_{(n/2+1)}$ are those two middle scores.</span></li>
 </ul>
 <p class="book-label">Look</p>
 <p>(a) is a pile of scores with the mean, the median, and the mode on the same mark. (b) is that pile with a right tail, so the three marks no longer agree. Which center would you report for the tailed sample?</p>
@@ -232,7 +234,7 @@
 <p class="book-subhead">When a long tail pulls the mean</p>
 <p class="book-label">Why</p>
 <p>Not every set of numbers is balanced around its center; a long tail on one side pulls the mean toward itself, so mean, median, and mode sit in different places. That imbalance is skew. A number for skew is useful, but the same shape is easier to see in a picture of how the values pile up and where the middle of the data sits.</p>
-<p>A single skew number is useful, but the same shape is clearer set beside a normal curve: the density, the box, and the Q–Q plot. A left skew is that picture mirrored.</p>
+<p>A single skew number is useful, but the same shape is clearer set beside a normal curve: the density, the box, and the <em class="key-term">Q–Q plot</em>. A left skew is that picture mirrored.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{skew} = \frac{1}{n} \sum \left(\frac{x_i - \bar{x}}{\sigma}\right)^3$$</span><span class="connection-gloss-line">average cubed deviation, after scaling by the spread. Positive when the long tail is on the right.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.</span></li>

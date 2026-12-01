@@ -1129,7 +1129,7 @@ function assertBackMatterPrint(layout, blocks, figures) {
     for (const term of layout.keyTerms) {
         if (term.style !== "italic") throw new Error(`A key term is ${term.style}`);
         if (term.weight !== "400" && term.weight !== "normal") throw new Error(`A key term is weight ${term.weight}`);
-        if (term.bad) throw new Error("A key term is italicised in a heading, label, caption, or formula");
+        if (term.bad) throw new Error("A key term is italicised in a heading, learning goals, label, caption, or formula");
     }
     for (const kind of ["glossary", "notation"]) {
         const pages = layout.pages.filter((page) => page.back === kind);
@@ -1538,7 +1538,7 @@ async function main() {
                     keyTerms: [...document.querySelectorAll("em.key-term")].map((term) => ({
                         style: getComputedStyle(term).fontStyle,
                         weight: String(getComputedStyle(term).fontWeight),
-                        bad: !!term.closest("h1, h2, h3, figcaption, .book-label, .book-subhead, .connection-formula-line, .formula-text"),
+                        bad: !!term.closest("h1, h2, h3, figcaption, .book-goals, .book-label, .book-subhead, .connection-formula-line, .formula-text"),
                     })),
                     citationHits: ((document.querySelector(".copyright") || {}).textContent || "").match(/Version 0\\.1\\.8/g)?.length || 0,
                     preface: (() => {

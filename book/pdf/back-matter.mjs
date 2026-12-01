@@ -39,6 +39,8 @@ export const CHAPTERS = [
             ["$n$", "The number of scores in that set."],
             ["$\\sum$", "Adds the scores, or the terms written after it."],
             ["$\\bar{x}$", "The mean is the average that adds the scores and divides by how many there are."],
+            ["$\\tilde{x}$", "The median. After the scores are lined up from smallest to largest, it is the middle score when the count is odd, and the average of the two middle scores when the count is even."],
+            ["$x_{(i)}$", "The i-th score after the scores are lined up from smallest to largest. The first, x_{(1)}, is the smallest, and x_{(n)} is the largest."],
             ["$s^2$", "The sample variance. Squared deviations from the sample mean are divided by n − 1 rather than by n, which corrects for using that mean."],
             ["$s$", "The sample standard deviation is a typical distance from the mean. It is the square root of the sample variance."],
             ["$\\sigma$", "The spread used to scale a deviation. Its square, σ², is the average squared deviation that scales the skew."],
@@ -50,6 +52,9 @@ export const CHAPTERS = [
         ],
         formulas: [
             ["$$\\bar{x} = \\frac{\\sum x_i}{n}$$", "The mean. Add the scores and divide by how many there are. xᵢ is one score, n is the number of scores, and Σ adds them."],
+            ["$$x_{(1)} \\le \\cdots \\le x_{(n)}$$", "The scores lined up from smallest to largest. The first in this order is the smallest score, and the last is the largest. The median is read from this order."],
+            ["$$\\tilde{x} = x_{((n+1)/2)} \\text{ when } n \\text{ is odd}$$", "When the number of scores is odd, one score sits in the middle. The median is that score."],
+            ["$$\\tilde{x} = \\frac{x_{(n/2)} + x_{(n/2+1)}}{2} \\text{ when } n \\text{ is even}$$", "When the number of scores is even, two scores sit in the middle. The median is their average."],
             ["$$m_2 = \\frac{\\sum (x_i - \\bar{x})^2}{n}$$", "The second moment is the average of the squared deviations from the mean, and so a number for spread. A deviation is the score minus the mean. The mean is the first moment. This average treats the sample mean as if it were already known."],
             ["$$s^2 = \\frac{\\sum (x_i - \\bar{x})^2}{n - 1}$$", "The sample variance. Dividing by n − 1 instead of n corrects for using the sample mean, which was taken from the same values. Dividing by n tends to produce an estimate that is a little too small."],
             ["$$s = \\sqrt{s^2}$$", "The sample standard deviation, the square root of the sample variance."],
@@ -313,14 +318,17 @@ function badOpen(tag, classes, stack) {
         || classes.has("book-still-title")
         || classes.has("book-pane-title")
         || classes.has("book-ref-list")
-        || classes.has("book-still")
+        ||         classes.has("book-still")
         || classes.has("book-subfig")
+        || classes.has("book-goals")
     ) return true;
     return stack.some((item) => item.bad);
 }
 
 /* Text that may carry a first-use italic, and text already wrapped.
-   Headings, labels, formula boxes, captions, and references are neither. */
+   Headings, the chapter learning-goals block, labels, formula boxes,
+   captions, and references are neither. A learning-goals preview is
+   not the sentence that defines the term. */
 function scanRanges(html) {
     const ranges = [];
     const stack = [];
@@ -447,6 +455,11 @@ export function assertBackMatter(root) {
         }
         if (/<h[1-3][^>]*>[^<]*<em class="key-term">/.test(html)) {
             throw new Error(`${chapter.file}: a key term is italicised in a heading`);
+        }
+        for (const goal of html.matchAll(/<([a-z0-9]+)\b[^>]*\bclass="[^"]*\bbook-goals\b[^"]*"[^>]*>[\s\S]*?<\/\1>/gi)) {
+            if (goal[0].includes("key-term")) {
+                throw new Error(`${chapter.file}: a key term is italicised in the learning goals`);
+            }
         }
         for (const entry of chapter.terms) {
             if (!plain.includes(entry.definition)) {

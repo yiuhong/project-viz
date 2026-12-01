@@ -77,16 +77,16 @@
     <article class="book-doc" aria-label="Book view, Chapter 4, Association">
 <section class="book-section" id="association" data-book-section>
 <h1>Chapter 4 – Association</h1>
-<h2>Chapter learning goals</h2>
-<p>By the end of this chapter, you should be able to:</p>
-<ul><li>Explain <em class="key-term">covariance</em> as shared movement in the units of both variables, and <em class="key-term">correlation</em> as that movement on a scale from −1 to 1.</li><li>Explain how <em class="key-term">ordinary least squares</em> chooses the line, and the plane on two predictors, that minimises the squared vertical gaps, and how that fit splits the total <em class="key-term">sum of squares</em> into the part accounted for and the part left over.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an <em class="key-term">analysis of covariance</em>, a 2×2 ANOVA, or a one-way ANOVA.</li><li>Explain how squaring a correlation turns it into a share of variance, and why sums of squares add as variances do, with a positive association widening a sum and narrowing a difference.</li></ul>
+<h2 class="book-goals">Chapter learning goals</h2>
+<p class="book-goals">By the end of this chapter, you should be able to:</p>
+<ul class="book-goals"><li>Explain covariance as shared movement in the units of both variables, and correlation as that movement on a scale from −1 to 1.</li><li>Explain how ordinary least squares chooses the line, and the plane on two predictors, that minimises the squared vertical gaps, and how that fit splits the total sum of squares into the part accounted for and the part left over.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA.</li><li>Explain how squaring a correlation turns it into a share of variance, and why sums of squares add as variances do, with a positive association widening a sum and narrowing a difference.</li></ul>
 <h2>Association</h2>
-<p>This path is for how variables move together, from shared movement to the straight line that minimises squared error, then to the plane that splits the same total into model and error. Coding a predictor as 0 or 1 turns that same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA. The path then turns a correlation into a share of variance. By the end, sum of squares is the same idea as variance, and positive correlation widens a sum and narrows a difference.</p>
+<p>This path is for how variables move together, from shared movement to the straight line that minimises squared error, then to the plane that splits the same total into model and error. Coding a predictor as 0 or 1 turns that same linear model into an <em class="key-term">analysis of covariance</em>, a 2×2 ANOVA, or a one-way ANOVA. The path then turns a <em class="key-term">correlation</em> into a share of variance. By the end, <em class="key-term">sum of squares</em> is the same idea as variance, and positive correlation widens a sum and narrows a difference.</p>
 <section class="book-demo" id="demo-covariance-and-correlation" data-book-section>
 <h3>Covariance and Correlation</h3>
 <p class="book-subhead">Shared movement on a common scale</p>
 <p class="book-label">Why</p>
-<p>When two variables are measured together, a natural question is whether they tend to move in the same direction. Covariance is the average of the products of paired deviations from the two means, using the same n − 1 divisor as the sample variance. It keeps the units of both variables. The correlation divides the covariance by the two standard deviations, so the shared movement lies on a scale from −1 to 1. A positive value means the variables rise together. A negative value means one falls as the other rises. The size of that correlation also has a meaning in units of variance.</p>
+<p>When two variables are measured together, a natural question is whether they tend to move in the same direction. <em class="key-term">Covariance</em> is the average of the products of paired deviations from the two means, using the same n − 1 divisor as the sample variance. It keeps the units of both variables. The correlation divides the covariance by the two standard deviations, so the shared movement lies on a scale from −1 to 1. A positive value means the variables rise together. A negative value means one falls as the other rises. The size of that correlation also has a meaning in units of variance.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{cov}(X, Y) = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}$$</span><span class="connection-gloss-line">shared movement, in the units of both variables.</span><span class="connection-symbols-line">xᵢ and yᵢ are one pair, x̄ and ȳ their means, n how many pairs, and Σ adds the pairs.</span></li>
@@ -116,7 +116,7 @@
 </div>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>Covariance records shared movement in the units of both variables, and correlation puts that movement on a scale from −1 to 1. A straight line through the points is a claim about how one changes with the other. Ordinary least squares chooses the line that minimises the squared vertical gaps.</p>
+<p>Covariance records shared movement in the units of both variables, and correlation puts that movement on a scale from −1 to 1. A straight line through the points is a claim about how one changes with the other. <em class="key-term">Ordinary least squares</em> chooses the line that minimises the squared vertical gaps.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-ols-simple-linear-regression" data-book-section>

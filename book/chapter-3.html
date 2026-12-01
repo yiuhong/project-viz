@@ -77,9 +77,9 @@
     <article class="book-doc" aria-label="Book view, Chapter 3, Comparing means">
 <header id="comparing-means" data-book-section>
 <h1>Chapter 3 – Comparing means</h1>
-<h2>Chapter learning goals</h2>
-<p>By the end of this chapter, you should be able to:</p>
-<ul><li>Explain why an estimated spread gives a t curve heavier tails than a <em class="key-term">z curve</em>, and compare two means when the scores come from separate groups or from the same people.</li><li>Explain <em class="key-term">power</em> as the chance of detecting a real effect, and how a larger effect or a larger sample raises that chance.</li><li>Explain how a comparison of means extends past two groups, and how that variation is partitioned: two factors and their <em class="key-term">interaction</em>, repeated measures that set individual differences aside, and a mixed design that tests a group between people and time within people.</li><li>Read a between-subjects, within-subjects, or mixed design as one linear model (a shared plane, a line for each person, or two cohorts), and state the usual conditions for an F test: <em class="key-term">residuals</em> roughly normal, similar spreads, and independent observations.</li></ul>
+<h2 class="book-goals">Chapter learning goals</h2>
+<p class="book-goals">By the end of this chapter, you should be able to:</p>
+<ul class="book-goals"><li>Explain why an estimated spread gives a t curve heavier tails than a z curve, and compare two means when the scores come from separate groups or from the same people.</li><li>Explain power as the chance of detecting a real effect, and how a larger effect or a larger sample raises that chance.</li><li>Explain how a comparison of means extends past two groups, and how that variation is partitioned: two factors and their interaction, repeated measures that set individual differences aside, and a mixed design that tests a group between people and time within people.</li><li>Read a between-subjects, within-subjects, or mixed design as one linear model (a shared plane, a line for each person, or two cohorts), and state the usual conditions for an F test: residuals roughly normal, similar spreads, and independent observations.</li></ul>
 </header>
 <section class="book-section" id="t-test" data-book-section>
 <h2>t-test</h2>
@@ -88,7 +88,7 @@
 <h3>z-Distribution vs t-Distribution</h3>
 <p class="book-subhead">Estimated spread, heavier tails</p>
 <p class="book-label">Why</p>
-<p>When a mean is compared against a known standard deviation, a z curve is the usual reference. In practice that standard deviation is almost always estimated from the same data, and the extra uncertainty shows up as heavier tails than z. When that estimate of the spread comes out small, the statistic is pushed farther into the tail. Those tails are heavier still in a small sample; that wider curve is the <em class="key-term">t distribution</em>, and it is the reference you will use for the two comparisons that follow. The degrees of freedom are n − 1, one less than the sample size, because the spread was estimated from the same sample.</p>
+<p>When a mean is compared against a known standard deviation, a <em class="key-term">z curve</em> is the usual reference. In practice that standard deviation is almost always estimated from the same data, and the extra uncertainty shows up as heavier tails than z. When that estimate of the spread comes out small, the statistic is pushed farther into the tail. Those tails are heavier still in a small sample; that wider curve is the <em class="key-term">t distribution</em>, and it is the reference you will use for the two comparisons that follow. The degrees of freedom are n − 1, one less than the sample size, because the spread was estimated from the same sample.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$z = \frac{\bar{X} - \mu}{\frac{\sigma}{\sqrt{n}}}$$</span><span class="connection-gloss-line">a sample mean compared with a known spread.</span><span class="connection-symbols-line">X̄ is the sample mean, μ the population mean, σ the known standard deviation, and n the sample size.</span></li>
@@ -216,7 +216,7 @@
 </section>
 <section class="book-section" id="statistical-power" data-book-section>
 <h2>Statistical power</h2>
-<p>This path is for the chance of detecting a real effect, from the definition to how that chance grows. By the end you can say what power is and what a larger effect or sample does to it.</p>
+<p>This path is for the chance of detecting a real effect, from the definition to how that chance grows. By the end you can say what <em class="key-term">power</em> is and what a larger effect or sample does to it.</p>
 <section class="book-demo" id="demo-statistical-power" data-book-section>
 <h3>Statistical Power</h3>
 <p class="book-subhead">The chance of detecting a real effect</p>
@@ -333,7 +333,7 @@
 <h3>From Paired t-Test to RM-ANOVA</h3>
 <p class="book-subhead">Individual differences set aside</p>
 <p class="book-label">Why</p>
-<p>The difference-score standard deviation already has the pre–post correlation built into it. A more positive covariance shrinks s<sub>D</sub>: when scores move together, people who score high at one timepoint tend to score high at the other, so individual change scores stay small — and that smaller s<sub>D</sub> is what feeds Residual. The same positive covariance enlarges SS Subjects, because subject sums of squares track how far each person’s average sits from the grand mean. Together, SS Subjects and Residual make up within-conditions: the scatter around each timepoint mean. By partitioning out those individual differences, the paired t and repeated-measures ANOVA cut noise that an independent test would leave intact. An independent test treats all of within-conditions as residual.</p>
+<p>The difference-score standard deviation already has the pre–post correlation built into it. A more positive covariance shrinks s<sub>D</sub>: when scores move together, people who score high at one timepoint tend to score high at the other, so individual change scores stay small — and that smaller s<sub>D</sub> is what feeds <em class="key-term">Residual</em>. The same positive covariance enlarges SS Subjects, because subject sums of squares track how far each person’s average sits from the grand mean. Together, SS Subjects and Residual make up within-conditions: the scatter around each timepoint mean. By partitioning out those individual differences, the paired t and repeated-measures ANOVA cut noise that an independent test would leave intact. An independent test treats all of within-conditions as residual.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$s_D^2 = s_1^2 + s_2^2 - 2 r s_1 s_2$$</span><span class="connection-gloss-line">the variance of the person-by-person differences.</span><span class="connection-symbols-line">s₁ and s₂ are the standard deviations at the two times, and r is their correlation.</span></li>
@@ -374,7 +374,7 @@
 </div>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>Two timepoints set individual differences aside as one split, subjects and residual, and the squared paired t matches the repeated-measures F. More factors, and designs that mix groups with repeated measures, break the same total into more bricks. A <em class="key-term">main effect</em> is one factor’s own contribution, apart from the interaction. The bricks are each main effect, each interaction, and an error term that matches its stratum.</p>
+<p>Two timepoints set individual differences aside as one split, subjects and residual, and the squared paired t matches the repeated-measures F. More factors, and designs that mix groups with repeated measures, break the same total into more bricks. A <em class="key-term">main effect</em> is one factor’s own contribution, apart from the <em class="key-term">interaction</em>. The bricks are each main effect, each interaction, and an error term that matches its stratum.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-partitioning-sum-of-squares-anova" data-book-section>
