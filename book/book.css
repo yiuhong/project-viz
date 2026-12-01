@@ -13,6 +13,12 @@
  * already use them, including the two-column chapter from 960px.
  */
 
+/* The PDF builder prints span.pdf-only and drops span.book-only.
+   hidden already keeps the PDF sentence off this page. */
+.pdf-only {
+    display: none;
+}
+
 html,
 body.book-page {
     -webkit-text-size-adjust: 100%;

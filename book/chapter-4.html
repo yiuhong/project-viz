@@ -92,8 +92,8 @@
 <li><span class="connection-formula-line">$$\mathrm{cov}(X, Y) = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}$$</span><span class="connection-gloss-line">shared movement, in the units of both variables.</span><span class="connection-symbols-line">xᵢ and yᵢ are one pair, x̄ and ȳ their means, n how many pairs, and Σ adds the pairs.</span></li>
 <li><span class="connection-formula-line">$$r = \frac{\mathrm{cov}(X, Y)}{s_x s_y}$$</span><span class="connection-gloss-line">that shared movement on a scale from −1 to 1.</span><span class="connection-symbols-line">s<sub>x</sub> and s<sub>y</sub> are the two standard deviations.</span></li>
 </ul>
-<p class="book-label">Try this</p>
-<p>Which rectangles add to the covariance, and which subtract?</p>
+<p class="book-label">Look</p>
+<p>Paired scores, each drawn as a rectangle from the two means. Rectangles in the same quadrant add to the covariance. Rectangles in the opposite quadrants subtract.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/covariance_and_correlation.html">
 <span class="book-still-media">
@@ -132,8 +132,8 @@
 <li><span class="connection-formula-line">$$\mathrm{SST} = \mathrm{SSR} + \mathrm{SSE}$$</span><span class="connection-gloss-line">the total sum of squares splits into the part the line accounts for and the part left over.</span><span class="connection-symbols-line">SST is the total, SSR the regression sum of squares, and SSE the error sum of squares.</span></li>
 <li><span class="connection-formula-line">$$R^2 = \frac{\mathrm{SSR}}{\mathrm{SST}}$$</span><span class="connection-gloss-line">the share of the total that the line accounts for.</span><span class="connection-symbols-line">SSR is the regression sum of squares, and SST is the total.</span></li>
 </ul>
-<p class="book-label">Try this</p>
-<p>The line minimises the squared gaps. The second panel is that minimum, over the intercept and the slope.</p>
+<p class="book-label">Look</p>
+<p>(a) is the fitted line, with a square on each vertical gap. (b) is those squared gaps as a surface over the intercept and the slope, and the point where the surface is lowest.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/ols_simple_linear_regression.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -182,8 +182,8 @@
 <li><span class="connection-formula-line">$$\mathrm{SST} = \mathrm{SSM} + \mathrm{SSE}$$</span><span class="connection-gloss-line">the total is the plane’s share plus the leftover.</span><span class="connection-symbols-line">SST is the total sum of squares, SSM the model sum of squares, and SSE the error sum of squares.</span></li>
 <li><span class="connection-formula-line">$$R^2 = \frac{\mathrm{SSM}}{\mathrm{SST}}$$</span><span class="connection-gloss-line">the share of the total that the plane accounts for.</span><span class="connection-symbols-line">SSM is the model sum of squares, and SST is the total.</span></li>
 </ul>
-<p class="book-label">Try this</p>
-<p>The vertical gaps are the part the plane does not close.</p>
+<p class="book-label">Look</p>
+<p>Points above a fitted plane on two predictors. The vertical gaps are the part the plane does not close.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/multiple_regression_sst_ssm_sse.html">
 <span class="book-still-media">
@@ -221,8 +221,8 @@
 <li>both predictors are 0 or 1: a 2×2 ANOVA</li>
 <li><span class="connection-formula-line">$$\hat{Y} = b_0 + b_1 D_1 + b_2 D_2$$</span><span class="connection-gloss-line">dummy codes for three groups, the same fit as a one-way ANOVA.</span><span class="connection-symbols-line">D₁ and D₂ are 0 or 1, b₀ is the reference group’s mean, and each other coefficient is a difference from that mean.</span></li>
 </ul>
-<p class="book-label">Try this</p>
-<p>One binary predictor, then dummy codes for three groups.</p>
+<p class="book-label">Look</p>
+<p>(a) is one continuous predictor and one binary predictor, with a separate slope for each group. (b) is dummy codes for three groups: a mean for each group, the same fit as a one-way ANOVA.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/multiple_regression_anova_equivalence.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -267,8 +267,8 @@
 <li><span class="connection-formula-line">$$R^2 = r^2$$</span><span class="connection-gloss-line">square the correlation and the result is a share of variance.</span><span class="connection-symbols-line">r is the correlation, and R² is that share.</span></li>
 <li><span class="connection-formula-line">$$R^2 = \frac{\mathrm{SS}_{\mathrm{line}}}{\mathrm{SS}_{\mathrm{total}}}$$</span><span class="connection-gloss-line">the same share: the part a straight line accounts for, over the total.</span><span class="connection-symbols-line">SS<sub>line</sub> is the line’s sum of squares, and SS<sub>total</sub> is the total.</span></li>
 </ul>
-<p class="book-label">Try this</p>
-<p>The line’s share of those vertical gaps is the squared correlation.</p>
+<p class="book-label">Look</p>
+<p>A scatter of points, a fitted line, the mean of Y, and the vertical gaps. The line’s share of those gaps is the squared correlation.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/variance_explained.html">
 <span class="book-still-media">
@@ -306,8 +306,8 @@
 <li><span class="connection-formula-line">$$\mathrm{SS}(X + Y) = \mathrm{SS}(X) + \mathrm{SS}(Y) + 2\,\mathrm{SP}(X, Y)$$</span><span class="connection-gloss-line">the same relation for totals rather than averages.</span><span class="connection-symbols-line">SS is a sum of squares, and SP is the sum of products of the paired deviations.</span></li>
 <li><span class="connection-formula-line">$$\mathrm{SS}(X - Y) = \mathrm{SS}(X) + \mathrm{SS}(Y) - 2\,\mathrm{SP}(X, Y)$$</span><span class="connection-gloss-line">a positive sum of products narrows the difference.</span><span class="connection-symbols-line">SS is a sum of squares, and SP is the sum of products of the paired deviations.</span></li>
 </ul>
-<p class="book-label">Try this</p>
-<p>The same positive correlation. Which result is wider, the sum or the difference?</p>
+<p class="book-label">Look</p>
+<p>The same cloud of pairs. (a) projects them onto the sum, X + Y. (b) projects them onto the difference, X − Y. The sum spreads farther than the difference.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/additivity_of_variance.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
