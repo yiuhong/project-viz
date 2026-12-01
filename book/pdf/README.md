@@ -53,6 +53,8 @@ The list of demonstrations is unchanged. The list of figures picks up each new f
 
 Figures 3.1.2 and 3.1.3 were recaptured on 1 Dec 2026 so each still shows the design its caption names. Each demonstration stays one figure, with two panels. (a) is the current independent samples, or the current paired sample, pre to post and the difference. (b) is the sampling-distribution pile. The independent pile is labeled by the heading above the chart, Mean Diff (X̄₂ − X̄₁), because that chart has no axis title. The paired pile keeps its axis titles, Frequency and Sample Mean Difference.
 
+The pile shot waits until that run has finished and the chart has stopped moving. The bars ease in through a short height transition, and the frequency axis eases in after the domain grows, so an early shot leaves the bars hanging above the axis on the opening 0–10 scale. The capture waits until each bar’s rendered height matches its final height and the frequency ticks have stayed still, then removes the page’s resize listener so the screenshot cannot rebuild the chart and start those transitions again. A finished independent pile of 1,000 runs rescales that frequency axis. The paired pile of 100 runs keeps the scale that run settles on.
+
 Refresh the stills, then rebuild. `chapter-1` refreshes only Chapter 1. `chapters` refreshes Chapters 2–4. An optional third argument refreshes one of those slugs.
 
 ```bash

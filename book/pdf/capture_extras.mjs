@@ -411,11 +411,71 @@ async function shot(cdp, selector, file) {
     await saveClip(cdp, selector, file, true);
 }
 
+/* The sampling charts draw each bar with a CSS height transition, and
+   the frequency axis eases in over 300ms. A shot during either one
+   leaves the bars hanging above the axis. The page also rebuilds the
+   chart on resize, which starts both transitions again, so the resize
+   listener is removed before the shot. */
+const RESIZE_GUARD = `(() => {
+    if (window.__pvDropResize) return;
+    const listeners = [];
+    const orig = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, fn, options) {
+        if (type === "resize" && this === window) listeners.push(fn);
+        return orig.call(this, type, fn, options);
+    };
+    window.__pvDropResize = function () {
+        for (const fn of listeners) window.removeEventListener("resize", fn);
+        listeners.length = 0;
+    };
+})()`;
+
+async function pileState(cdp) {
+    return cdp.evaluate(`(() => {
+        const svg = document.querySelector("#sampling-dist-chart svg");
+        if (!svg) return null;
+        const bars = [...svg.querySelectorAll("rect.samp-bar")];
+        const yTicks = [...svg.querySelectorAll("#samp-y-axis .tick text")].map((node) => node.textContent);
+        let mismatch = 0;
+        let running = 0;
+        for (const bar of bars) {
+            const attrH = parseFloat(bar.getAttribute("height")) || 0;
+            const rendered = bar.getBoundingClientRect().height;
+            if (Math.abs(attrH - rendered) > 1.5) mismatch += 1;
+            if (bar.getAnimations().some((anim) => anim.playState === "running")) running += 1;
+        }
+        return { n: bars.length, yTicks, mismatch, running };
+    })()`);
+}
+
+async function waitForPile(cdp, label) {
+    let previous = "";
+    let stable = 0;
+    let last = null;
+    const start = Date.now();
+    while (Date.now() - start < 8000) {
+        const state = await pileState(cdp);
+        last = state;
+        const ticks = state ? JSON.stringify(state.yTicks) : "";
+        const ready = state && state.n > 5 && state.mismatch === 0 && state.running === 0 && ticks === previous && state.yTicks.length > 1;
+        if (ready) {
+            stable += 1;
+            if (stable >= 2) return state;
+        } else {
+            stable = 0;
+        }
+        previous = ticks;
+        await sleep(100);
+    }
+    throw new Error(`Pile did not settle (${label}): ${JSON.stringify(last)}`);
+}
+
 /* Chapters 2–4. One crop per frame, the plot rather than the controls.
    A second file is panel (b) of the same figure. */
 async function captureChapters(cdp, origin, slug) {
     await mkdir(STILLS, { recursive: true });
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: SEED_RANDOM });
+    await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: RESIZE_GUARD });
     await cdp.send("Emulation.setDeviceMetricsOverride", {
         width: 1280,
         height: 1100,
@@ -631,9 +691,11 @@ async function captureChapters(cdp, origin, slug) {
         await shot(cdp, "#distributionChart", path.join(STILLS, "z-vs-t.png"));
     });
 
-    /* The caption names the design. The pile is the second panel.
-       One draw first: the fast run replaces the two samples with a
-       "batch completed" line, and a paired draw can repeat a person. */
+    /* Panel (a) is captured first, from one draw. The pile is captured
+       only after that fast run has finished and the chart has stopped
+       moving. The fast run replaces the independent samples with a
+       "batch completed" line, and a paired draw can repeat a person,
+       so the design still is not taken from the fast run. */
     if (want("independent-t")) jobs.push(async () => {
         await go("/statistics/independent_t_test_simulation.html?teach=1");
         await waitUntil(cdp, `!!document.querySelector("#sample1-display") && !!document.querySelector(".katex")`, "independent math");
@@ -653,7 +715,10 @@ async function captureChapters(cdp, origin, slug) {
         ]`), path.join(STILLS, "independent-t-samples.png"), true);
         await click(cdp, "#btn-draw-all");
         await waitUntil(cdp, `/^1000\\s*\\//.test(document.getElementById("stats-counter").textContent)`, "independent pile");
-        await sleep(400);
+        await waitForPile(cdp, "independent");
+        await cdp.evaluate(`window.__pvDropResize()`);
+        const pile = await waitForPile(cdp, "independent after resize guard");
+        console.log(`independent pile frequency ticks ${pile.yTicks.join(" ")}`);
         await saveBox(cdp, await unionBox(cdp, `[
             document.getElementById("sampling-dist-chart").parentElement.previousElementSibling,
             document.getElementById("sampling-dist-chart").parentElement
@@ -684,8 +749,11 @@ async function captureChapters(cdp, origin, slug) {
         ]`), path.join(STILLS, "paired-t-pairs.png"), true);
         await click(cdp, "#btn-draw-all");
         await waitUntil(cdp, `/^100\\s*\\//.test(document.getElementById("stats-counter").textContent)`, "paired pile");
-        await sleep(400);
-        await shot(cdp, "#sampling-dist-chart svg", path.join(STILLS, "paired-t.png"));
+        await waitForPile(cdp, "paired");
+        await cdp.evaluate(`window.__pvDropResize()`);
+        const pile = await waitForPile(cdp, "paired after resize guard");
+        console.log(`paired pile frequency ticks ${pile.yTicks.join(" ")}`);
+        await saveClip(cdp, "#sampling-dist-chart svg", path.join(STILLS, "paired-t.png"), true);
     });
 
     if (want("power")) jobs.push(async () => {
