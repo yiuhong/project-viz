@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="viz-notebook">
+<head>
+    <script src="../assets/notebook.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book view · Suggested answers - Project Viz</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/book/suggested-answers.html">
+    <meta name="description" content="Suggested answers for the Check your understanding questions in Visual Demonstrations of Statistical Concepts.">
+    <meta property="og:title" content="Book view · Suggested answers - Project Viz">
+    <meta property="og:description" content="Suggested answers for the Check your understanding questions in Visual Demonstrations of Statistical Concepts.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/book/suggested-answers.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Book view · Suggested answers - Project Viz">
+    <meta name="twitter:description" content="Suggested answers for the Check your understanding questions in Visual Demonstrations of Statistical Concepts.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/book/suggested-answers.html">
+    <!-- /site-share -->
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/foundation.css">
+    <link rel="stylesheet" href="../assets/library-nav.css">
+    <link rel="stylesheet" href="../assets/shell.css">
+    <link rel="stylesheet" href="../assets/notebook.css">
+    <link rel="stylesheet" href="book.css">
+</head>
+<body class="book-page">
+    <header class="viz-topbar">
+        <nav aria-label="Library">
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../catalog.html">Catalog</a></li>
+                <li><a href="./">Book view</a></li>
+                <li><a class="about-yiu" rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">About Yiu Hong</a></li>
+            </ul>
+        </nav>
+    </header>
+    <div class="book-shell">
+<nav class="book-menu" aria-label="Table of contents">
+<button type="button" class="book-menu-toggle" id="book-menu-toggle" aria-expanded="true" aria-controls="book-menu-panel" aria-label="Hide table of contents"><span class="book-menu-label">Table of contents</span><span class="book-menu-arrow" aria-hidden="true"></span></button>
+<div id="book-menu-panel"></div>
+</nav>
+<script>
+    (function () {
+        var topbar = document.querySelector(".viz-topbar");
+        if (topbar) {
+            var topbarHeight = topbar.getBoundingClientRect().height;
+            if (topbarHeight > 0) document.documentElement.style.setProperty("--book-menu-top", topbarHeight + "px");
+        }
+        var menu = document.querySelector(".book-menu");
+        var button = document.getElementById("book-menu-toggle");
+        var open = window.matchMedia("(min-width: 960px)").matches;
+        if (!menu || !button) return;
+        menu.classList.toggle("is-collapsed", !open);
+        var shell = document.querySelector(".book-shell");
+        if (shell) shell.classList.toggle("is-menu-collapsed", !open);
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        button.setAttribute("aria-label", open ? "Hide table of contents" : "Show table of contents");
+    })();
+</script>
+<script src="book.js"></script>
+    <article class="book-doc" aria-label="Book view, Suggested answers">
+<header data-book-section>
+<h1 id="suggested-answers">Suggested answers</h1>
+<p>Suggestions for the Check your understanding questions, grouped under the chapter and section where they appear. Another good answer can also be right.</p>
+</header>
+<section class="book-section" id="answers-chapter-1" data-book-section>
+<h2>Chapter 1 – Describing data</h2>
+<section class="book-section" id="answers-1-1" data-book-section>
+<h3 class="back-section">1.1 Center and spread</h3>
+<h3 class="book-check-title" id="check-1">Check 1</h3>
+<p class="answer-item">(a) The mean. A long tail on the right pulls the mean toward itself, so the mean sits farthest into that tail. The mode stays with the most frequent value, and the median stays at the middle after sorting.</p>
+<p class="answer-item">(b) One example is a study of household income. A few very high incomes pull the mean above what most households earn, so the median is a fairer picture of a typical household. Another good example can also be right.</p>
+<h3 class="book-check-title" id="check-2">Check 2</h3>
+<p class="answer-item">(a) The second moment is an average of squared deviations from the mean, a number for spread, while the first moment is only the mean.</p>
+<p class="answer-item">(b) The mean in that formula was taken from the same scores. Treating it as already known makes the average of squared deviations a little too small once you use it to estimate how spread out the population is.</p>
+<h3 class="book-check-title" id="check-3">Check 3</h3>
+<p class="answer-item">(a) The deviations are measured from the sample mean, which was taken from those same values, so the sum of squared deviations is a little too small. Dividing that sum by n keeps the estimate under the true variance.</p>
+<p class="answer-item">(b) It corrects for using the sample mean, by dividing by n − 1 instead of n. The sample standard deviation you report is the square root of that corrected variance, so it is less likely to undershoot the spread.</p>
+</section>
+<section class="book-section" id="answers-1-2" data-book-section>
+<h3 class="back-section">1.2 Shape and pictures</h3>
+<h3 class="book-check-title" id="check-4">Check 4</h3>
+<p class="answer-item">(a) To the right of the median, toward the long tail. The tail pulls the mean toward itself.</p>
+<p class="answer-item">(b) Most of the scores can sit well away from that mean. A single mean then sounds like a typical value when the long tail is what pulled it there.</p>
+<h3 class="book-check-title" id="check-5">Check 5</h3>
+<p class="answer-item">(a) The median is one point, the middle after sorting. The width of the box is the interquartile range, the width of the middle half, so it says how spread out that half is.</p>
+<p class="answer-item">(b) A histogram shows how the values pile up. A boxplot packs the center and the spread into a box and whiskers, which makes the middle of the same sample easy to see. Another pair of advantages can also be right.</p>
+<h3 class="book-check-title" id="check-6">Check 6</h3>
+<p class="answer-item">(a) From the first quartile, step down 1.5 times the interquartile range. From the third quartile, step up by the same distance. A point outside those fences is marked unusual.</p>
+<p class="answer-item">(b) It flags a score that sits far from the middle of this sample. Keeping it, winsorising it, or dropping it is still a choice, and a point outside the fence can be a real score rather than a mistake.</p>
+<h3 class="book-check-title" id="check-7">Check 7</h3>
+<p class="answer-item">(a) A histogram’s bars move when the bin edges move, even though the numbers have not. The smooth curve follows the same pile without those cuts.</p>
+<p class="answer-item">(b) The curve flattens. A bandwidth that is much too wide smooths the spikes away, including peaks that are really in the sample.</p>
+</section>
+<section class="book-section" id="answers-1-3" data-book-section>
+<h3 class="back-section">1.3 Same summaries, different graphs</h3>
+<h3 class="book-check-title" id="check-8">Check 8</h3>
+<p class="answer-item">(a) The sample’s right tail is longer than the normal reference, so the points bend upward there. Those high quantiles stretch farther than the reference shape.</p>
+<p class="answer-item">(b) A boxplot and its fences flag points far from the middle of this sample. A Q–Q plot asks whether the sample’s shape matches a reference curve. One does not replace the other: a sample can match the middle of a box and still bend away from the reference line.</p>
+<h3 class="book-check-title" id="check-9">Check 9</h3>
+<p class="answer-item">(a) The summaries: the means, the standard deviations, and the correlation. Anscombe’s quartet keeps that set fixed across four graphs, and the Datasaurus dozen holds a set of those summaries fixed across further shapes. The scatter plots change.</p>
+<p class="answer-item">(b) The pictures can still differ. A noisy line, a curve, a line with one outlier, and a cloud with one distant point can share those summaries. When the averages match, the graph is still part of the description.</p>
+</section>
+</section>
+    </article>
+    </div>
+
+    <footer id="footer" class="viz-section viz-section--alt">
+        <div class="inner">
+            <ul class="menu">
+                <li><a rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">Yiu Hong Ko</a> · <a href="mailto:yiuhong.ko@gmail.com">yiuhong.ko@gmail.com</a> · <a href="https://orcid.org/0000-0003-4436-0166" aria-label="ORCID iD 0000-0003-4436-0166">ORCID</a></li>
+                <li>Content <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="../LICENSE-CODE">MIT</a></li>
+                <li><a href="../cite.html">Cite &amp; reuse</a></li>
+                <li><a class="book-pdf-link" href="visual-demonstrations.pdf">Download PDF</a></li>
+                <li><a href="../license.html">Licenses</a></li>
+                <li><a href="../CHANGELOG.md">Changelog</a></li>
+                <li><a href="../CONTRIBUTING.md">Contribute</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
+                <li>Version <span data-site-field="version">0.1.8</span> · Updated <time datetime="2026-11-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 November 2026</time></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
