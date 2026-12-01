@@ -18,35 +18,44 @@ export const CHAPTERS = [
         file: "book/chapter-1.html",
         title: "Chapter 1 – Describing data",
         terms: [
-            { term: "mean", pattern: "\\bmean\\b", flags: "i", definition: "add the scores and divide by how many." },
-            { term: "median", pattern: "\\bmedian\\b", flags: "i", definition: "middle after sorting" },
-            { term: "mode", pattern: "\\bmode\\b", flags: "i", definition: "most frequent value" },
+            { term: "mean", pattern: "\\bmean\\b", flags: "i", definition: "The mean is the average that adds the scores and divides by how many there are." },
+            { term: "median", pattern: "\\bmedian\\b", flags: "i", definition: "The median is the middle value after the scores are lined up from smallest to largest. When one score sits in the middle, that score is the median. When two scores sit in the middle, the median is their average." },
+            { term: "mode", pattern: "\\bmode\\b", flags: "i", definition: "The mode is the score that appears most often. When two scores share that highest count, both are modes." },
+            { term: "deviation", pattern: "\\bdeviations?\\b", flags: "i", definition: "A deviation is the score minus the mean." },
             { term: "moment", pattern: "\\bmoments?\\b", flags: "i", definition: "averages of powers of the values (or of their deviations) are called moments." },
-            { term: "sample variance", pattern: "sample variance", flags: "i", definition: "Dividing by n − 1 instead of n corrects for using the sample mean." },
-            { term: "sample standard deviation", pattern: "sample standard deviation", flags: "i", definition: "the square root of the sample variance." },
+            { term: "sample variance", pattern: "sample variance", flags: "i", definition: "The sample variance is a number for spread: the average of the squared deviations from the sample mean. Dividing by n − 1 instead of n corrects for using that mean." },
+            { term: "sample standard deviation", pattern: "sample standard deviation", flags: "i", definition: "The sample standard deviation is a typical distance from the mean. It is the square root of the sample variance." },
             { term: "skew", pattern: "\\bskew\\b", flags: "i", definition: "a long tail on one side pulls the mean toward itself, so mean, median, and mode sit in different places. That imbalance is skew." },
-            { term: "interquartile range", pattern: "\\bIQR\\b", definition: "the interquartile range, the width of the middle half." },
+            { term: "quartile", pattern: "\\bquartiles?\\b", flags: "i", definition: "The first quartile, Q₁, is the value with about a quarter of the scores at or below it." },
+            { term: "five-number summary", pattern: "five-number summary", definition: "The five-number summary is the minimum, Q₁, the median, Q₃, and the maximum." },
+            { term: "interquartile range", pattern: "\\bIQR\\b", definition: "The interquartile range is the width of the middle half of the sorted scores: the third quartile minus the first." },
+            { term: "fence", pattern: "\\bfences?\\b", flags: "i", definition: "The lower fence is a cutoff 1.5 times the interquartile range below the first quartile, and the upper fence is the same distance above the third quartile." },
             { term: "kernel density estimate", pattern: "kernel density estimate", flags: "i", definition: "A kernel density estimate sets a small kernel on each point and adds those kernels, so the same pile becomes a smooth curve." },
-            { term: "quantile", pattern: "\\bquantiles?\\b", flags: "i", definition: "A quantile is the value that cuts off a given share." },
+            { term: "quantile", pattern: "\\bquantiles?\\b", flags: "i", definition: "A quantile is the value that cuts off a stated share of a sorted list." },
             { term: "Q–Q plot", pattern: "Q–Q plots?", flags: "i", definition: "A Q–Q plot lines the sample’s quantiles up against a reference distribution, often the normal." },
         ],
         symbols: [
             ["$x_i$", "One score in the set being summarised."],
             ["$n$", "The number of scores in that set."],
             ["$\\sum$", "Adds the scores, or the terms written after it."],
-            ["$\\bar{x}$", "The mean: the scores added together and divided by how many there are."],
+            ["$\\bar{x}$", "The mean is the average that adds the scores and divides by how many there are."],
+            ["$\\tilde{x}$", "The median. After the scores are lined up from smallest to largest, it is the middle score when the count is odd, and the average of the two middle scores when the count is even."],
+            ["$x_{(i)}$", "The i-th score after the scores are lined up from smallest to largest. The first, x_{(1)}, is the smallest, and x_{(n)} is the largest."],
             ["$s^2$", "The sample variance. Squared deviations from the sample mean are divided by n − 1 rather than by n, which corrects for using that mean."],
-            ["$s$", "The sample standard deviation, the square root of the sample variance."],
+            ["$s$", "The sample standard deviation is a typical distance from the mean. It is the square root of the sample variance."],
             ["$\\sigma$", "The spread used to scale a deviation. Its square, σ², is the average squared deviation that scales the skew."],
             ["$Q_1$", "The first quartile. About a quarter of the sorted values sit at or below it."],
             ["$Q_3$", "The third quartile. About three quarters of the sorted values sit at or below it."],
-            ["$\\mathrm{IQR}$", "The interquartile range, the width of the middle half. It equals Q₃ − Q₁."],
+            ["$\\mathrm{IQR}$", "The interquartile range is the width of the middle half of the sorted scores. It equals the third quartile minus the first, Q₃ − Q₁."],
             ["$h$", "The bandwidth: how wide each kernel is. A narrow kernel keeps the spikes in the density, and a wide one flattens them."],
             ["$K$", "The kernel placed on each point. Its shape — Gaussian, Epanechnikov, or boxcar — is how the weights fall away from that point."],
         ],
         formulas: [
             ["$$\\bar{x} = \\frac{\\sum x_i}{n}$$", "The mean. Add the scores and divide by how many there are. xᵢ is one score, n is the number of scores, and Σ adds them."],
-            ["$$m_2 = \\frac{\\sum (x_i - \\bar{x})^2}{n}$$", "The second moment: an average of squared deviations from the mean, and so a number for spread. The mean is the first moment. This average treats the sample mean as if it were already known."],
+            ["$$x_{(1)} \\le \\cdots \\le x_{(n)}$$", "The scores lined up from smallest to largest. The first in this order is the smallest score, and the last is the largest. The median is read from this order."],
+            ["$$\\tilde{x} = x_{((n+1)/2)} \\text{ when } n \\text{ is odd}$$", "When the number of scores is odd, one score sits in the middle. The median is that score."],
+            ["$$\\tilde{x} = \\frac{x_{(n/2)} + x_{(n/2+1)}}{2} \\text{ when } n \\text{ is even}$$", "When the number of scores is even, two scores sit in the middle. The median is their average."],
+            ["$$m_2 = \\frac{\\sum (x_i - \\bar{x})^2}{n}$$", "The second moment is the average of the squared deviations from the mean, and so a number for spread. A deviation is the score minus the mean. The mean is the first moment. This average treats the sample mean as if it were already known."],
             ["$$s^2 = \\frac{\\sum (x_i - \\bar{x})^2}{n - 1}$$", "The sample variance. Dividing by n − 1 instead of n corrects for using the sample mean, which was taken from the same values. Dividing by n tends to produce an estimate that is a little too small."],
             ["$$s = \\sqrt{s^2}$$", "The sample standard deviation, the square root of the sample variance."],
             ["$$\\mathrm{skew} = \\frac{1}{n} \\sum \\left(\\frac{x_i - \\bar{x}}{\\sigma}\\right)^3$$", "The average cubed deviation, after each deviation has been scaled by the spread. The value is positive when the long tail is on the right. That tail pulls the mean toward itself, so the mean, the median, and the mode sit in different places."],
@@ -58,7 +67,7 @@ export const CHAPTERS = [
         file: "book/chapter-2.html",
         title: "Chapter 2 – Probability & sampling",
         terms: [
-            { term: "parameter", pattern: "\\bparameters?\\b", flags: "i", definition: "A parameter is a fixed rule of the process." },
+            { term: "parameter", pattern: "\\bparameters?\\b", flags: "i", definition: "A parameter is a fixed number that sets the process, such as its mean or a chance of success. It is not computed from the sample." },
             { term: "random variable", pattern: "random variables?", flags: "i", definition: "A random variable turns that outcome into a number." },
             { term: "distribution", pattern: "\\bdistributions?\\b", flags: "i", definition: "The distribution is the pattern of those numbers." },
             { term: "inference", pattern: "\\binference\\b", flags: "i", definition: "Inference uses the sample to say something about the parameter you cannot see." },
@@ -69,6 +78,8 @@ export const CHAPTERS = [
             { term: "standard error", pattern: "standard errors?", flags: "i", definition: "The spread of those means is the standard error, $\\sigma/\\sqrt{n}$, so a larger sample pulls them in tighter." },
             { term: "central limit theorem", pattern: "central limit theorem", flags: "i", definition: "As each sample gets larger, that distribution of means settles toward a normal curve, whatever shape the raw observations had. The central limit theorem is that statement about means." },
             { term: "chi-square", pattern: "chi-square", flags: "i", definition: "Square independent standard normal draws and add them up; the sum follows a chi-square distribution, the usual sampling model for a variance." },
+            { term: "degrees of freedom", pattern: "degrees of freedom", flags: "i", definition: "The degrees of freedom are how many independent squared standard normals are added." },
+            { term: "critical value", pattern: "critical values?", flags: "i", definition: "The critical value is the cutoff on the chi-square curve." },
             { term: "confidence interval", pattern: "confidence intervals?", flags: "i", definition: "A confidence interval is a range computed from a sample. In the target analogy the unknown value stays fixed and each interval is a shot, so the stated percentage describes the procedure over many samples — not the chance that this one interval covers that value." },
             { term: "goodness-of-fit", pattern: "goodness-of-fit", flags: "i", definition: "Pearson’s goodness-of-fit test compares observed counts with the counts a stated model expects." },
             { term: "test of independence", pattern: "test of independence", flags: "i", definition: "A test of independence builds those expected counts from the sample’s own row and column totals." },
@@ -113,10 +124,13 @@ export const CHAPTERS = [
             { term: "z curve", pattern: "z curve", flags: "i", definition: "When a mean is compared against a known standard deviation, a z curve is the usual reference." },
             { term: "t distribution", pattern: "t distribution", flags: "i", definition: "Those tails are heavier still in a small sample; that wider curve is the t distribution, and it is the reference you will use for the two comparisons that follow." },
             { term: "independent-samples t-test", pattern: "independent-samples t-test", flags: "i", definition: "An independent-samples t-test asks whether the two group means differ by more than you would expect from the spread within the groups, using a t curve whose standard error combines those two spreads." },
+            { term: "pooled variance", pattern: "pooled variance", flags: "i", definition: "The pooled variance is one spread for both groups, each group variance weighted by one less than its sample size." },
             { term: "paired design", pattern: "paired design", flags: "i", definition: "In a paired design, the two scores from each person become one difference." },
             { term: "power", pattern: "\\bpower\\b", flags: "i", definition: "Power is the chance of detecting an effect that is really there: the share of that alternative distribution that lands beyond the null cutoff." },
-            { term: "null", pattern: "\\bnull\\b", flags: "i", definition: "H₀ is the null, no effect, and H₁ is the alternative, a real effect." },
+            { term: "null", pattern: "\\bnull\\b", flags: "i", definition: "H₀, the null, is the claim that there is no effect. H₁, the alternative, is the claim that there is a real effect." },
             { term: "ANOVA", pattern: "\\bANOVA\\b", definition: "ANOVA asks the same kind of question when there may be more than two means: is the variation among group means large relative to the variation left inside groups?" },
+            { term: "main effect", pattern: "main effects?", flags: "i", definition: "A main effect is one factor’s own contribution, apart from the interaction." },
+            { term: "Type I error", pattern: "Type I errors?", definition: "The Type I error is the chance of declaring an effect when there is none." },
             { term: "interaction", pattern: "\\binteractions?\\b", flags: "i", definition: "the interaction is the pattern that appears only in the combination." },
             { term: "residual", pattern: "\\bresiduals?\\b", flags: "i", definition: "Those lines and planes leave a residual, the part the fit does not explain" },
         ],
@@ -129,8 +143,8 @@ export const CHAPTERS = [
             ["$\\mathrm{SE}$", "The standard error of the difference between two means. It combines the spreads within the groups."],
             ["$s_p^2$", "The pooled variance: the two group variances combined, each weighted by one less than its sample size."],
             ["$\\bar{d}$", "The mean of the person-by-person differences. Each difference is one person’s later score minus that person’s earlier score."],
-            ["$H_0$", "The null, no effect. A significance cutoff is set on the sampling distribution that holds when the null is true."],
-            ["$H_1$", "The alternative, a real effect. It shifts the sampling distribution of the test statistic away from the null."],
+            ["$H_0$", "The null is the claim that there is no effect. A significance cutoff is set on the sampling distribution that holds when the null is true."],
+            ["$H_1$", "The alternative is the claim that there is a real effect. It shifts the sampling distribution of the test statistic away from the null."],
             ["$\\mathrm{MS}$", "A mean square: a sum of squares divided by its degrees of freedom."],
             ["$F$", "A ratio of mean squares. Variation among means is compared with variation left inside the groups, or with the error term that matches the effect."],
         ],
@@ -151,10 +165,12 @@ export const CHAPTERS = [
         file: "book/chapter-4.html",
         title: "Chapter 4 – Association",
         terms: [
-            { term: "covariance", pattern: "\\bcovariance\\b", flags: "i", definition: "Covariance records that shared movement in the units of both variables" },
-            { term: "correlation", pattern: "\\bcorrelations?\\b", flags: "i", definition: "dividing by the two standard deviations turns the record into a correlation on a scale from negative one to one." },
+            { term: "covariance", pattern: "\\bcovariance\\b", flags: "i", definition: "Covariance is the average of the products of paired deviations from the two means, using the same n − 1 divisor as the sample variance. It keeps the units of both variables." },
+            { term: "correlation", pattern: "\\bcorrelations?\\b", flags: "i", definition: "The correlation divides the covariance by the two standard deviations, so the shared movement lies on a scale from −1 to 1. A positive value means the variables rise together. A negative value means one falls as the other rises." },
             { term: "ordinary least squares", pattern: "ordinary least squares", flags: "i", definition: "Ordinary least squares chooses the intercept and the slope that make the squared vertical gaps as small as they can be." },
-            { term: "error sum of squares", pattern: "error sum of squares", flags: "i", definition: "That minimum is the error sum of squares." },
+            { term: "intercept", pattern: "\\bintercepts?\\b", flags: "i", definition: "The intercept is the outcome the line gives when the predictor is 0." },
+            { term: "dummy code", pattern: "dummy codes?", flags: "i", definition: "Dummy codes are 0 or 1 labels for group membership." },
+            { term: "error sum of squares", pattern: "error sum of squares", flags: "i", definition: "The error sum of squares is the smallest sum of squared vertical gaps between the outcomes and the line." },
             { term: "sum of squares", pattern: "sums? of squares", flags: "i", definition: "Sum of squares is simply another way to measure deviation — the same idea as variance, kept as a total rather than an average." },
             { term: "R²", pattern: "R²", definition: "That square is the same kind of share the linear model calls R²: the proportion of variance in one variable that a straight-line relationship with the other accounts for." },
             { term: "analysis of covariance", pattern: "analysis of covariance", flags: "i", definition: "Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes." },
@@ -170,7 +186,7 @@ export const CHAPTERS = [
             ["$\\mathrm{SSE}$", "The error sum of squares: the sum of squared vertical gaps that the line or the plane does not close. The least-squares fit makes this sum as small as it can be."],
             ["$\\mathrm{SSM}$", "The model sum of squares for a plane: squared distances from the fitted values to the mean of the outcome, the part the plane accounts for."],
             ["$R^2$", "The share of the total sum of squares that the line or the plane accounts for. Squaring a correlation produces the same kind of share for a straight line."],
-            ["$\\mathrm{Cov}$", "The covariance: shared movement of two variables, kept in the units of both. A positive covariance widens the variance of a sum and narrows the variance of a difference."],
+            ["$\\mathrm{Cov}$", "The covariance is the average of the products of paired deviations from the two means, kept in the units of both variables. A positive covariance widens the variance of a sum and narrows the variance of a difference."],
             ["$\\mathrm{SP}$", "The sum of products of the paired deviations. Sums of squares follow the same relation as variances, with this sum of products in the place of the covariance."],
         ],
         formulas: [
@@ -302,14 +318,17 @@ function badOpen(tag, classes, stack) {
         || classes.has("book-still-title")
         || classes.has("book-pane-title")
         || classes.has("book-ref-list")
-        || classes.has("book-still")
+        ||         classes.has("book-still")
         || classes.has("book-subfig")
+        || classes.has("book-goals")
     ) return true;
     return stack.some((item) => item.bad);
 }
 
 /* Text that may carry a first-use italic, and text already wrapped.
-   Headings, labels, formula boxes, captions, and references are neither. */
+   Headings, the chapter learning-goals block, labels, formula boxes,
+   captions, and references are neither. A learning-goals preview is
+   not the sentence that defines the term. */
 function scanRanges(html) {
     const ranges = [];
     const stack = [];
@@ -436,6 +455,11 @@ export function assertBackMatter(root) {
         }
         if (/<h[1-3][^>]*>[^<]*<em class="key-term">/.test(html)) {
             throw new Error(`${chapter.file}: a key term is italicised in a heading`);
+        }
+        for (const goal of html.matchAll(/<([a-z0-9]+)\b[^>]*\bclass="[^"]*\bbook-goals\b[^"]*"[^>]*>[\s\S]*?<\/\1>/gi)) {
+            if (goal[0].includes("key-term")) {
+                throw new Error(`${chapter.file}: a key term is italicised in the learning goals`);
+            }
         }
         for (const entry of chapter.terms) {
             if (!plain.includes(entry.definition)) {
