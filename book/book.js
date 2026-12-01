@@ -183,6 +183,32 @@
                         ["answers-1-2", "1.2 Shape and pictures"],
                         ["answers-1-3", "1.3 Same summaries, different graphs"]
                     ]
+                },
+                {
+                    id: "answers-chapter-2",
+                    title: "Chapter 2 – Probability & sampling",
+                    sections: [
+                        ["answers-2-1", "2.1 From process to distribution"],
+                        ["answers-2-2", "2.2 Counts, arrivals, and the board"],
+                        ["answers-2-3", "2.3 Sampling distributions and intervals"],
+                        ["answers-2-4", "2.4 From chi-square to goodness-of-fit"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-3",
+                    title: "Chapter 3 – Comparing means",
+                    sections: [
+                        ["answers-3-1", "3.1 t-test"],
+                        ["answers-3-2", "3.2 Statistical power"],
+                        ["answers-3-3", "3.3 ANOVA"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-4",
+                    title: "Chapter 4 – Association",
+                    sections: [
+                        ["answers-4-1", "4.1 Association"]
+                    ]
                 }
             ]
         }

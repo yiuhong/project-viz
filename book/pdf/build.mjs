@@ -204,34 +204,53 @@ function answersBlocks() {
     walkAnswers(article.children, html, blocks);
     const ids = [];
     for (const block of blocks) {
-        const found = /id="(check-\d+)"/.exec(block.html);
+        const found = /id="(check-\d+(?:-\d+)?)"/.exec(block.html);
         if (found) ids.push(found[1]);
     }
-    const expect = Array.from({ length: 9 }, (_, index) => `check-${index + 1}`);
+    const expect = expectedCheckAnchors();
     if (ids.join(",") !== expect.join(",")) {
         throw new Error(`Suggested answers checks are ${ids.join(", ")}, expected ${expect.join(", ")}`);
     }
     const answers = blocks.filter((block) => block.kind === "answer");
-    if (answers.length !== 18) throw new Error(`Suggested answers has ${answers.length} answers, expected 18`);
+    if (answers.length !== expect.length * 2) {
+        throw new Error(`Suggested answers has ${answers.length} answers, expected ${expect.length * 2}`);
+    }
     if (blocks.some((block) => block.html.includes("key-term"))) {
         throw new Error("Suggested answers italicises a glossary term");
     }
-    const chapter = readFileSync(path.join(ROOT, "book/chapter-1.html"), "utf8");
-    for (let index = 1; index <= 9; index += 1) {
-        if (!chapter.includes(`<p class="book-check-title">Check ${index}</p>`)) {
-            throw new Error(`Chapter 1 is missing Check ${index}`);
+    const counts = [9, 15, 12, 6];
+    counts.forEach((count, chapterIndex) => {
+        const chapter = chapterIndex + 1;
+        const file = readFileSync(path.join(ROOT, `book/chapter-${chapter}.html`), "utf8");
+        if ((file.match(/book-check-pointer/g) || []).length !== count) {
+            throw new Error(`Chapter ${chapter} does not have one pointer under each check`);
         }
-        if (!chapter.includes(`href="suggested-answers.html#check-${index}"`)) {
-            throw new Error(`Chapter 1 Check ${index} does not link to the Book view answers`);
+        if ((file.match(/<h2>Chapter wrap<\/h2>/g) || []).length !== 1) {
+            throw new Error(`Chapter ${chapter} is missing its chapter wrap`);
         }
-        if (!chapter.includes(`href="#check-${index}"`)) {
-            throw new Error(`Chapter 1 Check ${index} does not link to the PDF answers`);
+        for (let index = 1; index <= count; index += 1) {
+            const anchor = chapter === 1 ? `check-${index}` : `check-${chapter}-${index}`;
+            if (!file.includes(`<p class="book-check-title">Check ${index}</p>`)) {
+                throw new Error(`Chapter ${chapter} is missing Check ${index}`);
+            }
+            if (!file.includes(`href="suggested-answers.html#${anchor}"`) || !file.includes(`href="#${anchor}"`)) {
+                throw new Error(`Chapter ${chapter} Check ${index} does not link to ${anchor}`);
+            }
         }
-    }
-    if ((chapter.match(/book-check-pointer/g) || []).length !== 9) {
-        throw new Error("Chapter 1 does not have one pointer under each check");
-    }
+    });
     return blocks;
+}
+
+function expectedCheckAnchors() {
+    const counts = [9, 15, 12, 6];
+    const ids = [];
+    counts.forEach((count, chapterIndex) => {
+        const chapter = chapterIndex + 1;
+        for (let index = 1; index <= count; index += 1) {
+            ids.push(chapter === 1 ? `check-${index}` : `check-${chapter}-${index}`);
+        }
+    });
+    return ids;
 }
 
 function pushAnswer(blocks, block) {
@@ -283,7 +302,7 @@ function walkAnswers(nodes, html, blocks) {
         }
         if (node.tag === "h3" && cls.has("book-check-title")) {
             const id = node.attrs.id || "";
-            if (!/^check-\d+$/.test(id)) throw new Error(`Check heading needs an id: ${plain(node)}`);
+            if (!/^check-\d+(?:-\d+)?$/.test(id)) throw new Error(`Check heading needs an id: ${plain(node)}`);
             pushAnswer(blocks, {
                 kind: "h3",
                 keep: true,
@@ -1226,12 +1245,18 @@ function assertBackMatterPrint(layout, blocks, figures) {
     if (layout.glossTerms !== glossCount) throw new Error(`Printed ${layout.glossTerms} glossary terms, expected ${glossCount}`);
     if (layout.symbolItems !== symbolCount) throw new Error(`Printed ${layout.symbolItems} symbols, expected ${symbolCount}`);
     if (layout.formulaNotes !== formulaCount) throw new Error(`Printed ${layout.formulaNotes} formulas, expected ${formulaCount}`);
-    if (layout.backChapters !== 9) throw new Error(`Printed ${layout.backChapters} back-matter chapter groups, expected 9`);
+    if (layout.backChapters !== 12) throw new Error(`Printed ${layout.backChapters} back-matter chapter groups, expected 12`);
     if (!layout.answers) throw new Error("Suggested answers was not printed");
-    if (layout.answerItems !== 18) throw new Error(`Printed ${layout.answerItems} suggested answers, expected 18`);
-    if (layout.answerChecks !== 9) throw new Error(`Printed ${layout.answerChecks} checks in Suggested answers, expected 9`);
-    if (layout.chapterChecks !== 9) throw new Error(`Printed ${layout.chapterChecks} checks in Chapter 1, expected 9`);
-    const expectPointers = Array.from({ length: 9 }, (_, index) => `#check-${index + 1}`);
+    const expectPointers = expectedCheckAnchors().map((id) => `#${id}`);
+    if (layout.answerItems !== expectPointers.length * 2) {
+        throw new Error(`Printed ${layout.answerItems} suggested answers, expected ${expectPointers.length * 2}`);
+    }
+    if (layout.answerChecks !== expectPointers.length) {
+        throw new Error(`Printed ${layout.answerChecks} checks in Suggested answers, expected ${expectPointers.length}`);
+    }
+    if (layout.chapterChecks !== expectPointers.length) {
+        throw new Error(`Printed ${layout.chapterChecks} checks in the chapters, expected ${expectPointers.length}`);
+    }
     if (!layout.pointers || layout.pointers.join(",") !== expectPointers.join(",")) {
         throw new Error(`Check pointers are ${(layout.pointers || []).join(", ")}`);
     }
