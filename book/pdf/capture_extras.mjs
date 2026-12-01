@@ -145,6 +145,38 @@ async function saveBox(cdp, box, file, pad) {
     console.log(`${path.basename(file)} ${size}`);
 }
 
+/* Several nodes, one crop: a heading that labels the plot, plus the
+   plot. The rectangle is their union, in page coordinates. */
+async function unionBox(cdp, nodesExpression) {
+    const box = await cdp.evaluate(`(() => {
+        const nodes = ${nodesExpression};
+        if (!nodes || nodes.some((el) => !el)) return null;
+        let box = null;
+        for (const el of nodes) {
+            const r = el.getBoundingClientRect();
+            if (r.width < 2 || r.height < 2) return null;
+            const b = {
+                x: r.x + window.scrollX,
+                y: r.y + window.scrollY,
+                r: r.right + window.scrollX,
+                b: r.bottom + window.scrollY,
+            };
+            if (!box) box = b;
+            else {
+                box.x = Math.min(box.x, b.x);
+                box.y = Math.min(box.y, b.y);
+                box.r = Math.max(box.r, b.r);
+                box.b = Math.max(box.b, b.b);
+            }
+        }
+        return { x: box.x, y: box.y, width: box.r - box.x, height: box.b - box.y };
+    })()`);
+    if (!box || box.width < 20 || box.height < 20) {
+        throw new Error("No union box");
+    }
+    return box;
+}
+
 /* A seeded replacement for Math.random, so a recapture of a random
    demonstration lands on the same picture. */
 const SEED_RANDOM = `(() => {
@@ -599,17 +631,60 @@ async function captureChapters(cdp, origin, slug) {
         await shot(cdp, "#distributionChart", path.join(STILLS, "z-vs-t.png"));
     });
 
+    /* The caption names the design. The pile is the second panel.
+       One draw first: the fast run replaces the two samples with a
+       "batch completed" line, and a paired draw can repeat a person. */
     if (want("independent-t")) jobs.push(async () => {
         await go("/statistics/independent_t_test_simulation.html?teach=1");
-        await click(cdp, "#btn-draw-all");
+        await waitUntil(cdp, `!!document.querySelector("#sample1-display") && !!document.querySelector(".katex")`, "independent math");
+        await click(cdp, "#btn-draw-one");
+        await waitUntil(cdp, `(() => {
+            const diff = document.getElementById("current-diff");
+            const btn = document.getElementById("btn-draw-one");
+            return diff && btn && !btn.disabled && diff.textContent !== "..." && diff.textContent !== "--";
+        })()`, "independent sample", 20000);
         await sleep(500);
-        await shot(cdp, "#sampling-dist-chart svg", path.join(STILLS, "independent-t.png"));
+        const groups = await cdp.evaluate(`document.getElementById("sample1-display").querySelectorAll(".drawn-piece").length + " " + document.getElementById("sample2-display").querySelectorAll(".drawn-piece").length`);
+        if (groups !== "25 5") throw new Error(`Expected the opening samples 25 and 5, got ${groups}`);
+        await saveBox(cdp, await unionBox(cdp, `[
+            document.getElementById("sample1-display").closest(".demo-card").querySelector("h2"),
+            document.getElementById("sample1-display").parentElement,
+            document.getElementById("sample2-display").parentElement
+        ]`), path.join(STILLS, "independent-t-samples.png"), true);
+        await click(cdp, "#btn-draw-all");
+        await waitUntil(cdp, `/^1000\\s*\\//.test(document.getElementById("stats-counter").textContent)`, "independent pile");
+        await sleep(400);
+        await saveBox(cdp, await unionBox(cdp, `[
+            document.getElementById("sampling-dist-chart").parentElement.previousElementSibling,
+            document.getElementById("sampling-dist-chart").parentElement
+        ]`), path.join(STILLS, "independent-t.png"), true);
     });
 
     if (want("paired-t")) jobs.push(async () => {
         await go("/statistics/paired_t_test_simulation.html?teach=1");
+        await waitUntil(cdp, `!!document.querySelector("#sample-display") && !!document.querySelector(".katex")`, "paired math");
+        let unique = false;
+        for (let attempt = 0; attempt < 8 && !unique; attempt++) {
+            await click(cdp, "#btn-draw-one");
+            await waitUntil(cdp, `(() => {
+                const mean = document.getElementById("current-mean");
+                const btn = document.getElementById("btn-draw-one");
+                return mean && btn && !btn.disabled && mean.textContent !== "..." && mean.textContent !== "--";
+            })()`, "paired sample", 20000);
+            await sleep(700);
+            unique = await cdp.evaluate(`(() => {
+                const ids = [...document.querySelectorAll("#sample-display .pair-card")].map((card) => card.innerText.split("\\n")[0]);
+                return ids.length === 10 && new Set(ids).size === 10;
+            })()`);
+        }
+        if (!unique) throw new Error("Paired sample kept repeating a person");
+        await saveBox(cdp, await unionBox(cdp, `[
+            document.getElementById("sample-display").closest(".demo-card").querySelector("h2"),
+            document.getElementById("sample-display").parentElement
+        ]`), path.join(STILLS, "paired-t-pairs.png"), true);
         await click(cdp, "#btn-draw-all");
-        await sleep(500);
+        await waitUntil(cdp, `/^100\\s*\\//.test(document.getElementById("stats-counter").textContent)`, "paired pile");
+        await sleep(400);
         await shot(cdp, "#sampling-dist-chart svg", path.join(STILLS, "paired-t.png"));
     });
 
