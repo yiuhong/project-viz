@@ -433,10 +433,73 @@
       margin-top: 6px;
     }
 
+    /* Tablet: graph and the numbers, formulas, and scores stay side by side
+       and short enough to share the first screen, including the title bar. */
+    @media (min-width: 700px) and (max-width: 1180px) {
+      .page {
+        padding-top: 10px;
+        padding-bottom: 20px;
+      }
+
+      .page-head {
+        margin-bottom: 8px;
+      }
+
+      .page-head h1 {
+        font-size: 1.28rem;
+        margin-bottom: 4px;
+      }
+
+      .lede {
+        font-size: 0.9rem;
+      }
+
+      .stage {
+        grid-template-columns: minmax(0, 1.15fr) minmax(15.5rem, 20rem);
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .figure-card,
+      .side-card {
+        padding: 8px 10px 10px;
+      }
+
+      .side-card {
+        gap: 8px;
+      }
+
+      .figure-head,
+      .legend {
+        margin-bottom: 4px;
+      }
+
+      .plot svg#cdf-svg {
+        width: 100%;
+        height: clamp(150px, 26vh, 260px);
+      }
+
+      .plot svg#rug-svg {
+        width: 100%;
+        height: clamp(36px, 6.5vh, 62px);
+      }
+    }
+
     @media (max-width: 860px) {
-      .stage,
       .notes-2 {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 699px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .plot svg#cdf-svg,
+      .plot svg#rug-svg {
+        width: 100%;
+        height: auto;
       }
     }
 
@@ -523,6 +586,7 @@
           <p id="formula-gloss" class="formula-gloss" data-teach="essential"></p>
           <div id="live-eq" class="eq" aria-label="Largest gap, with the numbers plugged in"></div>
           <p id="eq-caption" class="eq-caption"></p>
+          <p id="score-line" class="scores"></p>
         </div>
 
         <div class="control-block">
@@ -563,7 +627,6 @@
         </div>
 
         <div id="param-panel"></div>
-        <p id="score-line" class="scores"></p>
       </aside>
     </div>
 
