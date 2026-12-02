@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Kolmogorov–Smirnov Test shows the general formula first, then the plugged-in calculation of D, in Teach and in Learn. The citation version is unchanged.
+
 - Kolmogorov–Smirnov Test draws the shifted-normal, two-hump, shifted-means, and different-spreads examples with 12, 16, 12 and 12, and 12 and 12 scores. The 40-score cap stays for exploration. The citation version is unchanged.
 
 - Kolmogorov–Smirnov Test caps each sample at 40 scores. The citation version is unchanged.

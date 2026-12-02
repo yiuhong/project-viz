@@ -231,13 +231,13 @@
       margin: 0 0 8px;
     }
 
-    .formula-card {
-      margin-top: 14px;
-      padding: 12px 14px;
+    .formula-ref {
+      margin: 0 0 4px;
+      overflow: visible;
     }
 
-    .formula-card .formula-ref {
-      margin: 0;
+    .formula-ref .katex {
+      white-space: normal;
     }
 
     .control-block {
@@ -433,12 +433,6 @@
       margin-top: 6px;
     }
 
-    .formula-ref {
-      overflow-x: auto;
-      overflow-y: hidden;
-      margin: 8px 0;
-    }
-
     @media (max-width: 860px) {
       .stage,
       .notes-2 {
@@ -523,8 +517,10 @@
           </div>
         </div>
         <p id="decision" class="decision demo-panel"></p>
-        <div>
+        <div data-teach="essential">
           <p id="eq-gloss" class="eq-gloss" data-teach="essential"></p>
+          <div id="formula-general" class="formula-ref" data-teach="essential"></div>
+          <p id="formula-gloss" class="formula-gloss" data-teach="essential"></p>
           <div id="live-eq" class="eq" aria-label="Largest gap, with the numbers plugged in"></div>
           <p id="eq-caption" class="eq-caption"></p>
         </div>
@@ -572,11 +568,6 @@
     </div>
 
     <p id="lesson" class="lesson" data-teach="detail"></p>
-
-    <section class="formula-card demo-card" data-teach="detail" aria-label="General formula">
-      <div id="formula-general" class="formula-ref"></div>
-      <p id="formula-gloss" class="formula-gloss"></p>
-    </section>
 
     <details class="fold demo-card" data-teach="detail" open>
       <summary>Step-by-step gaps</summary>
@@ -1772,8 +1763,8 @@
         typesetLines(document.getElementById('live-eq'), lines);
         document.getElementById('eq-caption').textContent = caption;
         document.getElementById('eq-gloss').textContent = analysis.mode === 'one'
-          ? 'F(x) is the reference curve’s height at that score: the proportion the model puts at or below x. At the i-th ordered score the sample curve jumps from (i−1)/n to i/n; measure both vertical gaps there. D is the single largest of those gaps across every score, not only the larger of the two at one score.'
-          : 'Each fraction is that sample’s curve height at the score: the proportion of its scores at or below it. D is the single largest of those gaps across every score.';
+          ? 'F(x) is the reference curve’s height at that score: the proportion the model puts at or below x. At the i-th ordered score the sample curve jumps from (i−1)/n to i/n; measure both vertical gaps there.'
+          : 'Each fraction is that sample’s curve height at the score: the proportion of its scores at or below it.';
 
         if (analysis.mode === 'one') {
           typeset(document.getElementById('formula-general'), 'D = \\max_i \\left\\{ \\left| F(x_{(i)}) - \\frac{i-1}{n} \\right|,\\ \\left| \\frac{i}{n} - F(x_{(i)}) \\right| \\right\\}');
