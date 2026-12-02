@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Kolmogorov–Smirnov Test keeps the graph beside the scores and the live formulas on a tablet, so both are on the first screen. The citation version is unchanged.
+- Kolmogorov–Smirnov Test keeps the step-by-step gaps next to the graph on a tablet. The settings sit below that pair, so they do not push the table away from the figure. The citation version is unchanged.
 
 - Kolmogorov–Smirnov Test shows the general formula first, then the plugged-in calculation of D, in Teach and in Learn. The citation version is unchanged.
 
