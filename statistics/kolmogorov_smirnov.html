@@ -206,9 +206,24 @@
       white-space: normal;
     }
 
-    .eq-caption {
+    .eq-caption,
+    .eq-gloss,
+    .formula-gloss {
       margin: 4px 0 0;
       font-size: 0.88rem;
+    }
+
+    .eq-gloss {
+      margin: 0 0 8px;
+    }
+
+    .formula-card {
+      margin-top: 14px;
+      padding: 12px 14px;
+    }
+
+    .formula-card .formula-ref {
+      margin: 0;
     }
 
     .control-block {
@@ -495,6 +510,7 @@
         </div>
         <p id="decision" class="decision demo-panel"></p>
         <div>
+          <p id="eq-gloss" class="eq-gloss" data-teach="essential"></p>
           <div id="live-eq" class="eq" aria-label="Largest gap, with the numbers plugged in"></div>
           <p id="eq-caption" class="eq-caption"></p>
         </div>
@@ -543,6 +559,11 @@
 
     <p id="lesson" class="lesson" data-teach="detail"></p>
 
+    <section class="formula-card demo-card" data-teach="detail" aria-label="General formula">
+      <div id="formula-general" class="formula-ref"></div>
+      <p id="formula-gloss" class="formula-gloss"></p>
+    </section>
+
     <details class="fold demo-card" data-teach="detail" open>
       <summary>Step-by-step gaps</summary>
       <div class="fold-body">
@@ -558,9 +579,9 @@
       <summary>How the critical value and the p-value are obtained</summary>
       <div class="fold-body">
         <p id="method-note"></p>
-        <p>The largest gap is a supremum: the greatest vertical distance, including the distance just before a jump and the distance just after it. The gap before the jump is D−. The gap after the jump is D+.</p>
+        <p>The largest of those gaps is a supremum. The gap before the jump is called D−. The gap after the jump is called D+.</p>
         <p>The critical band is the reference curve shifted up and down by the critical value. In shorthand that band is F ± D<sub>crit</sub>.</p>
-        <div id="formula-general" class="formula-ref"></div>
+        <div id="formula-expert" class="formula-ref"></div>
         <p>For a one-sample test with n ≤ 20, the critical value is an exact table entry. The p-value beside it uses the Kolmogorov series approximation. For a larger one-sample, the critical value uses that series too.</p>
         <p>For two samples whose sizes add to 80 or fewer, the p-value counts the interleavings of the two samples that produce a gap at least this large. That count is a lattice-path calculation. Above that size, the two-sample p-value and critical value use the Kolmogorov series.</p>
       </div>
@@ -637,7 +658,7 @@
             sampleDist: 'uniform',
             sampleParams: { a: 0, b: 1, mu: 0, sigma: 1, lambda: 1, sep: 1.5 },
             n: 4,
-            note: 'Sorted, the scores are 0.15, 0.20, 0.85, and 0.90, compared with the uniform curve on 0 to 1. At 0.85 the empirical curve has not jumped yet, so the gap is |0.85 − 0.50| = 0.35. The largest gap after a jump is 0.30, at 0.20. D is the larger of those two: the gap before the jump.'
+            note: 'Sorted, the scores are 0.15, 0.20, 0.85, and 0.90. On this uniform curve from 0 to 1, F(x) equals the score itself. That is a property of this curve, not of F() in general. At 0.85 the gap before the jump is |0.85 − 0.50| = 0.35. The largest gap after a jump is 0.30, at 0.20. Across the whole sample, the single largest gap is 0.35.'
           },
           {
             id: 'one-shifted',
@@ -1680,11 +1701,19 @@
         }
         typesetLines(document.getElementById('live-eq'), lines);
         document.getElementById('eq-caption').textContent = caption;
+        document.getElementById('eq-gloss').textContent = analysis.mode === 'one'
+          ? 'F(x) is the reference curve’s height at that score: the proportion the model puts at or below x. At the i-th ordered score the sample curve jumps from (i−1)/n to i/n; measure both vertical gaps there. D is the single largest of those gaps across every score, not only the larger of the two at one score.'
+          : 'Each fraction is that sample’s curve height at the score: the proportion of its scores at or below it. D is the single largest of those gaps across every score.';
 
-        var general = analysis.mode === 'one'
-          ? 'D = \\max_i \\left\\{ \\left| F(x_{(i)}) - \\dfrac{i-1}{n} \\right|,\\ \\left| \\dfrac{i}{n} - F(x_{(i)}) \\right| \\right\\}'
-          : 'D = \\sup_x \\left| F_A(x) - F_B(x) \\right|';
-        typeset(document.getElementById('formula-general'), general);
+        if (analysis.mode === 'one') {
+          typeset(document.getElementById('formula-general'), 'D = \\max_i \\left\\{ \\left| F(x_{(i)}) - \\frac{i-1}{n} \\right|,\\ \\left| \\frac{i}{n} - F(x_{(i)}) \\right| \\right\\}');
+          document.getElementById('formula-gloss').textContent = 'The first term is the gap before the jump. The second is the gap after the jump. D is the largest of all those terms across the sample, not only the larger term at one score.';
+          typeset(document.getElementById('formula-expert'), '');
+        } else {
+          typeset(document.getElementById('formula-general'), 'D = \\max_x \\left| F_A(x) - F_B(x) \\right|');
+          document.getElementById('formula-gloss').textContent = 'D is the largest of those gaps across every score, not a gap at one score only.';
+          typeset(document.getElementById('formula-expert'), 'D = \\sup_x \\left| F_A(x) - F_B(x) \\right|');
+        }
 
         var method = document.getElementById('method-note');
         if (analysis.mode === 'one' && analysis.kind === 'exact-table') {
@@ -1758,8 +1787,8 @@
         thead.replaceChildren();
         tbody.replaceChildren();
         if (analysis.mode === 'one') {
-          caption.textContent = 'At each observation the curve jumps. The gap before the jump is D−. The gap after the jump is D+. D is the larger of those two. n = ' + analysis.n + '.';
-          thead.appendChild(headerRow(['i', 'Observation', 'Reference CDF', 'Before', 'After', 'Gap before', 'Gap after']));
+          caption.textContent = 'Height before and height after are the sample curve just before the jump, (i−1)/n, and just after it, i/n. Both gaps are measured at that score. D is the single largest gap in the table, across every row, not only the larger gap in one row. n = ' + analysis.n + '.';
+          thead.appendChild(headerRow(['i', 'Observation', 'Reference CDF', 'Height before', 'Height after', 'Gap before', 'Gap after']));
           analysis.rows.forEach(function (r) {
             var tr = document.createElement('tr');
             var winMinus = r.idx === analysis.maxRowIdx && r.rowType === 'minus';
@@ -1769,8 +1798,8 @@
               cell(String(r.rank), 'i'),
               cell(fmtCompact(r.x), 'Observation'),
               cell(fmtNum(r.fTheo, 3), 'Reference CDF', 'ink-ref'),
-              cell(fmtNum(r.fnPrev, 3), 'Before', 'ink-emp'),
-              cell(fmtNum(r.fnCurr, 3), 'After', 'ink-emp'),
+              cell(fmtNum(r.fnPrev, 3), 'Height before', 'ink-emp'),
+              cell(fmtNum(r.fnCurr, 3), 'Height after', 'ink-emp'),
               cell(fmtNum(r.dMinus, 3), 'Gap before', winMinus ? 'is-win' : ''),
               cell(fmtNum(r.dPlus, 3), 'Gap after', winPlus ? 'is-win' : '')
             );
