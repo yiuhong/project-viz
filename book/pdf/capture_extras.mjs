@@ -401,6 +401,19 @@ async function waitUntil(cdp, expression, label, timeout = 12000) {
     throw new Error(`Timed out: ${label}`);
 }
 
+/* CSS height transitions and D3 axis transitions keep running after
+   the data are in place. A shot during either one is a half-drawn
+   chart. This waits until those animations have finished and the
+   fonts are ready. It does not change the viewport. */
+async function settle(cdp, label) {
+    await waitUntil(cdp, `(() => {
+        const animations = typeof document.getAnimations === "function" ? document.getAnimations() : [];
+        return animations.every((animation) => animation.playState !== "running");
+    })()`, `${label} animations`);
+    await cdp.evaluate(`document.fonts ? document.fonts.ready.then(() => true) : true`);
+    await cdp.evaluate(`new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+}
+
 async function shot(cdp, selector, file) {
     await cdp.evaluate(`(() => {
         const el = document.querySelector(${JSON.stringify(selector)});
@@ -678,6 +691,51 @@ async function captureChapters(cdp, origin, slug) {
         await click(cdp, "#btnTestIND");
         await sleep(250);
         await shot(cdp, "#distCanvas", path.join(STILLS, "independence-ind.png"));
+    });
+
+    /* Default presets. Pin a score only after the step curves have
+       finished drawing, and do not resize the page between that draw
+       and the shot. (a) pins 0.85, where both gaps are non-zero.
+       (b) pins 3, the winning two-sample gap. */
+    if (want("kolmogorov-smirnov")) jobs.push(async () => {
+        await go("/statistics/kolmogorov_smirnov.html?teach=1");
+        await waitUntil(cdp, `(() => {
+            const svg = document.getElementById("cdf-svg");
+            const d = document.getElementById("stat-d");
+            return svg && svg.querySelector("path") && d && d.textContent.trim() === "0.350";
+        })()`, "kolmogorov one-sample draw");
+        await settle(cdp, "kolmogorov one-sample");
+        const pinnedOne = await cdp.evaluate(`(() => {
+            const title = [...document.querySelectorAll("#cdf-svg title")].find((node) => node.textContent.startsWith("Observation 0.85,"));
+            if (!title || !title.parentElement) return "";
+            title.parentElement.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            const overlay = document.getElementById("cdf-overlay");
+            const dashed = overlay && [...overlay.querySelectorAll("line")].some((line) => line.getAttribute("stroke-dasharray") && line.getAttribute("stroke-dasharray") !== "none");
+            const solid = overlay && [...overlay.querySelectorAll("line")].some((line) => line.getAttribute("stroke-dasharray") === "none" && Number(line.getAttribute("stroke-width")) >= 3);
+            return dashed && solid ? "pinned" : "";
+        })()`);
+        if (pinnedOne !== "pinned") throw new Error("One-sample gaps at 0.85 were not drawn");
+        await settle(cdp, "kolmogorov one-sample pin");
+        await shot(cdp, ".plot", path.join(STILLS, "kolmogorov-smirnov-one.png"));
+        await click(cdp, "#btn-mode-two");
+        await waitUntil(cdp, `(() => {
+            const d = document.getElementById("stat-d");
+            const caption = document.getElementById("eq-caption");
+            return d && caption && d.textContent.trim() === "0.750" && /After the jump at 3/.test(caption.textContent);
+        })()`, "kolmogorov two-sample draw");
+        await settle(cdp, "kolmogorov two-sample");
+        const pinnedTwo = await cdp.evaluate(`(() => {
+            const title = [...document.querySelectorAll("#cdf-svg title")].find((node) => node.textContent.startsWith("Observation 3,"));
+            if (!title || !title.parentElement) return "";
+            title.parentElement.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            const overlay = document.getElementById("cdf-overlay");
+            const dashed = overlay && [...overlay.querySelectorAll("line")].some((line) => line.getAttribute("stroke-dasharray") && line.getAttribute("stroke-dasharray") !== "none");
+            const solid = overlay && [...overlay.querySelectorAll("line")].some((line) => line.getAttribute("stroke-dasharray") === "none" && Number(line.getAttribute("stroke-width")) >= 3);
+            return dashed && solid ? "pinned" : "";
+        })()`);
+        if (pinnedTwo !== "pinned") throw new Error("Two-sample gaps at 3 were not drawn");
+        await settle(cdp, "kolmogorov two-sample pin");
+        await shot(cdp, ".plot", path.join(STILLS, "kolmogorov-smirnov-two.png"));
     });
 
     if (want("z-t")) jobs.push(async () => {
