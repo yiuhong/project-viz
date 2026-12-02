@@ -7,24 +7,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
-  <title>Curves and Points Move Sideways</title>
+  <title>The Null Distribution of D</title>
     <!-- site-share -->
-    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/curves_and_points_move_sideways.html">
-    <meta name="description" content="Scores slide sideways as a fully specified continuous reference curve changes shape or spread, while the vertical gap D stays put.">
-    <meta property="og:title" content="Curves and Points Move Sideways">
-    <meta property="og:description" content="Scores slide sideways as a fully specified continuous reference curve changes shape or spread, while the vertical gap D stays put.">
-    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/curves_and_points_move_sideways.html">
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/null_distribution_of_d.html">
+    <meta name="description" content="Why the null distribution of D, and its critical value, depend only on the sample size and the significance level.">
+    <meta property="og:title" content="The Null Distribution of D">
+    <meta property="og:description" content="Why the null distribution of D, and its critical value, depend only on the sample size and the significance level.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/null_distribution_of_d.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Curves and Points Move Sideways">
-    <meta name="twitter:description" content="Scores slide sideways as a fully specified continuous reference curve changes shape or spread, while the vertical gap D stays put.">
-    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/curves_and_points_move_sideways.html">
+    <meta name="twitter:title" content="The Null Distribution of D">
+    <meta name="twitter:description" content="Why the null distribution of D, and its critical value, depend only on the sample size and the significance level.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/null_distribution_of_d.html">
     <!-- /site-share -->
   <link rel="stylesheet" href="../assets/stats-demo-theme.css">
   <link rel="stylesheet" href="../assets/stats-viz-theme.css">
   <script src="../assets/stats-viz-theme.js"></script>
   <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
-  <style>
+
+<style>
     body.demo-page {
       margin: 0;
       line-height: 1.45;
@@ -386,6 +387,21 @@
         grid-template-columns: 1fr;
       }
     }
+  
+    .section-switch {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+    }
+
+    .section-switch .demo-chip {
+      flex: 1 1 14rem;
+      text-align: center;
+    }
+
+    .section-lede {
+      margin-top: 12px;
+    }
+
   </style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
 </head>
@@ -396,10 +412,20 @@
     </div>
 
     <header class="page-head">
-      <h1>Curves and Points Move Sideways</h1>
-      <p class="lede" data-teach="detail">Change the shape or the spread of a fully specified continuous reference curve. The scores slide sideways, and the vertical gap D stays put.</p>
+      <h1>The Null Distribution of D</h1>
+      <p class="lede" data-teach="detail">Under the null, the distribution of D and its critical value depend only on the sample size and the significance level, for a fully specified continuous reference curve.</p>
+      <p class="note" data-teach="detail">The <a href="kolmogorov_smirnov.html">Kolmogorov–Smirnov Test</a> shows how D is measured.</p>
     </header>
 
+    <div class="section-switch demo-card" data-teach="essential">
+      <div class="demo-chip-group" role="tablist" aria-label="Section">
+        <button type="button" class="demo-chip is-active" role="tab" id="tab-morph" aria-selected="true" data-section="morph">Curves and Points Move Sideways</button>
+        <button type="button" class="demo-chip" role="tab" id="tab-null" aria-selected="false" data-section="null">Many Samples under the Null</button>
+        <button type="button" class="demo-chip" role="tab" id="tab-mean" aria-selected="false" data-section="mean">The Sample Mean beside D</button>
+      </div>
+    </div>
+
+    <div class="viz-section" id="morph">
 <div class="lab">
         <figure class="lab-figure figure-card demo-card" data-teach="essential">
           <h3>Cumulative curve and density</h3>
@@ -563,6 +589,7 @@
         </div>
       </div>
 
+            <p class="lede section-lede" data-teach="detail">Change the shape or the spread of a fully specified continuous reference curve. The scores slide sideways, and the vertical gap D stays put.</p>
       <p class="why" data-teach="detail">The points keep their probabilities under the reference curve. Morphing the curve, or warping the axis, only slides the scores sideways. D is a vertical gap on that probability scale, so the three readouts stay equal. The reference curve is specified before the scores are drawn. It is not fitted from those scores.</p>
       <details class="fold demo-card" data-teach="detail">
         <summary>Why the vertical gap stays fixed</summary>
@@ -573,8 +600,169 @@
           <p>The axis warp sends a score $x$ to its reference probability $u = F(x)$. At the end of the warp the reference curve is the uniform curve on 0 to 1, and the density is flat at 1.</p>
         </div>
       </details>
+    </div>
 
-    <p class="next" data-teach="detail">What’s next. <a href="many_samples_under_the_null.html">Many Samples under the Null</a> draws this gap many times. <a href="sample_mean_beside_d.html">The Sample Mean beside D</a> sets the same idea beside the sample mean. The <a href="kolmogorov_smirnov.html">Kolmogorov–Smirnov Test</a> shows how D is measured.</p>
+    <div class="viz-section" id="null" hidden>
+<div class="lab lab-2">
+        <figure class="lab-figure figure-card demo-card" data-teach="essential">
+          <h3>Null distribution of D</h3>
+          <ul class="legend">
+            <li><i class="swatch" style="background: var(--viz-group-b);"></i> Simulated D</li>
+            <li><i class="swatch" style="background: var(--viz-density);"></i> <span id="s2-density-name">Approximate null density</span></li>
+            <li><i class="swatch swatch-dashed"></i> Simulated percentile</li>
+            <li><i class="swatch swatch-null"></i> Critical value</li>
+          </ul>
+          <p id="s2-status" class="status">Normal curve, n = 10</p>
+          <div class="plot">
+            <svg id="s2-svg" role="img" aria-label="Histogram of D from 1,000 samples drawn under the null"></svg>
+          </div>
+          <div class="metric-row">
+            <div class="metric">
+              <span id="s2-sim-label">Simulated 95th percentile of D</span>
+              <strong id="s2-sim-crit">—</strong>
+            </div>
+            <div class="metric">
+              <span>Critical value of D</span>
+              <strong id="s2-exact-crit">—</strong>
+              <span id="s2-crit-source" class="source">Table entry</span>
+            </div>
+            <div class="metric">
+              <span>Samples above the critical value</span>
+              <strong id="s2-reject-rate">—</strong>
+            </div>
+          </div>
+          <div id="s2-n1" class="n1" hidden>
+            <h3>One score</h3>
+            <p class="howto" data-teach="essential">Rejected when that score’s probability falls in either end.</p>
+            <div class="plot" id="s2-n1-plot">
+              <svg id="s2-n1-svg" role="img" aria-label="Unit interval with a slice cut from each end"></svg>
+            </div>
+            <p data-teach="detail">With one score, map it through the reference curve to a probability between 0 and 1. The step curve jumps from 0 to 1 there, so D is the larger of that probability and one minus it. D then sits between 0.5 and 1, and it is spread evenly on that stretch. The critical value cuts <span id="s2-n1-tail">2.5%</span> from each end, which rejects when D is larger than <span id="s2-n1-cut">0.975</span>. The end slices are drawn wide enough to see. The percentages on them are the true shares.</p>
+          </div>
+        </figure>
+
+        <div class="lab-controls controls-card demo-card" data-teach="essential">
+          <p class="howto" data-teach="essential">Choose a curve, n, and α, then draw.</p>
+          <div class="control-block">
+            <span class="control-label" id="s2-preset-label">Try a curve</span>
+            <div class="preset-row" role="group" aria-labelledby="s2-preset-label">
+              <button type="button" class="demo-chip s2-preset" data-preset="norm-narrow">Narrow normal</button>
+              <button type="button" class="demo-chip s2-preset" data-preset="norm-wide">Wide normal</button>
+              <button type="button" class="demo-chip s2-preset" data-preset="exp">Exponential</button>
+              <button type="button" class="demo-chip s2-preset" data-preset="uniform">Uniform</button>
+            </div>
+          </div>
+          <div class="control-block">
+            <span class="control-label" id="s2-dist-label">Curve under the null</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="s2-dist-label">
+              <button type="button" class="demo-chip s2-dist" data-dist="uniform" aria-pressed="false">Uniform</button>
+              <button type="button" class="demo-chip s2-dist is-active" data-dist="normal" aria-pressed="true">Normal</button>
+              <button type="button" class="demo-chip s2-dist" data-dist="exponential" aria-pressed="false">Exponential</button>
+            </div>
+          </div>
+          <div class="control-block" id="s2-spread-wrap">
+            <div class="slider-line">
+              <label for="s2-spread" id="s2-spread-label">Spread</label>
+              <span id="s2-spread-val" class="demo-value">1.0</span>
+            </div>
+            <input id="s2-spread" type="range" min="0.5" max="5" step="0.1" value="1">
+            <p id="s2-spread-note" class="hint" hidden>The uniform curve is fixed on 0 to 1.</p>
+          </div>
+          <div class="control-block">
+            <span class="control-label" id="s2-n-label">Sample size n</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="s2-n-label">
+              <button type="button" class="demo-chip s2-n" data-n="1" aria-pressed="false">1</button>
+              <button type="button" class="demo-chip s2-n" data-n="4" aria-pressed="false">4</button>
+              <button type="button" class="demo-chip s2-n is-active" data-n="10" aria-pressed="true">10</button>
+              <button type="button" class="demo-chip s2-n" data-n="25" aria-pressed="false">25</button>
+              <button type="button" class="demo-chip s2-n" data-n="50" aria-pressed="false">50</button>
+            </div>
+          </div>
+          <div class="control-block">
+            <span class="control-label" id="s2-alpha-label">Significance level α</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="s2-alpha-label">
+              <button type="button" class="demo-chip s2-alpha" data-alpha="0.10" aria-pressed="false">0.10</button>
+              <button type="button" class="demo-chip s2-alpha is-active" data-alpha="0.05" aria-pressed="true">0.05</button>
+              <button type="button" class="demo-chip s2-alpha" data-alpha="0.01" aria-pressed="false">0.01</button>
+            </div>
+          </div>
+          <button id="s2-sim" type="button" class="demo-btn is-block">Draw 1,000 samples</button>
+        </div>
+      </div>
+            <p class="lede section-lede" data-teach="detail">Under the null, many samples from a fully specified continuous curve share one distribution of D. That distribution, and its critical value, depend only on the sample size and the significance level.</p>
+      <p class="why" data-teach="detail">Each sample is drawn from the curve you chose, and D is the gap against that same curve. A fresh draw jitters. The critical value does not: it is fixed by n and α. The smooth curve is an approximation to the null density of D, except when n is 1. Then the density is exactly 2 between 0.5 and 1. The reference curve is specified before the scores are drawn. It is not fitted from those scores.</p>
+    </div>
+
+    <div class="viz-section" id="mean" hidden>
+<div class="control-bar demo-card" data-teach="essential">
+        <p class="howto span-all" data-teach="essential">Move the spread. Both piles use the same normal samples, and both axes stay fixed.</p>
+        <div class="control-block">
+          <div class="slider-line">
+            <label for="s3-sigma">Spread</label>
+            <span id="s3-sigma-val" class="demo-value">1.5</span>
+          </div>
+          <input id="s3-sigma" type="range" min="0.5" max="4" step="0.1" value="1.5">
+        </div>
+        <div class="control-block">
+          <div class="slider-line">
+            <label for="s3-n">Sample size n</label>
+            <span id="s3-n-val" class="demo-value">20</span>
+          </div>
+          <input id="s3-n" type="range" min="5" max="100" step="1" value="20">
+        </div>
+        <div class="action-row">
+          <button id="s3-new" type="button" class="demo-btn">New 1,000 samples</button>
+        </div>
+      </div>
+      <div class="pair">
+        <figure class="pair-card demo-card" data-teach="essential">
+          <h3>Sample mean</h3>
+          <ul class="legend">
+            <li><i class="swatch" style="background: var(--viz-group-c);"></i> Sample means</li>
+            <li><i class="swatch" style="background: var(--viz-density);"></i> Normal curve for the mean</li>
+            <li><i class="swatch swatch-null"></i> Cutoff</li>
+          </ul>
+          <div class="plot">
+            <svg id="s3-svg-mean" role="img" aria-label="Sampling distribution of the sample mean"></svg>
+          </div>
+          <div class="metric-row metric-row-2">
+            <div class="metric">
+              <span>Standard error, spread / √n</span>
+              <strong id="s3-se">—</strong>
+            </div>
+            <div class="metric">
+              <span>Cutoff, ±1.96 standard errors</span>
+              <strong id="s3-mean-cut">—</strong>
+            </div>
+          </div>
+        </figure>
+        <figure class="pair-card demo-card" data-teach="essential">
+          <h3>D</h3>
+          <ul class="legend">
+            <li><i class="swatch" style="background: var(--viz-group-b);"></i> Values of D</li>
+            <li><i class="swatch" style="background: var(--viz-density);"></i> Approximate null density</li>
+            <li><i class="swatch swatch-null"></i> Critical value</li>
+          </ul>
+          <div class="plot">
+            <svg id="s3-svg-d" role="img" aria-label="Null distribution of D for the same normal samples"></svg>
+          </div>
+          <div class="metric-row metric-row-2">
+            <div class="metric">
+              <span>Critical value of D, α = 0.05</span>
+              <strong id="s3-d-cut">—</strong>
+              <span id="s3-d-source" class="source">Approximated</span>
+            </div>
+            <div class="metric">
+              <span>Simulated 95th percentile of D</span>
+              <strong id="s3-d-sim">—</strong>
+            </div>
+          </div>
+          <p id="s3-d-clip" class="hint" hidden></p>
+        </figure>
+      </div>
+            <p class="lede section-lede" data-teach="detail">These piles use the same normal samples. As the spread changes, the sampling distribution of the sample mean stretches, and D stays put.</p>
+      <p class="why" data-teach="detail">Both piles are the same 1,000 samples from a normal curve with mean 0. The sample mean’s cutoff is 1.96 times the spread divided by √n, so the pile and the cutoff stretch when the spread changes. Each score is passed through that normal curve before D is computed, so the pile of D does not. The curve drawn over D is approximate. The critical value is a table entry when the label says so, and an approximation for the other sample sizes. The reference curve is specified before the scores are drawn. It is not fitted from those scores.</p>
+    </div>
   </div>
 
   <script src="../assets/ks-null-shared.js"></script>
@@ -1033,6 +1221,481 @@
       s1.animId = requestAnimationFrame(step);
     }
 
+    var s2 = { dist: 'normal', spread: 1, n: 10, alpha: 0.05, simulatedD: [] };
+
+    function s2CurvePhrase() {
+      if (s2.dist === 'uniform') return 'A uniform curve on 0 to 1';
+      if (s2.dist === 'normal') return 'A normal curve, mean 0, spread ' + fmt(s2.spread, 1);
+      return 'An exponential curve, rate ' + fmt(s2.spread, 1);
+    }
+
+    function s2Simulate() {
+      var runs = 1000;
+      var n = s2.n;
+      var dVals = new Array(runs);
+      var uBuf = new Array(n);
+      var r, i, maxD, d1, d2;
+      for (r = 0; r < runs; r++) {
+        for (i = 0; i < n; i++) {
+          if (s2.dist === 'uniform') uBuf[i] = Math.random();
+          else if (s2.dist === 'normal') uBuf[i] = normCDF(randNorm(0, s2.spread), 0, s2.spread);
+          else uBuf[i] = expCDF(randExp(s2.spread), s2.spread);
+        }
+        uBuf.sort(function (a, b) { return a - b; });
+        maxD = 0;
+        for (i = 0; i < n; i++) {
+          d1 = (i + 1) / n - uBuf[i];
+          d2 = uBuf[i] - i / n;
+          if (d1 > maxD) maxD = d1;
+          if (d2 > maxD) maxD = d2;
+        }
+        dVals[r] = maxD;
+      }
+      dVals.sort(function (a, b) { return a - b; });
+      s2.simulatedD = dVals;
+      s2Render();
+    }
+
+    function s2SyncSpread() {
+      var wrap = document.getElementById('s2-spread-wrap');
+      var slider = document.getElementById('s2-spread');
+      var note = document.getElementById('s2-spread-note');
+      var label = document.getElementById('s2-spread-label');
+      var valEl = document.getElementById('s2-spread-val');
+      if (s2.dist === 'uniform') {
+        wrap.classList.add('is-disabled');
+        slider.disabled = true;
+        note.hidden = false;
+        label.textContent = 'Spread';
+        valEl.textContent = '—';
+        return;
+      }
+      wrap.classList.remove('is-disabled');
+      slider.disabled = false;
+      note.hidden = true;
+      if (s2.dist === 'normal') {
+        label.textContent = 'Spread';
+        slider.min = 0.5;
+        slider.max = 5;
+        s2.spread = Math.max(0.5, Math.min(5, s2.spread));
+      } else {
+        label.textContent = 'Rate';
+        slider.min = 0.2;
+        slider.max = 4;
+        s2.spread = Math.max(0.2, Math.min(4, s2.spread));
+      }
+      slider.step = 0.1;
+      slider.value = String(s2.spread);
+      valEl.textContent = fmt(s2.spread, 1);
+    }
+
+    function s2Render() {
+      var svg = document.getElementById('s2-svg');
+      var dSorted = s2.simulatedD;
+      if (!dSorted.length) return;
+      var c = palette();
+      var W = boxWidth(svg);
+      var pad = { top: 28, right: 16, bottom: 48, left: 48 };
+      var plotW = W - pad.left - pad.right;
+      var plotH = Math.round(Math.max(180, Math.min(280, plotW * 0.48)));
+      var H = pad.top + plotH + pad.bottom;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
+      svg.replaceChildren();
+
+      var info = critInfo(s2.n, s2.alpha);
+      var exactCrit = info.value;
+      var simCrit = quantile(dSorted, 1 - s2.alpha);
+      var rejectCount = dSorted.filter(function (d) { return d > exactCrit; }).length;
+      var pctNum = Math.round((1 - s2.alpha) * 100);
+      document.getElementById('s2-sim-label').textContent = 'Simulated ' + pctNum + 'th percentile of D';
+      document.getElementById('s2-sim-crit').textContent = simCrit.toFixed(3);
+      document.getElementById('s2-exact-crit').textContent = exactCrit.toFixed(3);
+      document.getElementById('s2-crit-source').textContent = info.source;
+      document.getElementById('s2-reject-rate').textContent = ((rejectCount / dSorted.length) * 100).toFixed(1) + '%';
+      document.getElementById('s2-status').textContent = s2CurvePhrase() + ', n = ' + s2.n + ', α = ' + s2.alpha.toFixed(2);
+      document.getElementById('s2-density-name').textContent = s2.n === 1 ? 'Null density' : 'Approximate null density';
+
+      var xMaxMap = { 1: 1, 4: 0.9, 10: 0.65, 25: 0.45, 50: 0.32 };
+      var xMax = xMaxMap[s2.n] || 0.7;
+      var numBins = 32;
+      var binW = xMax / numBins;
+      var counts = new Array(numBins).fill(0);
+      dSorted.forEach(function (d) {
+        var b = Math.min(numBins - 1, Math.floor(d / binW));
+        if (b >= 0) counts[b] += 1;
+      });
+      var densities = counts.map(function (count) { return count / (dSorted.length * binW); });
+      var curvePts = [];
+      var maxTheo = 0;
+      if (s2.n === 1) {
+        curvePts = [[0, 0], [0.5, 0], [0.5, 2], [1, 2]];
+        maxTheo = 2;
+      } else {
+        for (var i = 0; i <= 200; i++) {
+          var d = (i / 200) * xMax;
+          var y = ksApproxPDF(d, s2.n);
+          if (y > maxTheo) maxTheo = y;
+          curvePts.push([d, y]);
+        }
+      }
+      var maxHist = Math.max.apply(null, densities);
+      var yMax = Math.max(maxHist, maxTheo, 0.01) * 1.18;
+      function xToPx(x) { return pad.left + (x / xMax) * plotW; }
+      function yToPx(y) { return pad.top + (1 - y / yMax) * plotH; }
+
+      svg.appendChild(svgEl('rect', {
+        x: pad.left, y: pad.top, width: plotW, height: plotH,
+        fill: c.paper, stroke: c.ink, 'stroke-width': 1
+      }));
+      for (var g = 0; g <= 4; g++) {
+        var yVal = (g / 4) * yMax;
+        var py = yToPx(yVal);
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, y1: py, x2: pad.left + plotW, y2: py, stroke: c.ref, 'stroke-width': 1
+        }));
+        svg.appendChild(svgEl('text', {
+          x: pad.left - 6, y: py + 4, 'text-anchor': 'end', fill: c.ink, 'font-size': 11
+        }, yVal.toFixed(1)));
+      }
+      var critPx = xToPx(Math.min(xMax, exactCrit));
+      if (critPx < pad.left + plotW) {
+        svg.appendChild(svgEl('rect', {
+          x: critPx, y: pad.top, width: pad.left + plotW - critPx, height: plotH,
+          fill: c.nullWash
+        }));
+      }
+      densities.forEach(function (density, index) {
+        var x0 = index * binW;
+        var px = xToPx(x0);
+        var bw = Math.max(0, xToPx(x0 + binW) - px - 1.2);
+        var py = yToPx(density);
+        var tail = x0 + binW / 2 >= exactCrit;
+        svg.appendChild(svgEl('rect', {
+          x: px + 0.6, y: py, width: bw, height: Math.max(0, pad.top + plotH - py),
+          fill: tail ? c.nullInk : c.sample, opacity: tail ? 0.8 : 0.72
+        }));
+      });
+      var pathD = curvePts.map(function (pt, index) {
+        return (index === 0 ? 'M ' : ' L ') + xToPx(pt[0]).toFixed(2) + ' ' + yToPx(pt[1]).toFixed(2);
+      }).join('');
+      svg.appendChild(svgEl('path', { d: pathD, fill: 'none', stroke: c.density, 'stroke-width': 2.3 }));
+      var simPx = xToPx(Math.min(xMax, simCrit));
+      svg.appendChild(svgEl('line', {
+        x1: simPx, y1: pad.top, x2: simPx, y2: pad.top + plotH,
+        stroke: c.amber, 'stroke-width': 2, 'stroke-dasharray': '5 4'
+      }));
+      svg.appendChild(svgEl('line', {
+        x1: critPx, y1: pad.top, x2: critPx, y2: pad.top + plotH,
+        stroke: c.nullInk, 'stroke-width': 2.2
+      }));
+      for (i = 0; i <= 5; i++) {
+        var xv = (i / 5) * xMax;
+        svg.appendChild(svgEl('text', {
+          x: xToPx(xv), y: pad.top + plotH + 18, 'text-anchor': 'middle', fill: c.ink, 'font-size': 11
+        }, xv.toFixed(2)));
+      }
+      svg.appendChild(svgEl('text', {
+        x: pad.left + plotW / 2, y: H - 10, 'text-anchor': 'middle', fill: c.ink, 'font-size': 13, 'font-weight': 700
+      }, 'D'));
+      svg.appendChild(svgEl('text', {
+        x: 14, y: pad.top + plotH / 2, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, 'font-weight': 700,
+        transform: 'rotate(-90 14 ' + (pad.top + plotH / 2) + ')'
+      }, 'Density'));
+      svg.setAttribute('aria-label', 'Null distribution of D. Critical value ' + exactCrit.toFixed(3) + ', ' + info.source.toLowerCase() + '.');
+
+      var callout = document.getElementById('s2-n1');
+      callout.hidden = s2.n !== 1;
+      if (s2.n === 1) {
+        var half = (s2.alpha / 2) * 100;
+        var dCrit1 = 1 - s2.alpha / 2;
+        document.getElementById('s2-n1-tail').textContent = half.toFixed(1) + '%';
+        document.getElementById('s2-n1-cut').textContent = dCrit1.toFixed(3);
+        s2RenderN1(s2.alpha);
+      }
+    }
+
+    function s2RenderN1(alpha) {
+      var svg = document.getElementById('s2-n1-svg');
+      var c = palette();
+      var W = boxWidth(svg);
+      var H = 96;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
+      svg.replaceChildren();
+      var x0 = 28;
+      var x1 = W - 28;
+      var barY = 28;
+      var barH = 22;
+      var span = x1 - x0;
+      var tailFrac = alpha / 2;
+      var visualTail = Math.max(18, tailFrac * span * 2.2);
+      svg.appendChild(svgEl('rect', {
+        x: x0, y: barY, width: span, height: barH, fill: statsViz.rgba('--viz-group-b', 0.2), stroke: c.sample, 'stroke-width': 1.2
+      }));
+      svg.appendChild(svgEl('rect', { x: x0, y: barY, width: visualTail, height: barH, fill: c.nullInk }));
+      svg.appendChild(svgEl('rect', { x: x1 - visualTail, y: barY, width: visualTail, height: barH, fill: c.nullInk }));
+      var dCrit = (1 - tailFrac).toFixed(3);
+      svg.appendChild(svgEl('text', { x: x0, y: barY + barH + 18, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12 }, '0'));
+      svg.appendChild(svgEl('text', {
+        x: x0 + span / 2, y: barY + barH + 18, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, 'font-weight': 700
+      }, 'D ≤ ' + dCrit));
+      svg.appendChild(svgEl('text', { x: x1, y: barY + barH + 18, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12 }, '1'));
+      var pct = (tailFrac * 100).toFixed(1) + '%';
+      svg.appendChild(svgEl('text', {
+        x: x0 + visualTail / 2, y: barY - 8, 'text-anchor': 'middle', fill: c.nullInk, 'font-size': 12, 'font-weight': 700
+      }, pct));
+      svg.appendChild(svgEl('text', {
+        x: x1 - visualTail / 2, y: barY - 8, 'text-anchor': 'middle', fill: c.nullInk, 'font-size': 12, 'font-weight': 700
+      }, pct));
+      svg.appendChild(svgEl('text', {
+        x: x0 + span / 2, y: 14, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, 'font-weight': 700
+      }, 'Probability under the reference curve'));
+    }
+
+    var s3 = { runs: 1000, maxN: 100, sigma: 1.5, n: 20, baseZ: [] };
+
+    function s3Generate() {
+      s3.baseZ = [];
+      for (var r = 0; r < s3.runs; r++) {
+        var row = new Float64Array(s3.maxN);
+        for (var i = 0; i < s3.maxN; i++) row[i] = randNorm(0, 1);
+        s3.baseZ.push(row);
+      }
+      s3Render();
+    }
+
+    function s3Render() {
+      if (!s3.baseZ.length) return;
+      var n = s3.n;
+      var sigma = s3.sigma;
+      var xBars = new Float64Array(s3.runs);
+      var dVals = new Float64Array(s3.runs);
+      var uBuf = new Float64Array(n);
+      for (var r = 0; r < s3.runs; r++) {
+        var zRow = s3.baseZ[r];
+        var sumX = 0;
+        for (var i = 0; i < n; i++) {
+          var x = sigma * zRow[i];
+          sumX += x;
+          uBuf[i] = normCDF(x, 0, sigma);
+        }
+        xBars[r] = sumX / n;
+        var sorted = Array.from(uBuf).sort(function (a, b) { return a - b; });
+        var maxD = 0;
+        for (i = 0; i < n; i++) {
+          var d1 = (i + 1) / n - sorted[i];
+          var d2 = sorted[i] - i / n;
+          if (d1 > maxD) maxD = d1;
+          if (d2 > maxD) maxD = d2;
+        }
+        dVals[r] = maxD;
+      }
+      var se = sigma / Math.sqrt(n);
+      var meanCut = 1.96 * se;
+      var info = critInfo(n, 0.05);
+      var dSorted = Array.from(dVals).sort(function (a, b) { return a - b; });
+      document.getElementById('s3-se').textContent = se.toFixed(3);
+      document.getElementById('s3-mean-cut').textContent = '±' + meanCut.toFixed(3);
+      document.getElementById('s3-d-cut').textContent = info.value.toFixed(3);
+      document.getElementById('s3-d-source').textContent = info.source;
+      document.getElementById('s3-d-sim').textContent = quantile(dSorted, 0.95).toFixed(3);
+      s3DrawMean(xBars, se, meanCut);
+      s3DrawD(dSorted, n, info.value);
+    }
+
+    function s3Frame(svg, plotH) {
+      var W = boxWidth(svg);
+      var pad = { top: 16, right: 12, bottom: 46, left: 46 };
+      var plotW = W - pad.left - pad.right;
+      var H = pad.top + plotH + pad.bottom;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
+      svg.replaceChildren();
+      return { W: W, H: H, pad: pad, plotW: plotW, plotH: plotH };
+    }
+
+    function s3DrawMean(xBars, se, crit) {
+      var svg = document.getElementById('s3-svg-mean');
+      var c = palette();
+      var plotH = Math.round(Math.max(160, Math.min(230, boxWidth(svg) * 0.52)));
+      var frame = s3Frame(svg, plotH);
+      var pad = frame.pad;
+      var xMin = -3.5;
+      var xMax = 3.5;
+      var numBins = 36;
+      var binW = (xMax - xMin) / numBins;
+      var counts = new Array(numBins).fill(0);
+      for (var i = 0; i < xBars.length; i++) {
+        var b = Math.floor((xBars[i] - xMin) / binW);
+        if (b >= 0 && b < numBins) counts[b] += 1;
+      }
+      var densities = counts.map(function (count) { return count / (xBars.length * binW); });
+      var peak = normPDF(0, 0, se);
+      var yMax = Math.max(Math.max.apply(null, densities), peak, 0.01) * 1.15;
+      function xToPx(x) { return pad.left + ((x - xMin) / (xMax - xMin)) * frame.plotW; }
+      function yToPx(y) { return pad.top + (1 - y / yMax) * frame.plotH; }
+      svg.appendChild(svgEl('rect', {
+        x: pad.left, y: pad.top, width: frame.plotW, height: frame.plotH,
+        fill: c.paper, stroke: c.ink, 'stroke-width': 1
+      }));
+      for (var g = 0; g <= 3; g++) {
+        var yVal = (g / 3) * yMax;
+        var py = yToPx(yVal);
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, y1: py, x2: pad.left + frame.plotW, y2: py, stroke: c.ref, 'stroke-width': 1
+        }));
+        svg.appendChild(svgEl('text', {
+          x: pad.left - 5, y: py + 4, 'text-anchor': 'end', fill: c.ink, 'font-size': 11
+        }, yVal.toFixed(1)));
+      }
+      densities.forEach(function (density, index) {
+        var x0 = xMin + index * binW;
+        var px = xToPx(x0);
+        var py = yToPx(density);
+        var outside = Math.abs(x0 + binW / 2) >= crit;
+        svg.appendChild(svgEl('rect', {
+          x: px + 0.4, y: py, width: Math.max(0, xToPx(x0 + binW) - px - 0.8),
+          height: Math.max(0, pad.top + frame.plotH - py),
+          fill: outside ? c.nullInk : c.amber, opacity: outside ? 0.8 : 0.78
+        }));
+      });
+      var pathD = '';
+      for (i = 0; i <= 160; i++) {
+        var x = xMin + (i / 160) * (xMax - xMin);
+        pathD += (i === 0 ? 'M ' : ' L ') + xToPx(x).toFixed(2) + ' ' + yToPx(normPDF(x, 0, se)).toFixed(2);
+      }
+      svg.appendChild(svgEl('path', { d: pathD, fill: 'none', stroke: c.density, 'stroke-width': 2.2 }));
+      [-crit, crit].forEach(function (cut) {
+        if (cut < xMin || cut > xMax) return;
+        var px = xToPx(cut);
+        svg.appendChild(svgEl('line', {
+          x1: px, y1: pad.top, x2: px, y2: pad.top + frame.plotH,
+          stroke: c.nullInk, 'stroke-width': 1.8, 'stroke-dasharray': '4 3'
+        }));
+      });
+      if (crit > xMax) {
+        svg.appendChild(svgEl('text', {
+          x: pad.left + frame.plotW - 6, y: pad.top + 16, 'text-anchor': 'end',
+          fill: c.nullInk, 'font-size': 11, 'font-weight': 700
+        }, 'Cutoff past the axis, ±' + crit.toFixed(2)));
+      }
+      [-3, -2, -1, 0, 1, 2, 3].forEach(function (v) {
+        svg.appendChild(svgEl('text', {
+          x: xToPx(v), y: pad.top + frame.plotH + 16, 'text-anchor': 'middle', fill: c.ink, 'font-size': 11
+        }, String(v)));
+      });
+      svg.appendChild(svgEl('text', {
+        x: pad.left + frame.plotW / 2, y: frame.H - 8, 'text-anchor': 'middle', fill: c.ink, 'font-size': 13, 'font-weight': 700
+      }, 'Sample mean'));
+      svg.appendChild(svgEl('text', {
+        x: 14, y: pad.top + frame.plotH / 2, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, 'font-weight': 700,
+        transform: 'rotate(-90 14 ' + (pad.top + frame.plotH / 2) + ')'
+      }, 'Density'));
+    }
+
+    function s3DrawD(dSorted, n, dCrit) {
+      var svg = document.getElementById('s3-svg-d');
+      var c = palette();
+      var plotH = Math.round(Math.max(160, Math.min(230, boxWidth(svg) * 0.52)));
+      var frame = s3Frame(svg, plotH);
+      var pad = frame.pad;
+      var xMax = 0.7;
+      var numBins = 32;
+      var binW = xMax / numBins;
+      var counts = new Array(numBins).fill(0);
+      var clipped = 0;
+      dSorted.forEach(function (d) {
+        var b = Math.floor(d / binW);
+        if (b >= numBins) clipped += 1;
+        else if (b >= 0) counts[b] += 1;
+      });
+      var densities = counts.map(function (count) { return count / (dSorted.length * binW); });
+      var curvePts = [];
+      var maxTheo = 0;
+      for (var i = 0; i <= 160; i++) {
+        var d = (i / 160) * xMax;
+        var y = ksApproxPDF(d, n);
+        if (y > maxTheo) maxTheo = y;
+        curvePts.push([d, y]);
+      }
+      var yMax = Math.max(Math.max.apply(null, densities.concat([0])), maxTheo, 0.01) * 1.15;
+      function xToPx(x) { return pad.left + (x / xMax) * frame.plotW; }
+      function yToPx(y) { return pad.top + (1 - y / yMax) * frame.plotH; }
+      svg.appendChild(svgEl('rect', {
+        x: pad.left, y: pad.top, width: frame.plotW, height: frame.plotH,
+        fill: c.paper, stroke: c.ink, 'stroke-width': 1
+      }));
+      for (var g = 0; g <= 3; g++) {
+        var yVal = (g / 3) * yMax;
+        var py = yToPx(yVal);
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, y1: py, x2: pad.left + frame.plotW, y2: py, stroke: c.ref, 'stroke-width': 1
+        }));
+        svg.appendChild(svgEl('text', {
+          x: pad.left - 5, y: py + 4, 'text-anchor': 'end', fill: c.ink, 'font-size': 11
+        }, yVal.toFixed(1)));
+      }
+      densities.forEach(function (density, index) {
+        var x0 = index * binW;
+        var px = xToPx(x0);
+        var py = yToPx(density);
+        var tail = x0 + binW / 2 >= dCrit;
+        svg.appendChild(svgEl('rect', {
+          x: px + 0.4, y: py, width: Math.max(0, xToPx(x0 + binW) - px - 0.8),
+          height: Math.max(0, pad.top + frame.plotH - py),
+          fill: tail ? c.nullInk : c.sample, opacity: tail ? 0.8 : 0.75
+        }));
+      });
+      var pathD = curvePts.map(function (pt, index) {
+        return (index === 0 ? 'M ' : ' L ') + xToPx(pt[0]).toFixed(2) + ' ' + yToPx(pt[1]).toFixed(2);
+      }).join('');
+      svg.appendChild(svgEl('path', { d: pathD, fill: 'none', stroke: c.density, 'stroke-width': 2.2 }));
+      if (dCrit <= xMax) {
+        var pxCrit = xToPx(dCrit);
+        svg.appendChild(svgEl('line', {
+          x1: pxCrit, y1: pad.top, x2: pxCrit, y2: pad.top + frame.plotH,
+          stroke: c.nullInk, 'stroke-width': 2
+        }));
+      }
+      [0, 0.14, 0.28, 0.42, 0.56, 0.7].forEach(function (v) {
+        svg.appendChild(svgEl('text', {
+          x: xToPx(v), y: pad.top + frame.plotH + 16, 'text-anchor': 'middle', fill: c.ink, 'font-size': 11
+        }, v.toFixed(2)));
+      });
+      svg.appendChild(svgEl('text', {
+        x: pad.left + frame.plotW / 2, y: frame.H - 8, 'text-anchor': 'middle', fill: c.ink, 'font-size': 13, 'font-weight': 700
+      }, 'D'));
+      svg.appendChild(svgEl('text', {
+        x: 14, y: pad.top + frame.plotH / 2, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, 'font-weight': 700,
+        transform: 'rotate(-90 14 ' + (pad.top + frame.plotH / 2) + ')'
+      }, 'Density'));
+      var clipNote = document.getElementById('s3-d-clip');
+      if (clipped > 0) {
+        clipNote.hidden = false;
+        clipNote.textContent = clipped + ' of 1,000 values of D sit past 0.70.';
+      } else {
+        clipNote.hidden = true;
+        clipNote.textContent = '';
+      }
+    }
+
+    function showSection(id) {
+      document.querySelectorAll('.viz-section').forEach(function (section) {
+        section.hidden = section.id !== id;
+      });
+      document.querySelectorAll('.section-switch .demo-chip').forEach(function (btn) {
+        var on = btn.getAttribute('data-section') === id;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      requestAnimationFrame(function () {
+        if (id === 'morph') s1Render();
+        if (id === 'null' && s2.simulatedD.length) s2Render();
+        if (id === 'mean' && s3.baseZ.length) s3Render();
+      });
+    }
+
     function init() {
       document.querySelectorAll('.s1-dist-a').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -1089,8 +1752,84 @@
       document.getElementById('s1-warp-play').addEventListener('click', function () { s1Play('warp'); });
       s1SyncPlay();
       s1GenerateSample();
-      watchPlots(function () { s1Render(); });
+      function clearPresets() {
+        document.querySelectorAll('.s2-preset').forEach(function (btn) {
+          btn.classList.remove('is-active');
+          btn.setAttribute('aria-pressed', 'false');
+        });
+      }
+      document.querySelectorAll('.s2-dist').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          s2.dist = btn.getAttribute('data-dist');
+          setPressed('.s2-dist', function (b) { return b === btn; });
+          clearPresets();
+          s2SyncSpread();
+          s2Simulate();
+        });
+      });
+      bindSlider('s2-spread', function (event) {
+        s2.spread = parseFloat(event.target.value);
+        document.getElementById('s2-spread-val').textContent = fmt(s2.spread, 1);
+        clearPresets();
+        s2Simulate();
+      });
+      document.querySelectorAll('.s2-n').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          s2.n = parseInt(btn.getAttribute('data-n'), 10);
+          setPressed('.s2-n', function (b) { return b === btn; });
+          s2Simulate();
+        });
+      });
+      document.querySelectorAll('.s2-alpha').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          s2.alpha = parseFloat(btn.getAttribute('data-alpha'));
+          setPressed('.s2-alpha', function (b) { return b === btn; });
+          s2Render();
+        });
+      });
+      document.querySelectorAll('.s2-preset').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var preset = btn.getAttribute('data-preset');
+          if (preset === 'norm-narrow') { s2.dist = 'normal'; s2.spread = 0.5; }
+          else if (preset === 'norm-wide') { s2.dist = 'normal'; s2.spread = 5; }
+          else if (preset === 'exp') { s2.dist = 'exponential'; s2.spread = 1; }
+          else s2.dist = 'uniform';
+          setPressed('.s2-dist', function (b) { return b.getAttribute('data-dist') === s2.dist; });
+          setPressed('.s2-preset', function (b) { return b === btn; });
+          s2SyncSpread();
+          s2Simulate();
+        });
+      });
+      document.getElementById('s2-sim').addEventListener('click', s2Simulate);
+      s2SyncSpread();
+      s2Simulate();
+      bindSlider('s3-sigma', function (event) {
+        s3.sigma = parseFloat(event.target.value);
+        document.getElementById('s3-sigma-val').textContent = fmt(s3.sigma, 1);
+        s3Render();
+      });
+      bindSlider('s3-n', function (event) {
+        s3.n = parseInt(event.target.value, 10);
+        document.getElementById('s3-n-val').textContent = String(s3.n);
+        s3Render();
+      });
+      document.getElementById('s3-new').addEventListener('click', s3Generate);
+      s3Generate();
+      document.querySelectorAll('.section-switch .demo-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showSection(btn.getAttribute('data-section'));
+        });
+      });
+      watchPlots(function () {
+        var morph = document.getElementById('morph');
+        var nullSection = document.getElementById('null');
+        var mean = document.getElementById('mean');
+        if (morph && !morph.hidden) s1Render();
+        if (nullSection && !nullSection.hidden && s2.simulatedD.length) s2Render();
+        if (mean && !mean.hidden && s3.baseZ.length) s3Render();
+      });
     }
+
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   </script>

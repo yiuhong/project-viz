@@ -233,28 +233,10 @@
               ]
             },
             {
-              "href": "statistics/curves_and_points_move_sideways.html",
-              "title": "Curves and Points Move Sideways",
-              "description": "Scores slide sideways as a fully specified continuous reference curve changes shape or spread, while the vertical gap D stays put.",
-              "keywords": "Kolmogorov-Smirnov D quantile morph axis warp probability integral transform reference curve continuous",
-              "tags": [
-                "Simulation"
-              ]
-            },
-            {
-              "href": "statistics/many_samples_under_the_null.html",
-              "title": "Many Samples under the Null",
-              "description": "Many draws under the null show that the distribution of D and its critical value depend only on the sample size and the significance level.",
-              "keywords": "Kolmogorov-Smirnov null distribution D critical value Monte Carlo sample size significance level one score",
-              "tags": [
-                "Simulation"
-              ]
-            },
-            {
-              "href": "statistics/sample_mean_beside_d.html",
-              "title": "The Sample Mean beside D",
-              "description": "As the spread of a normal curve changes, the sampling distribution of the sample mean stretches and D, from the same samples, stays put.",
-              "keywords": "Kolmogorov-Smirnov D sample mean spread standard error sampling distribution normal curve",
+              "href": "statistics/null_distribution_of_d.html",
+              "title": "The Null Distribution of D",
+              "description": "Why the null distribution of D, and its critical value, depend only on the sample size and the significance level.",
+              "keywords": "Kolmogorov-Smirnov null distribution of D critical value distribution-free sample size significance level probability integral transform quantile morph sample mean",
               "tags": [
                 "Simulation"
               ]
