@@ -1851,10 +1851,7 @@
         var yBefore = yScale(r.fnPrev);
         var yAfter = yScale(r.fnCurr);
         var emp = color('group-a');
-        var lo = Math.min(r.fnPrev, r.fnCurr);
-        var hi = Math.max(r.fnPrev, r.fnCurr);
-        var between = r.fTheo >= lo - 1e-9 && r.fTheo <= hi + 1e-9;
-        var shift = between ? 0 : 14;
+        var shift = 14;
         var meet = 11;
 
         function guide(ySample, dx, dashed) {
