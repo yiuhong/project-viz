@@ -64,24 +64,70 @@
       margin-top: 14px;
     }
 
+    .steer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 10px;
+      padding: 8px 10px 10px;
+    }
+
+    .steer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .steer .control-block {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+
+    .steer .demo-chip {
+      padding: 0.28em 0.7em;
+      font-size: 0.75rem;
+    }
+
+    .steer .demo-chip-group {
+      padding: 0.2rem;
+    }
+
+    .steer #param-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .steer .dist-box {
+      flex: 1 1 16rem;
+      padding: 6px 8px;
+    }
+
     .stage {
       display: grid;
       grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 1fr);
+      grid-template-areas:
+        "figure steps"
+        "results results";
       gap: 12px;
       align-items: start;
-      margin-top: 14px;
+      margin-top: 0;
     }
+
+    .figure-card { grid-area: figure; }
+    .steps-card { grid-area: steps; }
+    .results { grid-area: results; }
 
     .stage > .fold {
       margin-top: 0;
     }
 
-    .side-card {
-      margin-top: 14px;
-    }
-
     .figure-card,
-    .side-card,
+    .results,
+    .steer,
     .fold,
     .note-card {
       padding: 12px 14px 14px;
@@ -467,7 +513,8 @@
       }
 
       .figure-card,
-      .side-card,
+      .results,
+      .steer,
       .stage > .fold {
         padding: 8px 10px 10px;
       }
@@ -477,14 +524,19 @@
         margin-bottom: 4px;
       }
 
+      .steer {
+        gap: 6px;
+        padding: 6px 8px 8px;
+      }
+
       .plot svg#cdf-svg {
         width: 100%;
-        height: clamp(150px, 26vh, 250px);
+        height: clamp(130px, 20vh, 200px);
       }
 
       .plot svg#rug-svg {
         width: 100%;
-        height: clamp(36px, 6.5vh, 60px);
+        height: clamp(28px, 4.5vh, 48px);
       }
 
       .gap-table {
@@ -506,6 +558,23 @@
     @media (max-width: 899px) {
       .stage {
         grid-template-columns: 1fr;
+        grid-template-areas:
+          "figure"
+          "steps"
+          "results";
+      }
+
+      .legend {
+        font-size: 0.72rem;
+        gap: 2px 8px;
+      }
+
+      .plot svg#cdf-svg {
+        height: clamp(120px, 16vh, 170px);
+      }
+
+      .plot svg#rug-svg {
+        height: clamp(26px, 4vh, 40px);
       }
     }
 
@@ -563,60 +632,8 @@
       <p class="lede" data-teach="detail">D is the largest vertical gap between the sample’s cumulative curve and the curve you are comparing it with.</p>
     </header>
 
-    <div class="stage">
-      <section class="figure-card demo-card" data-teach="essential" aria-labelledby="figure-title">
-        <div class="figure-head">
-          <h2 id="figure-title">Empirical CDF and reference CDF</h2>
-          <p class="howto" data-teach="essential">Hover or click a gap.</p>
-        </div>
-        <div id="legend" class="legend"></div>
-        <div class="plot">
-          <svg id="cdf-svg" viewBox="0 0 860 400" role="img" aria-labelledby="figure-title"></svg>
-          <div class="rug-wrap">
-            <svg id="rug-svg" viewBox="0 0 860 96" aria-hidden="true"></svg>
-          </div>
-        </div>
-      </section>
-
-      <details class="fold demo-card steps-card" data-teach="detail" open>
-        <summary>Step-by-step gaps</summary>
-        <div class="fold-body">
-          <p id="table-caption" class="table-caption"></p>
-          <table class="gap-table">
-            <thead id="calc-thead"></thead>
-            <tbody id="calc-tbody"></tbody>
-          </table>
-        </div>
-      </details>
-    </div>
-
-    <p id="lesson" class="lesson" data-teach="detail"></p>
-
-    <aside class="side-card demo-card" data-teach="essential" aria-label="Test readout and controls">
-        <div class="readouts" aria-label="Largest gap, critical value, and p-value">
-          <div class="readout readout-d demo-panel">
-            <span>Largest gap D</span>
-            <strong id="stat-d">—</strong>
-          </div>
-          <div class="readout demo-panel">
-            <span>Critical value</span>
-            <strong id="stat-dcrit">—</strong>
-          </div>
-          <div class="readout demo-panel">
-            <span>p-value</span>
-            <strong id="stat-pval">—</strong>
-          </div>
-        </div>
-        <p id="decision" class="decision demo-panel"></p>
-        <div data-teach="essential">
-          <p id="eq-gloss" class="eq-gloss" data-teach="essential"></p>
-          <div id="formula-general" class="formula-ref" data-teach="essential"></div>
-          <p id="formula-gloss" class="formula-gloss" data-teach="essential"></p>
-          <div id="live-eq" class="eq" aria-label="Largest gap, with the numbers plugged in"></div>
-          <p id="eq-caption" class="eq-caption"></p>
-          <p id="score-line" class="scores"></p>
-        </div>
-
+    <div class="steer demo-card" data-teach="essential" aria-label="Settings">
+      <div class="steer-row">
         <div class="control-block">
           <span class="control-label" id="mode-label">Comparison</span>
           <div class="demo-chip-group" role="tablist" aria-labelledby="mode-label">
@@ -647,15 +664,71 @@
           <button id="btn-resample" type="button" class="demo-btn">Resample</button>
           <button id="btn-toggle-custom" type="button" class="demo-btn" aria-expanded="false" aria-controls="custom-panel">Enter numbers</button>
         </div>
+      </div>
 
-        <div id="custom-panel" class="custom-panel" hidden>
-          <div id="custom-fields"></div>
-          <p id="custom-error" class="form-error" hidden></p>
-          <button id="btn-apply-custom" type="button" class="demo-btn">Use these numbers</button>
+      <div id="custom-panel" class="custom-panel" hidden>
+        <div id="custom-fields"></div>
+        <p id="custom-error" class="form-error" hidden></p>
+        <button id="btn-apply-custom" type="button" class="demo-btn">Use these numbers</button>
+      </div>
+
+      <div id="param-panel"></div>
+    </div>
+
+    <div class="stage">
+      <section class="figure-card demo-card" data-teach="essential" aria-labelledby="figure-title">
+        <div class="figure-head">
+          <h2 id="figure-title">Empirical CDF and reference CDF</h2>
+          <p class="howto" data-teach="essential">Hover or click a gap.</p>
         </div>
+        <div id="legend" class="legend"></div>
+        <div class="plot">
+          <svg id="cdf-svg" viewBox="0 0 860 400" role="img" aria-labelledby="figure-title"></svg>
+          <div class="rug-wrap">
+            <svg id="rug-svg" viewBox="0 0 860 96" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </section>
 
-        <div id="param-panel"></div>
-      </aside>
+      <details class="fold demo-card steps-card" data-teach="detail" open>
+        <summary>Step-by-step gaps</summary>
+        <div class="fold-body">
+          <p id="table-caption" class="table-caption"></p>
+          <table class="gap-table">
+            <thead id="calc-thead"></thead>
+            <tbody id="calc-tbody"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="results demo-card" data-teach="essential" aria-label="Test readout">
+        <div class="readouts" aria-label="Largest gap, critical value, and p-value">
+          <div class="readout readout-d demo-panel">
+            <span>Largest gap D</span>
+            <strong id="stat-d">—</strong>
+          </div>
+          <div class="readout demo-panel">
+            <span>Critical value</span>
+            <strong id="stat-dcrit">—</strong>
+          </div>
+          <div class="readout demo-panel">
+            <span>p-value</span>
+            <strong id="stat-pval">—</strong>
+          </div>
+        </div>
+        <p id="decision" class="decision demo-panel"></p>
+        <div data-teach="essential">
+          <p id="eq-gloss" class="eq-gloss" data-teach="essential"></p>
+          <div id="formula-general" class="formula-ref" data-teach="essential"></div>
+          <p id="formula-gloss" class="formula-gloss" data-teach="essential"></p>
+          <div id="live-eq" class="eq" aria-label="Largest gap, with the numbers plugged in"></div>
+          <p id="eq-caption" class="eq-caption"></p>
+          <p id="score-line" class="scores"></p>
+        </div>
+      </div>
+    </div>
+
+    <p id="lesson" class="lesson" data-teach="detail"></p>
 
     <details class="fold demo-card" data-teach="detail">
       <summary>How the critical value and the p-value are obtained</summary>
@@ -1285,6 +1358,7 @@
         var margin = CHART.margin;
         var innerW = width - margin.left - margin.right;
         var innerH = height - margin.top - margin.bottom;
+        var yInset = 22;
         var domain = computeXDomain(analysis);
         var xMin = domain[0];
         var xMax = domain[1];
@@ -1292,7 +1366,7 @@
           return margin.left + ((x - xMin) / (xMax - xMin)) * innerW;
         }
         function yScale(y) {
-          return margin.top + (1 - y) * innerH;
+          return margin.top + yInset + (1 - y) * (innerH - 2 * yInset);
         }
         state.lastScale = { xScale: xScale, yScale: yScale, xMin: xMin, xMax: xMax, innerW: innerW, innerH: innerH };
 
@@ -1430,8 +1504,16 @@
             analysis.rows.forEach(function (r) {
               var px = xScale(r.x);
               cdfSvg.appendChild(svgEl('circle', {
+                cx: px, cy: yScale(r.fnPrev), r: 6.4,
+                fill: '#ffffff', stroke: 'none'
+              }));
+              cdfSvg.appendChild(svgEl('circle', {
                 cx: px, cy: yScale(r.fnPrev), r: 3.2,
                 fill: '#ffffff', stroke: emp, 'stroke-width': 1.6
+              }));
+              cdfSvg.appendChild(svgEl('circle', {
+                cx: px, cy: yScale(r.fnCurr), r: 6.6,
+                fill: '#ffffff', stroke: 'none'
               }));
               cdfSvg.appendChild(svgEl('circle', {
                 cx: px, cy: yScale(r.fnCurr), r: 3.5,
@@ -1704,7 +1786,7 @@
         var px = xScale(r.x);
         var hover = color('highlight');
         cdfOverlay.appendChild(svgEl('line', {
-          x1: px, y1: CHART.margin.top, x2: px, y2: CHART.height - CHART.margin.bottom,
+          x1: px, y1: yScale(1), x2: px, y2: yScale(0),
           stroke: hover, 'stroke-width': 1.6, 'stroke-dasharray': '4 3'
         }));
         rugOverlay.appendChild(svgEl('line', {
@@ -1727,13 +1809,22 @@
           cdfOverlay.appendChild(svgEl('circle', { cx: px, cy: yB, r: 5, fill: hover, stroke: '#ffffff', 'stroke-width': 1.4 }));
         }
         var tipW = Math.max(168, label.length * 6.6 + 16);
-        var tx = Math.max(CHART.margin.left + 4, Math.min(CHART.width - CHART.margin.right - tipW - 4, px - tipW / 2));
+        var tipH = 22;
+        var markYs = state.lastAnalysis.mode === 'one'
+          ? [yScale(r.fTheo), yScale(r.fnPrev), yScale(r.fnCurr)]
+          : [yA, yB];
+        var markMid = markYs.reduce(function (sum, y) { return sum + y; }, 0) / markYs.length;
+        var placeAbove = markMid > (yScale(0) + yScale(1)) / 2;
+        var tipTop = placeAbove ? yScale(1) + 4 : yScale(0) - tipH - 6;
+        var tx = px + 22;
+        if (tx + tipW > CHART.width - CHART.margin.right) tx = px - tipW - 22;
+        tx = Math.max(CHART.margin.left + 4, Math.min(CHART.width - CHART.margin.right - tipW - 4, tx));
         cdfOverlay.appendChild(svgEl('rect', {
-          x: tx, y: CHART.margin.top + 4, width: tipW, height: 20, rx: 3,
+          x: tx, y: tipTop, width: tipW, height: tipH, rx: 3,
           fill: '#000000'
         }));
         cdfOverlay.appendChild(svgEl('text', {
-          x: tx + tipW / 2, y: CHART.margin.top + 17, 'text-anchor': 'middle',
+          x: tx + tipW / 2, y: tipTop + 15, 'text-anchor': 'middle',
           fill: '#ffffff', 'font-size': 11, 'font-family': 'Arial, Helvetica, sans-serif'
         }, label));
       }
@@ -1773,8 +1864,14 @@
         segment(yBefore, -shift, true);
         segment(yAfter, shift, false);
         overlay.appendChild(svgEl('circle', {
+          cx: px, cy: yBefore, r: 8, fill: '#ffffff', stroke: 'none'
+        }));
+        overlay.appendChild(svgEl('circle', {
           cx: px, cy: yBefore, r: 5.2,
           fill: '#ffffff', stroke: emp, 'stroke-width': 2
+        }));
+        overlay.appendChild(svgEl('circle', {
+          cx: px, cy: yAfter, r: 8, fill: '#ffffff', stroke: 'none'
         }));
         overlay.appendChild(svgEl('circle', {
           cx: px, cy: yAfter, r: 5.2,
