@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The book has a Suggested answers appendix after Notation and formulas, in Book view and in the draft PDF. It answers the nine Check your understanding pairs in Chapter 1, numbered Check 1–9 with (a) and (b), grouped under Chapter 1 and sections 1.1–1.3. Each of those blocks in Chapter 1 uses that numbering and points to the matching place at the end of the book. The contents list is a little closer so that line stays on the contents page. Chapters 2–4 are unchanged, and the self-tests are unchanged. List of demonstrations and List of figures stay separate lists. The citation version is unchanged.
 
+### Changed
+
+- The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
+
 ## [0.1.9] - 2026-12-02
 
 ### Added
