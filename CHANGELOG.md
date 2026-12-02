@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Kolmogorov–Smirnov Test draws the two-sample gap just before a jump and the gap just after it, side by side. D is the largest of those gaps across every row. The citation version is unchanged.
+
 - Kolmogorov–Smirnov Test hides the long step-by-step note in Teach at every width. The panel and the table stay. In Learn that note stays hidden on a tablet and stays available on a wide window. The citation version is unchanged.
 
 - Kolmogorov–Smirnov Test keeps the step-by-step gaps panel on screen in Teach as well as in Learn. The long note inside that panel stays hidden on a tablet. The citation version is unchanged.

@@ -195,6 +195,12 @@
       box-shadow: 0 0 0 1.5px var(--viz-group-a);
     }
 
+    .swatch.is-dashed {
+      height: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
     .plot {
       background: #ffffff;
     }
@@ -1188,14 +1194,22 @@
         var cumB = 0;
         var maxD = -1;
         var maxRowIdx = 0;
+        var maxType = 'plus';
         unique.forEach(function (x, idx) {
           var cntA = mapA.get(x) || 0;
           var cntB = mapB.get(x) || 0;
+          var prevA = cumA;
+          var prevB = cumB;
           cumA += cntA;
           cumB += cntB;
+          var fAPrev = prevA / n;
+          var fBPrev = prevB / m;
           var fA = cumA / n;
           var fB = cumB / m;
-          var diff = Math.abs(fA - fB);
+          var dBefore = Math.abs(fAPrev - fBPrev);
+          var dAfter = Math.abs(fA - fB);
+          var rowMax = Math.max(dBefore, dAfter);
+          var rowType = dBefore >= dAfter ? 'minus' : 'plus';
           rows.push({
             idx: idx,
             x: x,
@@ -1203,14 +1217,22 @@
             cntB: cntB,
             cumA: cumA,
             cumB: cumB,
+            prevA: prevA,
+            prevB: prevB,
+            fAPrev: fAPrev,
+            fBPrev: fBPrev,
             fA: fA,
             fB: fB,
-            diff: diff,
+            dBefore: dBefore,
+            dAfter: dAfter,
+            rowMax: rowMax,
+            rowType: rowType,
             isTie: cntA > 0 && cntB > 0
           });
-          if (diff > maxD + 1e-12) {
-            maxD = diff;
+          if (rowMax > maxD + 1e-12) {
+            maxD = rowMax;
             maxRowIdx = idx;
+            maxType = rowType;
           }
         });
         var inf = ksTwoSampleInference(n, m, maxD, state.alpha);
@@ -1223,6 +1245,7 @@
           rows: rows,
           maxD: maxD,
           maxRowIdx: maxRowIdx,
+          maxType: maxType,
           dcrit: inf.dcrit,
           pval: inf.pval,
           kind: inf.kind,
@@ -1599,7 +1622,16 @@
             });
           }
           var win2 = analysis.rows[analysis.maxRowIdx];
-          drawMaxGapArrow(cdfSvg, xScale(win2.x), yScale(win2.fA), yScale(win2.fB), analysis.maxD, 'between the samples', gap);
+          var beforeWin = analysis.maxType === 'minus';
+          drawMaxGapArrow(
+            cdfSvg,
+            xScale(win2.x),
+            yScale(beforeWin ? win2.fAPrev : win2.fA),
+            yScale(beforeWin ? win2.fBPrev : win2.fB),
+            analysis.maxD,
+            (beforeWin ? 'before' : 'after') + ' the jump' + (win2.isTie ? 's' : ''),
+            gap
+          );
           analysis.rows.forEach(function (r) {
             var hit2 = svgEl('rect', {
               x: xScale(r.x) - 8,
@@ -1610,7 +1642,7 @@
             });
             hit2.style.cursor = 'pointer';
             hit2.setAttribute('pointer-events', 'all');
-            hit2.appendChild(svgEl('title', {}, 'Observation ' + fmtCompact(r.x) + ', gap ' + fmtNum(r.diff, 3)));
+            hit2.appendChild(svgEl('title', {}, 'Observation ' + fmtCompact(r.x) + ', before ' + fmtNum(r.dBefore, 3) + ', after ' + fmtNum(r.dAfter, 3)));
             hit2.addEventListener('mouseenter', function () { setHover(r.idx); });
             hit2.addEventListener('mouseleave', function () { setHover(null); });
             hit2.addEventListener('click', function () { togglePin(r.idx); });
@@ -1794,27 +1826,19 @@
         rugOverlay.appendChild(svgEl('line', {
           x1: px, y1: 2, x2: px, y2: CHART.rugHeight - 16, stroke: hover, 'stroke-width': 2
         }));
-        var yA;
-        var yB;
         var label;
         if (state.lastAnalysis.mode === 'one') {
           drawBothGaps(cdfOverlay, r, px, yScale, hover);
           label = fmtCompact(r.x) + '  ·  before ' + fmtNum(r.dMinus, 3) + '  ·  after ' + fmtNum(r.dPlus, 3);
         } else {
-          yA = yScale(r.fA);
-          yB = yScale(r.fB);
-          label = fmtCompact(r.x) + '  ·  gap ' + fmtNum(r.diff, 3);
-          cdfOverlay.appendChild(svgEl('line', {
-            x1: px, y1: yA, x2: px, y2: yB, stroke: hover, 'stroke-width': 3.4, 'stroke-linecap': 'round'
-          }));
-          cdfOverlay.appendChild(svgEl('circle', { cx: px, cy: yA, r: 5, fill: hover, stroke: '#ffffff', 'stroke-width': 1.4 }));
-          cdfOverlay.appendChild(svgEl('circle', { cx: px, cy: yB, r: 5, fill: hover, stroke: '#ffffff', 'stroke-width': 1.4 }));
+          drawTwoSampleGaps(cdfOverlay, r, px, yScale, hover);
+          label = fmtCompact(r.x) + '  ·  before ' + fmtNum(r.dBefore, 3) + '  ·  after ' + fmtNum(r.dAfter, 3);
         }
         var tipW = Math.max(168, label.length * 6.6 + 16);
         var tipH = 22;
         var markYs = state.lastAnalysis.mode === 'one'
           ? [yScale(r.fTheo), yScale(r.fnPrev), yScale(r.fnCurr)]
-          : [yA, yB];
+          : [yScale(r.fAPrev), yScale(r.fBPrev), yScale(r.fA), yScale(r.fB)];
         var markMid = markYs.reduce(function (sum, y) { return sum + y; }, 0) / markYs.length;
         var placeAbove = markMid > (yScale(0) + yScale(1)) / 2;
         var tipTop = placeAbove ? yScale(1) + 4 : yScale(0) - tipH - 6;
@@ -1903,6 +1927,70 @@
         }));
       }
 
+      function drawTwoSampleGaps(overlay, r, px, yScale, hover) {
+        var emp = color('group-a');
+        var ref = color('group-b');
+        var box = document.getElementById('cdf-svg').getBoundingClientRect();
+        var scale = 1;
+        if (box.width && box.height) {
+          scale = Math.min(box.width / CHART.width, box.height / CHART.height);
+        }
+        if (!(scale > 0)) scale = 1;
+        var shift = Math.max(14, 11 / scale);
+        var meet = Math.max(11, 10 / scale);
+
+        function guide(yA, yB, dx, dashed) {
+          var len = Math.abs(yA - yB);
+          var x = px + dx;
+          var width = dashed ? 2.4 : 3.2;
+          if (len > 1.5) {
+            overlay.appendChild(svgEl('line', {
+              x1: x, y1: yA, x2: x, y2: yB,
+              stroke: hover,
+              'stroke-width': width,
+              'stroke-linecap': 'butt',
+              'stroke-dasharray': dashed ? '5 3' : 'none'
+            }));
+            if (dx !== 0) {
+              overlay.appendChild(svgEl('line', {
+                x1: px, y1: yA, x2: x, y2: yA,
+                stroke: hover, 'stroke-width': 1.5
+              }));
+              overlay.appendChild(svgEl('line', {
+                x1: px, y1: yB, x2: x, y2: yB,
+                stroke: hover, 'stroke-width': 1.5
+              }));
+            }
+            return { xA: x, yA: yA, xB: x, yB: yB };
+          }
+          var side = dashed ? -meet : meet;
+          overlay.appendChild(svgEl('line', {
+            x1: px, y1: yA, x2: px + side, y2: yA,
+            stroke: hover,
+            'stroke-width': width,
+            'stroke-linecap': 'butt',
+            'stroke-dasharray': dashed ? '4 3' : 'none'
+          }));
+          return { xA: px + side, yA: yA, xB: px, yB: yA };
+        }
+
+        function sampleMark(cx, cy, fill) {
+          overlay.appendChild(svgEl('circle', {
+            cx: cx, cy: cy, r: 8, fill: '#ffffff', stroke: 'none'
+          }));
+          overlay.appendChild(svgEl('circle', {
+            cx: cx, cy: cy, r: 5.2, fill: fill, stroke: '#ffffff', 'stroke-width': 1.6
+          }));
+        }
+
+        var before = guide(yScale(r.fAPrev), yScale(r.fBPrev), -shift, true);
+        var after = guide(yScale(r.fA), yScale(r.fB), shift, false);
+        sampleMark(before.xA, before.yA, emp);
+        sampleMark(before.xB, before.yB, ref);
+        sampleMark(after.xA, after.yA, emp);
+        sampleMark(after.xB, after.yB, ref);
+      }
+
       function updateTableHighlights() {
         var idx = activeIdx();
         document.querySelectorAll('#calc-tbody tr').forEach(function (tr) {
@@ -1948,17 +2036,23 @@
             caption = 'After the jump at ' + fmtCompact(win.x) + '.';
           }
         } else {
+          var beforeWin = analysis.maxType === 'minus';
+          var numA = beforeWin ? win.prevA : win.cumA;
+          var numB = beforeWin ? win.prevB : win.cumB;
+          var fShownA = beforeWin ? win.fAPrev : win.fA;
+          var fShownB = beforeWin ? win.fBPrev : win.fB;
+          var shown = beforeWin ? win.dBefore : win.dAfter;
           lines = [
-            'D = \\left| \\frac{' + win.cumA + '}{' + analysis.n + '} - \\frac{' + win.cumB + '}{' + analysis.m + '} \\right|',
-            '= \\left| ' + fmtNum(win.fA, 3) + ' - ' + fmtNum(win.fB, 3) + ' \\right| = \\mathbf{\\color{' + gapColor + '}{' + fmtNum(win.diff, 3) + '}}'
+            'D = \\left| \\frac{' + numA + '}{' + analysis.n + '} - \\frac{' + numB + '}{' + analysis.m + '} \\right|',
+            '= \\left| ' + fmtNum(fShownA, 3) + ' - ' + fmtNum(fShownB, 3) + ' \\right| = \\mathbf{\\color{' + gapColor + '}{' + fmtNum(shown, 3) + '}}'
           ];
-          caption = 'At observation ' + fmtCompact(win.x) + '.';
+          caption = (beforeWin ? 'Before' : 'After') + ' the jump' + (win.isTie ? 's' : '') + ' at ' + fmtCompact(win.x) + '.';
         }
         typesetLines(document.getElementById('live-eq'), lines);
         document.getElementById('eq-caption').textContent = caption;
         document.getElementById('eq-gloss').textContent = analysis.mode === 'one'
           ? 'F(x) is the reference curve’s height at that score: the proportion the model puts at or below x. At the i-th ordered score the sample curve jumps from (i−1)/n to i/n; measure both vertical gaps there.'
-          : 'Each fraction is that sample’s curve height at the score: the proportion of its scores at or below it.';
+          : 'F_A(x) and F_B(x) are each sample’s height at that score: the proportion of its scores at or below x. Where either sample jumps, measure the gap just before the jump and the gap just after it.';
 
         if (analysis.mode === 'one') {
           typeset(document.getElementById('formula-general'), 'D = \\max_i \\left\\{ \\left| F(x_{(i)}) - \\frac{i-1}{n} \\right|,\\ \\left| \\frac{i}{n} - F(x_{(i)}) \\right| \\right\\}');
@@ -1966,7 +2060,7 @@
           typeset(document.getElementById('formula-expert'), '');
         } else {
           typeset(document.getElementById('formula-general'), 'D = \\max_x \\left| F_A(x) - F_B(x) \\right|');
-          document.getElementById('formula-gloss').textContent = 'D is the largest of those gaps across every score, not a gap at one score only.';
+          document.getElementById('formula-gloss').textContent = 'The gap just before a jump and the gap just after it are both measured at that score. D is the largest of all those gaps across every score, not only the larger gap in one row.';
           typeset(document.getElementById('formula-expert'), 'D = \\sup_x \\left| F_A(x) - F_B(x) \\right|');
         }
 
@@ -2006,6 +2100,18 @@
           span.append(sw, text);
           legend.appendChild(span);
         }
+        function guideItem(dashed, label) {
+          var span = document.createElement('span');
+          span.className = 'legend-item';
+          var sw = document.createElement('span');
+          sw.className = 'swatch' + (dashed ? ' is-dashed' : '');
+          if (dashed) sw.style.borderTop = '2px dashed ' + color('highlight');
+          else sw.style.background = color('highlight');
+          var text = document.createElement('span');
+          text.textContent = label;
+          span.append(sw, text);
+          legend.appendChild(span);
+        }
         if (analysis.mode === 'one') {
           item(color('group-a'), 'Empirical CDF', false);
           item(color('group-b'), 'Reference CDF', false);
@@ -2017,6 +2123,8 @@
           item(color('group-a'), 'Sample A CDF', false);
           item(color('group-b'), 'Sample B CDF', false);
           item(color('difference'), 'Largest gap D', false);
+          guideItem(true, 'Gap before the jump');
+          guideItem(false, 'Gap after the jump');
           if (analysis.rows.some(function (r) { return r.isTie; })) item(color('group-c'), 'Shared value', false);
         }
       }
@@ -2074,22 +2182,21 @@
             tbody.appendChild(tr);
           });
         } else {
-          caption.textContent = 'Each row is a value that appears in either sample. D is the largest absolute difference between the two cumulative curves. Sample A has ' + analysis.n + ' scores. Sample B has ' + analysis.m + '.';
-          thead.appendChild(headerRow(['Observation', 'Count A', 'Count B', 'Sample A CDF', 'Sample B CDF', 'Gap', 'Note']));
+          caption.textContent = 'Sample A CDF and Sample B CDF are the curve heights just after any jump at that score. Gap before is the distance between the two curves just before that jump. Gap after is the distance just after it. D is the single largest of those gaps across every row, not only the larger gap in one row. Sample A has ' + analysis.n + ' scores. Sample B has ' + analysis.m + '.';
+          thead.appendChild(headerRow(['Observation', 'Count A', 'Count B', 'Sample A CDF', 'Sample B CDF', 'Gap before', 'Gap after']));
           analysis.rows.forEach(function (r) {
             var tr = document.createElement('tr');
+            var winBefore = r.idx === analysis.maxRowIdx && analysis.maxType === 'minus';
+            var winAfter = r.idx === analysis.maxRowIdx && analysis.maxType === 'plus';
             if (r.idx === analysis.maxRowIdx) tr.classList.add('is-max');
-            var note = [];
-            if (r.idx === analysis.maxRowIdx) note.push('largest');
-            if (r.isTie) note.push('shared');
             tr.append(
               cell(fmtCompact(r.x), 'Observation'),
               cell(String(r.cntA), 'Count A', r.cntA ? 'ink-emp' : ''),
               cell(String(r.cntB), 'Count B', r.cntB ? 'ink-ref' : ''),
               cell(fmtNum(r.fA, 3) + ' (' + r.cumA + '/' + analysis.n + ')', 'Sample A CDF', 'ink-emp'),
               cell(fmtNum(r.fB, 3) + ' (' + r.cumB + '/' + analysis.m + ')', 'Sample B CDF', 'ink-ref'),
-              cell(fmtNum(r.diff, 3), 'Gap', r.idx === analysis.maxRowIdx ? 'is-win' : ''),
-              cell(note.join(', '), 'Note')
+              cell(fmtNum(r.dBefore, 3), 'Gap before', winBefore ? 'is-win' : ''),
+              cell(fmtNum(r.dAfter, 3), 'Gap after', winAfter ? 'is-win' : '')
             );
             bindRow(tr, r.idx);
             tbody.appendChild(tr);
