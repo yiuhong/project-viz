@@ -127,6 +127,20 @@
       border-color: var(--viz-group-b);
     }
 
+    .swatch.is-dot {
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--viz-group-a);
+    }
+
+    .swatch.is-dot.is-filled {
+      background: var(--viz-group-a);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1.5px var(--viz-group-a);
+    }
+
     .plot {
       background: #ffffff;
     }
@@ -1623,19 +1637,18 @@
         var yB;
         var label;
         if (state.lastAnalysis.mode === 'one') {
-          yA = yScale(r.fTheo);
-          yB = yScale(r.rowType === 'minus' ? r.fnPrev : r.fnCurr);
+          drawBothGaps(cdfOverlay, r, px, yScale, hover);
           label = fmtCompact(r.x) + '  ·  before ' + fmtNum(r.dMinus, 3) + '  ·  after ' + fmtNum(r.dPlus, 3);
         } else {
           yA = yScale(r.fA);
           yB = yScale(r.fB);
           label = fmtCompact(r.x) + '  ·  gap ' + fmtNum(r.diff, 3);
+          cdfOverlay.appendChild(svgEl('line', {
+            x1: px, y1: yA, x2: px, y2: yB, stroke: hover, 'stroke-width': 3.4, 'stroke-linecap': 'round'
+          }));
+          cdfOverlay.appendChild(svgEl('circle', { cx: px, cy: yA, r: 5, fill: hover, stroke: '#ffffff', 'stroke-width': 1.4 }));
+          cdfOverlay.appendChild(svgEl('circle', { cx: px, cy: yB, r: 5, fill: hover, stroke: '#ffffff', 'stroke-width': 1.4 }));
         }
-        cdfOverlay.appendChild(svgEl('line', {
-          x1: px, y1: yA, x2: px, y2: yB, stroke: hover, 'stroke-width': 3.4, 'stroke-linecap': 'round'
-        }));
-        cdfOverlay.appendChild(svgEl('circle', { cx: px, cy: yA, r: 5, fill: hover, stroke: '#ffffff', 'stroke-width': 1.4 }));
-        cdfOverlay.appendChild(svgEl('circle', { cx: px, cy: yB, r: 5, fill: hover, stroke: '#ffffff', 'stroke-width': 1.4 }));
         var tipW = Math.max(168, label.length * 6.6 + 16);
         var tx = Math.max(CHART.margin.left + 4, Math.min(CHART.width - CHART.margin.right - tipW - 4, px - tipW / 2));
         cdfOverlay.appendChild(svgEl('rect', {
@@ -1646,6 +1659,54 @@
           x: tx + tipW / 2, y: CHART.margin.top + 17, 'text-anchor': 'middle',
           fill: '#ffffff', 'font-size': 11, 'font-family': 'Arial, Helvetica, sans-serif'
         }, label));
+      }
+
+      function drawBothGaps(overlay, r, px, yScale, hover) {
+        var yF = yScale(r.fTheo);
+        var yBefore = yScale(r.fnPrev);
+        var yAfter = yScale(r.fnCurr);
+        var emp = color('group-a');
+        var lo = Math.min(r.fnPrev, r.fnCurr);
+        var hi = Math.max(r.fnPrev, r.fnCurr);
+        var between = r.fTheo >= lo - 1e-9 && r.fTheo <= hi + 1e-9;
+        var shift = between ? 0 : 14;
+
+        function segment(ySample, dx, dashed) {
+          if (Math.abs(ySample - yF) <= 1.5) return;
+          var x = px + dx;
+          overlay.appendChild(svgEl('line', {
+            x1: x, y1: yF, x2: x, y2: ySample,
+            stroke: hover,
+            'stroke-width': dashed ? 2.4 : 3.2,
+            'stroke-linecap': 'butt',
+            'stroke-dasharray': dashed ? '5 3' : 'none'
+          }));
+          if (dx !== 0) {
+            overlay.appendChild(svgEl('line', {
+              x1: px, y1: yF, x2: x, y2: yF,
+              stroke: hover, 'stroke-width': 1.5
+            }));
+            overlay.appendChild(svgEl('line', {
+              x1: px, y1: ySample, x2: x, y2: ySample,
+              stroke: hover, 'stroke-width': 1.5
+            }));
+          }
+        }
+
+        segment(yBefore, -shift, true);
+        segment(yAfter, shift, false);
+        overlay.appendChild(svgEl('circle', {
+          cx: px, cy: yBefore, r: 5.2,
+          fill: '#ffffff', stroke: emp, 'stroke-width': 2
+        }));
+        overlay.appendChild(svgEl('circle', {
+          cx: px, cy: yAfter, r: 5.2,
+          fill: emp, stroke: '#ffffff', 'stroke-width': 1.6
+        }));
+        overlay.appendChild(svgEl('circle', {
+          cx: px, cy: yF, r: 3.3,
+          fill: color('group-b'), stroke: '#ffffff', 'stroke-width': 1.2
+        }));
       }
 
       function updateTableHighlights() {
@@ -1741,11 +1802,23 @@
           span.append(sw, text);
           legend.appendChild(span);
         }
+        function dotItem(filled, label) {
+          var span = document.createElement('span');
+          span.className = 'legend-item';
+          var sw = document.createElement('span');
+          sw.className = 'swatch is-dot' + (filled ? ' is-filled' : '');
+          var text = document.createElement('span');
+          text.textContent = label;
+          span.append(sw, text);
+          legend.appendChild(span);
+        }
         if (analysis.mode === 'one') {
           item(color('group-a'), 'Empirical CDF', false);
           item(color('group-b'), 'Reference CDF', false);
           if (state.showBand) item(color('group-b'), 'Critical band', true);
           item(color('difference'), 'Largest gap D', false);
+          dotItem(false, 'Height before the jump');
+          dotItem(true, 'Height after the jump');
         } else {
           item(color('group-a'), 'Sample A CDF', false);
           item(color('group-b'), 'Sample B CDF', false);
