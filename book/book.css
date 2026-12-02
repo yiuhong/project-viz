@@ -619,6 +619,14 @@ a.book-selftest > .book-still-arrow {
     font-size: 1em;
 }
 
+/* KaTeX lets an inline formula break after a + or −. That split
+   |F(x_{(i)}) − (i−1)/n| after the minus. The same nowrap the menu
+   label uses keeps each formula in a paragraph on one line. Formula
+   boxes are not paragraphs, so a display equation is unchanged. */
+.book-page .book-doc p .katex {
+    white-space: nowrap;
+}
+
 .book-page .katex-display {
     margin: 0.28em 0 0.12em;
     color: #000000;
