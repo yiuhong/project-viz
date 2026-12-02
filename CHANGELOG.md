@@ -9,11 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The book has a Suggested answers appendix after Notation and formulas, in Book view and in the draft PDF. It answers the nine Check your understanding pairs in Chapter 1, numbered Check 1–9 with (a) and (b), grouped under Chapter 1 and sections 1.1–1.3. Each of those blocks in Chapter 1 uses that numbering and points to the matching place at the end of the book. The contents list is a little closer so that line stays on the contents page. Chapters 2–4 are unchanged, and the self-tests are unchanged. List of demonstrations and List of figures stay separate lists. The citation version is unchanged.
+
+## [0.1.9] - 2026-12-02
+
+### Added
+
+- The Kolmogorov–Smirnov Test is now in the book, in Book view and in the draft PDF, as Figure 2.4.5 in Chapter 2. The shared citation version for the library and the book is 0.1.9, last updated 2 December 2026.
+
 - Kolmogorov–Smirnov Test (`statistics/kolmogorov_smirnov.html`) shows the largest vertical gap between a sample’s cumulative curve and the curve it is compared with, for one sample and for two samples. The citation version is unchanged.
 
 - Chapters 2, 3, and 4 now use the same close as Chapter 1. Each demonstration has a Check your understanding pair, numbered Check 1–n within that chapter, with a short pointer to the suggested answers. The appendix, after Notation and formulas, groups those answers under the chapter and its sections. Each of the three chapters ends with a chapter wrap before the references. The self-tests are unchanged. The citation version is unchanged.
-
-- The book has a Suggested answers appendix after Notation and formulas, in Book view and in the draft PDF. It answers the nine Check your understanding pairs in Chapter 1, numbered Check 1–9 with (a) and (b), grouped under Chapter 1 and sections 1.1–1.3. Each of those blocks in Chapter 1 uses that numbering and points to the matching place at the end of the book. The contents list is a little closer so that line stays on the contents page. Chapters 2–4 are unchanged, and the self-tests are unchanged. List of demonstrations and List of figures stay separate lists. The citation version is unchanged.
 
 - The draft PDF has an Acknowledgements page after the Preface and before the Introduction. The heading is Acknowledgements. The text is the author’s sentence: “I would like to thank all contributors, and my students, for the valuable feedback they have given me.” It is one paragraph. The first paragraph after the heading is flush. The opening page has no running head, and the folio is roman. The contents lists Acknowledgements after Preface and before Introduction, and the chapter gaps on that page are a little closer so the new line stays on the page. The Preface, the Book Introduction, the glossary, the notation and formula summary, the first-use italics, and the figure-caption links are unchanged. List of demonstrations and List of figures stay separate lists. The citation version is unchanged.
 

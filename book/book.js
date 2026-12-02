@@ -96,6 +96,7 @@
                         ["demo", "demo-chi-square-squared-distance", "Chi-Square as Squared Distance"],
                         ["demo", "demo-binomial-counts-to-chi-square", "From Binomial Counts to Chi-Square"],
                         ["demo", "demo-chi-square-goodness-of-fit", "Pearson’s χ² Goodness-of-Fit"],
+                        ["demo", "demo-kolmogorov-smirnov", "Kolmogorov–Smirnov Test"],
                         ["demo", "demo-chi-square-independence-2x2", "χ² Roulette: Goodness-of-Fit vs Independence"],
                         ["selftest", "self-test-from-chi-square-to-goodness-of-fit", "Self-test: From chi-square to goodness-of-fit"]
                     ]

@@ -82,6 +82,7 @@ export const CHAPTERS = [
             { term: "critical value", pattern: "critical values?", flags: "i", definition: "The critical value is the cutoff on the chi-square curve." },
             { term: "confidence interval", pattern: "confidence intervals?", flags: "i", definition: "A confidence interval is a range computed from a sample. In the target analogy the unknown value stays fixed and each interval is a shot, so the stated percentage describes the procedure over many samples — not the chance that this one interval covers that value." },
             { term: "goodness-of-fit", pattern: "goodness-of-fit", flags: "i", definition: "Pearson’s goodness-of-fit test compares observed counts with the counts a stated model expects." },
+            { term: "Kolmogorov–Smirnov test", pattern: "Kolmogorov–Smirnov tests?", flags: "i", definition: "The Kolmogorov–Smirnov test takes D as the largest vertical gap between a sample’s step curve and the curve it is compared with." },
             { term: "test of independence", pattern: "test of independence", flags: "i", definition: "A test of independence builds those expected counts from the sample’s own row and column totals." },
         ],
         symbols: [
@@ -102,6 +103,10 @@ export const CHAPTERS = [
             ["$E_i$", "The expected count in category i, the count a stated model assigns to that category."],
             ["$\\mathrm{df}$", "Degrees of freedom. For a chi-square of counts they are one less than the number of categories. In a 2×2 table they are 3 when the chances are stated before the sample, and 1 when the expected counts are built from the sample’s own margins."],
             ["$k$", "A count of successes, or the number of categories, according to the formula in which it appears."],
+            ["$D$", "The single largest vertical gap between a step curve and the curve it is compared with. The sign of each gap is dropped."],
+            ["$F(x)$", "The height of the reference curve at x."],
+            ["$F_A(x)$", "The height of sample A’s step curve at x. F_B(x) is the height of sample B’s step curve at the same place."],
+            ["$x_{(i)}$", "The i-th score after the scores are lined up from smallest to largest. The step curve jumps there from (i−1)/n, before the jump, to i/n, after it."],
         ],
         formulas: [
             ["$$X : \\Omega \\to \\mathbb{R}$$", "A random variable turns an outcome into a number. X is that number, Ω is the set of outcomes, and ℝ is the real numbers."],
@@ -115,6 +120,8 @@ export const CHAPTERS = [
             ["$$\\mathrm{CI} = \\bar{X} \\pm z^* \\cdot \\frac{\\sigma}{\\sqrt{n}}$$", "An interval around the sample mean. X̄ is that mean, z* is the normal cutoff for the stated percentage, σ is the population standard deviation, and n is the sample size. The percentage describes the procedure over many samples, not the chance that this one interval covers a value held fixed."],
             ["$$\\chi^2 = \\sum \\frac{(O_i - E_i)^2}{E_i}$$", "Observed counts set against the counts a stated model expects, added over the categories. Oᵢ is the observed count and Eᵢ the expected count. The degrees of freedom are one less than the number of categories. A large value falls past the critical value, and the counts are then surprising if the model is true."],
             ["$$E = \\frac{\\text{row total} \\times \\text{column total}}{n}$$", "The expected count in a cell when the same chi-square is read as a test of independence. The expected counts are built from the sample’s own row and column totals, and n is the grand total. Nothing is estimated when the chances are known in advance, so a 2×2 table then has 3 degrees of freedom; estimating the two margins leaves 1."],
+            ["$$D = \\max_i \\left\\{ \\left| F(x_{(i)}) - \\frac{i-1}{n} \\right|, \\left| \\frac{i}{n} - F(x_{(i)}) \\right| \\right\\}$$", "D is the single largest absolute gap at the ordered scores. The first term is the gap before the jump, the sample height (i−1)/n against F at that score. The second is the gap after the jump, i/n against the same height. The sign of each gap is dropped. F(x) is the reference curve’s height at x, x_{(i)} is the i-th ordered score, and n is how many scores are in the sample."],
+            ["$$D = \\max_x \\left| F_A(x) - F_B(x) \\right|$$", "D is the largest vertical gap between the two step curves. At each score the gap is measured just before a jump and just after it, and D is the largest of those gaps across every row. F_A(x) and F_B(x) are the heights of the two sample curves at x. When the samples share a score, the two measurements are the gap before both jumps and the gap after both jumps."],
         ],
     },
     {
