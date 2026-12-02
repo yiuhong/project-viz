@@ -682,7 +682,7 @@
             theoParams: { a: 0, b: 1, mu: 0, sigma: 1, lambda: 1 },
             sampleDist: 'normal',
             sampleParams: { a: 0, b: 1, mu: 0.95, sigma: 1, lambda: 1, sep: 1.5 },
-            n: 30,
+            n: 12,
             note: 'The sample is drawn from a normal curve centered at 0.95. The reference is the standard normal curve. A shift of the center moves the whole step curve sideways, so the widest vertical gap sits near the middle.'
           },
           {
@@ -693,7 +693,7 @@
             theoParams: { a: 0, b: 1, mu: 0, sigma: 1.5, lambda: 1 },
             sampleDist: 'bimodal',
             sampleParams: { a: 0, b: 1, mu: 0, sigma: 0.4, lambda: 1, sep: 1.6 },
-            n: 40,
+            n: 16,
             note: 'The sample mixes two tight normal curves and is compared with a wider normal curve that has the same center. The centers can match while the step curve still flattens in the middle. That flat stretch is a vertical gap.'
           },
           {
@@ -731,8 +731,8 @@
             paramsA: { a: 0, b: 1, mu: 0, sigma: 1, lambda: 1, sep: 1.5 },
             distB: 'normal',
             paramsB: { a: 0, b: 1, mu: 1.2, sigma: 1, lambda: 1, sep: 1.5 },
-            n: 25,
-            m: 25,
+            n: 12,
+            m: 12,
             note: 'The two samples have the same spread and different centers, 0 and 1.2. The step curves separate through the middle.'
           },
           {
@@ -744,8 +744,8 @@
             paramsA: { a: 0, b: 1, mu: 0, sigma: 0.45, lambda: 1, sep: 1.5 },
             distB: 'normal',
             paramsB: { a: 0, b: 1, mu: 0, sigma: 2.1, lambda: 1, sep: 1.5 },
-            n: 30,
-            m: 30,
+            n: 12,
+            m: 12,
             note: 'The two samples have the same center and different spreads. The curves cross near the middle, so a comparison of means alone can miss the gap. D still sees the steep curve against the shallow one.'
           },
           {
