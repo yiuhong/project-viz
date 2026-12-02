@@ -547,6 +547,10 @@
       .gap-table td {
         padding: 0.22rem 0.28rem;
       }
+
+      #table-caption {
+        display: none;
+      }
     }
 
     @media (max-width: 860px) {
@@ -586,36 +590,17 @@
       }
     }
 
-    @media (max-width: 640px) {
-      .gap-table thead {
-        display: none;
+    @media (max-width: 699px) {
+      .gap-table {
+        table-layout: fixed;
+        font-size: 0.68rem;
       }
 
-      .gap-table,
-      .gap-table tbody,
-      .gap-table tr,
+      .gap-table th,
       .gap-table td {
-        display: block;
-        width: 100%;
-        text-align: right;
-      }
-
-      .gap-table tr {
-        padding: 0.35rem 0 0.15rem;
-      }
-
-      .gap-table td {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        border-bottom: 0;
-        text-align: right;
-      }
-
-      .gap-table td::before {
-        content: attr(data-label);
-        font-weight: bold;
-        text-align: left;
+        padding: 0.16rem 0.08rem;
+        line-height: 1.15;
+        overflow-wrap: break-word;
       }
     }
   </style>
@@ -1851,8 +1836,14 @@
         var yBefore = yScale(r.fnPrev);
         var yAfter = yScale(r.fnCurr);
         var emp = color('group-a');
-        var shift = 14;
-        var meet = 11;
+        var box = document.getElementById('cdf-svg').getBoundingClientRect();
+        var scale = 1;
+        if (box.width && box.height) {
+          scale = Math.min(box.width / CHART.width, box.height / CHART.height);
+        }
+        if (!(scale > 0)) scale = 1;
+        var shift = Math.max(14, 11 / scale);
+        var meet = Math.max(11, 10 / scale);
 
         function guide(ySample, dx, dashed) {
           var len = Math.abs(ySample - yF);

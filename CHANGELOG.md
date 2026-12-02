@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Kolmogorov–Smirnov Test keeps the two gap guides visibly apart on a tablet, uses a compact score table on a phone, and hides the long step-by-step note on a tablet. The citation version is unchanged.
+
 - Kolmogorov–Smirnov Test draws two side-by-side vertical distances at every score where both gaps have height, including the first and the last. A gap of 0 still meets on the reference curve. The citation version is unchanged.
 
 - Kolmogorov–Smirnov Test still draws both jump marks when one gap is zero. The two marks meet on the reference curve instead of disappearing into it, and the reported gap stays 0. The citation version is unchanged.
