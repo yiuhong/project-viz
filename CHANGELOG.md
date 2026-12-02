@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Kolmogorov–Smirnov Test caps each sample at 40 scores. The two-hump example uses 40 scores. The citation version is unchanged.
+
 - Kolmogorov–Smirnov Test draws both vertical gaps at a hovered or pinned score, the one before the jump and the one after it. The open circle is the sample height before the jump, and the filled circle is the height after it. D stays the single largest gap. The citation version is unchanged.
 
 - Kolmogorov–Smirnov Test states what F(x) is, what the sample curve’s height is just before and just after a jump, and that D is the single largest of those gaps across every score. The uniform curve from 0 to 1, where F(x) equals the score, is named only on that example. The citation version is unchanged.

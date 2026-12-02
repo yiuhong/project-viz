@@ -693,7 +693,7 @@
             theoParams: { a: 0, b: 1, mu: 0, sigma: 1.5, lambda: 1 },
             sampleDist: 'bimodal',
             sampleParams: { a: 0, b: 1, mu: 0, sigma: 0.4, lambda: 1, sep: 1.6 },
-            n: 45,
+            n: 40,
             note: 'The sample mixes two tight normal curves and is compared with a wider normal curve that has the same center. The centers can match while the step curve still flattens in the middle. That flat stretch is a vertical gap.'
           },
           {
@@ -954,9 +954,18 @@
         return mu + sigma * Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
       }
 
+      var MAX_SAMPLE = 40;
+
+      function clampSize(n) {
+        var v = Math.round(Number(n));
+        if (!isFinite(v)) return 10;
+        return Math.max(2, Math.min(MAX_SAMPLE, v));
+      }
+
       function generateSample(dist, params, size) {
         var arr = [];
         var i;
+        size = clampSize(size);
         for (i = 0; i < size; i++) {
           var val = 0;
           if (dist === 'uniform') {
@@ -1942,17 +1951,20 @@
           state.one.theoParams = Object.assign({}, preset.theoParams);
           state.one.sampleDist = preset.sampleDist;
           state.one.sampleParams = Object.assign({}, preset.sampleParams);
-          state.one.n = preset.n;
-          state.one.data = preset.data ? preset.data.slice() : generateSample(preset.sampleDist, preset.sampleParams, preset.n);
+          state.one.n = clampSize(preset.n);
+          state.one.data = preset.data ? preset.data.slice(0, MAX_SAMPLE) : generateSample(preset.sampleDist, preset.sampleParams, state.one.n);
+          state.one.n = state.one.data.length;
         } else {
           state.two.distA = preset.distA;
           state.two.paramsA = Object.assign({}, preset.paramsA);
           state.two.distB = preset.distB;
           state.two.paramsB = Object.assign({}, preset.paramsB);
-          state.two.n = preset.n;
-          state.two.m = preset.m;
-          state.two.dataA = preset.dataA ? preset.dataA.slice() : generateSample(preset.distA, preset.paramsA, preset.n);
-          state.two.dataB = preset.dataB ? preset.dataB.slice() : generateSample(preset.distB, preset.paramsB, preset.m);
+          state.two.n = clampSize(preset.n);
+          state.two.m = clampSize(preset.m);
+          state.two.dataA = preset.dataA ? preset.dataA.slice(0, MAX_SAMPLE) : generateSample(preset.distA, preset.paramsA, state.two.n);
+          state.two.dataB = preset.dataB ? preset.dataB.slice(0, MAX_SAMPLE) : generateSample(preset.distB, preset.paramsB, state.two.m);
+          state.two.n = state.two.dataA.length;
+          state.two.m = state.two.dataB.length;
         }
         if (!document.getElementById('custom-panel').hidden) syncCustomInputs();
         renderAll();
@@ -2026,11 +2038,12 @@
           var sizeInput = document.createElement('input');
           sizeInput.type = 'number';
           sizeInput.min = '2';
-          sizeInput.max = '150';
+          sizeInput.max = String(MAX_SAMPLE);
           sizeInput.step = '1';
-          sizeInput.value = String(size);
+          sizeInput.value = String(clampSize(size));
           sizeInput.addEventListener('change', function () {
-            var val = Math.max(2, Math.min(150, Math.round(parseFloat(sizeInput.value) || 10)));
+            var val = clampSize(sizeInput.value);
+            sizeInput.value = String(val);
             onChange({ type: 'size', value: val });
           });
           sizeLabelEl.append(sizeName, sizeInput);
@@ -2056,7 +2069,8 @@
             state.one.note = 'These scores are a new draw. D is the largest vertical gap on this draw, before or after a jump.';
             if (chg.type === 'dist') state.one.sampleDist = chg.value;
             if (chg.type === 'param') sanitizeParam(state.one.sampleDist, state.one.sampleParams, chg.key, chg.value);
-            if (chg.type === 'size') state.one.n = chg.value;
+            if (chg.type === 'size') state.one.n = clampSize(chg.value);
+            state.one.n = clampSize(state.one.n);
             state.one.data = generateSample(state.one.sampleDist, state.one.sampleParams, state.one.n);
             state.hoveredIdx = null;
             state.pinnedIdx = null;
@@ -2069,7 +2083,8 @@
             state.two.note = 'Sample A is a new draw. D is the largest vertical gap between the two step curves.';
             if (chg.type === 'dist') state.two.distA = chg.value;
             if (chg.type === 'param') sanitizeParam(state.two.distA, state.two.paramsA, chg.key, chg.value);
-            if (chg.type === 'size') state.two.n = chg.value;
+            if (chg.type === 'size') state.two.n = clampSize(chg.value);
+            state.two.n = clampSize(state.two.n);
             state.two.dataA = generateSample(state.two.distA, state.two.paramsA, state.two.n);
             state.hoveredIdx = null;
             state.pinnedIdx = null;
@@ -2081,7 +2096,8 @@
             state.two.note = 'Sample B is a new draw. D is the largest vertical gap between the two step curves.';
             if (chg.type === 'dist') state.two.distB = chg.value;
             if (chg.type === 'param') sanitizeParam(state.two.distB, state.two.paramsB, chg.key, chg.value);
-            if (chg.type === 'size') state.two.m = chg.value;
+            if (chg.type === 'size') state.two.m = clampSize(chg.value);
+            state.two.m = clampSize(state.two.m);
             state.two.dataB = generateSample(state.two.distB, state.two.paramsB, state.two.m);
             state.hoveredIdx = null;
             state.pinnedIdx = null;
@@ -2126,7 +2142,7 @@
           nums.push(v);
         }
         if (nums.length < 2) return { error: 'Enter at least two numbers.' };
-        if (nums.length > 200) return { error: 'Enter at most 200 numbers.' };
+        if (nums.length > MAX_SAMPLE) return { error: 'Enter at most 40 numbers.' };
         return { nums: nums };
       }
 
@@ -2204,10 +2220,13 @@
         state.pinnedIdx = null;
         if (state.mode === 'one') {
           state.one.activePresetId = null;
+          state.one.n = clampSize(state.one.n);
           state.one.data = generateSample(state.one.sampleDist, state.one.sampleParams, state.one.n);
           state.one.note = 'These scores are a new draw. D is the largest vertical gap on this draw, before or after a jump.';
         } else {
           state.two.activePresetId = null;
+          state.two.n = clampSize(state.two.n);
+          state.two.m = clampSize(state.two.m);
           state.two.dataA = generateSample(state.two.distA, state.two.paramsA, state.two.n);
           state.two.dataB = generateSample(state.two.distB, state.two.paramsB, state.two.m);
           state.two.note = 'Both samples are a new draw. D is the largest vertical gap between the two step curves.';
