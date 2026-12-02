@@ -224,6 +224,15 @@
               ]
             },
             {
+              "href": "statistics/kolmogorov_smirnov.html",
+              "title": "Kolmogorov–Smirnov Test",
+              "description": "The largest vertical gap between a sample’s cumulative curve and the curve it is compared with.",
+              "keywords": "Kolmogorov-Smirnov KS test D statistic empirical CDF reference CDF one-sample two-sample critical value goodness of fit",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/chi_square_independence_2x2.html",
               "title": "χ² Roulette: Goodness-of-Fit vs Independence",
               "description": "One 2×2 roulette table, read as a goodness-of-fit test or a test of independence on the same counts.",

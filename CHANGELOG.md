@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Kolmogorov–Smirnov Test (`statistics/kolmogorov_smirnov.html`) shows the largest vertical gap between a sample’s cumulative curve and the curve it is compared with, for one sample and for two samples. The citation version is unchanged.
+
 - Chapters 2, 3, and 4 now use the same close as Chapter 1. Each demonstration has a Check your understanding pair, numbered Check 1–n within that chapter, with a short pointer to the suggested answers. The appendix, after Notation and formulas, groups those answers under the chapter and its sections. Each of the three chapters ends with a chapter wrap before the references. The self-tests are unchanged. The citation version is unchanged.
 
 - The book has a Suggested answers appendix after Notation and formulas, in Book view and in the draft PDF. It answers the nine Check your understanding pairs in Chapter 1, numbered Check 1–9 with (a) and (b), grouped under Chapter 1 and sections 1.1–1.3. Each of those blocks in Chapter 1 uses that numbering and points to the matching place at the end of the book. The contents list is a little closer so that line stays on the contents page. Chapters 2–4 are unchanged, and the self-tests are unchanged. List of demonstrations and List of figures stay separate lists. The citation version is unchanged.
@@ -22,6 +24,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Book view links to a 6×9 inch draft PDF, [`book/visual-demonstrations.pdf`](book/visual-demonstrations.pdf), from the contents menu and the footer. Page 1 is the illustrated cover. The front matter is the approved draft, with the generative-AI note updated for that cover. The body is the Book view introduction and chapters 1–4, without the self-tests. Rebuild it with `node book/pdf/build.mjs`. The citation version is unchanged.
 
 ### Changed
+
+- Kolmogorov–Smirnov Test draws the two-sample gap just before a jump and the gap just after it, side by side. D is the largest of those gaps across every row. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test hides the long step-by-step note in Teach at every width. The panel and the table stay. In Learn that note stays hidden on a tablet and stays available on a wide window. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test keeps the step-by-step gaps panel on screen in Teach as well as in Learn. The long note inside that panel stays hidden on a tablet. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test keeps the two gap guides visibly apart on a tablet, uses a compact score table on a phone, and hides the long step-by-step note on a tablet. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test draws two side-by-side vertical distances at every score where both gaps have height, including the first and the last. A gap of 0 still meets on the reference curve. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test still draws both jump marks when one gap is zero. The two marks meet on the reference curve instead of disappearing into it, and the reported gap stays 0. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test puts a short settings bar above the graph and keeps the step-by-step gaps with the figure. The open and filled circles at the first and last scores sit inside the plot, clear of the frame. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test shows the general formula first, then the plugged-in calculation of D, in Teach and in Learn. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test draws the shifted-normal, two-hump, shifted-means, and different-spreads examples with 12, 16, 12 and 12, and 12 and 12 scores. The 40-score cap stays for exploration. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test caps each sample at 40 scores. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test draws both vertical gaps at a hovered or pinned score, the one before the jump and the one after it. The open circle is the sample height before the jump, and the filled circle is the height after it. D stays the single largest gap. The citation version is unchanged.
+
+- Kolmogorov–Smirnov Test states what F(x) is, what the sample curve’s height is just before and just after a jump, and that D is the single largest of those gaps across every score. The uniform curve from 0 to 1, where F(x) equals the score, is named only on that example. The citation version is unchanged.
 
 - Book view and the draft PDF use section language for book structure. Chapter 1’s leads say “This first section”, “The next section”, and “The last section”. Chapters 2–4 open each section with “This section is for…”. In the Introduction, the Chapter 2 overview says the chapter ends with chi-square. After the paired t-test, the t-test section says the section ends there. In Association, the section then turns a correlation into a share of variance. The Look caption for The 5-Level Conceptual Hierarchy of Statistics still describes sample paths in the figure. The citation version is unchanged.
 

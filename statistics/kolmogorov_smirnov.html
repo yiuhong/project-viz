@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Kolmogorov–Smirnov Test</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov.html">
+    <meta name="description" content="The largest vertical gap between a sample’s cumulative curve and the curve it is compared with.">
+    <meta property="og:title" content="Kolmogorov–Smirnov Test">
+    <meta property="og:description" content="The largest vertical gap between a sample’s cumulative curve and the curve it is compared with.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Kolmogorov–Smirnov Test">
+    <meta name="twitter:description" content="The largest vertical gap between a sample’s cumulative curve and the curve it is compared with.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    .page-head {
+      margin: 0 0 14px;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .lesson {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .lesson {
+      margin-top: 14px;
+    }
+
+    .steer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 10px;
+      padding: 8px 10px 10px;
+    }
+
+    .steer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .steer .control-block {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+
+    .steer .demo-chip {
+      padding: 0.28em 0.7em;
+      font-size: 0.75rem;
+    }
+
+    .steer .demo-chip-group {
+      padding: 0.2rem;
+    }
+
+    .steer #param-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .steer .dist-box {
+      flex: 1 1 16rem;
+      padding: 6px 8px;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 1fr);
+      grid-template-areas:
+        "figure steps"
+        "results results";
+      gap: 12px;
+      align-items: start;
+      margin-top: 0;
+    }
+
+    .figure-card { grid-area: figure; }
+    .steps-card { grid-area: steps; }
+    .results { grid-area: results; }
+
+    .stage > .fold {
+      margin-top: 0;
+    }
+
+    .figure-card,
+    .results,
+    .steer,
+    .fold,
+    .note-card {
+      padding: 12px 14px 14px;
+    }
+
+    .figure-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 8px;
+    }
+
+    .figure-head h2,
+    .note-card h2 {
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .howto {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 1.1rem;
+      height: 0.28rem;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    .swatch.is-band {
+      height: 0.7rem;
+      border: 1px dashed;
+      background: var(--viz-group-b-soft);
+      border-color: var(--viz-group-b);
+    }
+
+    .swatch.is-dot {
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--viz-group-a);
+    }
+
+    .swatch.is-dot.is-filled {
+      background: var(--viz-group-a);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1.5px var(--viz-group-a);
+    }
+
+    .swatch.is-dashed {
+      height: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .plot {
+      background: #ffffff;
+    }
+
+    .plot svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .rug-wrap {
+      border-top: 1px solid #000000;
+    }
+
+    .side-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .readouts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .readout {
+      padding: 8px 8px 6px;
+      text-align: center;
+    }
+
+    .readout span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.01em;
+    }
+
+    .readout strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.15rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout-d strong {
+      color: var(--viz-difference);
+    }
+
+    .decision {
+      margin: 0;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+    }
+
+    .decision.is-reject {
+      background: var(--viz-null-soft);
+      border-color: var(--viz-null);
+    }
+
+    .decision.is-keep {
+      background: var(--viz-significant-soft);
+      border-color: var(--viz-significant);
+    }
+
+    .page [hidden] {
+      display: none !important;
+    }
+
+    .eq {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .eq .katex {
+      white-space: normal;
+    }
+
+    .eq-caption,
+    .eq-gloss,
+    .formula-gloss {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+    }
+
+    .eq-gloss {
+      margin: 0 0 8px;
+    }
+
+    .formula-ref {
+      margin: 0 0 4px;
+      overflow: visible;
+    }
+
+    .formula-ref .katex {
+      white-space: normal;
+    }
+
+    .control-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .preset-row,
+    .action-row,
+    .param-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .check-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .check-line input {
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: #000000;
+    }
+
+    .dist-box {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dist-top,
+    .param-fields {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+
+    .dist-top .demo-select,
+    .param-fields .demo-select {
+      width: auto;
+      flex: 1 1 8rem;
+    }
+
+    .mini-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+
+    .mini-field input {
+      width: 4.6rem;
+      padding: 0.4rem 0.45rem;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #000000;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scores {
+      margin: 0;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-panel textarea {
+      width: 100%;
+      min-height: 4.2rem;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #000000;
+      font: inherit;
+      resize: vertical;
+    }
+
+    .form-error {
+      margin: 0;
+      color: var(--viz-null);
+      font-size: 0.85rem;
+    }
+
+    .fold {
+      margin-top: 14px;
+    }
+
+    .fold summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .fold-body {
+      padding-top: 10px;
+    }
+
+    .fold-body p,
+    .note-card p {
+      margin: 0 0 8px;
+    }
+
+    .table-caption {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+    }
+
+    .gap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.86rem;
+    }
+
+    .gap-table th,
+    .gap-table td {
+      padding: 0.35rem 0.4rem;
+      text-align: right;
+      border-bottom: 1px solid #000000;
+      font-weight: normal;
+      vertical-align: top;
+    }
+
+    .gap-table th {
+      font-size: 0.75rem;
+      text-align: right;
+    }
+
+    .gap-table th:first-child,
+    .gap-table td:first-child {
+      text-align: left;
+    }
+
+    .gap-table tbody tr {
+      cursor: pointer;
+    }
+
+    .gap-table .ink-emp { color: var(--viz-group-a); }
+    .gap-table .ink-ref { color: var(--viz-group-b); }
+    .gap-table td.is-win {
+      color: var(--viz-difference);
+      font-weight: bold;
+    }
+
+    .gap-table tr.is-max {
+      background: var(--viz-difference-soft);
+    }
+
+    .gap-table tr.is-hot {
+      background: var(--viz-group-c-soft);
+    }
+
+    .gap-table tr.is-max.is-hot {
+      outline: 2px solid var(--viz-highlight);
+      outline-offset: -2px;
+    }
+
+    .notes-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .note-card ul {
+      margin: 0;
+      padding-left: 1.15rem;
+    }
+
+    .note-card li + li {
+      margin-top: 6px;
+    }
+
+    /* Tablet and small laptop: keep the step-by-step table with the graph,
+       and keep the plot short enough that the pair fits above the settings. */
+    @media (max-width: 1180px) {
+      .page {
+        padding-top: 10px;
+      }
+
+      .page-head {
+        margin-bottom: 8px;
+      }
+
+      .page-head h1 {
+        font-size: 1.28rem;
+        margin-bottom: 4px;
+      }
+
+      .lede {
+        font-size: 0.9rem;
+      }
+
+      .stage {
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .figure-card,
+      .results,
+      .steer,
+      .stage > .fold {
+        padding: 8px 10px 10px;
+      }
+
+      .figure-head,
+      .legend {
+        margin-bottom: 4px;
+      }
+
+      .steer {
+        gap: 6px;
+        padding: 6px 8px 8px;
+      }
+
+      .plot svg#cdf-svg {
+        width: 100%;
+        height: clamp(130px, 20vh, 200px);
+      }
+
+      .plot svg#rug-svg {
+        width: 100%;
+        height: clamp(28px, 4.5vh, 48px);
+      }
+
+      .gap-table {
+        font-size: 0.78rem;
+      }
+
+      .gap-table th,
+      .gap-table td {
+        padding: 0.22rem 0.28rem;
+      }
+
+      #table-caption {
+        display: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .notes-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .stage {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "figure"
+          "steps"
+          "results";
+      }
+
+      .legend {
+        font-size: 0.72rem;
+        gap: 2px 8px;
+      }
+
+      .plot svg#cdf-svg {
+        height: clamp(120px, 16vh, 170px);
+      }
+
+      .plot svg#rug-svg {
+        height: clamp(26px, 4vh, 40px);
+      }
+    }
+
+    @media (max-width: 699px) {
+      .plot svg#cdf-svg,
+      .plot svg#rug-svg {
+        width: 100%;
+        height: auto;
+      }
+    }
+
+    @media (max-width: 699px) {
+      .gap-table {
+        table-layout: fixed;
+        font-size: 0.68rem;
+      }
+
+      .gap-table th,
+      .gap-table td {
+        padding: 0.16rem 0.08rem;
+        line-height: 1.15;
+        overflow-wrap: break-word;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <header class="page-head">
+      <h1>Kolmogorov–Smirnov Test</h1>
+      <p class="lede" data-teach="detail">D is the largest vertical gap between the sample’s cumulative curve and the curve you are comparing it with.</p>
+    </header>
+
+    <div class="steer demo-card" data-teach="essential" aria-label="Settings">
+      <div class="steer-row">
+        <div class="control-block">
+          <span class="control-label" id="mode-label">Comparison</span>
+          <div class="demo-chip-group" role="tablist" aria-labelledby="mode-label">
+            <button id="btn-mode-one" type="button" class="demo-chip is-active" role="tab" aria-selected="true">One sample</button>
+            <button id="btn-mode-two" type="button" class="demo-chip" role="tab" aria-selected="false">Two samples</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <span class="control-label">Examples</span>
+          <div id="preset-buttons" class="preset-row" role="group" aria-label="Examples"></div>
+        </div>
+
+        <div class="control-block">
+          <span class="control-label" id="alpha-label">Significance level α</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="alpha-label">
+            <button type="button" class="demo-chip" data-alpha="0.10">0.10</button>
+            <button type="button" class="demo-chip is-active" data-alpha="0.05">0.05</button>
+            <button type="button" class="demo-chip" data-alpha="0.01">0.01</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <label id="band-toggle" class="check-line">
+            <input id="toggle-band" type="checkbox" checked>
+            Critical band
+          </label>
+          <button id="btn-resample" type="button" class="demo-btn">Resample</button>
+          <button id="btn-toggle-custom" type="button" class="demo-btn" aria-expanded="false" aria-controls="custom-panel">Enter numbers</button>
+        </div>
+      </div>
+
+      <div id="custom-panel" class="custom-panel" hidden>
+        <div id="custom-fields"></div>
+        <p id="custom-error" class="form-error" hidden></p>
+        <button id="btn-apply-custom" type="button" class="demo-btn">Use these numbers</button>
+      </div>
+
+      <div id="param-panel"></div>
+    </div>
+
+    <div class="stage">
+      <section class="figure-card demo-card" data-teach="essential" aria-labelledby="figure-title">
+        <div class="figure-head">
+          <h2 id="figure-title">Empirical CDF and reference CDF</h2>
+          <p class="howto" data-teach="essential">Hover or click a gap.</p>
+        </div>
+        <div id="legend" class="legend"></div>
+        <div class="plot">
+          <svg id="cdf-svg" viewBox="0 0 860 400" role="img" aria-labelledby="figure-title"></svg>
+          <div class="rug-wrap">
+            <svg id="rug-svg" viewBox="0 0 860 96" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </section>
+
+      <details class="fold demo-card steps-card" data-teach="essential" open>
+        <summary>Step-by-step gaps</summary>
+        <div class="fold-body">
+          <p id="table-caption" class="table-caption" data-teach="detail"></p>
+          <table class="gap-table">
+            <thead id="calc-thead"></thead>
+            <tbody id="calc-tbody"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="results demo-card" data-teach="essential" aria-label="Test readout">
+        <div class="readouts" aria-label="Largest gap, critical value, and p-value">
+          <div class="readout readout-d demo-panel">
+            <span>Largest gap D</span>
+            <strong id="stat-d">—</strong>
+          </div>
+          <div class="readout demo-panel">
+            <span>Critical value</span>
+            <strong id="stat-dcrit">—</strong>
+          </div>
+          <div class="readout demo-panel">
+            <span>p-value</span>
+            <strong id="stat-pval">—</strong>
+          </div>
+        </div>
+        <p id="decision" class="decision demo-panel"></p>
+        <div data-teach="essential">
+          <p id="eq-gloss" class="eq-gloss" data-teach="essential"></p>
+          <div id="formula-general" class="formula-ref" data-teach="essential"></div>
+          <p id="formula-gloss" class="formula-gloss" data-teach="essential"></p>
+          <div id="live-eq" class="eq" aria-label="Largest gap, with the numbers plugged in"></div>
+          <p id="eq-caption" class="eq-caption"></p>
+          <p id="score-line" class="scores"></p>
+        </div>
+      </div>
+    </div>
+
+    <p id="lesson" class="lesson" data-teach="detail"></p>
+
+    <details class="fold demo-card" data-teach="detail">
+      <summary>How the critical value and the p-value are obtained</summary>
+      <div class="fold-body">
+        <p id="method-note"></p>
+        <p>The largest of those gaps is a supremum. The gap before the jump is called D−. The gap after the jump is called D+.</p>
+        <p>The critical band is the reference curve shifted up and down by the critical value. In shorthand that band is F ± D<sub>crit</sub>.</p>
+        <div id="formula-expert" class="formula-ref"></div>
+        <p>For a one-sample test with n ≤ 20, the critical value is an exact table entry. The p-value beside it uses the Kolmogorov series approximation. For a larger one-sample, the critical value uses that series too.</p>
+        <p>For two samples whose sizes add to 80 or fewer, the p-value counts the interleavings of the two samples that produce a gap at least this large. That count is a lattice-path calculation. Above that size, the two-sample p-value and critical value use the Kolmogorov series.</p>
+      </div>
+    </details>
+
+    <div class="notes-2" data-teach="detail">
+      <section class="note-card demo-card">
+        <h2>What the test is good at</h2>
+        <ul>
+          <li>For continuous scores, the null distribution of D does not depend on which continuous curve you named.</li>
+          <li>D reacts to a shift, a change in spread, skew, or a second hump, not only to a change in the mean.</li>
+          <li>The critical value and the p-value are defined for small samples. The test does not need histogram bins.</li>
+          <li>A strictly increasing transformation, such as a logarithm, leaves the two-sample D unchanged.</li>
+        </ul>
+      </section>
+      <section class="note-card demo-card">
+        <h2>Limits</h2>
+        <ul>
+          <li>The curves are pinned at 0 and at 1, so D is most sensitive near the middle. An Anderson–Darling test puts more weight on the tails.</li>
+          <li>In the one-sample test the reference curve has to be chosen in advance. Estimating its mean or spread from the same sample makes the usual critical values too cautious. That correction is Lilliefors.</li>
+          <li>Ties and discrete scores break the continuous-data assumption, and the two-sample p-value is then a little too cautious.</li>
+          <li>When the scores really are normal and the only difference is a shift of the mean, a t-test has more power in a small sample.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var EXACT_KS_ONE_SAMPLE = {
+        '0.10': [
+          null,
+          0.95000, 0.77639, 0.63604, 0.56522, 0.50945,
+          0.46799, 0.43607, 0.40962, 0.38746, 0.36866,
+          0.35242, 0.33815, 0.32549, 0.31417, 0.30397,
+          0.29472, 0.28627, 0.27851, 0.27136, 0.26473
+        ],
+        '0.05': [
+          null,
+          0.97500, 0.84189, 0.70760, 0.62394, 0.56328,
+          0.51926, 0.48342, 0.45427, 0.43001, 0.40925,
+          0.39122, 0.37543, 0.36143, 0.34890, 0.33760,
+          0.32733, 0.31796, 0.30936, 0.30143, 0.29408
+        ],
+        '0.01': [
+          null,
+          0.99500, 0.92929, 0.82900, 0.73424, 0.66853,
+          0.61661, 0.57581, 0.54179, 0.51332, 0.48893,
+          0.46770, 0.44905, 0.43247, 0.41762, 0.40420,
+          0.39201, 0.38086, 0.37062, 0.36117, 0.35241
+        ]
+      };
+
+      var ASYMPTOTIC_C = { '0.10': 1.22385, '0.05': 1.35810, '0.01': 1.62762 };
+
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+      var CHART = {
+        width: 860,
+        height: 400,
+        rugHeight: 96,
+        margin: { top: 28, right: 24, bottom: 46, left: 64 }
+      };
+
+      var PRESETS = {
+        one: [
+          {
+            id: 'one-four',
+            label: 'Four uniform scores',
+            data: [0.85, 0.15, 0.90, 0.20],
+            theoDist: 'uniform',
+            theoParams: { a: 0, b: 1, mu: 0, sigma: 1, lambda: 1 },
+            sampleDist: 'uniform',
+            sampleParams: { a: 0, b: 1, mu: 0, sigma: 1, lambda: 1, sep: 1.5 },
+            n: 4,
+            note: 'Sorted, the scores are 0.15, 0.20, 0.85, and 0.90. On this uniform curve from 0 to 1, F(x) equals the score itself. That is a property of this curve, not of F() in general. At 0.85 the gap before the jump is |0.85 − 0.50| = 0.35. The largest gap after a jump is 0.30, at 0.20. Across the whole sample, the single largest gap is 0.35.'
+          },
+          {
+            id: 'one-shifted',
+            label: 'Shifted normal',
+            data: null,
+            theoDist: 'normal',
+            theoParams: { a: 0, b: 1, mu: 0, sigma: 1, lambda: 1 },
+            sampleDist: 'normal',
+            sampleParams: { a: 0, b: 1, mu: 0.95, sigma: 1, lambda: 1, sep: 1.5 },
+            n: 12,
+            note: 'The sample is drawn from a normal curve centered at 0.95. The reference is the standard normal curve. A shift of the center moves the whole step curve sideways, so the widest vertical gap sits near the middle.'
+          },
+          {
+            id: 'one-bimodal',
+            label: 'Two humps',
+            data: null,
+            theoDist: 'normal',
+            theoParams: { a: 0, b: 1, mu: 0, sigma: 1.5, lambda: 1 },
+            sampleDist: 'bimodal',
+            sampleParams: { a: 0, b: 1, mu: 0, sigma: 0.4, lambda: 1, sep: 1.6 },
+            n: 16,
+            note: 'The sample mixes two tight normal curves and is compared with a wider normal curve that has the same center. The centers can match while the step curve still flattens in the middle. That flat stretch is a vertical gap.'
+          },
+          {
+            id: 'one-eight',
+            label: 'Eight scores',
+            data: [-0.82, -0.35, 0.12, 0.44, 0.78, 1.05, 1.38, 1.92],
+            theoDist: 'normal',
+            theoParams: { a: 0, b: 1, mu: 0, sigma: 1, lambda: 1 },
+            sampleDist: 'normal',
+            sampleParams: { a: 0, b: 1, mu: 0.55, sigma: 1, lambda: 1, sep: 1.5 },
+            n: 8,
+            note: 'Eight scores leave a large critical value. A moderate shift of the center can still sit inside the critical band.'
+          }
+        ],
+        two: [
+          {
+            id: 'two-four-five',
+            label: 'Four and five scores',
+            dataA: [2, 5, 1, 3],
+            dataB: [6, 4, 8, 5, 9],
+            distA: 'normal',
+            paramsA: { a: 0, b: 6, mu: 2.75, sigma: 1.5, lambda: 0.5, sep: 1.5 },
+            distB: 'normal',
+            paramsB: { a: 4, b: 10, mu: 6.4, sigma: 1.8, lambda: 0.3, sep: 1.5 },
+            n: 4,
+            m: 5,
+            note: 'Sample A is 2, 5, 1, and 3. Sample B is 6, 4, 8, 5, and 9. The largest gap is 0.75 at 3. Both samples include 5. The p-value is still about 0.14, above 0.05, so the test does not treat the samples as different.'
+          },
+          {
+            id: 'two-shifted',
+            label: 'Shifted means',
+            dataA: null,
+            dataB: null,
+            distA: 'normal',
+            paramsA: { a: 0, b: 1, mu: 0, sigma: 1, lambda: 1, sep: 1.5 },
+            distB: 'normal',
+            paramsB: { a: 0, b: 1, mu: 1.2, sigma: 1, lambda: 1, sep: 1.5 },
+            n: 12,
+            m: 12,
+            note: 'The two samples have the same spread and different centers, 0 and 1.2. The step curves separate through the middle.'
+          },
+          {
+            id: 'two-spread',
+            label: 'Different spreads',
+            dataA: null,
+            dataB: null,
+            distA: 'normal',
+            paramsA: { a: 0, b: 1, mu: 0, sigma: 0.45, lambda: 1, sep: 1.5 },
+            distB: 'normal',
+            paramsB: { a: 0, b: 1, mu: 0, sigma: 2.1, lambda: 1, sep: 1.5 },
+            n: 12,
+            m: 12,
+            note: 'The two samples have the same center and different spreads. The curves cross near the middle, so a comparison of means alone can miss the gap. D still sees the steep curve against the shallow one.'
+          },
+          {
+            id: 'two-eight',
+            label: 'Eight and eight',
+            dataA: [-1.15, -0.42, -0.10, 0.18, 0.45, 0.62, 0.95, 1.30],
+            dataB: [-0.60, -0.05, 0.30, 0.55, 0.88, 1.12, 1.55, 1.85],
+            distA: 'normal',
+            paramsA: { a: 0, b: 1, mu: 0.2, sigma: 0.9, lambda: 1, sep: 1.5 },
+            distB: 'normal',
+            paramsB: { a: 0, b: 1, mu: 0.7, sigma: 0.9, lambda: 1, sep: 1.5 },
+            n: 8,
+            m: 8,
+            note: 'With eight scores in each sample, each step is 0.125 high. A moderate shift can still leave a gap that is common when the two samples come from the same distribution.'
+          }
+        ]
+      };
+
+      var state = {
+        mode: 'one',
+        alpha: 0.05,
+        showBand: true,
+        one: {
+          activePresetId: PRESETS.one[0].id,
+          note: PRESETS.one[0].note,
+          data: PRESETS.one[0].data.slice(),
+          theoDist: 'uniform',
+          theoParams: Object.assign({}, PRESETS.one[0].theoParams),
+          sampleDist: 'uniform',
+          sampleParams: Object.assign({}, PRESETS.one[0].sampleParams),
+          n: 4
+        },
+        two: {
+          activePresetId: PRESETS.two[0].id,
+          note: PRESETS.two[0].note,
+          dataA: PRESETS.two[0].dataA.slice(),
+          dataB: PRESETS.two[0].dataB.slice(),
+          distA: 'normal',
+          paramsA: Object.assign({}, PRESETS.two[0].paramsA),
+          distB: 'normal',
+          paramsB: Object.assign({}, PRESETS.two[0].paramsB),
+          n: 4,
+          m: 5
+        },
+        hoveredIdx: null,
+        pinnedIdx: null,
+        lastAnalysis: null,
+        lastScale: null
+      };
+
+      function erf(x) {
+        var sign = x >= 0 ? 1 : -1;
+        var ax = Math.abs(x);
+        var t = 1 / (1 + 0.3275911 * ax);
+        var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+        return sign * y;
+      }
+
+      function normalCDF(x, mu, sigma) {
+        return 0.5 * (1 + erf((x - mu) / (sigma * Math.SQRT2)));
+      }
+
+      function normalPDF(x, mu, sigma) {
+        var z = (x - mu) / sigma;
+        return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+      }
+
+      function uniformCDF(x, a, b) {
+        if (x <= a) return 0;
+        if (x >= b) return 1;
+        return (x - a) / (b - a);
+      }
+
+      function uniformPDF(x, a, b) {
+        return (x >= a && x <= b) ? 1 / (b - a) : 0;
+      }
+
+      function expCDF(x, lambda) {
+        return x <= 0 ? 0 : 1 - Math.exp(-lambda * x);
+      }
+
+      function expPDF(x, lambda) {
+        return x < 0 ? 0 : lambda * Math.exp(-lambda * x);
+      }
+
+      function getTheoreticalCDF(dist, params, x) {
+        if (dist === 'uniform') return uniformCDF(x, params.a, params.b);
+        if (dist === 'normal') return normalCDF(x, params.mu, params.sigma);
+        if (dist === 'exponential') return expCDF(x, params.lambda);
+        return 0;
+      }
+
+      function getTheoreticalPDF(dist, params, x) {
+        if (dist === 'uniform') return uniformPDF(x, params.a, params.b);
+        if (dist === 'normal') return normalPDF(x, params.mu, params.sigma);
+        if (dist === 'exponential') return expPDF(x, params.lambda);
+        return 0;
+      }
+
+      function kolmogorovSurvival(lambda) {
+        if (lambda <= 0) return 1;
+        if (lambda > 4) return 0;
+        var sum = 0;
+        var k;
+        for (k = 1; k <= 100; k++) {
+          var term = Math.exp(-2 * k * k * lambda * lambda);
+          sum += (k % 2 === 1 ? 1 : -1) * term;
+          if (term < 1e-14) break;
+        }
+        return Math.max(0, Math.min(1, 2 * sum));
+      }
+
+      function ksOneSampleCritical(n, alpha) {
+        var key = Number(alpha).toFixed(2);
+        if (n >= 1 && n <= 20 && EXACT_KS_ONE_SAMPLE[key]) {
+          return { dcrit: EXACT_KS_ONE_SAMPLE[key][n], kind: 'exact-table' };
+        }
+        var c = ASYMPTOTIC_C[key] || 1.35810;
+        return {
+          dcrit: c / (Math.sqrt(n) + 0.12 + 0.11 / Math.sqrt(n)),
+          kind: 'series'
+        };
+      }
+
+      function ksOneSamplePValue(n, D) {
+        if (D <= 0) return 1;
+        if (D >= 1) return 0;
+        var sqrtN = Math.sqrt(n);
+        var lambda = (sqrtN + 0.12 + 0.11 / sqrtN) * D;
+        return kolmogorovSurvival(lambda);
+      }
+
+      function ksTwoSampleExactPValue(n, m, D) {
+        if (D <= 0) return 1;
+        if (D > 1) return 0;
+        var limit = D - 1e-12;
+        var totalRow = new Float64Array(m + 1);
+        var validRow = new Float64Array(m + 1);
+        var i;
+        var j;
+        for (i = 0; i <= n; i++) {
+          for (j = 0; j <= m; j++) {
+            if (i === 0 && j === 0) {
+              totalRow[j] = 1;
+              validRow[j] = 0 < limit ? 1 : 0;
+            } else {
+              var fromLeftT = i > 0 ? totalRow[j] : 0;
+              var fromDownT = j > 0 ? totalRow[j - 1] : 0;
+              totalRow[j] = fromLeftT + fromDownT;
+              if (Math.abs(i / n - j / m) < limit) {
+                var fromLeftV = i > 0 ? validRow[j] : 0;
+                var fromDownV = j > 0 ? validRow[j - 1] : 0;
+                validRow[j] = fromLeftV + fromDownV;
+              } else {
+                validRow[j] = 0;
+              }
+            }
+          }
+        }
+        return Math.max(0, Math.min(1, 1 - validRow[m] / totalRow[m]));
+      }
+
+      function ksTwoSampleInference(n, m, D, alpha) {
+        var key = Number(alpha).toFixed(2);
+        if (n + m <= 80) {
+          var pval = ksTwoSampleExactPValue(n, m, D);
+          var gapSet = {};
+          var i;
+          var j;
+          for (i = 0; i <= n; i++) {
+            for (j = 0; j <= m; j++) {
+              gapSet[Math.round(Math.abs(i / n - j / m) * 1e9) / 1e9] = true;
+            }
+          }
+          var gaps = Object.keys(gapSet).map(Number).sort(function (a, b) { return a - b; });
+          var lo = 0;
+          var hi = gaps.length - 1;
+          var dcrit = 1;
+          while (lo <= hi) {
+            var mid = (lo + hi) >> 1;
+            var p = ksTwoSampleExactPValue(n, m, gaps[mid]);
+            if (p <= alpha + 1e-12) {
+              dcrit = gaps[mid];
+              hi = mid - 1;
+            } else {
+              lo = mid + 1;
+            }
+          }
+          return { pval: pval, dcrit: dcrit, kind: 'exact-count' };
+        }
+        var neff = (n * m) / (n + m);
+        var sqrtNeff = Math.sqrt(neff);
+        var c = ASYMPTOTIC_C[key] || 1.35810;
+        return {
+          pval: kolmogorovSurvival((sqrtNeff + 0.12 + 0.11 / sqrtNeff) * D),
+          dcrit: c / (sqrtNeff + 0.12 + 0.11 / sqrtNeff),
+          kind: 'series'
+        };
+      }
+
+      function randNormal(mu, sigma) {
+        var u = 0;
+        var v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return mu + sigma * Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      var MAX_SAMPLE = 40;
+
+      function clampSize(n) {
+        var v = Math.round(Number(n));
+        if (!isFinite(v)) return 10;
+        return Math.max(2, Math.min(MAX_SAMPLE, v));
+      }
+
+      function generateSample(dist, params, size) {
+        var arr = [];
+        var i;
+        size = clampSize(size);
+        for (i = 0; i < size; i++) {
+          var val = 0;
+          if (dist === 'uniform') {
+            val = params.a + Math.random() * (params.b - params.a);
+          } else if (dist === 'normal') {
+            val = randNormal(params.mu, params.sigma);
+          } else if (dist === 'exponential') {
+            var u = 0;
+            while (u === 0) u = Math.random();
+            val = -Math.log(u) / params.lambda;
+          } else if (dist === 'bimodal') {
+            var mode = Math.random() < 0.5 ? -params.sep : params.sep;
+            val = randNormal(params.mu + mode, params.sigma);
+          }
+          arr.push(Number(val.toFixed(3)));
+        }
+        return arr;
+      }
+
+      function computeOneSample() {
+        var sorted = state.one.data.slice().sort(function (a, b) { return a - b; });
+        var n = sorted.length;
+        var rows = [];
+        var maxD = -1;
+        var maxRowIdx = 0;
+        var maxType = 'minus';
+        var i;
+        for (i = 0; i < n; i++) {
+          var x = sorted[i];
+          var fTheo = getTheoreticalCDF(state.one.theoDist, state.one.theoParams, x);
+          var fnPrev = i / n;
+          var fnCurr = (i + 1) / n;
+          var dMinus = Math.abs(fTheo - fnPrev);
+          var dPlus = Math.abs(fnCurr - fTheo);
+          var rowMax = Math.max(dMinus, dPlus);
+          var rowType = dMinus >= dPlus ? 'minus' : 'plus';
+          rows.push({
+            idx: i,
+            rank: i + 1,
+            x: x,
+            fTheo: fTheo,
+            fnPrev: fnPrev,
+            fnCurr: fnCurr,
+            dMinus: dMinus,
+            dPlus: dPlus,
+            rowMax: rowMax,
+            rowType: rowType
+          });
+          if (rowMax > maxD + 1e-12) {
+            maxD = rowMax;
+            maxRowIdx = i;
+            maxType = rowType;
+          }
+        }
+        var crit = ksOneSampleCritical(n, state.alpha);
+        return {
+          mode: 'one',
+          n: n,
+          sorted: sorted,
+          rows: rows,
+          maxD: maxD,
+          maxRowIdx: maxRowIdx,
+          maxType: maxType,
+          dcrit: crit.dcrit,
+          kind: crit.kind,
+          pval: ksOneSamplePValue(n, maxD),
+          reject: maxD >= crit.dcrit - 1e-12
+        };
+      }
+
+      function computeTwoSample() {
+        var sortedA = state.two.dataA.slice().sort(function (a, b) { return a - b; });
+        var sortedB = state.two.dataB.slice().sort(function (a, b) { return a - b; });
+        var n = sortedA.length;
+        var m = sortedB.length;
+        var mapA = new Map();
+        var mapB = new Map();
+        var unique = [];
+        function add(map, value) {
+          map.set(value, (map.get(value) || 0) + 1);
+        }
+        sortedA.forEach(function (v) { add(mapA, v); });
+        sortedB.forEach(function (v) { add(mapB, v); });
+        var seen = new Map();
+        sortedA.concat(sortedB).forEach(function (v) {
+          if (!seen.has(v)) {
+            seen.set(v, true);
+            unique.push(v);
+          }
+        });
+        unique.sort(function (a, b) { return a - b; });
+        var rows = [];
+        var cumA = 0;
+        var cumB = 0;
+        var maxD = -1;
+        var maxRowIdx = 0;
+        var maxType = 'plus';
+        unique.forEach(function (x, idx) {
+          var cntA = mapA.get(x) || 0;
+          var cntB = mapB.get(x) || 0;
+          var prevA = cumA;
+          var prevB = cumB;
+          cumA += cntA;
+          cumB += cntB;
+          var fAPrev = prevA / n;
+          var fBPrev = prevB / m;
+          var fA = cumA / n;
+          var fB = cumB / m;
+          var dBefore = Math.abs(fAPrev - fBPrev);
+          var dAfter = Math.abs(fA - fB);
+          var rowMax = Math.max(dBefore, dAfter);
+          var rowType = dBefore >= dAfter ? 'minus' : 'plus';
+          rows.push({
+            idx: idx,
+            x: x,
+            cntA: cntA,
+            cntB: cntB,
+            cumA: cumA,
+            cumB: cumB,
+            prevA: prevA,
+            prevB: prevB,
+            fAPrev: fAPrev,
+            fBPrev: fBPrev,
+            fA: fA,
+            fB: fB,
+            dBefore: dBefore,
+            dAfter: dAfter,
+            rowMax: rowMax,
+            rowType: rowType,
+            isTie: cntA > 0 && cntB > 0
+          });
+          if (rowMax > maxD + 1e-12) {
+            maxD = rowMax;
+            maxRowIdx = idx;
+            maxType = rowType;
+          }
+        });
+        var inf = ksTwoSampleInference(n, m, maxD, state.alpha);
+        return {
+          mode: 'two',
+          n: n,
+          m: m,
+          sortedA: sortedA,
+          sortedB: sortedB,
+          rows: rows,
+          maxD: maxD,
+          maxRowIdx: maxRowIdx,
+          maxType: maxType,
+          dcrit: inf.dcrit,
+          pval: inf.pval,
+          kind: inf.kind,
+          reject: inf.pval <= state.alpha + 1e-12
+        };
+      }
+
+      function svgEl(tag, attrs, text) {
+        var node = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs || {}).forEach(function (key) {
+          node.setAttribute(key, String(attrs[key]));
+        });
+        if (text != null) node.textContent = text;
+        return node;
+      }
+
+      function fmtNum(v, digits) {
+        if (!isFinite(v)) return '—';
+        return Number(v).toFixed(digits == null ? 3 : digits);
+      }
+
+      function fmtCompact(v) {
+        if (Math.abs(v) < 1e-9) return '0';
+        return Number(v.toFixed(3)).toString();
+      }
+
+      function fmtP(v) {
+        if (!isFinite(v)) return '—';
+        if (v < 0.0001) return '< 0.0001';
+        return fmtNum(v, 4);
+      }
+
+      function color(token) {
+        return window.statsViz.color(token);
+      }
+
+      function rgba(token, alpha) {
+        return window.statsViz.rgba(token, alpha);
+      }
+
+      function typeset(node, tex) {
+        node.replaceChildren();
+        if (!tex) return;
+        if (window.katex) {
+          window.katex.render(tex, node, { throwOnError: false, displayMode: false });
+        } else {
+          node.textContent = tex;
+        }
+      }
+
+      function typesetLines(node, lines) {
+        node.replaceChildren();
+        lines.forEach(function (tex) {
+          var line = document.createElement('div');
+          if (window.katex) {
+            window.katex.render(tex, line, { throwOnError: false, displayMode: false });
+          } else {
+            line.textContent = tex;
+          }
+          node.appendChild(line);
+        });
+      }
+
+      function computeXDomain(analysis) {
+        var minX = Infinity;
+        var maxX = -Infinity;
+        function take(x) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+        }
+        if (analysis.mode === 'one') {
+          analysis.sorted.forEach(take);
+          var p = state.one.theoParams;
+          if (state.one.theoDist === 'uniform') {
+            take(p.a);
+            take(p.b);
+          } else if (state.one.theoDist === 'normal') {
+            take(p.mu - 3.2 * p.sigma);
+            take(p.mu + 3.2 * p.sigma);
+          } else if (state.one.theoDist === 'exponential') {
+            take(0);
+            take(4.5 / p.lambda);
+          }
+        } else {
+          analysis.sortedA.forEach(take);
+          analysis.sortedB.forEach(take);
+        }
+        if (!isFinite(minX) || !isFinite(maxX) || minX === maxX) {
+          minX = 0;
+          maxX = 1;
+        }
+        var pad = (maxX - minX) * 0.1;
+        return [minX - pad, maxX + pad];
+      }
+
+      function niceTicks(min, max) {
+        var span = max - min;
+        if (span <= 0) return [min];
+        var rawStep = span / 7;
+        var mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        var norm = rawStep / mag;
+        var step = norm < 1.5 ? mag : norm < 3 ? 2 * mag : norm < 7 ? 5 * mag : 10 * mag;
+        var start = Math.ceil(min / step) * step;
+        var ticks = [];
+        var t;
+        for (t = start; t <= max + step * 1e-6; t += step) ticks.push(Number(t.toFixed(6)));
+        return ticks;
+      }
+
+      function renderCharts(analysis) {
+        var cdfSvg = document.getElementById('cdf-svg');
+        var rugSvg = document.getElementById('rug-svg');
+        cdfSvg.replaceChildren();
+        rugSvg.replaceChildren();
+
+        var width = CHART.width;
+        var height = CHART.height;
+        var margin = CHART.margin;
+        var innerW = width - margin.left - margin.right;
+        var innerH = height - margin.top - margin.bottom;
+        var yInset = 22;
+        var domain = computeXDomain(analysis);
+        var xMin = domain[0];
+        var xMax = domain[1];
+        function xScale(x) {
+          return margin.left + ((x - xMin) / (xMax - xMin)) * innerW;
+        }
+        function yScale(y) {
+          return margin.top + yInset + (1 - y) * (innerH - 2 * yInset);
+        }
+        state.lastScale = { xScale: xScale, yScale: yScale, xMin: xMin, xMax: xMax, innerW: innerW, innerH: innerH };
+
+        var emp = color('group-a');
+        var ref = color('group-b');
+        var gap = color('difference');
+        var tie = color('group-c');
+        var ink = '#000000';
+        var grid = 'rgba(0,0,0,0.14)';
+
+        var defs = svgEl('defs');
+        function arrow(id, orient) {
+          var marker = svgEl('marker', {
+            id: id,
+            viewBox: '0 0 10 10',
+            refX: 5,
+            refY: 5,
+            markerWidth: 6,
+            markerHeight: 6,
+            orient: orient
+          });
+          marker.appendChild(svgEl('path', { d: 'M 0 1.5 L 10 5 L 0 8.5 z', fill: gap }));
+          return marker;
+        }
+        defs.appendChild(arrow('arrow-gap-end', 'auto'));
+        defs.appendChild(arrow('arrow-gap-start', 'auto-start-reverse'));
+        cdfSvg.appendChild(defs);
+
+        [0, 0.25, 0.5, 0.75, 1].forEach(function (yt) {
+          var y = yScale(yt);
+          cdfSvg.appendChild(svgEl('line', {
+            x1: margin.left, y1: y, x2: width - margin.right, y2: y,
+            stroke: grid, 'stroke-width': 1,
+            'stroke-dasharray': yt === 0 || yt === 1 ? 'none' : '3 3'
+          }));
+          cdfSvg.appendChild(svgEl('text', {
+            x: margin.left - 8, y: y + 4, 'text-anchor': 'end',
+            fill: ink, 'font-size': 12, 'font-family': 'Arial, Helvetica, sans-serif'
+          }, yt.toFixed(2)));
+        });
+
+        niceTicks(xMin, xMax).forEach(function (xt) {
+          var x = xScale(xt);
+          cdfSvg.appendChild(svgEl('line', {
+            x1: x, y1: margin.top, x2: x, y2: height - margin.bottom,
+            stroke: grid, 'stroke-width': 1, 'stroke-dasharray': '3 3'
+          }));
+          cdfSvg.appendChild(svgEl('text', {
+            x: x, y: height - margin.bottom + 18, 'text-anchor': 'middle',
+            fill: ink, 'font-size': 12, 'font-family': 'Arial, Helvetica, sans-serif'
+          }, fmtCompact(xt)));
+        });
+
+        cdfSvg.appendChild(svgEl('text', {
+          x: margin.left + innerW / 2,
+          y: height - 8,
+          'text-anchor': 'middle',
+          fill: ink,
+          'font-size': 13,
+          'font-weight': 700,
+          'font-family': 'Arial, Helvetica, sans-serif'
+        }, 'Observation'));
+
+        cdfSvg.appendChild(svgEl('text', {
+          x: 16,
+          y: margin.top + innerH / 2,
+          'text-anchor': 'middle',
+          fill: ink,
+          'font-size': 13,
+          'font-weight': 700,
+          'font-family': 'Arial, Helvetica, sans-serif',
+          transform: 'rotate(-90 16 ' + (margin.top + innerH / 2) + ')'
+        }, 'Cumulative probability'));
+
+        if (analysis.mode === 'one') {
+          var samples = 260;
+          var pts = [];
+          var upperPts = [];
+          var lowerPts = [];
+          var s;
+          for (s = 0; s <= samples; s++) {
+            var xv = xMin + (s / samples) * (xMax - xMin);
+            var fv = getTheoreticalCDF(state.one.theoDist, state.one.theoParams, xv);
+            pts.push([xScale(xv), yScale(fv)]);
+            upperPts.push([xScale(xv), yScale(Math.min(1, fv + analysis.dcrit))]);
+            lowerPts.push([xScale(xv), yScale(Math.max(0, fv - analysis.dcrit))]);
+          }
+          if (state.showBand) {
+            var poly = upperPts.concat(lowerPts.slice().reverse())
+              .map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' ');
+            cdfSvg.appendChild(svgEl('polygon', { points: poly, fill: ref, 'fill-opacity': 0.14 }));
+            function linePath(arr) {
+              return arr.map(function (p, idx) {
+                return (idx === 0 ? 'M' : 'L') + p[0].toFixed(2) + ',' + p[1].toFixed(2);
+              }).join(' ');
+            }
+            [upperPts, lowerPts].forEach(function (arr) {
+              cdfSvg.appendChild(svgEl('path', {
+                d: linePath(arr),
+                fill: 'none',
+                stroke: ref,
+                'stroke-width': 1.25,
+                'stroke-dasharray': '5 4',
+                'stroke-opacity': 0.85
+              }));
+            });
+          }
+          cdfSvg.appendChild(svgEl('path', {
+            d: pts.map(function (p, idx) {
+              return (idx === 0 ? 'M' : 'L') + p[0].toFixed(2) + ',' + p[1].toFixed(2);
+            }).join(' '),
+            fill: 'none',
+            stroke: ref,
+            'stroke-width': 2.6,
+            'stroke-linecap': 'round'
+          }));
+
+          var stepParts = ['M ' + xScale(xMin).toFixed(2) + ' ' + yScale(0).toFixed(2)];
+          var prevY = 0;
+          analysis.rows.forEach(function (r) {
+            var px = xScale(r.x);
+            stepParts.push('L ' + px.toFixed(2) + ' ' + yScale(prevY).toFixed(2));
+            stepParts.push('L ' + px.toFixed(2) + ' ' + yScale(r.fnCurr).toFixed(2));
+            prevY = r.fnCurr;
+          });
+          stepParts.push('L ' + xScale(xMax).toFixed(2) + ' ' + yScale(1).toFixed(2));
+          cdfSvg.appendChild(svgEl('path', {
+            d: stepParts.join(' '),
+            fill: 'none',
+            stroke: emp,
+            'stroke-width': 2.6
+          }));
+
+          if (analysis.n <= 40) {
+            analysis.rows.forEach(function (r) {
+              var px = xScale(r.x);
+              var yOpen = yScale(r.fnPrev);
+              var yFill = yScale(r.fnCurr);
+              var yRef = yScale(r.fTheo);
+              var xOpen = Math.abs(yOpen - yRef) < 12 ? px - 11 : px;
+              var xFill = Math.abs(yFill - yRef) < 12 ? px + 11 : px;
+              if (xOpen !== px) {
+                cdfSvg.appendChild(svgEl('line', {
+                  x1: px, y1: yOpen, x2: xOpen, y2: yOpen,
+                  stroke: '#ffffff', 'stroke-width': 5, 'stroke-linecap': 'round'
+                }));
+              }
+              if (xFill !== px) {
+                cdfSvg.appendChild(svgEl('line', {
+                  x1: px, y1: yFill, x2: xFill, y2: yFill,
+                  stroke: '#ffffff', 'stroke-width': 5, 'stroke-linecap': 'round'
+                }));
+              }
+              cdfSvg.appendChild(svgEl('circle', {
+                cx: xOpen, cy: yOpen, r: 6.4,
+                fill: '#ffffff', stroke: 'none'
+              }));
+              cdfSvg.appendChild(svgEl('circle', {
+                cx: xOpen, cy: yOpen, r: 3.2,
+                fill: '#ffffff', stroke: emp, 'stroke-width': 1.6
+              }));
+              cdfSvg.appendChild(svgEl('circle', {
+                cx: xFill, cy: yFill, r: 6.6,
+                fill: '#ffffff', stroke: 'none'
+              }));
+              cdfSvg.appendChild(svgEl('circle', {
+                cx: xFill, cy: yFill, r: 3.5,
+                fill: emp, stroke: '#ffffff', 'stroke-width': 1.2
+              }));
+            });
+          }
+
+          var win = analysis.rows[analysis.maxRowIdx];
+          drawMaxGapArrow(
+            cdfSvg,
+            xScale(win.x),
+            yScale(win.fTheo),
+            yScale(win.rowType === 'minus' ? win.fnPrev : win.fnCurr),
+            analysis.maxD,
+            win.rowType === 'minus' ? 'before the jump' : 'after the jump',
+            gap
+          );
+
+          analysis.rows.forEach(function (r) {
+            var hit = svgEl('circle', {
+              cx: xScale(r.x),
+              cy: yScale((r.fnPrev + r.fnCurr) / 2),
+              r: analysis.n <= 20 ? 12 : 7,
+              fill: 'transparent',
+              tabindex: 0
+            });
+            hit.style.cursor = 'pointer';
+            hit.setAttribute('pointer-events', 'all');
+            hit.appendChild(svgEl('title', {}, 'Observation ' + fmtCompact(r.x) + ', gap ' + fmtNum(r.rowMax, 3)));
+            hit.addEventListener('mouseenter', function () { setHover(r.idx); });
+            hit.addEventListener('mouseleave', function () { setHover(null); });
+            hit.addEventListener('click', function () { togglePin(r.idx); });
+            hit.addEventListener('keydown', function (event) {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                togglePin(r.idx);
+              }
+            });
+            cdfSvg.appendChild(hit);
+          });
+        } else {
+          function buildStep(key) {
+            var parts = ['M ' + xScale(xMin).toFixed(2) + ' ' + yScale(0).toFixed(2)];
+            var prev = 0;
+            analysis.rows.forEach(function (r) {
+              var px = xScale(r.x);
+              parts.push('L ' + px.toFixed(2) + ' ' + yScale(prev).toFixed(2));
+              parts.push('L ' + px.toFixed(2) + ' ' + yScale(r[key]).toFixed(2));
+              prev = r[key];
+            });
+            parts.push('L ' + xScale(xMax).toFixed(2) + ' ' + yScale(1).toFixed(2));
+            return parts.join(' ');
+          }
+          cdfSvg.appendChild(svgEl('path', { d: buildStep('fA'), fill: 'none', stroke: emp, 'stroke-width': 2.6 }));
+          cdfSvg.appendChild(svgEl('path', { d: buildStep('fB'), fill: 'none', stroke: ref, 'stroke-width': 2.6 }));
+          if (analysis.rows.length <= 50) {
+            analysis.rows.forEach(function (r) {
+              var px = xScale(r.x);
+              if (r.cntA > 0) {
+                cdfSvg.appendChild(svgEl('circle', {
+                  cx: px, cy: yScale(r.fA), r: 3.5, fill: emp, stroke: '#ffffff', 'stroke-width': 1.2
+                }));
+              }
+              if (r.cntB > 0) {
+                cdfSvg.appendChild(svgEl('circle', {
+                  cx: px, cy: yScale(r.fB), r: 3.5, fill: ref, stroke: '#ffffff', 'stroke-width': 1.2
+                }));
+              }
+              if (r.isTie) {
+                cdfSvg.appendChild(svgEl('line', {
+                  x1: px, y1: margin.top, x2: px, y2: height - margin.bottom,
+                  stroke: tie, 'stroke-width': 1.2, 'stroke-dasharray': '3 3'
+                }));
+                cdfSvg.appendChild(svgEl('text', {
+                  x: px, y: margin.top - 6, 'text-anchor': 'middle',
+                  fill: tie, 'font-size': 11, 'font-weight': 700,
+                  'font-family': 'Arial, Helvetica, sans-serif'
+                }, 'tie'));
+              }
+            });
+          }
+          var win2 = analysis.rows[analysis.maxRowIdx];
+          var beforeWin = analysis.maxType === 'minus';
+          drawMaxGapArrow(
+            cdfSvg,
+            xScale(win2.x),
+            yScale(beforeWin ? win2.fAPrev : win2.fA),
+            yScale(beforeWin ? win2.fBPrev : win2.fB),
+            analysis.maxD,
+            (beforeWin ? 'before' : 'after') + ' the jump' + (win2.isTie ? 's' : ''),
+            gap
+          );
+          analysis.rows.forEach(function (r) {
+            var hit2 = svgEl('rect', {
+              x: xScale(r.x) - 8,
+              y: margin.top,
+              width: 16,
+              height: innerH,
+              fill: 'transparent'
+            });
+            hit2.style.cursor = 'pointer';
+            hit2.setAttribute('pointer-events', 'all');
+            hit2.appendChild(svgEl('title', {}, 'Observation ' + fmtCompact(r.x) + ', before ' + fmtNum(r.dBefore, 3) + ', after ' + fmtNum(r.dAfter, 3)));
+            hit2.addEventListener('mouseenter', function () { setHover(r.idx); });
+            hit2.addEventListener('mouseleave', function () { setHover(null); });
+            hit2.addEventListener('click', function () { togglePin(r.idx); });
+            cdfSvg.appendChild(hit2);
+          });
+        }
+
+        cdfSvg.appendChild(svgEl('g', { id: 'cdf-overlay', 'pointer-events': 'none' }));
+        renderRug(rugSvg, analysis, xScale, xMin, xMax, emp, ref, gap);
+        rugSvg.appendChild(svgEl('g', { id: 'rug-overlay', 'pointer-events': 'none' }));
+        updateOverlay();
+      }
+
+      function drawMaxGapArrow(svg, x, y1, y2, D, subtitle, gap) {
+        var yTop = Math.min(y1, y2);
+        var yBot = Math.max(y1, y2);
+        var gapPx = yBot - yTop;
+        svg.appendChild(svgEl('line', {
+          x1: x, y1: yBot, x2: x, y2: CHART.height - CHART.margin.bottom,
+          stroke: gap, 'stroke-width': 1.2, 'stroke-dasharray': '3 3', 'stroke-opacity': 0.7
+        }));
+        var lineAttrs = {
+          x1: x,
+          y1: yTop + (gapPx > 14 ? 5 : 0),
+          x2: x,
+          y2: yBot - (gapPx > 14 ? 5 : 0),
+          stroke: gap,
+          'stroke-width': 3.2
+        };
+        if (gapPx > 14) {
+          lineAttrs['marker-start'] = 'url(#arrow-gap-start)';
+          lineAttrs['marker-end'] = 'url(#arrow-gap-end)';
+        }
+        svg.appendChild(svgEl('line', lineAttrs));
+        svg.appendChild(svgEl('circle', { cx: x, cy: y1, r: 4.4, fill: gap, stroke: '#ffffff', 'stroke-width': 1.4 }));
+        svg.appendChild(svgEl('circle', { cx: x, cy: y2, r: 4.4, fill: gap, stroke: '#ffffff', 'stroke-width': 1.4 }));
+
+        var line1 = 'D = ' + fmtNum(D, 3);
+        var pillW = Math.max(line1.length, subtitle.length) * 7.3 + 22;
+        var pillH = 36;
+        var placeRight = x + pillW + 18 < CHART.width - CHART.margin.right;
+        var bx = Math.max(CHART.margin.left + 4, Math.min(CHART.width - CHART.margin.right - pillW - 4, placeRight ? x + 12 : x - pillW - 12));
+        var by = Math.max(CHART.margin.top + 2, Math.min(CHART.height - CHART.margin.bottom - pillH - 4, (yTop + yBot) / 2 - pillH / 2));
+        svg.appendChild(svgEl('rect', {
+          x: bx, y: by, width: pillW, height: pillH, rx: 4,
+          fill: rgba('difference', 0.12), stroke: gap, 'stroke-width': 1
+        }));
+        svg.appendChild(svgEl('text', {
+          x: bx + 8, y: by + 15, fill: gap, 'font-size': 12, 'font-weight': 700,
+          'font-family': 'Arial, Helvetica, sans-serif'
+        }, line1));
+        svg.appendChild(svgEl('text', {
+          x: bx + 8, y: by + 29, fill: gap, 'font-size': 11,
+          'font-family': 'Arial, Helvetica, sans-serif'
+        }, subtitle));
+      }
+
+      function renderRug(rugSvg, analysis, xScale, xMin, xMax, emp, ref, gap) {
+        var width = CHART.width;
+        var rugHeight = CHART.rugHeight;
+        var margin = CHART.margin;
+        var topPad = 16;
+        var botPad = 16;
+        var plotH = rugHeight - topPad - botPad;
+        rugSvg.appendChild(svgEl('text', {
+          x: margin.left - 8, y: rugHeight / 2 + 4, 'text-anchor': 'end',
+          fill: '#000000', 'font-size': 11, 'font-weight': 700,
+          'font-family': 'Arial, Helvetica, sans-serif'
+        }, analysis.mode === 'one' ? 'Density' : 'Samples'));
+        rugSvg.appendChild(svgEl('line', {
+          x1: margin.left, y1: rugHeight - botPad,
+          x2: width - margin.right, y2: rugHeight - botPad,
+          stroke: 'rgba(0,0,0,0.35)', 'stroke-width': 1
+        }));
+        if (analysis.mode === 'one') {
+          var samples = 220;
+          var pdfVals = [];
+          var maxPdf = 0;
+          var s;
+          for (s = 0; s <= samples; s++) {
+            var xv = xMin + (s / samples) * (xMax - xMin);
+            var pv = getTheoreticalPDF(state.one.theoDist, state.one.theoParams, xv);
+            pdfVals.push([xv, pv]);
+            if (pv > maxPdf) maxPdf = pv;
+          }
+          if (maxPdf > 0) {
+            var area = [[xScale(xMin), rugHeight - botPad]];
+            var line = [];
+            pdfVals.forEach(function (pair) {
+              var px = xScale(pair[0]);
+              var py = rugHeight - botPad - (pair[1] / maxPdf) * (plotH * 0.85);
+              area.push([px, py]);
+              line.push([px, py]);
+            });
+            area.push([xScale(xMax), rugHeight - botPad]);
+            rugSvg.appendChild(svgEl('polygon', {
+              points: area.map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' '),
+              fill: ref, 'fill-opacity': 0.16
+            }));
+            rugSvg.appendChild(svgEl('path', {
+              d: line.map(function (p, i) { return (i === 0 ? 'M' : 'L') + p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' '),
+              fill: 'none', stroke: ref, 'stroke-width': 1.8
+            }));
+          }
+          analysis.sorted.forEach(function (x) {
+            var px = xScale(x);
+            rugSvg.appendChild(svgEl('line', {
+              x1: px, y1: rugHeight - botPad - 18, x2: px, y2: rugHeight - botPad,
+              stroke: emp, 'stroke-width': 2.2
+            }));
+          });
+        } else {
+          var midY = topPad + plotH / 2;
+          rugSvg.appendChild(svgEl('line', {
+            x1: margin.left, y1: midY, x2: width - margin.right, y2: midY,
+            stroke: 'rgba(0,0,0,0.16)', 'stroke-width': 1, 'stroke-dasharray': '3 3'
+          }));
+          rugSvg.appendChild(svgEl('text', {
+            x: width - margin.right, y: topPad + 11, 'text-anchor': 'end',
+            fill: emp, 'font-size': 11, 'font-weight': 700,
+            'font-family': 'Arial, Helvetica, sans-serif'
+          }, 'Sample A'));
+          rugSvg.appendChild(svgEl('text', {
+            x: width - margin.right, y: rugHeight - 4, 'text-anchor': 'end',
+            fill: ref, 'font-size': 11, 'font-weight': 700,
+            'font-family': 'Arial, Helvetica, sans-serif'
+          }, 'Sample B'));
+          analysis.sortedA.forEach(function (x) {
+            var px = xScale(x);
+            rugSvg.appendChild(svgEl('line', {
+              x1: px, y1: topPad + 4, x2: px, y2: midY - 4, stroke: emp, 'stroke-width': 2.2
+            }));
+          });
+          analysis.sortedB.forEach(function (x) {
+            var pxB = xScale(x);
+            rugSvg.appendChild(svgEl('line', {
+              x1: pxB, y1: midY + 4, x2: pxB, y2: rugHeight - botPad - 2, stroke: ref, 'stroke-width': 2.2
+            }));
+          });
+        }
+        var winX = xScale(analysis.rows[analysis.maxRowIdx].x);
+        rugSvg.appendChild(svgEl('line', {
+          x1: winX, y1: 4, x2: winX, y2: rugHeight - botPad,
+          stroke: gap, 'stroke-width': 1.5, 'stroke-dasharray': '3 2'
+        }));
+      }
+
+      function setHover(idx) {
+        state.hoveredIdx = idx;
+        updateOverlay();
+        updateTableHighlights();
+      }
+
+      function togglePin(idx) {
+        state.pinnedIdx = state.pinnedIdx === idx ? null : idx;
+        updateOverlay();
+        updateTableHighlights();
+      }
+
+      function activeIdx() {
+        return state.hoveredIdx !== null ? state.hoveredIdx : state.pinnedIdx;
+      }
+
+      function updateOverlay() {
+        var cdfOverlay = document.getElementById('cdf-overlay');
+        var rugOverlay = document.getElementById('rug-overlay');
+        if (!cdfOverlay || !rugOverlay || !state.lastAnalysis || !state.lastScale) return;
+        cdfOverlay.replaceChildren();
+        rugOverlay.replaceChildren();
+        var idx = activeIdx();
+        if (idx === null || !state.lastAnalysis.rows[idx]) return;
+        var r = state.lastAnalysis.rows[idx];
+        var xScale = state.lastScale.xScale;
+        var yScale = state.lastScale.yScale;
+        var px = xScale(r.x);
+        var hover = color('highlight');
+        cdfOverlay.appendChild(svgEl('line', {
+          x1: px, y1: yScale(1), x2: px, y2: yScale(0),
+          stroke: hover, 'stroke-width': 1.6, 'stroke-dasharray': '4 3'
+        }));
+        rugOverlay.appendChild(svgEl('line', {
+          x1: px, y1: 2, x2: px, y2: CHART.rugHeight - 16, stroke: hover, 'stroke-width': 2
+        }));
+        var label;
+        if (state.lastAnalysis.mode === 'one') {
+          drawBothGaps(cdfOverlay, r, px, yScale, hover);
+          label = fmtCompact(r.x) + '  ·  before ' + fmtNum(r.dMinus, 3) + '  ·  after ' + fmtNum(r.dPlus, 3);
+        } else {
+          drawTwoSampleGaps(cdfOverlay, r, px, yScale, hover);
+          label = fmtCompact(r.x) + '  ·  before ' + fmtNum(r.dBefore, 3) + '  ·  after ' + fmtNum(r.dAfter, 3);
+        }
+        var tipW = Math.max(168, label.length * 6.6 + 16);
+        var tipH = 22;
+        var markYs = state.lastAnalysis.mode === 'one'
+          ? [yScale(r.fTheo), yScale(r.fnPrev), yScale(r.fnCurr)]
+          : [yScale(r.fAPrev), yScale(r.fBPrev), yScale(r.fA), yScale(r.fB)];
+        var markMid = markYs.reduce(function (sum, y) { return sum + y; }, 0) / markYs.length;
+        var placeAbove = markMid > (yScale(0) + yScale(1)) / 2;
+        var tipTop = placeAbove ? yScale(1) + 4 : yScale(0) - tipH - 6;
+        var tx = px + 22;
+        if (tx + tipW > CHART.width - CHART.margin.right) tx = px - tipW - 22;
+        tx = Math.max(CHART.margin.left + 4, Math.min(CHART.width - CHART.margin.right - tipW - 4, tx));
+        cdfOverlay.appendChild(svgEl('rect', {
+          x: tx, y: tipTop, width: tipW, height: tipH, rx: 3,
+          fill: '#000000'
+        }));
+        cdfOverlay.appendChild(svgEl('text', {
+          x: tx + tipW / 2, y: tipTop + 15, 'text-anchor': 'middle',
+          fill: '#ffffff', 'font-size': 11, 'font-family': 'Arial, Helvetica, sans-serif'
+        }, label));
+      }
+
+      function drawBothGaps(overlay, r, px, yScale, hover) {
+        var yF = yScale(r.fTheo);
+        var yBefore = yScale(r.fnPrev);
+        var yAfter = yScale(r.fnCurr);
+        var emp = color('group-a');
+        var box = document.getElementById('cdf-svg').getBoundingClientRect();
+        var scale = 1;
+        if (box.width && box.height) {
+          scale = Math.min(box.width / CHART.width, box.height / CHART.height);
+        }
+        if (!(scale > 0)) scale = 1;
+        var shift = Math.max(14, 11 / scale);
+        var meet = Math.max(11, 10 / scale);
+
+        function guide(ySample, dx, dashed) {
+          var len = Math.abs(ySample - yF);
+          var x = px + dx;
+          if (len > 1.5) {
+            overlay.appendChild(svgEl('line', {
+              x1: x, y1: yF, x2: x, y2: ySample,
+              stroke: hover,
+              'stroke-width': dashed ? 2.4 : 3.2,
+              'stroke-linecap': 'butt',
+              'stroke-dasharray': dashed ? '5 3' : 'none'
+            }));
+            if (dx !== 0) {
+              overlay.appendChild(svgEl('line', {
+                x1: px, y1: yF, x2: x, y2: yF,
+                stroke: hover, 'stroke-width': 1.5
+              }));
+              overlay.appendChild(svgEl('line', {
+                x1: px, y1: ySample, x2: x, y2: ySample,
+                stroke: hover, 'stroke-width': 1.5
+              }));
+            }
+            var cx = px;
+            if (len < 12) cx = px + (dashed ? -meet : meet);
+            return { cx: cx, cy: ySample };
+          }
+          var side = dashed ? -meet : meet;
+          overlay.appendChild(svgEl('line', {
+            x1: px, y1: yF, x2: px + side, y2: yF,
+            stroke: hover,
+            'stroke-width': dashed ? 2.4 : 3.2,
+            'stroke-linecap': 'butt',
+            'stroke-dasharray': dashed ? '4 3' : 'none'
+          }));
+          return { cx: px + side, cy: yF };
+        }
+
+        var beforeMark = guide(yBefore, -shift, true);
+        var afterMark = guide(yAfter, shift, false);
+        function mark(cx, cy, open) {
+          overlay.appendChild(svgEl('circle', {
+            cx: cx, cy: cy, r: 8, fill: '#ffffff', stroke: 'none'
+          }));
+          overlay.appendChild(svgEl('circle', open ? {
+            cx: cx, cy: cy, r: 5.2,
+            fill: '#ffffff', stroke: emp, 'stroke-width': 2
+          } : {
+            cx: cx, cy: cy, r: 5.2,
+            fill: emp, stroke: '#ffffff', 'stroke-width': 1.6
+          }));
+        }
+        mark(beforeMark.cx, beforeMark.cy, true);
+        mark(afterMark.cx, afterMark.cy, false);
+        overlay.appendChild(svgEl('circle', {
+          cx: px, cy: yF, r: 3.3,
+          fill: color('group-b'), stroke: '#ffffff', 'stroke-width': 1.2
+        }));
+      }
+
+      function drawTwoSampleGaps(overlay, r, px, yScale, hover) {
+        var emp = color('group-a');
+        var ref = color('group-b');
+        var box = document.getElementById('cdf-svg').getBoundingClientRect();
+        var scale = 1;
+        if (box.width && box.height) {
+          scale = Math.min(box.width / CHART.width, box.height / CHART.height);
+        }
+        if (!(scale > 0)) scale = 1;
+        var shift = Math.max(14, 11 / scale);
+        var meet = Math.max(11, 10 / scale);
+
+        function guide(yA, yB, dx, dashed) {
+          var len = Math.abs(yA - yB);
+          var x = px + dx;
+          var width = dashed ? 2.4 : 3.2;
+          if (len > 1.5) {
+            overlay.appendChild(svgEl('line', {
+              x1: x, y1: yA, x2: x, y2: yB,
+              stroke: hover,
+              'stroke-width': width,
+              'stroke-linecap': 'butt',
+              'stroke-dasharray': dashed ? '5 3' : 'none'
+            }));
+            if (dx !== 0) {
+              overlay.appendChild(svgEl('line', {
+                x1: px, y1: yA, x2: x, y2: yA,
+                stroke: hover, 'stroke-width': 1.5
+              }));
+              overlay.appendChild(svgEl('line', {
+                x1: px, y1: yB, x2: x, y2: yB,
+                stroke: hover, 'stroke-width': 1.5
+              }));
+            }
+            return { xA: x, yA: yA, xB: x, yB: yB };
+          }
+          var side = dashed ? -meet : meet;
+          overlay.appendChild(svgEl('line', {
+            x1: px, y1: yA, x2: px + side, y2: yA,
+            stroke: hover,
+            'stroke-width': width,
+            'stroke-linecap': 'butt',
+            'stroke-dasharray': dashed ? '4 3' : 'none'
+          }));
+          return { xA: px + side, yA: yA, xB: px, yB: yA };
+        }
+
+        function sampleMark(cx, cy, fill) {
+          overlay.appendChild(svgEl('circle', {
+            cx: cx, cy: cy, r: 8, fill: '#ffffff', stroke: 'none'
+          }));
+          overlay.appendChild(svgEl('circle', {
+            cx: cx, cy: cy, r: 5.2, fill: fill, stroke: '#ffffff', 'stroke-width': 1.6
+          }));
+        }
+
+        var before = guide(yScale(r.fAPrev), yScale(r.fBPrev), -shift, true);
+        var after = guide(yScale(r.fA), yScale(r.fB), shift, false);
+        sampleMark(before.xA, before.yA, emp);
+        sampleMark(before.xB, before.yB, ref);
+        sampleMark(after.xA, after.yA, emp);
+        sampleMark(after.xB, after.yB, ref);
+      }
+
+      function updateTableHighlights() {
+        var idx = activeIdx();
+        document.querySelectorAll('#calc-tbody tr').forEach(function (tr) {
+          var hot = Number(tr.getAttribute('data-idx')) === idx;
+          tr.classList.toggle('is-hot', hot);
+        });
+      }
+
+      function renderReadout(analysis) {
+        document.getElementById('stat-d').textContent = fmtNum(analysis.maxD, 3);
+        document.getElementById('stat-dcrit').textContent = fmtNum(analysis.dcrit, 3);
+        document.getElementById('stat-pval').textContent = fmtP(analysis.pval);
+        var decision = document.getElementById('decision');
+        var alpha = state.alpha.toFixed(2);
+        decision.classList.toggle('is-reject', analysis.reject);
+        decision.classList.toggle('is-keep', !analysis.reject);
+        if (analysis.mode === 'one') {
+          decision.textContent = analysis.reject
+            ? 'The largest gap is at least the critical value, so the test treats the sample as different from the reference curve. α = ' + alpha + '.'
+            : 'The largest gap is smaller than the critical value, so the test does not treat the sample as different from the reference curve. α = ' + alpha + '.';
+        } else {
+          decision.textContent = analysis.reject
+            ? 'The p-value is at most α, so the test treats the two samples as different. α = ' + alpha + '.'
+            : 'The p-value is above α, so the test does not treat the two samples as different. α = ' + alpha + '.';
+        }
+
+        var win = analysis.rows[analysis.maxRowIdx];
+        var gapColor = color('difference');
+        var lines = [];
+        var caption = '';
+        if (analysis.mode === 'one') {
+          if (win.rowType === 'minus') {
+            lines = [
+              'D = \\left| F(' + fmtCompact(win.x) + ') - \\frac{' + (win.rank - 1) + '}{' + analysis.n + '} \\right|',
+              '= \\left| ' + fmtNum(win.fTheo, 3) + ' - ' + fmtNum(win.fnPrev, 3) + ' \\right| = \\mathbf{\\color{' + gapColor + '}{' + fmtNum(win.dMinus, 3) + '}}'
+            ];
+            caption = 'Before the jump at ' + fmtCompact(win.x) + '.';
+          } else {
+            lines = [
+              'D = \\left| \\frac{' + win.rank + '}{' + analysis.n + '} - F(' + fmtCompact(win.x) + ') \\right|',
+              '= \\left| ' + fmtNum(win.fnCurr, 3) + ' - ' + fmtNum(win.fTheo, 3) + ' \\right| = \\mathbf{\\color{' + gapColor + '}{' + fmtNum(win.dPlus, 3) + '}}'
+            ];
+            caption = 'After the jump at ' + fmtCompact(win.x) + '.';
+          }
+        } else {
+          var beforeWin = analysis.maxType === 'minus';
+          var numA = beforeWin ? win.prevA : win.cumA;
+          var numB = beforeWin ? win.prevB : win.cumB;
+          var fShownA = beforeWin ? win.fAPrev : win.fA;
+          var fShownB = beforeWin ? win.fBPrev : win.fB;
+          var shown = beforeWin ? win.dBefore : win.dAfter;
+          lines = [
+            'D = \\left| \\frac{' + numA + '}{' + analysis.n + '} - \\frac{' + numB + '}{' + analysis.m + '} \\right|',
+            '= \\left| ' + fmtNum(fShownA, 3) + ' - ' + fmtNum(fShownB, 3) + ' \\right| = \\mathbf{\\color{' + gapColor + '}{' + fmtNum(shown, 3) + '}}'
+          ];
+          caption = (beforeWin ? 'Before' : 'After') + ' the jump' + (win.isTie ? 's' : '') + ' at ' + fmtCompact(win.x) + '.';
+        }
+        typesetLines(document.getElementById('live-eq'), lines);
+        document.getElementById('eq-caption').textContent = caption;
+        document.getElementById('eq-gloss').textContent = analysis.mode === 'one'
+          ? 'F(x) is the reference curve’s height at that score: the proportion the model puts at or below x. At the i-th ordered score the sample curve jumps from (i−1)/n to i/n; measure both vertical gaps there.'
+          : 'F_A(x) and F_B(x) are each sample’s height at that score: the proportion of its scores at or below x. Where either sample jumps, measure the gap just before the jump and the gap just after it.';
+
+        if (analysis.mode === 'one') {
+          typeset(document.getElementById('formula-general'), 'D = \\max_i \\left\\{ \\left| F(x_{(i)}) - \\frac{i-1}{n} \\right|,\\ \\left| \\frac{i}{n} - F(x_{(i)}) \\right| \\right\\}');
+          document.getElementById('formula-gloss').textContent = 'The first term is the gap before the jump. The second is the gap after the jump. D is the largest of all those terms across the sample, not only the larger term at one score.';
+          typeset(document.getElementById('formula-expert'), '');
+        } else {
+          typeset(document.getElementById('formula-general'), 'D = \\max_x \\left| F_A(x) - F_B(x) \\right|');
+          document.getElementById('formula-gloss').textContent = 'The gap just before a jump and the gap just after it are both measured at that score. D is the largest of all those gaps across every score, not only the larger gap in one row.';
+          typeset(document.getElementById('formula-expert'), 'D = \\sup_x \\left| F_A(x) - F_B(x) \\right|');
+        }
+
+        var method = document.getElementById('method-note');
+        if (analysis.mode === 'one' && analysis.kind === 'exact-table') {
+          method.textContent = 'For this sample of ' + analysis.n + ', the critical value is the exact table entry at α = ' + state.alpha.toFixed(2) + '. The p-value is the Kolmogorov series approximation, not a second exact table.';
+        } else if (analysis.mode === 'one') {
+          method.textContent = 'For this sample of ' + analysis.n + ', the critical value and the p-value both use the Kolmogorov series approximation.';
+        } else if (analysis.kind === 'exact-count') {
+          method.textContent = 'With ' + (analysis.n + analysis.m) + ' scores in total, the p-value counts every interleaving of the two samples. That count is a lattice-path calculation. The critical value is the smallest such gap whose p-value is at most α.';
+        } else {
+          method.textContent = 'With more than 80 scores in total, the p-value and the critical value use the Kolmogorov series approximation.';
+        }
+      }
+
+      function renderLegend(analysis) {
+        var legend = document.getElementById('legend');
+        legend.replaceChildren();
+        function item(swatchColor, label, band) {
+          var span = document.createElement('span');
+          span.className = 'legend-item';
+          var sw = document.createElement('span');
+          sw.className = 'swatch' + (band ? ' is-band' : '');
+          if (!band) sw.style.background = swatchColor;
+          var text = document.createElement('span');
+          text.textContent = label;
+          span.append(sw, text);
+          legend.appendChild(span);
+        }
+        function dotItem(filled, label) {
+          var span = document.createElement('span');
+          span.className = 'legend-item';
+          var sw = document.createElement('span');
+          sw.className = 'swatch is-dot' + (filled ? ' is-filled' : '');
+          var text = document.createElement('span');
+          text.textContent = label;
+          span.append(sw, text);
+          legend.appendChild(span);
+        }
+        function guideItem(dashed, label) {
+          var span = document.createElement('span');
+          span.className = 'legend-item';
+          var sw = document.createElement('span');
+          sw.className = 'swatch' + (dashed ? ' is-dashed' : '');
+          if (dashed) sw.style.borderTop = '2px dashed ' + color('highlight');
+          else sw.style.background = color('highlight');
+          var text = document.createElement('span');
+          text.textContent = label;
+          span.append(sw, text);
+          legend.appendChild(span);
+        }
+        if (analysis.mode === 'one') {
+          item(color('group-a'), 'Empirical CDF', false);
+          item(color('group-b'), 'Reference CDF', false);
+          if (state.showBand) item(color('group-b'), 'Critical band', true);
+          item(color('difference'), 'Largest gap D', false);
+          dotItem(false, 'Height before the jump');
+          dotItem(true, 'Height after the jump');
+        } else {
+          item(color('group-a'), 'Sample A CDF', false);
+          item(color('group-b'), 'Sample B CDF', false);
+          item(color('difference'), 'Largest gap D', false);
+          guideItem(true, 'Gap before the jump');
+          guideItem(false, 'Gap after the jump');
+          if (analysis.rows.some(function (r) { return r.isTie; })) item(color('group-c'), 'Shared value', false);
+        }
+      }
+
+      function cell(text, label, className) {
+        var td = document.createElement('td');
+        td.textContent = text;
+        td.setAttribute('data-label', label);
+        if (className) td.className = className;
+        return td;
+      }
+
+      function headerRow(labels) {
+        var tr = document.createElement('tr');
+        labels.forEach(function (label) {
+          var th = document.createElement('th');
+          th.scope = 'col';
+          th.textContent = label;
+          tr.appendChild(th);
+        });
+        return tr;
+      }
+
+      function bindRow(tr, idx) {
+        tr.setAttribute('data-idx', String(idx));
+        tr.addEventListener('mouseenter', function () { setHover(idx); });
+        tr.addEventListener('mouseleave', function () { setHover(null); });
+        tr.addEventListener('click', function () { togglePin(idx); });
+      }
+
+      function renderTable(analysis) {
+        var thead = document.getElementById('calc-thead');
+        var tbody = document.getElementById('calc-tbody');
+        var caption = document.getElementById('table-caption');
+        thead.replaceChildren();
+        tbody.replaceChildren();
+        if (analysis.mode === 'one') {
+          caption.textContent = 'Height before and height after are the sample curve just before the jump, (i−1)/n, and just after it, i/n. Both gaps are measured at that score. D is the single largest gap in the table, across every row, not only the larger gap in one row. n = ' + analysis.n + '.';
+          thead.appendChild(headerRow(['i', 'Observation', 'Reference CDF', 'Height before', 'Height after', 'Gap before', 'Gap after']));
+          analysis.rows.forEach(function (r) {
+            var tr = document.createElement('tr');
+            var winMinus = r.idx === analysis.maxRowIdx && r.rowType === 'minus';
+            var winPlus = r.idx === analysis.maxRowIdx && r.rowType === 'plus';
+            if (r.idx === analysis.maxRowIdx) tr.classList.add('is-max');
+            tr.append(
+              cell(String(r.rank), 'i'),
+              cell(fmtCompact(r.x), 'Observation'),
+              cell(fmtNum(r.fTheo, 3), 'Reference CDF', 'ink-ref'),
+              cell(fmtNum(r.fnPrev, 3), 'Height before', 'ink-emp'),
+              cell(fmtNum(r.fnCurr, 3), 'Height after', 'ink-emp'),
+              cell(fmtNum(r.dMinus, 3), 'Gap before', winMinus ? 'is-win' : ''),
+              cell(fmtNum(r.dPlus, 3), 'Gap after', winPlus ? 'is-win' : '')
+            );
+            bindRow(tr, r.idx);
+            tbody.appendChild(tr);
+          });
+        } else {
+          caption.textContent = 'Sample A CDF and Sample B CDF are the curve heights just after any jump at that score. Gap before is the distance between the two curves just before that jump. Gap after is the distance just after it. D is the single largest of those gaps across every row, not only the larger gap in one row. Sample A has ' + analysis.n + ' scores. Sample B has ' + analysis.m + '.';
+          thead.appendChild(headerRow(['Observation', 'Count A', 'Count B', 'Sample A CDF', 'Sample B CDF', 'Gap before', 'Gap after']));
+          analysis.rows.forEach(function (r) {
+            var tr = document.createElement('tr');
+            var winBefore = r.idx === analysis.maxRowIdx && analysis.maxType === 'minus';
+            var winAfter = r.idx === analysis.maxRowIdx && analysis.maxType === 'plus';
+            if (r.idx === analysis.maxRowIdx) tr.classList.add('is-max');
+            tr.append(
+              cell(fmtCompact(r.x), 'Observation'),
+              cell(String(r.cntA), 'Count A', r.cntA ? 'ink-emp' : ''),
+              cell(String(r.cntB), 'Count B', r.cntB ? 'ink-ref' : ''),
+              cell(fmtNum(r.fA, 3) + ' (' + r.cumA + '/' + analysis.n + ')', 'Sample A CDF', 'ink-emp'),
+              cell(fmtNum(r.fB, 3) + ' (' + r.cumB + '/' + analysis.m + ')', 'Sample B CDF', 'ink-ref'),
+              cell(fmtNum(r.dBefore, 3), 'Gap before', winBefore ? 'is-win' : ''),
+              cell(fmtNum(r.dAfter, 3), 'Gap after', winAfter ? 'is-win' : '')
+            );
+            bindRow(tr, r.idx);
+            tbody.appendChild(tr);
+          });
+        }
+      }
+
+      function listScores(values) {
+        return values.map(fmtCompact).join(', ');
+      }
+
+      function renderScores() {
+        var line = document.getElementById('score-line');
+        if (state.mode === 'one') {
+          line.textContent = 'Scores: ' + listScores(state.one.data) + '.';
+        } else {
+          line.textContent = 'Sample A: ' + listScores(state.two.dataA) + '. Sample B: ' + listScores(state.two.dataB) + '.';
+        }
+      }
+
+      function renderPresets() {
+        var wrap = document.getElementById('preset-buttons');
+        wrap.replaceChildren();
+        var active = state[state.mode].activePresetId;
+        PRESETS[state.mode].forEach(function (preset) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'demo-chip' + (preset.id === active ? ' is-active' : '');
+          btn.textContent = preset.label;
+          btn.setAttribute('aria-pressed', preset.id === active ? 'true' : 'false');
+          btn.addEventListener('click', function () { applyPreset(preset); });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function applyPreset(preset) {
+        var bucket = state[state.mode];
+        bucket.activePresetId = preset.id;
+        bucket.note = preset.note;
+        state.hoveredIdx = null;
+        state.pinnedIdx = null;
+        if (state.mode === 'one') {
+          state.one.theoDist = preset.theoDist;
+          state.one.theoParams = Object.assign({}, preset.theoParams);
+          state.one.sampleDist = preset.sampleDist;
+          state.one.sampleParams = Object.assign({}, preset.sampleParams);
+          state.one.n = clampSize(preset.n);
+          state.one.data = preset.data ? preset.data.slice(0, MAX_SAMPLE) : generateSample(preset.sampleDist, preset.sampleParams, state.one.n);
+          state.one.n = state.one.data.length;
+        } else {
+          state.two.distA = preset.distA;
+          state.two.paramsA = Object.assign({}, preset.paramsA);
+          state.two.distB = preset.distB;
+          state.two.paramsB = Object.assign({}, preset.paramsB);
+          state.two.n = clampSize(preset.n);
+          state.two.m = clampSize(preset.m);
+          state.two.dataA = preset.dataA ? preset.dataA.slice(0, MAX_SAMPLE) : generateSample(preset.distA, preset.paramsA, state.two.n);
+          state.two.dataB = preset.dataB ? preset.dataB.slice(0, MAX_SAMPLE) : generateSample(preset.distB, preset.paramsB, state.two.m);
+          state.two.n = state.two.dataA.length;
+          state.two.m = state.two.dataB.length;
+        }
+        if (!document.getElementById('custom-panel').hidden) syncCustomInputs();
+        renderAll();
+      }
+
+      function sanitizeParam(dist, params, key, value) {
+        params[key] = value;
+        if (dist === 'uniform' && params.b <= params.a) params.b = params.a + 1;
+        if (key === 'sigma' || key === 'lambda' || key === 'sep') params[key] = Math.max(0.1, value);
+      }
+
+      function distOptions(allowBimodal) {
+        var options = [
+          ['uniform', 'Uniform'],
+          ['normal', 'Normal'],
+          ['exponential', 'Exponential']
+        ];
+        if (allowBimodal) options.push(['bimodal', 'Two humps']);
+        return options;
+      }
+
+      function buildDistControls(title, dist, params, sizeLabel, size, showSize, allowBimodal, onChange) {
+        var box = document.createElement('div');
+        box.className = 'dist-box demo-panel';
+        var top = document.createElement('div');
+        top.className = 'dist-top';
+        var name = document.createElement('span');
+        name.className = 'control-label';
+        name.textContent = title;
+        var select = document.createElement('select');
+        select.className = 'demo-select';
+        distOptions(allowBimodal).forEach(function (pair) {
+          var opt = document.createElement('option');
+          opt.value = pair[0];
+          opt.textContent = pair[1];
+          opt.selected = pair[0] === dist;
+          select.appendChild(opt);
+        });
+        select.addEventListener('change', function () { onChange({ type: 'dist', value: select.value }); });
+        top.append(name, select);
+
+        var fields = document.createElement('div');
+        fields.className = 'param-fields';
+        var spec = [];
+        if (dist === 'uniform') spec = [['a', 'From'], ['b', 'To']];
+        else if (dist === 'normal') spec = [['mu', 'Mean'], ['sigma', 'SD']];
+        else if (dist === 'exponential') spec = [['lambda', 'Rate']];
+        else spec = [['mu', 'Center'], ['sep', 'Separation'], ['sigma', 'SD']];
+        spec.forEach(function (pair) {
+          var label = document.createElement('label');
+          label.className = 'mini-field';
+          var span = document.createElement('span');
+          span.textContent = pair[1];
+          var input = document.createElement('input');
+          input.type = 'number';
+          input.step = pair[0] === 'sigma' || pair[0] === 'lambda' || pair[0] === 'sep' ? '0.1' : '0.25';
+          input.value = String(params[pair[0]]);
+          if (pair[0] === 'sigma' || pair[0] === 'lambda' || pair[0] === 'sep') input.min = '0.1';
+          input.addEventListener('change', function () {
+            var val = parseFloat(input.value);
+            if (isFinite(val)) onChange({ type: 'param', key: pair[0], value: val });
+          });
+          label.append(span, input);
+          fields.appendChild(label);
+        });
+        if (showSize) {
+          var sizeLabelEl = document.createElement('label');
+          sizeLabelEl.className = 'mini-field';
+          var sizeName = document.createElement('span');
+          sizeName.textContent = sizeLabel;
+          var sizeInput = document.createElement('input');
+          sizeInput.type = 'number';
+          sizeInput.min = '2';
+          sizeInput.max = String(MAX_SAMPLE);
+          sizeInput.step = '1';
+          sizeInput.value = String(clampSize(size));
+          sizeInput.addEventListener('change', function () {
+            var val = clampSize(sizeInput.value);
+            sizeInput.value = String(val);
+            onChange({ type: 'size', value: val });
+          });
+          sizeLabelEl.append(sizeName, sizeInput);
+          fields.appendChild(sizeLabelEl);
+        }
+        box.append(top, fields);
+        return box;
+      }
+
+      function renderParamPanel() {
+        var panel = document.getElementById('param-panel');
+        panel.replaceChildren();
+        if (state.mode === 'one') {
+          panel.appendChild(buildDistControls('Reference curve', state.one.theoDist, state.one.theoParams, '', state.one.n, false, false, function (chg) {
+            state.one.activePresetId = null;
+            state.one.note = 'The scores stay as they are. Only the reference curve changed, so each gap is measured against the new curve.';
+            if (chg.type === 'dist') state.one.theoDist = chg.value;
+            if (chg.type === 'param') sanitizeParam(state.one.theoDist, state.one.theoParams, chg.key, chg.value);
+            renderAll();
+          }));
+          panel.appendChild(buildDistControls('New draw', state.one.sampleDist, state.one.sampleParams, 'n', state.one.n, true, true, function (chg) {
+            state.one.activePresetId = null;
+            state.one.note = 'These scores are a new draw. D is the largest vertical gap on this draw, before or after a jump.';
+            if (chg.type === 'dist') state.one.sampleDist = chg.value;
+            if (chg.type === 'param') sanitizeParam(state.one.sampleDist, state.one.sampleParams, chg.key, chg.value);
+            if (chg.type === 'size') state.one.n = clampSize(chg.value);
+            state.one.n = clampSize(state.one.n);
+            state.one.data = generateSample(state.one.sampleDist, state.one.sampleParams, state.one.n);
+            state.hoveredIdx = null;
+            state.pinnedIdx = null;
+            if (!document.getElementById('custom-panel').hidden) syncCustomInputs();
+            renderAll();
+          }));
+        } else {
+          panel.appendChild(buildDistControls('Sample A', state.two.distA, state.two.paramsA, 'n', state.two.n, true, true, function (chg) {
+            state.two.activePresetId = null;
+            state.two.note = 'Sample A is a new draw. D is the largest vertical gap between the two step curves.';
+            if (chg.type === 'dist') state.two.distA = chg.value;
+            if (chg.type === 'param') sanitizeParam(state.two.distA, state.two.paramsA, chg.key, chg.value);
+            if (chg.type === 'size') state.two.n = clampSize(chg.value);
+            state.two.n = clampSize(state.two.n);
+            state.two.dataA = generateSample(state.two.distA, state.two.paramsA, state.two.n);
+            state.hoveredIdx = null;
+            state.pinnedIdx = null;
+            if (!document.getElementById('custom-panel').hidden) syncCustomInputs();
+            renderAll();
+          }));
+          panel.appendChild(buildDistControls('Sample B', state.two.distB, state.two.paramsB, 'm', state.two.m, true, true, function (chg) {
+            state.two.activePresetId = null;
+            state.two.note = 'Sample B is a new draw. D is the largest vertical gap between the two step curves.';
+            if (chg.type === 'dist') state.two.distB = chg.value;
+            if (chg.type === 'param') sanitizeParam(state.two.distB, state.two.paramsB, chg.key, chg.value);
+            if (chg.type === 'size') state.two.m = clampSize(chg.value);
+            state.two.m = clampSize(state.two.m);
+            state.two.dataB = generateSample(state.two.distB, state.two.paramsB, state.two.m);
+            state.hoveredIdx = null;
+            state.pinnedIdx = null;
+            if (!document.getElementById('custom-panel').hidden) syncCustomInputs();
+            renderAll();
+          }));
+        }
+      }
+
+      function fieldBlock(id, labelText, value) {
+        var label = document.createElement('label');
+        label.className = 'control-block';
+        var span = document.createElement('span');
+        span.className = 'control-label';
+        span.textContent = labelText;
+        var area = document.createElement('textarea');
+        area.id = id;
+        area.value = value;
+        label.append(span, area);
+        return label;
+      }
+
+      function syncCustomInputs() {
+        var grid = document.getElementById('custom-fields');
+        document.getElementById('custom-error').hidden = true;
+        grid.replaceChildren();
+        if (state.mode === 'one') {
+          grid.appendChild(fieldBlock('input-custom-one', 'Scores', state.one.data.join(', ')));
+        } else {
+          grid.appendChild(fieldBlock('input-custom-a', 'Sample A', state.two.dataA.join(', ')));
+          grid.appendChild(fieldBlock('input-custom-b', 'Sample B', state.two.dataB.join(', ')));
+        }
+      }
+
+      function parseNumberList(str) {
+        var tokens = str.trim().split(/[\s,;]+/).filter(Boolean);
+        var nums = [];
+        var i;
+        for (i = 0; i < tokens.length; i++) {
+          var v = Number(tokens[i]);
+          if (!isFinite(v)) return { error: '“' + tokens[i] + '” is not a number. Separate numbers with commas or spaces.' };
+          nums.push(v);
+        }
+        if (nums.length < 2) return { error: 'Enter at least two numbers.' };
+        if (nums.length > MAX_SAMPLE) return { error: 'Enter at most 40 numbers.' };
+        return { nums: nums };
+      }
+
+      function showError(message) {
+        var err = document.getElementById('custom-error');
+        err.textContent = message;
+        err.hidden = false;
+      }
+
+      function renderAll() {
+        var oneBtn = document.getElementById('btn-mode-one');
+        var twoBtn = document.getElementById('btn-mode-two');
+        var oneOn = state.mode === 'one';
+        oneBtn.classList.toggle('is-active', oneOn);
+        twoBtn.classList.toggle('is-active', !oneOn);
+        oneBtn.setAttribute('aria-selected', oneOn ? 'true' : 'false');
+        twoBtn.setAttribute('aria-selected', oneOn ? 'false' : 'true');
+        document.getElementById('band-toggle').hidden = !oneOn;
+        document.getElementById('figure-title').textContent = oneOn
+          ? 'Empirical CDF and reference CDF'
+          : 'Sample A CDF and sample B CDF';
+        document.querySelectorAll('[data-alpha]').forEach(function (btn) {
+          btn.classList.toggle('is-active', Number(btn.getAttribute('data-alpha')) === state.alpha);
+        });
+
+        renderPresets();
+        renderParamPanel();
+        renderScores();
+        var analysis = oneOn ? computeOneSample() : computeTwoSample();
+        state.lastAnalysis = analysis;
+        renderReadout(analysis);
+        renderLegend(analysis);
+        renderCharts(analysis);
+        renderTable(analysis);
+        updateTableHighlights();
+        document.getElementById('lesson').textContent = state[state.mode].note;
+        document.getElementById('cdf-svg').setAttribute(
+          'aria-label',
+          'Largest gap D = ' + fmtNum(analysis.maxD, 3) + '. Critical value ' + fmtNum(analysis.dcrit, 3) + '. p-value ' + fmtP(analysis.pval) + '.'
+        );
+      }
+
+      document.getElementById('btn-mode-one').addEventListener('click', function () {
+        if (state.mode === 'one') return;
+        state.mode = 'one';
+        state.hoveredIdx = null;
+        state.pinnedIdx = null;
+        if (!document.getElementById('custom-panel').hidden) syncCustomInputs();
+        renderAll();
+      });
+
+      document.getElementById('btn-mode-two').addEventListener('click', function () {
+        if (state.mode === 'two') return;
+        state.mode = 'two';
+        state.hoveredIdx = null;
+        state.pinnedIdx = null;
+        if (!document.getElementById('custom-panel').hidden) syncCustomInputs();
+        renderAll();
+      });
+
+      document.querySelectorAll('[data-alpha]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.alpha = Number(btn.getAttribute('data-alpha'));
+          renderAll();
+        });
+      });
+
+      document.getElementById('toggle-band').addEventListener('change', function (event) {
+        state.showBand = event.target.checked;
+        renderAll();
+      });
+
+      document.getElementById('btn-resample').addEventListener('click', function () {
+        state.hoveredIdx = null;
+        state.pinnedIdx = null;
+        if (state.mode === 'one') {
+          state.one.activePresetId = null;
+          state.one.n = clampSize(state.one.n);
+          state.one.data = generateSample(state.one.sampleDist, state.one.sampleParams, state.one.n);
+          state.one.note = 'These scores are a new draw. D is the largest vertical gap on this draw, before or after a jump.';
+        } else {
+          state.two.activePresetId = null;
+          state.two.n = clampSize(state.two.n);
+          state.two.m = clampSize(state.two.m);
+          state.two.dataA = generateSample(state.two.distA, state.two.paramsA, state.two.n);
+          state.two.dataB = generateSample(state.two.distB, state.two.paramsB, state.two.m);
+          state.two.note = 'Both samples are a new draw. D is the largest vertical gap between the two step curves.';
+        }
+        if (!document.getElementById('custom-panel').hidden) syncCustomInputs();
+        renderAll();
+      });
+
+      document.getElementById('btn-toggle-custom').addEventListener('click', function () {
+        var panel = document.getElementById('custom-panel');
+        var btn = document.getElementById('btn-toggle-custom');
+        panel.hidden = !panel.hidden;
+        btn.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+        btn.textContent = panel.hidden ? 'Enter numbers' : 'Hide numbers';
+        if (!panel.hidden) syncCustomInputs();
+      });
+
+      document.getElementById('btn-apply-custom').addEventListener('click', function () {
+        if (state.mode === 'one') {
+          var res = parseNumberList(document.getElementById('input-custom-one').value);
+          if (res.error) { showError(res.error); return; }
+          state.one.data = res.nums;
+          state.one.n = res.nums.length;
+          state.one.activePresetId = null;
+          state.one.note = 'These are the numbers you entered. D is the largest vertical gap against the reference curve, before or after a jump.';
+        } else {
+          var resA = parseNumberList(document.getElementById('input-custom-a').value);
+          if (resA.error) { showError('Sample A: ' + resA.error); return; }
+          var resB = parseNumberList(document.getElementById('input-custom-b').value);
+          if (resB.error) { showError('Sample B: ' + resB.error); return; }
+          state.two.dataA = resA.nums;
+          state.two.n = resA.nums.length;
+          state.two.dataB = resB.nums;
+          state.two.m = resB.nums.length;
+          state.two.activePresetId = null;
+          state.two.note = 'These are the numbers you entered. D is the largest vertical gap between the two step curves.';
+        }
+        document.getElementById('custom-error').hidden = true;
+        state.hoveredIdx = null;
+        state.pinnedIdx = null;
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
