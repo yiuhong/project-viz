@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Kolmogorov–Smirnov Test still draws both jump marks when one gap is zero. The two marks meet on the reference curve instead of disappearing into it, and the reported gap stays 0. The citation version is unchanged.
+
 - Kolmogorov–Smirnov Test puts a short settings bar above the graph and keeps the step-by-step gaps with the figure. The open and filled circles at the first and last scores sit inside the plot, clear of the frame. The citation version is unchanged.
 
 - Kolmogorov–Smirnov Test shows the general formula first, then the plugged-in calculation of D, in Teach and in Learn. The citation version is unchanged.

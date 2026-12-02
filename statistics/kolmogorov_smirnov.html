@@ -1503,20 +1503,37 @@
           if (analysis.n <= 40) {
             analysis.rows.forEach(function (r) {
               var px = xScale(r.x);
+              var yOpen = yScale(r.fnPrev);
+              var yFill = yScale(r.fnCurr);
+              var yRef = yScale(r.fTheo);
+              var xOpen = Math.abs(yOpen - yRef) < 12 ? px - 11 : px;
+              var xFill = Math.abs(yFill - yRef) < 12 ? px + 11 : px;
+              if (xOpen !== px) {
+                cdfSvg.appendChild(svgEl('line', {
+                  x1: px, y1: yOpen, x2: xOpen, y2: yOpen,
+                  stroke: '#ffffff', 'stroke-width': 5, 'stroke-linecap': 'round'
+                }));
+              }
+              if (xFill !== px) {
+                cdfSvg.appendChild(svgEl('line', {
+                  x1: px, y1: yFill, x2: xFill, y2: yFill,
+                  stroke: '#ffffff', 'stroke-width': 5, 'stroke-linecap': 'round'
+                }));
+              }
               cdfSvg.appendChild(svgEl('circle', {
-                cx: px, cy: yScale(r.fnPrev), r: 6.4,
+                cx: xOpen, cy: yOpen, r: 6.4,
                 fill: '#ffffff', stroke: 'none'
               }));
               cdfSvg.appendChild(svgEl('circle', {
-                cx: px, cy: yScale(r.fnPrev), r: 3.2,
+                cx: xOpen, cy: yOpen, r: 3.2,
                 fill: '#ffffff', stroke: emp, 'stroke-width': 1.6
               }));
               cdfSvg.appendChild(svgEl('circle', {
-                cx: px, cy: yScale(r.fnCurr), r: 6.6,
+                cx: xFill, cy: yFill, r: 6.6,
                 fill: '#ffffff', stroke: 'none'
               }));
               cdfSvg.appendChild(svgEl('circle', {
-                cx: px, cy: yScale(r.fnCurr), r: 3.5,
+                cx: xFill, cy: yFill, r: 3.5,
                 fill: emp, stroke: '#ffffff', 'stroke-width': 1.2
               }));
             });
@@ -1838,45 +1855,60 @@
         var hi = Math.max(r.fnPrev, r.fnCurr);
         var between = r.fTheo >= lo - 1e-9 && r.fTheo <= hi + 1e-9;
         var shift = between ? 0 : 14;
+        var meet = 11;
 
-        function segment(ySample, dx, dashed) {
-          if (Math.abs(ySample - yF) <= 1.5) return;
+        function guide(ySample, dx, dashed) {
+          var len = Math.abs(ySample - yF);
           var x = px + dx;
+          if (len > 1.5) {
+            overlay.appendChild(svgEl('line', {
+              x1: x, y1: yF, x2: x, y2: ySample,
+              stroke: hover,
+              'stroke-width': dashed ? 2.4 : 3.2,
+              'stroke-linecap': 'butt',
+              'stroke-dasharray': dashed ? '5 3' : 'none'
+            }));
+            if (dx !== 0) {
+              overlay.appendChild(svgEl('line', {
+                x1: px, y1: yF, x2: x, y2: yF,
+                stroke: hover, 'stroke-width': 1.5
+              }));
+              overlay.appendChild(svgEl('line', {
+                x1: px, y1: ySample, x2: x, y2: ySample,
+                stroke: hover, 'stroke-width': 1.5
+              }));
+            }
+            var cx = px;
+            if (len < 12) cx = px + (dashed ? -meet : meet);
+            return { cx: cx, cy: ySample };
+          }
+          var side = dashed ? -meet : meet;
           overlay.appendChild(svgEl('line', {
-            x1: x, y1: yF, x2: x, y2: ySample,
+            x1: px, y1: yF, x2: px + side, y2: yF,
             stroke: hover,
             'stroke-width': dashed ? 2.4 : 3.2,
             'stroke-linecap': 'butt',
-            'stroke-dasharray': dashed ? '5 3' : 'none'
+            'stroke-dasharray': dashed ? '4 3' : 'none'
           }));
-          if (dx !== 0) {
-            overlay.appendChild(svgEl('line', {
-              x1: px, y1: yF, x2: x, y2: yF,
-              stroke: hover, 'stroke-width': 1.5
-            }));
-            overlay.appendChild(svgEl('line', {
-              x1: px, y1: ySample, x2: x, y2: ySample,
-              stroke: hover, 'stroke-width': 1.5
-            }));
-          }
+          return { cx: px + side, cy: yF };
         }
 
-        segment(yBefore, -shift, true);
-        segment(yAfter, shift, false);
-        overlay.appendChild(svgEl('circle', {
-          cx: px, cy: yBefore, r: 8, fill: '#ffffff', stroke: 'none'
-        }));
-        overlay.appendChild(svgEl('circle', {
-          cx: px, cy: yBefore, r: 5.2,
-          fill: '#ffffff', stroke: emp, 'stroke-width': 2
-        }));
-        overlay.appendChild(svgEl('circle', {
-          cx: px, cy: yAfter, r: 8, fill: '#ffffff', stroke: 'none'
-        }));
-        overlay.appendChild(svgEl('circle', {
-          cx: px, cy: yAfter, r: 5.2,
-          fill: emp, stroke: '#ffffff', 'stroke-width': 1.6
-        }));
+        var beforeMark = guide(yBefore, -shift, true);
+        var afterMark = guide(yAfter, shift, false);
+        function mark(cx, cy, open) {
+          overlay.appendChild(svgEl('circle', {
+            cx: cx, cy: cy, r: 8, fill: '#ffffff', stroke: 'none'
+          }));
+          overlay.appendChild(svgEl('circle', open ? {
+            cx: cx, cy: cy, r: 5.2,
+            fill: '#ffffff', stroke: emp, 'stroke-width': 2
+          } : {
+            cx: cx, cy: cy, r: 5.2,
+            fill: emp, stroke: '#ffffff', 'stroke-width': 1.6
+          }));
+        }
+        mark(beforeMark.cx, beforeMark.cy, true);
+        mark(afterMark.cx, afterMark.cy, false);
         overlay.appendChild(svgEl('circle', {
           cx: px, cy: yF, r: 3.3,
           fill: color('group-b'), stroke: '#ffffff', 'stroke-width': 1.2
