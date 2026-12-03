@@ -98,6 +98,18 @@
       margin-top: 18px;
     }
 
+    .lab-figures {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    figure.figure-card,
+    figure.pair-card {
+      margin: 0;
+    }
+
     .figure-card,
     .controls-card {
       padding: 8px 10px 10px;
@@ -327,6 +339,7 @@
       display: grid;
       gap: 8px;
       min-width: 0;
+      align-items: stretch;
     }
 
     .pair {
@@ -334,7 +347,32 @@
     }
 
     .break-grid {
-      grid-template-columns: 1.15fr 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pair > .figure-card,
+    .break-grid > .figure-card {
+      min-width: 0;
+    }
+
+    @media (min-width: 861px) {
+      .pair.align-plots,
+      .break-grid {
+        grid-template-rows: auto auto auto auto auto;
+      }
+
+      .pair.align-plots > .figure-card,
+      .break-grid > .figure-card {
+        display: grid;
+        grid-row: span 5;
+        grid-template-rows: subgrid;
+        align-content: stretch;
+      }
+
+      .pair.align-plots > .figure-card > .plot,
+      .break-grid > .figure-card > .plot {
+        min-height: 0;
+      }
     }
 
     .section-lede {
@@ -410,7 +448,7 @@
     <div class="viz-section" id="power">
       <div class="lab lab-2">
         <div class="lab-figures">
-          <div class="pair">
+          <div class="pair align-plots">
             <figure class="figure-card demo-card" data-teach="essential">
               <h3>Step curve and rejection band</h3>
               <ul class="legend">
@@ -501,7 +539,7 @@
     <div class="viz-section" id="pin" hidden>
       <div class="lab lab-2">
         <div class="lab-figures">
-          <div class="pair">
+          <div class="pair align-plots">
             <figure class="figure-card demo-card" data-teach="essential">
               <h3>Center shift</h3>
               <ul class="legend">
@@ -726,7 +764,7 @@
                 <svg id="disc-cdf" role="img" aria-label="Discrete sample step curve, the true discrete curve, and a normal approximation"></svg>
               </div>
             </figure>
-            <div class="figure-card demo-card" data-teach="essential">
+            <figure class="figure-card demo-card" data-teach="essential">
               <h3>Ties and the usual critical value</h3>
               <div class="metric-row metric-row-2">
                 <div class="metric">
@@ -754,7 +792,7 @@
                   <strong id="disc-rate">—</strong>
                 </div>
               </div>
-            </div>
+            </figure>
           </div>
         </div>
 
@@ -1042,7 +1080,7 @@
       var padT = 12;
       var plotW = Math.max(140, W - padL - padR);
       var plotH = spec.plotH || Math.round(Math.max(168, Math.min(240, plotW * 0.5)));
-      var padB = spec.rug ? 72 : 40;
+      var padB = spec.padB != null ? spec.padB : (spec.rug ? 72 : 40);
       var H = padT + plotH + padB;
       var plotBottom = padT + plotH;
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -1210,7 +1248,7 @@
         xMin: 0, xMax: 130, yMin: 0, yMax: 100,
         xTicks: POWER_NS.map(function (n) { return { value: n, label: String(n) }; }),
         yTicks: [0, 20, 40, 60, 80, 100].map(function (v) { return { value: v, label: String(v) }; }),
-        xLabel: 'Sample size n', yLabel: 'Rejection rate', plotH: 210
+        xLabel: 'Sample size n', yLabel: 'Rejection rate', padB: 72
       });
       var rows = power.rates;
       if (!rows.length) return;
@@ -1490,7 +1528,7 @@
       var frame = drawFrame(document.getElementById('fit-one'), {
         xMin: xMin, xMax: xMax, yMin: 0, yMax: 1,
         xTicks: cdfTicks([-3, -2, -1, 0, 1, 2, 3]), yTicks: CDF_Y,
-        xLabel: 'Observation', yLabel: 'Cumulative probability', plotH: 200
+        xLabel: 'Observation', yLabel: 'Cumulative probability'
       });
       frame.layer.appendChild(svgEl('path', {
         d: curvePath(function (x) { return normCDF(x, 0, 1); }, frame.xScale, frame.yScale, xMin, xMax),
@@ -1533,7 +1571,7 @@
       var frame = drawFrame(svg, {
         xMin: 0, xMax: xMax, yMin: 0, yMax: yTop,
         xTicks: xTicks, yTicks: yTicks,
-        xLabel: 'D', yLabel: 'Count', plotH: 168, padL: 44
+        xLabel: 'D', yLabel: 'Count'
       });
       if (dCrit < xMax) {
         frame.layer.appendChild(svgEl('rect', {
