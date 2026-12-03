@@ -10,8 +10,9 @@
  * hides under html.viz-embedded, the same way .demo-back does.
  * The fill follows the class, so the selected name is right before
  * aria-checked is written. Hover colors apply only for a fine pointer
- * that can hover. A phone tap leaves :hover stuck, and the selected
- * name's hover rule would paint that name white.
+ * that can hover. A phone tap leaves :hover stuck, so those colors
+ * stay off on a coarse pointer. On a fine pointer the selected name
+ * stays black with white text.
  */
 
 html.viz-teach [data-teach="detail"],
@@ -78,10 +79,10 @@ html.viz-teach .lede:not([data-teach="essential"]) {
     outline-offset: 2px;
 }
 
-/* A mouse inverts the name under the pointer, then the class fill
- * returns when the pointer leaves. Those rules stay off unless the
- * primary pointer is fine and can hover, so a stuck :hover cannot
- * clear the selected name. */
+/* Hover means the name under the pointer looks selected: black,
+ * white text. The selected name stays that fill. It does not invert.
+ * These rules stay off unless the primary pointer is fine and can
+ * hover, so a stuck :hover on a phone cannot clear the selected name. */
 @media (hover: hover) and (pointer: fine) {
     .viz-mode-switch button:hover {
         background: #000000;
@@ -96,8 +97,8 @@ html.viz-teach .lede:not([data-teach="essential"]) {
 
     html.viz-teach .viz-mode-switch [data-viz-teach-choice="teach"]:hover,
     html:not(.viz-teach) .viz-mode-switch [data-viz-teach-choice="learn"]:hover {
-        background: #ffffff;
-        color: #000000;
+        background: #000000;
+        color: #ffffff;
     }
 }
 

@@ -150,10 +150,16 @@
     color: #ffffff !important;
 }
 
-.demo-btn-primary:hover,
-.demo-chip.is-active:hover {
+.demo-btn-primary:hover {
     background: #ffffff !important;
     color: #000000 !important;
+}
+
+.demo-chip.is-active:hover,
+.demo-chip.is-active:focus,
+.demo-chip.is-active:focus-visible {
+    background: #000000 !important;
+    color: #ffffff !important;
 }
 
 .demo-btn:focus,

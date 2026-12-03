@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A selected mode chip stays black with white text while the pointer or the keyboard focus is on it. An unselected chip and the Back link still turn black on hover. A primary action button still inverts. The selected Teach or Learn name stays black on hover. The citation version is unchanged.
+
 - Kolmogorov–Smirnov symbols in the Chapter 2 Why, in the Key points symbol lines, and in the notation appendix now render as math in Book view and in the draft PDF, including `F(x_{(i)})`, `F_A(x)`, and `F_B(x)`. In Book view each inline gap formula stays on one line. The citation version is unchanged.
 
 ### Added
