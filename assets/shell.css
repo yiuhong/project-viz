@@ -365,16 +365,17 @@ button.catalog-retry:disabled {
     transition: none;
 }
 
-.viz-rail a.topic-choice.is-current {
+/* The current topic keeps the inset bar. An unselected row may invert. */
+.viz-rail a.topic-choice.is-current,
+.viz-rail a.topic-choice.is-current:hover,
+.viz-rail a.topic-choice.is-current:focus-visible {
     background: #f6f6f6 !important;
     box-shadow: inset 3px 0 0 #000000 !important;
     color: #000000 !important;
 }
 
-.viz-rail a.topic-choice:hover,
-.viz-rail a.topic-choice:focus-visible,
-.viz-rail a.topic-choice.is-current:hover,
-.viz-rail a.topic-choice.is-current:focus-visible {
+.viz-rail a.topic-choice:not(.is-current):hover,
+.viz-rail a.topic-choice:not(.is-current):focus-visible {
     background: #000000 !important;
     color: #ffffff !important;
     box-shadow: none !important;
@@ -458,9 +459,14 @@ button.catalog-retry:disabled {
     transition: none;
 }
 
-.viz-rail a.catalog-choice.is-current {
+/* The current group keeps the 3px bar on hover and keyboard focus.
+   An unselected row may still invert. */
+.viz-rail a.catalog-choice.is-current,
+.viz-rail a.catalog-choice.is-current:hover,
+.viz-rail a.catalog-choice.is-current:focus-visible {
     background: transparent !important;
     box-shadow: inset 3px 0 0 #000000 !important;
+    color: #000000 !important;
 }
 
 .viz-rail a.catalog-choice:focus {
@@ -470,6 +476,9 @@ button.catalog-retry:disabled {
 .viz-rail a.catalog-choice:focus-visible {
     outline: 2px solid #000000;
     outline-offset: 2px;
+}
+
+.viz-rail a.catalog-choice:not(.is-current):focus-visible {
     background: #000000 !important;
     color: #ffffff !important;
     box-shadow: none !important;
@@ -522,6 +531,15 @@ button.catalog-retry:disabled {
     color: #000000 !important;
 }
 
+/* Same bar as a current group. Hover stays on the bar instead of
+   filling the row and clearing it. */
+.viz-rail a.catalog-demo.is-current:hover,
+.viz-rail a.catalog-demo.is-current:focus-visible {
+    background: transparent !important;
+    box-shadow: inset 3px 0 0 #000000 !important;
+    color: #000000 !important;
+}
+
 .viz-rail a.catalog-demo:focus {
     outline: none;
 }
@@ -529,20 +547,19 @@ button.catalog-retry:disabled {
 .viz-rail a.catalog-demo:focus-visible {
     outline: 2px solid #000000;
     outline-offset: 2px;
+}
+
+.viz-rail a.catalog-demo:not(.is-current):focus-visible {
     background: #000000 !important;
     color: #ffffff !important;
-    box-shadow: none;
+    box-shadow: none !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .viz-rail a.catalog-choice:hover,
-    .viz-rail a.catalog-choice:focus-visible,
-    .viz-rail a.catalog-choice.is-current:hover,
-    .viz-rail a.catalog-choice.is-current:focus-visible,
-    .viz-rail a.catalog-demo:hover,
-    .viz-rail a.catalog-demo:focus-visible,
-    .viz-rail a.catalog-demo.is-current:hover,
-    .viz-rail a.catalog-demo.is-current:focus-visible {
+    .viz-rail a.catalog-choice:not(.is-current):hover,
+    .viz-rail a.catalog-choice:not(.is-current):focus-visible,
+    .viz-rail a.catalog-demo:not(.is-current):hover,
+    .viz-rail a.catalog-demo:not(.is-current):focus-visible {
         background: #000000 !important;
         color: #ffffff !important;
         box-shadow: none !important;
@@ -634,34 +651,25 @@ button.catalog-retry:disabled {
     margin-top: 1.25rem;
 }
 
-.viz-rail a.demo-card.is-current {
-    background: #f6f6f6 !important;
-    color: #000000 !important;
-    box-shadow: inset 3px 0 0 #000000;
-}
-
+.viz-rail a.demo-card.is-current,
 .viz-rail a.demo-card.is-current:hover,
 .viz-rail a.demo-card.is-current:focus-visible {
-    background: #000000 !important;
-    color: #ffffff !important;
-    box-shadow: none;
+    background: #f6f6f6 !important;
+    color: #000000 !important;
+    box-shadow: inset 3px 0 0 #000000 !important;
 }
 
 .viz-rail a.concept-node.is-current,
-.viz-rail a.playlist-connection-link.is-current {
-    outline: 2px solid #000000;
-    outline-offset: 2px;
-    background: #f6f6f6 !important;
-    color: #000000 !important;
-}
-
+.viz-rail a.playlist-connection-link.is-current,
 .viz-rail a.concept-node.is-current:hover,
 .viz-rail a.concept-node.is-current:focus-visible,
 .viz-rail a.playlist-connection-link.is-current:hover,
 .viz-rail a.playlist-connection-link.is-current:focus-visible {
-    outline-color: #ffffff;
-    background: #000000 !important;
-    color: #ffffff !important;
+    outline: 2px solid #000000;
+    outline-offset: 2px;
+    outline-color: #000000;
+    background: #f6f6f6 !important;
+    color: #000000 !important;
 }
 
 .viz-pane {

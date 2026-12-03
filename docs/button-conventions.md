@@ -26,6 +26,14 @@ A primary command uses `.demo-btn-primary` and may invert on hover: white fill, 
 
 The selected Teach or Learn name stays black, with white text, on hover. The rule is in [`assets/teach.css`](../assets/teach.css), inside `@media (hover: hover) and (pointer: fine)`. Do not invent a second Teach / Learn theme. Leave [`assets/teach.css`](../assets/teach.css) and [`assets/teach.js`](../assets/teach.js) as they are.
 
+## Site chrome
+
+A selected marker in the site chrome stays visibly selected on hover and keyboard focus. Hover means look selected. An unselected row may still turn black.
+
+Home carousel dots keep the white fill and the black ring ([`assets/home.css`](../assets/home.css)). Catalog groups, the open demonstration, Book view contents, and the legacy tracks rail keep the current inset bar or outline ([`assets/shell.css`](../assets/shell.css), [`assets/catalog.css`](../assets/catalog.css), [`assets/concept-maps.css`](../assets/concept-maps.css), [`book/book.css`](../book/book.css)).
+
+Prev and Next, the contents toggle, and Download PDF are commands and may invert. Do not add a page-local color that undoes a selected marker. Do not use `.demo-btn-primary` to mean currently selected.
+
 ## Shared sheet
 
 Do not add a page-local color rule that undoes the selected hover. Put the shared class on the control instead.
