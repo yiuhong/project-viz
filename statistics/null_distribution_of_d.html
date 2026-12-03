@@ -485,7 +485,6 @@
   
     .section-switch {
       margin: 0 0 8px;
-      padding: 6px 8px;
     }
 
     .section-switch .demo-chip {
@@ -512,12 +511,10 @@
       <p class="note" data-teach="detail">The <a href="kolmogorov_smirnov.html">Kolmogorov–Smirnov Test</a> shows how D is measured.</p>
     </header>
 
-    <div class="section-switch demo-card" data-teach="essential">
-      <div class="demo-chip-group" role="tablist" aria-label="Section">
-        <button type="button" class="demo-chip is-active" role="tab" id="tab-morph" aria-selected="true" data-section="morph">Curves and Points Move Sideways</button>
-        <button type="button" class="demo-chip" role="tab" id="tab-null" aria-selected="false" data-section="null">Many Samples under the Null</button>
-        <button type="button" class="demo-chip" role="tab" id="tab-mean" aria-selected="false" data-section="mean">The Sample Mean beside D</button>
-      </div>
+    <div class="section-switch demo-chip-group" role="tablist" aria-label="Section" data-teach="essential">
+      <button type="button" class="demo-chip is-active" role="tab" id="tab-morph" aria-selected="true" data-section="morph">Curves and Points Move Sideways</button>
+      <button type="button" class="demo-chip" role="tab" id="tab-null" aria-selected="false" data-section="null">Many Samples under the Null</button>
+      <button type="button" class="demo-chip" role="tab" id="tab-mean" aria-selected="false" data-section="mean">The Sample Mean beside D</button>
     </div>
 
     <div class="viz-section" id="morph">
