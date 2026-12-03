@@ -91,8 +91,9 @@
 <h3>Mean, Median, and Mode</h3>
 <p class="book-subhead">Three kinds of average</p>
 <p class="book-label">Why</p>
-<p>We often describe data by their averages: numerical summaries that answer where the numbers sit. The <em class="key-term">mean</em> is the average that adds the scores and divides by how many there are. The <em class="key-term">median</em> is the middle value after the scores are lined up from smallest to largest. When one score sits in the middle, that score is the median. When two scores sit in the middle, the median is their average. The <em class="key-term">mode</em> is the score that appears most often. When two scores share that highest count, both are modes. These three line up when the numbers are roughly balanced, and they pull apart when the shape is not. When they disagree, the next question is what other kinds of average can capture spread and shape, not only center.</p>
-<p>Where the three marks sit, not only the formula for each, is the first step toward reading a distribution rather than a single number.</p>
+<p>We often describe data by their averages: numerical summaries that answer where the numbers sit. The three averages line up when the numbers are roughly balanced, and they pull apart when the shape is not. When they disagree, the next question is what other kinds of average can capture spread and shape, not only center. Where the three marks sit, not only the formula for each, is the first step toward reading a distribution rather than a single number.</p>
+<p class="book-label">How</p>
+<p>The <em class="key-term">mean</em> is the average that adds the scores and divides by how many there are. The <em class="key-term">median</em> is the middle value after the scores are lined up from smallest to largest. When one score sits in the middle, that score is the median. When two scores sit in the middle, the median is their average. The <em class="key-term">mode</em> is the score that appears most often. When two scores share that highest count, both are modes.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\bar{x} = \frac{\sum x_i}{n}$$</span><span class="connection-gloss-line">The mean is the average that adds the scores and divides by how many there are.</span><span class="connection-symbols-line">xᵢ is one score, n is how many, and Σ adds them.</span></li>
@@ -144,8 +145,9 @@
 <h3>Moments</h3>
 <p class="book-subhead">Averages of spread and skew</p>
 <p class="book-label">Why</p>
-<p>A <em class="key-term">deviation</em> is the score minus the mean. There are different types of averages, and in statistics those averages of powers of the values (or of their deviations) are called moments. The mean is the first moment; higher moments give numbers for spread and for skew. Raising the deviations to a higher power, or changing the center and the scale, is what turns that average into the variance, the skewness, or the kurtosis, a number for how heavy the tails are. Those numbers still treat the sample mean as if it were already known, which matters once variance is estimated from the same data.</p>
-<p>Seeing moments as “averages of powers” keeps the idea concrete: you are still summarising the same sample, just asking a richer question of it.</p>
+<p>A <em class="key-term">deviation</em> is the score minus the mean. There are different types of averages, and in statistics those averages of powers of the values (or of their deviations) are called moments. The mean is the first moment; higher moments give numbers for spread and for skew. Those numbers still treat the sample mean as if it were already known, which matters once variance is estimated from the same data. Seeing moments as “averages of powers” keeps the idea concrete: you are still summarising the same sample, just asking a richer question of it.</p>
+<p class="book-label">How</p>
+<p>Raising the deviations to a higher power, or changing the center and the scale, is what turns that average into the variance, the skewness, or the kurtosis, a number for how heavy the tails are. An average of the squared deviations is a number for spread. An average of the cubed deviations is a number for skew.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$m_1 = \bar{x}$$</span><span class="connection-gloss-line">the first moment is the mean.</span><span class="connection-symbols-line">m₁ is that moment, and x̄ is the mean.</span></li>
@@ -196,8 +198,9 @@
 <h3>Bessel’s Correction</h3>
 <p class="book-subhead">Why divide by n − 1</p>
 <p class="book-label">Why</p>
-<p>When we use the data to estimate how spread out they are, the usual average of squared deviations is a little too small, because the sample mean was taken from those same values. The sample variance is a number for spread: the average of the squared deviations from the sample mean. Dividing by n − 1 instead of n corrects for using that mean. The <em class="key-term">sample standard deviation</em> is a typical distance from the mean. It is the square root of the sample variance.</p>
-<p>Dividing the sum of squared deviations by n tends to undershoot the true variance. The figure is that difference across many samples from one population, the larger set the samples are drawn from.</p>
+<p>When we use the data to estimate how spread out they are, the usual average of squared deviations is a little too small, because the sample mean was taken from those same values. Dividing the sum of squared deviations by n tends to undershoot the true variance. The figure is that difference across many samples from one population, the larger set the samples are drawn from.</p>
+<p class="book-label">How</p>
+<p>The sample variance is a number for spread: the average of the squared deviations from the sample mean. Dividing by n − 1 instead of n corrects for using that mean. The <em class="key-term">sample standard deviation</em> is a typical distance from the mean. It is the square root of the sample variance.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}$$</span><span class="connection-gloss-line">the sample variance. Dividing by n − 1 instead of n corrects for using the sample mean.</span><span class="connection-symbols-line">xᵢ is one score, x̄ that mean, n how many, and Σ adds them.</span></li>
@@ -240,7 +243,8 @@
 <p class="book-subhead">When a long tail pulls the mean</p>
 <p class="book-label">Why</p>
 <p>Not every set of numbers is balanced around its center; a long tail on one side pulls the mean toward itself, so mean, median, and mode sit in different places. That imbalance is skew. A number for skew is useful, but the same shape is easier to see in a picture of how the values pile up and where the middle of the data sits.</p>
-<p>A single skew number is useful, but the same shape is clearer set beside a normal curve: the density, the box, and the <em class="key-term">Q–Q plot</em>. A left skew is that picture mirrored.</p>
+<p class="book-label">How</p>
+<p>That number averages the cubed deviations from the mean, after each deviation has been scaled by the spread. It is positive when the long tail is on the right. A single skew number is useful, but the same shape is clearer set beside a normal curve: the density, the box, and the <em class="key-term">Q–Q plot</em>. A left skew is that picture mirrored.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{skew} = \frac{1}{n} \sum \left(\frac{x_i - \bar{x}}{\sigma}\right)^3$$</span><span class="connection-gloss-line">average cubed deviation, after scaling by the spread. Positive when the long tail is on the right.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.</span></li>
@@ -281,9 +285,9 @@
 <h3>Boxplot and Histogram</h3>
 <p class="book-subhead">The pile beside the box</p>
 <p class="book-label">Why</p>
-<p>Numbers for center, spread, and skew summarise a shape; pictures show that shape directly. A histogram shows how values pile up; a boxplot packs the center and spread of the same data into a box and whiskers. Reading both together also shows how far a point can sit before it looks unusual against the middle of the data.</p>
+<p>Numbers for center, spread, and skew summarise a shape; pictures show that shape directly. A histogram shows how values pile up; a boxplot packs the center and spread of the same data into a box and whiskers. Reading both together also shows how far a point can sit before it looks unusual against the middle of the data. Reading both together on one sample trains you to match a pile of bars to a five-number story.</p>
+<p class="book-label">How</p>
 <p>Sort the scores from smallest to largest. The first <em class="key-term">quartile</em>, Q₁, is the value with about a quarter of the scores at or below it. Q₂ is the median. The third quartile, Q₃, is the value with about three quarters of the scores at or below it. The <em class="key-term">five-number summary</em> is the minimum, Q₁, the median, Q₃, and the maximum.</p>
-<p>Reading both together on one sample trains you to match a pile of bars to a five-number story.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$Q_1$, $Q_2$ (median), $Q_3$</span><span class="connection-gloss-line">the first quartile, the median, and the third quartile.</span><span class="connection-symbols-line">About a quarter of the sorted values sit at or below Q₁, and about three quarters at or below Q₃.</span></li>
@@ -324,8 +328,9 @@
 <h3>Boxplot and Outliers</h3>
 <p class="book-subhead">Points past the fence</p>
 <p class="book-label">Why</p>
-<p>Once you can see the middle of the data in a boxplot, the next question is which points sit so far out that they count as unusual. The whiskers mark how far a point can sit from the quartiles before it counts as an outlier. The lower <em class="key-term">fence</em> is a cutoff 1.5 times the interquartile range below the first quartile, and the upper fence is the same distance above the third quartile. A point beyond either fence is marked unusual. Those 1.5 × IQR fences are Tukey (1977), Exploratory data analysis. The histogram’s bars still depend on where the bin edges fall. A smooth curve can follow the same pile without those cuts.</p>
-<p>The whiskers stop at the farthest non-outlier; points beyond the fences are flagged.</p>
+<p>Once you can see the middle of the data in a boxplot, the next question is which points sit so far out that they count as unusual. The histogram’s bars still depend on where the bin edges fall. A smooth curve can follow the same pile without those cuts.</p>
+<p class="book-label">How</p>
+<p>The whiskers mark how far a point can sit from the quartiles before it counts as an outlier. The lower <em class="key-term">fence</em> is a cutoff 1.5 times the interquartile range below the first quartile, and the upper fence is the same distance above the third quartile. A point beyond either fence is marked unusual. Those 1.5 × IQR fences are Tukey (1977), Exploratory data analysis. The whiskers stop at the farthest non-outlier; points beyond the fences are flagged.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\text{lower fence} = Q_1 - 1.5 \times \mathrm{IQR}$$</span><span class="connection-gloss-line">a point below this is marked unusual.</span><span class="connection-symbols-line">Q₁ is the first quartile, and IQR is the middle half, Q₃ − Q₁.</span></li>
@@ -366,8 +371,9 @@
 <h3>Kernel Density Estimate (KDE)</h3>
 <p class="book-subhead">A smooth curve, not bin edges</p>
 <p class="book-label">Why</p>
-<p>A histogram’s bars move when the bin edges move, even though the numbers have not. A kernel density estimate sets a small kernel on each point and adds those kernels, so the same pile becomes a smooth curve. The bandwidth h is how wide each kernel is: a narrow kernel keeps the spikes, and a wide one flattens them. The kernel’s shape — Gaussian, Epanechnikov, or boxcar — is how the weights fall away from each point. The estimate is the kernel density in Rosenblatt (1956), Remarks on some nonparametric estimates of a density function, and Parzen (1962), On estimation of a probability density function and mode. The parabolic kernel is Epanechnikov (1969), Non-parametric estimation of a multivariate probability density. That same curve is the violin, and a half of it is the cloud in a raincloud plot. The box beside them is still the five-number summary, which is what makes an extreme point look unusual.</p>
-<p>The same smooth curve underlies violin plots, and a half of it is the cloud in a raincloud plot — so once you can read a KDE, those modern displays feel less mysterious.</p>
+<p>A histogram’s bars move when the bin edges move, even though the numbers have not. The estimate is the kernel density in Rosenblatt (1956), Remarks on some nonparametric estimates of a density function, and Parzen (1962), On estimation of a probability density function and mode. The parabolic kernel is Epanechnikov (1969), Non-parametric estimation of a multivariate probability density. That same curve is the violin, and a half of it is the cloud in a raincloud plot. The box beside them is still the five-number summary, which is what makes an extreme point look unusual. The same smooth curve underlies violin plots, and a half of it is the cloud in a raincloud plot — so once you can read a KDE, those modern displays feel less mysterious.</p>
+<p class="book-label">How</p>
+<p>A kernel density estimate sets a small kernel on each point and adds those kernels, so the same pile becomes a smooth curve. The bandwidth h is how wide each kernel is: a narrow kernel keeps the spikes, and a wide one flattens them. The kernel’s shape — Gaussian, Epanechnikov, or boxcar — is how the weights fall away from each point.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\hat{f}(x) = \frac{1}{nh} \sum K\left(\frac{x - x_i}{h}\right)$$</span><span class="connection-gloss-line">the smooth density at x: average a kernel placed on every point.</span><span class="connection-symbols-line">x is a place on the axis, xᵢ one point, n how many, h the bandwidth, K the kernel, and Σ adds them.</span></li>
@@ -418,8 +424,9 @@
 <h3>Q–Q Plot</h3>
 <p class="book-subhead">The sample against a reference curve</p>
 <p class="book-label">Why</p>
-<p>A few extreme points are one way a set of numbers can look unusual; another is that the overall shape does not match a familiar reference curve. A Q–Q plot lines the sample’s <em class="key-term">quantiles</em> up against a reference distribution, often the normal. A quantile is the value that cuts off a stated share of a sorted list. The median is the quantile that cuts off half. Each point pairs a sample quantile with the quantile the reference distribution gives for that same share. A curve away from the straight line means the sample’s shape and the reference shape differ. That check still describes one sample. The next question is whether another picture could carry the same means, the same spread, and the same correlation.</p>
-<p>Points near a straight line suggest a good match. It is a last check on whether the description you built fits a familiar model.</p>
+<p>A few extreme points are one way a set of numbers can look unusual; another is that the overall shape does not match a familiar reference curve. A Q–Q plot lines the sample’s <em class="key-term">quantiles</em> up against a reference distribution, often the normal. A curve away from the straight line means the sample’s shape and the reference shape differ. That check still describes one sample. The next question is whether another picture could carry the same means, the same spread, and the same correlation. Points near a straight line suggest a good match. It is a last check on whether the description you built fits a familiar model.</p>
+<p class="book-label">How</p>
+<p>A quantile is the value that cuts off a stated share of a sorted list. The median is the quantile that cuts off half. Each point pairs a sample quantile with the quantile the reference distribution gives for that same share.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">plot (theoretical quantile, sample quantile) for each order statistic</span><span class="connection-gloss-line">one point for each sorted place.</span><span class="connection-symbols-line">An order statistic is the sample lined up from smallest to largest.</span></li>
@@ -468,8 +475,9 @@
 <h3>Limitations of summary statistics</h3>
 <p class="book-subhead">Same summaries, different pictures</p>
 <p class="book-label">Why</p>
-<p>A Q–Q plot can show that a sample’s shape and a reference shape differ. Summaries of center, spread, and correlation can still agree while the pictures do not. Anscombe’s quartet (Anscombe, 1973) keeps the means, the standard deviations, and r fixed across four graphs. The Datasaurus dozen (Matejka &amp; Fitzmaurice, 2017) holds a different set of those summaries fixed across further shapes, a ring, a star, and a dinosaur among them. When the averages match, the graph is still part of the description.</p>
-<p>Moving a point would change the summaries. These four are the graphs that keep them.</p>
+<p>A Q–Q plot can show that a sample’s shape and a reference shape differ. Summaries of center, spread, and correlation can still agree while the pictures do not. When the averages match, the graph is still part of the description.</p>
+<p class="book-label">How</p>
+<p>Anscombe’s quartet (Anscombe, 1973) keeps the means, the standard deviations, and r fixed across four graphs. The Datasaurus dozen (Matejka &amp; Fitzmaurice, 2017) holds a different set of those summaries fixed across further shapes, a ring, a star, and a dinosaur among them. Moving a point would change the summaries. These four are the graphs that keep them.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">same $\bar{x}$, $s_x$, $\bar{y}$, $s_y$, and $r$ across shapes</span><span class="connection-gloss-line">those summaries can match while the picture changes.</span><span class="connection-symbols-line">x̄ and ȳ are the two means, sₓ and sᵧ the two standard deviations, and r the correlation, a number for how strongly the two variables move together.</span></li>
@@ -534,7 +542,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.9</span> · Updated <time datetime="2026-12-02" data-site-field="updatedDisplay" data-site-datetime="updated">2 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.10</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
             </ul>
         </div>
     </footer>
