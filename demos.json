@@ -251,6 +251,15 @@
               ]
             },
             {
+              "href": "statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html",
+              "title": "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²",
+              "description": "The same sample, read by the one-sample Kolmogorov–Smirnov test, the Shapiro–Wilk test, and Pearson’s χ² goodness-of-fit.",
+              "keywords": "Kolmogorov-Smirnov Shapiro-Wilk Shapiro Wilk chi-square chi square χ² goodness-of-fit normality Lilliefors power Type I Q-Q estimated parameters bins expected counts",
+              "tags": [
+                "Simulation"
+              ]
+            },
+            {
               "href": "statistics/chi_square_independence_2x2.html",
               "title": "χ² Roulette: Goodness-of-Fit vs Independence",
               "description": "One 2×2 roulette table, read as a goodness-of-fit test or a test of independence on the same counts.",
