@@ -738,6 +738,85 @@ async function captureChapters(cdp, origin, slug) {
         await shot(cdp, ".plot", path.join(STILLS, "kolmogorov-smirnov-two.png"));
     });
 
+    /* One finished plot per panel. Wait until the SVG has stopped
+       changing, then drop the page's resize listener so the shot
+       cannot start another draw. Do not resize between that wait
+       and the screenshot. */
+    async function still(selector, file, label) {
+        await waitUntil(cdp, `(() => {
+            const el = document.querySelector(${JSON.stringify(selector)});
+            if (!el) return false;
+            const box = el.getBoundingClientRect();
+            return box.width > 80 && box.height > 80 && el.querySelector("path, rect, circle, line");
+        })()`, label, 20000);
+        let last = "";
+        let stable = 0;
+        for (let i = 0; i < 30; i++) {
+            const now = await cdp.evaluate(`(() => {
+                const el = document.querySelector(${JSON.stringify(selector)});
+                if (!el) return "";
+                const box = el.getBoundingClientRect();
+                return el.innerHTML.length + ":" + Math.round(box.width) + "x" + Math.round(box.height);
+            })()`);
+            if (now && now === last) stable += 1;
+            else stable = 0;
+            last = now;
+            if (stable >= 4) break;
+            await sleep(120);
+        }
+        await settle(cdp, label);
+        await cdp.evaluate(`window.__pvDropResize && window.__pvDropResize()`);
+        await settle(cdp, `${label} after resize guard`);
+        await shot(cdp, selector, file);
+    }
+
+    if (want("null-of-d")) jobs.push(async () => {
+        await go("/statistics/null_distribution_of_d.html?teach=1");
+        await waitUntil(cdp, `(() => {
+            const before = document.getElementById("s1-d-before");
+            const now = document.getElementById("s1-d-current");
+            const after = document.getElementById("s1-d-after");
+            if (!before || !now || !after) return false;
+            const text = now.textContent.trim();
+            return text !== "—" && text === before.textContent.trim() && text === after.textContent.trim();
+        })()`, "null morph D");
+        await still("#morph .plot", path.join(STILLS, "null-distribution-of-d-curve.png"), "null morph plot");
+        await click(cdp, "#tab-null");
+        await waitUntil(cdp, `(() => {
+            const svg = document.getElementById("s2-svg");
+            const section = document.getElementById("null");
+            if (!svg || !section || section.hidden) return false;
+            const box = svg.getBoundingClientRect();
+            return box.width > 80 && svg.querySelectorAll("rect").length > 4 && svg.querySelector("line");
+        })()`, "null histogram", 20000);
+        await still("#null .plot", path.join(STILLS, "null-distribution-of-d-hist.png"), "null histogram plot");
+    });
+
+    if (want("ks-power")) jobs.push(async () => {
+        await go("/statistics/kolmogorov_smirnov_power_and_pitfalls.html?teach=1");
+        await click(cdp, "#tab-pin");
+        await waitUntil(cdp, `(() => {
+            const left = document.getElementById("pin-left-d");
+            const right = document.getElementById("pin-right-d");
+            const section = document.getElementById("pin");
+            if (!left || !right || !section || section.hidden) return false;
+            return left.textContent.trim() !== "—" && right.textContent.trim() !== "—";
+        })()`, "pin gaps", 20000);
+        await still("#pin-left", path.join(STILLS, "kolmogorov-smirnov-power-shift.png"), "center shift");
+        await still("#pin-right", path.join(STILLS, "kolmogorov-smirnov-power-tail.png"), "heavy tail");
+    });
+
+    if (want("ks-compare")) jobs.push(async () => {
+        await go("/statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html?teach=1");
+        await waitUntil(cdp, `(() => {
+            const w = document.getElementById("val-sw");
+            const chi = document.getElementById("val-chi");
+            return w && chi && w.textContent.trim() !== "—" && chi.textContent.trim() !== "—";
+        })()`, "compare readouts", 20000);
+        await still("#svg-qq", path.join(STILLS, "kolmogorov-smirnov-vs-qq.png"), "shapiro qq");
+        await still("#svg-chi", path.join(STILLS, "kolmogorov-smirnov-vs-bins.png"), "chi bins");
+    });
+
     if (want("z-t")) jobs.push(async () => {
         await go("/statistics/z_distribution_vs_t_distribution.html?teach=1");
         await setRange(cdp, "#sample-size", "6");

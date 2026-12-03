@@ -197,6 +197,20 @@
               ]
             },
             {
+              "href": "statistics/target_analogy_confidence_intervals.html",
+              "title": "Target Analogy of Confidence Intervals",
+              "description": "A target analogy of confidence intervals.",
+              "keywords": "Target Analogy of Confidence Intervals",
+              "tags": [
+                "Explorer"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "From chi-square to goodness-of-fit",
+          "demos": [
+            {
               "href": "statistics/chi_square_squared_distance.html",
               "title": "Chi-Square as Squared Distance",
               "description": "Squared distance of a Gaussian dart on a rail, a board, or in space, for generalized, scaled, and standard chi-square.",
@@ -223,6 +237,20 @@
                 "Simulation"
               ]
             },
+            {
+              "href": "statistics/chi_square_independence_2x2.html",
+              "title": "χ² Roulette: Goodness-of-Fit vs Independence",
+              "description": "One 2×2 roulette table, read as a goodness-of-fit test or a test of independence on the same counts.",
+              "keywords": "chi-square roulette goodness-of-fit test of independence contingency table degrees of freedom expected counts wheel gamblers color range parity",
+              "tags": [
+                "Simulation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Kolmogorov–Smirnov",
+          "demos": [
             {
               "href": "statistics/kolmogorov_smirnov.html",
               "title": "Kolmogorov–Smirnov Test",
@@ -257,24 +285,6 @@
               "keywords": "Kolmogorov-Smirnov Shapiro-Wilk Shapiro Wilk chi-square chi square χ² goodness-of-fit normality Lilliefors power Type I Q-Q estimated parameters bins expected counts",
               "tags": [
                 "Simulation"
-              ]
-            },
-            {
-              "href": "statistics/chi_square_independence_2x2.html",
-              "title": "χ² Roulette: Goodness-of-Fit vs Independence",
-              "description": "One 2×2 roulette table, read as a goodness-of-fit test or a test of independence on the same counts.",
-              "keywords": "chi-square roulette goodness-of-fit test of independence contingency table degrees of freedom expected counts wheel gamblers color range parity",
-              "tags": [
-                "Simulation"
-              ]
-            },
-            {
-              "href": "statistics/target_analogy_confidence_intervals.html",
-              "title": "Target Analogy of Confidence Intervals",
-              "description": "A target analogy of confidence intervals.",
-              "keywords": "Target Analogy of Confidence Intervals",
-              "tags": [
-                "Explorer"
               ]
             }
           ]

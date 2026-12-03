@@ -97,9 +97,19 @@
                         ["demo", "demo-chi-square-squared-distance", "Chi-Square as Squared Distance"],
                         ["demo", "demo-binomial-counts-to-chi-square", "From Binomial Counts to Chi-Square"],
                         ["demo", "demo-chi-square-goodness-of-fit", "Pearson’s χ² Goodness-of-Fit"],
-                        ["demo", "demo-kolmogorov-smirnov", "Kolmogorov–Smirnov Test"],
                         ["demo", "demo-chi-square-independence-2x2", "χ² Roulette: Goodness-of-Fit vs Independence"],
                         ["selftest", "self-test-from-chi-square-to-goodness-of-fit", "Self-test: From chi-square to goodness-of-fit"]
+                    ]
+                },
+                {
+                    id: "kolmogorov-smirnov",
+                    title: "Kolmogorov–Smirnov",
+                    items: [
+                        ["demo", "demo-kolmogorov-smirnov", "Kolmogorov–Smirnov Test"],
+                        ["demo", "demo-null-distribution-of-d", "The Null Distribution of D"],
+                        ["demo", "demo-kolmogorov-smirnov-power-and-pitfalls", "Kolmogorov–Smirnov: Power and Pitfalls"],
+                        ["demo", "demo-kolmogorov-smirnov-vs-shapiro-wilk-and-chi-square", "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²"],
+                        ["selftest", "self-test-kolmogorov-smirnov", "Self-test: Kolmogorov–Smirnov"]
                     ]
                 }
             ],
@@ -193,7 +203,8 @@
                         ["answers-2-1", "2.1 From process to distribution"],
                         ["answers-2-2", "2.2 Counts, arrivals, and the board"],
                         ["answers-2-3", "2.3 Sampling distributions and intervals"],
-                        ["answers-2-4", "2.4 From chi-square to goodness-of-fit"]
+                        ["answers-2-4", "2.4 From chi-square to goodness-of-fit"],
+                        ["answers-2-5", "2.5 Kolmogorov–Smirnov"]
                     ]
                 },
                 {

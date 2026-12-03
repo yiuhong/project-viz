@@ -9,7 +9,7 @@ authors:
     orcid: "https://orcid.org/0000-0003-4436-0166"
     email: yiuhong.ko@gmail.com
     website: "https://yiuhong.github.io/"
-version: "0.1.10"
+version: "0.1.11"
 date-released: "2026-12-03"
 url: "https://yiuhong.github.io/project-viz/"
 repository-code: "https://github.com/yiuhong/project-viz"
@@ -26,5 +26,5 @@ preferred-citation:
       given-names: "Yiu Hong"
       orcid: "https://orcid.org/0000-0003-4436-0166"
   year: 2026
-  version: "0.1.10"
+  version: "0.1.11"
   url: "https://yiuhong.github.io/project-viz/"

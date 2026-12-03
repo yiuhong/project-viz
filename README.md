@@ -26,7 +26,7 @@ The same note is on [Cite & reuse](https://yiuhong.github.io/project-viz/cite.ht
 
 Mistakes, bugs, and ideas: [GitHub Issues](https://github.com/yiuhong/project-viz/issues). Notes for contributors: [CONTRIBUTING.md](CONTRIBUTING.md). What changed: [CHANGELOG.md](CHANGELOG.md).
 
-Version and last-updated date live in [`assets/site-meta.js`](assets/site-meta.js). The current release is **0.1.10** (3 December 2026). Version 0.1.0 was the first versioned release. Bump `version` and `updated` there when the library changes in a way a syllabus should record, set the same version and `date-released` in [`CITATION.cff`](CITATION.cff), and add a changelog entry. The footer and cite page read that file. `index.html`, `catalog.html`, `tracks.html`, `cite.html`, and `license.html` repeat the same version and date for visitors without JavaScript; update that fallback when you bump `site-meta.js`.
+Version and last-updated date live in [`assets/site-meta.js`](assets/site-meta.js). The current release is **0.1.11** (3 December 2026). Version 0.1.0 was the first versioned release. Bump `version` and `updated` there when the library changes in a way a syllabus should record, set the same version and `date-released` in [`CITATION.cff`](CITATION.cff), and add a changelog entry. The footer and cite page read that file. `index.html`, `catalog.html`, `tracks.html`, `cite.html`, and `license.html` repeat the same version and date for visitors without JavaScript; update that fallback when you bump `site-meta.js`.
 
 ## 📂 Repository Structure
 
