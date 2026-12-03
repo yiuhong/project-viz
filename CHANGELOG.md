@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The From chi-square to goodness-of-fit self-test now asks two questions on the Kolmogorov–Smirnov Test, after the questions on Pearson’s χ² Goodness-of-Fit and before the questions on χ² Roulette. The bank has twelve questions. The page description, the on-page score, and the note that announces this self-test say twelve. The citation version is unchanged.
+
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
 
 ## [0.1.9] - 2026-12-02
