@@ -186,6 +186,25 @@ button.book-menu-toggle {
     text-decoration: none;
 }
 
+/* A numbered chapter is two lines: "Chapter 2 –" then the title.
+   The break is only after the en dash, and the title stays together.
+   The column and the type size stay as they are. Introduction has
+   no dash, so that row stays one line. align-items stays at the
+   start so the second line lines up under "Chapter", not in the
+   middle of the row. The 3px current marker and the 44px minimum
+   still belong to the link. */
+.book-menu a.book-menu-chapter-split {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.book-menu-chapter-number,
+.book-menu-chapter-name {
+    max-width: 100%;
+    white-space: nowrap;
+}
+
 .book-menu-download {
     margin: 0.35rem 0 0.15rem;
 }
