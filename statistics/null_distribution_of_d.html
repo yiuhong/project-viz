@@ -92,11 +92,11 @@
 
     .lab {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(16.5rem, 22rem);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-areas:
-        "figure primary"
-        "figure setup";
-      gap: 12px;
+        "primary setup"
+        "figure figure";
+      gap: 8px;
       align-items: start;
     }
 
@@ -105,17 +105,22 @@
     .lab-setup { grid-area: setup; min-width: 0; }
 
     .lab-2 {
-      grid-template-areas: "figure controls";
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .lab-2 .lab-controls { grid-area: controls; min-width: 0; }
+    .lab-2 .lab-controls {
+      order: -1;
+      min-width: 0;
+    }
 
     .figure-card,
     .controls-card,
     .fold,
     .control-bar,
     .pair-card {
-      padding: 12px 14px 14px;
+      padding: 8px 10px 10px;
     }
 
     .figure-card h3,
@@ -125,17 +130,18 @@
     }
 
     .howto {
-      margin: 0 0 8px;
+      margin: 0 0 4px;
+      font-size: 0.88rem;
     }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 14px;
-      margin: 0 0 8px;
+      gap: 4px 12px;
+      margin: 0 0 4px;
       padding: 0;
       list-style: none;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
     }
 
     .legend li {
@@ -178,8 +184,8 @@
     }
 
     .status {
-      margin: 0 0 8px;
-      font-size: 0.85rem;
+      margin: 0 0 4px;
+      font-size: 0.82rem;
       font-variant-numeric: tabular-nums;
     }
 
@@ -201,8 +207,8 @@
     .metric-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin: 8px 0;
+      gap: 6px;
+      margin: 4px 0;
     }
 
     .metric-row-2 {
@@ -212,7 +218,7 @@
     .metric {
       border: 1px solid #000000;
       border-radius: 4px;
-      padding: 6px 8px;
+      padding: 3px 6px;
       background: #ffffff;
       min-width: 0;
     }
@@ -230,8 +236,8 @@
 
     .metric strong {
       display: block;
-      margin-top: 2px;
-      font-size: 1.05rem;
+      margin-top: 0;
+      font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
     }
 
@@ -240,7 +246,7 @@
     }
 
     .control-block {
-      margin: 0 0 12px;
+      margin: 0 0 6px;
     }
 
     .control-block:last-child {
@@ -290,12 +296,103 @@
     }
 
     .controls-card .demo-btn.is-block {
-      width: 100%;
-      margin-top: 8px;
+      width: auto;
+      margin-top: 4px;
     }
 
-    .lab-setup .demo-chip-group .demo-chip {
-      flex: 1 1 calc(50% - 0.45rem);
+    #morph .lab-primary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px 10px;
+      align-items: end;
+    }
+
+    #morph .lab-primary .howto {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    #morph .lab-primary .control-block,
+    #morph .lab-setup .control-block {
+      margin: 0;
+    }
+
+    #morph .lab-setup {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 6px 10px;
+      align-items: end;
+    }
+
+    #s1-a-normal:not([hidden]),
+    #s1-b-normal:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 8px;
+    }
+
+    #morph .demo-chip {
+      padding: 0.28em 0.5em;
+      font-size: 0.74rem;
+    }
+
+    #morph .demo-chip-group {
+      padding: 0.15rem;
+      gap: 0.25rem;
+    }
+
+    .lab-2 .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 6px 10px;
+    }
+
+    .lab-2 .lab-controls .howto {
+      flex: 1 1 100%;
+      margin: 0;
+    }
+
+    .lab-2 .lab-controls .control-block {
+      flex: 0 1 auto;
+      margin: 0;
+    }
+
+    .lab-2 .lab-controls #s2-spread-wrap {
+      flex: 1 1 12rem;
+      min-width: 10rem;
+    }
+
+    .lab-2 .demo-chip {
+      padding: 0.28em 0.55em;
+      font-size: 0.75rem;
+    }
+
+    .lab-2 .demo-chip-group {
+      padding: 0.15rem;
+      gap: 0.25rem;
+    }
+
+    #mean .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 6px 14px;
+      margin-bottom: 8px;
+    }
+
+    #mean .control-bar .howto {
+      flex: 1 1 100%;
+      margin: 0;
+    }
+
+    #mean .control-bar .control-block {
+      flex: 1 1 14rem;
+      margin: 0;
+    }
+
+    #mean .control-bar .action-row {
+      flex: 0 0 auto;
     }
 
     .preset-row,
@@ -362,19 +459,17 @@
     }
 
     @media (max-width: 860px) {
-      .lab,
-      .lab-2 {
+      .lab {
         grid-template-columns: 1fr;
         grid-template-areas:
-          "figure"
           "primary"
-          "setup";
+          "setup"
+          "figure";
       }
 
-      .lab-2 {
-        grid-template-areas:
-          "figure"
-          "controls";
+      #morph .lab-primary,
+      #morph .lab-setup {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -389,13 +484,41 @@
     }
   
     .section-switch {
-      margin: 0 0 12px;
-      padding: 10px 12px;
+      margin: 0 0 8px;
+      padding: 6px 8px;
     }
 
     .section-switch .demo-chip {
-      flex: 1 1 14rem;
+      flex: 1 1 12rem;
       text-align: center;
+      transition: none !important;
+    }
+
+    .section-switch button.demo-chip,
+    .section-switch button.demo-chip:hover {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      box-shadow: none !important;
+    }
+
+    #tab-morph.is-active,
+    #tab-null.is-active,
+    #tab-mean.is-active,
+    #tab-morph.is-active:hover,
+    #tab-null.is-active:hover,
+    #tab-mean.is-active:hover,
+    #tab-morph.is-active:focus,
+    #tab-null.is-active:focus,
+    #tab-mean.is-active:focus,
+    #tab-morph[aria-selected="true"],
+    #tab-null[aria-selected="true"],
+    #tab-mean[aria-selected="true"],
+    #tab-morph[aria-selected="true"]:hover,
+    #tab-null[aria-selected="true"]:hover,
+    #tab-mean[aria-selected="true"]:hover {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 -4px 0 var(--viz-mean) !important;
     }
 
     .section-lede {
@@ -435,6 +558,9 @@
             <li><i class="swatch swatch-gap"></i> Largest gap, D</li>
           </ul>
           <p id="s1-status" class="status">Normal curve</p>
+          <div class="plot">
+            <svg id="s1-svg" role="img" aria-label="Reference curve, sample step curve, and the largest gap D"></svg>
+          </div>
           <div class="d-grid">
             <div class="metric">
               <span>D, start curve</span>
@@ -448,9 +574,6 @@
               <span>D, target curve</span>
               <strong id="s1-d-after">—</strong>
             </div>
-          </div>
-          <div class="plot">
-            <svg id="s1-svg" role="img" aria-label="Reference curve, sample step curve, and the largest gap D"></svg>
           </div>
         </figure>
 
@@ -486,8 +609,8 @@
               <span id="s1-n-val" class="demo-value">15</span>
             </div>
             <input id="s1-n" type="range" min="5" max="40" step="1" value="15">
+            <button id="s1-new-sample" type="button" class="demo-btn">New sample</button>
           </div>
-          <button id="s1-new-sample" type="button" class="demo-btn is-block">New sample</button>
         </div>
 
         <div class="lab-setup controls-card demo-card" data-teach="essential">
@@ -901,10 +1024,10 @@
       var padL = 64;
       var padR = 16;
       var plotW = W - padL - padR;
-      var cdfH = Math.round(Math.max(180, Math.min(300, plotW * 0.46)));
-      var pdfH = Math.round(Math.max(110, Math.min(180, plotW * 0.26)));
+      var cdfH = Math.round(Math.max(140, Math.min(210, plotW * 0.28)));
+      var pdfH = Math.round(Math.max(88, Math.min(120, plotW * 0.16)));
       var cdfTop = 8;
-      var pdfTop = cdfTop + cdfH + 36;
+      var pdfTop = cdfTop + cdfH + 28;
       var H = pdfTop + pdfH + 46;
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       svg.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
@@ -1297,7 +1420,7 @@
       var W = boxWidth(svg);
       var pad = { top: 28, right: 16, bottom: 48, left: 48 };
       var plotW = W - pad.left - pad.right;
-      var plotH = Math.round(Math.max(180, Math.min(280, plotW * 0.48)));
+      var plotH = Math.round(Math.max(150, Math.min(210, plotW * 0.32)));
       var H = pad.top + plotH + pad.bottom;
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       svg.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
@@ -1518,7 +1641,7 @@
     function s3DrawMean(xBars, se, crit) {
       var svg = document.getElementById('s3-svg-mean');
       var c = palette();
-      var plotH = Math.round(Math.max(160, Math.min(230, boxWidth(svg) * 0.52)));
+      var plotH = Math.round(Math.max(140, Math.min(180, boxWidth(svg) * 0.38)));
       var frame = s3Frame(svg, plotH);
       var pad = frame.pad;
       var xMin = -3.5;
@@ -1597,7 +1720,7 @@
     function s3DrawD(dSorted, n, dCrit) {
       var svg = document.getElementById('s3-svg-d');
       var c = palette();
-      var plotH = Math.round(Math.max(160, Math.min(230, boxWidth(svg) * 0.52)));
+      var plotH = Math.round(Math.max(140, Math.min(180, boxWidth(svg) * 0.38)));
       var frame = s3Frame(svg, plotH);
       var pad = frame.pad;
       var xMax = 0.7;
