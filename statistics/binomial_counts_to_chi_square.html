@@ -65,6 +65,19 @@
       margin-top: 0.55rem;
     }
 
+    .page-head > .note {
+      margin: 0.55rem 0 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .page a {
+      color: #000000;
+    }
+
     .toolbar,
     .sample-panel,
     .stage,
@@ -720,6 +733,7 @@
       <h1>From Binomial Counts to Chi-Square</h1>
       <p class="lede" data-teach="detail">Discrete binomial and multinomial counts. The central limit theorem approximates a category count by a normal curve. Summing squared residuals across $k$ categories yields $\chi^2$ with $k - 1$ degrees of freedom.</p>
       <p class="lede" data-teach="detail">Reference. Pearson’s cell is the criterion in Pearson (1900), <em>On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling</em> (<em>Philosophical Magazine, Series 5, 50</em>, 157–175). The expected-count check is Cochran (1954), <em>Some methods for strengthening the common χ² tests</em> (<em>Biometrics, 10</em>, 417–451).</p>
+<p class="note" data-teach="detail"><a href="binomial_bernoulli.html">Binomial Distribution &amp; Bernoulli Process</a> is the count this page starts from, and <a href="central_limit_theorem.html">Central Limit Theorem (CLT)</a> is the normal approximation in the middle. <a href="chi_square_distribution.html">Chi-Square Distribution</a> is the curve the squared residuals follow. <a href="chi_square_goodness_of_fit.html">Pearson’s χ² Goodness-of-Fit</a> compares a live sum with that curve, and <a href="chi_square_independence_2x2.html">χ² Roulette: Goodness-of-Fit vs Independence</a> reads one table as either test.</p>
     </header>
 
     <section class="toolbar demo-card" aria-label="Simulation controls" data-teach="essential">

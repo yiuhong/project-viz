@@ -55,9 +55,18 @@
     }
 
     .lede,
+    .note,
     .lesson {
       margin: 0;
       font-size: 0.98rem;
+    }
+
+    .note {
+      margin-top: 8px;
+    }
+
+    .page a {
+      color: #000000;
     }
 
     .lesson {
@@ -621,6 +630,7 @@
     <header class="page-head">
       <h1>Kolmogorov–Smirnov Test</h1>
       <p class="lede" data-teach="detail">D is the largest vertical gap between the sample’s cumulative curve and the curve you are comparing it with.</p>
+<p class="note" data-teach="detail"><a href="null_distribution_of_d.html">The Null Distribution of D</a> shows why, under a fully specified continuous reference, the critical value depends only on the sample size and the significance level. <a href="kolmogorov_smirnov_power_and_pitfalls.html">Kolmogorov–Smirnov: Power and Pitfalls</a> covers the small-sample, heavy-tail, estimated-parameter, and tied-score cases. <a href="kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</a> reads this gap beside the Shapiro–Wilk test and <a href="chi_square_goodness_of_fit.html">Pearson’s χ² Goodness-of-Fit</a>.</p>
     </header>
 
     <div class="steer demo-card" data-teach="essential" aria-label="Settings">
