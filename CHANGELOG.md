@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Cite & reuse has a short colophon after About. Yiu Hong Ko is the author and reviews all content before it goes live. Generative AI assisted the implementation. The colophon points to the existing Use of generative AI note and says that the note records authorship and review. The same page has a short dated history, from the first commit on 25 May 2026 through the repository rename on 28 November 2026 and citation version 0.1.11, with links to this changelog and the commit history. The colophon is not on the demo strip. The citation version is unchanged.
+
 - A demonstration opened with `?embed=1` hides the library back link and the site footer, and uses tighter padding, so the page can sit in a third-party iframe. Teach and Learn stay. Embed, on the demonstration, copies the iframe snippet and the credit line. Cite & reuse uses the same `?embed=1` snippet. `?embed=shell` is unchanged. The citation version is unchanged.
 
 - Kolmogorov–Smirnov vs Shapiro–Wilk and χ² (`statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html`) compares the one-sample Kolmogorov–Smirnov test, the Shapiro–Wilk test, and Pearson’s χ² goodness-of-fit on the same sample. The page is uncited. The citation version is unchanged.
