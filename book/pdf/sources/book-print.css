@@ -511,6 +511,15 @@ figure.book-fig figcaption {
     font-size: 1em;
 }
 
+/* KaTeX lets an inline formula break after a + or −. That split
+   |F(x_{(i)}) − (i−1)/n| after the minus. Keep each inline formula
+   in a paragraph on one line. Display equations in formula boxes are
+   unchanged. */
+.body-page p .katex,
+.page p .katex {
+    white-space: nowrap;
+}
+
 .body-page .katex-display,
 .page .katex-display {
     margin: 0.12em 0 0.16em;
