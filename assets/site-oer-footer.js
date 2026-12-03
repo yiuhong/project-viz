@@ -1,7 +1,10 @@
 /*
- * Fills library-page fields from assets/site-meta.js, and on demo pages
- * adds a short strip: Cite this demo, and the author site.
- * License, site-wide cite, and source links stay on the library footer.
+ * Fills library-page fields from assets/site-meta.js.
+ * A library footer that has no copyright mark gains a leading "© 2026"
+ * on the existing author line.
+ * Demo pages get one short line: Cite this demo, © 2026 and the author,
+ * and Licenses. The strip does not spell out the license.
+ * Site-wide cite and source links stay on the library footer.
  * Does not replace a demo's own navigation.
  */
 (function () {
@@ -67,10 +70,23 @@
         node.appendChild(document.createTextNode(" (Version " + meta.version + "). " + meta.url));
     });
 
+    var COPYRIGHT_MARK = "© 2026 ";
+
+    function ensureLibraryCopyright(footer) {
+        var menu = footer.querySelector("ul.menu");
+        if (!menu || (menu.textContent || "").indexOf("©") !== -1) return;
+        var item = menu.querySelector("li");
+        if (!item) return;
+        item.insertBefore(document.createTextNode(COPYRIGHT_MARK), item.firstChild);
+    }
+
     var libraryFooter = document.getElementById("footer");
     // Library pages mark #footer with viz-section. Demonstrations do not,
     // so they receive the short cite strip.
-    if (libraryFooter && libraryFooter.classList.contains("viz-section")) return;
+    if (libraryFooter && libraryFooter.classList.contains("viz-section")) {
+        ensureLibraryCopyright(libraryFooter);
+        return;
+    }
 
     /* ?embed=1 is a public iframe. teach.js adds viz-embed before paint.
        The strip is library chrome, so this frame does not add it.
@@ -110,7 +126,8 @@
         return link;
     }
 
-    addLink(meta.personalSite, meta.author, "author");
+    addLink(meta.personalSite, COPYRIGHT_MARK + meta.author, "author");
+    addLink(rootUrl("license.html"), "Licenses", "license");
     strip.appendChild(line);
     document.body.appendChild(strip);
 

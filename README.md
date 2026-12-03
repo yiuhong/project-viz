@@ -10,13 +10,13 @@ Designed for everyone — from absolute beginners and high school students to un
 
 ## Cite, license, and contact
 
-Teaching text, explanations, and figures are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source code is [MIT](LICENSE-CODE). [LICENSE](LICENSE) states the split: prose and figures in a page are CC BY 4.0, and the code in that page is MIT. The same split is on [license.html](license.html).
+Teaching text, explanations, and figures are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source code is [MIT](LICENSE-CODE). [LICENSE](LICENSE) states the split: prose and figures in a page are CC BY 4.0, and the code in that page is MIT. The same split is on [license.html](license.html). This notice covers Yiu Hong Ko's original implementation and teaching materials, not classic statistical procedures, tests, or paradigm designs.
 
 Cite and reuse the library (APA 7, BibTeX, license, and a credit line): [cite.html](https://yiuhong.github.io/project-viz/cite.html).
 
 A machine-readable citation is [`CITATION.cff`](CITATION.cff) (Citation File Format 1.2.0). It matches the preferred citation on the cite page: this teaching library, Yiu Hong Ko, the ORCID iD, this version, and the library URL. The file records the work as CC BY 4.0 and notes that source code is MIT.
 
-Yiu Hong Ko · [ORCID 0000-0003-4436-0166](https://orcid.org/0000-0003-4436-0166) · [yiuhong.ko@gmail.com](mailto:yiuhong.ko@gmail.com) · [yiuhong.github.io](https://yiuhong.github.io/)
+© 2026 Yiu Hong Ko · [ORCID 0000-0003-4436-0166](https://orcid.org/0000-0003-4436-0166) · [yiuhong.ko@gmail.com](mailto:yiuhong.ko@gmail.com) · [yiuhong.github.io](https://yiuhong.github.io/)
 
 ### Use of generative AI
 
@@ -105,7 +105,7 @@ Each demo has:
 ### How to add a demo
 
 1. Add the demo HTML file under `statistics/`.
-2. In that file, link the site-chrome stylesheet and load the two scripts below (paths are `../assets/` from a subject folder). The strip is **Cite this demo** (when the page is listed in `demos.json`; it opens that demo’s citation in a new tab) and the author’s site, also in a new tab. License, site-wide cite, and source links stay on the library footer. Do not add an "All rights reserved" notice.
+2. In that file, link the site-chrome stylesheet and load the two scripts below (paths are `../assets/` from a subject folder). The strip is one line: **Cite this demo** (when the page is listed in `demos.json`; it opens that demo’s citation in a new tab), **© 2026 Yiu Hong Ko**, and **Licenses**. Site-wide cite and source links stay on the library footer. Do not spell the license out in the strip, and do not add an "All rights reserved" notice.
 
 ```html
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
