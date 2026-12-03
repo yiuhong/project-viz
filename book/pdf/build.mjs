@@ -1263,7 +1263,7 @@ function assertBackMatterPrint(layout, blocks, figures) {
     if (!layout.answerIds || layout.answerIds.join(",") !== expectPointers.map((href) => href.slice(1)).join(",")) {
         throw new Error(`Suggested answers anchors are ${(layout.answerIds || []).join(", ")}`);
     }
-    if (layout.citationHits < 2) throw new Error("Copyright page no longer cites version 0.1.11 for the book and the library");
+    if (layout.citationHits < 2) throw new Error("Copyright page no longer cites version 0.1.12 for the book and the library");
     if (layout.letteredCaptionLinks) throw new Error("A lettered figure caption is linked");
     if (layout.proseFigureLinks) throw new Error("An in-text Figure reference is a link");
     const linked = figures.filter((figure) => figure.href);
@@ -1731,7 +1731,7 @@ async function main() {
                         weight: String(getComputedStyle(term).fontWeight),
                         bad: !!term.closest("h1, h2, h3, figcaption, .book-goals, .book-label, .book-subhead, .connection-formula-line, .formula-text"),
                     })),
-                    citationHits: ((document.querySelector(".copyright") || {}).textContent || "").match(/Version 0\\.1\\.11/g)?.length || 0,
+                    citationHits: ((document.querySelector(".copyright") || {}).textContent || "").match(/Version 0\\.1\\.12/g)?.length || 0,
                     preface: (() => {
                         const page = document.querySelector('article[aria-label="Preface"]');
                         if (!page) return null;

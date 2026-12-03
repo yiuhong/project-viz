@@ -25,7 +25,7 @@
         issues: "https://github.com/yiuhong/project-viz/issues",
         changelog: "CHANGELOG.md",
         contributing: "CONTRIBUTING.md",
-        version: "0.1.11",
+        version: "0.1.12",
         updated: "2026-12-03",
         updatedDisplay: "3 December 2026",
         updatedShort: "3 Dec 2026",

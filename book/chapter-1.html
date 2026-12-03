@@ -102,7 +102,7 @@
 <li><span class="connection-formula-line">$$\tilde{x} = \frac{x_{(n/2)} + x_{(n/2+1)}}{2} \text{ when } n \text{ is even}$$</span><span class="connection-gloss-line">when two scores sit in the middle, the median is their average.</span><span class="connection-symbols-line">$x_{(n/2)}$ and $x_{(n/2+1)}$ are those two middle scores.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>(a) is a pile of scores with the mean, the median, and the mode on the same mark. (b) is that pile with a right tail, so the three marks no longer agree. Which center would you report for the tailed sample?</p>
+<p>The figure places the mean, the median, and the mode on one pile of scores. In (a) the pile is balanced, so the three marks sit together. In (b) the same pile has a right tail, and the three marks pull apart. Where the marks sit is the first reading of the shape, before any later average of spread.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/mean_mode_median_dot_plot.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -144,7 +144,7 @@
 <li><span class="connection-formula-line">$$m_3 = \frac{\sum (x_i - \bar{x})^3}{n}$$</span><span class="connection-gloss-line">the third moment: an average of cubed deviations, a number for skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, and Σ adds them.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>(a) is a tight cluster: the mean, a band for the spread, and a curve for the shape. (b) pulls one point out to the right. The spread moves more than the mean.</p>
+<p>Both panels mark the mean, a band for the spread, and a curve for the shape. (a) is a tight cluster, so the band stays close to the mean. (b) pulls one point out to the right, and the spread moves more than the mean does. A higher moment is a question about that spread, not only about where the pile sits.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/moments_as_averages.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -169,7 +169,7 @@
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>That last point is easy to miss. When the mean is estimated from the sample itself, the usual average of squared deviations is a little too small. Correcting that bias is Bessel’s correction — next.</p>
+<p>The moments just earned still treat the sample mean as if it were already known. When the mean is estimated from the sample itself, the usual average of squared deviations is a little too small. That bias is the question left open. Correcting it is Bessel’s correction.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-bessels-correction-simulation" data-book-section>
@@ -178,14 +178,14 @@
 <p class="book-label">Why</p>
 <p>When we use the data to estimate how spread out they are, the usual average of squared deviations is a little too small, because the sample mean was taken from those same values. Dividing the sum of squared deviations by n tends to undershoot the true variance. The figure is that difference across many samples from one population, the larger set the samples are drawn from.</p>
 <p class="book-label">How</p>
-<p>The sample variance is a number for spread: the average of the squared deviations from the sample mean. Dividing by n − 1 instead of n corrects for using that mean. The <em class="key-term">sample standard deviation</em> is a typical distance from the mean. It is the square root of the sample variance.</p>
+<p>The sample variance is a number for spread: the average of the squared deviations from the sample mean. Dividing by n − 1 instead of n corrects for using that mean. The <em class="key-term">sample standard deviation</em> is a typical distance from the mean. It is the square root of the sample variance. Across the repeated samples, the average that still divides by n stays a little under the true variance, and the corrected average is the one that settles on it.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}$$</span><span class="connection-gloss-line">the sample variance. Dividing by n − 1 instead of n corrects for using the sample mean.</span><span class="connection-symbols-line">xᵢ is one score, x̄ that mean, n how many, and Σ adds them.</span></li>
 <li><span class="connection-formula-line">$$s = \sqrt{s^2}$$</span><span class="connection-gloss-line">the square root of the sample variance.</span><span class="connection-symbols-line">s² is that variance.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>Many samples from one population. One running average divides by n, one divides by n − 1, and the dashed line is the true variance. Dividing by n stays a little under that line.</p>
+<p>The figure follows many samples from one population. One running average divides the squared deviations by n, and the other divides by n − 1. The dashed line is the true variance. The average that divides by n stays a little under that line, which is why the correction uses n − 1.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/bessels_correction_simulation.html">
 <span class="book-still-media">
@@ -218,7 +218,7 @@
 <li><span class="connection-formula-line">$$\sigma^2 = \frac{\sum (x_i - \bar{x})^2}{n}$$</span><span class="connection-gloss-line">the average squared deviation that scales the skew.</span><span class="connection-symbols-line">xᵢ is one score, x̄ the mean, n how many, σ² that average, and Σ adds them.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>A normal sample and a right-skewed sample, drawn three ways: a density, a boxplot, and a Q–Q plot.</p>
+<p>The figure sets a normal sample beside a right-skewed sample. Each sample is drawn three ways: a density, a boxplot, and a Q–Q plot. The normal sample stays balanced in all three drawings. The right-skewed sample shows the long tail in the density, a box pulled to one side, and a bend in the Q–Q plot, the same imbalance a skew number names.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/skewed_distribution.html">
 <span class="book-still-media">
@@ -250,7 +250,7 @@
 <li><span class="connection-formula-line">$$\mathrm{IQR} = Q_3 - Q_1$$</span><span class="connection-gloss-line">The interquartile range is the width of the middle half of the sorted scores: the third quartile minus the first.</span><span class="connection-symbols-line">Q₁ is the first quartile, and Q₃ is the third.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>One sample, twice: a boxplot of the five-number summary above a histogram of the same scores.</p>
+<p>The figure draws one sample twice. The boxplot packs the five-number summary into a box and whiskers. The histogram below it shows how the same scores pile up. Reading the box against the bars is how a five-number story and a picture of the pile are checked against each other.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/boxplot_histogram.html">
 <span class="book-still-media">
@@ -273,7 +273,7 @@
 <h3>Boxplot and Outliers</h3>
 <p class="book-subhead">Points past the fence</p>
 <p class="book-label">Why</p>
-<p>Once you can see the middle of the data in a boxplot, the next question is which points sit so far out that they count as unusual. The histogram’s bars still depend on where the bin edges fall. A smooth curve can follow the same pile without those cuts.</p>
+<p>Once the box and the histogram have shown the middle of the data, the next question is which points sit so far out that they count as unusual. A few extreme scores can pull the mean and make an average a poor summary of where the values sit, which is why a description needs a cutoff and not only a center. That cutoff is read from the quartiles, so a point is judged against the middle half of the data rather than against a rule invented for one sample. The point of the cutoff is to make those unusual scores visible before a later claim treats every score as typical.</p>
 <p class="book-label">How</p>
 <p>The whiskers mark how far a point can sit from the quartiles before it counts as an outlier. The lower <em class="key-term">fence</em> is a cutoff 1.5 times the interquartile range below the first quartile, and the upper fence is the same distance above the third quartile. A point beyond either fence is marked unusual. Those 1.5 × IQR fences are Tukey (1977), Exploratory data analysis. The whiskers stop at the farthest non-outlier; points beyond the fences are flagged.</p>
 <p class="book-label">Key points</p>
@@ -298,7 +298,7 @@
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-6">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>The histogram’s bars still depend on where the bin edges fall. A smooth curve can follow the same pile without those cuts. That smooth picture is the <em class="key-term">kernel density estimate</em>.</p>
+<p>A cutoff marks points that sit far from the middle, and that question is now in hand. The histogram’s bars still depend on where the bin edges fall, so the same scores can look different when the cuts move. A smooth curve can follow the same pile without those cuts. That smooth picture is the <em class="key-term">kernel density estimate</em>.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-kde-plots" data-book-section>
@@ -349,7 +349,7 @@
 <p class="book-label">Why</p>
 <p>A few extreme points are one way a set of numbers can look unusual; another is that the overall shape does not match a familiar reference curve. A Q–Q plot lines the sample’s <em class="key-term">quantiles</em> up against a reference distribution, often the normal. A curve away from the straight line means the sample’s shape and the reference shape differ. That check still describes one sample. The next question is whether another picture could carry the same means, the same spread, and the same correlation. Points near a straight line suggest a good match. It is a last check on whether the description you built fits a familiar model.</p>
 <p class="book-label">How</p>
-<p>A quantile is the value that cuts off a stated share of a sorted list. The median is the quantile that cuts off half. Each point pairs a sample quantile with the quantile the reference distribution gives for that same share.</p>
+<p>A quantile is the value that cuts off a stated share of a sorted list. The median is the quantile that cuts off half. Each point pairs a sample quantile with the quantile the reference distribution gives for that same share. Walk the shares from the low end of the list to the high end. The points fall near a straight line when the sample and the reference have the same shape. A right-skewed sample, the comparison already set beside the normal curve, bends away in one tail, because those upper quantiles sit farther out than the reference expects.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">plot (theoretical quantile, sample quantile) for each order statistic</span><span class="connection-gloss-line">one point for each sorted place.</span><span class="connection-symbols-line">An order statistic is the sample lined up from smallest to largest.</span></li>
@@ -380,14 +380,14 @@
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-8">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-8">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>Matching a reference shape is one check. Another is whether summaries of center, spread, and association can still hide very different graphs. Anscombe’s quartet and the Datasaurus dozen make that limitation vivid — next.</p>
+<p>Matching a reference shape is one check, and a straight line on the Q–Q plot is what that check earns. The question left open is whether summaries of center, spread, and association can still hide very different graphs. Anscombe’s quartet and the Datasaurus dozen are next, because they hold those summaries fixed while the pictures change.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-limitations-of-summary-statistics" data-book-section>
 <h3>Limitations of summary statistics</h3>
 <p class="book-subhead">Same summaries, different pictures</p>
 <p class="book-label">Why</p>
-<p>A Q–Q plot can show that a sample’s shape and a reference shape differ. Summaries of center, spread, and correlation can still agree while the pictures do not. When the averages match, the graph is still part of the description.</p>
+<p>The Q–Q plot asked whether one sample matches a reference curve. A different failure is quieter. Summaries of center, spread, and correlation can still agree while the pictures do not. Those summaries are used because they are short, and that shortness is why they can hide the shape. When the averages match, the graph is still part of the description. Anscombe’s four graphs, and the further shapes already named for the Datasaurus dozen, are the cases on this page.</p>
 <p class="book-label">How</p>
 <p>Anscombe’s quartet (Anscombe, 1973) keeps the means, the standard deviations, and r fixed across four graphs. The Datasaurus dozen (Matejka &amp; Fitzmaurice, 2017) holds a different set of those summaries fixed across further shapes, a ring, a star, and a dinosaur among them. Moving a point would change the summaries. These four are the graphs that keep them.</p>
 <p class="book-label">Key points</p>
@@ -395,7 +395,7 @@
 <li><span class="connection-formula-line">same $\bar{x}$, $s_x$, $\bar{y}$, $s_y$, and $r$ across shapes</span><span class="connection-gloss-line">those summaries can match while the picture changes.</span><span class="connection-symbols-line">x̄ and ȳ are the two means, sₓ and sᵧ the two standard deviations, and r the correlation, a number for how strongly the two variables move together.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>Anscombe’s four scatter plots, each with the same fitted line: a noisy line, a curve, a line with one outlier, and a cloud with one distant point. The summaries match. The pictures do not.</p>
+<p>The figure shows Anscombe’s four scatter plots, each with the same fitted line. One is a noisy line, one is a curve, one is a line with a single outlier, and one is a cloud with one distant point. The means, the spreads, and the correlation match across the four. The pictures do not, which is why a matching summary is not yet the same description.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/limitations_of_summary_statistics.html">
 <span class="book-still-media">
@@ -443,7 +443,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.11</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.12</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
             </ul>
         </div>
     </footer>
