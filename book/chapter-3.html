@@ -98,7 +98,7 @@
 <li><span class="connection-formula-line">$$\mathrm{df} = n - 1$$</span><span class="connection-gloss-line">degrees of freedom for this one sample.</span><span class="connection-symbols-line">n is the sample size.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure draws both references for a small sample. The z curve uses a known spread. The t curve uses a spread estimated from the data, and its tails are heavier. The heavier tails are why the same distance from the center is less surprising once the spread has been estimated.</p>
+<p>The figure draws both references for a small sample. The z curve uses a known spread. The t curve uses a spread estimated from the data, and its tails are heavier. The heavier tails are why the same distance from the center is less surprising once the spread has been estimated. Open the live demonstration from the figure and try a larger sample, and watch the t tails draw in toward the z curve.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/z_distribution_vs_t_distribution.html">
 <span class="book-still-media">
@@ -131,7 +131,7 @@
 <li><span class="connection-formula-line">$$s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}$$</span><span class="connection-gloss-line">the pooled variance, the two group spreads combined.</span><span class="connection-symbols-line">s₁² and s₂² are the group variances, and n₁ and n₂ are the sample sizes.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure separates the groups from the sampling pile. (a) is two groups that do not share people, each with its own mean, so the comparison is the gap between those means. (b) is the differences of those means, repeated, as a pile. The pile is what the t curve stands in for: how widely that gap moves from sample to sample.</p>
+<p>The figure separates the groups from the sampling pile. (a) is two groups that do not share people, each with its own mean, so the comparison is the gap between those means. (b) is the differences of those means, repeated, as a pile. The pile is what the t curve stands in for: how widely that gap moves from sample to sample. Open the live demonstration from the figure and try another pair of samples, or equal group variances, and watch the pile of mean differences.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/independent_t_test_simulation.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -173,7 +173,7 @@
 <li><span class="connection-formula-line">$$\mathrm{df} = n - 1$$</span><span class="connection-gloss-line">degrees of freedom, one less than the number of pairs.</span><span class="connection-symbols-line">n is how many pairs.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure follows the paired comparison from the people to the sampling pile. (a) is one difference for each person, from a pre score to a post score, so each person’s own level is already subtracted. (b) is the means of those paired differences, repeated, as a pile. The test asks where the mean of those differences sits, not where the raw scores sit.</p>
+<p>The figure follows the paired comparison from the people to the sampling pile. (a) is one difference for each person, from a pre score to a post score, so each person’s own level is already subtracted. (b) is the means of those paired differences, repeated, as a pile. The test asks where the mean of those differences sits, not where the raw scores sit. Open the live demonstration from the figure and try one more experiment, or all 100, and watch where the mean of the paired differences sits.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/paired_t_test_simulation.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -219,7 +219,7 @@
 <li><span class="connection-formula-line">$$\alpha = P(\text{reject } H_0 \mid H_0 \text{ true})$$</span><span class="connection-gloss-line">the chance of a false detection when there is no effect.</span><span class="connection-symbols-line">α is that rate, and H₀ is the null.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure draws a null curve and a shifted alternative, with one cutoff. The cutoff is set on the null curve and stays there. The shaded share of the shifted curve, past that cutoff, is the power. The share of the null curve past the same cutoff is a false detection, and it is not the shaded region.</p>
+<p>The figure draws a null curve and a shifted alternative, with one cutoff. The cutoff is set on the null curve and stays there. The shaded share of the shifted curve, past that cutoff, is the power. The share of the null curve past the same cutoff is a false detection, and it is not the shaded region. Open the live demonstration from the figure and try a different alternative mean, or a different sample size, and watch the shaded share past the cutoff.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/statistical_power.html">
 <span class="book-still-media">
@@ -251,7 +251,7 @@
 <li><span class="connection-formula-line">$$\mathrm{SE} \text{ shrinks as } \frac{1}{\sqrt{n}}$$</span><span class="connection-gloss-line">the standard error gets smaller as the sample grows, in proportion to one over the square root of n.</span><span class="connection-symbols-line">SE is that standard error, and n is the sample size.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure plots power against total sample size for one two-sample t-test. The curve rises as the sample grows. The marked point is where the curve crosses 0.80. That rise is the sample doing what the previous step described: shrinking the standard error so more of the alternative counts as a detection.</p>
+<p>The figure plots power against total sample size for one two-sample t-test. The curve rises as the sample grows. The marked point is where the curve crosses 0.80. That rise is the sample doing what the previous step described: shrinking the standard error so more of the alternative counts as a detection. Open the live demonstration from the figure and try a larger effect, or a higher target power, and watch where the curve crosses the marked line.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/power_curve.html">
 <span class="book-still-media">
@@ -288,7 +288,7 @@
 <li><span class="connection-formula-line">for two groups, $$t^2 = F$$</span><span class="connection-gloss-line">the squared two-group t equals this F.</span><span class="connection-symbols-line">t is that t statistic, and F is the ratio of the mean squares.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure draws two groups of scores, the distance between the group means, and the scatter of the points inside each group. The distance is the variation among the means. The scatter is the variation left inside the groups. For these two groups, $t^2 = F$, so the picture is one gap read two ways.</p>
+<p>The figure draws two groups of scores, the distance between the group means, and the scatter of the points inside each group. The distance is the variation among the means. The scatter is the variation left inside the groups. For these two groups, $t^2 = F$, so the picture is one gap read two ways. Open the live demonstration from the figure and try pulling the two group means together, or shrinking the within-group variation, and watch the gap against the scatter inside the groups.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/t_test_to_anova.html">
 <span class="book-still-media">
@@ -322,7 +322,7 @@
 <li><span class="connection-formula-line">for $k = 2$, $$t^2 = F$$</span><span class="connection-gloss-line">with two timepoints, the squared paired t equals the repeated-measures F.</span><span class="connection-symbols-line">k is how many timepoints, t that paired statistic, and F the ratio of mean squares.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>Each line is one person’s scores across time, so the picture is the person, not only the timepoint means. (a) The correlation is near zero, and the changes between timepoints run both ways, which leaves a wide scatter of individual changes. (b) The correlation is strongly positive, and the lines move together, so the changes stay small. The contrast is why a positive association shrinks the spread the repeated-measures test uses.</p>
+<p>Each line is one person’s scores across time, so the picture is the person, not only the timepoint means. (a) The correlation is near zero, and the changes between timepoints run both ways, which leaves a wide scatter of individual changes. (b) The correlation is strongly positive, and the lines move together, so the changes stay small. The contrast is why a positive association shrinks the spread the repeated-measures test uses. Open the live demonstration from the figure and try a correlation near zero, or a third timepoint, and watch whether the lines still move together.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/paired_t_to_rm_anova.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -365,7 +365,7 @@
 <li><span class="connection-formula-line">$$F = \frac{\mathrm{MS}_{\mathrm{effect}}}{\mathrm{MS}_{\mathrm{error}}} \text{ for the matching stratum}$$</span><span class="connection-gloss-line">an effect tested against its own error term.</span><span class="connection-symbols-line">MS<sub>effect</sub> and MS<sub>error</sub> are mean squares: a sum of squares divided by its degrees of freedom.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure is a tree of the total sum of squares for a two-factor between-subjects design. The branches are each main effect, the interaction, and one error term. A within-subjects or mixed design gives each repeated factor its own error, so that factor has a separate error branch. The tree is the partition the ratios are read from.</p>
+<p>The figure is a tree of the total sum of squares for a two-factor between-subjects design. The branches are each main effect, the interaction, and one error term. A within-subjects or mixed design gives each repeated factor its own error, so that factor has a separate error branch. The tree is the partition the ratios are read from. Open the live demonstration from the figure and try a within-subjects design, or a mixed design, and watch the error branch split.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/partitioning_sum_of_squares_anova.html">
 <span class="book-still-media">
@@ -397,7 +397,7 @@
 <li><span class="connection-formula-line">$$F_A = \frac{\mathrm{MS}_A}{\mathrm{MS}_{\mathrm{error}}},\ \text{and likewise for } B \text{ and } AB$$</span><span class="connection-gloss-line">factor A’s mean square divided by the error mean square, and the same for B and the interaction.</span><span class="connection-symbols-line">A mean square is a sum of squares divided by its degrees of freedom.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure draws cell means for two groups and two sexes, one line for each group. (a) The two lines are parallel, so the difference between the groups is the same for both sexes. (b) The two lines cross, so that group difference changes with sex. The crossing is the interaction, the pattern that appears only in the combination.</p>
+<p>The figure draws cell means for two groups and two sexes, one line for each group. (a) The two lines are parallel, so the difference between the groups is the same for both sexes. (b) The two lines cross, so that group difference changes with sex. The crossing is the interaction, the pattern that appears only in the combination. Open the live demonstration from the figure and try Only Group Effect, then Crossover Interaction, and watch the lines go from parallel to crossing.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/two_way_anova.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -440,7 +440,7 @@
 <li><span class="connection-formula-line">$$F_{\mathrm{time}} = \frac{\mathrm{MS}_{\mathrm{time}}}{\mathrm{MS}_{\mathrm{error(within)}}}$$</span><span class="connection-gloss-line">the time effect, tested against how people vary in their change.</span><span class="connection-symbols-line">Each MS is a mean square: a sum of squares divided by its degrees of freedom.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure shows two groups, each measured before and after. Each person is a thin line, and the heavy lines are the group means. The slopes do not match, so the pre-to-post change is not the same in the two groups. That mismatch is the group-by-time interaction, tested against how people vary in their change rather than against differences between people.</p>
+<p>The figure shows two groups, each measured before and after. Each person is a thin line, and the heavy lines are the group means. The slopes do not match, so the pre-to-post change is not the same in the two groups. That mismatch is the group-by-time interaction, tested against how people vary in their change rather than against differences between people. Open the live demonstration from the figure and try parallel improvements, or a pure crossover, and watch whether the pre-to-post change still differs between the groups.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/mixed_anova_2x2.html">
 <span class="book-still-media">
@@ -473,7 +473,7 @@
 <li>mixed: two cohorts of lines, and the slopes need not match</li>
 </ul>
 <p class="book-label">Look</p>
-<p>The figure draws the scores as a fitted line. (a) is one line for separate groups, with a long residual from each point to the line, because each person’s baseline stays in that gap. (b) is a line for each person, and those residuals are short, because the baseline has been set aside. The length of the residual is the design.</p>
+<p>The figure draws the scores as a fitted line. (a) is one line for separate groups, with a long residual from each point to the line, because each person’s baseline stays in that gap. (b) is a line for each person, and those residuals are short, because the baseline has been set aside. The length of the residual is the design. Open the live demonstration from the figure and try the one-way within-subjects view, and watch the residuals shorten.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/geometric_anova_regression.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -515,7 +515,7 @@
 <li>observations independent</li>
 </ul>
 <p class="book-label">Look</p>
-<p>(a) sets the residuals against a normal reference line, so a bend away from the line is a residual pile that is not roughly normal. (b) shows the absolute residuals in three groups of similar spread, the check that the groups are not living on different scales. Independence is the third condition, and this figure does not draw it. The two panels are the conditions a plot can speak to.</p>
+<p>In (a), the residuals sit against a normal reference line. A bend away from that line is a residual pile that is not roughly normal. In (b), the absolute residuals sit in three groups of similar spread, the check that the groups are not living on different scales. Independence is the third condition, and this figure does not draw it. The two panels are the conditions a plot can speak to. Open the live demonstration from the figure and try a right-skewed residual pile, or unequal group spreads, and watch the line bend or the groups sit on different scales.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/anova_assumptions.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -576,7 +576,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.12</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.13</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
             </ul>
         </div>
     </footer>
