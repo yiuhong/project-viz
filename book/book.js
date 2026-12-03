@@ -1,7 +1,9 @@
 /*
  * Book view. The introduction and each chapter scroll. A still opens
- * its demonstration in the figure, and Exit returns to the still.
- * Fullscreen covers the screen. This file does not turn pages. The
+ * its demonstration in the chapter column, the way Catalog opens one
+ * in the pane beside the rail. The top bar and the table of contents
+ * stay. Back returns to that still. Fullscreen uses the browser
+ * Fullscreen API on that column. This file does not turn pages. The
  * side menu is the table of contents, and it stays under the top bar
  * while the page scrolls.
  * Introduction is the first entry. Suggested answers is the last.
@@ -675,6 +677,9 @@
             }
 
             function sync() {
+                /* The chapter is hidden while a demonstration fills the
+                   column, so a scroll reading would mark the top. */
+                if (document.body.classList.contains("is-book-demo")) return;
                 var id = currentByPosition();
                 var hash = hashTargetId();
                 var hashed = hash && document.getElementById(hash);
@@ -729,6 +734,96 @@
             window.addEventListener("load", scheduleSync);
         }
 
+        mountColumnDemo();
+    }
+
+    /* One pane for the chapter column. A still opens it across
+       article.book-doc. The top bar and the contents stay. The chapter
+       text is hidden until Back. The address is not given a demo query.
+       Fullscreen is the browser API on this pane. A refusal hides the
+       top bar and the contents instead. Leaving that cover returns to
+       the column. It does not close the demonstration. */
+    function mountColumnDemo() {
+        var doc = document.querySelector("article.book-doc");
+        if (!doc || !document.querySelector(".book-still")) return;
+
+        var pane = document.createElement("section");
+        pane.className = "viz-pane book-doc-pane";
+        pane.id = "book-viz-pane";
+        pane.hidden = true;
+        pane.setAttribute("aria-hidden", "true");
+        pane.setAttribute("inert", "");
+        pane.setAttribute("aria-label", "Demonstration");
+
+        var chrome = document.createElement("div");
+        chrome.className = "viz-pane-chrome";
+
+        var backBtn = document.createElement("button");
+        backBtn.type = "button";
+        backBtn.className = "viz-chrome-btn book-back";
+        backBtn.textContent = "Back";
+
+        var titleNode = document.createElement("h2");
+        titleNode.className = "book-pane-title";
+        titleNode.id = "book-viz-title";
+
+        var teachSwitch = document.createElement("div");
+        teachSwitch.className = "viz-mode-switch";
+        teachSwitch.id = "book-viz-teach";
+        teachSwitch.setAttribute("role", "radiogroup");
+        teachSwitch.setAttribute("aria-label", "Teach or Learn");
+
+        function makeChoice(choice, label) {
+            var button = document.createElement("button");
+            button.type = "button";
+            button.setAttribute("role", "radio");
+            button.setAttribute("data-viz-teach-choice", choice);
+            button.textContent = label;
+            return button;
+        }
+        teachSwitch.appendChild(makeChoice("teach", "Teach"));
+        teachSwitch.appendChild(makeChoice("learn", "Learn"));
+
+        var fullscreenBtn = document.createElement("button");
+        fullscreenBtn.type = "button";
+        fullscreenBtn.className = "viz-chrome-btn book-fullscreen";
+        fullscreenBtn.textContent = "Fullscreen";
+        fullscreenBtn.setAttribute("aria-pressed", "false");
+
+        var exitBtn = document.createElement("button");
+        exitBtn.type = "button";
+        exitBtn.className = "viz-chrome-btn book-exit";
+        exitBtn.textContent = "Exit";
+        exitBtn.hidden = true;
+
+        chrome.appendChild(backBtn);
+        chrome.appendChild(titleNode);
+        chrome.appendChild(teachSwitch);
+        chrome.appendChild(fullscreenBtn);
+        chrome.appendChild(exitBtn);
+
+        var stage = document.createElement("div");
+        stage.className = "viz-pane-stage";
+        pane.appendChild(chrome);
+        pane.appendChild(stage);
+        doc.appendChild(pane);
+        wireTeach(teachSwitch);
+
+        var openedStill = null;
+        var savedScroll = null;
+        var coverToken = 0;
+        var coverPending = false;
+        var ignoreEscapeClose = false;
+        var fsObserver = null;
+        var fsBody = null;
+        var fsLock = false;
+        var fsScheduled = false;
+        var fsViewportW = 0;
+        var fsViewportH = 0;
+        var fsFill = 0;
+        var fsCommitted = 0;
+        var fsProbed = false;
+
         function activeFullscreen() {
             return document.fullscreenElement
                 || document.webkitFullscreenElement
@@ -752,6 +847,7 @@
         }
 
         function exitFullscreen() {
+            if (!activeFullscreen()) return Promise.resolve();
             var names = ["exitFullscreen", "webkitExitFullscreen", "webkitCancelFullScreen", "mozCancelFullScreen", "msExitFullscreen"];
             var i;
             for (i = 0; i < names.length; i++) {
@@ -764,92 +860,35 @@
             return Promise.resolve();
         }
 
-        /* Scroll position before an in-page fullscreen, so Exit can put the
-           reader back in the chapter. A phone often ignores overflow:hidden
-           unless the body is fixed. */
-        var savedScroll = 0;
-        var scrollLocked = false;
-
-        function lockScroll() {
-            if (scrollLocked) return;
-            savedScroll = window.scrollY || document.documentElement.scrollTop || 0;
-            scrollLocked = true;
-            document.body.style.position = "fixed";
-            document.body.style.top = "-" + savedScroll + "px";
-            document.body.style.left = "0";
-            document.body.style.right = "0";
-            document.body.style.width = "100%";
+        /* A home-screen window often cannot start element fullscreen.
+           The button would sit there. That window is the refusal. */
+        function homeScreenWebApp() {
+            if (typeof navigator !== "undefined" && navigator.standalone === true) return true;
+            if (!window.matchMedia) return false;
+            return window.matchMedia("(display-mode: standalone)").matches
+                || window.matchMedia("(display-mode: minimal-ui)").matches
+                || window.matchMedia("(display-mode: fullscreen)").matches;
         }
 
-        /* The place to put back after Back. The browser restores the scroll
-           it stored for the previous history entry, which is not this place
-           once the reader has moved down the chapter.
-           That restore is only for the traversal that closes the
-           demonstration. A later contents link also updates the session
-           history. Leaving the saved place armed pulls that jump back to
-           where the demonstration was opened, so the menu looks dead. */
-        var restoreY = null;
-        var restoreArmed = false;
-        var restoreHash = "";
-        var restoreSerial = 0;
-
-        function putBack() {
-            if (restoreY == null) return;
-            window.scrollTo(0, restoreY);
-        }
-
-        function settleRestore() {
-            if (!restoreArmed) return;
-            var serial = restoreSerial;
-            function go() {
-                if (!restoreArmed || serial !== restoreSerial) return;
-                putBack();
+        function fullscreenApiEnabled() {
+            var flags = [
+                document.fullscreenEnabled,
+                document.webkitFullscreenEnabled,
+                document.mozFullScreenEnabled,
+                document.msFullscreenEnabled
+            ];
+            var i, sawFalse = false;
+            for (i = 0; i < flags.length; i++) {
+                if (flags[i] === true) return true;
+                if (flags[i] === false) sawFalse = true;
             }
-            go();
-            window.requestAnimationFrame(function () {
-                go();
-                window.setTimeout(function () {
-                    if (!restoreArmed || serial !== restoreSerial) return;
-                    putBack();
-                    restoreArmed = false;
-                    restoreY = null;
-                }, 0);
-            });
+            if (sawFalse) return false;
+            var el = document.documentElement;
+            if (!el) return false;
+            return typeof el.requestFullscreen === "function"
+                || typeof el.webkitRequestFullscreen === "function"
+                || typeof el.webkitRequestFullScreen === "function";
         }
-
-        function cancelRestore() {
-            restoreArmed = false;
-            restoreY = null;
-            restoreSerial += 1;
-        }
-
-        function unlockScroll() {
-            if (!scrollLocked) return;
-            var y = savedScroll;
-            scrollLocked = false;
-            restoreY = y;
-            restoreArmed = true;
-            restoreHash = window.location.hash || "";
-            restoreSerial += 1;
-            document.body.style.position = "";
-            document.body.style.top = "";
-            document.body.style.left = "";
-            document.body.style.right = "";
-            document.body.style.width = "";
-            putBack();
-        }
-
-        /* The live frame keeps the figure and its controls. The page title,
-           the Back link, and the cite strip repeat the chapter, so they
-           stay out. Teach already hides the longer notes. */
-        var BOOK_FIT_CSS = [
-            "html.viz-book h1,",
-            "html.viz-book .demo-topbar,",
-            "html.viz-book .demo-back,",
-            "html.viz-book .site-oer-strip {",
-            "  display: none !important;",
-            "}"
-        ].join("\n");
 
         function frameDocument(frame) {
             try {
@@ -859,296 +898,494 @@
             }
         }
 
-        function ensureBookFit(doc) {
-            if (!doc || !doc.head || !doc.body) return;
-            doc.documentElement.classList.add("viz-book");
-            if (doc.getElementById("viz-book-fit")) return;
-            var style = doc.createElement("style");
-            style.id = "viz-book-fit";
-            style.textContent = BOOK_FIT_CSS;
-            doc.head.appendChild(style);
+        function paneCovered() {
+            return activeFullscreen() === pane || pane.classList.contains("is-immersive-pane");
         }
 
-        function bindFrame(frame) {
-            function onFrameEscape(event) {
-                if (event.key !== "Escape") return;
-                var pane = frame.closest && frame.closest(".book-live");
-                if (!pane || !pane.classList.contains("is-live")) return;
-                event.preventDefault();
-                event.stopPropagation();
-                if (paneCovered(pane)) {
-                    showInFlow(pane);
-                    return;
-                }
-                if (ignoreEscapeClose) return;
-                releaseLive(pane, false);
+        function syncChrome() {
+            var on = paneCovered();
+            fullscreenBtn.hidden = !!on;
+            fullscreenBtn.setAttribute("aria-pressed", on ? "true" : "false");
+            exitBtn.hidden = !on;
+        }
+
+        function shellScroller() {
+            var shell = document.querySelector(".book-shell");
+            if (!shell) return null;
+            var oy = window.getComputedStyle(shell).overflowY;
+            if (oy === "auto" || oy === "scroll" || oy === "overlay") return shell;
+            return null;
+        }
+
+        function captureScroll() {
+            var shell = shellScroller();
+            var root = document.scrollingElement || document.documentElement;
+            return {
+                shellTop: shell ? shell.scrollTop : null,
+                windowTop: window.scrollY || root.scrollTop || 0
+            };
+        }
+
+        function writeScroll(saved) {
+            if (!saved) return;
+            if (saved.shellTop != null) {
+                var shell = document.querySelector(".book-shell");
+                if (shell) shell.scrollTop = saved.shellTop;
+                return;
             }
-            function ready() {
-                var doc = frameDocument(frame);
-                ensureBookFit(doc);
-                if (!doc || doc.documentElement.hasAttribute("data-book-escape")) return;
-                doc.documentElement.setAttribute("data-book-escape", "1");
-                doc.addEventListener("keydown", onFrameEscape, true);
+            window.scrollTo(0, saved.windowTop);
+        }
+
+        function stillInView(button) {
+            if (!button || !button.getBoundingClientRect) return true;
+            var rect = button.getBoundingClientRect();
+            var shell = shellScroller();
+            var top = 0;
+            var bottom = window.innerHeight || 0;
+            if (shell) {
+                var box = shell.getBoundingClientRect();
+                top = box.top;
+                bottom = box.bottom;
             }
-            frame.addEventListener("load", ready);
-            if (frame.contentDocument && frame.contentDocument.readyState === "complete") ready();
+            return rect.bottom > top + 8 && rect.top < bottom - 8;
         }
 
-        /* The close control is always the word Exit. Fullscreen is
-           added here so the chapter HTML can keep its caption. */
-        function labelExit(exit) {
-            if (!exit) return;
-            if (exit.textContent !== "Exit") exit.textContent = "Exit";
-        }
-
-        function ensureFullscreenButtons() {
-            var panes = document.querySelectorAll(".book-figure .book-live");
-            var i;
-            for (i = 0; i < panes.length; i++) {
-                var chrome = panes[i].querySelector(".viz-pane-chrome");
-                if (!chrome || chrome.querySelector(".book-fullscreen")) continue;
-                var button = document.createElement("button");
-                button.type = "button";
-                button.className = "viz-chrome-btn book-fullscreen";
-                button.textContent = "Fullscreen";
-                button.setAttribute("aria-pressed", "false");
-                var exit = chrome.querySelector(".book-exit");
-                if (exit) chrome.insertBefore(button, exit);
-                else chrome.appendChild(button);
-            }
-        }
-
-        function fullscreenButton(pane) {
-            return pane ? pane.querySelector(".book-fullscreen") : null;
-        }
-
-        function markFullscreen(pane, on) {
-            var button = fullscreenButton(pane);
-            if (!button) return;
-            button.setAttribute("aria-pressed", on ? "true" : "false");
-        }
-
-        function focusExit(pane, preventScroll) {
-            var exit = pane.querySelector(".book-exit");
-            labelExit(exit);
-            if (!exit || !exit.focus) return;
-            try {
-                exit.focus(preventScroll ? { preventScroll: true } : undefined);
-            } catch (err) {
-                exit.focus();
-            }
-        }
-
-        function stillButton(pane) {
-            var figure = pane && pane.parentNode;
-            return figure ? figure.querySelector(".book-still") : null;
-        }
-
-        /* The browser Fullscreen API often refuses a div that holds an iframe
-           in a normal phone tab. The card then fills the screen in the page.
-           That cover is only for a Fullscreen click the browser refused. */
-        function applyImmersive(pane) {
-            if (!pane || activeFullscreen() === pane || pane.classList.contains("is-immersive-pane")) return;
-            lockScroll();
-            document.body.classList.add("is-immersive");
-            pane.classList.add("is-immersive-pane");
-            focusExit(pane);
-            if (!pane.hasAttribute("data-book-immersive-history")) {
-                try {
-                    history.pushState({ bookImmersive: 1 }, "", window.location.href);
-                    pane.setAttribute("data-book-immersive-history", "1");
-                } catch (err) {}
-            }
-        }
-
-        function clearImmersive(pane, fromPop) {
-            if (!pane) pane = document.querySelector(".book-figure .viz-pane.is-immersive-pane");
-            var pushed = pane && pane.hasAttribute("data-book-immersive-history");
-            if (pane) {
-                pane.removeAttribute("data-book-immersive-history");
-                pane.classList.remove("is-immersive-pane");
-            }
-            if (!document.querySelector(".book-figure .viz-pane.is-immersive-pane")) {
-                document.body.classList.remove("is-immersive");
-                unlockScroll();
-            }
-            if (pushed && !fromPop) {
-                try {
-                    history.back();
-                } catch (err) {
-                    settleRestore();
+        function restoreSoon(saved, button) {
+            function put() {
+                writeScroll(saved);
+                if (button && !stillInView(button) && button.scrollIntoView) {
+                    button.scrollIntoView({ block: "nearest", inline: "nearest" });
                 }
             }
-        }
-
-        function paneCovered(pane) {
-            return !!pane && (activeFullscreen() === pane || pane.classList.contains("is-immersive-pane"));
-        }
-
-        /* Fullscreen is a second step. Opening the still does not ask
-           for it. A refusal uses the in-page cover. */
-        function enterFullscreen(pane) {
-            function settled() {
-                /* Exit can win the race against the fullscreen promise. */
-                if (!pane.classList.contains("is-live")) {
-                    if (activeFullscreen() === pane) exitFullscreen();
-                    return;
-                }
-                if (activeFullscreen() === pane) {
-                    if (pane.classList.contains("is-immersive-pane")) clearImmersive(pane, true);
-                    markFullscreen(pane, true);
-                    focusExit(pane, true);
-                    return;
-                }
-                applyImmersive(pane);
-                markFullscreen(pane, true);
-            }
-            requestFullscreen(pane).then(function () {
-                window.requestAnimationFrame(settled);
-            }).catch(function () {
-                settled();
+            put();
+            window.requestAnimationFrame(function () {
+                put();
+                window.requestAnimationFrame(function () {
+                    put();
+                    if (button && button.focus) {
+                        try {
+                            button.focus({ preventScroll: true });
+                        } catch (err) {
+                            button.focus();
+                        }
+                    }
+                });
             });
         }
 
-        /* Leave the cover and keep the demonstration in the figure. */
-        function showInFlow(pane) {
-            if (!pane) return;
-            if (pane.classList.contains("is-immersive-pane")) clearImmersive(pane, false);
-            if (activeFullscreen() === pane) exitFullscreen();
-            if (!paneCovered(pane)) markFullscreen(pane, false);
-            focusExit(pane, true);
+        function clearFullscreenScroll() {
+            if (fsObserver) {
+                fsObserver.disconnect();
+                fsObserver = null;
+            }
+            fsBody = null;
+            fsFill = 0;
+            fsCommitted = 0;
+            fsProbed = false;
+            var frame = stage.querySelector("iframe");
+            if (frame) frame.style.height = "";
         }
 
-        /* Drop the live frame so a demonstration is not left running, and
-           put the keyboard back on the card that opened it. */
-        function releaseLive(pane, fromPop) {
-            if (!pane || !pane.classList.contains("is-live")) return;
-            var button = stillButton(pane);
-            var immersive = pane.classList.contains("is-immersive-pane");
-            if (immersive) clearImmersive(pane, fromPop);
-            pane.classList.remove("is-live");
-            pane.setAttribute("aria-hidden", "true");
-            pane.setAttribute("inert", "");
-            var frame = pane.querySelector("iframe");
-            if (frame) frame.remove();
-            if (!immersive && activeFullscreen()) exitFullscreen();
-            if (button && button.focus) button.focus({ preventScroll: true });
+        function watchFullscreenBody(body) {
+            if (!body || typeof ResizeObserver === "undefined") return;
+            if (fsBody === body && fsObserver) return;
+            if (fsObserver) fsObserver.disconnect();
+            fsBody = body;
+            fsObserver = new ResizeObserver(function () {
+                if (fsLock) return;
+                scheduleFullscreenScroll();
+            });
+            fsObserver.observe(body);
         }
 
-        function openStill(button) {
-            var pane = button.parentNode && button.parentNode.querySelector(".viz-pane");
-            if (!pane || pane.classList.contains("is-live")) return;
-            var open = document.querySelector(".book-figure .book-live.is-live");
-            if (open) releaseLive(open, false);
-            var base = button.getAttribute("data-demo");
-            if (!base) return;
-            var teach = document.documentElement.classList.contains("viz-teach");
-            var stage = pane.querySelector(".viz-pane-stage");
-            var frame = document.createElement("iframe");
-            var title = button.querySelector(".book-still-title");
-            frame.title = title ? title.textContent : button.textContent;
-            frame.setAttribute("allow", "fullscreen");
-            frame.setAttribute("allowfullscreen", "");
-            frame.src = base + "?embed=shell&" + (teach ? "teach=1" : "learn=1");
-            stage.appendChild(frame);
-            bindFrame(frame);
-            pane.classList.add("is-live");
-            pane.removeAttribute("aria-hidden");
-            pane.removeAttribute("inert");
-            labelExit(pane.querySelector(".book-exit"));
-            markFullscreen(pane, false);
-            /* The chapter address stays as it is. The demonstration is
-               only the iframe's src. */
-            focusExit(pane, true);
+        function scheduleFullscreenScroll() {
+            if (fsScheduled) return;
+            fsScheduled = true;
+            window.requestAnimationFrame(function () {
+                fsScheduled = false;
+                syncFullscreenScroll();
+            });
         }
 
-        /* One Escape both leaves fullscreen and fires this key. The
-           flag keeps that key from also closing the figure. */
-        var ignoreEscapeClose = false;
-
-        function endIfFullscreenLeft() {
-            var pane = document.querySelector(".book-figure .book-live.is-live");
-            if (!pane) return;
-            if (activeFullscreen() === pane) {
-                if (pane.classList.contains("is-immersive-pane")) clearImmersive(pane, true);
-                markFullscreen(pane, true);
+        /* The fullscreen element has to overflow, or a vertical swipe
+           is taken by the browser and leaves fullscreen. The
+           demonstration scrolls inside the iframe, so the iframe is
+           sized to the document while this pane is fullscreen. One
+           later pass picks up content that arrived after the first
+           measure. A second overflow after that is the viewport
+           feeding back, and it is not chased. */
+        function syncFullscreenScroll() {
+            if (fsLock) return;
+            var frame = stage.querySelector("iframe");
+            if (!frame || activeFullscreen() !== pane) {
+                clearFullscreenScroll();
                 return;
             }
-            if (pane.classList.contains("is-immersive-pane")) {
-                markFullscreen(pane, true);
-                return;
+            var framed = frameDocument(frame);
+            if (!framed || !framed.body) return;
+            var scrolling = framed.scrollingElement || framed.documentElement;
+            var bar = pane.querySelector(".viz-pane-chrome");
+            var chromeH = bar ? bar.getBoundingClientRect().height : 0;
+            var fill = Math.ceil(Math.max(0, pane.clientHeight - chromeH));
+            if (fill < 1) return;
+            fsLock = true;
+            try {
+                var current = Math.round(frame.getBoundingClientRect().height);
+                if (fill !== fsFill) {
+                    fsFill = fill;
+                    fsCommitted = 0;
+                    fsProbed = false;
+                }
+                if (fsCommitted && Math.abs(current - fsCommitted) <= 1) {
+                    var extra = scrolling.scrollHeight - scrolling.clientHeight;
+                    if (extra <= 1 || fsProbed) {
+                        if (frame.style.height !== fsCommitted + "px") frame.style.height = fsCommitted + "px";
+                        watchFullscreenBody(framed.body);
+                        return;
+                    }
+                    fsProbed = true;
+                    fsCommitted = 0;
+                    frame.style.height = fill + "px";
+                    scheduleFullscreenScroll();
+                    return;
+                }
+                if (Math.abs(current - fill) > 1) {
+                    frame.style.height = fill + "px";
+                    scheduleFullscreenScroll();
+                    return;
+                }
+                var overflow = scrolling.scrollHeight - scrolling.clientHeight;
+                fsCommitted = overflow > 1 ? Math.ceil(scrolling.scrollHeight) : fill;
+                frame.style.height = fsCommitted + "px";
+                watchFullscreenBody(framed.body);
+            } finally {
+                fsLock = false;
             }
+        }
+
+        function resyncFullscreenViewport() {
+            var frame = stage.querySelector("iframe");
+            if (!frame || activeFullscreen() !== pane) return;
+            if (window.innerWidth === fsViewportW && window.innerHeight === fsViewportH) return;
+            fsViewportW = window.innerWidth;
+            fsViewportH = window.innerHeight;
+            fsFill = 0;
+            fsCommitted = 0;
+            fsProbed = false;
+            frame.style.height = "";
+            scheduleFullscreenScroll();
+        }
+
+        function clearImmersive() {
+            pane.classList.remove("is-immersive-pane");
+            document.body.classList.remove("is-immersive");
+        }
+
+        function applyImmersive() {
+            if (!document.body.classList.contains("is-book-demo")) return;
+            if (activeFullscreen() === pane) return;
+            document.body.classList.add("is-immersive");
+            pane.classList.add("is-immersive-pane");
+            syncChrome();
+        }
+
+        function armEscapeGuard() {
             ignoreEscapeClose = true;
             window.setTimeout(function () {
                 ignoreEscapeClose = false;
             }, 400);
-            markFullscreen(pane, false);
         }
 
-        ensureFullscreenButtons();
+        /* Leave the screen cover and keep the demonstration in the column. */
+        function leaveCover() {
+            coverToken += 1;
+            coverPending = false;
+            armEscapeGuard();
+            clearImmersive();
+            if (activeFullscreen() === pane) exitFullscreen();
+            else {
+                clearFullscreenScroll();
+                syncChrome();
+            }
+        }
 
-        document.addEventListener("click", function (event) {
-            var still = event.target.closest && event.target.closest(".book-still");
-            if (still) {
-                event.preventDefault();
-                openStill(still);
+        function enterCover() {
+            var token = ++coverToken;
+            coverPending = true;
+            function current() {
+                return token === coverToken && document.body.classList.contains("is-book-demo");
+            }
+            function settled() {
+                coverPending = false;
+                if (!current()) {
+                    if (activeFullscreen() === pane) exitFullscreen();
+                    return;
+                }
+                if (activeFullscreen() === pane) {
+                    clearImmersive();
+                    syncChrome();
+                    fsViewportW = window.innerWidth;
+                    fsViewportH = window.innerHeight;
+                    scheduleFullscreenScroll();
+                    return;
+                }
+                applyImmersive();
+            }
+            if (homeScreenWebApp() && !fullscreenApiEnabled()) {
+                if (current()) applyImmersive();
+                coverPending = false;
                 return;
             }
-            var fullscreen = event.target.closest && event.target.closest(".book-fullscreen");
-            if (fullscreen) {
-                var host = fullscreen.closest(".viz-pane");
-                if (!host || !host.classList.contains("is-live")) return;
-                event.preventDefault();
-                if (paneCovered(host)) showInFlow(host);
-                else enterFullscreen(host);
-                return;
-            }
-            var exit = event.target.closest && event.target.closest(".book-exit");
-            if (!exit) return;
-            var pane = exit.closest(".viz-pane");
-            if (!pane) return;
-            event.preventDefault();
-            if (paneCovered(pane)) {
-                showInFlow(pane);
-                return;
-            }
-            releaseLive(pane, false);
-        });
+            requestFullscreen(pane).then(settled).catch(function () {
+                coverPending = false;
+                if (!current()) return;
+                if (activeFullscreen() === pane) syncChrome();
+                else applyImmersive();
+            });
+        }
 
-        document.addEventListener("keydown", function (event) {
-            if (event.key !== "Escape") return;
-            var pane = document.querySelector(".book-figure .book-live.is-live");
-            if (!pane) return;
-            if (paneCovered(pane)) {
+        function closeDemo(options) {
+            options = options || {};
+            if (!document.body.classList.contains("is-book-demo")) return;
+            coverToken += 1;
+            coverPending = false;
+            var restore = options.restore !== false;
+            var button = openedStill;
+            var saved = savedScroll;
+            openedStill = null;
+            savedScroll = null;
+            if (activeFullscreen() === pane) exitFullscreen();
+            clearImmersive();
+            clearFullscreenScroll();
+            var frame = stage.querySelector("iframe");
+            if (frame) frame.remove();
+            pane.hidden = true;
+            pane.setAttribute("aria-hidden", "true");
+            pane.setAttribute("inert", "");
+            document.body.classList.remove("is-book-demo");
+            syncChrome();
+            if (restore) restoreSoon(saved, button);
+        }
+
+        function stillTitle(button) {
+            var block = button.closest && button.closest(".book-demo");
+            var heading = block && block.querySelector("h3");
+            var text = heading ? heading.textContent.replace(/\s+/g, " ").trim() : "";
+            if (text) return text;
+            var name = button.querySelector(".book-still-name");
+            text = name ? name.textContent.replace(/\s+/g, " ").trim() : "";
+            return text || "Demonstration";
+        }
+
+        function openStill(button) {
+            if (!button || document.body.classList.contains("is-book-demo")) return;
+            var base = button.getAttribute("data-demo");
+            if (!base) return;
+            var src;
+            try {
+                src = new URL(base, window.location.href);
+            } catch (err) {
+                return;
+            }
+            savedScroll = captureScroll();
+            openedStill = button;
+            var title = stillTitle(button);
+            titleNode.textContent = title;
+            pane.setAttribute("aria-label", title);
+            var frame = document.createElement("iframe");
+            frame.title = title;
+            frame.setAttribute("allow", "fullscreen");
+            frame.setAttribute("allowfullscreen", "");
+            var teachOn = document.documentElement.classList.contains("viz-teach");
+            src.hash = "";
+            src.searchParams.set("embed", "shell");
+            if (teachOn) src.searchParams.set("teach", "1");
+            else src.searchParams.set("learn", "1");
+            frame.src = src.href;
+            stage.appendChild(frame);
+            bindFrame(frame);
+            pane.hidden = false;
+            pane.removeAttribute("aria-hidden");
+            pane.removeAttribute("inert");
+            document.body.classList.add("is-book-demo");
+            syncChrome();
+            if (backBtn.focus) {
+                try {
+                    backBtn.focus({ preventScroll: true });
+                } catch (err) {
+                    backBtn.focus();
+                }
+            }
+        }
+
+        function bindFrame(frame) {
+            function ready() {
+                if (frame.getAttribute("data-book-escape") === "1") return;
+                var framed = frameDocument(frame);
+                if (!framed || !framed.documentElement) return;
+                frame.setAttribute("data-book-escape", "1");
+                framed.addEventListener("keydown", onEscape, true);
+            }
+            frame.addEventListener("load", function () {
+                ready();
+                if (activeFullscreen() === pane) scheduleFullscreenScroll();
+            });
+            if (frame.contentDocument && frame.contentDocument.readyState === "complete") ready();
+        }
+
+        /* One Escape both leaves fullscreen and may also reach this
+           listener. The guard keeps that key from closing the column. */
+        function onEscape(event) {
+            if (!event || event.key !== "Escape") return;
+            if (!document.body.classList.contains("is-book-demo")) return;
+            if (paneCovered()) {
                 event.preventDefault();
-                showInFlow(pane);
+                if (event.stopPropagation) event.stopPropagation();
+                leaveCover();
                 return;
             }
             if (ignoreEscapeClose) return;
             event.preventDefault();
-            releaseLive(pane, false);
-        });
+            if (event.stopPropagation) event.stopPropagation();
+            closeDemo({ restore: true });
+        }
 
-        window.addEventListener("popstate", function () {
-            var pane = document.querySelector(".book-figure .viz-pane.is-immersive-pane");
-            if (pane) {
-                clearImmersive(pane, true);
-                markFullscreen(pane, false);
-            }
-            if (!restoreArmed) return;
-            /* A contents link moves to another hash. The Back that left
-               the cover does not. */
-            if ((window.location.hash || "") !== restoreHash) {
-                cancelRestore();
+        function onFullscreenChange() {
+            if (activeFullscreen() === pane) {
+                clearImmersive();
+                syncChrome();
+                fsViewportW = window.innerWidth;
+                fsViewportH = window.innerHeight;
+                scheduleFullscreenScroll();
                 return;
             }
-            settleRestore();
+            clearFullscreenScroll();
+            if (!document.body.classList.contains("is-book-demo")) return;
+            if (pane.classList.contains("is-immersive-pane")) {
+                syncChrome();
+                return;
+            }
+            armEscapeGuard();
+            syncChrome();
+        }
+
+        function wireTeach(group) {
+            function syncChoice() {
+                var on = document.documentElement.classList.contains("viz-teach");
+                var buttons = group.querySelectorAll("[data-viz-teach-choice]");
+                var i, selected;
+                for (i = 0; i < buttons.length; i++) {
+                    selected = (buttons[i].getAttribute("data-viz-teach-choice") === "teach") === on;
+                    buttons[i].setAttribute("aria-checked", selected ? "true" : "false");
+                    buttons[i].tabIndex = selected ? 0 : -1;
+                }
+            }
+            var choices = group.querySelectorAll("[data-viz-teach-choice]");
+            var i;
+            for (i = 0; i < choices.length; i++) {
+                choices[i].addEventListener("click", function (event) {
+                    var choice = event.currentTarget.getAttribute("data-viz-teach-choice");
+                    if (window.ProjectVizTeach && window.ProjectVizTeach.set) {
+                        window.ProjectVizTeach.set(choice === "teach");
+                    }
+                    syncChoice();
+                });
+            }
+            group.addEventListener("keydown", function (event) {
+                var forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+                var back = event.key === "ArrowLeft" || event.key === "ArrowUp";
+                if (!forward && !back) return;
+                var buttons = group.querySelectorAll("[data-viz-teach-choice]");
+                if (!buttons.length) return;
+                event.preventDefault();
+                var on = document.documentElement.classList.contains("viz-teach");
+                var want = on ? "teach" : "learn";
+                var current = 0;
+                var n;
+                for (n = 0; n < buttons.length; n++) {
+                    if (buttons[n].getAttribute("data-viz-teach-choice") === want) current = n;
+                }
+                var next = forward
+                    ? (current + 1) % buttons.length
+                    : (current - 1 + buttons.length) % buttons.length;
+                if (window.ProjectVizTeach && window.ProjectVizTeach.set) {
+                    window.ProjectVizTeach.set(buttons[next].getAttribute("data-viz-teach-choice") === "teach");
+                }
+                syncChoice();
+                buttons[next].focus();
+            });
+            window.addEventListener("storage", function (event) {
+                if (!event || event.key !== "viz-teach") return;
+                syncChoice();
+            });
+            syncChoice();
+        }
+
+        document.addEventListener("click", function (event) {
+            var still = event.target.closest && event.target.closest(".book-still");
+            if (!still || !doc.contains(still)) return;
+            event.preventDefault();
+            openStill(still);
         });
 
-        document.addEventListener("fullscreenchange", endIfFullscreenLeft);
-        document.addEventListener("webkitfullscreenchange", endIfFullscreenLeft);
-    }
+        backBtn.addEventListener("click", function (event) {
+            event.preventDefault();
+            if (paneCovered()) {
+                leaveCover();
+                return;
+            }
+            closeDemo({ restore: true });
+        });
 
+        exitBtn.addEventListener("click", function (event) {
+            event.preventDefault();
+            if (paneCovered()) leaveCover();
+        });
+
+        fullscreenBtn.addEventListener("click", function (event) {
+            event.preventDefault();
+            if (!document.body.classList.contains("is-book-demo")) return;
+            if (paneCovered()) leaveCover();
+            else enterCover();
+        });
+
+        var menu = document.querySelector(".book-menu");
+        if (menu) {
+            menu.addEventListener("click", function (event) {
+                if (!document.body.classList.contains("is-book-demo")) return;
+                var link = event.target.closest && event.target.closest("a[href]");
+                if (!link || !menu.contains(link)) return;
+                var href = link.getAttribute("href") || "";
+                if (href.charAt(0) !== "#") return;
+                var id = href.slice(1);
+                try {
+                    id = decodeURIComponent(id);
+                } catch (err) {}
+                if (paneCovered()) leaveCover();
+                closeDemo({ restore: false });
+                var target = id && document.getElementById(id);
+                if (target && target.scrollIntoView) {
+                    window.requestAnimationFrame(function () {
+                        target.scrollIntoView();
+                    });
+                }
+            });
+        }
+
+        document.addEventListener("keydown", onEscape, true);
+        window.addEventListener("resize", function () {
+            if (activeFullscreen() === pane) resyncFullscreenViewport();
+        });
+        ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach(function (name) {
+            document.addEventListener(name, onFullscreenChange);
+        });
+        ["fullscreenerror", "webkitfullscreenerror", "mozfullscreenerror", "MSFullscreenError"].forEach(function (name) {
+            document.addEventListener(name, function () {
+                if (!coverPending || !document.body.classList.contains("is-book-demo")) return;
+                if (!activeFullscreen()) applyImmersive();
+            });
+        });
+    }
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", boot);
     } else {
