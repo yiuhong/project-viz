@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The current home carousel dot, Catalog rail row, Book view contents row, and legacy tracks rail row stay visibly selected while the pointer or the keyboard focus is on them. The selected dot keeps its white fill and black ring. A current Catalog, Book view, or tracks row keeps its inset bar or outline. Unselected rows may still turn black. Prev and Next, the contents toggle, and Download PDF still invert. The citation version is unchanged.
+
 - Isometric, Front, and Side on Geometric ANOVA Regression, Normalize axes on Chi-Square as Squared Distance, and Guess the Line Challenge on Simple Linear Regression stay black with white text while they are the current mode and the pointer or the keyboard focus is on them. Those controls use `.demo-btn.is-active`. Throw, Reveal True OLS, OLS analytical solution, and Auto while it reads Stop still invert as command primaries. The citation version is unchanged.
 
 - A selected mode chip stays black with white text while the pointer or the keyboard focus is on it. An unselected chip and the Back link still turn black on hover. A primary action button still inverts. The selected Teach or Learn name stays black on hover. The citation version is unchanged.

@@ -170,8 +170,8 @@ a.demo-card {
     text-decoration: none !important;
 }
 
-a.demo-card:hover,
-a.demo-card:focus-visible {
+a.demo-card:not(.is-current):hover,
+a.demo-card:not(.is-current):focus-visible {
     background: #000000;
     border-bottom-color: #000000 !important;
     color: #ffffff !important;
@@ -186,16 +186,12 @@ a.demo-card:focus-visible {
     outline-offset: 3px;
 }
 
-a.demo-card.is-current {
-    background: #f6f6f6;
-    box-shadow: inset 3px 0 0 #000000;
-}
-
+a.demo-card.is-current,
 a.demo-card.is-current:hover,
 a.demo-card.is-current:focus-visible {
-    background: #000000;
-    box-shadow: none;
-    color: #ffffff !important;
+    background: #f6f6f6;
+    box-shadow: inset 3px 0 0 #000000;
+    color: #000000 !important;
 }
 
 .demo-card-title {
@@ -233,12 +229,12 @@ p.demo-card-desc {
     color: #000000 !important;
 }
 
-a.demo-card:hover .demo-card-title,
-a.demo-card:hover p.demo-card-desc,
-a.demo-card:focus-visible .demo-card-title,
-a.demo-card:focus-visible p.demo-card-desc,
-a.demo-card:hover .demo-tag,
-a.demo-card:focus-visible .demo-tag {
+a.demo-card:not(.is-current):hover .demo-card-title,
+a.demo-card:not(.is-current):hover p.demo-card-desc,
+a.demo-card:not(.is-current):focus-visible .demo-card-title,
+a.demo-card:not(.is-current):focus-visible p.demo-card-desc,
+a.demo-card:not(.is-current):hover .demo-tag,
+a.demo-card:not(.is-current):focus-visible .demo-tag {
     color: #ffffff !important;
     border-color: #ffffff;
 }
@@ -249,8 +245,8 @@ a.demo-card:focus-visible .demo-tag {
     color: #ffffff !important;
 }
 
-a.demo-card:hover .demo-tag.is-draft,
-a.demo-card:focus-visible .demo-tag.is-draft {
+a.demo-card:not(.is-current):hover .demo-tag.is-draft,
+a.demo-card:not(.is-current):focus-visible .demo-tag.is-draft {
     background: #ffffff;
     color: #000000 !important;
     border-color: #ffffff;
@@ -328,15 +324,16 @@ a.demo-card:focus-visible .demo-tag.is-draft {
     justify-content: flex-end;
 }
 
-.catalog-panel a.demo-card.is-current {
-    background: #f6f6f6;
-    box-shadow: inset 3px 0 0 #000000;
-}
-
-.catalog-panel a.demo-card:hover,
-.catalog-panel a.demo-card:focus-visible,
+.catalog-panel a.demo-card.is-current,
 .catalog-panel a.demo-card.is-current:hover,
 .catalog-panel a.demo-card.is-current:focus-visible {
+    background: #f6f6f6;
+    box-shadow: inset 3px 0 0 #000000;
+    color: #000000 !important;
+}
+
+.catalog-panel a.demo-card:not(.is-current):hover,
+.catalog-panel a.demo-card:not(.is-current):focus-visible {
     background: #000000;
     border-bottom-color: #ffffff !important;
     box-shadow: none;

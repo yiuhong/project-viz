@@ -248,8 +248,16 @@ body.book-page #footer a.book-pdf-link .book-pdf-icon {
     padding: 0;
 }
 
+/* The current chapter or section keeps the 3px bar. Hover and
+   keyboard focus stay on that bar instead of filling the row. */
 .book-menu a[aria-current="true"],
-.book-menu a[aria-current="page"] {
+.book-menu a[aria-current="page"],
+.book-menu a[aria-current="true"]:hover,
+.book-menu a[aria-current="true"]:focus-visible,
+.book-menu a[aria-current="page"]:hover,
+.book-menu a[aria-current="page"]:focus-visible {
+    background: transparent;
+    color: #000000;
     box-shadow: inset 3px 0 0 #000000;
 }
 
@@ -653,8 +661,8 @@ a.book-selftest > .book-still-arrow {
         border-bottom-color: transparent;
     }
 
-    .book-menu a:hover,
-    .book-menu a:focus-visible,
+    .book-menu a:not([aria-current]):hover,
+    .book-menu a:not([aria-current]):focus-visible,
     .book-menu-toggle:hover {
         background: #000000;
         color: #ffffff;

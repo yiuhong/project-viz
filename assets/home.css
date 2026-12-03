@@ -200,17 +200,20 @@ button.home-dot:after {
     content: none !important;
 }
 
-button.home-dot.is-active {
+/* The current plate is the white dot and the black ring. Hover and
+   keyboard focus keep that ring. Prev and Next are commands and may invert. */
+button.home-dot.is-active,
+button.home-dot.is-active:hover,
+button.home-dot.is-active:focus-visible {
     background: #ffffff !important;
+    color: #000000 !important;
     box-shadow: 0 0 0 2px #000000 !important;
 }
 
 button.home-control:hover,
 button.home-control:focus-visible,
-button.home-dot:hover,
-button.home-dot:focus-visible,
-button.home-dot.is-active:hover,
-button.home-dot.is-active:focus-visible {
+button.home-dot:not(.is-active):hover,
+button.home-dot:not(.is-active):focus-visible {
     background: #000000 !important;
     color: #ffffff !important;
     box-shadow: none !important;
