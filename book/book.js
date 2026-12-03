@@ -1,8 +1,9 @@
 /*
  * Book view. The introduction and each chapter scroll. A still opens
- * its demonstration over the screen, and Exit returns to the same place.
- * This file does not turn pages. The side menu is the table of
- * contents, and it stays under the top bar while the page scrolls.
+ * its demonstration in the figure, and Exit returns to the still.
+ * Fullscreen covers the screen. This file does not turn pages. The
+ * side menu is the table of contents, and it stays under the top bar
+ * while the page scrolls.
  * Introduction is the first entry. Suggested answers is the last.
  * A page expands only the open chapter, or the open back-matter page.
  */
@@ -858,23 +859,73 @@
         }
 
         function bindFrame(frame) {
+            function onFrameEscape(event) {
+                if (event.key !== "Escape") return;
+                var pane = frame.closest && frame.closest(".book-live");
+                if (!pane || !pane.classList.contains("is-live")) return;
+                event.preventDefault();
+                event.stopPropagation();
+                if (paneCovered(pane)) {
+                    showInFlow(pane);
+                    return;
+                }
+                if (ignoreEscapeClose) return;
+                releaseLive(pane, false);
+            }
             function ready() {
-                ensureBookFit(frameDocument(frame));
+                var doc = frameDocument(frame);
+                ensureBookFit(doc);
+                if (!doc || doc.documentElement.hasAttribute("data-book-escape")) return;
+                doc.documentElement.setAttribute("data-book-escape", "1");
+                doc.addEventListener("keydown", onFrameEscape, true);
             }
             frame.addEventListener("load", ready);
             if (frame.contentDocument && frame.contentDocument.readyState === "complete") ready();
         }
 
-        /* The close control is always the word Exit. */
+        /* The close control is always the word Exit. Fullscreen is
+           added here so the chapter HTML can keep its caption. */
         function labelExit(exit) {
             if (!exit) return;
             if (exit.textContent !== "Exit") exit.textContent = "Exit";
         }
 
-        function focusExit(pane) {
+        function ensureFullscreenButtons() {
+            var panes = document.querySelectorAll(".book-figure .book-live");
+            var i;
+            for (i = 0; i < panes.length; i++) {
+                var chrome = panes[i].querySelector(".viz-pane-chrome");
+                if (!chrome || chrome.querySelector(".book-fullscreen")) continue;
+                var button = document.createElement("button");
+                button.type = "button";
+                button.className = "viz-chrome-btn book-fullscreen";
+                button.textContent = "Fullscreen";
+                button.setAttribute("aria-pressed", "false");
+                var exit = chrome.querySelector(".book-exit");
+                if (exit) chrome.insertBefore(button, exit);
+                else chrome.appendChild(button);
+            }
+        }
+
+        function fullscreenButton(pane) {
+            return pane ? pane.querySelector(".book-fullscreen") : null;
+        }
+
+        function markFullscreen(pane, on) {
+            var button = fullscreenButton(pane);
+            if (!button) return;
+            button.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+
+        function focusExit(pane, preventScroll) {
             var exit = pane.querySelector(".book-exit");
             labelExit(exit);
-            if (exit && exit.focus) exit.focus();
+            if (!exit || !exit.focus) return;
+            try {
+                exit.focus(preventScroll ? { preventScroll: true } : undefined);
+            } catch (err) {
+                exit.focus();
+            }
         }
 
         function stillButton(pane) {
@@ -883,9 +934,10 @@
         }
 
         /* The browser Fullscreen API often refuses a div that holds an iframe
-           in a normal phone tab. The card then fills the screen in the page. */
+           in a normal phone tab. The card then fills the screen in the page.
+           That cover is only for a Fullscreen click the browser refused. */
         function applyImmersive(pane) {
-            if (activeFullscreen() === pane) return;
+            if (!pane || activeFullscreen() === pane || pane.classList.contains("is-immersive-pane")) return;
             lockScroll();
             document.body.classList.add("is-immersive");
             pane.classList.add("is-immersive-pane");
@@ -918,7 +970,13 @@
             }
         }
 
-        function enterPane(pane) {
+        function paneCovered(pane) {
+            return !!pane && (activeFullscreen() === pane || pane.classList.contains("is-immersive-pane"));
+        }
+
+        /* Fullscreen is a second step. Opening the still does not ask
+           for it. A refusal uses the in-page cover. */
+        function enterFullscreen(pane) {
             function settled() {
                 /* Exit can win the race against the fullscreen promise. */
                 if (!pane.classList.contains("is-live")) {
@@ -926,18 +984,28 @@
                     return;
                 }
                 if (activeFullscreen() === pane) {
-                    clearImmersive(pane, true);
-                    document.body.classList.remove("is-immersive");
-                    focusExit(pane);
+                    if (pane.classList.contains("is-immersive-pane")) clearImmersive(pane, true);
+                    markFullscreen(pane, true);
+                    focusExit(pane, true);
                     return;
                 }
                 applyImmersive(pane);
+                markFullscreen(pane, true);
             }
             requestFullscreen(pane).then(function () {
                 window.requestAnimationFrame(settled);
             }).catch(function () {
                 settled();
             });
+        }
+
+        /* Leave the cover and keep the demonstration in the figure. */
+        function showInFlow(pane) {
+            if (!pane) return;
+            if (pane.classList.contains("is-immersive-pane")) clearImmersive(pane, false);
+            if (activeFullscreen() === pane) exitFullscreen();
+            if (!paneCovered(pane)) markFullscreen(pane, false);
+            focusExit(pane, true);
         }
 
         /* Drop the live frame so a demonstration is not left running, and
@@ -977,15 +1045,36 @@
             pane.removeAttribute("aria-hidden");
             pane.removeAttribute("inert");
             labelExit(pane.querySelector(".book-exit"));
-            enterPane(pane);
+            markFullscreen(pane, false);
+            /* The chapter address stays as it is. The demonstration is
+               only the iframe's src. */
+            focusExit(pane, true);
         }
+
+        /* One Escape both leaves fullscreen and fires this key. The
+           flag keeps that key from also closing the figure. */
+        var ignoreEscapeClose = false;
 
         function endIfFullscreenLeft() {
             var pane = document.querySelector(".book-figure .book-live.is-live");
             if (!pane) return;
-            if (activeFullscreen() === pane || pane.classList.contains("is-immersive-pane")) return;
-            releaseLive(pane, true);
+            if (activeFullscreen() === pane) {
+                if (pane.classList.contains("is-immersive-pane")) clearImmersive(pane, true);
+                markFullscreen(pane, true);
+                return;
+            }
+            if (pane.classList.contains("is-immersive-pane")) {
+                markFullscreen(pane, true);
+                return;
+            }
+            ignoreEscapeClose = true;
+            window.setTimeout(function () {
+                ignoreEscapeClose = false;
+            }, 400);
+            markFullscreen(pane, false);
         }
+
+        ensureFullscreenButtons();
 
         document.addEventListener("click", function (event) {
             var still = event.target.closest && event.target.closest(".book-still");
@@ -994,29 +1083,50 @@
                 openStill(still);
                 return;
             }
+            var fullscreen = event.target.closest && event.target.closest(".book-fullscreen");
+            if (fullscreen) {
+                var host = fullscreen.closest(".viz-pane");
+                if (!host || !host.classList.contains("is-live")) return;
+                event.preventDefault();
+                if (paneCovered(host)) showInFlow(host);
+                else enterFullscreen(host);
+                return;
+            }
             var exit = event.target.closest && event.target.closest(".book-exit");
             if (!exit) return;
             var pane = exit.closest(".viz-pane");
             if (!pane) return;
             event.preventDefault();
+            if (paneCovered(pane)) {
+                showInFlow(pane);
+                return;
+            }
             releaseLive(pane, false);
         });
 
         document.addEventListener("keydown", function (event) {
             if (event.key !== "Escape") return;
-            var pane = document.querySelector(".book-figure .viz-pane.is-immersive-pane");
-            if (!pane) pane = document.querySelector(".book-figure .book-live.is-live");
+            var pane = document.querySelector(".book-figure .book-live.is-live");
             if (!pane) return;
+            if (paneCovered(pane)) {
+                event.preventDefault();
+                showInFlow(pane);
+                return;
+            }
+            if (ignoreEscapeClose) return;
             event.preventDefault();
             releaseLive(pane, false);
         });
 
         window.addEventListener("popstate", function () {
             var pane = document.querySelector(".book-figure .viz-pane.is-immersive-pane");
-            if (pane) releaseLive(pane, true);
+            if (pane) {
+                clearImmersive(pane, true);
+                markFullscreen(pane, false);
+            }
             if (!restoreArmed) return;
-            /* A contents link moves to another hash. The Back that closed
-               the demonstration does not. */
+            /* A contents link moves to another hash. The Back that left
+               the cover does not. */
             if ((window.location.hash || "") !== restoreHash) {
                 cancelRestore();
                 return;
