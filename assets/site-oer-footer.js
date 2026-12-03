@@ -72,6 +72,11 @@
     // so they receive the short cite strip.
     if (libraryFooter && libraryFooter.classList.contains("viz-section")) return;
 
+    /* ?embed=1 is a public iframe. teach.js adds viz-embed before paint.
+       The strip is library chrome, so this frame does not add it.
+       ?embed=shell stays viz-embedded and still gets the strip. */
+    if (document.documentElement.classList.contains("viz-embed")) return;
+
     if (assetsDir && !document.querySelector('link[href*="site-oer-footer.css"]')) {
         var sheet = document.createElement("link");
         sheet.rel = "stylesheet";
