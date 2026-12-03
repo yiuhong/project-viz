@@ -1,6 +1,7 @@
 /*
- * Compact strip for interactive demos: Cite this demo, and the author site.
- * Library pages keep license and site-wide cite on the page footer.
+ * Compact one-line strip for interactive demos: Cite this demo,
+ * © 2026 and the author, and Licenses. It does not spell out the license.
+ * Library pages keep the full footer, including site-wide cite.
  * Locked full-viewport demos pin the strip; other demos keep it in flow
  * so it sits after the page, including any pedagogy navigation.
  */
@@ -29,7 +30,13 @@
     font-size: 12px;
     font-weight: normal;
     line-height: 1.45;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.site-oer-strip p::-webkit-scrollbar {
+    display: none;
 }
 
 .site-oer-strip a {

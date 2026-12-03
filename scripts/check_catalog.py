@@ -481,11 +481,18 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
             'target = "_blank"',
             "noopener noreferrer",
             "cite.html?demo=",
+            "© 2026 ",
+            '"Licenses"',
         ):
             if needle not in footer_js:
                 problems.append(f"assets/site-oer-footer.js: missing {needle}")
+        # One compact Licenses link is allowed. The strip must not grow
+        # into the library footer or spell out the license.
+        if footer_js.count("license.html") != 1:
+            problems.append(
+                "assets/site-oer-footer.js: demo strip should link once to license.html"
+            )
         for banned in (
-            "license.html",
             "Cite & reuse",
             "contentLicense",
             "LICENSE-CODE",
@@ -493,6 +500,8 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
             "Spotted a mistake",
             "View source",
             "meta.orcid",
+            "CC BY",
+            "All rights reserved",
         ):
             if banned in footer_js:
                 problems.append(
@@ -604,7 +613,13 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
             if "wcag" in lowered or "conforms to" in lowered:
                 problems.append(f"{name}: do not claim a conformance standard")
         if name == "license.html":
-            for needle in ("LICENSE-CODE", "cite.html"):
+            for needle in (
+                "LICENSE-CODE",
+                "cite.html",
+                "© 2026 Yiu Hong Ko",
+                "original implementation and teaching materials",
+                "paradigm designs",
+            ):
                 if needle not in text:
                     problems.append(f"{name}: missing {needle}")
         for banned in ("HTML5 UP", "html5up.net", "Hyperspace"):
@@ -800,6 +815,8 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
         problems.append("README.md: missing the machine-readable citation link")
     if readme is not None and "Use of generative AI" not in readme:
         problems.append("README.md: missing the generative AI note")
+    if readme is not None and "© 2026 Yiu Hong Ko" not in readme:
+        problems.append("README.md: missing © 2026 Yiu Hong Ko")
 
     changelog = read_text(ROOT / "CHANGELOG.md")
     if changelog is None:
@@ -868,6 +885,15 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
             problems.append("LICENSE: missing the CC BY 4.0 legal text")
         if "CC BY 4.0" not in license_text or "MIT" not in license_text:
             problems.append("LICENSE: state the CC BY 4.0 content and MIT code split")
+        if "Copyright (c) 2026 Yiu Hong Ko" not in license_text:
+            problems.append("LICENSE: missing Copyright (c) 2026 Yiu Hong Ko")
+        if (
+            "original implementation and teaching materials" not in license_text
+            or "paradigm designs" not in license_text
+        ):
+            problems.append(
+                "LICENSE: state that the notice covers original implementation and teaching materials, not classic procedures, tests, or paradigm designs"
+            )
 
     code_text = read_text(ROOT / "LICENSE-CODE")
     if code_text is None:
