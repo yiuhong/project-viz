@@ -41,6 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
 
+## [0.1.10] - 2026-12-03
+
+### Changed
+
+- Each demonstration in the book now has a How heading after Why and before Key points, in Book view and in the draft PDF. How is a few sentences on how the idea works. Where the existing Why already explained the working, that material moved under How, and Why keeps the short claim about why the idea matters. The Kolmogorov–Smirnov Why keeps the short claim about D. The IQ-score example, against a normal curve with a known mean of 100 and a known SD of 15, and the one-sample and two-sample measurement rules, now sit under How. The Introduction names How in the shared structure of a demonstration. The shared citation version for the library and the book is 0.1.10, last updated 3 December 2026.
+
 ## [0.1.9] - 2026-12-02
 
 ### Added
