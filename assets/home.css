@@ -119,6 +119,12 @@ p.home-hook {
     max-width: 36rem;
     margin: 0 0 0.95rem 0;
     color: #222222 !important;
+    /* Two lines stay reserved. A question is one line or two,
+       depending on the wording and the width, and the plate
+       would otherwise change height. Previous, the dots, and
+       Next sit under the figure, so they stay put. */
+    line-height: 1.75;
+    min-height: 3.5em;
 }
 
 a.home-open {
