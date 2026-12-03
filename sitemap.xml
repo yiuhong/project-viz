@@ -85,6 +85,9 @@
     <loc>https://yiuhong.github.io/project-viz/statistics/chi_square_distribution.html</loc>
   </url>
   <url>
+    <loc>https://yiuhong.github.io/project-viz/statistics/target_analogy_confidence_intervals.html</loc>
+  </url>
+  <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/chi_square_squared_distance.html</loc>
   </url>
   <url>
@@ -92,6 +95,9 @@
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/chi_square_goodness_of_fit.html</loc>
+  </url>
+  <url>
+    <loc>https://yiuhong.github.io/project-viz/statistics/chi_square_independence_2x2.html</loc>
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov.html</loc>
@@ -104,12 +110,6 @@
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html</loc>
-  </url>
-  <url>
-    <loc>https://yiuhong.github.io/project-viz/statistics/chi_square_independence_2x2.html</loc>
-  </url>
-  <url>
-    <loc>https://yiuhong.github.io/project-viz/statistics/target_analogy_confidence_intervals.html</loc>
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/z_distribution_vs_t_distribution.html</loc>
@@ -185,6 +185,9 @@
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/from_chi_square_to_goodness_of_fit_review.html</loc>
+  </url>
+  <url>
+    <loc>https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_review.html</loc>
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/t_test_review.html</loc>

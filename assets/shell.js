@@ -746,6 +746,7 @@
         "counts-arrivals-and-the-board": "book/chapter-2.html",
         "sampling-distributions-and-intervals": "book/chapter-2.html",
         "from-chi-square-to-goodness-of-fit": "book/chapter-2.html",
+        "kolmogorov-smirnov": "book/chapter-2.html",
         "t-test": "book/chapter-3.html",
         "statistical-power": "book/chapter-3.html",
         "anova": "book/chapter-3.html",

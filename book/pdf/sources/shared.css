@@ -388,7 +388,7 @@ html, body {
 }
 
 .contents h1 {
-    margin-bottom: 0.28in;
+    margin-bottom: 0.18in;
 }
 
 .toc {
@@ -409,7 +409,7 @@ html, body {
 /* Close enough that the front-matter lines, Suggested answers, and the
    contents note stay on this page. */
 .toc .chapter {
-    margin-top: 0.26em;
+    margin-top: 0.14em;
     font-weight: 600;
 }
 
@@ -473,6 +473,16 @@ html, body {
 .demo-list .demo {
     margin: 0 0 0.05em 2.2em;
     font-style: normal;
+}
+
+/* The continuation page carries section 2.5 as well as chapters 3 and 4.
+   Slightly closer chapter and section gaps keep that page inside the trim. */
+.demos-continued .demo-list .chapter-name {
+    margin-top: 0.45em;
+}
+
+.demos-continued .demo-list .section-name {
+    margin-top: 0.22em;
 }
 
 .preface p,

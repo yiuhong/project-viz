@@ -98,7 +98,8 @@ export const CHAPTERS = [
             ["$\\bar{X}$", "The sample mean, the mean of the scores in one sample."],
             ["$\\mathrm{SE}$", "The standard error: how widely sample means spread. Written $\\sigma/\\sqrt{n}$, it pulls those means in more tightly as the sample grows."],
             ["$\\nu$", "How many squared standard normals are added. That number is the degrees of freedom of the chi-square. One square spikes at zero, and further squares move the curve to the right."],
-            ["$\\alpha$", "The share of repeated intervals that miss a value held fixed. The coverage of the procedure over repeated samples is about 1 − α."],
+            ["$\\alpha$", "The share of repeated intervals that miss a value held fixed. The coverage of the procedure over repeated samples is about 1 − α. The same α is a test’s significance level: the share of samples from a true reference that fall past the critical value."],
+            ["$W$", "The Shapiro–Wilk statistic. It compares the ordered scores with normal weights, and it tests normality only."],
             ["$O_i$", "The observed count in category i."],
             ["$E_i$", "The expected count in category i, the count a stated model assigns to that category."],
             ["$\\mathrm{df}$", "Degrees of freedom. For a chi-square of counts they are one less than the number of categories. In a 2×2 table they are 3 when the chances are stated before the sample, and 1 when the expected counts are built from the sample’s own margins."],
@@ -122,6 +123,8 @@ export const CHAPTERS = [
             ["$$E = \\frac{\\text{row total} \\times \\text{column total}}{n}$$", "The expected count in a cell when the same chi-square is read as a test of independence. The expected counts are built from the sample’s own row and column totals, and n is the grand total. Nothing is estimated when the chances are known in advance, so a 2×2 table then has 3 degrees of freedom; estimating the two margins leaves 1."],
             ["$$D = \\max_i \\left\\{ \\left| F(x_{(i)}) - \\frac{i-1}{n} \\right|, \\left| \\frac{i}{n} - F(x_{(i)}) \\right| \\right\\}$$", "D is the single largest absolute gap at the ordered scores. The first term is the gap before the jump, the sample height (i−1)/n against F at that score. The second is the gap after the jump, i/n against the same height. The sign of each gap is dropped. F(x) is the reference curve’s height at x, $x_{(i)}$ is the i-th ordered score, and n is how many scores are in the sample."],
             ["$$D = \\max_x \\left| F_A(x) - F_B(x) \\right|$$", "D is the largest vertical gap between the two step curves. At each score the gap is measured just before a jump and just after it, and D is the largest of those gaps across every row. $F_A(x)$ and $F_B(x)$ are the heights of the two sample curves at x. When the samples share a score, the two measurements are the gap before both jumps and the gap after both jumps."],
+            ["$$W = \\frac{\\left(\\sum a_i x_{(i)}\\right)^2}{\\sum \\left(x_{(i)} - \\bar{x}\\right)^2}$$", "Shapiro–Wilk compares the ordered scores with normal weights. aᵢ is a normal weight, x_{(i)} is an ordered score, x̄ is the sample mean, and the sum runs over the scores. The statistic tests normality only."],
+            ["$$E_j = n\\left[\\Phi(z_j) - \\Phi(z_{j-1})\\right]$$", "The count a bin expects under the normal curve. n is the sample size, zⱼ is the standardized edge of bin j, and Φ is the normal curve’s cumulative probability. The degrees of freedom are k − 3 when the mean and the spread are estimated from the sample, and k − 1 against a fixed normal."],
         ],
     },
     {

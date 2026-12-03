@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script src="../assets/teach.js"></script>
+    <link rel="stylesheet" href="../assets/teach.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml" />
+    <title>Self-test: Kolmogorov–Smirnov</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_review.html">
+    <meta name="description" content="Eight questions on Kolmogorov–Smirnov.">
+    <meta property="og:title" content="Self-test: Kolmogorov–Smirnov">
+    <meta property="og:description" content="Eight questions on Kolmogorov–Smirnov.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_review.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Self-test: Kolmogorov–Smirnov">
+    <meta name="twitter:description" content="Eight questions on Kolmogorov–Smirnov.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_review.html">
+    <!-- /site-share -->
+    <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+    <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/track-review.css">
+</head>
+<body class="demo-page">
+    <div class="page">
+        <div class="demo-topbar">
+            <a class="demo-back" href="../book/chapter-2.html#kolmogorov-smirnov">Exit</a>
+        </div>
+
+        <header class="demo-header page-title">
+            <h1>Self-test: Kolmogorov–Smirnov</h1>
+        </header>
+
+        <div id="review-slot" class="review-slot">
+            <p class="mode-notice demo-card" data-teach="essential">Switch to Learn mode for self-test questions.</p>
+            <div id="review" class="review demo-card" data-teach="detail"></div>
+        </div>
+        <noscript><p class="needs-js">This review needs JavaScript.</p></noscript>
+    </div>
+
+    <script src="../assets/shape-complete-pdf.js"></script>
+    <script src="../assets/track-review.js"></script>
+    <script>
+        TrackReview.start(
+        {
+            "trackTitle": "Kolmogorov–Smirnov",
+            "filename": "project-viz-kolmogorov-smirnov-complete.pdf",
+            "questions": [
+                {
+                    "demo": "kolmogorov_smirnov.html",
+                    "demoTitle": "Kolmogorov–Smirnov Test",
+                    "stem": "For one sample, what is the height of the step curve just before a jump and just after it, and what is D?",
+                    "choices": [
+                        "Just before the jump the height is (i−1)/n, and just after it the height is i/n. D is the largest of those absolute gaps against F(x), across every ordered score. F(x) equals x on a uniform curve from 0 to 1, and that equality is a property of that curve, not of F() in general.",
+                        "Just before the jump the height is i/n, and just after it the height is (i−1)/n. D is the average of those two gaps.",
+                        "The height equals the score on both sides of the jump, because F(x) equals x for every curve. D is the largest score.",
+                        "The height is F(x) on both sides of the jump. D is the horizontal distance from the first score to the last."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "kolmogorov_smirnov.html",
+                    "demoTitle": "Kolmogorov–Smirnov Test",
+                    "stem": "For two samples, what is D, and which gaps are measured when the samples share a score?",
+                    "choices": [
+                        "D is the largest vertical gap between the two step curves. At a shared score the two measurements are the gap before both jumps and the gap after both jumps.",
+                        "D is the difference of the two sample means. At a shared score only the gap after both jumps is measured.",
+                        "D is the sum of the heights of the two step curves. At a shared score the measurement is the gap between the two jumps.",
+                        "D is the largest gap between either step curve and a reference curve F(x). At a shared score the two samples form one jump."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "null_distribution_of_d.html",
+                    "demoTitle": "The Null Distribution of D",
+                    "stem": "Under the null, for a fully specified continuous reference, what does the distribution of D depend on?",
+                    "choices": [
+                        "The sample size and the significance level. It does not depend on which continuous curve was specified.",
+                        "The mean and the spread of whichever curve was named.",
+                        "The largest score in the sample.",
+                        "How many bins the scores are poured into."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "null_distribution_of_d.html",
+                    "demoTitle": "The Null Distribution of D",
+                    "stem": "The reference curve is morphed, and each score keeps its probability under that curve. What happens to D?",
+                    "choices": [
+                        "The scores slide sideways and D stays put, because D is a vertical gap on the probability scale.",
+                        "D stretches by the same factor as the axis.",
+                        "D becomes the sample mean.",
+                        "The critical value changes with the morph."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "kolmogorov_smirnov_power_and_pitfalls.html",
+                    "demoTitle": "Kolmogorov–Smirnov: Power and Pitfalls",
+                    "stem": "At a small sample size, why can a sample from a different curve still fail to be rejected?",
+                    "choices": [
+                        "The rejection band is wide, so the step curve can sit inside it. Failing to reject is not evidence that the scores follow the reference.",
+                        "A small sample makes the critical value zero, so every sample is accepted.",
+                        "D ignores the middle of the curve and looks only at the tails.",
+                        "The test rejects whenever the sample size is below 10."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "kolmogorov_smirnov_power_and_pitfalls.html",
+                    "demoTitle": "Kolmogorov–Smirnov: Power and Pitfalls",
+                    "stem": "The mean and the spread are estimated from the same normal sample, and D is measured against that fitted curve. What goes wrong with the usual critical value?",
+                    "choices": [
+                        "The fitted curve chases the scores and D shrinks, so the usual critical value is miscalibrated. For normality, the Lilliefors test is the usual remedy.",
+                        "D grows, so the test rejects too often, and the remedy is to add bins.",
+                        "The critical value now depends on the shape of the fitted curve, which is what the null distribution promised.",
+                        "Tied scores are required before the usual critical value can be used."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html",
+                    "demoTitle": "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²",
+                    "stem": "What does Shapiro–Wilk use that the Kolmogorov–Smirnov gap does not, and what claim does it test?",
+                    "choices": [
+                        "The ordered scores against normal quantiles. It tests normality only, not an exponential, a uniform, or another named curve.",
+                        "Counts in bins, with expected counts from a stated model.",
+                        "The largest vertical gap against any named curve, including an exponential.",
+                        "The sample mean alone."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html",
+                    "demoTitle": "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²",
+                    "stem": "What happens to the chi-square reading when the number of bins changes, or an expected count falls under 5?",
+                    "choices": [
+                        "Changing the bins can change the p-value on the same sample, and an expected count under 5 makes the approximation unreliable.",
+                        "The chi-square statistic is then identical to D.",
+                        "The degrees of freedom stay fixed, and the expected counts are ignored.",
+                        "The test becomes a Shapiro–Wilk test."
+                    ],
+                    "answer": 0
+                }
+            ]
+        }
+        );
+    </script>
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
