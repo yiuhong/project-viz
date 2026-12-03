@@ -553,8 +553,15 @@
             });
         }
 
-        var sections = Array.prototype.slice.call(document.querySelectorAll(".book-doc [data-book-section], #describing-data, #chapter-wrap"));
-        if (menu && sections.length && "IntersectionObserver" in window) {
+        /* Section, demonstration, and self-test anchors, in reading
+           order. A self-test is a short row at the end of its section,
+           with the next section immediately after it. It has a contents
+           link, but it is not a data-book-section block. */
+        var sections = Array.prototype.filter.call(
+            document.querySelectorAll(".book-doc [data-book-section], .book-doc a.book-selftest"),
+            function (node) { return node.id; }
+        );
+        if (menu && sections.length) {
             var links = {};
             Array.prototype.forEach.call(menu.querySelectorAll("a[href^='#']"), function (link) {
                 if (link.getAttribute("aria-current") === "page") return;
@@ -562,8 +569,8 @@
             });
             var currentId = "";
             function mark(id) {
-                if (!id || id === currentId) return;
-                currentId = id;
+                if (id === currentId) return;
+                currentId = id || "";
                 Object.keys(links).forEach(function (key) {
                     var link = links[key];
                     if (!link || link.getAttribute("aria-current") === "page") return;
@@ -571,13 +578,143 @@
                     else link.removeAttribute("aria-current");
                 });
             }
-            var observer = new IntersectionObserver(function (entries) {
-                var visible = entries.filter(function (entry) { return entry.isIntersecting; });
-                if (!visible.length) return;
-                visible.sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; });
-                mark(visible[0].target.id);
-            }, { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.6] });
-            sections.forEach(function (section) { observer.observe(section); });
+
+            /* Wide chapters scroll inside the shell, under the top bar.
+               A phone scrolls the window, and the contents bar is sticky,
+               so a hash rest is the target's scroll-margin. The reading
+               line sits just below that rest. The current row is the
+               last heading or self-test that has reached the line.
+               A ratio observer on the old 20–40% band let the tall next
+               section win, because a self-test is only one row. */
+            function scrollportTop() {
+                if (!menuShell) return 0;
+                var oy = window.getComputedStyle(menuShell).overflowY;
+                if (oy === "auto" || oy === "scroll" || oy === "overlay") {
+                    return menuShell.getBoundingClientRect().top;
+                }
+                return 0;
+            }
+
+            function scrollMargin() {
+                var sample = document.querySelector(".book-doc a.book-selftest") || sections[0];
+                if (!sample) return 16;
+                var parsed = parseFloat(window.getComputedStyle(sample).scrollMarginTop);
+                return parsed || 0;
+            }
+
+            function readingLine() {
+                return scrollportTop() + scrollMargin() + 24;
+            }
+
+            function currentByPosition() {
+                var line = readingLine();
+                var id = "";
+                var i;
+                for (i = 0; i < sections.length; i++) {
+                    if (sections[i].getBoundingClientRect().top <= line) id = sections[i].id;
+                }
+                return id;
+            }
+
+            function hashTargetId() {
+                var raw = window.location.hash || "";
+                if (raw.charAt(0) === "#") raw = raw.slice(1);
+                if (!raw) return "";
+                try {
+                    raw = decodeURIComponent(raw);
+                } catch (err) {}
+                return raw;
+            }
+
+            function scrollportBottom() {
+                if (!menuShell) return window.innerHeight || 0;
+                var oy = window.getComputedStyle(menuShell).overflowY;
+                if (oy === "auto" || oy === "scroll" || oy === "overlay") {
+                    return menuShell.getBoundingClientRect().bottom;
+                }
+                return window.innerHeight || 0;
+            }
+
+            function atScrollEnd() {
+                var root = menuShell;
+                var oy = root ? window.getComputedStyle(root).overflowY : "";
+                var scrollTop;
+                var view;
+                var height;
+                if (root && (oy === "auto" || oy === "scroll" || oy === "overlay")) {
+                    scrollTop = root.scrollTop;
+                    view = root.clientHeight;
+                    height = root.scrollHeight;
+                } else {
+                    root = document.scrollingElement || document.documentElement;
+                    scrollTop = root.scrollTop;
+                    view = window.innerHeight || root.clientHeight;
+                    height = root.scrollHeight;
+                }
+                return scrollTop + view >= height - 32;
+            }
+
+            function sectionIndex(id) {
+                var i;
+                for (i = 0; i < sections.length; i++) {
+                    if (sections[i].id === id) return i;
+                }
+                return -1;
+            }
+
+            function sync() {
+                var id = currentByPosition();
+                var hash = hashTargetId();
+                var hashed = hash && document.getElementById(hash);
+                if (hashed && links[hash]) {
+                    var top = hashed.getBoundingClientRect().top;
+                    var rest = scrollportTop() + scrollMargin();
+                    var earlier = !id || sectionIndex(id) <= sectionIndex(hash);
+                    /* A jump parks the target on the rest line. A short
+                       self-test can sit there while the next section is
+                       already above the reading line. Near the end of a
+                       chapter the page stops before that rest line, so
+                       the same jump leaves the self-test in view and the
+                       previous demonstration above the line. Keep the
+                       jumped row in both cases until the reader moves on. */
+                    if (Math.abs(top - rest) <= 12) id = hash;
+                    else if (earlier && top > readingLine() && top < scrollportBottom() && atScrollEnd()) id = hash;
+                }
+                mark(id);
+            }
+
+            var syncScheduled = false;
+            function scheduleSync() {
+                if (syncScheduled) return;
+                syncScheduled = true;
+                window.requestAnimationFrame(function () {
+                    syncScheduled = false;
+                    sync();
+                });
+            }
+
+            menu.addEventListener("click", function (event) {
+                var link = event.target.closest && event.target.closest("a[href^='#']");
+                if (!link) return;
+                var id = link.getAttribute("href").slice(1);
+                if (!links[id]) return;
+                mark(id);
+                scheduleSync();
+            });
+
+            window.addEventListener("hashchange", scheduleSync);
+            window.addEventListener("scroll", function (event) {
+                var target = event.target;
+                if (target && target.nodeType === 1 && target.closest && target.closest(".book-menu")) return;
+                scheduleSync();
+            }, true);
+            window.addEventListener("resize", scheduleSync);
+            if (typeof ResizeObserver === "function") {
+                var doc = document.querySelector(".book-doc");
+                if (doc) new ResizeObserver(scheduleSync).observe(doc);
+            }
+            scheduleSync();
+            window.addEventListener("load", scheduleSync);
         }
 
         function activeFullscreen() {
