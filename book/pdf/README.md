@@ -67,7 +67,7 @@ node book/pdf/build.mjs
 
 `sources/` is the cover and the approved front matter. The cover is four overlapping density hills, drawn as inline SVG in `cover.html` and coloured in `cover.css`: a deep slate field, white type, and hills in blue, teal, amber, and red, with the blue hill cropped on the left. The interior title page stays black and white.
 
-The generative-AI note says the front matter was prepared with generative AI. The density hills on the cover are specified in code, and the type is overlaid in code. This cover is not a generative-AI image. The figures are screenshots of the demonstrations. The copyright page cites the book first, then the library. The library citation stays Version 0.1.10, and it remains the formal citation of the Project Viz library.
+The generative-AI note says the front matter was prepared with generative AI. The density hills on the cover are specified in code, and the type is overlaid in code. This cover is not a generative-AI image. The figures are screenshots of the demonstrations. The copyright page cites the book first, then the library. The library citation stays Version 0.1.11, and it remains the formal citation of the Project Viz library.
 
 `sources/cover-locked-6x9.pdf` is the cover render for this design. The build prints the cover from the HTML.
 

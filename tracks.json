@@ -16,7 +16,8 @@
         "from-process-to-distribution",
         "counts-arrivals-and-the-board",
         "sampling-distributions-and-intervals",
-        "from-chi-square-to-goodness-of-fit"
+        "from-chi-square-to-goodness-of-fit",
+        "kolmogorov-smirnov"
       ]
     },
     {
@@ -421,7 +422,7 @@
     {
       "id": "from-chi-square-to-goodness-of-fit",
       "title": "From chi-square to goodness-of-fit",
-      "summary": "This path is for the chi-square curve, the goodness-of-fit test that uses it, and the same formula read as a test of independence. By the end you can read that curve as a sum of squared standard normals, see the sum as squared distance from a bullseye, follow a count from a z score to Pearson’s statistic, test observed counts against the counts a known model expects, and tell that reading from one whose expected counts come from the sample margins. A short review then asks twelve questions on that sum. The track ends after the review.",
+      "summary": "This section is for the chi-square curve, the goodness-of-fit test that uses it, and the same formula read as a test of independence. By the end you can read that curve as a sum of squared standard normals, see the sum as squared distance from a bullseye, follow a count from a z score to Pearson’s statistic, test observed counts against the counts a known model expects, and tell that reading from one whose expected counts come from the sample margins. A short review then asks ten questions on that sum. The section ends after the review.",
       "steps": [
         {
           "href": "statistics/chi_square_distribution.html",
@@ -502,16 +503,84 @@
         {
           "href": "statistics/from_chi_square_to_goodness_of_fit_review.html",
           "title": "Self-test: From chi-square to goodness-of-fit",
-          "connectionTitle": "Twelve questions on the chi-square sum",
-          "closingHeading": "The review, then the track ends",
-          "note": "The five demonstrations are done. A chi-square curve is a sum of squared standard normals, and the degrees of freedom are how many squares went in. One square spikes at zero, and further squares move the curve to the right. Give each axis its own spread and the sum is squared distance from a bullseye. A category count can be scaled into a z, and Pearson’s cell is (O − E)² / E. The cells add to a goodness-of-fit statistic with k − 1 degrees of freedom when the model’s probabilities are known. Past the critical value, the counts are surprising if that model is true. The same sum is a test of independence when the expected counts come from the sample margins. The page after this note asks twelve questions on that sum.",
-          "demoDescription": "Twelve questions from this track. The questions are in Learn.",
+          "connectionTitle": "Ten questions on the chi-square sum",
+          "closingHeading": "The review, then the section ends",
+          "note": "The five demonstrations are done. A chi-square curve is a sum of squared standard normals, and the degrees of freedom are how many squares went in. One square spikes at zero, and further squares move the curve to the right. Give each axis its own spread and the sum is squared distance from a bullseye. A category count can be scaled into a z, and Pearson’s cell is (O − E)² / E. The cells add to a goodness-of-fit statistic with k − 1 degrees of freedom when the model’s probabilities are known. Past the critical value, the counts are surprising if that model is true. The same sum is a test of independence when the expected counts come from the sample margins. The page after this note asks ten questions on that sum.",
+          "demoDescription": "Ten questions from this section. The questions are in Learn.",
           "formulae": [
             "χ²_ν = Z₁² + … + Z_ν² — a chi-square value is this sum of squared standard normals. ν is how many squares, and each Z is one standard normal.",
             "equal spreads: Q = σ² χ²_ν — when every axis has the same spread, the distance is that variance times a standard chi-square. σ² is the shared variance, and ν is how many axes.",
             "Pearson cell = (Oᵢ − Eᵢ)² / Eᵢ — that category’s contribution to the chi-square. Oᵢ is the observed count, and Eᵢ is the expected count.",
             "df = k − 1 — degrees of freedom, one less than the number of categories. k is how many categories.",
             "2×2: df = 3 when pᵢ is known, and df = 1 from the margins — four cells, judged on 3 degrees of freedom when the chances are known and on 1 when the margins supply the expected counts. df is degrees of freedom, and pᵢ is a chance stated in advance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kolmogorov-smirnov",
+      "title": "Kolmogorov–Smirnov",
+      "summary": "This section is for the largest vertical gap between a step curve and the curve it is compared with. By the end you can read that gap for one sample and for two, say why its null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, see why a small sample or a heavy tail can hide a difference, and compare that gap with Shapiro–Wilk and with a chi-square on bins. A short review then asks ten questions on that gap. The section ends after the review.",
+      "steps": [
+        {
+          "href": "statistics/kolmogorov_smirnov.html",
+          "title": "Kolmogorov–Smirnov Test",
+          "connectionTitle": "The largest vertical gap",
+          "note": "The Kolmogorov–Smirnov test takes D as the largest vertical gap between a sample’s step curve and the curve it is compared with. For one sample the step curve jumps at each ordered score. The height before the jump is (i−1)/n, and the height after the jump is i/n. D is the single largest of those absolute gaps, and the sign is dropped. For two samples, D is the largest vertical gap between the two step curves. At a shared score the two measurements are the gap before both jumps and the gap after both jumps.",
+          "demoDescription": "One sample against a uniform curve, and two samples, with both vertical gaps marked.",
+          "formulae": [
+            "D = max of |F(x) − (i−1)/n| and |i/n − F(x)| — the largest absolute gap, before a jump or after it. F(x) is the reference height at the ordered score, (i−1)/n is the sample height before the jump, i/n is the height after it, and n is how many scores.",
+            "on a uniform curve from 0 to 1, F(x) = x — a property of that curve, not of F() in general. F(x) is the reference height at x.",
+            "two samples: D = max |F_A(x) − F_B(x)| — the largest vertical gap between the two step curves. F_A(x) and F_B(x) are the heights of those curves at x."
+          ]
+        },
+        {
+          "href": "statistics/null_distribution_of_d.html",
+          "title": "The Null Distribution of D",
+          "connectionTitle": "A gap that does not notice the curve",
+          "note": "Under the null, the scores come from the reference curve you specified, and D is the gap against that same curve. For a fully specified continuous curve, that distribution of D does not depend on which curve it was. The critical value is then fixed by the sample size and the significance level. Morphing the curve, or warping the axis, slides the scores sideways. Each score keeps its probability, so the vertical gap stays put. The reference is specified before the scores are drawn. It is not fitted from those scores. Massey (1951) records that this sampling distribution is independent of the continuous curve, and tables the critical value.",
+          "demoDescription": "One sample’s step curve against a fully specified reference, and the pile of D from many samples drawn under that null.",
+          "formulae": [
+            "when F is continuous and fully specified, the distribution of D depends only on n and α — the critical value does not change with the curve. F is the reference curve, n is the sample size, and α is the significance level.",
+            "Q_θ(u) = (1−θ) Q_A(u) + θ Q_B(u) — a morph of two quantile functions. u is a score’s probability, θ runs from 0 to 1, and the vertical gap does not change because u does not.",
+            "n = 1: the density of D is 2 between 0.5 and 1 — the exact null density for one score. n is the sample size, and D is the largest vertical gap."
+          ]
+        },
+        {
+          "href": "statistics/kolmogorov_smirnov_power_and_pitfalls.html",
+          "title": "Kolmogorov–Smirnov: Power and Pitfalls",
+          "connectionTitle": "A wide band, a pinned tail, a fitted curve",
+          "note": "The test rejects when D leaves a band around a fully specified continuous reference. At a small n that band is wide, so a sample from a different curve can still sit inside it. Failing to reject is not evidence that the scores follow the reference. A cumulative curve is pinned at 0 and at 1, and the spread of the step curve is largest near the middle, so a heavy tail barely moves D while a shift of the mean opens a gap there. If the mean and the spread are estimated from the same sample, the fitted curve chases the scores and the usual critical value is miscalibrated. For normality, the Lilliefors test is the usual remedy (Lilliefors, 1967).",
+          "demoDescription": "A center shift, with the gap near the middle, and a heavy-tailed sample with an extreme score.",
+          "formulae": [
+            "the spread of the step curve is √(F(x) (1 − F(x)) / n) — largest near the middle, and smaller in the tails. F(x) is the reference height at x, and n is the sample size.",
+            "at α = 0.05 and n = 8, the critical value is 0.454 — the step curve has to miss the reference by nearly half the probability scale. α is the significance level, and n is the sample size.",
+            "a reference fitted from the same sample shrinks D — the usual critical value no longer applies. For normality, the Lilliefors test is the usual remedy."
+          ]
+        },
+        {
+          "href": "statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html",
+          "title": "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²",
+          "connectionTitle": "One sample, three readings",
+          "note": "The same sample can be read by three tests at the same significance level. Kolmogorov–Smirnov uses the largest gap between the step curve and a normal curve. Shapiro–Wilk uses the ordered scores against normal quantiles, and it tests normality only (Shapiro and Wilk, 1965). Chi-square uses the counts in k bins. Estimating the mean and the spread from the sample pulls the normal curve toward the scores, so D shrinks. Changing k changes the bins, so the chi-square p-value can jump on the same sample. An expected count under 5 makes that approximation unreliable.",
+          "demoDescription": "Ordered scores against normal quantiles, and the observed counts beside the counts the bins expect.",
+          "formulae": [
+            "W = (Σ a_i x_(i))² / Σ (x_(i) − x̄)² — the ordered scores against normal weights. a_i is a normal weight, x_(i) an ordered score, x̄ the sample mean, and Σ adds the scores.",
+            "E_j = n (Φ(z_j) − Φ(z_(j−1))) — the count a bin expects. n is the sample size, z_j is the standardized bin edge, and Φ is the normal curve’s cumulative probability.",
+            "df = k − 3 when the mean and the spread are estimated, and df = k − 1 against a fixed normal — the degrees of freedom follow from what the bins were allowed to estimate. k is how many bins."
+          ]
+        },
+        {
+          "href": "statistics/kolmogorov_smirnov_review.html",
+          "title": "Self-test: Kolmogorov–Smirnov",
+          "connectionTitle": "Ten questions on the vertical gap",
+          "closingHeading": "The review, then the section ends",
+          "note": "The four demonstrations are done. D is the largest vertical gap between a step curve and the curve it is compared with. For one sample the height before a jump is (i−1)/n and the height after it is i/n. For two samples that share a score, the two measurements are the gap before both jumps and the gap after both jumps. Under a fully specified continuous reference, the distribution of D and its critical value depend only on the sample size and the significance level. A small sample leaves a wide band, a heavy tail barely moves D, and a reference fitted from the same scores miscalibrates the usual critical value. The same sample can also be read by Shapiro–Wilk, on the ordered scores, and by a chi-square on bins. The page after this note asks ten questions on that gap.",
+          "demoDescription": "Ten questions from this section. The questions are in Learn.",
+          "formulae": [
+            "D = max of |F(x) − (i−1)/n| and |i/n − F(x)| — the largest absolute gap, before a jump or after it. F(x) is the reference height, (i−1)/n the sample height before the jump, i/n the height after it, and n how many scores.",
+            "when F is continuous and fully specified, the distribution of D depends only on n and α — the critical value does not change with the curve. n is the sample size, and α is the significance level.",
+            "W = (Σ a_i x_(i))² / Σ (x_(i) − x̄)² — Shapiro–Wilk compares ordered scores with normal weights. a_i is a normal weight, x_(i) an ordered score, and x̄ the sample mean."
           ]
         }
       ]

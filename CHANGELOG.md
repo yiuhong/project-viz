@@ -45,6 +45,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
 
+## [0.1.11] - 2026-12-03
+
+### Added
+
+- Kolmogorov–Smirnov is its own catalog topic, after From chi-square to goodness-of-fit and before t-test. The four demonstrations stay in library order: Kolmogorov–Smirnov Test, The Null Distribution of D, Kolmogorov–Smirnov: Power and Pitfalls, and Kolmogorov–Smirnov vs Shapiro–Wilk and χ². Sampling distributions and intervals now keeps Central Limit Theorem (CLT), Horowitz (1974) CLT Simulation, Chi-Square Distribution, and Target Analogy of Confidence Intervals. From chi-square to goodness-of-fit keeps Chi-Square as Squared Distance, From Binomial Counts to Chi-Square, Pearson’s χ² Goodness-of-Fit, and χ² Roulette: Goodness-of-Fit vs Independence. Chi-Square Distribution stays in the sampling topic once. The recalled card in Book view is not a second catalog entry.
+
+- Book view section 2.5, Kolmogorov–Smirnov, folds those four demonstrations. The Kolmogorov–Smirnov Test moves out of section 2.4 and keeps its stills as Figure 2.5.1. The Null Distribution of D, Kolmogorov–Smirnov: Power and Pitfalls, and Kolmogorov–Smirnov vs Shapiro–Wilk and χ² are Figures 2.5.2–2.5.4, Checks 17–19. The new section self-test asks ten questions. A score of 8 or more still earns the collectible bookmark. The shared citation version for the library and the book is 0.1.11, last updated 3 December 2026.
+
+### Changed
+
+- Section 2.4 again ends on χ² Roulette. Pearson’s What’s next bridges to that reading of bins and margins. Roulette’s What’s next bridges into section 2.5. Roulette is Figure 2.4.5 and Check 15. The From chi-square to goodness-of-fit self-test returns to ten questions. The chapter learning goals, the chapter wrap, and the Introduction’s Chapter 2 blurb no longer treat the Kolmogorov–Smirnov test as the ending of the chi-square section.
+
 ## [0.1.10] - 2026-12-03
 
 ### Changed
