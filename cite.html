@@ -32,6 +32,11 @@
             scroll-margin-top: 4.5rem;
         }
 
+        #wrapper p,
+        #wrapper li {
+            overflow-wrap: anywhere;
+        }
+
         .cite-block {
             background: #ffffff !important;
             color: #000000 !important;
@@ -60,6 +65,7 @@
         ul.cite-reuse-list li {
             margin: 0 0 0.55em 0;
             padding-left: 0.15em;
+            overflow-wrap: anywhere;
         }
 
         pre.cite-pre {
@@ -170,7 +176,7 @@
             <div class="inner">
                 <h1>Cite & reuse</h1>
                 <p>Bookmark this page. It is the citation, the license, and what you may do with Project Viz. This is <em>Project Viz</em> by <a rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">Yiu Hong Ko</a> (<a href="https://orcid.org/0000-0003-4436-0166" aria-label="ORCID iD 0000-0003-4436-0166">ORCID 0000-0003-4436-0166</a>), version <span data-site-field="version">0.1.11</span>, last updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time>.</p>
-                <p class="cite-toc"><a href="#cite">Cite</a> · <a href="#citation-cff">Machine-readable citation</a> · <a href="#license">License</a> · <a href="#reuse">Reuse</a> · <a href="#credit">Credit line</a> · <a href="#accessibility">Accessibility</a> · <a href="#report">Report a mistake</a> · <a href="#about">About</a> · <a href="#generative-ai">Use of generative AI</a> · <a href="#contribute">Contribute</a></p>
+                <p class="cite-toc"><a href="#cite">Cite</a> · <a href="#citation-cff">Machine-readable citation</a> · <a href="#license">License</a> · <a href="#reuse">Reuse</a> · <a href="#credit">Credit line</a> · <a href="#accessibility">Accessibility</a> · <a href="#report">Report a mistake</a> · <a href="#about">About</a> · <a href="#colophon">Colophon</a> · <a href="#history">History</a> · <a href="#generative-ai">Use of generative AI</a> · <a href="#contribute">Contribute</a></p>
 
                 <h2 id="cite">Cite</h2>
                 <p>Cite the library as a whole when a syllabus, paper, or slide deck refers to the collection. The version identifies this release.</p>
@@ -271,6 +277,22 @@
                 <a class="about-yiu" rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">About Yiu Hong</a><br />
                 <a href="https://orcid.org/0000-0003-4436-0166" aria-label="ORCID iD 0000-0003-4436-0166">ORCID 0000-0003-4436-0166</a><br />
                 <a href="mailto:yiuhong.ko@gmail.com">yiuhong.ko@gmail.com</a></p>
+
+                <h2 id="colophon">Colophon</h2>
+                <p>Yiu Hong Ko is the author of this library and reviews all content before it goes live. Generative AI assisted the implementation. <a href="#generative-ai">Use of generative AI</a> states how that assistance was used. This is a note of authorship and review. It does not claim that the work is free of generative AI, that it has been peer-reviewed, or that it is a validated clinical or experimental instrument.</p>
+
+                <h2 id="history">History</h2>
+                <p>These dates are taken from the repository. The detailed record is the <a href="CHANGELOG.md">changelog</a> and the <a href="https://github.com/yiuhong/project-viz/commits/main">commit history</a>. This repository has no <a href="https://github.com/yiuhong/project-viz/releases">GitHub releases</a> and no git tags.</p>
+                <ul class="cite-reuse-list">
+                    <li><time datetime="2026-05-25">25 May 2026</time>. First commit. The repository README was titled demo-library. The same day, the first page was titled Neuroscience &amp; Cognitive Science Demo Library.</li>
+                    <li><time datetime="2026-09-21">21 September 2026</time>. The README first linked the live site, at https://yiuhong.github.io/demo-library/, and called the project Teaching Materials Library.</li>
+                    <li><time datetime="2026-10-29">29 October 2026</time>. Version 0.1.0 added the open licenses, CC BY 4.0 for teaching content and MIT for source code, and <a href="assets/site-meta.js">assets/site-meta.js</a>. Version 0.1.1 added this Cite &amp; reuse page. Version 0.1.2 added <a href="CITATION.cff">CITATION.cff</a>.</li>
+                    <li><time datetime="2026-11-01">1 November 2026</time>. The name on the pages became Project Viz. The repository name was still demo-library.</li>
+                    <li><time datetime="2026-11-21">21 November 2026</time>. The public catalog was limited to the statistics demonstrations. The tagline became the sentence now under About. The citation version stayed 0.1.8.</li>
+                    <li><time datetime="2026-11-22">22 November 2026</time>. The formal citation title became <em>Project Viz: A visual library for teaching and learning statistics</em>. The citation version stayed 0.1.8.</li>
+                    <li><time datetime="2026-11-28">28 November 2026</time>. The repository was renamed from demo-library to project-viz. The public site and the citation URLs moved to https://yiuhong.github.io/project-viz/ and https://github.com/yiuhong/project-viz.</li>
+                    <li><time datetime="2026-12-03">3 December 2026</time>. The formal citation is version 0.1.11. Numbered versions from 0.1.0 to 0.1.11 are listed in the changelog.</li>
+                </ul>
 
                 <h2 id="generative-ai">Use of generative AI</h2>
                 <p>Generative AI tools were used in preparing the Project Viz library, including drafting and revising teaching text and writing and editing code for the interactive demonstrations and the site. The author reviewed, edited, and takes responsibility for the accuracy and integrity of the content, including quotations and references. Generative AI is not an author of this work. Figures and screenshots on the site are of the demonstrations, not images generated by AI.</p>
