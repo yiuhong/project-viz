@@ -520,7 +520,7 @@
     {
       "id": "kolmogorov-smirnov",
       "title": "Kolmogorov–Smirnov",
-      "summary": "This section is for the largest vertical gap between a step curve and the curve it is compared with. By the end you can read that gap for one sample and for two, say why its null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, see why a small sample or a heavy tail can hide a difference, and compare that gap with Shapiro–Wilk and with a chi-square on bins. A short review then asks eight questions on that gap. The section ends after the review.",
+      "summary": "This section is for the largest vertical gap between a step curve and the curve it is compared with. By the end you can read that gap for one sample and for two, say why its null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, see why a small sample or a heavy tail can hide a difference, and compare that gap with Shapiro–Wilk and with a chi-square on bins. A short review then asks ten questions on that gap. The section ends after the review.",
       "steps": [
         {
           "href": "statistics/kolmogorov_smirnov.html",
@@ -573,10 +573,10 @@
         {
           "href": "statistics/kolmogorov_smirnov_review.html",
           "title": "Self-test: Kolmogorov–Smirnov",
-          "connectionTitle": "Eight questions on the vertical gap",
+          "connectionTitle": "Ten questions on the vertical gap",
           "closingHeading": "The review, then the section ends",
-          "note": "The four demonstrations are done. D is the largest vertical gap between a step curve and the curve it is compared with. For one sample the height before a jump is (i−1)/n and the height after it is i/n. For two samples that share a score, the two measurements are the gap before both jumps and the gap after both jumps. Under a fully specified continuous reference, the distribution of D and its critical value depend only on the sample size and the significance level. A small sample leaves a wide band, a heavy tail barely moves D, and a reference fitted from the same scores miscalibrates the usual critical value. The same sample can also be read by Shapiro–Wilk, on the ordered scores, and by a chi-square on bins. The page after this note asks eight questions on that gap.",
-          "demoDescription": "Eight questions from this section. The questions are in Learn.",
+          "note": "The four demonstrations are done. D is the largest vertical gap between a step curve and the curve it is compared with. For one sample the height before a jump is (i−1)/n and the height after it is i/n. For two samples that share a score, the two measurements are the gap before both jumps and the gap after both jumps. Under a fully specified continuous reference, the distribution of D and its critical value depend only on the sample size and the significance level. A small sample leaves a wide band, a heavy tail barely moves D, and a reference fitted from the same scores miscalibrates the usual critical value. The same sample can also be read by Shapiro–Wilk, on the ordered scores, and by a chi-square on bins. The page after this note asks ten questions on that gap.",
+          "demoDescription": "Ten questions from this section. The questions are in Learn.",
           "formulae": [
             "D = max of |F(x) − (i−1)/n| and |i/n − F(x)| — the largest absolute gap, before a jump or after it. F(x) is the reference height, (i−1)/n the sample height before the jump, i/n the height after it, and n how many scores.",
             "when F is continuous and fully specified, the distribution of D depends only on n and α — the critical value does not change with the curve. n is the sample size, and α is the significance level.",

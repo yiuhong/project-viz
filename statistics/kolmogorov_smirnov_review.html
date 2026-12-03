@@ -10,14 +10,14 @@
     <title>Self-test: Kolmogorov–Smirnov</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_review.html">
-    <meta name="description" content="Eight questions on Kolmogorov–Smirnov.">
+    <meta name="description" content="Ten questions on Kolmogorov–Smirnov.">
     <meta property="og:title" content="Self-test: Kolmogorov–Smirnov">
-    <meta property="og:description" content="Eight questions on Kolmogorov–Smirnov.">
+    <meta property="og:description" content="Ten questions on Kolmogorov–Smirnov.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_review.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Self-test: Kolmogorov–Smirnov">
-    <meta name="twitter:description" content="Eight questions on Kolmogorov–Smirnov.">
+    <meta name="twitter:description" content="Ten questions on Kolmogorov–Smirnov.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_review.html">
     <!-- /site-share -->
     <link rel="stylesheet" href="../assets/stats-demo-theme.css">
@@ -98,6 +98,18 @@
                     "answer": 0
                 },
                 {
+                    "demo": "null_distribution_of_d.html",
+                    "demoTitle": "The Null Distribution of D",
+                    "stem": "The usual table of critical values for D is built for which case?",
+                    "choices": [
+                        "A fully specified continuous reference, fixed before the sample is drawn. It is not the table to use when the curve is fitted from the same scores.",
+                        "Any reference, including a curve whose mean and spread are estimated from the sample.",
+                        "A chi-square on bins with at least 5 expected counts.",
+                        "Shapiro–Wilk’s test of normality."
+                    ],
+                    "answer": 0
+                },
+                {
                     "demo": "kolmogorov_smirnov_power_and_pitfalls.html",
                     "demoTitle": "Kolmogorov–Smirnov: Power and Pitfalls",
                     "stem": "At a small sample size, why can a sample from a different curve still fail to be rejected?",
@@ -118,6 +130,18 @@
                         "D grows, so the test rejects too often, and the remedy is to add bins.",
                         "The critical value now depends on the shape of the fitted curve, which is what the null distribution promised.",
                         "Tied scores are required before the usual critical value can be used."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "kolmogorov_smirnov_power_and_pitfalls.html",
+                    "demoTitle": "Kolmogorov–Smirnov: Power and Pitfalls",
+                    "stem": "Why does a heavy tail barely move D, while a shift of the mean opens a gap?",
+                    "choices": [
+                        "A cumulative curve is pinned at 0 and at 1, and the spread of the step curve is largest near the middle. A heavy tail, or a few extreme scores, barely moves the step curve. A shift of the mean opens a gap near the middle. D treats every vertical gap the same.",
+                        "A heavy tail opens the largest gap, because D only looks at the ends of the curve. A shift of the mean is ignored.",
+                        "D is a horizontal gap, so a change in spread always moves D more than a change in the mean.",
+                        "A heavy tail changes the critical value, and a shift of the mean does not."
                     ],
                     "answer": 0
                 },
