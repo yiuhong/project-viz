@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">
+    <meta name="description" content="The same sample, read by the one-sample Kolmogorov–Smirnov test, the Shapiro–Wilk test, and Pearson’s χ² goodness-of-fit.">
+    <meta property="og:title" content="Kolmogorov–Smirnov vs Shapiro–Wilk and χ²">
+    <meta property="og:description" content="The same sample, read by the one-sample Kolmogorov–Smirnov test, the Shapiro–Wilk test, and Pearson’s χ² goodness-of-fit.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Kolmogorov–Smirnov vs Shapiro–Wilk and χ²">
+    <meta name="twitter:description" content="The same sample, read by the one-sample Kolmogorov–Smirnov test, the Shapiro–Wilk test, and Pearson’s χ² goodness-of-fit.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    .page-head {
+      margin: 0 0 12px;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .why,
+    .howto {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .note {
+      margin-top: 8px;
+    }
+
+    .page a {
+      color: #000000;
+    }
+
+    .lab-2 {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lab-2 .lab-controls {
+      order: -1;
+    }
+
+    .lab-figures {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    figure.figure-card,
+    figure.pair-card {
+      margin: 0;
+    }
+
+    .figure-card,
+    .controls-card,
+    .readout-card,
+    .fold {
+      padding: 8px 10px 10px;
+    }
+
+    .figure-card h3,
+    .readout-card h3 {
+      font-size: 1rem;
+      margin: 0 0 4px;
+    }
+
+    .howto {
+      margin: 0 0 4px;
+      font-size: 0.88rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin: 0 0 4px;
+      padding: 0;
+      list-style: none;
+      font-size: 0.78rem;
+    }
+
+    .legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 1.1rem;
+      height: 0.28rem;
+      border-radius: 2px;
+      background: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .swatch-step {
+      background: var(--viz-group-a);
+    }
+
+    .swatch-normal {
+      height: 0;
+      border-top: 2px dashed var(--viz-reference);
+      background: transparent;
+    }
+
+    .swatch-gap {
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 2px;
+      background: var(--viz-mean);
+    }
+
+    .swatch-score {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--viz-group-b);
+    }
+
+    .swatch-tail {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--viz-mean);
+    }
+
+    .swatch-ref {
+      height: 0;
+      border-top: 2px dashed var(--viz-reference);
+      background: transparent;
+    }
+
+    .swatch-obs {
+      height: 0.7rem;
+      background: var(--viz-group-c);
+    }
+
+    .swatch-exp {
+      height: 0.7rem;
+      background: transparent;
+      border: 1.5px dashed var(--viz-reference);
+    }
+
+    .swatch-low {
+      height: 0.7rem;
+      background: transparent;
+      border: 1.5px dashed var(--viz-null);
+    }
+
+    .swatch-raw {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--viz-group-a);
+    }
+
+    .swatch-ks { background: var(--viz-group-a); }
+    .swatch-sw { background: var(--viz-group-b); }
+    .swatch-chi { background: var(--viz-group-c); }
+
+    .status {
+      margin: 0 0 4px;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plot {
+      min-width: 0;
+    }
+
+    .plot svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .plot svg text {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .metric-row,
+    .sample-metrics {
+      display: grid;
+      gap: 6px;
+      margin: 4px 0 0;
+    }
+
+    .metric-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sample-metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 0;
+    }
+
+    .metric {
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 3px 6px;
+      background: #ffffff;
+      min-width: 0;
+    }
+
+    .metric.is-d { box-shadow: inset 3px 0 0 var(--viz-mean); }
+    .metric.is-w { box-shadow: inset 3px 0 0 var(--viz-group-b); }
+    .metric.is-chi { box-shadow: inset 3px 0 0 var(--viz-group-c); }
+
+    .metric span,
+    .metric .source {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: normal;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 0;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric .source {
+      margin-top: 2px;
+    }
+
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 14px;
+    }
+
+    .lab-controls .howto,
+    .lab-controls .control-block.chips,
+    .lab-controls .action-row {
+      flex: 1 1 100%;
+      margin: 0;
+    }
+
+    .lab-controls .control-block {
+      flex: 1 1 16rem;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .control-label {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .slider-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .slider-line label {
+      font-size: 0.92rem;
+      font-weight: bold;
+    }
+
+    .lab-controls input[type="range"] {
+      width: 100%;
+      margin: 2px 0 0;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 0.78rem;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
+      min-width: 0;
+    }
+
+    .trio > .figure-card {
+      min-width: 0;
+    }
+
+    @media (min-width: 861px) {
+      .trio {
+        grid-template-rows: auto auto auto auto auto;
+      }
+
+      .trio > .figure-card {
+        display: grid;
+        grid-row: span 5;
+        grid-template-rows: subgrid;
+        align-content: stretch;
+      }
+
+      .trio > .figure-card > .plot {
+        min-height: 0;
+      }
+    }
+
+    .rates {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .rate {
+      display: grid;
+      grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr) 8.5rem;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .rate-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      min-width: 0;
+    }
+
+    .rate-track {
+      display: block;
+      height: 0.7rem;
+      border: 1px solid #000000;
+      border-radius: 2px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .rate-fill {
+      display: block;
+      height: 100%;
+      width: 0;
+    }
+
+    .rate-fill.is-ks { background: var(--viz-group-a); }
+    .rate-fill.is-sw { background: var(--viz-group-b); }
+    .rate-fill.is-chi { background: var(--viz-group-c); }
+
+    .rate-value {
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .why {
+      margin-top: 8px;
+    }
+
+    .fold {
+      margin-top: 12px;
+    }
+
+    .fold summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .fold-body {
+      padding-top: 8px;
+    }
+
+    .fold-body p {
+      margin: 0 0 8px;
+    }
+
+    .fold-body .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 0.4em 0;
+    }
+
+    @media (max-width: 860px) {
+      .trio {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .sample-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .rate {
+        grid-template-columns: 1fr auto;
+      }
+
+      .rate-track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <header class="page-head">
+      <h1>Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</h1>
+      <p class="lede" data-teach="detail">The same sample is read by three tests at α = 0.05. Kolmogorov–Smirnov uses the largest gap between the sample step curve and a normal curve. Shapiro–Wilk uses the ordered scores against normal quantiles. Chi-square uses the counts in k bins.</p>
+      <p class="note" data-teach="detail">The <a href="kolmogorov_smirnov.html">Kolmogorov–Smirnov Test</a> shows how D is measured. <a href="null_distribution_of_d.html">The Null Distribution of D</a> and <a href="kolmogorov_smirnov_power_and_pitfalls.html">Kolmogorov–Smirnov: Power and Pitfalls</a> cover the critical value, and the small-sample, heavy-tail, and estimated-parameter cases. The <a href="q_q_plot.html">Q–Q plot</a> and <a href="chi_square_goodness_of_fit.html">Pearson’s χ² goodness-of-fit</a> show those two pictures on their own.</p>
+    </header>
+
+    <div class="lab lab-2">
+      <div class="lab-figures">
+        <div class="readout-card demo-card" data-teach="essential">
+          <p id="sample-status" class="status">Standardized exponential: right skew, mean 0, standard deviation 1.</p>
+          <div class="sample-metrics">
+            <div class="metric">
+              <span>Sample mean, x̄</span>
+              <strong id="stat-mean">—</strong>
+            </div>
+            <div class="metric">
+              <span>Sample standard deviation, s</span>
+              <strong id="stat-sd">—</strong>
+            </div>
+            <div class="metric">
+              <span>Skewness</span>
+              <strong id="stat-skew">—</strong>
+            </div>
+            <div class="metric">
+              <span>Reference curve</span>
+              <strong id="stat-ref">N(x̄, s²)</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="trio">
+          <figure class="figure-card demo-card" data-teach="essential">
+            <h3>Step curve and normal curve</h3>
+            <ul class="legend">
+              <li><i class="swatch swatch-step"></i> Sample step curve</li>
+              <li><i class="swatch swatch-normal"></i> Normal curve</li>
+              <li><i class="swatch swatch-gap"></i> Largest gap, D</li>
+            </ul>
+            <p id="ks-status" class="status">Largest gap against a normal curve with this sample’s mean and standard deviation.</p>
+            <div class="plot">
+              <svg id="svg-ks" viewBox="0 0 640 280" role="img" aria-label="Sample step curve, normal curve, and the largest gap D"></svg>
+            </div>
+            <div class="metric-row">
+              <div class="metric is-d">
+                <span>D</span>
+                <strong id="val-ks">—</strong>
+              </div>
+              <div class="metric">
+                <span>p-value</span>
+                <strong id="p-ks">—</strong>
+              </div>
+              <div class="metric">
+                <span>Decision</span>
+                <strong id="dec-ks">—</strong>
+                <span class="source">α = 0.05</span>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="figure-card demo-card" data-teach="essential">
+            <h3>Normal Q–Q</h3>
+            <ul class="legend">
+              <li><i class="swatch swatch-score"></i> Ordered score</li>
+              <li><i class="swatch swatch-tail"></i> Tail score</li>
+              <li><i class="swatch swatch-ref"></i> Normal reference</li>
+            </ul>
+            <p id="sw-status" class="status">Ordered scores against normal quantiles. Tail scores are marked.</p>
+            <div class="plot">
+              <svg id="svg-qq" viewBox="0 0 640 280" role="img" aria-label="Normal Q–Q plot of the ordered scores"></svg>
+            </div>
+            <div class="metric-row">
+              <div class="metric is-w">
+                <span>W</span>
+                <strong id="val-sw">—</strong>
+              </div>
+              <div class="metric">
+                <span>p-value</span>
+                <strong id="p-sw">—</strong>
+              </div>
+              <div class="metric">
+                <span>Decision</span>
+                <strong id="dec-sw">—</strong>
+                <span class="source">α = 0.05</span>
+              </div>
+            </div>
+          </figure>
+
+          <figure class="figure-card demo-card" data-teach="essential">
+            <h3>Binned counts</h3>
+            <ul class="legend">
+              <li><i class="swatch swatch-obs"></i> Observed count</li>
+              <li><i class="swatch swatch-exp"></i> Expected count</li>
+              <li><i class="swatch swatch-low"></i> Expected count under 5</li>
+              <li><i class="swatch swatch-raw"></i> Raw score</li>
+            </ul>
+            <p id="chi-status" class="status">Observed count and expected count. Dots are the raw scores.</p>
+            <div class="plot">
+              <svg id="svg-chi" viewBox="0 0 640 280" role="img" aria-label="Observed counts, expected counts, and the raw scores"></svg>
+            </div>
+            <div class="metric-row">
+              <div class="metric is-chi">
+                <span>χ²</span>
+                <strong id="val-chi">—</strong>
+                <span class="source" id="chi-df">df = —</span>
+              </div>
+              <div class="metric">
+                <span>p-value</span>
+                <strong id="p-chi">—</strong>
+              </div>
+              <div class="metric">
+                <span>Decision</span>
+                <strong id="dec-chi">—</strong>
+                <span class="source">α = 0.05</span>
+              </div>
+            </div>
+          </figure>
+        </div>
+
+        <figure class="figure-card demo-card" data-teach="essential">
+          <h3>Rejection rate in 200 draws</h3>
+          <p id="power-status" class="status">Share of 200 draws with p &lt; 0.05.</p>
+          <div class="rates">
+            <div class="rate">
+              <span class="rate-name"><i class="swatch swatch-ks"></i> Kolmogorov–Smirnov, D</span>
+              <span class="rate-track" aria-hidden="true"><span class="rate-fill is-ks" id="bar-ks"></span></span>
+              <strong class="rate-value" id="pct-ks">—</strong>
+            </div>
+            <div class="rate">
+              <span class="rate-name"><i class="swatch swatch-sw"></i> Shapiro–Wilk, W</span>
+              <span class="rate-track" aria-hidden="true"><span class="rate-fill is-sw" id="bar-sw"></span></span>
+              <strong class="rate-value" id="pct-sw">—</strong>
+            </div>
+            <div class="rate">
+              <span class="rate-name"><i class="swatch swatch-chi"></i> <span id="chi-rate-name">Chi-square, k = 6</span></span>
+              <span class="rate-track" aria-hidden="true"><span class="rate-fill is-chi" id="bar-chi"></span></span>
+              <strong class="rate-value" id="pct-chi">—</strong>
+            </div>
+          </div>
+        </figure>
+      </div>
+
+      <div class="controls-card demo-card lab-controls" data-teach="essential">
+        <p class="howto" data-teach="essential">Choose the sample and the reference. Move n for a new sample, or k to rebin this one.</p>
+        <div class="control-block chips">
+          <span class="control-label" id="ref-label">Reference curve</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="ref-label">
+            <button type="button" class="demo-chip is-active" data-mode="estimated" aria-pressed="true">Estimated x̄, s</button>
+            <button type="button" class="demo-chip" data-mode="fixed" aria-pressed="false">Fixed N(0, 1)</button>
+          </div>
+        </div>
+        <div class="control-block chips">
+          <span class="control-label" id="sample-label">Sample</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="sample-label">
+            <button type="button" class="demo-chip is-active" data-preset="skewed" aria-pressed="true">Small skewed</button>
+            <button type="button" class="demo-chip" data-preset="heavy" aria-pressed="false">Heavy-tailed t₃</button>
+            <button type="button" class="demo-chip" data-preset="bimodal" aria-pressed="false">Bimodal mixture</button>
+            <button type="button" class="demo-chip" data-preset="normal" aria-pressed="false">True normal</button>
+          </div>
+        </div>
+        <div class="control-block">
+          <div class="slider-line">
+            <label for="slider-n">Sample size, n</label>
+            <span id="label-n" class="demo-value">15</span>
+          </div>
+          <input id="slider-n" type="range" min="3" max="100" step="1" value="15">
+          <div class="slider-ends"><span>3</span><span>100</span></div>
+        </div>
+        <div class="control-block">
+          <div class="slider-line">
+            <label for="slider-k">Bin count, k</label>
+            <span id="label-k" class="demo-value">6</span>
+          </div>
+          <input id="slider-k" type="range" min="3" max="12" step="1" value="6">
+          <div class="slider-ends"><span>3</span><span>12</span></div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="demo-btn demo-btn-primary" id="btn-draw">Draw a fresh sample</button>
+          <button type="button" class="demo-btn demo-btn-primary" id="btn-sim">Run 200 simulations</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="why" data-teach="detail">Kolmogorov–Smirnov assumes the reference curve was fully specified. Estimating the mean and the standard deviation from the sample pulls that curve toward the scores, so D shrinks and the usual p-value is conservative. For a normality check, the Lilliefors test is the usual remedy. Shapiro–Wilk tests normality only. It does not check an exponential, a uniform, or another named curve.</p>
+    <p class="why" data-teach="detail">Changing k changes the bins, so the chi-square p-value can jump on the same sample. An expected count under 5 makes that approximation unreliable. The rejection rate counts 200 new draws with p &lt; 0.05: a Type I error when the sample is normal, and power otherwise. About 5% is the Type I target. With a very small n, failing to reject does not show that the sample is normal.</p>
+    <details class="fold demo-card" data-teach="detail">
+      <summary>How D, W, and the expected counts are computed</summary>
+      <div class="fold-body">
+        <p>D is the largest vertical gap between the sample step curve and the normal curve. The p-value is the usual approximation for a continuous reference that was fully specified in advance. It is not a Lilliefors p-value.</p>
+        <p>W compares the ordered scores with normal weights. The quantiles in the Q–Q plot use the same positions, $(i - 0.375)/(n + 0.25)$. Both reference modes use that same W. Shapiro–Wilk checks normality, not a normal curve with a chosen mean and standard deviation.</p>
+        <p>The bins have equal width from $\mu - 2.4\sigma$ to $\mu + 2.4\sigma$. The first and last bins also take the tails outside that window. With estimated parameters, $\mu$ and $\sigma$ are x̄ and s, and the degrees of freedom are $k - 3$. Against N(0, 1), the degrees of freedom are $k - 1$.</p>
+        <p>$$E_j = n\left[\Phi(z_j) - \Phi(z_{j-1})\right]$$</p>
+        <p>$z_j$ is the standardized bin edge. The outer edges are $-\infty$ and $+\infty$. The statistic adds $(O_j - E_j)^2 / E_j$ over the bins.</p>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Engines from the prototype. The names in comments are the
+         computation, not a teaching citation. */
+
+      function normCDF(z) {
+        if (z < -8) return 0;
+        if (z > 8) return 1;
+        var sign = z < 0 ? -1 : 1;
+        var x = Math.abs(z) / Math.SQRT2;
+        var t = 1.0 / (1.0 + 0.3275911 * x);
+        var a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+        var a4 = -1.453152027, a5 = 1.061405429;
+        var erf = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+        return 0.5 * (1.0 + sign * erf);
+      }
+
+      function normInv(p) {
+        if (p <= 0) return -8.5;
+        if (p >= 1) return 8.5;
+        var a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2,
+                 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];
+        var b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2,
+                 6.680131188771972e1, -1.328068155288572e1];
+        var c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838,
+                 -2.549732539343734, 4.374664141464968, 2.938163982698783];
+        var d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996,
+                 3.754408661907416];
+        var pLow = 0.02425, pHigh = 1 - pLow;
+        var q, r;
+        if (p < pLow) {
+          q = Math.sqrt(-2 * Math.log(p));
+          return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                 ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+        } else if (p <= pHigh) {
+          q = p - 0.5;
+          r = q * q;
+          return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+                 (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+        }
+        q = Math.sqrt(-2 * Math.log(1 - p));
+        return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+                ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+      }
+
+      function gammaLn(z) {
+        var g = 7;
+        var p = [
+          0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+          771.32342877765313, -176.61502916214059, 12.507343278686905,
+          -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+        ];
+        if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - gammaLn(1 - z);
+        z -= 1;
+        var x = p[0];
+        var i;
+        for (i = 1; i < g + 2; i++) x += p[i] / (z + i);
+        var t = z + g + 0.5;
+        return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+      }
+
+      function gammaQ(a, x) {
+        if (x <= 0) return 1;
+        if (a <= 0) return 0;
+        var gln = gammaLn(a);
+        if (x < a + 1.0) {
+          var ap = a, sum = 1.0 / a, del = sum;
+          var n;
+          for (n = 1; n <= 200; n++) {
+            ap += 1.0;
+            del *= x / ap;
+            sum += del;
+            if (Math.abs(del) < Math.abs(sum) * 1e-12) break;
+          }
+          var P = sum * Math.exp(-x + a * Math.log(x) - gln);
+          return Math.max(0, Math.min(1, 1.0 - P));
+        }
+        var b = x + 1.0 - a;
+        var c = 1.0 / 1e-30;
+        var d = 1.0 / b;
+        var h = d;
+        var i;
+        for (i = 1; i <= 200; i++) {
+          var an = -i * (i - a);
+          b += 2.0;
+          d = an * d + b;
+          if (Math.abs(d) < 1e-30) d = 1e-30;
+          c = b + an / c;
+          if (Math.abs(c) < 1e-30) c = 1e-30;
+          d = 1.0 / d;
+          var delta = d * c;
+          h *= delta;
+          if (Math.abs(delta - 1.0) < 1e-12) break;
+        }
+        return Math.max(0, Math.min(1, Math.exp(-x + a * Math.log(x) - gln) * h));
+      }
+
+      function chiSqPValue(chi2, df) {
+        if (df <= 0 || !Number.isFinite(chi2)) return NaN;
+        if (chi2 <= 0) return 1;
+        return gammaQ(df / 2, chi2 / 2);
+      }
+
+      function sampleStats(arr) {
+        var n = arr.length;
+        if (n === 0) return { mean: 0, sd: 1, skew: 0 };
+        var sum = 0;
+        var i;
+        for (i = 0; i < n; i++) sum += arr[i];
+        var mean = sum / n;
+        var m2 = 0, m3 = 0;
+        for (i = 0; i < n; i++) {
+          var diff = arr[i] - mean;
+          m2 += diff * diff;
+          m3 += diff * diff * diff;
+        }
+        var variance = n > 1 ? m2 / (n - 1) : 0;
+        var sd = Math.sqrt(variance);
+        var popSd = Math.sqrt(m2 / n);
+        var skew = popSd > 1e-12 ? (m3 / n) / Math.pow(popSd, 3) : 0;
+        return { mean: mean, sd: sd > 1e-12 ? sd : 1e-12, skew: skew };
+      }
+
+      function randNormal() {
+        var u = 0, v = 0;
+        while (u <= 1e-12) u = Math.random();
+        while (v <= 1e-12) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      function generateSample(preset, n) {
+        var out = new Array(n);
+        var i;
+        if (preset === 'skewed') {
+          for (i = 0; i < n; i++) {
+            var u = Math.max(1e-12, 1 - Math.random());
+            out[i] = -Math.log(u) - 1.0;
+          }
+        } else if (preset === 'heavy') {
+          var scale = 1 / Math.sqrt(3);
+          for (i = 0; i < n; i++) {
+            var z = randNormal();
+            var c2 = Math.pow(randNormal(), 2) + Math.pow(randNormal(), 2) + Math.pow(randNormal(), 2);
+            out[i] = (z / Math.sqrt(c2 / 3)) * scale;
+          }
+        } else if (preset === 'bimodal') {
+          for (i = 0; i < n; i++) {
+            var center = Math.random() < 0.5 ? -0.95 : 0.95;
+            out[i] = center + 0.32 * randNormal();
+          }
+        } else {
+          for (i = 0; i < n; i++) out[i] = randNormal();
+        }
+        return out;
+      }
+
+      function ksTest(sample, useEstimated) {
+        var n = sample.length;
+        var sorted = sample.slice().sort(function (a, b) { return a - b; });
+        var stats = sampleStats(sorted);
+        var mu = useEstimated ? stats.mean : 0;
+        var sigma = useEstimated ? stats.sd : 1;
+        var maxD = 0;
+        var maxX = sorted[0];
+        var maxEmp = 0;
+        var maxTheo = 0;
+        var i;
+        for (i = 0; i < n; i++) {
+          var f = normCDF((sorted[i] - mu) / sigma);
+          var empHi = (i + 1) / n;
+          var empLo = i / n;
+          var dPlus = empHi - f;
+          var dMinus = f - empLo;
+          if (dPlus > maxD) {
+            maxD = dPlus;
+            maxX = sorted[i];
+            maxEmp = empHi;
+            maxTheo = f;
+          }
+          if (dMinus > maxD) {
+            maxD = dMinus;
+            maxX = sorted[i];
+            maxEmp = empLo;
+            maxTheo = f;
+          }
+        }
+        var sqrtN = Math.sqrt(n);
+        var lambda = (sqrtN + 0.12 + 0.11 / sqrtN) * maxD;
+        var p = 1;
+        if (lambda > 0.25) {
+          var sum = 0;
+          var j;
+          for (j = 1; j <= 100; j++) {
+            var term = Math.exp(-2 * j * j * lambda * lambda);
+            sum += (j % 2 === 1 ? 1 : -1) * term;
+            if (term < 1e-12) break;
+          }
+          p = Math.max(0, Math.min(1, 2 * sum));
+        }
+        return {
+          stat: maxD, p: p, sorted: sorted, mu: mu, sigma: sigma,
+          maxX: maxX, maxEmp: maxEmp, maxTheo: maxTheo
+        };
+      }
+
+      /* Shapiro–Wilk. n = 3 uses the exact weight. Larger n uses
+         Royston's AS R94 weights and normal approximation. */
+      function shapiroWilkTest(sample) {
+        var n = sample.length;
+        if (n < 3) return { stat: NaN, p: NaN };
+        var sorted = sample.slice().sort(function (a, b) { return a - b; });
+        var sum = 0;
+        var i;
+        for (i = 0; i < n; i++) sum += sorted[i];
+        var mean = sum / n;
+        var ss = 0;
+        for (i = 0; i < n; i++) {
+          var diff = sorted[i] - mean;
+          ss += diff * diff;
+        }
+        if (ss < 1e-15) return { stat: 1, p: 1 };
+        if (n === 3) {
+          var num3 = Math.SQRT1_2 * (sorted[2] - sorted[0]);
+          var W3 = Math.max(0.75, Math.min(1, (num3 * num3) / ss));
+          var p3 = Math.max(0, Math.min(1, (6 / Math.PI) * (Math.asin(Math.sqrt(W3)) - Math.PI / 3)));
+          return { stat: W3, p: p3 };
+        }
+        var m = new Array(n);
+        var mSumSq = 0;
+        for (i = 0; i < n; i++) {
+          var mi = normInv((i + 1 - 0.375) / (n + 0.25));
+          m[i] = mi;
+          mSumSq += mi * mi;
+        }
+        var sqrtMSumSq = Math.sqrt(mSumSq);
+        var u = 1 / Math.sqrt(n);
+        var a = new Array(n);
+        for (i = 0; i < n; i++) a[i] = 0;
+        a[n - 1] =
+          -2.706056 * Math.pow(u, 5) +
+           4.434685 * Math.pow(u, 4) -
+           2.071190 * Math.pow(u, 3) -
+           0.147981 * Math.pow(u, 2) +
+           0.221157 * u +
+           m[n - 1] / sqrtMSumSq;
+        a[0] = -a[n - 1];
+        var phi;
+        var startIdx, endIdx;
+        if (n >= 6) {
+          a[n - 2] =
+            -3.582633 * Math.pow(u, 5) +
+             5.682633 * Math.pow(u, 4) -
+             1.752461 * Math.pow(u, 3) -
+             0.293762 * Math.pow(u, 2) +
+             0.042981 * u +
+             m[n - 2] / sqrtMSumSq;
+          a[1] = -a[n - 2];
+          phi = (mSumSq - 2 * m[n - 1] * m[n - 1] - 2 * m[n - 2] * m[n - 2]) /
+                (1 - 2 * a[n - 1] * a[n - 1] - 2 * a[n - 2] * a[n - 2]);
+          startIdx = 2;
+          endIdx = n - 2;
+        } else {
+          phi = (mSumSq - 2 * m[n - 1] * m[n - 1]) /
+                (1 - 2 * a[n - 1] * a[n - 1]);
+          startIdx = 1;
+          endIdx = n - 1;
+        }
+        var sqrtPhi = Math.sqrt(Math.max(1e-15, phi));
+        for (i = startIdx; i < endIdx; i++) a[i] = m[i] / sqrtPhi;
+        var num = 0;
+        for (i = 0; i < n; i++) num += a[i] * sorted[i];
+        var W = Math.max(0, Math.min(1, (num * num) / ss));
+        if (1 - W <= 1e-12) return { stat: 1, p: 1 };
+        var p = 1;
+        if (n <= 11) {
+          var gamma = 0.459 * n - 2.273;
+          var muW = -0.0006714 * n * n * n + 0.025054 * n * n - 0.39978 * n + 0.5440;
+          var sigmaW = Math.exp(-0.0020322 * n * n * n + 0.062767 * n * n - 0.77857 * n + 1.3822);
+          var gap = gamma - Math.log(1 - W);
+          if (gap <= 1e-15) {
+            p = 0;
+          } else {
+            var y = -Math.log(gap);
+            var z = (y - muW) / sigmaW;
+            p = Math.max(0, Math.min(1, 1 - normCDF(z)));
+          }
+        } else {
+          var lnN = Math.log(n);
+          var muL = 0.0038915 * lnN * lnN * lnN - 0.083751 * lnN * lnN - 0.31082 * lnN - 1.5861;
+          var sigmaL = Math.exp(0.0030302 * lnN * lnN - 0.082676 * lnN - 0.4803);
+          var yL = Math.log(1 - W);
+          var zL = (yL - muL) / sigmaL;
+          p = Math.max(0, Math.min(1, 1 - normCDF(zL)));
+        }
+        return { stat: W, p: p };
+      }
+
+      function chiSquareTest(sample, k, useEstimated) {
+        var n = sample.length;
+        var stats = sampleStats(sample);
+        var mu = useEstimated ? stats.mean : 0;
+        var sigma = useEstimated ? stats.sd : 1;
+        var lo = mu - 2.4 * sigma;
+        var hi = mu + 2.4 * sigma;
+        var width = (hi - lo) / k;
+        var edges = new Array(k + 1);
+        var j;
+        for (j = 0; j <= k; j++) edges[j] = lo + j * width;
+        var observed = new Array(k);
+        for (j = 0; j < k; j++) observed[j] = 0;
+        var i;
+        for (i = 0; i < n; i++) {
+          var idx = Math.floor((sample[i] - lo) / width);
+          if (idx < 0) idx = 0;
+          if (idx >= k) idx = k - 1;
+          observed[idx] += 1;
+        }
+        var expected = new Array(k);
+        var chi2 = 0;
+        var lowExpectedCount = 0;
+        var minExpected = Infinity;
+        for (j = 0; j < k; j++) {
+          var cdfLo = j === 0 ? 0 : normCDF((edges[j] - mu) / sigma);
+          var cdfHi = j === k - 1 ? 1 : normCDF((edges[j + 1] - mu) / sigma);
+          var exp = Math.max(1e-9, n * (cdfHi - cdfLo));
+          expected[j] = exp;
+          if (exp < 5) lowExpectedCount += 1;
+          if (exp < minExpected) minExpected = exp;
+          chi2 += ((observed[j] - exp) * (observed[j] - exp)) / exp;
+        }
+        var df = useEstimated ? k - 3 : k - 1;
+        var p = df > 0 ? chiSqPValue(chi2, df) : NaN;
+        return {
+          stat: chi2, p: p, df: df, k: k, edges: edges,
+          observed: observed, expected: expected,
+          lowExpectedCount: lowExpectedCount, minExpected: minExpected,
+          mu: mu, sigma: sigma
+        };
+      }
+
+      var PRESET_TEXT = {
+        skewed: 'Standardized exponential: right skew, mean 0, standard deviation 1.',
+        heavy: 'Student t with 3 degrees of freedom, scaled to variance 1.',
+        bimodal: 'Equal mix of two narrow normal curves, centered near −0.95 and 0.95.',
+        normal: 'Standard normal. A rejection is a Type I error.'
+      };
+
+      var PRESET_N = { skewed: 15, heavy: 35, bimodal: 40, normal: 25 };
+
+      var state = {
+        preset: 'skewed',
+        n: 15,
+        k: 6,
+        useEstimated: true,
+        sample: []
+      };
+
+      var bench = {
+        preset: null,
+        n: null,
+        estimated: null,
+        rejKS: null,
+        rejSW: null
+      };
+
+      var simToken = 0;
+      var simTimer = 0;
+
+      function formatNum(val, digits) {
+        if (!Number.isFinite(val)) return '—';
+        return val.toFixed(digits);
+      }
+
+      function formatP(p) {
+        if (!Number.isFinite(p)) return '—';
+        if (p < 0.0001) return '< 0.0001';
+        return p.toFixed(4);
+      }
+
+      function decision(p) {
+        if (!Number.isFinite(p)) return 'Not defined';
+        return p < 0.05 ? 'Reject H₀' : 'Do not reject';
+      }
+
+      function svgEl(name, attrs, text) {
+        var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (key) {
+            el.setAttribute(key, attrs[key]);
+          });
+        }
+        if (text != null) el.textContent = text;
+        return el;
+      }
+
+      function frameGeometry() {
+        var ids = ['svg-ks', 'svg-qq', 'svg-chi'];
+        var widths = [];
+        ids.forEach(function (id) {
+          var svg = document.getElementById(id);
+          var parent = svg && svg.parentElement;
+          var w = parent ? parent.clientWidth : 0;
+          if (w >= 40) widths.push(w);
+        });
+        var W = widths.length ? Math.round(Math.min.apply(null, widths)) : 640;
+        W = Math.max(280, W);
+        var padL = 68;
+        var padR = 14;
+        var padT = 12;
+        var padB = 48;
+        var plotW = W - padL - padR;
+        var plotH = Math.round(Math.max(176, Math.min(230, plotW * 0.52)));
+        return {
+          W: W,
+          H: padT + plotH + padB,
+          padL: padL,
+          padR: padR,
+          padT: padT,
+          padB: padB,
+          plotW: plotW,
+          plotH: plotH,
+          plotBottom: padT + plotH
+        };
+      }
+
+      function niceStep(span, count) {
+        var raw = span / Math.max(1, count);
+        if (!Number.isFinite(raw) || raw <= 0) return 1;
+        var pow = Math.pow(10, Math.floor(Math.log10(raw)));
+        var err = raw / pow;
+        var nice = err >= 5 ? 5 : err >= 2 ? 2 : 1;
+        return nice * pow;
+      }
+
+      function decimalsFor(step) {
+        if (step >= 1 - 1e-9) return 0;
+        if (step >= 0.1 - 1e-9) return 1;
+        return 2;
+      }
+
+      function axisTicks(min, max, count) {
+        var step = niceStep(max - min, count);
+        var start = Math.ceil((min - step * 1e-8) / step) * step;
+        var digits = decimalsFor(step);
+        var ticks = [];
+        var guard = 0;
+        var v;
+        for (v = start; v <= max + step * 1e-6 && guard < 12; v += step) {
+          var rounded = Number(v.toFixed(8));
+          if (rounded < min - step * 0.2 || rounded > max + step * 0.2) {
+            guard += 1;
+            continue;
+          }
+          ticks.push({ value: rounded, label: rounded.toFixed(digits) });
+          guard += 1;
+        }
+        if (!ticks.length) ticks.push({ value: min, label: min.toFixed(1) });
+        return ticks;
+      }
+
+      function openFrame(svg, geom, xMin, xMax, yMin, yMax) {
+        var c = {
+          step: statsViz.color('--viz-group-a'),
+          score: statsViz.color('--viz-group-b'),
+          gap: statsViz.color('--viz-mean'),
+          ref: statsViz.color('--viz-reference'),
+          grid: statsViz.rgba('--viz-reference', 0.28),
+          obs: statsViz.color('--viz-group-c'),
+          low: statsViz.color('--viz-null'),
+          ink: '#000000'
+        };
+        svg.setAttribute('viewBox', '0 0 ' + geom.W + ' ' + geom.H);
+        svg.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
+        svg.replaceChildren();
+        svg.appendChild(svgEl('rect', {
+          x: geom.padL, y: geom.padT, width: geom.plotW, height: geom.plotH,
+          fill: '#ffffff', stroke: '#000000', 'stroke-width': 1
+        }));
+        function xScale(x) {
+          return geom.padL + ((x - xMin) / Math.max(1e-9, xMax - xMin)) * geom.plotW;
+        }
+        function yScale(y) {
+          return geom.padT + (1 - (y - yMin) / Math.max(1e-9, yMax - yMin)) * geom.plotH;
+        }
+        var clipId = svg.id + '-clip';
+        var defs = svgEl('defs');
+        var clip = svgEl('clipPath', { id: clipId });
+        clip.appendChild(svgEl('rect', {
+          x: geom.padL, y: geom.padT, width: geom.plotW, height: geom.plotH
+        }));
+        defs.appendChild(clip);
+        svg.appendChild(defs);
+        var layer = svgEl('g', { 'clip-path': 'url(#' + clipId + ')' });
+        return {
+          c: c, svg: svg, layer: layer, geom: geom,
+          xScale: xScale, yScale: yScale, xMin: xMin, xMax: xMax, yMin: yMin, yMax: yMax
+        };
+      }
+
+      function drawTicks(frame, xTicks, yTicks, xLabel, yLabel) {
+        var g = frame.geom;
+        yTicks.forEach(function (tick) {
+          var sy = frame.yScale(tick.value);
+          frame.svg.appendChild(svgEl('line', {
+            x1: g.padL, y1: sy, x2: g.padL + g.plotW, y2: sy,
+            stroke: frame.c.grid, 'stroke-width': 1
+          }));
+          frame.svg.appendChild(svgEl('text', {
+            x: g.padL - 6, y: sy + 4, 'text-anchor': 'end',
+            fill: frame.c.ink, 'font-size': 12
+          }, tick.label));
+        });
+        xTicks.forEach(function (tick) {
+          var sx = frame.xScale(tick.value);
+          if (sx < g.padL - 0.5 || sx > g.padL + g.plotW + 0.5) return;
+          frame.svg.appendChild(svgEl('line', {
+            x1: sx, y1: g.padT, x2: sx, y2: g.plotBottom,
+            stroke: frame.c.grid, 'stroke-width': 1
+          }));
+          frame.svg.appendChild(svgEl('text', {
+            x: sx, y: g.plotBottom + 16, 'text-anchor': 'middle',
+            fill: frame.c.ink, 'font-size': 12
+          }, tick.label));
+        });
+        frame.svg.appendChild(svgEl('text', {
+          x: g.padL + g.plotW / 2, y: g.H - 8, 'text-anchor': 'middle',
+          fill: frame.c.ink, 'font-size': 13, 'font-weight': 700
+        }, xLabel));
+        var yMid = g.padT + g.plotH / 2;
+        frame.svg.appendChild(svgEl('text', {
+          x: 15, y: yMid, 'text-anchor': 'middle',
+          fill: frame.c.ink, 'font-size': 13, 'font-weight': 700,
+          transform: 'rotate(-90 15 ' + yMid + ')'
+        }, yLabel));
+        frame.svg.appendChild(frame.layer);
+      }
+
+      function renderKS(geom, ks) {
+        var svg = document.getElementById('svg-ks');
+        var sorted = ks.sorted;
+        var n = sorted.length;
+        var minData = sorted[0];
+        var maxData = sorted[n - 1];
+        var xMin = Math.min(minData, ks.mu - 2.8 * ks.sigma) - 0.25 * ks.sigma;
+        var xMax = Math.max(maxData, ks.mu + 2.8 * ks.sigma) + 0.25 * ks.sigma;
+        var frame = openFrame(svg, geom, xMin, xMax, 0, 1);
+        drawTicks(frame, axisTicks(xMin, xMax, 4), [
+          { value: 0, label: '0' },
+          { value: 0.25, label: '0.25' },
+          { value: 0.5, label: '0.50' },
+          { value: 0.75, label: '0.75' },
+          { value: 1, label: '1' }
+        ], 'Observation', 'Cumulative probability');
+        var steps = 80;
+        var curve = '';
+        var i;
+        for (i = 0; i <= steps; i++) {
+          var xv = xMin + (i / steps) * (xMax - xMin);
+          var yv = normCDF((xv - ks.mu) / ks.sigma);
+          curve += (i === 0 ? 'M ' : ' L ') + frame.xScale(xv).toFixed(2) + ' ' + frame.yScale(yv).toFixed(2);
+        }
+        var emp = 'M ' + frame.xScale(xMin).toFixed(2) + ' ' + frame.yScale(0).toFixed(2);
+        for (i = 0; i < n; i++) {
+          var sx = frame.xScale(sorted[i]).toFixed(2);
+          emp += ' L ' + sx + ' ' + frame.yScale(i / n).toFixed(2);
+          emp += ' L ' + sx + ' ' + frame.yScale((i + 1) / n).toFixed(2);
+        }
+        emp += ' L ' + frame.xScale(xMax).toFixed(2) + ' ' + frame.yScale(1).toFixed(2);
+        frame.layer.appendChild(svgEl('path', {
+          d: curve, fill: 'none', stroke: frame.c.ref, 'stroke-width': 2.2, 'stroke-dasharray': '6 4'
+        }));
+        frame.layer.appendChild(svgEl('path', {
+          d: emp, fill: 'none', stroke: frame.c.step, 'stroke-width': 2.4
+        }));
+        var gx = frame.xScale(ks.maxX);
+        var y1 = frame.yScale(ks.maxEmp);
+        var y2 = frame.yScale(ks.maxTheo);
+        frame.layer.appendChild(svgEl('line', {
+          x1: gx, y1: y1, x2: gx, y2: y2, stroke: frame.c.gap, 'stroke-width': 2.5
+        }));
+        frame.layer.appendChild(svgEl('circle', { cx: gx, cy: y1, r: 3.4, fill: frame.c.gap }));
+        frame.layer.appendChild(svgEl('circle', { cx: gx, cy: y2, r: 3.4, fill: frame.c.gap }));
+        svg.setAttribute('aria-label', 'Sample step curve and normal curve. D = ' + ks.stat.toFixed(3) + '.');
+      }
+
+      function renderQQ(geom, sample, useEstimated) {
+        var svg = document.getElementById('svg-qq');
+        var sorted = sample.slice().sort(function (a, b) { return a - b; });
+        var n = sorted.length;
+        var stats = sampleStats(sorted);
+        var mu = useEstimated ? stats.mean : 0;
+        var sigma = useEstimated ? stats.sd : 1;
+        var theo = new Array(n);
+        var i;
+        for (i = 0; i < n; i++) theo[i] = normInv((i + 1 - 0.375) / (n + 0.25));
+        var xMin = Math.min(-2.4, theo[0] - 0.25);
+        var xMax = Math.max(2.4, theo[n - 1] + 0.25);
+        var yMin = Math.min(sorted[0], mu + sigma * xMin) - 0.25 * sigma;
+        var yMax = Math.max(sorted[n - 1], mu + sigma * xMax) + 0.25 * sigma;
+        var frame = openFrame(svg, geom, xMin, xMax, yMin, yMax);
+        drawTicks(frame, axisTicks(xMin, xMax, 4), axisTicks(yMin, yMax, 4), 'Normal quantile', 'Ordered observation');
+        frame.layer.appendChild(svgEl('line', {
+          x1: frame.xScale(xMin), y1: frame.yScale(mu + sigma * xMin),
+          x2: frame.xScale(xMax), y2: frame.yScale(mu + sigma * xMax),
+          stroke: frame.c.ref, 'stroke-width': 1.8, 'stroke-dasharray': '6 4'
+        }));
+        var tailCount = n <= 5 ? 1 : Math.max(2, Math.round(n * 0.14));
+        var radius = n > 60 ? 2.2 : 3.1;
+        for (i = 0; i < n; i++) {
+          var isTail = i < tailCount || i >= n - tailCount;
+          var cx = frame.xScale(theo[i]);
+          var cy = frame.yScale(sorted[i]);
+          if (isTail) {
+            frame.layer.appendChild(svgEl('line', {
+              x1: cx, y1: cy, x2: cx, y2: frame.yScale(mu + sigma * theo[i]),
+              stroke: statsViz.rgba('--viz-mean', 0.55), 'stroke-width': 1.2, 'stroke-dasharray': '2 2'
+            }));
+          }
+          frame.layer.appendChild(svgEl('circle', {
+            cx: cx, cy: cy, r: isTail ? radius + 0.6 : radius,
+            fill: isTail ? frame.c.gap : frame.c.score,
+            stroke: '#ffffff', 'stroke-width': 0.8
+          }));
+        }
+        svg.setAttribute('aria-label', 'Normal Q–Q plot of ' + n + ' ordered scores.');
+      }
+
+      function renderChi(geom, chi, sample) {
+        var svg = document.getElementById('svg-chi');
+        var maxCount = 5;
+        var j;
+        for (j = 0; j < chi.k; j++) {
+          maxCount = Math.max(maxCount, chi.observed[j], Math.ceil(chi.expected[j]));
+        }
+        var yMax = Math.max(5, Math.ceil(maxCount * 1.15));
+        var lo = chi.edges[0];
+        var hi = chi.edges[chi.k];
+        var frame = openFrame(svg, geom, lo, hi, 0, yMax);
+        drawTicks(frame, axisTicks(lo, hi, 4), axisTicks(0, yMax, 4), 'Observation', 'Count');
+        var binW = geom.plotW / chi.k;
+        var gap = Math.min(4, binW * 0.14);
+        for (j = 0; j < chi.k; j++) {
+          var x = geom.padL + j * binW + gap / 2;
+          var bw = Math.max(2, binW - gap);
+          var obsY = frame.yScale(chi.observed[j]);
+          var expY = frame.yScale(chi.expected[j]);
+          var base = frame.yScale(0);
+          frame.layer.appendChild(svgEl('rect', {
+            x: x, y: obsY, width: bw, height: Math.max(0, base - obsY),
+            fill: frame.c.obs, 'fill-opacity': 0.78
+          }));
+          frame.layer.appendChild(svgEl('rect', {
+            x: x, y: expY, width: bw, height: Math.max(0, base - expY),
+            fill: 'none',
+            stroke: chi.expected[j] < 5 ? frame.c.low : frame.c.ref,
+            'stroke-width': 1.6, 'stroke-dasharray': '3 2'
+          }));
+        }
+        var rugY = geom.plotBottom - 3;
+        var i;
+        for (i = 0; i < sample.length; i++) {
+          var clamped = Math.max(lo, Math.min(hi, sample[i]));
+          frame.layer.appendChild(svgEl('circle', {
+            cx: frame.xScale(clamped), cy: rugY, r: 2.2,
+            fill: frame.c.step, 'fill-opacity': 0.7
+          }));
+        }
+        svg.setAttribute('aria-label', 'Observed and expected counts in ' + chi.k + ' bins. Chi-square = ' + chi.stat.toFixed(2) + '.');
+      }
+
+      function chiStatus(chi) {
+        if (chi.df <= 0) {
+          return 'Degrees of freedom are ' + chi.df + '. With an estimated mean and standard deviation, k has to be at least 4.';
+        }
+        if (chi.lowExpectedCount > 0) {
+          return chi.lowExpectedCount + ' of ' + chi.k + ' bins have an expected count under 5. The approximation is unreliable.';
+        }
+        return 'Observed count and expected count. Dots are the raw scores.';
+      }
+
+      function powerSentence() {
+        var kind = state.preset === 'normal'
+          ? 'The null is true, so this is a Type I error rate.'
+          : 'The null is false, so this is power.';
+        var df = state.useEstimated ? state.k - 3 : state.k - 1;
+        var extra = df <= 0 ? ' Chi-square is not defined at this bin count.' : '';
+        return 'Share of 200 draws with p < 0.05. n = ' + state.n + ', k = ' + state.k + '. ' + kind + extra;
+      }
+
+      function renderLive() {
+        var stats = sampleStats(state.sample);
+        document.getElementById('label-n').textContent = String(state.n);
+        document.getElementById('label-k').textContent = String(state.k);
+        document.getElementById('sample-status').textContent = PRESET_TEXT[state.preset];
+        document.getElementById('stat-mean').textContent = stats.mean.toFixed(2);
+        document.getElementById('stat-sd').textContent = stats.sd.toFixed(2);
+        document.getElementById('stat-skew').textContent = stats.skew.toFixed(2);
+        document.getElementById('stat-ref').textContent = state.useEstimated ? 'N(x̄, s²)' : 'N(0, 1)';
+        document.getElementById('ks-status').textContent = state.useEstimated
+          ? 'Largest gap against a normal curve with this sample’s mean and standard deviation.'
+          : 'Largest gap against N(0, 1).';
+        var ks = ksTest(state.sample, state.useEstimated);
+        var sw = shapiroWilkTest(state.sample);
+        var chi = chiSquareTest(state.sample, state.k, state.useEstimated);
+        document.getElementById('val-ks').textContent = formatNum(ks.stat, 3);
+        document.getElementById('p-ks').textContent = formatP(ks.p);
+        document.getElementById('dec-ks').textContent = decision(ks.p);
+        document.getElementById('val-sw').textContent = formatNum(sw.stat, 4);
+        document.getElementById('p-sw').textContent = formatP(sw.p);
+        document.getElementById('dec-sw').textContent = decision(sw.p);
+        document.getElementById('val-chi').textContent = formatNum(chi.stat, 2);
+        document.getElementById('chi-df').textContent = 'df = ' + chi.df;
+        document.getElementById('p-chi').textContent = formatP(chi.p);
+        document.getElementById('dec-chi').textContent = decision(chi.p);
+        document.getElementById('chi-status').textContent = chiStatus(chi);
+        document.getElementById('chi-rate-name').textContent = 'Chi-square, k = ' + state.k;
+        document.getElementById('power-status').textContent = powerSentence();
+        var geom = frameGeometry();
+        renderKS(geom, ks);
+        renderQQ(geom, state.sample, state.useEstimated);
+        renderChi(geom, chi, state.sample);
+      }
+
+      function setRate(key, rej, total) {
+        var value = document.getElementById('pct-' + key);
+        var bar = document.getElementById('bar-' + key);
+        if (!total) {
+          value.textContent = '—';
+          bar.style.width = '0%';
+          return;
+        }
+        var pct = Math.round((rej / total) * 100);
+        value.textContent = pct + '% (' + rej + '/' + total + ')';
+        bar.style.width = pct + '%';
+      }
+
+      function clearRate(key) {
+        document.getElementById('pct-' + key).textContent = '—';
+        document.getElementById('bar-' + key).style.width = '0%';
+      }
+
+      function benchMatches() {
+        return bench.rejKS !== null &&
+          bench.preset === state.preset &&
+          bench.n === state.n &&
+          bench.estimated === state.useEstimated;
+      }
+
+      function runSimulations(onlyChi) {
+        var runs = 200;
+        var reuse = onlyChi && benchMatches();
+        var rejKS = reuse ? bench.rejKS : 0;
+        var rejSW = reuse ? bench.rejSW : 0;
+        var rejChi = 0;
+        var validChi = 0;
+        var r;
+        for (r = 0; r < runs; r++) {
+          var sample = generateSample(state.preset, state.n);
+          if (!reuse) {
+            var sw = shapiroWilkTest(sample);
+            var ks = ksTest(sample, state.useEstimated);
+            if (Number.isFinite(sw.p) && sw.p < 0.05) rejSW += 1;
+            if (Number.isFinite(ks.p) && ks.p < 0.05) rejKS += 1;
+          }
+          var chi = chiSquareTest(sample, state.k, state.useEstimated);
+          if (chi.df > 0 && Number.isFinite(chi.p)) {
+            validChi += 1;
+            if (chi.p < 0.05) rejChi += 1;
+          }
+        }
+        if (!reuse) {
+          bench.preset = state.preset;
+          bench.n = state.n;
+          bench.estimated = state.useEstimated;
+          bench.rejKS = rejKS;
+          bench.rejSW = rejSW;
+        }
+        setRate('ks', rejKS, runs);
+        setRate('sw', rejSW, runs);
+        setRate('chi', rejChi, validChi);
+      }
+
+      function scheduleSim() {
+        var token = ++simToken;
+        var reuse = benchMatches();
+        if (!reuse) {
+          clearRate('ks');
+          clearRate('sw');
+        }
+        clearRate('chi');
+        window.clearTimeout(simTimer);
+        simTimer = window.setTimeout(function () {
+          if (token !== simToken) return;
+          runSimulations(benchMatches());
+        }, 90);
+      }
+
+      function runNow() {
+        simToken += 1;
+        window.clearTimeout(simTimer);
+        clearRate('ks');
+        clearRate('sw');
+        clearRate('chi');
+        runSimulations(false);
+      }
+
+      function setPressed(selector, isOn) {
+        document.querySelectorAll(selector).forEach(function (btn) {
+          var on = isOn(btn);
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+
+      function drawSample() {
+        state.sample = generateSample(state.preset, state.n);
+        renderLive();
+      }
+
+      function init() {
+        document.querySelectorAll('[data-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.preset = btn.getAttribute('data-preset');
+            state.n = PRESET_N[state.preset];
+            document.getElementById('slider-n').value = String(state.n);
+            setPressed('[data-preset]', function (b) { return b === btn; });
+            drawSample();
+            scheduleSim();
+          });
+        });
+        document.querySelectorAll('[data-mode]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var mode = btn.getAttribute('data-mode');
+            state.useEstimated = mode === 'estimated';
+            setPressed('[data-mode]', function (b) { return b === btn; });
+            renderLive();
+            scheduleSim();
+          });
+        });
+        document.getElementById('slider-n').addEventListener('input', function (event) {
+          state.n = parseInt(event.target.value, 10);
+          drawSample();
+          scheduleSim();
+        });
+        document.getElementById('slider-k').addEventListener('input', function (event) {
+          state.k = parseInt(event.target.value, 10);
+          renderLive();
+          scheduleSim();
+        });
+        document.getElementById('btn-draw').addEventListener('click', drawSample);
+        document.getElementById('btn-sim').addEventListener('click', runNow);
+        drawSample();
+        runSimulations(false);
+        if (window.ResizeObserver) {
+          var pending = 0;
+          var last = 0;
+          var observer = new ResizeObserver(function () {
+            var plot = document.getElementById('svg-ks').parentElement;
+            var width = plot ? Math.round(plot.clientWidth) : 0;
+            if (Math.abs(width - last) < 2) return;
+            last = width;
+            if (pending) return;
+            pending = window.requestAnimationFrame(function () {
+              pending = 0;
+              if (state.sample.length) renderLive();
+            });
+          });
+          document.querySelectorAll('.trio .plot').forEach(function (plot) {
+            observer.observe(plot);
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
