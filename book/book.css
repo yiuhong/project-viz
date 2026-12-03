@@ -1,9 +1,9 @@
 /*
  * Book view. One scrolling document on a phone and on a wide screen.
  * The side menu is the table of contents on the introduction and on
- * each chapter, and it stays on screen while the page scrolls. Each
- * live demonstration sits in the flow at a fixed reading size. It
- * fills the viewport only when Fullscreen is on.
+ * each chapter, and it stays on screen while the page scrolls. A live
+ * demonstration fills the chapter column. It fills the screen only
+ * when Fullscreen is on.
  *
  * iPhone Safari enlarges text on its own when a phone is turned
  * sideways. The chapter column is then as wide as that short screen,
@@ -815,146 +815,155 @@ a.book-selftest > .book-still-arrow {
     }
 }
 
-/* The live demonstration replaces the still in the figure. The chapter
-   keeps scrolling, so Look stays above the card and the questions stay
-   below it. Fullscreen, and the in-page cover used when that API is
-   refused, are the only times the card fills the window. */
-.book-figure .book-live {
-    display: none;
+/* A still opens in the chapter column, not in the figure card.
+   A leftover in-figure pane stays closed. */
+.book-figure > .book-live {
+    display: none !important;
 }
 
-.book-figure:has(> .book-live.is-live) > .book-still {
-    display: none;
+/* hidden is a UA display:none. .viz-pane sets display:flex, which
+   would show this pane while it is shut. */
+.book-doc-pane[hidden] {
+    display: none !important;
 }
 
-.book-figure .book-live.is-live {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 60rem;
-    height: min(40rem, 70dvh);
-    min-height: min(22rem, 70dvh);
+body.book-page .book-doc-pane,
+body.book-page .book-doc-pane .viz-pane-stage,
+body.book-page .book-doc-pane .viz-pane-stage iframe {
+    background-color: #ffffff !important;
+    background-image: none !important;
+}
+
+body.book-page .book-doc-pane .viz-mode-switch {
+    align-self: center;
     margin: 0;
-    border: 1px solid #000000;
-    overflow: hidden;
-    background: #ffffff !important;
 }
 
-.book-figure .book-live.is-live:fullscreen {
-    position: fixed;
-    z-index: 60;
-    inset: 0;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    min-height: 0;
-    max-height: none;
-    margin: 0;
-    border: 0;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    padding-left: env(safe-area-inset-left, 0px);
-}
-
-.book-figure .book-live.is-live:-webkit-full-screen {
-    position: fixed;
-    z-index: 60;
-    inset: 0;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    min-height: 0;
-    max-height: none;
-    margin: 0;
-    border: 0;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    padding-left: env(safe-area-inset-left, 0px);
-}
-
-.book-figure .book-live.is-live.is-immersive-pane {
-    position: fixed;
-    z-index: 60;
-    inset: 0;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    height: 100dvh;
-    min-height: 0;
-    max-height: 100dvh;
-    margin: 0;
-    border: 0;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    padding-left: env(safe-area-inset-left, 0px);
-}
-
-.book-figure .book-live .book-exit,
-.book-figure .book-live .book-fullscreen {
+body.book-page .book-doc-pane .book-back,
+body.book-page .book-doc-pane .book-fullscreen,
+body.book-page .book-doc-pane .book-exit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     min-height: 44px;
 }
 
-/* The title can shrink, but Teach, Learn, Fullscreen, and Exit cannot.
-   On a narrow chapter the title takes its own line so Exit stays in
-   the card. */
+/* The title is the only item that can shrink. On a narrow column it
+   takes its own line so Back, Teach, Learn, and Fullscreen stay put. */
 @media (max-width: 640px) {
-    .book-figure .book-live .viz-pane-chrome {
+    body.book-page .book-doc-pane .viz-pane-chrome {
         flex-wrap: wrap;
         row-gap: 0.35rem;
     }
 
-    .book-figure .book-live .book-pane-title {
+    body.book-page .book-doc-pane .book-pane-title {
         flex: 1 1 100%;
+        order: -1;
     }
 }
 
+/* The demonstration fills the chapter column. The top bar, the
+   contents, and the footer stay. The chapter text does not. */
+body.book-page.is-book-demo .book-doc {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+body.book-page.is-book-demo .book-doc > :not(.book-doc-pane) {
+    display: none !important;
+}
+
+body.book-page.is-book-demo .book-doc-pane {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+@media (max-width: 959px) {
+    body.book-page.is-book-demo {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    body.book-page.is-book-demo .book-shell {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    body.book-page.is-book-demo .book-menu {
+        position: relative;
+        top: auto;
+        flex: 0 0 auto;
+    }
+
+    /* An open contents list must not take the whole window, or the
+       demonstration has no column left. */
+    body.book-page.is-book-demo .book-menu:not(.is-collapsed) {
+        max-height: 42dvh;
+    }
+
+    body.book-page.is-book-demo .book-doc {
+        flex: 1 1 auto;
+    }
+}
+
+@media (min-width: 960px) {
+    body.book-page.is-book-demo .book-shell {
+        overflow: hidden;
+    }
+
+    body.book-page.is-book-demo .book-doc {
+        height: 100cqh;
+        max-height: 100cqh;
+    }
+}
+
+/* Fullscreen refused. The column pane covers the window. The top bar
+   and the contents are the chrome that API would have covered. The
+   iframe still fills the stage, so this pane is not a second scroller. */
 body.book-page.is-immersive {
     overflow: hidden;
 }
 
 body.book-page.is-immersive .viz-topbar,
-body.book-page.is-immersive .book-menu {
+body.book-page.is-immersive .book-menu,
+body.book-page.is-immersive #footer {
     display: none;
 }
 
-.book-figure .book-live .viz-pane-stage,
-.book-figure .viz-pane:fullscreen .viz-pane-stage,
-.book-figure .viz-pane:-webkit-full-screen .viz-pane-stage {
-    flex: 1 1 auto;
-    height: auto;
-    min-height: 0;
-    position: relative;
-}
-
-.book-figure .book-live .viz-pane-stage iframe,
-.book-figure .viz-pane:fullscreen .viz-pane-stage iframe,
-.book-figure .viz-pane:-webkit-full-screen .viz-pane-stage iframe {
-    position: absolute;
+body.book-page.is-immersive .book-doc-pane {
+    position: fixed;
+    z-index: 60;
     inset: 0;
-    display: block;
     width: 100%;
     height: 100%;
-    border: 0;
-    background: #ffffff;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
 }
 
 /* The compact bar itself is shared with Home, Cite, and Licenses
-   (shell.css). An in-flow demonstration scrolls with the chapter, so
-   this bar stays. The in-page cover, used when Fullscreen is refused,
-   is a fixed layer. Hide this bar for that cover so the links do not
-   show through it. */
+   (shell.css). It stays while a demonstration is in the column.
+   The in-page cover, used when Fullscreen is refused, is a fixed
+   layer, so this bar is hidden with the top bar for that cover. */
 body.book-page #footer {
     position: relative;
     z-index: 0;
-}
-
-body.book-page:has(.book-live.is-immersive-pane) #footer {
-    visibility: hidden;
 }
 
 /* Draft chapters only. Chapter 1 does not use this banner. */
