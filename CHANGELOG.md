@@ -49,6 +49,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
 
+## [0.1.13] - 2026-12-03
+
+### Changed
+
+- Book view and the draft PDF rewrite Look so each demonstration describes the still, then the observation, then invites the reader to open the live demonstration from the figure and try something already in that demo. The shared citation is 0.1.13, last updated 3 December 2026.
+
 ## [0.1.12] - 2026-12-03
 
 ### Changed
