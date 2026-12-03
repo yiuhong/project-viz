@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Book view’s contents menu shows each numbered chapter on two lines, breaking after the en dash so the title stays together. Introduction stays one line. The column width and the type size are unchanged. The citation version is unchanged.
+
 - Book view keeps the self-test row current after a jump to that self-test, from the address, from a contents link, and after the jump settles. Scrolling still moves the bar to the section, demonstration, or self-test the reader has reached. The bar no longer lands on the next section. The citation version is unchanged.
 
 - The home featured question keeps a two-line slot, so Previous, the dots, and Next stay in place when a question wraps or the window is resized. The question wording is unchanged. The citation version is unchanged.

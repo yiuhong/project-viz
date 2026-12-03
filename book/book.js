@@ -273,6 +273,30 @@
         return itemNumber(chapter, chapterIndex, sectionIndex, itemIndex) + " " + item[2];
     }
 
+    /* A numbered chapter title breaks after the en dash, so the
+       title stays on the second line instead of hanging under the
+       first words. Introduction and Suggested answers have no dash
+       and stay one line. The space after the dash stays in the link,
+       so the name is still the full title. */
+    function appendChapterMenuTitle(link, title) {
+        var dash = " – ";
+        var at = title.indexOf(dash);
+        var head = at < 0 ? "" : title.slice(0, at);
+        if (!/^Chapter \d+$/.test(head)) {
+            link.textContent = title;
+            return;
+        }
+        link.classList.add("book-menu-chapter-split");
+        var number = document.createElement("span");
+        number.className = "book-menu-chapter-number";
+        number.textContent = head + " – ";
+        var name = document.createElement("span");
+        name.className = "book-menu-chapter-name";
+        name.textContent = title.slice(at + dash.length);
+        link.appendChild(number);
+        link.appendChild(name);
+    }
+
     /* The number stays at the same start as a demonstration number.
        The bookmark follows the word Self-test, then the colon and title.
        The in-page self-test row is a different control and is not built here. */
@@ -369,7 +393,7 @@
             heading.className = "book-menu-chapter";
             var chapterLink = document.createElement("a");
             chapterLink.href = itemHref(chapter.file, chapter.id, onThisPage);
-            chapterLink.textContent = chapter.title;
+            appendChapterMenuTitle(chapterLink, chapter.title);
             if (onThisPage) chapterLink.setAttribute("aria-current", "page");
             heading.appendChild(chapterLink);
             block.appendChild(heading);
@@ -415,7 +439,7 @@
             heading.className = "book-menu-chapter";
             var link = document.createElement("a");
             link.href = itemHref(entry.file, entry.id, onThisPage);
-            link.textContent = entry.title;
+            appendChapterMenuTitle(link, entry.title);
             if (onThisPage) link.setAttribute("aria-current", "page");
             heading.appendChild(link);
             block.appendChild(heading);
@@ -424,7 +448,7 @@
                     var chapterLink = document.createElement("a");
                     chapterLink.className = "book-section-link";
                     chapterLink.href = itemHref(entry.file, chapter.id, true);
-                    chapterLink.textContent = chapter.title;
+                    appendChapterMenuTitle(chapterLink, chapter.title);
                     block.appendChild(chapterLink);
                     var list = document.createElement("ul");
                     chapter.sections.forEach(function (section) {
