@@ -233,6 +233,15 @@
               ]
             },
             {
+              "href": "statistics/null_distribution_of_d.html",
+              "title": "The Null Distribution of D",
+              "description": "Why the null distribution of D, and its critical value, depend only on the sample size and the significance level.",
+              "keywords": "Kolmogorov-Smirnov null distribution of D critical value distribution-free sample size significance level probability integral transform quantile morph sample mean",
+              "tags": [
+                "Simulation"
+              ]
+            },
+            {
               "href": "statistics/chi_square_independence_2x2.html",
               "title": "χ² Roulette: Goodness-of-Fit vs Independence",
               "description": "One 2×2 roulette table, read as a goodness-of-fit test or a test of independence on the same counts.",
