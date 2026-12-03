@@ -242,6 +242,15 @@
               ]
             },
             {
+              "href": "statistics/kolmogorov_smirnov_power_and_pitfalls.html",
+              "title": "Kolmogorov–Smirnov: Power and Pitfalls",
+              "description": "Why a small sample has little power, why a heavy tail barely moves D, and why the usual critical value fails when the reference is fitted from the sample or the scores are tied.",
+              "keywords": "Kolmogorov-Smirnov KS test power pinning effect heavy tails small sample estimated parameters Lilliefors parametric bootstrap discrete Likert ties critical value",
+              "tags": [
+                "Simulation"
+              ]
+            },
+            {
               "href": "statistics/chi_square_independence_2x2.html",
               "title": "χ² Roulette: Goodness-of-Fit vs Independence",
               "description": "One 2×2 roulette table, read as a goodness-of-fit test or a test of independence on the same counts.",

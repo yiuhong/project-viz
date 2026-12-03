@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Kolmogorov–Smirnov: Power and Pitfalls</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_power_and_pitfalls.html">
+    <meta name="description" content="Why a small sample has little power, why a heavy tail barely moves D, and why the usual critical value fails when the reference is fitted from the sample or the scores are tied.">
+    <meta property="og:title" content="Kolmogorov–Smirnov: Power and Pitfalls">
+    <meta property="og:description" content="Why a small sample has little power, why a heavy tail barely moves D, and why the usual critical value fails when the reference is fitted from the sample or the scores are tied.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_power_and_pitfalls.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Kolmogorov–Smirnov: Power and Pitfalls">
+    <meta name="twitter:description" content="Why a small sample has little power, why a heavy tail barely moves D, and why the usual critical value fails when the reference is fitted from the sample or the scores are tied.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/kolmogorov_smirnov_power_and_pitfalls.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+
+<style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    .page-head {
+      margin: 0 0 12px;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .why,
+    .howto {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .note {
+      margin-top: 8px;
+    }
+
+    .page a {
+      color: #000000;
+    }
+
+    .section-switch {
+      margin: 0 0 8px;
+    }
+
+    .section-switch .demo-chip {
+      flex: 1 1 12rem;
+      text-align: center;
+    }
+
+    .viz-section {
+      margin-top: 4px;
+    }
+
+    .lab-2 {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lab-2 .lab-controls {
+      order: -1;
+    }
+
+    .lab-2 + .lab-2 {
+      margin-top: 18px;
+    }
+
+    .lab-figures {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    figure.figure-card,
+    figure.pair-card {
+      margin: 0;
+    }
+
+    .figure-card,
+    .controls-card {
+      padding: 8px 10px 10px;
+    }
+
+    .figure-card h3 {
+      font-size: 1rem;
+      margin: 0 0 4px;
+    }
+
+    .howto {
+      margin: 0 0 4px;
+      font-size: 0.88rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin: 0 0 4px;
+      padding: 0;
+      list-style: none;
+      font-size: 0.78rem;
+    }
+
+    .legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 1.1rem;
+      height: 0.28rem;
+      border-radius: 2px;
+      background: currentColor;
+      flex: 0 0 auto;
+    }
+
+    .swatch-band {
+      height: 0.7rem;
+      background: var(--viz-density-soft);
+      border: 1px solid var(--viz-density);
+    }
+
+    .swatch-gap {
+      width: 0.72rem;
+      height: 0.72rem;
+      border-radius: 2px;
+      background: var(--viz-mean);
+    }
+
+    .swatch-dashed {
+      height: 0;
+      border-top: 2px dashed var(--viz-group-c);
+      background: transparent;
+    }
+
+    .swatch-ref {
+      height: 0;
+      border-top: 2px solid var(--viz-density);
+      background: transparent;
+    }
+
+    .swatch-ref-dash {
+      height: 0;
+      border-top: 2px dashed var(--viz-density);
+      background: transparent;
+    }
+
+    .swatch-sample {
+      background: var(--viz-group-b);
+    }
+
+    .swatch-shift {
+      background: var(--viz-group-a);
+    }
+
+    .swatch-tail {
+      background: var(--viz-group-c);
+    }
+
+    .swatch-power {
+      background: var(--viz-significant);
+    }
+
+    .swatch-fitted {
+      background: var(--viz-residual);
+    }
+
+    .swatch-disc {
+      height: 0;
+      border-top: 2px solid var(--viz-reference);
+      background: transparent;
+    }
+
+    .swatch-null {
+      height: 0;
+      border-top: 2px solid var(--viz-null);
+      background: transparent;
+    }
+
+    .status {
+      margin: 0 0 4px;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plot {
+      min-width: 0;
+    }
+
+    .plot svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .plot svg text {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .metric-row,
+    .power-metrics {
+      display: grid;
+      gap: 6px;
+      margin: 4px 0 0;
+    }
+
+    .metric-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .metric-row-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .power-metrics {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .metric {
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 3px 6px;
+      background: #ffffff;
+      min-width: 0;
+    }
+
+    .metric.is-d {
+      box-shadow: inset 3px 0 0 var(--viz-mean);
+    }
+
+    .metric span,
+    .metric .source {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: normal;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 0;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric .source {
+      margin-top: 2px;
+    }
+
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 14px;
+    }
+
+    .lab-controls .howto {
+      flex: 1 1 100%;
+      margin: 0;
+    }
+
+    .lab-controls .control-block {
+      flex: 1 1 14rem;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .lab-controls .control-block.chips {
+      flex: 2 1 18rem;
+    }
+
+    .lab-controls .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1 1 auto;
+    }
+
+    .control-label {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .slider-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .slider-line label {
+      font-size: 0.92rem;
+      font-weight: bold;
+    }
+
+    .lab-controls input[type="range"] {
+      width: 100%;
+      margin: 2px 0 0;
+    }
+
+    .pair,
+    .break-grid {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      align-items: stretch;
+    }
+
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .break-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pair > .figure-card,
+    .break-grid > .figure-card {
+      min-width: 0;
+    }
+
+    @media (min-width: 861px) {
+      .pair.align-plots,
+      .break-grid {
+        grid-template-rows: auto auto auto auto auto;
+      }
+
+      .pair.align-plots > .figure-card,
+      .break-grid > .figure-card {
+        display: grid;
+        grid-row: span 5;
+        grid-template-rows: subgrid;
+        align-content: stretch;
+      }
+
+      .pair.align-plots > .figure-card > .plot,
+      .break-grid > .figure-card > .plot {
+        min-height: 0;
+      }
+    }
+
+    .section-lede {
+      margin-top: 12px;
+    }
+
+    .why {
+      margin-top: 8px;
+    }
+
+    .fold {
+      margin-top: 12px;
+      padding: 8px 10px 10px;
+    }
+
+    .fold summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .fold-body {
+      padding-top: 8px;
+    }
+
+    .fold-body p {
+      margin: 0 0 8px;
+    }
+
+    .fold-body .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 0.4em 0;
+    }
+
+    @media (max-width: 860px) {
+      .pair,
+      .break-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .metric-row,
+      .metric-row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .power-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+</style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <header class="page-head">
+      <h1>Kolmogorov–Smirnov: Power and Pitfalls</h1>
+      <p class="lede" data-teach="detail">The test rejects when the largest gap D leaves a band around a fully specified continuous reference curve. A small sample, a heavy tail, a curve fitted from the same sample, or tied scores each change what that gap means.</p>
+      <p class="note" data-teach="detail">The <a href="kolmogorov_smirnov.html">Kolmogorov–Smirnov Test</a> shows how D is measured. <a href="null_distribution_of_d.html">The Null Distribution of D</a> shows why, under a fully specified continuous reference, the critical value depends only on the sample size and the significance level.</p>
+    </header>
+
+    <div class="section-switch demo-chip-group" role="tablist" aria-label="Section" data-teach="essential">
+      <button type="button" class="demo-chip is-active" role="tab" id="tab-power" aria-selected="true" data-section="power">Small-sample power</button>
+      <button type="button" class="demo-chip" role="tab" id="tab-pin" aria-selected="false" data-section="pin">Pinning and tails</button>
+      <button type="button" class="demo-chip" role="tab" id="tab-break" aria-selected="false" data-section="break">When the test breaks</button>
+    </div>
+
+    <div class="viz-section" id="power">
+      <div class="lab lab-2">
+        <div class="lab-figures">
+          <div class="pair align-plots">
+            <figure class="figure-card demo-card" data-teach="essential">
+              <h3>Step curve and rejection band</h3>
+              <ul class="legend">
+                <li><i class="swatch swatch-ref"></i> Reference curve</li>
+                <li><i class="swatch swatch-dashed"></i> True curve</li>
+                <li><i class="swatch swatch-sample"></i> Sample step curve</li>
+                <li><i class="swatch swatch-band"></i> Rejection band</li>
+                <li><i class="swatch swatch-gap"></i> Largest gap, D</li>
+              </ul>
+              <p id="power-cdf-status" class="status">Exponential, rate 1, against a uniform curve from 0 to 2.</p>
+              <div class="plot">
+                <svg id="power-cdf" role="img" aria-label="Sample step curve, reference curve, true curve, rejection band, and the largest gap D"></svg>
+              </div>
+              <div class="metric-row">
+                <div class="metric is-d">
+                  <span>D</span>
+                  <strong id="power-d">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Critical value of D, α = 0.05</span>
+                  <strong id="power-crit">—</strong>
+                  <span id="power-crit-source" class="source">Table entry</span>
+                </div>
+                <div class="metric">
+                  <span>Approximate p-value</span>
+                  <strong id="power-p">—</strong>
+                </div>
+              </div>
+            </figure>
+
+            <figure class="figure-card demo-card" data-teach="essential">
+              <h3>Rejection rate</h3>
+              <ul class="legend">
+                <li><i class="swatch swatch-power"></i> Share of samples with D above the critical value</li>
+              </ul>
+              <p id="power-rate-status" class="status">500 trials at each listed sample size.</p>
+              <div class="plot">
+                <svg id="power-curve" role="img" aria-label="Rejection rate across sample size, from 500 trials at each listed n"></svg>
+              </div>
+              <div class="power-metrics" id="power-metrics">
+                <div class="metric"><span>n = 5</span><strong id="power-rate-5">—</strong></div>
+                <div class="metric"><span>n = 10</span><strong id="power-rate-10">—</strong></div>
+                <div class="metric"><span>n = 20</span><strong id="power-rate-20">—</strong></div>
+                <div class="metric"><span>n = 40</span><strong id="power-rate-40">—</strong></div>
+                <div class="metric"><span>n = 80</span><strong id="power-rate-80">—</strong></div>
+                <div class="metric"><span>n = 120</span><strong id="power-rate-120">—</strong></div>
+              </div>
+            </figure>
+          </div>
+        </div>
+
+        <div class="controls-card demo-card lab-controls" data-teach="essential">
+          <p class="howto" data-teach="essential">Choose the true curve and n, then draw.</p>
+          <div class="control-block chips">
+            <span class="control-label" id="power-preset-label">True curve against the reference</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="power-preset-label">
+              <button type="button" class="demo-chip is-active" data-preset="exp_vs_unif" aria-pressed="true">Exponential vs uniform</button>
+              <button type="button" class="demo-chip" data-preset="shifted_norm" aria-pressed="false">Shifted normal</button>
+              <button type="button" class="demo-chip" data-preset="wider_spread" aria-pressed="false">Wider spread</button>
+            </div>
+          </div>
+          <div class="control-block">
+            <div class="slider-line">
+              <label for="power-n">Sample size n</label>
+              <span id="power-n-val" class="demo-value">8</span>
+            </div>
+            <input id="power-n" type="range" min="5" max="60" step="1" value="8">
+          </div>
+          <div class="action-row">
+            <button type="button" class="demo-btn demo-btn-primary" id="power-draw">Draw a sample</button>
+            <button type="button" class="demo-btn demo-btn-primary" id="power-run">Run 500 trials</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="lede section-lede" data-teach="detail">At a small n the rejection band is wide, so a sample from a different curve can still sit inside it. Failing to reject is not evidence that the scores follow the reference curve.</p>
+      <p class="why" data-teach="detail">At α = 0.05 and n = 8 the critical value is 0.454, so the step curve has to miss the reference by nearly half the probability scale. Each point on the rejection-rate curve is 500 samples at that n.</p>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>Critical value at α = 0.05</summary>
+        <div class="fold-body">
+          <p>For n of 10 or less, the critical value is a table entry. For a larger sample it is</p>
+          <p>$$D_{\mathrm{crit}} = \frac{1.3581}{\sqrt{n}+0.12+0.11/\sqrt{n}}.$$</p>
+          <p>The band drawn around the reference curve is that critical value above and below the curve. The step curve leaves the band when D is larger.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="viz-section" id="pin" hidden>
+      <div class="lab lab-2">
+        <div class="lab-figures">
+          <div class="pair align-plots">
+            <figure class="figure-card demo-card" data-teach="essential">
+              <h3>Center shift</h3>
+              <ul class="legend">
+                <li><i class="swatch swatch-ref-dash"></i> Standard normal reference</li>
+                <li><i class="swatch swatch-shift"></i> Sample step curve</li>
+                <li><i class="swatch swatch-gap"></i> Largest gap, D</li>
+                <li id="pin-leg-band-left"><i class="swatch swatch-band"></i> Pinning band</li>
+              </ul>
+              <p id="pin-left-status" class="status">Normal, mean 0.55, against a standard normal curve.</p>
+              <div class="plot">
+                <svg id="pin-left" role="img" aria-label="Center shift: sample step curve against a standard normal reference, with the largest gap D"></svg>
+              </div>
+              <div class="metric-row">
+                <div class="metric is-d">
+                  <span>D</span>
+                  <strong id="pin-left-d">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Observation at D</span>
+                  <strong id="pin-left-x">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Approximate p-value</span>
+                  <strong id="pin-left-p">—</strong>
+                </div>
+              </div>
+            </figure>
+
+            <figure class="figure-card demo-card" data-teach="essential">
+              <h3 id="pin-right-title">Heavy tails</h3>
+              <ul class="legend">
+                <li><i class="swatch swatch-ref-dash"></i> Standard normal reference</li>
+                <li><i class="swatch swatch-tail"></i> Sample step curve</li>
+                <li><i class="swatch swatch-gap"></i> Largest gap, D</li>
+                <li><i class="swatch swatch-null"></i> Score beyond 3</li>
+                <li id="pin-leg-band-right"><i class="swatch swatch-band"></i> Pinning band</li>
+              </ul>
+              <p id="pin-right-status" class="status">Student t, 2.5 degrees of freedom, against a standard normal curve.</p>
+              <div class="plot">
+                <svg id="pin-right" role="img" aria-label="Heavy tails: sample step curve against a standard normal reference, with the largest gap D"></svg>
+              </div>
+              <div class="metric-row">
+                <div class="metric is-d">
+                  <span>D</span>
+                  <strong id="pin-right-d">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Scores beyond 3</span>
+                  <strong id="pin-right-out">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Approximate p-value</span>
+                  <strong id="pin-right-p">—</strong>
+                </div>
+              </div>
+            </figure>
+          </div>
+
+          <figure class="figure-card demo-card" data-teach="essential">
+            <h3>Rejection rate, 300 samples</h3>
+            <ul class="legend">
+              <li><i class="swatch swatch-shift"></i> Center shift</li>
+              <li><i class="swatch swatch-tail"></i> <span id="pin-compare-legend">Student t</span></li>
+            </ul>
+            <p id="pin-compare-status" class="status">Same n, same critical value, two true curves.</p>
+            <div class="plot">
+              <svg id="pin-compare" role="img" aria-label="Rejection rate for a center shift and for a heavy tail, 300 samples each"></svg>
+            </div>
+            <div class="metric-row metric-row-2">
+              <div class="metric">
+                <span>Center shift, mean D</span>
+                <strong id="pin-left-mean">—</strong>
+              </div>
+              <div class="metric">
+                <span id="pin-right-mean-label">Student t, mean D</span>
+                <strong id="pin-right-mean">—</strong>
+              </div>
+            </div>
+          </figure>
+        </div>
+
+        <div class="controls-card demo-card lab-controls" data-teach="essential">
+          <p class="howto" data-teach="essential">Choose the tail case and n, then draw.</p>
+          <div class="control-block chips">
+            <span class="control-label" id="pin-tail-label">Heavy-tail case</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="pin-tail-label">
+              <button type="button" class="demo-chip is-active" data-tail="student_t" aria-pressed="true">Student t</button>
+              <button type="button" class="demo-chip" data-tail="outliers" aria-pressed="false">Outliers</button>
+            </div>
+          </div>
+          <div class="control-block">
+            <div class="slider-line">
+              <label for="pin-n">Sample size n</label>
+              <span id="pin-n-val" class="demo-value">40</span>
+            </div>
+            <input id="pin-n" type="range" min="20" max="100" step="5" value="40">
+          </div>
+          <div class="action-row">
+            <button type="button" class="demo-btn is-active" id="pin-band" aria-pressed="true">Pinning band</button>
+            <button type="button" class="demo-btn demo-btn-primary" id="pin-draw">Draw a pair</button>
+            <button type="button" class="demo-btn demo-btn-primary" id="pin-run">Run 300 trials</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="lede section-lede" data-teach="detail">A cumulative curve is pinned at 0 on the far left and at 1 on the far right. The standard deviation of the step curve, $\sqrt{F(x)(1-F(x))/n}$, is largest near the middle and shrinks in the tails. The pinning band is the reference curve plus and minus 1.96 of those standard deviations.</p>
+      <p class="why" data-teach="detail">A shift of the mean opens a gap near the middle, where the curve is not pinned. A heavy tail, or a few extreme scores, barely moves the step curve. D treats every vertical gap the same. When the tails matter, a check that puts more weight on the tails, or a <a href="q_q_plot.html">Q-Q plot</a>, shows a discrepancy D misses.</p>
+    </div>
+
+    <div class="viz-section" id="break" hidden>
+      <div class="lab lab-2">
+        <div class="lab-figures">
+          <div class="break-grid">
+            <figure class="figure-card demo-card" data-teach="essential">
+              <h3>One normal sample</h3>
+              <ul class="legend">
+                <li><i class="swatch swatch-ref-dash"></i> Known normal curve</li>
+                <li><i class="swatch swatch-fitted"></i> Fitted normal curve</li>
+                <li><i class="swatch swatch-sample"></i> Sample step curve</li>
+              </ul>
+              <p id="fit-one-status" class="status">The fitted curve uses this sample’s mean and spread.</p>
+              <div class="plot">
+                <svg id="fit-one" role="img" aria-label="One normal sample, the known standard normal curve, and the normal curve fitted from that sample"></svg>
+              </div>
+              <div class="metric-row metric-row-2">
+                <div class="metric">
+                  <span>D, known normal curve</span>
+                  <strong id="fit-d-known">—</strong>
+                </div>
+                <div class="metric is-d">
+                  <span>D, fitted normal curve</span>
+                  <strong id="fit-d-est">—</strong>
+                </div>
+              </div>
+            </figure>
+
+            <figure class="figure-card demo-card" data-teach="essential">
+              <h3>Known normal curve</h3>
+              <ul class="legend">
+                <li><i class="swatch swatch-sample"></i> D from 500 samples</li>
+                <li><i class="swatch swatch-null"></i> Critical value</li>
+              </ul>
+              <p id="fit-known-status" class="status">Reference specified before the sample is drawn.</p>
+              <div class="plot">
+                <svg id="fit-hist-known" role="img" aria-label="Histogram of D against the known standard normal curve"></svg>
+              </div>
+              <div class="metric-row">
+                <div class="metric">
+                  <span>Mean D</span>
+                  <strong id="fit-mean-known">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Critical value of D</span>
+                  <strong id="fit-crit-known">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Samples above the critical value</span>
+                  <strong id="fit-rate-known">—</strong>
+                </div>
+              </div>
+            </figure>
+
+            <figure class="figure-card demo-card" data-teach="essential">
+              <h3>Fitted normal curve</h3>
+              <ul class="legend">
+                <li><i class="swatch swatch-fitted"></i> D from the same 500 samples</li>
+                <li><i class="swatch swatch-null"></i> Critical value</li>
+              </ul>
+              <p id="fit-est-status" class="status">Mean and spread estimated from each sample.</p>
+              <div class="plot">
+                <svg id="fit-hist-est" role="img" aria-label="Histogram of D against the normal curve fitted from each sample"></svg>
+              </div>
+              <div class="metric-row">
+                <div class="metric">
+                  <span>Mean D</span>
+                  <strong id="fit-mean-est">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Critical value of D</span>
+                  <strong id="fit-crit-est">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Samples above the critical value</span>
+                  <strong id="fit-rate-est">—</strong>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+
+        <div class="controls-card demo-card lab-controls" data-teach="essential">
+          <p class="howto" data-teach="essential">Choose n, then draw.</p>
+          <div class="control-block chips">
+            <span class="control-label" id="fit-n-label">Sample size n</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="fit-n-label">
+              <button type="button" class="demo-chip" data-n="15" aria-pressed="false">15</button>
+              <button type="button" class="demo-chip is-active" data-n="30" aria-pressed="true">30</button>
+              <button type="button" class="demo-chip" data-n="50" aria-pressed="false">50</button>
+              <button type="button" class="demo-chip" data-n="100" aria-pressed="false">100</button>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="demo-btn demo-btn-primary" id="fit-one-draw">New sample</button>
+            <button type="button" class="demo-btn demo-btn-primary" id="fit-run">Draw 500 samples</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab lab-2">
+        <div class="lab-figures">
+          <div class="pair">
+            <figure class="figure-card demo-card" data-teach="essential">
+              <h3>Discrete scores</h3>
+              <ul class="legend">
+                <li><i class="swatch swatch-tail"></i> Sample step curve</li>
+                <li><i class="swatch swatch-ref-dash"></i> Normal approximation</li>
+                <li><i class="swatch swatch-disc"></i> True discrete curve</li>
+                <li><i class="swatch swatch-gap"></i> Largest gap against the approximation</li>
+              </ul>
+              <p id="disc-status" class="status">Likert scores from 1 to 5. n = 40.</p>
+              <div class="plot">
+                <svg id="disc-cdf" role="img" aria-label="Discrete sample step curve, the true discrete curve, and a normal approximation"></svg>
+              </div>
+            </figure>
+            <figure class="figure-card demo-card" data-teach="essential">
+              <h3>Ties and the usual critical value</h3>
+              <div class="metric-row metric-row-2">
+                <div class="metric">
+                  <span>Tied scores</span>
+                  <strong id="disc-ties">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Largest step</span>
+                  <strong id="disc-jump">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Step if every score differed, 1/n</span>
+                  <strong id="disc-unit">0.025</strong>
+                </div>
+                <div class="metric is-d">
+                  <span>D, normal approximation</span>
+                  <strong id="disc-d">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Approximate p-value</span>
+                  <strong id="disc-p">—</strong>
+                </div>
+                <div class="metric">
+                  <span>Above the critical value, true discrete curve</span>
+                  <strong id="disc-rate">—</strong>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+
+        <div class="controls-card demo-card lab-controls" data-teach="essential">
+          <p class="howto" data-teach="essential">Choose the counts, then draw.</p>
+          <div class="control-block chips">
+            <span class="control-label" id="disc-mode-label">Discrete scores</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="disc-mode-label">
+              <button type="button" class="demo-chip is-active" data-disc="likert" aria-pressed="true">Likert, 1 to 5</button>
+              <button type="button" class="demo-chip" data-disc="poisson" aria-pressed="false">Poisson, rate 3</button>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="demo-btn demo-btn-primary" id="disc-draw">Draw a sample</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="lede section-lede" data-teach="detail">The usual critical value assumes a continuous reference curve that was fully specified before the sample was drawn. Estimating the mean and the spread from the same sample, or feeding it tied scores, breaks that calibration.</p>
+      <p class="why" data-teach="detail">The samples in the first row come from a standard normal curve. Against that known curve, the share above the critical value stays near α = 0.05. If $\mu$ and $\sigma$ are estimated from the same sample, the fitted curve chases the scores and D shrinks, so the standard Kolmogorov–Smirnov p-value is miscalibrated. For normality, the Lilliefors test is the usual remedy. For another distribution, a parametric bootstrap can recalibrate the test.</p>
+      <p class="why" data-teach="detail">Likert scores and Poisson counts pile up on a few integers. Against the true discrete curve, D stays smaller than the continuous critical value expects, and too few samples are rejected. Against a normal approximation, the flat steps miss the smooth curve at every integer, so D is inflated. For discrete counts, <a href="chi_square_goodness_of_fit.html">Pearson’s χ² goodness-of-fit</a> is the check for counts.</p>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>Continuous scores, discrete scores, and a fitted curve</summary>
+        <div class="fold-body">
+          <p>Continuous scores against a fully specified continuous reference are the case the usual critical value is built for. The reference is not estimated from those scores.</p>
+          <p>Discrete scores against that same discrete curve jump at the same integers, so there are fewer places for the step curve to drift. D stays smaller than the continuous critical value expects.</p>
+          <p>Discrete scores against a smooth approximation leave a gap at every integer, whether or not the counts match the curve.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script src="../assets/ks-null-shared.js"></script>
+  <script>
+    var POWER_NS = [5, 10, 20, 40, 80, 120];
+    var EXACT_D05 = [0, 0.975, 0.842, 0.708, 0.624, 0.563, 0.519, 0.483, 0.454, 0.430, 0.409];
+    var LIKERT_CDF = [0.10, 0.30, 0.70, 0.90, 1.00];
+
+    var power = { key: 'exp_vs_unif', n: 8, sample: [], result: null, rates: [], gen: 0 };
+    var pin = {
+      tail: 'student_t', n: 40, band: true,
+      left: [], right: [],
+      leftRate: null, rightRate: null, leftMean: null, rightMean: null,
+      gen: 0, ready: false
+    };
+    var fit = {
+      n: 30, sample: [], known: [], est: [],
+      dCrit: 0, meanKnown: 0, meanEst: 0, rateKnown: 0, rateEst: 0,
+      ready: false, gen: 0
+    };
+    var disc = { mode: 'likert', sample: [], ready: false, rate: null };
+
+    function uniformCDF(x, a, b) {
+      if (x <= a) return 0;
+      if (x >= b) return 1;
+      return (x - a) / (b - a);
+    }
+
+    function randGamma(alpha) {
+      if (alpha < 1) return randGamma(alpha + 1) * Math.pow(Math.random(), 1 / alpha);
+      var d = alpha - 1 / 3;
+      var c = 1 / Math.sqrt(9 * d);
+      while (true) {
+        var x;
+        var v;
+        do {
+          x = randNorm(0, 1);
+          v = 1 + c * x;
+        } while (v <= 0);
+        v = v * v * v;
+        var u = Math.random();
+        if (u < 1 - 0.0331 * (x * x) * (x * x)) return d * v;
+        if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
+      }
+    }
+
+    function randStudentT(df) {
+      var z = randNorm(0, 1);
+      var chi2 = 2 * randGamma(df / 2);
+      return z / Math.sqrt(chi2 / df);
+    }
+
+    function randPoisson(lambda) {
+      var L = Math.exp(-lambda);
+      var k = 0;
+      var p = 1;
+      do {
+        k += 1;
+        p *= Math.random();
+      } while (p > L);
+      return k - 1;
+    }
+
+    function ksCritical05(n) {
+      if (n <= 10) return EXACT_D05[Math.max(1, n)];
+      var root = Math.sqrt(n);
+      return 1.3581 / (root + 0.12 + 0.11 / root);
+    }
+
+    function ksPValue(D, n) {
+      if (D <= 0) return 1;
+      var z = (Math.sqrt(n) + 0.12 + 0.11 / Math.sqrt(n)) * D;
+      if (z < 0.27) return 1;
+      var sum = 0;
+      var k;
+      for (k = 1; k <= 100; k++) {
+        var term = Math.exp(-2 * k * k * z * z);
+        sum += (k % 2 === 1 ? 1 : -1) * term;
+        if (term < 1e-12) break;
+      }
+      return Math.max(0, Math.min(1, 2 * sum));
+    }
+
+    function ksGaps(sorted, cdfFn) {
+      var n = sorted.length;
+      var maxD = -1;
+      var maxX = sorted[0];
+      var maxEmpY = 0;
+      var maxTheoY = 0;
+      var i = 0;
+      while (i < n) {
+        var x = sorted[i];
+        var j = i;
+        while (j + 1 < n && sorted[j + 1] === x) j += 1;
+        var f0 = cdfFn(x);
+        var empLo = i / n;
+        var empHi = (j + 1) / n;
+        var dPlus = Math.abs(empHi - f0);
+        if (dPlus > maxD) {
+          maxD = dPlus;
+          maxX = x;
+          maxEmpY = empHi;
+          maxTheoY = f0;
+        }
+        var dMinus = Math.abs(f0 - empLo);
+        if (dMinus > maxD) {
+          maxD = dMinus;
+          maxX = x;
+          maxEmpY = empLo;
+          maxTheoY = f0;
+        }
+        i = j + 1;
+      }
+      return { D: maxD, maxX: maxX, maxEmpY: maxEmpY, maxTheoY: maxTheoY, sorted: sorted, n: n };
+    }
+
+    function ksOnSample(sample, cdfFn) {
+      var sorted = sample.slice().sort(function (a, b) { return a - b; });
+      var gaps = ksGaps(sorted, cdfFn);
+      gaps.dCrit = ksCritical05(sorted.length);
+      gaps.pVal = ksPValue(gaps.D, sorted.length);
+      gaps.reject = gaps.D > gaps.dCrit;
+      return gaps;
+    }
+
+    function ksD(sample, cdfFn) {
+      var sorted = sample.slice().sort(function (a, b) { return a - b; });
+      return ksGaps(sorted, cdfFn).D;
+    }
+
+    function sampleRejects(n, draw, cdfFn, dCrit) {
+      var sample = new Array(n);
+      var i;
+      for (i = 0; i < n; i++) sample[i] = draw();
+      sample.sort(function (a, b) { return a - b; });
+      return ksGaps(sample, cdfFn).D > dCrit;
+    }
+
+    function meanSd(arr) {
+      var n = arr.length;
+      var sum = 0;
+      var i;
+      for (i = 0; i < n; i++) sum += arr[i];
+      var mean = sum / n;
+      var ss = 0;
+      for (i = 0; i < n; i++) {
+        var d = arr[i] - mean;
+        ss += d * d;
+      }
+      var sd = Math.sqrt(ss / Math.max(1, n - 1));
+      return { mean: mean, sd: sd > 1e-8 ? sd : 1e-8 };
+    }
+
+    function formatP(p) {
+      if (p < 0.0001) return '< 0.0001';
+      return Number(p).toFixed(4);
+    }
+
+    function percent(rate) {
+      return Math.round(rate * 1000) / 10;
+    }
+
+    function percentText(rate) {
+      return percent(rate).toFixed(1) + '%';
+    }
+
+    var POWER_PRESETS = {
+      exp_vs_unif: {
+        status: 'Exponential, rate 1, against a uniform curve from 0 to 2.',
+        draw: function () { return randExp(1); },
+        nullCdf: function (x) { return uniformCDF(x, 0, 2); },
+        trueCdf: function (x) { return expCDF(x, 1); },
+        xMin: -0.2,
+        xMax: 3.5,
+        ticks: [0, 1, 2, 3]
+      },
+      shifted_norm: {
+        status: 'Normal, mean 0.5, spread 1, against a standard normal curve.',
+        draw: function () { return randNorm(0.5, 1); },
+        nullCdf: function (x) { return normCDF(x, 0, 1); },
+        trueCdf: function (x) { return normCDF(x, 0.5, 1); },
+        xMin: -3.2,
+        xMax: 3.8,
+        ticks: [-3, -2, -1, 0, 1, 2, 3]
+      },
+      wider_spread: {
+        status: 'Normal, mean 0, spread 1.6, against a standard normal curve.',
+        draw: function () { return randNorm(0, 1.6); },
+        nullCdf: function (x) { return normCDF(x, 0, 1); },
+        trueCdf: function (x) { return normCDF(x, 0, 1.6); },
+        xMin: -4,
+        xMax: 4,
+        ticks: [-4, -2, 0, 2, 4]
+      }
+    };
+
+    function curvePath(fn, xScale, yScale, xMin, xMax) {
+      var steps = 140;
+      var d = '';
+      var i;
+      for (i = 0; i <= steps; i++) {
+        var x = xMin + (i / steps) * (xMax - xMin);
+        var y = fn(x);
+        if (y < 0) y = 0;
+        if (y > 1) y = 1;
+        d += (i === 0 ? 'M ' : ' L ') + xScale(x).toFixed(2) + ' ' + yScale(y).toFixed(2);
+      }
+      return d;
+    }
+
+    function bandPath(lowerFn, upperFn, xScale, yScale, xMin, xMax) {
+      var steps = 100;
+      var upper = [];
+      var lower = [];
+      var i;
+      for (i = 0; i <= steps; i++) {
+        var x = xMin + (i / steps) * (xMax - xMin);
+        var hi = upperFn(x);
+        var lo = lowerFn(x);
+        if (hi < 0) hi = 0;
+        if (hi > 1) hi = 1;
+        if (lo < 0) lo = 0;
+        if (lo > 1) lo = 1;
+        upper.push(xScale(x).toFixed(2) + ' ' + yScale(hi).toFixed(2));
+        lower.push(xScale(x).toFixed(2) + ' ' + yScale(lo).toFixed(2));
+      }
+      lower.reverse();
+      return 'M ' + upper.join(' L ') + ' L ' + lower.join(' L ') + ' Z';
+    }
+
+    function ecdfPath(sorted, xScale, yScale, xMin, xMax) {
+      var n = sorted.length;
+      if (!n) return '';
+      var idx = 0;
+      while (idx < n && sorted[idx] < xMin) idx += 1;
+      var currY = idx / n;
+      var d = 'M ' + xScale(xMin).toFixed(2) + ' ' + yScale(currY).toFixed(2);
+      while (idx < n && sorted[idx] <= xMax) {
+        var val = sorted[idx];
+        while (idx < n && sorted[idx] === val) idx += 1;
+        var nextY = idx / n;
+        var sx = xScale(val).toFixed(2);
+        d += ' L ' + sx + ' ' + yScale(currY).toFixed(2) + ' L ' + sx + ' ' + yScale(nextY).toFixed(2);
+        currY = nextY;
+      }
+      d += ' L ' + xScale(xMax).toFixed(2) + ' ' + yScale(currY).toFixed(2);
+      return d;
+    }
+
+    function drawFrame(svg, spec) {
+      var c = palette();
+      var W = boxWidth(svg);
+      var padL = spec.padL || 56;
+      var padR = spec.padR || 14;
+      var padT = 12;
+      var plotW = Math.max(140, W - padL - padR);
+      var plotH = spec.plotH || Math.round(Math.max(168, Math.min(240, plotW * 0.5)));
+      var padB = spec.padB != null ? spec.padB : (spec.rug ? 72 : 40);
+      var H = padT + plotH + padB;
+      var plotBottom = padT + plotH;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
+      svg.replaceChildren();
+      svg.appendChild(svgEl('rect', {
+        x: padL, y: padT, width: plotW, height: plotH,
+        fill: '#ffffff', stroke: '#000000', 'stroke-width': 1
+      }));
+      function xScale(x) {
+        return padL + ((x - spec.xMin) / (spec.xMax - spec.xMin)) * plotW;
+      }
+      function yScale(y) {
+        return padT + (1 - (y - spec.yMin) / (spec.yMax - spec.yMin)) * plotH;
+      }
+      (spec.yTicks || []).forEach(function (tick) {
+        var sy = yScale(tick.value);
+        svg.appendChild(svgEl('line', {
+          x1: padL, y1: sy, x2: padL + plotW, y2: sy,
+          stroke: c.ref, 'stroke-width': 1
+        }));
+        svg.appendChild(svgEl('text', {
+          x: padL - 6, y: sy + 4, 'text-anchor': 'end', fill: '#000000', 'font-size': 11
+        }, tick.label));
+      });
+      (spec.xTicks || []).forEach(function (tick) {
+        var sx = xScale(tick.value);
+        if (sx < padL - 0.5 || sx > padL + plotW + 0.5) return;
+        svg.appendChild(svgEl('line', {
+          x1: sx, y1: padT, x2: sx, y2: plotBottom,
+          stroke: c.ref, 'stroke-width': 1
+        }));
+        svg.appendChild(svgEl('text', {
+          x: sx, y: plotBottom + 15, 'text-anchor': 'middle', fill: '#000000', 'font-size': 11
+        }, tick.label));
+      });
+      if (spec.xLabel) {
+        svg.appendChild(svgEl('text', {
+          x: padL + plotW / 2, y: H - 8, 'text-anchor': 'middle',
+          fill: '#000000', 'font-size': 13, 'font-weight': 700
+        }, spec.xLabel));
+      }
+      if (spec.yLabel) {
+        svg.appendChild(svgEl('text', {
+          x: 14, y: padT + plotH / 2, 'text-anchor': 'middle',
+          fill: '#000000', 'font-size': 12, 'font-weight': 700,
+          transform: 'rotate(-90 14 ' + (padT + plotH / 2) + ')'
+        }, spec.yLabel));
+      }
+      var clipId = (svg.id || 'plot') + '-clip';
+      var defs = svgEl('defs');
+      var clip = svgEl('clipPath', { id: clipId });
+      clip.appendChild(svgEl('rect', { x: padL, y: padT, width: plotW, height: plotH }));
+      defs.appendChild(clip);
+      svg.appendChild(defs);
+      var layer = svgEl('g', { 'clip-path': 'url(#' + clipId + ')' });
+      svg.appendChild(layer);
+      return {
+        c: c, svg: svg, layer: layer, W: W, H: H,
+        padL: padL, padT: padT, plotW: plotW, plotH: plotH, plotBottom: plotBottom,
+        xScale: xScale, yScale: yScale, rugTop: plotBottom + 26
+      };
+    }
+
+    function cdfTicks(values) {
+      return values.map(function (v) {
+        return { value: v, label: String(v) };
+      });
+    }
+
+    var CDF_Y = [
+      { value: 0, label: '0' },
+      { value: 0.25, label: '0.25' },
+      { value: 0.5, label: '0.50' },
+      { value: 0.75, label: '0.75' },
+      { value: 1, label: '1' }
+    ];
+
+    function drawGap(frame, res, xMin, xMax) {
+      var x = Math.max(xMin, Math.min(xMax, res.maxX));
+      var gx = frame.xScale(x);
+      var y1 = frame.yScale(res.maxEmpY);
+      var y2 = frame.yScale(res.maxTheoY);
+      frame.layer.appendChild(svgEl('line', {
+        x1: gx, y1: y1, x2: gx, y2: y2, stroke: frame.c.gap, 'stroke-width': 2.5
+      }));
+      frame.layer.appendChild(svgEl('circle', { cx: gx, cy: y1, r: 3.4, fill: frame.c.gap }));
+      frame.layer.appendChild(svgEl('circle', { cx: gx, cy: y2, r: 3.4, fill: frame.c.gap }));
+    }
+
+    function drawRug(frame, sorted, xMin, xMax, colorFn) {
+      var top = frame.rugTop;
+      frame.svg.appendChild(svgEl('text', {
+        x: frame.padL - 6, y: top + 12, 'text-anchor': 'end', fill: '#000000', 'font-size': 11
+      }, 'Scores'));
+      sorted.forEach(function (v) {
+        var rx = frame.xScale(Math.max(xMin, Math.min(xMax, v)));
+        frame.svg.appendChild(svgEl('line', {
+          x1: rx, y1: top, x2: rx, y2: top + 16,
+          stroke: colorFn(v), 'stroke-width': sorted.length > 40 ? 1.2 : 1.7
+        }));
+      });
+    }
+
+    function decisionLine(res) {
+      var relation = res.reject ? 'D exceeds the critical value.' : 'D does not exceed the critical value.';
+      return 'D = ' + res.D.toFixed(3) + '. Critical value ' + res.dCrit.toFixed(3) + '. ' + relation;
+    }
+
+    function drawPowerSample() {
+      var preset = POWER_PRESETS[power.key];
+      var sample = new Array(power.n);
+      var i;
+      for (i = 0; i < power.n; i++) sample[i] = preset.draw();
+      power.sample = sample;
+      power.result = ksOnSample(sample, preset.nullCdf);
+      renderPowerSample();
+    }
+
+    function renderPowerSample() {
+      var preset = POWER_PRESETS[power.key];
+      var res = power.result;
+      if (!res) return;
+      document.getElementById('power-cdf-status').textContent = preset.status + ' ' + decisionLine(res);
+      document.getElementById('power-d').textContent = res.D.toFixed(3);
+      document.getElementById('power-crit').textContent = res.dCrit.toFixed(3);
+      document.getElementById('power-crit-source').textContent = power.n <= 10 ? 'Table entry' : 'Approximated';
+      document.getElementById('power-p').textContent = formatP(res.pVal);
+      var frame = drawFrame(document.getElementById('power-cdf'), {
+        xMin: preset.xMin, xMax: preset.xMax, yMin: 0, yMax: 1,
+        xTicks: cdfTicks(preset.ticks), yTicks: CDF_Y,
+        xLabel: 'Observation', yLabel: 'Cumulative probability', rug: true
+      });
+      var dCrit = res.dCrit;
+      frame.layer.appendChild(svgEl('path', {
+        d: bandPath(
+          function (x) { return preset.nullCdf(x) - dCrit; },
+          function (x) { return preset.nullCdf(x) + dCrit; },
+          frame.xScale, frame.yScale, preset.xMin, preset.xMax
+        ),
+        fill: statsViz.rgba('--viz-density', 0.16),
+        stroke: frame.c.density, 'stroke-width': 1, 'stroke-dasharray': '4 3'
+      }));
+      frame.layer.appendChild(svgEl('path', {
+        d: curvePath(preset.trueCdf, frame.xScale, frame.yScale, preset.xMin, preset.xMax),
+        fill: 'none', stroke: frame.c.amber, 'stroke-width': 2, 'stroke-dasharray': '6 4'
+      }));
+      frame.layer.appendChild(svgEl('path', {
+        d: curvePath(preset.nullCdf, frame.xScale, frame.yScale, preset.xMin, preset.xMax),
+        fill: 'none', stroke: frame.c.density, 'stroke-width': 2.2
+      }));
+      frame.layer.appendChild(svgEl('path', {
+        d: ecdfPath(res.sorted, frame.xScale, frame.yScale, preset.xMin, preset.xMax),
+        fill: 'none', stroke: frame.c.sample, 'stroke-width': 2.4
+      }));
+      drawGap(frame, res, preset.xMin, preset.xMax);
+      drawRug(frame, res.sorted, preset.xMin, preset.xMax, function (v) {
+        return Math.abs(v - res.maxX) < 1e-9 ? frame.c.gap : frame.c.sample;
+      });
+    }
+
+    function renderPowerCurve() {
+      var svg = document.getElementById('power-curve');
+      var frame = drawFrame(svg, {
+        xMin: 0, xMax: 130, yMin: 0, yMax: 100,
+        xTicks: POWER_NS.map(function (n) { return { value: n, label: String(n) }; }),
+        yTicks: [0, 20, 40, 60, 80, 100].map(function (v) { return { value: v, label: String(v) }; }),
+        xLabel: 'Sample size n', yLabel: 'Rejection rate', padB: 72
+      });
+      var rows = power.rates;
+      if (!rows.length) return;
+      var pts = rows.map(function (row) {
+        return frame.xScale(row.n).toFixed(2) + ' ' + frame.yScale(row.rate * 100).toFixed(2);
+      });
+      var base = frame.yScale(0).toFixed(2);
+      frame.layer.appendChild(svgEl('path', {
+        d: 'M ' + frame.xScale(rows[0].n).toFixed(2) + ' ' + base + ' L ' + pts.join(' L ') + ' L ' + frame.xScale(rows[rows.length - 1].n).toFixed(2) + ' ' + base + ' Z',
+        fill: statsViz.rgba('--viz-significant', 0.16)
+      }));
+      frame.layer.appendChild(svgEl('path', {
+        d: 'M ' + pts.join(' L '),
+        fill: 'none', stroke: statsViz.color('--viz-significant'), 'stroke-width': 2.4
+      }));
+      rows.forEach(function (row) {
+        frame.layer.appendChild(svgEl('circle', {
+          cx: frame.xScale(row.n), cy: frame.yScale(row.rate * 100), r: 4,
+          fill: statsViz.color('--viz-significant'), stroke: '#ffffff', 'stroke-width': 1.4
+        }));
+        var slot = document.getElementById('power-rate-' + row.n);
+        if (slot) slot.textContent = percentText(row.rate);
+      });
+    }
+
+    function powerStatus() {
+      return '500 trials at each listed sample size. The live sample uses n = ' + power.n + '.';
+    }
+
+    function runPower() {
+      var gen = ++power.gen;
+      var preset = POWER_PRESETS[power.key];
+      var rows = [];
+      var idx = 0;
+      document.getElementById('power-rate-status').textContent = 'Running 500 trials at each listed sample size.';
+      function step() {
+        if (gen !== power.gen) return;
+        if (idx >= POWER_NS.length) {
+          power.rates = rows;
+          renderPowerCurve();
+          document.getElementById('power-rate-status').textContent = powerStatus();
+          return;
+        }
+        var n = POWER_NS[idx];
+        var dCrit = ksCritical05(n);
+        var rejects = 0;
+        var t;
+        for (t = 0; t < 500; t++) {
+          if (sampleRejects(n, preset.draw, preset.nullCdf, dCrit)) rejects += 1;
+        }
+        rows.push({ n: n, rate: rejects / 500 });
+        idx += 1;
+        power.rates = rows.slice();
+        renderPowerCurve();
+        window.setTimeout(step, 0);
+      }
+      window.setTimeout(step, 0);
+    }
+
+    function sampleShift(n) {
+      var arr = new Array(n);
+      var i;
+      for (i = 0; i < n; i++) arr[i] = randNorm(0.55, 1);
+      return arr;
+    }
+
+    function sampleHeavy(n, tail) {
+      var mode = tail || pin.tail;
+      var arr = new Array(n);
+      var i;
+      if (mode === 'student_t') {
+        for (i = 0; i < n; i++) arr[i] = randStudentT(2.5);
+        return arr;
+      }
+      var nOut = Math.max(2, Math.round(n * 0.1));
+      for (i = 0; i < n; i++) {
+        if (i < nOut) {
+          var sign = (i % 2 === 0) ? 1 : -1;
+          arr[i] = sign * (3.5 + Math.random() * 2);
+        } else {
+          arr[i] = randNorm(0, 1);
+        }
+      }
+      return arr;
+    }
+
+    function standardNormal(x) {
+      return normCDF(x, 0, 1);
+    }
+
+    function tailBlurb() {
+      if (pin.tail === 'student_t') return 'Student t, 2.5 degrees of freedom, against a standard normal curve.';
+      return 'Standard normal scores, with 10% replaced by values from 3.5 to 5.5. Reference: standard normal.';
+    }
+
+    function tailShort() {
+      return pin.tail === 'student_t' ? 'Student t' : 'Outliers';
+    }
+
+    function renderPinPanel(svg, sample, stepColor, markOutliers) {
+      var res = ksOnSample(sample, standardNormal);
+      var xMin = -5;
+      var xMax = 5;
+      var frame = drawFrame(svg, {
+        xMin: xMin, xMax: xMax, yMin: 0, yMax: 1,
+        xTicks: cdfTicks([-4, -2, 0, 2, 4]), yTicks: CDF_Y,
+        xLabel: 'Observation', yLabel: 'Cumulative probability', rug: true
+      });
+      if (pin.band) {
+        frame.layer.appendChild(svgEl('path', {
+          d: bandPath(
+            function (x) {
+              var f = standardNormal(x);
+              return f - 1.96 * Math.sqrt((f * (1 - f)) / res.n);
+            },
+            function (x) {
+              var f = standardNormal(x);
+              return f + 1.96 * Math.sqrt((f * (1 - f)) / res.n);
+            },
+            frame.xScale, frame.yScale, xMin, xMax
+          ),
+          fill: statsViz.rgba('--viz-density', 0.16),
+          stroke: frame.c.density, 'stroke-width': 1
+        }));
+      }
+      frame.layer.appendChild(svgEl('path', {
+        d: curvePath(standardNormal, frame.xScale, frame.yScale, xMin, xMax),
+        fill: 'none', stroke: frame.c.density, 'stroke-width': 2, 'stroke-dasharray': '5 4'
+      }));
+      frame.layer.appendChild(svgEl('path', {
+        d: ecdfPath(res.sorted, frame.xScale, frame.yScale, xMin, xMax),
+        fill: 'none', stroke: stepColor, 'stroke-width': 2.4
+      }));
+      drawGap(frame, res, xMin, xMax);
+      drawRug(frame, res.sorted, xMin, xMax, function (v) {
+        if (markOutliers && Math.abs(v) > 3) return frame.c.nullInk;
+        if (Math.abs(v - res.maxX) < 1e-9) return frame.c.gap;
+        return stepColor;
+      });
+      return res;
+    }
+
+    function renderPin() {
+      if (!pin.left.length || !pin.right.length) return;
+      var showBand = pin.band;
+      document.getElementById('pin-leg-band-left').hidden = !showBand;
+      document.getElementById('pin-leg-band-right').hidden = !showBand;
+      var left = renderPinPanel(document.getElementById('pin-left'), pin.left, statsViz.color('--viz-group-a'), false);
+      var right = renderPinPanel(document.getElementById('pin-right'), pin.right, statsViz.color('--viz-group-c'), true);
+      var outliers = pin.right.filter(function (v) { return Math.abs(v) > 3; }).length;
+      document.getElementById('pin-left-status').textContent = 'Normal, mean 0.55, against a standard normal curve. ' + decisionLine(left);
+      document.getElementById('pin-right-status').textContent = tailBlurb() + ' ' + decisionLine(right);
+      document.getElementById('pin-right-title').textContent = pin.tail === 'student_t' ? 'Heavy tails' : 'Outliers';
+      document.getElementById('pin-left-d').textContent = left.D.toFixed(3);
+      document.getElementById('pin-left-x').textContent = left.maxX.toFixed(2);
+      document.getElementById('pin-left-p').textContent = formatP(left.pVal);
+      document.getElementById('pin-right-d').textContent = right.D.toFixed(3);
+      document.getElementById('pin-right-out').textContent = String(outliers);
+      document.getElementById('pin-right-p').textContent = formatP(right.pVal);
+      renderPinCompare();
+    }
+
+    function renderPinCompare() {
+      var svg = document.getElementById('pin-compare');
+      var rows = [
+        { name: 'Center shift', rate: pin.leftRate, color: statsViz.color('--viz-group-a') },
+        { name: tailShort(), rate: pin.rightRate, color: statsViz.color('--viz-group-c') }
+      ];
+      var c = palette();
+      var W = boxWidth(svg);
+      var padL = 118;
+      var padR = 52;
+      var padT = 8;
+      var rowH = 34;
+      var plotW = Math.max(80, W - padL - padR);
+      var H = padT + rows.length * rowH + 48;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
+      svg.replaceChildren();
+      rows.forEach(function (row, i) {
+        var y = padT + i * rowH + 6;
+        svg.appendChild(svgEl('text', {
+          x: padL - 8, y: y + 16, 'text-anchor': 'end', fill: '#000000', 'font-size': 12
+        }, row.name));
+        svg.appendChild(svgEl('rect', {
+          x: padL, y: y, width: plotW, height: 18,
+          fill: '#ffffff', stroke: c.ref, 'stroke-width': 1
+        }));
+        var rate = row.rate == null ? 0 : row.rate;
+        svg.appendChild(svgEl('rect', {
+          x: padL, y: y, width: Math.max(0, plotW * rate), height: 18, fill: row.color
+        }));
+        svg.appendChild(svgEl('text', {
+          x: padL + plotW + 6, y: y + 14, fill: '#000000', 'font-size': 12
+        }, row.rate == null ? '—' : percentText(row.rate)));
+      });
+      var axisY = padT + rows.length * rowH + 10;
+      [0, 25, 50, 75, 100].forEach(function (tick) {
+        var x = padL + (tick / 100) * plotW;
+        svg.appendChild(svgEl('text', {
+          x: x, y: axisY + 12, 'text-anchor': 'middle', fill: '#000000', 'font-size': 11
+        }, String(tick)));
+      });
+      svg.appendChild(svgEl('text', {
+        x: padL + plotW / 2, y: H - 6, 'text-anchor': 'middle',
+        fill: '#000000', 'font-size': 13, 'font-weight': 700
+      }, 'Rejection rate'));
+      document.getElementById('pin-compare-legend').textContent = tailShort();
+      document.getElementById('pin-right-mean-label').textContent = tailShort() + ', mean D';
+      document.getElementById('pin-left-mean').textContent = pin.leftMean == null ? '—' : pin.leftMean.toFixed(3);
+      document.getElementById('pin-right-mean').textContent = pin.rightMean == null ? '—' : pin.rightMean.toFixed(3);
+      document.getElementById('pin-compare-status').textContent = 'Same n = ' + pin.n + ', same critical value, 300 samples from each true curve.';
+    }
+
+    function drawPinPair() {
+      pin.left = sampleShift(pin.n);
+      pin.right = sampleHeavy(pin.n);
+      renderPin();
+    }
+
+    function runPinTrials() {
+      var gen = ++pin.gen;
+      var n = pin.n;
+      var tail = pin.tail;
+      var dCrit = ksCritical05(n);
+      document.getElementById('pin-compare-status').textContent = 'Running 300 trials at n = ' + n + '.';
+      window.setTimeout(function () {
+        if (gen !== pin.gen) return;
+        var leftRejects = 0;
+        var rightRejects = 0;
+        var leftSum = 0;
+        var rightSum = 0;
+        var t;
+        for (t = 0; t < 300; t++) {
+          var leftD = ksD(sampleShift(n), standardNormal);
+          var rightD = ksD(sampleHeavy(n, tail), standardNormal);
+          leftSum += leftD;
+          rightSum += rightD;
+          if (leftD > dCrit) leftRejects += 1;
+          if (rightD > dCrit) rightRejects += 1;
+        }
+        if (gen !== pin.gen) return;
+        pin.leftRate = leftRejects / 300;
+        pin.rightRate = rightRejects / 300;
+        pin.leftMean = leftSum / 300;
+        pin.rightMean = rightSum / 300;
+        renderPinCompare();
+      }, 30);
+    }
+
+    function clearPinRates() {
+      pin.leftRate = null;
+      pin.rightRate = null;
+      pin.leftMean = null;
+      pin.rightMean = null;
+    }
+
+    function drawFitOne() {
+      var sample = new Array(fit.n);
+      var i;
+      for (i = 0; i < fit.n; i++) sample[i] = randNorm(0, 1);
+      fit.sample = sample;
+      renderFitOne();
+    }
+
+    function renderFitOne() {
+      if (!fit.sample.length) return;
+      var sample = fit.sample;
+      var moments = meanSd(sample);
+      var known = ksOnSample(sample, function (x) { return normCDF(x, 0, 1); });
+      var est = ksOnSample(sample, function (x) { return normCDF(x, moments.mean, moments.sd); });
+      document.getElementById('fit-d-known').textContent = known.D.toFixed(3);
+      document.getElementById('fit-d-est').textContent = est.D.toFixed(3);
+      document.getElementById('fit-one-status').textContent = 'Fitted mean ' + moments.mean.toFixed(2) + ', spread ' + moments.sd.toFixed(2) + '.';
+      var xMin = -3.2;
+      var xMax = 3.2;
+      var frame = drawFrame(document.getElementById('fit-one'), {
+        xMin: xMin, xMax: xMax, yMin: 0, yMax: 1,
+        xTicks: cdfTicks([-3, -2, -1, 0, 1, 2, 3]), yTicks: CDF_Y,
+        xLabel: 'Observation', yLabel: 'Cumulative probability'
+      });
+      frame.layer.appendChild(svgEl('path', {
+        d: curvePath(function (x) { return normCDF(x, 0, 1); }, frame.xScale, frame.yScale, xMin, xMax),
+        fill: 'none', stroke: frame.c.density, 'stroke-width': 2, 'stroke-dasharray': '5 3'
+      }));
+      frame.layer.appendChild(svgEl('path', {
+        d: curvePath(function (x) { return normCDF(x, moments.mean, moments.sd); }, frame.xScale, frame.yScale, xMin, xMax),
+        fill: 'none', stroke: statsViz.color('--viz-residual'), 'stroke-width': 2.2
+      }));
+      frame.layer.appendChild(svgEl('path', {
+        d: ecdfPath(known.sorted, frame.xScale, frame.yScale, xMin, xMax),
+        fill: 'none', stroke: frame.c.sample, 'stroke-width': 2.2
+      }));
+    }
+
+    function renderHist(svg, values, dCrit, xMax, barToken, yTopShared) {
+      var bins = 18;
+      var counts = [];
+      var b;
+      for (b = 0; b < bins; b++) counts.push(0);
+      values.forEach(function (v) {
+        var idx = Math.floor((v / xMax) * bins);
+        if (idx < 0) idx = 0;
+        if (idx >= bins) idx = bins - 1;
+        counts[idx] += 1;
+      });
+      var maxCount = 1;
+      counts.forEach(function (count) { if (count > maxCount) maxCount = count; });
+      var yTop = yTopShared || Math.max(4, Math.ceil(maxCount / 4) * 4);
+      var yTicks = [0, yTop / 2, yTop].map(function (v) {
+        return { value: v, label: String(Math.round(v)) };
+      });
+      var xTicks = [];
+      var steps = 4;
+      var s;
+      for (s = 0; s <= steps; s++) {
+        var val = (s / steps) * xMax;
+        xTicks.push({ value: val, label: val.toFixed(2) });
+      }
+      var frame = drawFrame(svg, {
+        xMin: 0, xMax: xMax, yMin: 0, yMax: yTop,
+        xTicks: xTicks, yTicks: yTicks,
+        xLabel: 'D', yLabel: 'Count'
+      });
+      if (dCrit < xMax) {
+        frame.layer.appendChild(svgEl('rect', {
+          x: frame.xScale(dCrit), y: frame.padT,
+          width: Math.max(0, frame.xScale(xMax) - frame.xScale(dCrit)),
+          height: frame.plotH,
+          fill: statsViz.rgba('--viz-null', 0.12)
+        }));
+        frame.layer.appendChild(svgEl('line', {
+          x1: frame.xScale(dCrit), y1: frame.padT,
+          x2: frame.xScale(dCrit), y2: frame.plotBottom,
+          stroke: frame.c.nullInk, 'stroke-width': 2
+        }));
+      }
+      var binW = xMax / bins;
+      counts.forEach(function (count, index) {
+        var x0 = index * binW;
+        var mid = x0 + binW / 2;
+        var h = (count / yTop) * frame.plotH;
+        var x = frame.xScale(x0);
+        var w = Math.max(1, frame.xScale(x0 + binW) - x - 1.2);
+        frame.layer.appendChild(svgEl('rect', {
+          x: x + 0.6,
+          y: frame.plotBottom - h,
+          width: w,
+          height: h,
+          fill: mid > dCrit ? frame.c.nullInk : statsViz.color(barToken)
+        }));
+      });
+    }
+
+    function renderFitHists() {
+      if (!fit.known.length) return;
+      var xMax = Math.max(fit.dCrit * 1.35, 0.2);
+      fit.known.forEach(function (v) { if (v > xMax) xMax = v; });
+      fit.est.forEach(function (v) { if (v > xMax) xMax = v; });
+      xMax = Math.ceil(xMax * 20) / 20;
+      var bins = 18;
+      var peak = 1;
+      [fit.known, fit.est].forEach(function (values) {
+        var counts = [];
+        var b;
+        for (b = 0; b < bins; b++) counts.push(0);
+        values.forEach(function (v) {
+          var idx = Math.floor((v / xMax) * bins);
+          if (idx < 0) idx = 0;
+          if (idx >= bins) idx = bins - 1;
+          counts[idx] += 1;
+        });
+        counts.forEach(function (count) { if (count > peak) peak = count; });
+      });
+      var yTop = Math.max(4, Math.ceil(peak / 4) * 4);
+      renderHist(document.getElementById('fit-hist-known'), fit.known, fit.dCrit, xMax, '--viz-group-b', yTop);
+      renderHist(document.getElementById('fit-hist-est'), fit.est, fit.dCrit, xMax, '--viz-residual', yTop);
+      document.getElementById('fit-mean-known').textContent = fit.meanKnown.toFixed(3);
+      document.getElementById('fit-mean-est').textContent = fit.meanEst.toFixed(3);
+      document.getElementById('fit-crit-known').textContent = fit.dCrit.toFixed(3);
+      document.getElementById('fit-crit-est').textContent = fit.dCrit.toFixed(3);
+      document.getElementById('fit-rate-known').textContent = percentText(fit.rateKnown);
+      document.getElementById('fit-rate-est').textContent = percentText(fit.rateEst);
+      document.getElementById('fit-known-status').textContent = '500 samples from a standard normal curve. Reference specified before each sample is drawn.';
+      document.getElementById('fit-est-status').textContent = 'The same 500 samples. Mean and spread estimated from each sample.';
+    }
+
+    function runFit() {
+      var gen = ++fit.gen;
+      var n = fit.n;
+      document.getElementById('fit-known-status').textContent = 'Drawing 500 samples at n = ' + n + '.';
+      document.getElementById('fit-est-status').textContent = 'Drawing 500 samples at n = ' + n + '.';
+      window.setTimeout(function () {
+        if (gen !== fit.gen) return;
+        var dCrit = ksCritical05(n);
+        var known = new Array(500);
+        var est = new Array(500);
+        var sumKnown = 0;
+        var sumEst = 0;
+        var aboveKnown = 0;
+        var aboveEst = 0;
+        var t;
+        for (t = 0; t < 500; t++) {
+          var sample = new Array(n);
+          var i;
+          for (i = 0; i < n; i++) sample[i] = randNorm(0, 1);
+          var moments = meanSd(sample);
+          var knownD = ksD(sample, function (x) { return normCDF(x, 0, 1); });
+          var estD = ksD(sample, function (x) { return normCDF(x, moments.mean, moments.sd); });
+          known[t] = knownD;
+          est[t] = estD;
+          sumKnown += knownD;
+          sumEst += estD;
+          if (knownD > dCrit) aboveKnown += 1;
+          if (estD > dCrit) aboveEst += 1;
+        }
+        if (gen !== fit.gen) return;
+        fit.known = known;
+        fit.est = est;
+        fit.dCrit = dCrit;
+        fit.meanKnown = sumKnown / 500;
+        fit.meanEst = sumEst / 500;
+        fit.rateKnown = aboveKnown / 500;
+        fit.rateEst = aboveEst / 500;
+        fit.ready = true;
+        renderFitHists();
+        drawFitOne();
+      }, 30);
+    }
+
+    function sampleLikert() {
+      var u = Math.random();
+      var i;
+      for (i = 0; i < LIKERT_CDF.length; i++) {
+        if (u <= LIKERT_CDF[i]) return i + 1;
+      }
+      return 5;
+    }
+
+    function likertCDF(x) {
+      var k = Math.floor(x);
+      if (k < 1) return 0;
+      if (k >= 5) return 1;
+      return LIKERT_CDF[k - 1];
+    }
+
+    function poissonCDF(x, lambda) {
+      var k = Math.floor(x);
+      if (k < 0) return 0;
+      var sum = 0;
+      var term = Math.exp(-lambda);
+      var i;
+      for (i = 0; i <= k; i++) {
+        if (i > 0) term *= lambda / i;
+        sum += term;
+      }
+      return Math.min(1, sum);
+    }
+
+    function discreteKS(sample, cdfFn, support) {
+      var n = sample.length;
+      var counts = {};
+      sample.forEach(function (v) {
+        counts[v] = (counts[v] || 0) + 1;
+      });
+      var keys = support.slice();
+      Object.keys(counts).forEach(function (key) {
+        var num = Number(key);
+        if (keys.indexOf(num) === -1) keys.push(num);
+      });
+      keys.sort(function (a, b) { return a - b; });
+      var cum = 0;
+      var maxD = 0;
+      keys.forEach(function (k) {
+        cum += counts[k] || 0;
+        var diff = Math.abs(cum / n - cdfFn(k));
+        if (diff > maxD) maxD = diff;
+      });
+      return maxD;
+    }
+
+    function discSpec() {
+      if (disc.mode === 'likert') {
+        return {
+          status: 'Likert scores from 1 to 5. n = 40.',
+          draw: sampleLikert,
+          cdf: likertCDF,
+          support: [1, 2, 3, 4, 5],
+          jumps: [1, 2, 3, 4, 5],
+          mu: 3,
+          sd: Math.sqrt(1.2),
+          xMin: 0.2,
+          xMax: 5.8,
+          ticks: [1, 2, 3, 4, 5]
+        };
+      }
+      return {
+        status: 'Poisson counts, rate 3. n = 40.',
+        draw: function () { return randPoisson(3); },
+        cdf: function (x) { return poissonCDF(x, 3); },
+        support: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        jumps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        mu: 3,
+        sd: Math.sqrt(3),
+        xMin: -0.5,
+        xMax: 12.5,
+        ticks: [0, 3, 6, 9, 12]
+      };
+    }
+
+    function renderDisc() {
+      var spec = discSpec();
+      var sample = disc.sample;
+      if (!sample.length) return;
+      var cont = function (x) { return normCDF(x, spec.mu, spec.sd); };
+      var res = ksOnSample(sample, cont);
+      var freq = {};
+      sample.forEach(function (v) { freq[v] = (freq[v] || 0) + 1; });
+      var maxFreq = 0;
+      var tied = 0;
+      Object.keys(freq).forEach(function (key) {
+        if (freq[key] > maxFreq) maxFreq = freq[key];
+        if (freq[key] > 1) tied += freq[key];
+      });
+      document.getElementById('disc-status').textContent = spec.status + ' ' + decisionLine(res);
+      document.getElementById('disc-ties').textContent = tied + ' of 40';
+      document.getElementById('disc-jump').textContent = (maxFreq / 40).toFixed(3);
+      document.getElementById('disc-d').textContent = res.D.toFixed(3);
+      document.getElementById('disc-p').textContent = formatP(res.pVal);
+      document.getElementById('disc-rate').textContent = disc.rate == null ? '—' : percentText(disc.rate) + ' of 300';
+      var frame = drawFrame(document.getElementById('disc-cdf'), {
+        xMin: spec.xMin, xMax: spec.xMax, yMin: 0, yMax: 1,
+        xTicks: cdfTicks(spec.ticks), yTicks: CDF_Y,
+        xLabel: 'Observation', yLabel: 'Cumulative probability', plotH: 220
+      });
+      frame.layer.appendChild(svgEl('path', {
+        d: curvePath(cont, frame.xScale, frame.yScale, spec.xMin, spec.xMax),
+        fill: 'none', stroke: frame.c.density, 'stroke-width': 2.2, 'stroke-dasharray': '5 4'
+      }));
+      var prevY = spec.cdf(Math.floor(spec.xMin));
+      var path = 'M ' + frame.xScale(spec.xMin).toFixed(2) + ' ' + frame.yScale(prevY).toFixed(2);
+      spec.jumps.forEach(function (k) {
+        var nextY = spec.cdf(k);
+        var sx = frame.xScale(k).toFixed(2);
+        path += ' L ' + sx + ' ' + frame.yScale(prevY).toFixed(2) + ' L ' + sx + ' ' + frame.yScale(nextY).toFixed(2);
+        prevY = nextY;
+      });
+      path += ' L ' + frame.xScale(spec.xMax).toFixed(2) + ' ' + frame.yScale(Math.min(1, prevY)).toFixed(2);
+      frame.layer.appendChild(svgEl('path', {
+        d: path, fill: 'none', stroke: statsViz.color('--viz-reference'), 'stroke-width': 2.2
+      }));
+      frame.layer.appendChild(svgEl('path', {
+        d: ecdfPath(res.sorted, frame.xScale, frame.yScale, spec.xMin, spec.xMax),
+        fill: 'none', stroke: statsViz.color('--viz-group-c'), 'stroke-width': 2.6
+      }));
+      drawGap(frame, res, spec.xMin, spec.xMax);
+    }
+
+    function drawDisc() {
+      var spec = discSpec();
+      var sample = new Array(40);
+      var i;
+      for (i = 0; i < 40; i++) sample[i] = spec.draw();
+      disc.sample = sample;
+      var dCrit = ksCritical05(40);
+      var rejects = 0;
+      var t;
+      for (t = 0; t < 300; t++) {
+        var trial = new Array(40);
+        for (i = 0; i < 40; i++) trial[i] = spec.draw();
+        if (discreteKS(trial, spec.cdf, spec.support) > dCrit) rejects += 1;
+      }
+      disc.rate = rejects / 300;
+      disc.ready = true;
+      renderDisc();
+    }
+
+    function showSection(id) {
+      document.querySelectorAll('.viz-section').forEach(function (section) {
+        section.hidden = section.id !== id;
+      });
+      document.querySelectorAll('.section-switch .demo-chip').forEach(function (btn) {
+        var on = btn.getAttribute('data-section') === id;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      requestAnimationFrame(function () {
+        if (id === 'power') {
+          renderPowerSample();
+          if (power.rates.length) renderPowerCurve();
+        }
+        if (id === 'pin') {
+          if (!pin.ready) {
+            pin.ready = true;
+            drawPinPair();
+            runPinTrials();
+          } else {
+            renderPin();
+          }
+        }
+        if (id === 'break') {
+          if (!fit.ready) runFit();
+          else {
+            renderFitOne();
+            renderFitHists();
+          }
+          if (!disc.ready) drawDisc();
+          else renderDisc();
+        }
+      });
+    }
+
+    function redrawVisible() {
+      var powerSection = document.getElementById('power');
+      var pinSection = document.getElementById('pin');
+      var breakSection = document.getElementById('break');
+      if (powerSection && !powerSection.hidden) {
+        renderPowerSample();
+        if (power.rates.length) renderPowerCurve();
+      }
+      if (pinSection && !pinSection.hidden && pin.left.length) renderPin();
+      if (breakSection && !breakSection.hidden) {
+        if (fit.sample.length) renderFitOne();
+        if (fit.known.length) renderFitHists();
+        if (disc.sample.length) renderDisc();
+      }
+    }
+
+    function init() {
+      document.querySelectorAll('.section-switch .demo-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showSection(btn.getAttribute('data-section'));
+        });
+      });
+      document.querySelectorAll('[data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          power.key = btn.getAttribute('data-preset');
+          setPressed('[data-preset]', function (b) { return b === btn; });
+          drawPowerSample();
+          runPower();
+        });
+      });
+      bindSlider('power-n', function (event) {
+        power.n = parseInt(event.target.value, 10);
+        document.getElementById('power-n-val').textContent = String(power.n);
+        document.getElementById('power-rate-status').textContent = power.rates.length ? powerStatus() : '500 trials at each listed sample size.';
+        drawPowerSample();
+      });
+      document.getElementById('power-draw').addEventListener('click', drawPowerSample);
+      document.getElementById('power-run').addEventListener('click', runPower);
+
+      document.querySelectorAll('[data-tail]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          pin.tail = btn.getAttribute('data-tail');
+          setPressed('[data-tail]', function (b) { return b === btn; });
+          clearPinRates();
+          drawPinPair();
+          runPinTrials();
+        });
+      });
+      bindSlider('pin-n', function (event) {
+        pin.n = parseInt(event.target.value, 10);
+        document.getElementById('pin-n-val').textContent = String(pin.n);
+        clearPinRates();
+        drawPinPair();
+      });
+      document.getElementById('pin-n').addEventListener('change', runPinTrials);
+      document.getElementById('pin-band').addEventListener('click', function () {
+        pin.band = !pin.band;
+        var btn = document.getElementById('pin-band');
+        btn.classList.toggle('is-active', pin.band);
+        btn.setAttribute('aria-pressed', pin.band ? 'true' : 'false');
+        if (pin.left.length) renderPin();
+      });
+      document.getElementById('pin-draw').addEventListener('click', drawPinPair);
+      document.getElementById('pin-run').addEventListener('click', runPinTrials);
+
+      document.querySelectorAll('[data-n]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          fit.n = parseInt(btn.getAttribute('data-n'), 10);
+          setPressed('[data-n]', function (b) { return b === btn; });
+          runFit();
+        });
+      });
+      document.getElementById('fit-one-draw').addEventListener('click', drawFitOne);
+      document.getElementById('fit-run').addEventListener('click', runFit);
+
+      document.querySelectorAll('[data-disc]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          disc.mode = btn.getAttribute('data-disc');
+          setPressed('[data-disc]', function (b) { return b === btn; });
+          drawDisc();
+        });
+      });
+      document.getElementById('disc-draw').addEventListener('click', drawDisc);
+
+      drawPowerSample();
+      runPower();
+      watchPlots(redrawVisible);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  </script>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>

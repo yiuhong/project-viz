@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Kolmogorov–Smirnov: Power and Pitfalls (`statistics/kolmogorov_smirnov_power_and_pitfalls.html`) shows why a small sample has little power, why a heavy tail barely moves D, and why the usual critical value fails when the reference is fitted from the sample or the scores are tied. When the mean and the spread are estimated from the same normal sample, the page names the Lilliefors test as the usual remedy, and a parametric bootstrap for another distribution. The citation version is unchanged.
+
 - Button conventions for statistics demonstrations live in [`docs/button-conventions.md`](docs/button-conventions.md). A current mode, page, section, preset, or toggle uses `.demo-chip.is-active` or `.demo-btn.is-active` and stays black on hover and focus. `.demo-btn-primary` is a command and may invert. The citation version is unchanged.
 
 - The Null Distribution of D (`statistics/null_distribution_of_d.html`) shows why, under the null, the distribution of D and its critical value depend only on the sample size and the significance level, for a fully specified continuous reference curve. The citation version is unchanged.
