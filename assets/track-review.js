@@ -1,5 +1,5 @@
 /*
- * Ten-question review for a Guided Track other than Shape and pictures.
+ * Section self-test other than Shape and pictures.
  * The questions, the score, the review, Try again, and the completion
  * card follow statistics/shape_and_pictures_review.html. Question 1 in
  * Learn opens with one sentence about the completion card. That page
@@ -29,8 +29,22 @@
          * is the only record.
          */
 
+        var TOTAL = config.questions.length;
         var PASS = 8;
-        var OPENING_NOTE = "Score 8 or more out of 10 to get a bookmark you can download.";
+        var COUNT_WORDS = [
+            "zero", "one", "two", "three", "four", "five", "six",
+            "seven", "eight", "nine", "ten", "eleven", "twelve"
+        ];
+        var OPENING_NOTE = "Score " + PASS + " or more out of " + TOTAL + " to get a bookmark you can download.";
+
+        function countWord(n) {
+            if (n >= 0 && n < COUNT_WORDS.length) return COUNT_WORDS[n];
+            return String(n);
+        }
+
+        function allQuestionsHint() {
+            return "Answer all " + countWord(TOTAL) + " questions to see the score.";
+        }
         var MONTHS = [
             "January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December"
@@ -139,7 +153,7 @@
         }
 
         function scoreText() {
-            return score() + " out of 10";
+            return score() + " out of " + TOTAL;
         }
 
         /*
@@ -224,9 +238,9 @@
 
         /*
          * Try again shows on the score and on the last review
-         * item (Review 10 of 10). Earlier review items and the
-         * questions do not show it. The button stays in the bar
-         * either way, so Previous and Next do not move.
+         * item. Earlier review items and the questions do not
+         * show it. The button stays in the bar either way, so
+         * Previous and Next do not move.
          */
         function tryAgainHere() {
             return cursor === SCORE || cursor === REVIEW + LAST;
@@ -268,7 +282,7 @@
                     var note = addText(body, "p", "opening-note", OPENING_NOTE);
                     note.setAttribute("data-teach", "detail");
                 }
-                stepHeading(body, "Question " + (index + 1) + " of 10", live);
+                stepHeading(body, "Question " + (index + 1) + " of " + TOTAL, live);
                 var field = el("fieldset", { "class": "ask" });
                 var legend = el("legend");
                 legend.textContent = item.stem;
@@ -334,10 +348,10 @@
          * height covers that sheet.
          */
         function fillScore(parent, lines, live) {
-            var n = live ? score() : 10;
+            var n = live ? score() : TOTAL;
             mount(parent, "Next", function (body) {
                 stepHeading(body, "Score", live);
-                var number = addText(body, "p", "score", n + " out of 10");
+                var number = addText(body, "p", "score", n + " out of " + TOTAL);
                 if (live) number.setAttribute("aria-live", "polite");
                 if (n >= PASS) {
                     body.appendChild(completionCard(
@@ -358,8 +372,8 @@
         function fillReview(parent, index, picked, live) {
             mount(parent, "Next", function (body) {
                 var item = QUESTIONS[index];
-                stepHeading(body, "Review " + (index + 1) + " of 10", live);
-                addText(body, "p", "score-line", "Score: " + (live ? scoreText() : "10 out of 10"));
+                stepHeading(body, "Review " + (index + 1) + " of " + TOTAL, live);
+                addText(body, "p", "score-line", "Score: " + (live ? scoreText() : TOTAL + " out of " + TOTAL));
                 addText(body, "p", "review-stem", item.stem);
                 if (picked === item.answer) {
                     body.appendChild(answerBlock("correct", "YOUR ANSWER IS CORRECT", item.choices[picked]));
@@ -422,7 +436,7 @@
                     "quiz",
                     q,
                     null,
-                    "Answer all ten questions to see the score."
+                    allQuestionsHint()
                 );
                 addSizer("quiz", q, null, "", true);
                 for (i = 0; i < QUESTIONS[q].choices.length; i++) {
@@ -449,7 +463,7 @@
             var hint = review.querySelector("[data-role='hint']");
             var message = "";
             if (cursor === LAST && selections[cursor] != null && !allAnswered()) {
-                message = "Answer all ten questions to see the score.";
+                message = allQuestionsHint();
             }
             if (hint) {
                 hint.hidden = !message;

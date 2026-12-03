@@ -421,7 +421,7 @@
     {
       "id": "from-chi-square-to-goodness-of-fit",
       "title": "From chi-square to goodness-of-fit",
-      "summary": "This path is for the chi-square curve, the goodness-of-fit test that uses it, and the same formula read as a test of independence. By the end you can read that curve as a sum of squared standard normals, see the sum as squared distance from a bullseye, follow a count from a z score to Pearson’s statistic, test observed counts against the counts a known model expects, and tell that reading from one whose expected counts come from the sample margins. A short review then asks ten questions on that sum. The track ends after the review.",
+      "summary": "This path is for the chi-square curve, the goodness-of-fit test that uses it, and the same formula read as a test of independence. By the end you can read that curve as a sum of squared standard normals, see the sum as squared distance from a bullseye, follow a count from a z score to Pearson’s statistic, test observed counts against the counts a known model expects, and tell that reading from one whose expected counts come from the sample margins. A short review then asks twelve questions on that sum. The track ends after the review.",
       "steps": [
         {
           "href": "statistics/chi_square_distribution.html",
@@ -502,10 +502,10 @@
         {
           "href": "statistics/from_chi_square_to_goodness_of_fit_review.html",
           "title": "Self-test: From chi-square to goodness-of-fit",
-          "connectionTitle": "Ten questions on the chi-square sum",
+          "connectionTitle": "Twelve questions on the chi-square sum",
           "closingHeading": "The review, then the track ends",
-          "note": "The five demonstrations are done. A chi-square curve is a sum of squared standard normals, and the degrees of freedom are how many squares went in. One square spikes at zero, and further squares move the curve to the right. Give each axis its own spread and the sum is squared distance from a bullseye. A category count can be scaled into a z, and Pearson’s cell is (O − E)² / E. The cells add to a goodness-of-fit statistic with k − 1 degrees of freedom when the model’s probabilities are known. Past the critical value, the counts are surprising if that model is true. The same sum is a test of independence when the expected counts come from the sample margins. The page after this note asks ten questions on that sum.",
-          "demoDescription": "Ten questions from this track. The questions are in Learn.",
+          "note": "The five demonstrations are done. A chi-square curve is a sum of squared standard normals, and the degrees of freedom are how many squares went in. One square spikes at zero, and further squares move the curve to the right. Give each axis its own spread and the sum is squared distance from a bullseye. A category count can be scaled into a z, and Pearson’s cell is (O − E)² / E. The cells add to a goodness-of-fit statistic with k − 1 degrees of freedom when the model’s probabilities are known. Past the critical value, the counts are surprising if that model is true. The same sum is a test of independence when the expected counts come from the sample margins. The page after this note asks twelve questions on that sum.",
+          "demoDescription": "Twelve questions from this track. The questions are in Learn.",
           "formulae": [
             "χ²_ν = Z₁² + … + Z_ν² — a chi-square value is this sum of squared standard normals. ν is how many squares, and each Z is one standard normal.",
             "equal spreads: Q = σ² χ²_ν — when every axis has the same spread, the distance is that variance times a standard chi-square. σ² is the shared variance, and ν is how many axes.",

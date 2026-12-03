@@ -81,6 +81,8 @@ NUMBER_WORDS = (
     "Eight",
     "Nine",
     "Ten",
+    "Eleven",
+    "Twelve",
 )
 INDENT = "    "
 BLOCK_RE = re.compile(r"[ \t]*<!-- site-share -->.*?<!-- /site-share -->\n?", re.S)
