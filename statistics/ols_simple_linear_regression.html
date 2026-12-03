@@ -3336,7 +3336,7 @@
         const challengeBtn = document.getElementById("btnChallenge");
         const box = document.getElementById("challengeBox");
         const result = document.getElementById("challengeResult");
-        if (challengeBtn) challengeBtn.classList.remove("demo-btn-primary");
+        if (challengeBtn) challengeBtn.classList.remove("is-active");
         if (box) {
           box.classList.remove("visible");
           const title = box.querySelector(".challenge-title");
@@ -3363,7 +3363,7 @@
         stopGradTimer();
         clearGdTrail();
         state.challengeMode = !state.challengeMode;
-        btnChallenge.classList.toggle("demo-btn-primary", state.challengeMode);
+        btnChallenge.classList.toggle("is-active", state.challengeMode);
         challengeBox.classList.toggle("visible", state.challengeMode);
         challengeResult.textContent = "";
         const challengeTitle = challengeBox.querySelector(".challenge-title");
@@ -3380,7 +3380,7 @@
         const st = state.stats;
         const eff = Math.min(100, (st.SSE_OLS / Math.max(1e-6, st.candSSE)) * 100);
         state.challengeMode = false;
-        btnChallenge.classList.remove("demo-btn-primary");
+        btnChallenge.classList.remove("is-active");
         challengeBox.querySelector(".challenge-title").textContent = "Challenge result";
         document.getElementById("chkShowOLSLine").checked = true;
         challengeResult.textContent =

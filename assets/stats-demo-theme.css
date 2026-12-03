@@ -144,12 +144,16 @@
 }
 
 .demo-btn-primary,
-.demo-chip.is-active {
+.demo-chip.is-active,
+.demo-btn.is-active {
     background: #000000 !important;
     border-color: #000000 !important;
     color: #ffffff !important;
 }
 
+/* .demo-btn-primary is a command and inverts on hover.
+   .demo-chip.is-active and .demo-btn.is-active are the current
+   mode and stay black. See docs/button-conventions.md. */
 .demo-btn-primary:hover {
     background: #ffffff !important;
     color: #000000 !important;
@@ -157,7 +161,10 @@
 
 .demo-chip.is-active:hover,
 .demo-chip.is-active:focus,
-.demo-chip.is-active:focus-visible {
+.demo-chip.is-active:focus-visible,
+.demo-btn.is-active:hover,
+.demo-btn.is-active:focus,
+.demo-btn.is-active:focus-visible {
     background: #000000 !important;
     color: #ffffff !important;
 }
