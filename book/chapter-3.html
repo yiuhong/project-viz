@@ -88,7 +88,7 @@
 <h3>z-Distribution vs t-Distribution</h3>
 <p class="book-subhead">Estimated spread, heavier tails</p>
 <p class="book-label">Why</p>
-<p>When a mean is compared against a known standard deviation, a <em class="key-term">z curve</em> is the usual reference. In practice that standard deviation is almost always estimated from the same data, and the extra uncertainty shows up as heavier tails than z.</p>
+<p>A sampling spread is often written with a known standard deviation in it. When a mean is compared against a known standard deviation, a <em class="key-term">z curve</em> is the usual reference. In practice that standard deviation is almost always estimated from the same data, and the extra uncertainty shows up as heavier tails than z. Using the known-spread curve anyway treats an estimate as if it were known, and the tails are then too light for the claim.</p>
 <p class="book-label">How</p>
 <p>When that estimate of the spread comes out small, the statistic is pushed farther into the tail. Those tails are heavier still in a small sample; that wider curve is the <em class="key-term">t distribution</em>, and it is the reference you will use for the two comparisons that follow. The degrees of freedom are n − 1, one less than the sample size, because the spread was estimated from the same sample.</p>
 <p class="book-label">Key points</p>
@@ -98,7 +98,7 @@
 <li><span class="connection-formula-line">$$\mathrm{df} = n - 1$$</span><span class="connection-gloss-line">degrees of freedom for this one sample.</span><span class="connection-symbols-line">n is the sample size.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>A small sample. The z curve uses a known spread. The t curve uses a spread estimated from the data, and its tails are heavier.</p>
+<p>The figure draws both references for a small sample. The z curve uses a known spread. The t curve uses a spread estimated from the data, and its tails are heavier. The heavier tails are why the same distance from the center is less surprising once the spread has been estimated.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/z_distribution_vs_t_distribution.html">
 <span class="book-still-media">
@@ -121,9 +121,9 @@
 <h3>Independent Samples t-Test</h3>
 <p class="book-subhead">Two groups that do not share people</p>
 <p class="book-label">Why</p>
-<p>One common comparison is two groups that do not share people — each person is in one group only. An <em class="key-term">independent-samples t-test</em> asks whether the two group means differ by more than you would expect from the spread within the groups, using a t curve whose standard error combines those two spreads.</p>
+<p>The reference now has heavier tails, because the spread was estimated. One common comparison is two groups that do not share people — each person is in one group only. An <em class="key-term">independent-samples t-test</em> asks whether the two group means differ by more than you would expect from the spread within the groups, using a t curve whose standard error combines those two spreads. You use it when the people are separate, so person-to-person differences stay inside those spreads rather than being set aside.</p>
 <p class="book-label">How</p>
-<p>The standard error is how widely the difference between two sample means spreads from sample to sample. The <em class="key-term">pooled variance</em> is one spread for both groups, each group variance weighted by one less than its sample size. The statistic is the gap between the two means, divided by that standard error.</p>
+<p>The standard error is how widely the difference between two sample means spreads from sample to sample. The <em class="key-term">pooled variance</em> is one spread for both groups, each group variance weighted by one less than its sample size. The statistic is the gap between the two means, divided by that standard error. A large gap is not yet a large statistic if the groups are wide, which is why the spread within the groups is in the denominator.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$t = \frac{\bar{X}_1 - \bar{X}_2}{\mathrm{SE}}$$</span><span class="connection-gloss-line">how far the two means stand apart, in standard errors.</span><span class="connection-symbols-line">X̄₁ and X̄₂ are the group means, and SE is the standard error of their difference.</span></li>
@@ -131,7 +131,7 @@
 <li><span class="connection-formula-line">$$s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}$$</span><span class="connection-gloss-line">the pooled variance, the two group spreads combined.</span><span class="connection-symbols-line">s₁² and s₂² are the group variances, and n₁ and n₂ are the sample sizes.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>(a) is two groups that do not share people, each with its own mean. (b) is the differences of those means, repeated, as a pile.</p>
+<p>The figure separates the groups from the sampling pile. (a) is two groups that do not share people, each with its own mean, so the comparison is the gap between those means. (b) is the differences of those means, repeated, as a pile. The pile is what the t curve stands in for: how widely that gap moves from sample to sample.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/independent_t_test_simulation.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -163,7 +163,7 @@
 <h3>Paired Sample t-Test</h3>
 <p class="book-subhead">One difference per person</p>
 <p class="book-label">Why</p>
-<p>In a <em class="key-term">paired design</em>, the two scores from each person become one difference. That removes person-to-person variation before the mean difference is set against a t curve. The section ends here: the same family of reference curve, and two designs for which scores enter the comparison.</p>
+<p>In a <em class="key-term">paired design</em>, the two scores from each person become one difference. That removes person-to-person variation before the mean difference is set against a t curve. An independent comparison would leave those person-to-person differences inside the spread, so a real change can be hard to see. Pairing is used when the two scores belong to the same person, as a pre score and a post score do, and the question is the mean change. The section ends here: the same family of reference curve, and two designs for which scores enter the comparison.</p>
 <p class="book-label">How</p>
 <p>Each person contributes one change, the later score minus the earlier score. The mean of those changes is set against a t curve, for a hypothesised change of zero. The degrees of freedom are n − 1, one less than the number of pairs, because the mean difference was estimated from those pairs.</p>
 <p class="book-label">Key points</p>
@@ -173,7 +173,7 @@
 <li><span class="connection-formula-line">$$\mathrm{df} = n - 1$$</span><span class="connection-gloss-line">degrees of freedom, one less than the number of pairs.</span><span class="connection-symbols-line">n is how many pairs.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>(a) is one difference for each person, from a pre score to a post score. (b) is the means of those paired differences, repeated, as a pile.</p>
+<p>The figure follows the paired comparison from the people to the sampling pile. (a) is one difference for each person, from a pre score to a post score, so each person’s own level is already subtracted. (b) is the means of those paired differences, repeated, as a pile. The test asks where the mean of those differences sits, not where the raw scores sit.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/paired_t_test_simulation.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -196,6 +196,10 @@
 <p class="book-check-title">Check 3</p>
 <ol class="book-check"><li>In a paired design, what does each person contribute, and what does that remove before the test?</li><li>Why are the degrees of freedom one less than the number of pairs?</li></ol>
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-3">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The section has earned two ways to compare means once the spread is estimated: two groups that do not share people, and one difference per person. What is still open is the chance of detecting a real difference when one is there. The next section takes up that chance, and how it grows with the effect and with the sample.</p>
+</div>
 </section>
 <a class="book-selftest" id="self-test-t-test" href="../statistics/t_test_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: t-test</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
@@ -206,7 +210,7 @@
 <h3>Statistical Power</h3>
 <p class="book-subhead">The chance of detecting a real effect</p>
 <p class="book-label">Why</p>
-<p>H₀, the <em class="key-term">null</em>, is the claim that there is no effect. H₁, the alternative, is the claim that there is a real effect. A significance cutoff is set under the null, but a real effect shifts the sampling distribution of the test statistic.</p>
+<p>A comparison of means has a cutoff, but a cutoff only says what is surprising when there is no effect. H₀, the <em class="key-term">null</em>, is the claim that there is no effect. H₁, the alternative, is the claim that there is a real effect. A significance cutoff is set under the null, but a real effect shifts the sampling distribution of the test statistic. The chance of landing past that cutoff, when the effect is real, is what a study still has to ask. A study can meet its cutoff almost never if that shift is small or the sample is small.</p>
 <p class="book-label">How</p>
 <p>Power is the chance of detecting an effect that is really there: the share of that alternative distribution that lands beyond the null cutoff. The cutoff is set on the null curve and stays there. A false detection is the share of the null curve past that cutoff, and that share is not the power.</p>
 <p class="book-label">Key points</p>
@@ -215,7 +219,7 @@
 <li><span class="connection-formula-line">$$\alpha = P(\text{reject } H_0 \mid H_0 \text{ true})$$</span><span class="connection-gloss-line">the chance of a false detection when there is no effect.</span><span class="connection-symbols-line">α is that rate, and H₀ is the null.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>A null curve and a shifted alternative, with a cutoff. The shaded share of the shifted curve, past that cutoff, is the power.</p>
+<p>The figure draws a null curve and a shifted alternative, with one cutoff. The cutoff is set on the null curve and stays there. The shaded share of the shifted curve, past that cutoff, is the power. The share of the null curve past the same cutoff is a false detection, and it is not the shaded region.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/statistical_power.html">
 <span class="book-still-media">
@@ -238,16 +242,16 @@
 <h3>Power Curve</h3>
 <p class="book-subhead">Power moves with effect and sample</p>
 <p class="book-label">Why</p>
-<p>Power is not a fixed number; it moves with the study. A larger effect or a larger sample moves the alternative distribution farther past the null cutoff, and more of it counts as a detection.</p>
+<p>The shading on the previous step was one effect and one sample. Power is not a fixed number; it moves with the study. A larger effect or a larger sample moves the alternative distribution farther past the null cutoff, and more of it counts as a detection. That movement is why a study is planned for a chance of detection, not only for a cutoff under the claim of no effect.</p>
 <p class="book-label">How</p>
-<p>The effect moves the center of the alternative away from the null. Sample size leaves that center where it is and shrinks the standard error in proportion to one over the square root of n. The cutoff stays where the null put it, so either change increases the share beyond it.</p>
+<p>The effect moves the center of the alternative away from the null. Sample size leaves that center where it is and shrinks the standard error in proportion to one over the square root of n. The cutoff stays where the null put it, so either change increases the share beyond it. The curve against sample size is that second change, drawn for one two-sample comparison.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">power rises with $|\mathrm{effect}|$ and with n</span><span class="connection-gloss-line">a larger effect or a larger sample makes a real effect easier to detect.</span><span class="connection-symbols-line">n is the sample size, and |effect| is the size of the effect, ignoring its sign.</span></li>
 <li><span class="connection-formula-line">$$\mathrm{SE} \text{ shrinks as } \frac{1}{\sqrt{n}}$$</span><span class="connection-gloss-line">the standard error gets smaller as the sample grows, in proportion to one over the square root of n.</span><span class="connection-symbols-line">SE is that standard error, and n is the sample size.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>Power against total sample size for one two-sample t-test. The marked point is where the curve crosses 0.80.</p>
+<p>The figure plots power against total sample size for one two-sample t-test. The curve rises as the sample grows. The marked point is where the curve crosses 0.80. That rise is the sample doing what the previous step described: shrinking the standard error so more of the alternative counts as a detection.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/power_curve.html">
 <span class="book-still-media">
@@ -261,6 +265,10 @@
 <p class="book-check-title">Check 5</p>
 <ol class="book-check"><li>Power is not a fixed number. Name two things that move it.</li><li>Why does a larger sample pull more of the alternative past the cutoff?</li></ol>
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-5">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>A curve of detection against sample size earns the point that the chance is chosen, not fixed. The comparisons so far have been two means. The question left open is what to do when there may be more than two means, and whether the variation among those means is large relative to the variation left inside the groups.</p>
+</div>
 </section>
 <a class="book-selftest" id="self-test-statistical-power" href="../statistics/statistical_power_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Statistical power</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
@@ -271,7 +279,7 @@
 <h3>From t-Test to ANOVA</h3>
 <p class="book-subhead">The same question for more means</p>
 <p class="book-label">Why</p>
-<p>With two groups, a t-test asks whether the means differ by more than the scatter inside the groups. <em class="key-term">ANOVA</em> asks the same kind of question when there may be more than two means: is the variation among group means large relative to the variation left inside groups?</p>
+<p>Two-group comparisons are in place, and the chance of detecting a real gap moves with the effect and the sample. With two groups, a t-test asks whether the means differ by more than the scatter inside the groups. <em class="key-term">ANOVA</em> asks the same kind of question when there may be more than two means: is the variation among group means large relative to the variation left inside groups? You move to it when another mean would otherwise become a string of separate comparisons.</p>
 <p class="book-label">How</p>
 <p>The comparison is a ratio of mean squares: the variation among the means, divided by the variation left inside the groups. A mean square is a sum of squares divided by its degrees of freedom. With exactly two groups, the squared t equals that ratio, so the two procedures describe the same gap.</p>
 <p class="book-label">Key points</p>
@@ -280,7 +288,7 @@
 <li><span class="connection-formula-line">for two groups, $$t^2 = F$$</span><span class="connection-gloss-line">the squared two-group t equals this F.</span><span class="connection-symbols-line">t is that t statistic, and F is the ratio of the mean squares.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>Two groups of scores, the distance between the group means, and the scatter of the points inside each group. For these two groups, $t^2 = F$.</p>
+<p>The figure draws two groups of scores, the distance between the group means, and the scatter of the points inside each group. The distance is the variation among the means. The scatter is the variation left inside the groups. For these two groups, $t^2 = F$, so the picture is one gap read two ways.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/t_test_to_anova.html">
 <span class="book-still-media">
@@ -303,7 +311,7 @@
 <h3>From Paired t-Test to RM-ANOVA</h3>
 <p class="book-subhead">Individual differences set aside</p>
 <p class="book-label">Why</p>
-<p>When the same person is measured more than once, the comparison can set person-to-person differences aside before it tests the mean change. That is what a paired t and a repeated-measures ANOVA gain over an independent test.</p>
+<p>The paired comparison set each person’s own level aside before testing the mean change. When the same person is measured more than once, the comparison can set person-to-person differences aside before it tests the mean change. That is what a paired t and a repeated-measures ANOVA gain over an independent test. The gain matters because those person-to-person differences would otherwise sit in the error and make a real change harder to detect. The repeated-measures split is that idea carried past a single difference.</p>
 <p class="book-label">How</p>
 <p>The difference-score standard deviation already has the pre–post correlation built into it. A more positive covariance shrinks s<sub>D</sub>: when scores move together, people who score high at one timepoint tend to score high at the other, so individual change scores stay small — and that smaller s<sub>D</sub> is what feeds <em class="key-term">Residual</em>. The same positive covariance enlarges SS Subjects, because subject sums of squares track how far each person’s average sits from the grand mean. Together, SS Subjects and Residual make up within-conditions: the scatter around each timepoint mean. By partitioning out those individual differences, the paired t and repeated-measures ANOVA cut noise that an independent test would leave intact. An independent test treats all of within-conditions as residual.</p>
 <p class="book-label">Key points</p>
@@ -314,7 +322,7 @@
 <li><span class="connection-formula-line">for $k = 2$, $$t^2 = F$$</span><span class="connection-gloss-line">with two timepoints, the squared paired t equals the repeated-measures F.</span><span class="connection-symbols-line">k is how many timepoints, t that paired statistic, and F the ratio of mean squares.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>Each line is one person’s scores across time. (a) The correlation is near zero, and the changes between timepoints run both ways. (b) The correlation is strongly positive, and the lines move together.</p>
+<p>Each line is one person’s scores across time, so the picture is the person, not only the timepoint means. (a) The correlation is near zero, and the changes between timepoints run both ways, which leaves a wide scatter of individual changes. (b) The correlation is strongly positive, and the lines move together, so the changes stay small. The contrast is why a positive association shrinks the spread the repeated-measures test uses.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/paired_t_to_rm_anova.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -346,9 +354,9 @@
 <h3>Partitioning Sum of Squares in 1-Way, 2-Way, and 3-Way ANOVA</h3>
 <p class="book-subhead">Where the variation comes from</p>
 <p class="book-label">Why</p>
-<p>To compare several means, it helps to say where the variation in the data comes from. In a between-subjects design each person is in one group only, so one error term, the variation left inside the groups, tests every effect. Each repeated factor has its own error stratum, the layer of the design used to test that factor.</p>
+<p>The repeated-measures split set individual differences aside as their own brick. To compare several means, it helps to say where the variation in the data comes from. In a between-subjects design each person is in one group only, so one error term, the variation left inside the groups, tests every effect. Each repeated factor has its own error stratum, the layer of the design used to test that factor. The partition is used so each effect is tested against the scatter that belongs to it.</p>
 <p class="book-label">How</p>
-<p>With one factor the total splits into a part between groups and a part left inside groups. With two or three factors, and with between-subjects, within-subjects, or mixed designs, that total breaks into more bricks: each main effect, each interaction, and an error term that matches the stratum.</p>
+<p>With one factor the total splits into a part between groups and a part left inside groups. With two or three factors, and with between-subjects, within-subjects, or mixed designs, that total breaks into more bricks: each main effect, each interaction, and an error term that matches the stratum. The brick you test an effect against is the one from the same layer. A between-subjects factor uses the variation left inside the groups. A repeated factor uses its own error, the layer the paired split already began.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$\mathrm{SS}_{\mathrm{total}} =$ sum of the atomic bricks</span><span class="connection-gloss-line">the total sum of squares, every piece of variation added together.</span><span class="connection-symbols-line">SS<sub>total</sub> is that total, and a brick is one piece: an effect or its error.</span></li>
@@ -357,7 +365,7 @@
 <li><span class="connection-formula-line">$$F = \frac{\mathrm{MS}_{\mathrm{effect}}}{\mathrm{MS}_{\mathrm{error}}} \text{ for the matching stratum}$$</span><span class="connection-gloss-line">an effect tested against its own error term.</span><span class="connection-symbols-line">MS<sub>effect</sub> and MS<sub>error</sub> are mean squares: a sum of squares divided by its degrees of freedom.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>A tree of the total sum of squares for a two-factor between-subjects design: each main effect, the interaction, and one error term. A within-subjects or mixed design gives each repeated factor its own error.</p>
+<p>The figure is a tree of the total sum of squares for a two-factor between-subjects design. The branches are each main effect, the interaction, and one error term. A within-subjects or mixed design gives each repeated factor its own error, so that factor has a separate error branch. The tree is the partition the ratios are read from.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/partitioning_sum_of_squares_anova.html">
 <span class="book-still-media">
@@ -380,16 +388,16 @@
 <h3>Two-Way ANOVA</h3>
 <p class="book-subhead">Two factors, and their combination</p>
 <p class="book-label">Why</p>
-<p>Sometimes each observation belongs to a combination of two factors, not one. Two-way ANOVA labels variation with both factors at once: each factor has its own main effect, and the interaction is the pattern that appears only in the combination. The usual reading of these F tests still depends on conditions on the residuals.</p>
+<p>The partition has named the bricks. Sometimes each observation belongs to a combination of two factors, not one. Two-way ANOVA labels variation with both factors at once: each factor has its own main effect, and the interaction is the pattern that appears only in the combination. You need that third piece because the effect of one factor can change with the other, and neither main effect records the change. The usual reading of these F tests still depends on conditions on the residuals.</p>
 <p class="book-label">How</p>
-<p>The total splits into the two main effects, the interaction, and one error term. Each of those three is tested by dividing its mean square by the error mean square. A mean square is a sum of squares divided by its degrees of freedom.</p>
+<p>The total splits into the two main effects, the interaction, and one error term. Each of those three is tested by dividing its mean square by the error mean square. A mean square is a sum of squares divided by its degrees of freedom. Because both factors sit between people, that one error term is the reference for all three tests.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{SS}_{\mathrm{total}} = \mathrm{SS}_A + \mathrm{SS}_B + \mathrm{SS}_{AB} + \mathrm{SS}_{\mathrm{error}}$$</span><span class="connection-gloss-line">the total sum of squares splits into factor A, factor B, their interaction, and error.</span><span class="connection-symbols-line">Each SS is a sum of squares.</span></li>
 <li><span class="connection-formula-line">$$F_A = \frac{\mathrm{MS}_A}{\mathrm{MS}_{\mathrm{error}}},\ \text{and likewise for } B \text{ and } AB$$</span><span class="connection-gloss-line">factor A’s mean square divided by the error mean square, and the same for B and the interaction.</span><span class="connection-symbols-line">A mean square is a sum of squares divided by its degrees of freedom.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>Cell means for two groups and two sexes. (a) The two lines are parallel. (b) The two lines cross.</p>
+<p>The figure draws cell means for two groups and two sexes, one line for each group. (a) The two lines are parallel, so the difference between the groups is the same for both sexes. (b) The two lines cross, so that group difference changes with sex. The crossing is the interaction, the pattern that appears only in the combination.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/two_way_anova.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -421,9 +429,9 @@
 <h3>2×2 Mixed ANOVA</h3>
 <p class="book-subhead">One factor for groups, one for time</p>
 <p class="book-label">Why</p>
-<p>A 2×2 mixed design has one factor that separates people into groups and one factor that measures the same people twice. The group and the time are not tested against the same scatter.</p>
+<p>Both factors in the previous split sat between people, and one error tested them together. A 2×2 mixed design has one factor that separates people into groups and one factor that measures the same people twice. The group and the time are not tested against the same scatter. You use the mixed split when people are grouped once and then measured again, because the group comparison and the change over time live in different layers.</p>
 <p class="book-label">How</p>
-<p>The group effect is tested against differences between people. The time effect and the group-by-time interaction are tested against how people vary in their change. The same picture can be read as two simple comparisons: the midpoints, and the pre-to-post changes.</p>
+<p>The group effect is tested against differences between people. The time effect and the group-by-time interaction are tested against how people vary in their change. The same picture can be read as two simple comparisons: the midpoints, and the pre-to-post changes. The midpoints carry the group comparison. The pre-to-post changes carry the time comparison, and a group difference in those changes is the interaction.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{SS}_{\mathrm{between}} = \mathrm{SS}_{\mathrm{group}} + \mathrm{SS}_{\mathrm{error(between)}}$$</span><span class="connection-gloss-line">differences between people split into the group effect and the rest.</span><span class="connection-symbols-line">Each SS is a sum of squares.</span></li>
@@ -432,7 +440,7 @@
 <li><span class="connection-formula-line">$$F_{\mathrm{time}} = \frac{\mathrm{MS}_{\mathrm{time}}}{\mathrm{MS}_{\mathrm{error(within)}}}$$</span><span class="connection-gloss-line">the time effect, tested against how people vary in their change.</span><span class="connection-symbols-line">Each MS is a mean square: a sum of squares divided by its degrees of freedom.</span></li>
 </ul>
 <p class="book-label">Look</p>
-<p>Two groups, each measured before and after. Each person is a thin line, and the heavy lines are the group means. The slopes do not match.</p>
+<p>The figure shows two groups, each measured before and after. Each person is a thin line, and the heavy lines are the group means. The slopes do not match, so the pre-to-post change is not the same in the two groups. That mismatch is the group-by-time interaction, tested against how people vary in their change rather than against differences between people.</p>
 <div class="book-figure">
 <button type="button" class="book-still" data-demo="../statistics/mixed_anova_2x2.html">
 <span class="book-still-media">
@@ -455,7 +463,7 @@
 <h3>Geometric ANOVA Regression</h3>
 <p class="book-subhead">A plane, a line, or two cohorts</p>
 <p class="book-label">Why</p>
-<p>The splits so far can be read as one linear model: a score, a coded factor, and the part the fit does not explain.</p>
+<p>The sums of squares have located the variation. The splits so far can be read as one linear model: a score, a coded factor, and the part the fit does not explain. The geometric reading is used so separate groups, repeated measures, and a mixed design are not three unrelated procedures. They are one equation, with each person’s baseline either left in what the fit does not explain or set aside as a line of its own.</p>
 <p class="book-label">How</p>
 <p>A between-subjects design fits one plane across the factor. In the cross-section that plane is one line, and each person’s baseline stays in the residual, so those residual lines are long. A within-subjects design gives each person a line. The baseline is set aside, and the residuals are short. In a mixed design those lines sit in two cohorts, one for each group, and the two cohorts need not share a slope.</p>
 <p class="book-label">Key points</p>
@@ -465,7 +473,7 @@
 <li>mixed: two cohorts of lines, and the slopes need not match</li>
 </ul>
 <p class="book-label">Look</p>
-<p>(a) is one line for separate groups, with a long residual from each point to the line. (b) is a line for each person, and those residuals are short.</p>
+<p>The figure draws the scores as a fitted line. (a) is one line for separate groups, with a long residual from each point to the line, because each person’s baseline stays in that gap. (b) is a line for each person, and those residuals are short, because the baseline has been set aside. The length of the residual is the design.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/geometric_anova_regression.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -499,7 +507,7 @@
 <p class="book-label">Why</p>
 <p>The usual reading of an F test wants residuals that are roughly normal, groups with similar spread, and observations that are independent of each other. Those are the conditions for the standard interpretation — a check on whether the splits and F ratios can be read in the ordinary way. Breaking one of them moves the Type I error under the null, the power under the alternative, or both.</p>
 <p class="book-label">How</p>
-<p>The residuals, the part the fit does not explain, should pile up roughly like a normal curve. The groups should have similar spreads. The observations should be independent of one another: knowing one score does not change what you expect for another.</p>
+<p>The residuals, the part the fit does not explain, should pile up roughly like a normal curve. The groups should have similar spreads. The observations should be independent of one another: knowing one score does not change what you expect for another. A pile of residuals that bends away from a normal reference, or a group whose absolute residuals stand apart, is the check a plot can show. Independence is the condition that plot does not draw.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">residuals $\approx$ normal</span></li>
@@ -507,7 +515,7 @@
 <li>observations independent</li>
 </ul>
 <p class="book-label">Look</p>
-<p>(a) sets the residuals against a normal reference line. (b) shows the absolute residuals in three groups of similar spread. Independence is the third condition, and this figure does not draw it.</p>
+<p>(a) sets the residuals against a normal reference line, so a bend away from the line is a residual pile that is not roughly normal. (b) shows the absolute residuals in three groups of similar spread, the check that the groups are not living on different scales. Independence is the third condition, and this figure does not draw it. The two panels are the conditions a plot can speak to.</p>
 <div class="book-figure">
 <button type="button" class="book-still book-still-panels" data-demo="../statistics/anova_assumptions.html">
 <span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
@@ -568,7 +576,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.11</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.12</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
             </ul>
         </div>
     </footer>

@@ -49,6 +49,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
 
+## [0.1.12] - 2026-12-03
+
+### Changed
+
+- Book view and the draft PDF thicken thin Why, How, Look, and What’s next prose across Chapters 1–4, and rewrite the section 2.5 lede so it says what Kolmogorov–Smirnov is for and why it follows chi-square on bins. The Kolmogorov–Smirnov Test Why now says why the test is used, including the IQ example already on that page: scores against a normal curve with a known mean of 100 and a known SD of 15. The How for that demonstration starts from the mechanism and keeps the IQ walk-through. Already-full Hows, Looks, and What’s next are left as they were. The shared citation version for the library and the book is 0.1.12, last updated 3 December 2026.
+
 ## [0.1.11] - 2026-12-03
 
 ### Added
