@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A demonstration opened with `?embed=1` hides the library back link and the site footer, and uses tighter padding, so the page can sit in a third-party iframe. Teach and Learn stay. Embed, on the demonstration, copies the iframe snippet and the credit line. Cite & reuse uses the same `?embed=1` snippet. `?embed=shell` is unchanged. The citation version is unchanged.
+
 - Kolmogorov–Smirnov vs Shapiro–Wilk and χ² (`statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html`) compares the one-sample Kolmogorov–Smirnov test, the Shapiro–Wilk test, and Pearson’s χ² goodness-of-fit on the same sample. The page is uncited. The citation version is unchanged.
 
 - Kolmogorov–Smirnov: Power and Pitfalls (`statistics/kolmogorov_smirnov_power_and_pitfalls.html`) shows why a small sample has little power, why a heavy tail barely moves D, and why the usual critical value fails when the reference is fitted from the sample or the scores are tied. When the mean and the spread are estimated from the same normal sample, the page names the Lilliefors test as the usual remedy, and a parametric bootstrap for another distribution. The citation version is unchanged.
@@ -35,11 +37,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Library footers lead the author line with © 2026 Yiu Hong Ko. The demo strip stays one line and adds that notice plus a Licenses link. LICENSE, the README, and the Licenses page state that this notice covers Yiu Hong Ko’s original implementation and teaching materials, not classic statistical procedures, tests, or paradigm designs. The citation version is unchanged.
+
 - Sibling notes under the lede now link across the public statistics demos. Each note is running prose, and the link text is the other page’s library title, with a clause for what that page is for. The citation version is unchanged.
 
 - The From chi-square to goodness-of-fit self-test now asks two questions on the Kolmogorov–Smirnov Test, after the questions on Pearson’s χ² Goodness-of-Fit and before the questions on χ² Roulette. The bank has twelve questions. The page description, the on-page score, and the note that announces this self-test say twelve. The citation version is unchanged.
 
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
+
+## [0.1.10] - 2026-12-03
+
+### Changed
+
+- Each demonstration in the book now has a How heading after Why and before Key points, in Book view and in the draft PDF. How is a few sentences on how the idea works. Where the existing Why already explained the working, that material moved under How, and Why keeps the short claim about why the idea matters. The Kolmogorov–Smirnov Why keeps the short claim about D. The IQ-score example, against a normal curve with a known mean of 100 and a known SD of 15, and the one-sample and two-sample measurement rules, now sit under How. The Introduction names How in the shared structure of a demonstration. The shared citation version for the library and the book is 0.1.10, last updated 3 December 2026.
 
 ## [0.1.9] - 2026-12-02
 

@@ -75,7 +75,7 @@
             }
             var frame = document.getElementById("cite-iframe");
             if (!frame) return;
-            var pageUrl = meta.url + String(href).replace(/^\/+/, "");
+            var pageUrl = meta.url + String(href).replace(/^\/+/, "") + "?embed=1";
             var safeTitle = title.replace(/"/g, "");
             frame.textContent = '<iframe src="' + pageUrl + '" title="' + safeTitle
                 + '" width="100%" height="720" style="border:0"></iframe>';

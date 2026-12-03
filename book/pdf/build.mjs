@@ -1263,7 +1263,7 @@ function assertBackMatterPrint(layout, blocks, figures) {
     if (!layout.answerIds || layout.answerIds.join(",") !== expectPointers.map((href) => href.slice(1)).join(",")) {
         throw new Error(`Suggested answers anchors are ${(layout.answerIds || []).join(", ")}`);
     }
-    if (layout.citationHits < 2) throw new Error("Copyright page no longer cites version 0.1.9 for the book and the library");
+    if (layout.citationHits < 2) throw new Error("Copyright page no longer cites version 0.1.10 for the book and the library");
     if (layout.letteredCaptionLinks) throw new Error("A lettered figure caption is linked");
     if (layout.proseFigureLinks) throw new Error("An in-text Figure reference is a link");
     const linked = figures.filter((figure) => figure.href);
@@ -1433,7 +1433,7 @@ function assertPdfIntroduction(blocks) {
     const text = para.html.replace(/<[^>]+>/g, "");
     const bookOnly = "Score 8 or more out of 10 on the end-of-section self-tests to get a collectible bookmark.";
     const pdfLine = "In the online Book view, a score of 8 or more out of 10 on the end-of-section self-tests earns a collectible bookmark.";
-    const lookLine = "Each demonstration follows the same structure: Why, Key points, and Look. Look describes the figure on the page, and the figure number opens the live demonstration.";
+    const lookLine = "Each demonstration follows the same structure: Why, How, Key points, and Look. Look describes the figure on the page, and the figure number opens the live demonstration.";
     if (text.includes(bookOnly)) throw new Error("PDF introduction still tells the reader to score a self-test");
     if (!text.includes(pdfLine)) throw new Error("PDF introduction does not name the Book view self-test");
     if (!text.includes(lookLine)) throw new Error("PDF introduction does not use the Look convention");
@@ -1731,7 +1731,7 @@ async function main() {
                         weight: String(getComputedStyle(term).fontWeight),
                         bad: !!term.closest("h1, h2, h3, figcaption, .book-goals, .book-label, .book-subhead, .connection-formula-line, .formula-text"),
                     })),
-                    citationHits: ((document.querySelector(".copyright") || {}).textContent || "").match(/Version 0\\.1\\.9/g)?.length || 0,
+                    citationHits: ((document.querySelector(".copyright") || {}).textContent || "").match(/Version 0\\.1\\.10/g)?.length || 0,
                     preface: (() => {
                         const page = document.querySelector('article[aria-label="Preface"]');
                         if (!page) return null;

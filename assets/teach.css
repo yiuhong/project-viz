@@ -8,6 +8,8 @@
  * The control shows both names. The selected name is filled. The
  * shell pair is #viz-teach. The in-page pair uses .demo-teach and
  * hides under html.viz-embedded, the same way .demo-back does.
+ * html.viz-embed is the public iframe (?embed=1). It hides the back
+ * link, the site footer, and Embed. Teach / Learn stays.
  * The fill follows the class, so the selected name is right before
  * aria-checked is written. Hover colors apply only for a fine pointer
  * that can hover. A phone tap leaves :hover stuck, so those colors
@@ -132,8 +134,10 @@ html.viz-teach .lede:not([data-teach="essential"]) {
 
 .demo-teach-bar > .demo-back,
 .demo-teach-bar > .demo-teach,
+.demo-teach-bar > .demo-embed,
 .demo-topbar > .demo-back,
 .demo-topbar > .demo-teach,
+.demo-topbar > .demo-embed,
 .demo-back + .demo-teach {
     align-self: center;
     box-sizing: border-box;
@@ -148,8 +152,90 @@ html.viz-teach .lede:not([data-teach="essential"]) {
     margin-right: 0 !important;
 }
 
-html.viz-embedded .demo-teach {
+html.viz-embedded .demo-teach,
+html.viz-embedded .demo-embed,
+html.viz-embed .demo-embed,
+html.viz-embed .demo-back,
+html.viz-embed .site-oer-strip {
     display: none !important;
+}
+
+/* Public iframe. The library back link and footer are gone, so the
+   page inset can come in. Teach / Learn, the title, the figure, and
+   the controls stay. A body that already has little padding is left
+   alone. Tailwind padding utilities load after this sheet, so the
+   override has to win outright. */
+html.viz-embed body.demo-page[class*=" p-"],
+html.viz-embed body.demo-page[class*=":p-"],
+html.viz-embed body.demo-page[class^="p-"],
+html.viz-embed body.demo-page[class*=" px-"],
+html.viz-embed body.demo-page[class*=":px-"],
+html.viz-embed body.demo-page[class^="px-"],
+html.viz-embed body.demo-page[class*=" py-"],
+html.viz-embed body.demo-page[class*=":py-"],
+html.viz-embed body.demo-page[class^="py-"],
+html.viz-embed body.demo-page[class*=" pt-"],
+html.viz-embed body.demo-page[class*=":pt-"],
+html.viz-embed body.demo-page[class^="pt-"],
+html.viz-embed body.demo-page[class*=" pr-"],
+html.viz-embed body.demo-page[class*=":pr-"],
+html.viz-embed body.demo-page[class^="pr-"],
+html.viz-embed body.demo-page[class*=" pb-"],
+html.viz-embed body.demo-page[class*=":pb-"],
+html.viz-embed body.demo-page[class^="pb-"],
+html.viz-embed body.demo-page[class*=" pl-"],
+html.viz-embed body.demo-page[class*=":pl-"],
+html.viz-embed body.demo-page[class^="pl-"] {
+    padding: 0.75rem !important;
+}
+
+html.viz-embed body.demo-page .page {
+    padding: 0.75rem 0.75rem 1rem !important;
+}
+
+html.viz-embed .demo-topbar {
+    margin-bottom: 0.5rem;
+}
+
+.demo-topbar > .demo-teach {
+    margin-right: 0;
+}
+
+.demo-embed {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0.28rem 0.85rem;
+    border: 1px solid #000000;
+    border-radius: 3em;
+    background: #ffffff;
+    color: #000000;
+    box-shadow: none;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.demo-embed:focus {
+    outline: none;
+}
+
+.demo-embed:focus-visible {
+    background: #000000;
+    color: #ffffff;
+    outline: 2px solid #000000;
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .demo-embed:hover {
+        background: #000000;
+        color: #ffffff;
+    }
 }
 
 /* Shell pane bar: same centering as Fullscreen. A margin must not drop the pair. */
@@ -173,6 +259,13 @@ html:not(.viz-teach) .viz-mode-switch [data-viz-teach-choice="teach"] {
 
 @media (max-width: 768px), (pointer: coarse) {
     .viz-mode-switch button {
+        min-height: 2.75rem;
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+    }
+
+    .demo-topbar > .demo-embed,
+    .demo-teach-bar > .demo-embed {
         min-height: 2.75rem;
         padding-left: 0.85rem;
         padding-right: 0.85rem;

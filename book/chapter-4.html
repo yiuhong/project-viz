@@ -86,7 +86,9 @@
 <h3>Covariance and Correlation</h3>
 <p class="book-subhead">Shared movement on a common scale</p>
 <p class="book-label">Why</p>
-<p>When two variables are measured together, a natural question is whether they tend to move in the same direction. <em class="key-term">Covariance</em> is the average of the products of paired deviations from the two means, using the same n − 1 divisor as the sample variance. It keeps the units of both variables. The correlation divides the covariance by the two standard deviations, so the shared movement lies on a scale from −1 to 1. A positive value means the variables rise together. A negative value means one falls as the other rises. The size of that correlation also has a meaning in units of variance.</p>
+<p>When two variables are measured together, a natural question is whether they tend to move in the same direction. The size of that correlation also has a meaning in units of variance.</p>
+<p class="book-label">How</p>
+<p><em class="key-term">Covariance</em> is the average of the products of paired deviations from the two means, using the same n − 1 divisor as the sample variance. It keeps the units of both variables. The correlation divides the covariance by the two standard deviations, so the shared movement lies on a scale from −1 to 1. A positive value means the variables rise together. A negative value means one falls as the other rises.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{cov}(X, Y) = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}$$</span><span class="connection-gloss-line">shared movement, in the units of both variables.</span><span class="connection-symbols-line">xᵢ and yᵢ are one pair, x̄ and ȳ their means, n how many pairs, and Σ adds the pairs.</span></li>
@@ -127,7 +129,9 @@
 <h3>Ordinary Least Squares (OLS)</h3>
 <p class="book-subhead">The smallest squared gaps</p>
 <p class="book-label">Why</p>
-<p>A straight line through paired measurements is a claim about how one variable changes with the other. The <em class="key-term">intercept</em> is the outcome the line gives when the predictor is 0. With the least-squares slope, it equals the outcome mean minus that slope times the predictor mean. Ordinary least squares chooses the intercept and the slope that make the squared vertical gaps as small as they can be. The <em class="key-term">error sum of squares</em> is the smallest sum of squared vertical gaps between the outcomes and the line. The same line splits the total sum of squares into a part the line accounts for and a part left over. The share the line accounts for is the proportion of variance in the outcome that the straight line explains.</p>
+<p>A straight line through paired measurements is a claim about how one variable changes with the other. The same line splits the total sum of squares into a part the line accounts for and a part left over. The share the line accounts for is the proportion of variance in the outcome that the straight line explains.</p>
+<p class="book-label">How</p>
+<p>The <em class="key-term">intercept</em> is the outcome the line gives when the predictor is 0. With the least-squares slope, it equals the outcome mean minus that slope times the predictor mean. Ordinary least squares chooses the intercept and the slope that make the squared vertical gaps as small as they can be. The <em class="key-term">error sum of squares</em> is the smallest sum of squared vertical gaps between the outcomes and the line.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{SSE}(b_0, b_1) = \sum (y_i - b_0 - b_1 x_i)^2$$</span><span class="connection-gloss-line">the sum of squared vertical gaps for a chosen line.</span><span class="connection-symbols-line">yᵢ is an outcome, xᵢ its predictor, b₀ the intercept, b₁ the slope, and Σ adds the gaps.</span></li>
@@ -180,7 +184,9 @@
 <h3>Multiple Regression</h3>
 <p class="book-subhead">From a line to a plane</p>
 <p class="book-label">Why</p>
-<p>Ordinary least squares on one predictor draws a line and splits the total sum of squares into the part that line accounts for and the part left over: SST = SSR + SSE. With two predictors the fitted surface is a plane, and the same split is written SST = SSM + SSE. The fitted value is the height of the plane: start at the intercept, then add each slope times its predictor. SSM is the sum of squared distances from the fitted values to the mean of Y, and SSE is the sum of squared vertical gaps the plane does not close. <em class="key-term">R²</em> is the share SSM takes of SST.</p>
+<p>Ordinary least squares on one predictor draws a line and splits the total sum of squares into the part that line accounts for and the part left over: SST = SSR + SSE. With two predictors the fitted surface is a plane, and the same split is written SST = SSM + SSE.</p>
+<p class="book-label">How</p>
+<p>The fitted value is the height of the plane: start at the intercept, then add each slope times its predictor. SSM is the sum of squared distances from the fitted values to the mean of Y, and SSE is the sum of squared vertical gaps the plane does not close. <em class="key-term">R²</em> is the share SSM takes of SST.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\hat{Y} = b_0 + b_1 X_1 + b_2 X_2$$</span><span class="connection-gloss-line">the fitted plane.</span><span class="connection-symbols-line">Ŷ is a fitted value, b₀ the intercept, and b₁ and b₂ the slopes on the predictors X₁ and X₂.</span></li>
@@ -225,7 +231,9 @@
 <h3>Multiple Regression and ANOVA Equivalence</h3>
 <p class="book-subhead">The same line, with a 0 and a 1</p>
 <p class="book-label">Why</p>
-<p>A plane fitted to two continuous predictors is still ordinary least squares: $\hat{Y} = b_0 + b_1 X_1 + b_2 X_2$, and a product term $b_3 X_1 X_2$ bends that plane when the slope of one predictor depends on the other. Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes. Coding both predictors as 0 or 1 is a 2×2 ANOVA, and the same product is the interaction. <em class="key-term">Dummy codes</em> are 0 or 1 labels for group membership. Dummy codes for three groups use two 0/1 predictors and no product term. That fit is a one-way ANOVA: the intercept is the reference mean, and each coefficient is a difference between a group mean and that reference.</p>
+<p>A plane fitted to two continuous predictors is still ordinary least squares: $\hat{Y} = b_0 + b_1 X_1 + b_2 X_2$, and a product term $b_3 X_1 X_2$ bends that plane when the slope of one predictor depends on the other.</p>
+<p class="book-label">How</p>
+<p>Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes. Coding both predictors as 0 or 1 is a 2×2 ANOVA, and the same product is the interaction. <em class="key-term">Dummy codes</em> are 0 or 1 labels for group membership. Dummy codes for three groups use two 0/1 predictors and no product term. That fit is a one-way ANOVA: the intercept is the reference mean, and each coefficient is a difference between a group mean and that reference.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\hat{Y} = b_0 + b_1 X_1 + b_2 X_2 + b_3 X_1 X_2$$</span><span class="connection-gloss-line">a plane, plus a product so one slope can depend on the other predictor.</span><span class="connection-symbols-line">Ŷ is the fitted value, b₀ the intercept, b₁ and b₂ the slopes, and b₃ how much one slope changes with the other predictor.</span></li>
@@ -277,7 +285,9 @@
 <h3>Variance Explained</h3>
 <p class="book-subhead">A correlation turned into a share</p>
 <p class="book-label">Why</p>
-<p>A correlation says how strongly two variables line up; squaring it turns that strength into a share of variance, a number from 0 to 1. That square is the same kind of share the linear model calls R²: the proportion of variance in one variable that a straight-line relationship with the other accounts for.</p>
+<p>A correlation says how strongly two variables line up; squaring it turns that strength into a share of variance, a number from 0 to 1.</p>
+<p class="book-label">How</p>
+<p>That square is the same kind of share the linear model calls R²: the proportion of variance in one variable that a straight-line relationship with the other accounts for. Square a correlation of 0 and the share is none. Square a correlation of 1 or −1 and the share is the whole.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$R^2 = r^2$$</span><span class="connection-gloss-line">square the correlation and the result is a share of variance.</span><span class="connection-symbols-line">r is the correlation, and R² is that share.</span></li>
@@ -318,7 +328,9 @@
 <h3>Additivity of Variance &amp; SS</h3>
 <p class="book-subhead">Adding squares, and the correlation</p>
 <p class="book-label">Why</p>
-<p>Sum of squares is simply another way to measure deviation — the same idea as variance, kept as a total rather than an average. Because squared deviations are always positive, those totals add cleanly. The catch is mild: since they are squares, adding or subtracting two variables still has to carry their correlation, which widens a sum and narrows a difference when the association is positive.</p>
+<p>Sum of squares is simply another way to measure deviation — the same idea as variance, kept as a total rather than an average. Because squared deviations are always positive, those totals add cleanly.</p>
+<p class="book-label">How</p>
+<p>The catch is mild: since they are squares, adding or subtracting two variables still has to carry their correlation, which widens a sum and narrows a difference when the association is positive. The variance of a sum adds the two variances and twice the covariance. The variance of a difference subtracts that covariance. Sums of squares follow the same relation, with a sum of products in place of the covariance.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{Var}(X + Y) = \mathrm{Var}(X) + \mathrm{Var}(Y) + 2\,\mathrm{Cov}(X, Y)$$</span><span class="connection-gloss-line">the variance of a sum. A positive covariance widens it.</span><span class="connection-symbols-line">Var is a variance, and Cov is the covariance.</span></li>
@@ -391,7 +403,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.9</span> · Updated <time datetime="2026-12-02" data-site-field="updatedDisplay" data-site-datetime="updated">2 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.10</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
             </ul>
         </div>
     </footer>
