@@ -237,7 +237,7 @@
                     <li>Assign the URL of the library, or of one demo, in a course, a syllabus, or a learning platform.</li>
                     <li>Fork <a href="https://github.com/yiuhong/project-viz">the repository</a>, adapt a demo for your own students, and host that copy.</li>
                     <li>Put a screenshot or a still on a slide or a handout, and keep the credit line with it.</li>
-                    <li>Embed a demo in an iframe. These pages are ordinary HTML and can be framed. Give the frame a tall height; some demos are laid out for a full window.</li>
+                    <li>Embed a demo in an iframe. These pages are ordinary HTML and can be framed. <code>?embed=1</code> hides the library back link and the site footer. Give the frame a tall height; some demos are laid out for a full window.</li>
                 </ul>
                 <h3>What is not OK</h3>
                 <ul class="cite-reuse-list">
@@ -246,9 +246,9 @@
                     <li>Do not add legal terms or technical locks that stop the next person from reusing the material under the same license.</li>
                 </ul>
                 <h3 id="embed">Embed one demo</h3>
-                <p>This snippet frames the Central Limit Theorem (CLT) demo. Change <code>src</code> to another demo's URL, and keep a <code>title</code> that names the demo.</p>
+                <p>This snippet frames the Central Limit Theorem (CLT) demo. <code>?embed=1</code> hides the library back link and the site footer. Change <code>src</code> to another demo's URL, and keep a <code>title</code> that names the demo.</p>
                 <div class="cite-block">
-                    <pre class="cite-pre" id="cite-iframe">&lt;iframe src="https://yiuhong.github.io/project-viz/statistics/central_limit_theorem.html" title="Central Limit Theorem (CLT)" width="100%" height="720" style="border:0"&gt;&lt;/iframe&gt;</pre>
+                    <pre class="cite-pre" id="cite-iframe">&lt;iframe src="https://yiuhong.github.io/project-viz/statistics/central_limit_theorem.html?embed=1" title="Central Limit Theorem (CLT)" width="100%" height="720" style="border:0"&gt;&lt;/iframe&gt;</pre>
                     <button type="button" class="cite-copy" data-copy="cite-iframe" data-copy-mode="pre">Copy iframe</button>
                 </div>
 
