@@ -888,7 +888,7 @@
         document.getElementById("note-sz").hidden = k >= 3;
 
         document.getElementById("norm-toggle").setAttribute("aria-pressed", state.normalized ? "true" : "false");
-        document.getElementById("norm-toggle").classList.toggle("demo-btn-primary", state.normalized);
+        document.getElementById("norm-toggle").classList.toggle("is-active", state.normalized);
         document.getElementById("norm-sub").textContent = state.normalized
           ? "On. Each axis is divided by its spread."
           : (k === 1 ? "Off. Q is x squared." : k === 2 ? "Off. Q is x squared plus y squared." : "Off. Q is x squared plus y squared plus z squared.");

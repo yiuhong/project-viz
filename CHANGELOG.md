@@ -9,11 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Isometric, Front, and Side on Geometric ANOVA Regression, Normalize axes on Chi-Square as Squared Distance, and Guess the Line Challenge on Simple Linear Regression stay black with white text while they are the current mode and the pointer or the keyboard focus is on them. Those controls use `.demo-btn.is-active`. Throw, Reveal True OLS, OLS analytical solution, and Auto while it reads Stop still invert as command primaries. The citation version is unchanged.
+
 - A selected mode chip stays black with white text while the pointer or the keyboard focus is on it. An unselected chip and the Back link still turn black on hover. A primary action button still inverts. The selected Teach or Learn name stays black on hover. The citation version is unchanged.
 
 - Kolmogorov–Smirnov symbols in the Chapter 2 Why, in the Key points symbol lines, and in the notation appendix now render as math in Book view and in the draft PDF, including `F(x_{(i)})`, `F_A(x)`, and `F_B(x)`. In Book view each inline gap formula stays on one line. The citation version is unchanged.
 
 ### Added
+
+- Button conventions for statistics demonstrations live in [`docs/button-conventions.md`](docs/button-conventions.md). A current mode, page, section, preset, or toggle uses `.demo-chip.is-active` or `.demo-btn.is-active` and stays black on hover and focus. `.demo-btn-primary` is a command and may invert. The citation version is unchanged.
 
 - The Null Distribution of D (`statistics/null_distribution_of_d.html`) shows why, under the null, the distribution of D and its critical value depend only on the sample size and the significance level, for a fully specified continuous reference curve. The citation version is unchanged.
 

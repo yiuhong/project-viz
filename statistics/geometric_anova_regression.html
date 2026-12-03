@@ -351,7 +351,7 @@
           </div>
           <div class="camera-row" role="group" aria-label="3D camera">
             <button type="button" class="demo-btn" id="camera-reset">Reset</button>
-            <button type="button" class="demo-btn demo-btn-primary" data-preset="isometric" aria-pressed="true">Isometric</button>
+            <button type="button" class="demo-btn is-active" data-preset="isometric" aria-pressed="true">Isometric</button>
             <button type="button" class="demo-btn" data-preset="front" aria-pressed="false" title="Factor 1 by score, as in the 2D cross-section">Front</button>
             <button type="button" class="demo-btn" data-preset="side" aria-pressed="false" title="Subject axis by score">Side</button>
           </div>
@@ -1144,7 +1144,7 @@
     function paintPresetButtons() {
       document.querySelectorAll("[data-preset]").forEach(function (button) {
         const on = button.getAttribute("data-preset") === state.preset;
-        button.classList.toggle("demo-btn-primary", on);
+        button.classList.toggle("is-active", on);
         button.setAttribute("aria-pressed", on ? "true" : "false");
       });
     }
