@@ -95,6 +95,17 @@
       margin: 0;
       width: 100%;
       min-width: 0;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    #fig-stages,
+    #fig-robust {
+      height: 508px;
+    }
+
+    .readout {
+      height: 468px;
     }
 
     .controls,
@@ -196,20 +207,35 @@
       color: #000000 !important;
     }
 
+    #fig-stages,
+    #fig-robust,
+    .readout {
+      display: flex;
+      flex-direction: column;
+    }
+
     .figure-card h2,
     .readout h2 {
+      flex: 0 0 1.5rem;
+      height: 1.5rem;
       font-size: 1rem;
+      line-height: 1.5rem;
       margin: 0 0 4px;
+      overflow: hidden;
     }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
+      align-content: flex-start;
       gap: 4px 12px;
+      flex: 0 0 2.6rem;
+      height: 2.6rem;
       margin: 0 0 6px;
       padding: 0;
       list-style: none;
       font-size: 0.78rem;
+      overflow: hidden;
     }
 
     .legend li {
@@ -232,18 +258,23 @@
     }
 
     .caption {
+      flex: 0 0 3.2em;
+      height: 3.2em;
       margin-top: 6px;
+      overflow: hidden;
     }
 
     .plot-host {
+      flex: 1 1 auto;
       min-width: 0;
+      min-height: 0;
       overflow: hidden;
     }
 
     .plot-host svg {
       display: block;
       width: 100%;
-      height: auto;
+      height: 100%;
       touch-action: none;
       user-select: none;
       cursor: ns-resize;
@@ -254,11 +285,14 @@
     }
 
     .eq {
+      flex: 0 0 2.8em;
+      height: 2.8em;
       margin: 0 0 8px;
       padding: 8px 10px;
       border: 1px solid var(--demo-border);
       font-variant-numeric: tabular-nums;
       line-height: 1.4;
+      overflow: hidden;
     }
 
     .compare {
@@ -293,10 +327,19 @@
     }
 
     .callout {
+      flex: 0 0 4.6em;
+      height: 4.6em;
       margin: 0 0 8px;
       padding: 6px 8px;
       border-left: 3px solid var(--viz-reference);
       font-size: 0.95rem;
+      overflow: hidden;
+    }
+
+    .f-host {
+      height: 168px;
+      min-height: 168px;
+      max-height: 168px;
     }
 
     .split {
@@ -355,6 +398,35 @@
     @media (max-width: 640px) {
       .page {
         padding: 10px 10px 28px;
+      }
+
+      #fig-stages,
+      #fig-robust {
+        height: 548px;
+      }
+
+      .readout {
+        height: 770px;
+      }
+
+      .legend {
+        flex-basis: 4.4rem;
+        height: 4.4rem;
+      }
+
+      .caption {
+        flex-basis: 4.8em;
+        height: 4.8em;
+      }
+
+      .eq {
+        flex-basis: 4.4em;
+        height: 4.4em;
+      }
+
+      .callout {
+        flex-basis: 6.9em;
+        height: 6.9em;
       }
 
       .compare,
@@ -968,9 +1040,10 @@
       }
 
       function layout(host, span, pose) {
-        var width = Math.max(260, host.clientWidth || 260);
-        var height = width < 480 ? 300 : 352;
-        var pad = { l: 48, r: 12, t: 14, b: 32 };
+        var width = host.clientWidth;
+        var height = host.clientHeight;
+        if (!(width > 20) || !(height > 20)) return null;
+        var pad = { l: 56, r: 16, t: 16, b: 36 };
         var innerW = width - pad.l - pad.r;
         var innerH = height - pad.t - pad.b;
         var col = innerW / Math.max(1, pose.ys.length);
@@ -1038,15 +1111,14 @@
 
       function drawPlot(m) {
         var host = document.getElementById("plot-host");
-        if (!host || host.clientWidth < 20 || !state.pose) return;
+        if (!host || host.clientWidth < 20 || host.clientHeight < 20 || !state.pose) return;
         var pose = state.pose;
         var span = state.drag ? state.drag.span : (state.tween && state.tween.span ? state.tween.span : extentOf(pose));
         var geo = layout(host, span, pose);
+        if (!geo) return;
         var radius = state.n > 60 ? 3.1 : (state.n > 30 ? 4.1 : 5.2);
         clearNode(svg);
         svg.setAttribute("viewBox", "0 0 " + geo.width + " " + geo.height);
-        svg.setAttribute("width", String(geo.width));
-        svg.setAttribute("height", String(geo.height));
         svg.setAttribute("aria-label", STAGE_TITLE[state.stage] + ". Groups " + GROUP_NAMES.slice(0, state.k).join(", ") + ".");
 
         var axis = svgEl("g", { fill: "none", stroke: "#000000", "stroke-width": "1" });
@@ -1236,8 +1308,9 @@
       function drawF(fit) {
         var host = fsvg.parentNode;
         if (!host || host.clientWidth < 20) return;
-        var width = Math.max(220, host.clientWidth);
-        var height = 168;
+        var width = host.clientWidth;
+        var height = host.clientHeight;
+        if (!(width > 20) || !(height > 20)) return;
         var pad = { l: 36, r: 10, t: 16, b: 28 };
         var df1 = fit.anova.df1;
         var df2 = fit.anova.df2;
@@ -1260,8 +1333,6 @@
         function yAt(v) { return pad.t + (1 - v / (peak * 1.08)) * innerH; }
         clearNode(fsvg);
         fsvg.setAttribute("viewBox", "0 0 " + width + " " + height);
-        fsvg.setAttribute("width", String(width));
-        fsvg.setAttribute("height", String(height));
         var shade = "";
         var steps = 48;
         shade += xAt(Math.min(crit, xmax)) + "," + yAt(0);
@@ -1427,8 +1498,9 @@
       function drawLab() {
         var host = document.getElementById("lab-host");
         if (!host || host.clientWidth < 20) return;
-        var width = Math.max(260, host.clientWidth);
-        var height = 220;
+        var width = host.clientWidth;
+        var height = host.clientHeight;
+        if (!(width > 20) || !(height > 20)) return;
         var pad = { l: 36, r: 12, t: 16, b: 36 };
         var names = ["Mean", "Median", "10% trimmed"];
         var tones = ["--viz-mean", "--viz-median", "--viz-mode"];
@@ -1444,8 +1516,6 @@
         function yAt(v) { return pad.t + (1 - v / ymax) * innerH; }
         clearNode(lsvg);
         lsvg.setAttribute("viewBox", "0 0 " + width + " " + height);
-        lsvg.setAttribute("width", String(width));
-        lsvg.setAttribute("height", String(height));
         var y5 = yAt(0.05);
         lsvg.appendChild(svgEl("line", {
           x1: pad.l, x2: pad.l + innerW, y1: y5, y2: y5,
@@ -1559,6 +1629,7 @@
         var host = document.getElementById("plot-host");
         var span = extentOf(state.pose);
         var geo = layout(host, span, state.pose);
+        if (!geo) return;
         var pos = pointerPos(ev, svg, geo);
         if (!pos) return;
         var hit = hitTest(pos, geo, state.pose);
@@ -1580,6 +1651,7 @@
         if (!state.drag || ev.pointerId !== state.drag.id) return;
         var host = document.getElementById("plot-host");
         var geo = layout(host, state.drag.span, state.pose);
+        if (!geo) return;
         var pos = pointerPos(ev, svg, geo);
         if (!pos) return;
         state.points[state.drag.g][state.drag.i] = geo.yInv(pos.y);
