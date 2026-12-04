@@ -229,43 +229,6 @@
       background: var(--viz-sample);
     }
 
-    /* On/off cue beside the fill. Empty when off, so a stuck hover
-       (black, like a selected chip) still reads as off. */
-    .layer-mark {
-      box-sizing: border-box;
-      width: 1.15rem;
-      height: 0.42rem;
-      border: 1.5px solid currentColor;
-      border-radius: 2px;
-      background: transparent;
-      display: inline-flex;
-      overflow: hidden;
-      flex: 0 0 auto;
-      pointer-events: none;
-    }
-
-    .layer-mark i {
-      flex: 1 1 50%;
-      background: transparent;
-    }
-
-    .demo-chip.is-active .layer-mark-total {
-      background: var(--viz-total);
-      border-color: var(--viz-total);
-    }
-
-    .demo-chip.is-active .layer-mark-anova {
-      border-color: transparent;
-    }
-
-    .demo-chip.is-active .layer-mark-anova i:first-child {
-      background: var(--viz-explained);
-    }
-
-    .demo-chip.is-active .layer-mark-anova i:last-child {
-      background: var(--viz-residual);
-    }
-
     .status,
     .mode-line,
     .aha,
@@ -454,8 +417,8 @@
         <div class="control-block wide">
           <span class="control-label" id="layer-label">Deviations on the plot</span>
           <div class="demo-chip-group" role="group" aria-labelledby="layer-label">
-            <button type="button" class="demo-chip is-active" id="btn-total" aria-pressed="true"><span class="layer-mark layer-mark-total" aria-hidden="true"></span>Total variance</button>
-            <button type="button" class="demo-chip is-active" id="btn-anova" aria-pressed="true"><span class="layer-mark layer-mark-anova" aria-hidden="true"><i></i><i></i></span>ANOVA split</button>
+            <button type="button" class="demo-chip is-active" id="btn-total" aria-pressed="true">Total variance</button>
+            <button type="button" class="demo-chip is-active" id="btn-anova" aria-pressed="true">ANOVA split</button>
           </div>
         </div>
         <div class="control-block wide">
