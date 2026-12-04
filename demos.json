@@ -338,6 +338,15 @@
               ]
             },
             {
+              "href": "statistics/mann_whitney_u.html",
+              "title": "Mann–Whitney U",
+              "description": "Ranks two samples on one line and counts the pairwise wins that make up U. Equal medians are not that count unless the two groups have the same shape.",
+              "keywords": "Mann-Whitney U Wilcoxon rank-sum stochastic dominance pairwise wins average rank ties median theta",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/paired_t_test_simulation.html",
               "title": "Paired Sample t-Test",
               "description": "A simulation of the paired-samples t-test and mean differences.",
