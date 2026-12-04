@@ -92,6 +92,15 @@
               ]
             },
             {
+              "href": "statistics/shapiro_wilk_qq_regression.html",
+              "title": "Shapiro–Wilk on the Q–Q Plot",
+              "description": "Ordered scores against expected normal scores. The distance from the mean splits into the part on the fitted line and the part off it, and that ratio is R² or Shapiro–Wilk W.",
+              "keywords": "Shapiro-Wilk Shapiro-Francia W W' R-squared R2 Q-Q plot ANOVA sum of squares SS_reg SS_res ordered score expected normal score Blom Royston normality",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/limitations_of_summary_statistics.html",
               "title": "Limitations of summary statistics",
               "description": "The same means, variances, and correlation can hide different graphs: the Datasaurus Dozen and Anscombe's quartet.",
