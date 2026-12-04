@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Shapiro–Wilk: Extensions and Limitations (`statistics/shapiro_wilk_extensions.html`) shows why a location-scale family stays straight on its own Q–Q plot, with W′ unchanged by location and scale, and why a gamma or a t bends when the reference shape is wrong. The citation version is unchanged.
+
 - Shapiro–Wilk on the Q–Q Plot (`statistics/shapiro_wilk_qq_regression.html`) shows ordered scores against expected normal scores, the split of SS_total into SS_reg and SS_res, and the live ratio R² or Shapiro–Wilk W. The citation version is unchanged.
 
 - Cite & reuse has a short colophon after About. Yiu Hong Ko is the author and reviews all content before it goes live. Generative AI assisted the implementation. The colophon points to the existing Use of generative AI note and says that the note records authorship and review. The same page has a short dated history, from the first commit on 25 May 2026 through the repository rename on 28 November 2026 and citation version 0.1.11, with links to this changelog and the commit history. The colophon is not on the demo strip. The citation version is unchanged.

@@ -101,6 +101,15 @@
               ]
             },
             {
+              "href": "statistics/shapiro_wilk_extensions.html",
+              "title": "Shapiro–Wilk: Extensions and Limitations",
+              "description": "A location-scale family is a straight line on its own Q–Q plot, and the correlation does not change with location or scale. A gamma or a t has no single set of reference scores, so the wrong shape bends the plot and lowers W′.",
+              "keywords": "Shapiro-Wilk Shapiro-Francia W' W prime R-squared Q-Q plot location-scale gamma Student t shape parameter Blom Filliben pointwise envelope order statistic",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/limitations_of_summary_statistics.html",
               "title": "Limitations of summary statistics",
               "description": "The same means, variances, and correlation can hide different graphs: the Datasaurus Dozen and Anscombe's quartet.",
