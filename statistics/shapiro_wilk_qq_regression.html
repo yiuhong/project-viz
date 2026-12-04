@@ -231,9 +231,7 @@
 
     .status,
     .mode-line,
-    .aha,
-    .other,
-    .p-line {
+    .aha {
       margin: 0 0 4px;
       font-size: 0.88rem;
     }
@@ -318,8 +316,19 @@
     .ink-tot { color: var(--viz-total); }
     .ink-null { color: var(--viz-null); }
 
-    .p-line strong,
-    .other strong,
+    .both-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 16px;
+      margin: 0 0 6px;
+    }
+
+    .stat-row {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .stat-row strong,
     .ss-read strong {
       font-variant-numeric: tabular-nums;
     }
@@ -396,7 +405,7 @@
           <div class="slider-ends"><span>10</span><span>50</span></div>
         </div>
         <div class="action-row">
-          <button type="button" class="demo-btn demo-btn-primary" id="btn-resample">Resample</button>
+          <button type="button" class="demo-btn" id="btn-resample">Resample</button>
         </div>
         <div class="control-block half">
           <div class="slider-line">
@@ -469,8 +478,10 @@
             <span id="eq-stat">= —</span>
           </p>
           <p class="eq-def" id="eq-def"></p>
-          <p class="p-line"><span id="p-name">p-value of W′</span> <strong id="p-val">—</strong> <span id="p-tail" class="ink-null"></span></p>
-          <p class="other" id="other-stat"></p>
+          <div class="both-stats">
+            <p class="stat-row"><span>W′ = R²</span> <strong id="both-wp">—</strong> <span>p <strong id="both-wp-p">—</strong></span> <span id="both-wp-tail" class="ink-null"></span></p>
+            <p class="stat-row"><span>Exact W</span> <strong id="both-w">—</strong> <span>p <strong id="both-w-p">—</strong></span> <span id="both-w-tail" class="ink-null"></span></p>
+          </div>
           <p class="aha" id="aha"></p>
         </section>
       </div>
@@ -635,12 +646,15 @@
         document.getElementById("val-reg").textContent = fmt(shown.ssReg, 2);
         document.getElementById("val-res").textContent = fmt(shown.ssRes, 2);
         document.getElementById("val-tot").textContent = fmt(shown.ssTot, 2);
-        document.getElementById("p-name").textContent = exact ? "p-value of W" : "p-value of W′";
-        document.getElementById("p-val").textContent = fmtP(shown.p);
-        document.getElementById("p-tail").textContent = Number.isFinite(shown.p) && shown.p < 0.05 ? "Left tail" : "";
-        document.getElementById("other-stat").textContent = exact
-          ? "R² is " + fmt(shown.olsStat, 3) + "."
-          : "Exact W is " + fmt(shown.exactStat, 3) + ".";
+        function tailText(p) {
+          return Number.isFinite(p) && p < 0.05 ? "Left tail" : "";
+        }
+        document.getElementById("both-wp").textContent = fmt(shown.olsStat, 3);
+        document.getElementById("both-wp-p").textContent = fmtP(shown.olsP);
+        document.getElementById("both-wp-tail").textContent = tailText(shown.olsP);
+        document.getElementById("both-w").textContent = fmt(shown.exactStat, 3);
+        document.getElementById("both-w-p").textContent = fmtP(shown.exactP);
+        document.getElementById("both-w-tail").textContent = tailText(shown.exactP);
 
         var regPct = shown.ssTot > 1e-12 ? (100 * shown.ssReg / shown.ssTot) : 0;
         var resPct = shown.ssTot > 1e-12 ? (100 * shown.ssRes / shown.ssTot) : 0;
@@ -977,23 +991,34 @@
         state.sigma = Number(ev.target.value);
         render();
       });
-      document.getElementById("btn-resample").addEventListener("click", function () {
+      /* :hover is black and is not limited to a fine pointer, so a tap can
+         leave an off control looking selected. Drop the hit target for one
+         frame so that stuck hover clears, then restore it. */
+      function releasePress(button) {
+        if (!button) return;
+        if (typeof button.blur === "function") button.blur();
+        button.style.pointerEvents = "none";
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            button.style.pointerEvents = "";
+          });
+        });
+      }
+      document.getElementById("btn-resample").addEventListener("click", function (ev) {
         freshSample(false);
         render();
+        releasePress(ev.currentTarget);
       });
-      function toggleLayer(button, on) {
-        setPressed(button, on);
-        /* A tap can leave :hover stuck, and an unselected chip turns black on hover. */
-        if (typeof button.blur === "function") button.blur();
-      }
       document.getElementById("btn-total").addEventListener("click", function (ev) {
         state.showTotal = !state.showTotal;
-        toggleLayer(ev.currentTarget, state.showTotal);
+        setPressed(ev.currentTarget, state.showTotal);
+        releasePress(ev.currentTarget);
         render();
       });
       document.getElementById("btn-anova").addEventListener("click", function (ev) {
         state.showAnova = !state.showAnova;
-        toggleLayer(ev.currentTarget, state.showAnova);
+        setPressed(ev.currentTarget, state.showAnova);
+        releasePress(ev.currentTarget);
         render();
       });
 
