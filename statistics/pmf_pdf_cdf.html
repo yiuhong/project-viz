@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>PMF, PDF, and CDF</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/pmf_pdf_cdf.html">
+    <meta name="description" content="A discrete bar is a probability. A density is not: the probability is the area, and the height can pass 1. The CDF is the probability to the left of x, a step under a bar and a smooth curve under a density.">
+    <meta property="og:title" content="PMF, PDF, and CDF">
+    <meta property="og:description" content="A discrete bar is a probability. A density is not: the probability is the area, and the height can pass 1. The CDF is the probability to the left of x, a step under a bar and a smooth curve under a density.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/pmf_pdf_cdf.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="PMF, PDF, and CDF">
+    <meta name="twitter:description" content="A discrete bar is a probability. A density is not: the probability is the area, and the height can pass 1. The CDF is the probability to the left of x, a step under a bar and a smooth curve under a density.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/pmf_pdf_cdf.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    .page .katex,
+    .page .katex * {
+      box-sizing: content-box;
+    }
+
+    .page-head {
+      margin: 0 0 12px;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .note {
+      margin-top: 8px;
+    }
+
+    .page a {
+      color: #000000;
+    }
+
+    .lab {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls,
+    .figure-card,
+    .fold {
+      padding: 8px 10px 10px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 14px;
+    }
+
+    .panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 14px;
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+
+    .page [hidden] {
+      display: none !important;
+    }
+
+    .controls .howto,
+    .control-block.wide,
+    .panel .control-block.wide {
+      flex: 1 1 100%;
+      margin: 0;
+    }
+
+    .control-block {
+      flex: 1 1 11rem;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .control-label {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .slider-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .slider-line label {
+      font-size: 0.92rem;
+      font-weight: bold;
+    }
+
+    .controls input[type="range"] {
+      width: 100%;
+      margin: 2px 0 0;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 0.78rem;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      flex: 1 1 12rem;
+      min-width: 0;
+      margin: 0 0 2px;
+    }
+
+    .action-row .demo-btn {
+      white-space: normal;
+      text-align: center;
+      max-width: 100%;
+    }
+
+    .page .demo-chip.is-active,
+    .page .demo-chip.is-active:hover,
+    .page .demo-chip.is-active:focus,
+    .page .demo-chip.is-active:focus-visible,
+    .page .demo-chip.is-active:active {
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    .page .demo-chip:not(.is-active):hover,
+    .page .demo-chip:not(.is-active):focus,
+    .page .demo-chip:not(.is-active):focus-visible,
+    .page .demo-chip:not(.is-active):active {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    .page .cmd-plain:hover,
+    .page .cmd-plain:focus,
+    .page .cmd-plain:focus-visible,
+    .page .cmd-plain:active {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    .figure-card h2 {
+      font-size: 1rem;
+      margin: 0 0 4px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin: 0 0 6px;
+      padding: 0;
+      list-style: none;
+      font-size: 0.78rem;
+    }
+
+    .legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 1.1rem;
+      height: 0.55rem;
+      border-radius: 2px;
+      flex: 0 0 auto;
+    }
+
+    .swatch-pmf { background: var(--viz-density); }
+    .swatch-emp { background: var(--viz-group-c); }
+    .swatch-cdf { background: var(--viz-group-b); }
+    .swatch-shade { background: var(--viz-explained); }
+    .swatch-curve { background: var(--viz-density); height: 0.28rem; }
+
+    .eq {
+      margin: 0 0 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--demo-border);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+    }
+
+    .callout {
+      margin: 0 0 6px;
+      padding: 6px 8px;
+      border-left: 3px solid var(--viz-highlight);
+      font-size: 0.95rem;
+    }
+
+    .plot-host {
+      min-width: 0;
+    }
+
+    .plot-host svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .fold {
+      margin-top: 4px;
+    }
+
+    .fold summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .fold-body {
+      padding-top: 8px;
+    }
+
+    .fold-body p {
+      margin: 0 0 8px;
+    }
+
+    .fold-body .katex-display {
+      overflow-x: auto;
+      margin: 0.35em 0;
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 10px 10px 28px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <header class="page-head">
+      <h1>PMF, PDF, and CDF</h1>
+      <p class="lede" data-teach="detail">A bar’s height is the probability of that outcome. On a density, the height is probability per unit length: the probability is the area, and the height can pass 1. The lower curve is the probability to the left of x. For a discrete outcome that curve steps, and the step equals the bar.</p>
+      <p class="note" data-teach="detail"><a href="building_normal_distribution.html">Building the Normal Distribution</a> constructs the smooth curve. <a href="binomial_bernoulli.html">Binomial Distribution &amp; Bernoulli Process</a> is the coin-count on its own. <a href="galton_board.html">Galton Board</a> piles counts into a normal shape. <a href="probability_distributions_map.html">Probability Distributions Map</a> places the bar and the curve among their neighbors.</p>
+    </header>
+
+    <div class="lab">
+      <div class="controls demo-card" data-teach="essential">
+        <p class="howto" id="howto" data-teach="essential">Choose a bar. Drop 50 balls and the shares move toward the theoretical bars.</p>
+        <div class="control-block wide">
+          <span class="control-label" id="mode-label">View</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="mode-label">
+            <button type="button" class="demo-chip is-active" data-mode="discrete" aria-pressed="true">Discrete (PMF)</button>
+            <button type="button" class="demo-chip" data-mode="continuous" aria-pressed="false">Continuous (PDF)</button>
+            <button type="button" class="demo-chip" data-mode="bridge" aria-pressed="false">Bridge (Bin Morph)</button>
+          </div>
+        </div>
+        <div class="control-block">
+          <span class="control-label" id="cdf-label">Lower curve</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="cdf-label">
+            <button type="button" class="demo-chip" id="btn-hide" aria-pressed="false">Hide CDF</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-discrete">
+          <div class="control-block wide">
+            <span class="control-label" id="disc-label">Distribution</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="disc-label">
+              <button type="button" class="demo-chip is-active" data-disc="die" aria-pressed="true">Fair die</button>
+              <button type="button" class="demo-chip" data-disc="binomial" aria-pressed="false">Binomial</button>
+            </div>
+          </div>
+          <div class="control-block" id="n-block" hidden>
+            <div class="slider-line">
+              <label for="slider-n">Trials, n</label>
+              <span id="label-n" class="demo-value">10</span>
+            </div>
+            <input id="slider-n" type="range" min="1" max="30" step="1" value="10">
+            <div class="slider-ends"><span>1</span><span>30</span></div>
+          </div>
+          <div class="control-block" id="p-block" hidden>
+            <div class="slider-line">
+              <label for="slider-p">Success probability, p</label>
+              <span id="label-p" class="demo-value">0.50</span>
+            </div>
+            <input id="slider-p" type="range" min="0.05" max="0.95" step="0.01" value="0.5">
+            <div class="slider-ends"><span>0.05</span><span>0.95</span></div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="demo-btn cmd-plain" id="btn-drop">Drop 50 balls</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-continuous" hidden>
+          <div class="control-block wide">
+            <span class="control-label" id="cont-label">Distribution</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="cont-label">
+              <button type="button" class="demo-chip is-active" data-cont="normal" aria-pressed="true">Normal</button>
+              <button type="button" class="demo-chip" data-cont="uniform" aria-pressed="false">Uniform</button>
+            </div>
+          </div>
+          <div class="control-block wide">
+            <span class="control-label" id="query-label">Shading</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="query-label">
+              <button type="button" class="demo-chip is-active" data-query="interval" aria-pressed="true">Interval</button>
+              <button type="button" class="demo-chip" data-query="cutoff" aria-pressed="false">Left of x</button>
+            </div>
+          </div>
+          <div class="control-block" id="mu-block">
+            <div class="slider-line">
+              <label for="slider-mu">Mean, μ</label>
+              <span id="label-mu" class="demo-value">0.0</span>
+            </div>
+            <input id="slider-mu" type="range" min="-3" max="3" step="0.1" value="0">
+            <div class="slider-ends"><span>−3</span><span>3</span></div>
+          </div>
+          <div class="control-block" id="sigma-block">
+            <div class="slider-line">
+              <label for="slider-sigma">Standard deviation, σ</label>
+              <span id="label-sigma" class="demo-value">1.00</span>
+            </div>
+            <input id="slider-sigma" type="range" min="0.25" max="3" step="0.05" value="1">
+            <div class="slider-ends"><span>0.25</span><span>3</span></div>
+          </div>
+          <div class="control-block" id="a-block" hidden>
+            <div class="slider-line">
+              <label for="slider-a">Lower endpoint, a</label>
+              <span id="label-a" class="demo-value">0.00</span>
+            </div>
+            <input id="slider-a" type="range" min="-1" max="2" step="0.05" value="0">
+            <div class="slider-ends"><span>−1</span><span>2</span></div>
+          </div>
+          <div class="control-block" id="b-block" hidden>
+            <div class="slider-line">
+              <label for="slider-b">Upper endpoint, b</label>
+              <span id="label-b" class="demo-value">1.00</span>
+            </div>
+            <input id="slider-b" type="range" min="0" max="3" step="0.05" value="1">
+            <div class="slider-ends"><span>0</span><span>3</span></div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="demo-btn cmd-plain" id="btn-squeeze">Squeeze to a point</button>
+            <button type="button" class="demo-btn cmd-plain" id="btn-sweep" hidden>Play sweep</button>
+            <button type="button" class="demo-btn cmd-plain" id="btn-trap">Density above 1</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-bridge" hidden>
+          <div class="control-block">
+            <div class="slider-line">
+              <label for="slider-bins">Bin count</label>
+              <span id="label-bins" class="demo-value">6</span>
+            </div>
+            <input id="slider-bins" type="range" min="6" max="120" step="1" value="6">
+            <div class="slider-ends"><span>6</span><span>120</span></div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure-card demo-card" data-teach="essential">
+        <h2 id="fig-title">PMF and CDF</h2>
+        <ul class="legend" id="legend"></ul>
+        <p class="eq" id="eq"></p>
+        <p class="callout" id="callout" hidden>Width 0.5 × height 2 = 1. The height is a density, probability per unit length.</p>
+        <div class="plot-host" id="plot-host">
+          <svg id="plot" role="img" aria-label="Probability chart"></svg>
+        </div>
+      </figure>
+    </div>
+
+    <details class="fold demo-card" id="math-fold" data-teach="detail">
+      <summary>Bars, area, and the step</summary>
+      <div class="fold-body">
+        <p>A fair die puts probability $1/6$ on each face. That number is the probability of the single outcome (Grinstead and Snell, <em>Introduction to Probability</em>, American Mathematical Society, Example 1.8, p. 20). The binomial bar is the probability of $k$ successes in $n$ trials,</p>
+        <p>$$p(k)=\binom{n}{k}p^{k}(1-p)^{n-k},$$</p>
+        <p>for $k = 0, 1, \ldots, n$ (Chan, <em>Introduction to Probability for Data Science</em>, 2nd ed., Michigan Publishing, 2026, Definition 3.9).</p>
+        <p>The CDF is $F(x) = P(X \le x)$ (Grinstead and Snell, Definition 2.2, p. 61). For the die and the binomial it is a staircase. The gap at a jump is the probability at that point, so the jump has the same height as the bar. Each step is drawn with a filled dot on the left and an open dot on the right, because the definition uses $\le$. Chan calls that right-continuity (2026, §3.3 and Theorem 4.3).</p>
+        <p>A density is defined by area,</p>
+        <p>$$P(a \le X \le b) = \int_a^b f(x)\,dx$$</p>
+        <p>(Grinstead and Snell, Definition 2.1, p. 59). The height $f(x)$ is probability per unit length. On p. 60 they note that a density can already exceed 1; in their dart example $f(3/4) = 3/2$. A continuous uniform on $[a, b]$ has height $1/(b-a)$ (Chan, 2026, Definition 4.11). He draws Uniform$(0.2, 0.6)$, height $2.5$, and says a height above 1 is still a density. The button on this page uses the same rule on $[0, 0.5]$: the height is 2, and $0.5 \times 2 = 1$. A point has no width, so its probability is 0 (Grinstead and Snell, p. 60). Squeezing the handles together is that limit.</p>
+        <p>The normal curve is the Gaussian density with mean $\mu$ and standard deviation $\sigma$ (Chan, 2026, Definition 4.13). He also notes that a very small $\sigma$ can push that height above 1 while the area stays 1. The lower curve is the area to the left of $x$, which is why it tracks the shading.</p>
+        <p>The bridge draws a standard normal, $N(0, 1)$, on $[-4, 4]$. Bar height is probability per unit width, so the areas add to 1 and the outline can meet the density. Grinstead and Snell (pp. 58–60) build the bar graph that way: the area estimates the probability, the height estimates the density, and a slice of width $dx$ has probability about $f(x)\,dx$, which goes to 0 as $dx$ goes to 0. Chan (2026, §4.1) describes the density as that histogram taken to an infinitesimal bin. Narrower bins shrink each bar’s probability. The height stays with the curve.</p>
+      </div>
+    </details>
+  </div>
+
+  <script src="pmf_pdf_cdf_engine.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var engine = PmfPdfCdf;
+      var NS = "http://www.w3.org/2000/svg";
+      var svg = document.getElementById("plot");
+      var raf = 0;
+      var geom = null;
+
+      var color = {
+        density: statsViz.color("--viz-density"),
+        densityFill: statsViz.rgba("--viz-density", 0.45),
+        empirical: statsViz.color("--viz-group-c"),
+        empiricalFill: statsViz.rgba("--viz-group-c", 0.9),
+        shade: statsViz.rgba("--viz-explained", 0.33),
+        cdf: statsViz.color("--viz-group-b"),
+        explained: statsViz.color("--viz-explained"),
+        highlight: statsViz.color("--viz-highlight"),
+        play: statsViz.color("--viz-mean"),
+        axis: "#000000"
+      };
+
+      var state = {
+        mode: "discrete",
+        hideCdf: false,
+        disc: "die",
+        n: 10,
+        p: 0.5,
+        selected: 4,
+        cont: "normal",
+        mu: 0,
+        sigma: 1,
+        a: 0,
+        b: 1,
+        query: "interval",
+        lo: -1,
+        hi: 1,
+        cutoff: 0,
+        trap: false,
+        bins: 6,
+        hoverK: null,
+        hoverBin: null,
+        counts: [],
+        drops: 0,
+        seed: 20261204,
+        anim: null,
+        drag: null
+      };
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(NS, name);
+        var key;
+        if (attrs) {
+          for (key in attrs) {
+            if (Object.prototype.hasOwnProperty.call(attrs, key)) node.setAttribute(key, attrs[key]);
+          }
+        }
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function setPressed(button, on) {
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      function releasePress(button) {
+        if (!button) return;
+        if (typeof button.blur === "function") button.blur();
+        button.style.pointerEvents = "none";
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            button.style.pointerEvents = "";
+          });
+        });
+      }
+
+      function motionMs(ms) {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 1;
+        return ms;
+      }
+
+      function fmt(v, digits) {
+        if (!Number.isFinite(v)) return "—";
+        return v.toFixed(digits);
+      }
+
+      function over6(k) {
+        if (k <= 0) return "0";
+        if (k >= 6) return "1";
+        if (k === 3) return "1/2";
+        if (k === 2) return "1/3";
+        if (k === 4) return "2/3";
+        return k + "/6";
+      }
+
+      function support() {
+        var out = [];
+        var k;
+        if (state.disc === "die") return [1, 2, 3, 4, 5, 6];
+        for (k = 0; k <= state.n; k++) out.push(k);
+        return out;
+      }
+
+      function pmfAt(k) {
+        if (state.disc === "die") return engine.diePmf(k);
+        return engine.binomialPmf(state.n, state.p, k);
+      }
+
+      function cdfAt(x) {
+        if (state.disc === "die") return engine.dieCdf(x);
+        return engine.binomialCdf(state.n, state.p, x);
+      }
+
+      function contPdf(x) {
+        if (state.cont === "uniform") return engine.uniformPdf(state.a, state.b, x);
+        return engine.normalPdf(state.mu, state.sigma, x);
+      }
+
+      function contCdf(x) {
+        if (state.cont === "uniform") return engine.uniformCdf(state.a, state.b, x);
+        return engine.normalCdf(state.mu, state.sigma, x);
+      }
+
+      function contProb(lo, hi) {
+        if (state.cont === "uniform") return engine.uniformProb(state.a, state.b, lo, hi);
+        return engine.normalProb(state.mu, state.sigma, lo, hi);
+      }
+
+      function contDomain() {
+        var span;
+        var pad;
+        if (state.cont === "uniform") {
+          span = state.b - state.a;
+          pad = Math.max(0.08, span * 0.22);
+          return [state.a - pad, state.b + pad];
+        }
+        return [state.mu - 4 * state.sigma, state.mu + 4 * state.sigma];
+      }
+
+      function resetEmpirical() {
+        var s = support();
+        var i;
+        state.counts = [];
+        for (i = 0; i < s.length; i++) state.counts.push(0);
+        state.drops = 0;
+      }
+
+      function discardAnim() {
+        state.anim = null;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      }
+
+      function commitPartial() {
+        var anim = state.anim;
+        var n;
+        var i;
+        if (!anim || anim.kind !== "balls") {
+          discardAnim();
+          return;
+        }
+        n = Math.floor(anim.t * anim.pending.length);
+        for (i = 0; i < n; i++) state.counts[anim.pending[i]] += 1;
+        state.drops += n;
+        discardAnim();
+      }
+
+      function indexOfK(k) {
+        var s = support();
+        var i;
+        for (i = 0; i < s.length; i++) if (s[i] === k) return i;
+        return -1;
+      }
+
+      function shownEmpirical() {
+        var base = state.counts;
+        var baseN = state.drops;
+        var freq = [];
+        var i;
+        var dot = null;
+        var anim = state.anim;
+        if (anim && anim.kind === "balls") {
+          var final = base.slice();
+          var finalN = baseN + anim.pending.length;
+          var t = anim.t;
+          for (i = 0; i < anim.pending.length; i++) final[anim.pending[i]] += 1;
+          for (i = 0; i < base.length; i++) {
+            var startF = baseN ? base[i] / baseN : 0;
+            freq.push(startF + (final[i] / finalN - startF) * t);
+          }
+          if (t < 1 && anim.pending.length) {
+            var idx = Math.min(anim.pending.length - 1, Math.floor(t * anim.pending.length));
+            dot = {
+              index: anim.pending[idx],
+              frac: t * anim.pending.length - Math.floor(t * anim.pending.length)
+            };
+          }
+        } else {
+          for (i = 0; i < base.length; i++) freq.push(baseN ? base[i] / baseN : 0);
+        }
+        return { freq: freq, dot: dot, active: baseN > 0 || (anim && anim.kind === "balls") };
+      }
+
+      function syncChrome() {
+        var discrete = state.mode === "discrete";
+        var continuous = state.mode === "continuous";
+        document.getElementById("panel-discrete").hidden = !discrete;
+        document.getElementById("panel-continuous").hidden = !continuous;
+        document.getElementById("panel-bridge").hidden = state.mode !== "bridge";
+        document.getElementById("n-block").hidden = !(discrete && state.disc === "binomial");
+        document.getElementById("p-block").hidden = !(discrete && state.disc === "binomial");
+        document.getElementById("mu-block").hidden = !(continuous && state.cont === "normal");
+        document.getElementById("sigma-block").hidden = !(continuous && state.cont === "normal");
+        document.getElementById("a-block").hidden = !(continuous && state.cont === "uniform");
+        document.getElementById("b-block").hidden = !(continuous && state.cont === "uniform");
+        document.getElementById("btn-squeeze").hidden = !(continuous && state.query === "interval");
+        document.getElementById("btn-sweep").hidden = !(continuous && state.query === "cutoff");
+        document.getElementById("callout").hidden = !(state.trap && continuous);
+        setPressed(document.getElementById("btn-hide"), state.hideCdf);
+
+        var drop = document.getElementById("btn-drop");
+        var sweep = document.getElementById("btn-sweep");
+        var squeeze = document.getElementById("btn-squeeze");
+        drop.textContent = state.anim && state.anim.kind === "balls" ? "Stop" : "Drop 50 balls";
+        sweep.textContent = state.anim && state.anim.kind === "sweep" ? "Stop" : "Play sweep";
+        squeeze.textContent = state.anim && state.anim.kind === "squeeze" ? "Stop" : "Squeeze to a point";
+
+        var howto = document.getElementById("howto");
+        var title = document.getElementById("fig-title");
+        if (discrete) {
+          howto.textContent = "Choose a bar. Drop 50 balls and the shares move toward the theoretical bars.";
+          title.textContent = state.hideCdf ? "PMF" : "PMF and CDF";
+        } else if (continuous) {
+          title.textContent = state.hideCdf ? "PDF" : "PDF and CDF";
+          if (state.query === "cutoff") {
+            howto.textContent = "Drag the cutoff, or play the sweep. The shaded area is the probability on the left.";
+          } else {
+            howto.textContent = "Drag the two handles. Squeeze them together, or show a density taller than 1.";
+          }
+        } else {
+          howto.textContent = "Move Bin count. The areas stay 1. Each bar’s probability shrinks, and the outline meets the curve.";
+          title.textContent = state.hideCdf ? "Bins of N(0, 1)" : "Bins of N(0, 1) and the CDF";
+        }
+      }
+
+      function plotWidth() {
+        var host = document.getElementById("plot-host");
+        var w = host ? host.clientWidth : 0;
+        if (w < 80) w = Math.min(720, (document.documentElement.clientWidth || 720) - 48);
+        return Math.max(260, w);
+      }
+
+      function px(x) {
+        return geom.plotL + (x - geom.x0) / (geom.x1 - geom.x0) * (geom.plotR - geom.plotL);
+      }
+
+      function yTop(v) {
+        return geom.topB - (v / geom.yMax) * (geom.topB - geom.topT);
+      }
+
+      function yBot(v) {
+        return geom.botB - v * (geom.botB - geom.botT);
+      }
+
+      function ticksBetween(lo, hi, maxCount) {
+        var span = hi - lo;
+        var raw;
+        var pow;
+        var err;
+        var step;
+        var start;
+        var out = [];
+        var v;
+        var guard = 0;
+        if (!(span > 0)) return [lo];
+        raw = span / maxCount;
+        pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+        err = raw / pow;
+        step = pow;
+        if (err >= 7.5) step = 10 * pow;
+        else if (err >= 3.5) step = 5 * pow;
+        else if (err >= 1.5) step = 2 * pow;
+        start = Math.ceil((lo - 1e-9) / step) * step;
+        for (v = start; v <= hi + step * 1e-6 && guard < 8; v += step) {
+          out.push(Math.round(v * 1e9) / 1e9);
+          guard += 1;
+        }
+        return out;
+      }
+
+      function tickText(v) {
+        var av = Math.abs(v);
+        var rounded;
+        if (av < 1e-9) return "0";
+        if (av >= 10) return String(Math.round(v));
+        rounded = Math.round(v * 100) / 100;
+        if (Math.abs(rounded - Math.round(rounded)) < 1e-6) return String(Math.round(rounded));
+        return rounded.toFixed(2);
+      }
+
+      function addText(parent, x, y, text, attrs) {
+        var node = svgEl("text", attrs);
+        node.setAttribute("x", x);
+        node.setAttribute("y", y);
+        node.textContent = text;
+        parent.appendChild(node);
+        return node;
+      }
+
+      function axisFrame(parent, left, right, top, bottom) {
+        parent.appendChild(svgEl("line", {
+          x1: left, y1: top, x2: left, y2: bottom,
+          stroke: color.axis, "stroke-width": 1
+        }));
+        parent.appendChild(svgEl("line", {
+          x1: left, y1: bottom, x2: right, y2: bottom,
+          stroke: color.axis, "stroke-width": 1
+        }));
+      }
+
+      function yTicks(parent, values, yOf, left) {
+        var i;
+        for (i = 0; i < values.length; i++) {
+          var y = yOf(values[i]);
+          parent.appendChild(svgEl("line", {
+            x1: left - 4, y1: y, x2: left, y2: y,
+            stroke: color.axis, "stroke-width": 1
+          }));
+          addText(parent, left - 6, y + 4, tickText(values[i]), {
+            "text-anchor": "end",
+            "font-size": "11",
+            "font-family": "Arial, sans-serif",
+            fill: color.axis
+          });
+        }
+      }
+
+      function xTicks(parent, values, y, anchorY) {
+        var i;
+        for (i = 0; i < values.length; i++) {
+          var x = px(values[i]);
+          parent.appendChild(svgEl("line", {
+            x1: x, y1: y, x2: x, y2: y + 4,
+            stroke: color.axis, "stroke-width": 1
+          }));
+          addText(parent, x, anchorY, tickText(values[i]), {
+            "text-anchor": "middle",
+            "font-size": "11",
+            "font-family": "Arial, sans-serif",
+            fill: color.axis
+          });
+        }
+      }
+
+      function rotatedLabel(parent, text, yMid) {
+        addText(parent, 14, yMid, text, {
+          transform: "rotate(-90 14 " + yMid + ")",
+          "text-anchor": "middle",
+          "font-size": "11",
+          "font-family": "Arial, sans-serif",
+          "font-weight": "700",
+          fill: color.axis
+        });
+      }
+
+      function clip(id, x, y, w, h) {
+        var c = svgEl("clipPath", { id: id });
+        c.appendChild(svgEl("rect", { x: x, y: y, width: w, height: h }));
+        svg.appendChild(c);
+      }
+
+      function drawDiscrete(parent) {
+        var s = support();
+        var emp = shownEmpirical();
+        var active = state.hoverK != null ? state.hoverK : state.selected;
+        var i;
+        var k;
+        var barW = 0.7;
+        var empW = 0.36;
+        for (i = 0; i < s.length; i++) {
+          k = s[i];
+          var p = pmfAt(k);
+          var x = px(k);
+          var half = (px(k + barW / 2) - px(k - barW / 2)) / 2;
+          var on = k === active;
+          parent.appendChild(svgEl("rect", {
+            x: x - half,
+            y: yTop(p),
+            width: half * 2,
+            height: Math.max(0, yTop(0) - yTop(p)),
+            fill: on ? color.highlight : color.densityFill,
+            stroke: on ? color.highlight : color.density,
+            "stroke-width": on ? 2 : 1
+          }));
+          if (emp.active) {
+            var eh = emp.freq[i] || 0;
+            var eHalf = (px(k + empW / 2) - px(k - empW / 2)) / 2;
+            parent.appendChild(svgEl("rect", {
+              x: x - eHalf,
+              y: yTop(eh),
+              width: eHalf * 2,
+              height: Math.max(0, yTop(0) - yTop(eh)),
+              fill: color.empiricalFill
+            }));
+          }
+        }
+        if (emp.dot) {
+          var face = s[emp.dot.index];
+          var barTop = yTop(emp.freq[emp.dot.index] || 0);
+          var y = geom.topT + (barTop - geom.topT) * emp.dot.frac;
+          parent.appendChild(svgEl("circle", {
+            cx: px(face),
+            cy: y,
+            r: 4.5,
+            fill: color.empirical,
+            stroke: color.axis,
+            "stroke-width": 1
+          }));
+        }
+      }
+
+      function drawStep(parent) {
+        var s = support();
+        var active = state.hoverK != null ? state.hoverK : state.selected;
+        var d = "M" + px(geom.x0).toFixed(2) + " " + yBot(cdfAt(geom.x0)).toFixed(2);
+        var i;
+        var k;
+        var before;
+        var after;
+        var r = Math.max(2.4, Math.min(4.4, (px(s[0] + 1) - px(s[0])) * 0.22));
+        for (i = 0; i < s.length; i++) {
+          k = s[i];
+          before = cdfAt(k - 1e-8);
+          after = cdfAt(k);
+          d += "L" + px(k).toFixed(2) + " " + yBot(before).toFixed(2);
+          d += "L" + px(k).toFixed(2) + " " + yBot(after).toFixed(2);
+        }
+        d += "L" + px(geom.x1).toFixed(2) + " " + yBot(cdfAt(geom.x1)).toFixed(2);
+        parent.appendChild(svgEl("path", {
+          d: d,
+          fill: "none",
+          stroke: color.cdf,
+          "stroke-width": 2,
+          "stroke-linejoin": "round"
+        }));
+        after = cdfAt(active);
+        parent.appendChild(svgEl("line", {
+          x1: geom.plotL,
+          y1: yBot(after),
+          x2: px(active),
+          y2: yBot(after),
+          stroke: color.highlight,
+          "stroke-width": 1,
+          "stroke-dasharray": "3 3"
+        }));
+        for (i = 0; i < s.length; i++) {
+          k = s[i];
+          before = cdfAt(k - 1e-8);
+          after = cdfAt(k);
+          var on = k === active;
+          var stroke = on ? color.highlight : color.cdf;
+          parent.appendChild(svgEl("circle", {
+            cx: px(k),
+            cy: yBot(before),
+            r: r,
+            fill: "#ffffff",
+            stroke: stroke,
+            "stroke-width": on ? 2.4 : 1.6
+          }));
+          parent.appendChild(svgEl("circle", {
+            cx: px(k),
+            cy: yBot(after),
+            r: r,
+            fill: stroke,
+            stroke: stroke,
+            "stroke-width": 1
+          }));
+        }
+      }
+
+      function normalSamples(x0, x1) {
+        var pts = [];
+        var n = 160;
+        var i;
+        for (i = 0; i <= n; i++) {
+          var x = x0 + (x1 - x0) * i / n;
+          pts.push([x, contPdf(x)]);
+        }
+        return pts;
+      }
+
+      function uniformSamples(x0, x1) {
+        var h = 1 / (state.b - state.a);
+        var pts = [[x0, x0 >= state.a && x0 <= state.b ? h : 0]];
+        if (state.a > x0 && state.a < x1) {
+          pts.push([state.a, 0]);
+          pts.push([state.a, h]);
+        }
+        if (state.b > x0 && state.b < x1) {
+          pts.push([state.b, h]);
+          pts.push([state.b, 0]);
+        }
+        pts.push([x1, x1 >= state.a && x1 <= state.b ? h : 0]);
+        return pts;
+      }
+
+      function pathOf(pts, yOf) {
+        var d = "";
+        var i;
+        for (i = 0; i < pts.length; i++) {
+          d += (i ? "L" : "M") + px(pts[i][0]).toFixed(2) + " " + yOf(pts[i][1]).toFixed(2);
+        }
+        return d;
+      }
+
+      function drawPdf(parent) {
+        var pts = state.cont === "uniform" ? uniformSamples(geom.x0, geom.x1) : normalSamples(geom.x0, geom.x1);
+        var lo = state.query === "cutoff" ? geom.x0 : state.lo;
+        var hi = state.query === "cutoff" ? state.cutoff : state.hi;
+        if (hi < lo) {
+          var swap = lo;
+          lo = hi;
+          hi = swap;
+        }
+        if (hi - lo > 1e-4) {
+          if (state.cont === "uniform") {
+            var left = Math.max(lo, state.a);
+            var right = Math.min(hi, state.b);
+            var h = 1 / (state.b - state.a);
+            if (right > left) {
+              parent.appendChild(svgEl("rect", {
+                x: px(left),
+                y: yTop(h),
+                width: Math.max(0, px(right) - px(left)),
+                height: Math.max(0, yTop(0) - yTop(h)),
+                fill: color.shade
+              }));
+            }
+          } else {
+            var samples = [];
+            var n = 80;
+            var i;
+            var d = "M" + px(lo).toFixed(2) + " " + yTop(0).toFixed(2);
+            for (i = 0; i <= n; i++) {
+              var x = lo + (hi - lo) * i / n;
+              samples.push(x);
+              d += "L" + px(x).toFixed(2) + " " + yTop(contPdf(x)).toFixed(2);
+            }
+            d += "L" + px(hi).toFixed(2) + " " + yTop(0).toFixed(2) + "Z";
+            parent.appendChild(svgEl("path", { d: d, fill: color.shade, stroke: "none" }));
+          }
+        }
+        parent.appendChild(svgEl("path", {
+          d: pathOf(pts, yTop),
+          fill: "none",
+          stroke: color.density,
+          "stroke-width": 2.25,
+          "stroke-linejoin": "round",
+          "stroke-linecap": "round"
+        }));
+        if (state.query === "interval") {
+          drawHandle(parent, state.lo, "lo");
+          drawHandle(parent, state.hi, "hi");
+        } else {
+          drawHandle(parent, state.cutoff, "cutoff");
+        }
+      }
+
+      function drawHandle(parent, x, name) {
+        var cx = px(x);
+        parent.appendChild(svgEl("line", {
+          x1: cx, y1: geom.topT, x2: cx, y2: geom.topB,
+          stroke: color.highlight,
+          "stroke-width": 1.5
+        }));
+        var hit = svgEl("circle", {
+          cx: cx,
+          cy: (geom.topT + geom.topB) / 2,
+          r: 16,
+          fill: "transparent",
+          "data-handle": name
+        });
+        hit.style.cursor = "ew-resize";
+        parent.appendChild(hit);
+        parent.appendChild(svgEl("circle", {
+          cx: cx,
+          cy: yTop(contPdf(x)),
+          r: 6,
+          fill: "#ffffff",
+          stroke: color.highlight,
+          "stroke-width": 2.5,
+          "pointer-events": "none"
+        }));
+      }
+
+      function drawContCdf(parent) {
+        var pts = [];
+        var n = 160;
+        var i;
+        var x;
+        for (i = 0; i <= n; i++) {
+          x = geom.x0 + (geom.x1 - geom.x0) * i / n;
+          pts.push([x, contCdf(x)]);
+        }
+        parent.appendChild(svgEl("path", {
+          d: pathOf(pts, yBot),
+          fill: "none",
+          stroke: color.cdf,
+          "stroke-width": 2
+        }));
+        var lo = state.query === "cutoff" ? geom.x0 : state.lo;
+        var hi = state.query === "cutoff" ? state.cutoff : state.hi;
+        if (hi < lo) {
+          var swap = lo;
+          lo = hi;
+          hi = swap;
+        }
+        var seg = [];
+        var m = 60;
+        for (i = 0; i <= m; i++) {
+          x = lo + (hi - lo) * i / m;
+          seg.push([x, contCdf(x)]);
+        }
+        if (seg.length > 1) {
+          parent.appendChild(svgEl("path", {
+            d: pathOf(seg, yBot),
+            fill: "none",
+            stroke: color.explained,
+            "stroke-width": 3.5
+          }));
+        }
+        var mark = state.query === "cutoff" ? state.cutoff : state.hi;
+        parent.appendChild(svgEl("circle", {
+          cx: px(mark),
+          cy: yBot(contCdf(mark)),
+          r: 4.5,
+          fill: color.highlight,
+          stroke: color.highlight
+        }));
+      }
+
+      function drawBridge(parent) {
+        var hist = engine.bridgeHistogram(state.bins);
+        var index = state.hoverBin != null ? state.hoverBin : binAt(hist, 0);
+        var i;
+        var yPeak = 0;
+        for (i = 0; i < hist.heights.length; i++) yPeak = Math.max(yPeak, hist.heights[i]);
+        yPeak = Math.max(yPeak, engine.normalPdf(0, 1, 0));
+        geom.yMax = yPeak * 1.12;
+        for (i = 0; i < hist.bins; i++) {
+          var left = hist.edges[i];
+          var right = hist.edges[i + 1];
+          var on = i === index;
+          parent.appendChild(svgEl("rect", {
+            x: px(left),
+            y: yTop(hist.heights[i]),
+            width: Math.max(0, px(right) - px(left)),
+            height: Math.max(0, yTop(0) - yTop(hist.heights[i])),
+            fill: on ? statsViz.rgba("--viz-highlight", 0.55) : color.densityFill,
+            stroke: on ? color.highlight : color.density,
+            "stroke-width": 1
+          }));
+        }
+        parent.appendChild(svgEl("path", {
+          d: pathOf(normalSamples(engine.BRIDGE_LO, engine.BRIDGE_HI), yTop),
+          fill: "none",
+          stroke: color.density,
+          "stroke-width": 2.25
+        }));
+        geom.bridge = hist;
+        geom.bridgeIndex = index;
+      }
+
+      function drawBridgeCdf(parent) {
+        var pts = [];
+        var n = 160;
+        var i;
+        var x;
+        for (i = 0; i <= n; i++) {
+          x = engine.BRIDGE_LO + (engine.BRIDGE_HI - engine.BRIDGE_LO) * i / n;
+          pts.push([x, engine.normalCdf(0, 1, x)]);
+        }
+        parent.appendChild(svgEl("path", {
+          d: pathOf(pts, yBot),
+          fill: "none",
+          stroke: color.cdf,
+          "stroke-width": 2
+        }));
+      }
+
+      function binAt(hist, x) {
+        var i;
+        if (x <= hist.lo) return 0;
+        if (x >= hist.hi) return hist.bins - 1;
+        i = Math.floor((x - hist.lo) / hist.width);
+        if (i < 0) return 0;
+        if (i >= hist.bins) return hist.bins - 1;
+        return i;
+      }
+
+      function playX() {
+        var s;
+        var k;
+        if (state.mode === "discrete") {
+          k = state.hoverK != null ? state.hoverK : state.selected;
+          return k;
+        }
+        if (state.mode === "continuous") {
+          if (state.query === "cutoff") return state.cutoff;
+          return (state.lo + state.hi) / 2;
+        }
+        if (geom && geom.bridge) {
+          var hist = geom.bridge;
+          var index = geom.bridgeIndex;
+          return (hist.edges[index] + hist.edges[index + 1]) / 2;
+        }
+        return 0;
+      }
+
+      function writeLegend() {
+        var list = document.getElementById("legend");
+        clearNode(list);
+        function item(swatch, text) {
+          var li = document.createElement("li");
+          var mark = document.createElement("i");
+          mark.className = "swatch " + swatch;
+          li.appendChild(mark);
+          li.appendChild(document.createTextNode(text));
+          list.appendChild(li);
+        }
+        if (state.mode === "discrete") {
+          item("swatch-pmf", "Theoretical P(X = x)");
+          if (shownEmpirical().active) item("swatch-emp", "Empirical share");
+          if (!state.hideCdf) item("swatch-cdf", "CDF step");
+        } else if (state.mode === "continuous") {
+          item("swatch-curve", "Density f(x)");
+          item("swatch-shade", "Probability, the area");
+          if (!state.hideCdf) item("swatch-cdf", "CDF");
+        } else {
+          item("swatch-pmf", "Probability per unit width");
+          item("swatch-curve", "Normal density f(x)");
+          if (!state.hideCdf) item("swatch-cdf", "CDF");
+        }
+      }
+
+      function writeEq() {
+        var eq = document.getElementById("eq");
+        var text = "";
+        if (state.mode === "discrete") {
+          var k = state.hoverK != null ? state.hoverK : state.selected;
+          var p = pmfAt(k);
+          var emp = shownEmpirical();
+          var idx = indexOfK(k);
+          if (state.disc === "die") {
+            text = "P(X = " + k + ") = 1/6 = " + fmt(p, 4);
+          } else {
+            text = "P(X = " + k + ") = " + fmt(p, 4);
+          }
+          if (!state.hideCdf) {
+            text += ".  F(" + k + ") = P(X ≤ " + k + ") = ";
+            if (state.disc === "die") text += over6(Math.max(0, Math.min(6, Math.floor(k)))) + " = ";
+            text += fmt(cdfAt(k), 4);
+          }
+          if (emp.active && idx >= 0) {
+            text += ".  Empirical share at " + k + " is " + fmt(emp.freq[idx], 3);
+            if (!(state.anim && state.anim.kind === "balls")) {
+              text += " after " + state.drops + (state.drops === 1 ? " drop" : " drops");
+            }
+          }
+        } else if (state.mode === "continuous") {
+          if (state.query === "interval" && Math.abs(state.hi - state.lo) < 1e-3) {
+            text = "P(X = " + fmt((state.lo + state.hi) / 2, 2) + ") = 0. The interval has no width, so the area is 0.";
+          } else if (state.query === "interval") {
+            text = "P(" + fmt(state.lo, 2) + " ≤ X ≤ " + fmt(state.hi, 2) + ") = " + fmt(contProb(state.lo, state.hi), 4);
+            if (!state.hideCdf) {
+              text += ".  That is F(" + fmt(state.hi, 2) + ") − F(" + fmt(state.lo, 2) + ").";
+            }
+          } else if (state.hideCdf) {
+            text = "Shaded area P(X ≤ " + fmt(state.cutoff, 2) + ") = " + fmt(contCdf(state.cutoff), 4);
+          } else {
+            text = "F(" + fmt(state.cutoff, 2) + ") = P(X ≤ " + fmt(state.cutoff, 2) + ") = " + fmt(contCdf(state.cutoff), 4);
+          }
+        } else if (geom && geom.bridge) {
+          var hist = geom.bridge;
+          var index = geom.bridgeIndex;
+          var mid = (hist.edges[index] + hist.edges[index + 1]) / 2;
+          text = "N(0, 1), " + hist.bins + " bins. Area of the bars = " + fmt(hist.area, 3) +
+            ". This bar’s probability is " + fmt(hist.probs[index], 4) +
+            ", and its height is " + fmt(hist.heights[index], 3) +
+            " beside f(" + fmt(mid, 2) + ") = " + fmt(engine.normalPdf(0, 1, mid), 3) + ".";
+        }
+        eq.textContent = text;
+        svg.setAttribute("aria-label", text || "Probability chart");
+      }
+
+      function render() {
+        syncChrome();
+        var W = plotWidth();
+        var topH = state.mode === "discrete" ? 220 : (state.hideCdf ? 250 : 200);
+        var botH = state.hideCdf ? 0 : (state.mode === "discrete" ? 220 : 156);
+        var pad = { l: 86, r: 16, t: 12, b: 46, gap: 18 };
+        var H = pad.t + topH + (state.hideCdf ? 0 : pad.gap + botH) + pad.b;
+        var domain = domainOf();
+        geom = {
+          x0: domain[0],
+          x1: domain[1],
+          plotL: pad.l,
+          plotR: W - pad.r,
+          topT: pad.t,
+          topB: pad.t + topH,
+          botT: pad.t + topH + pad.gap,
+          botB: pad.t + topH + pad.gap + botH,
+          yMax: 1,
+          bridge: null,
+          bridgeIndex: 0
+        };
+        geom.yMax = topMax();
+        clearNode(svg);
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.setAttribute("width", String(W));
+        svg.setAttribute("height", String(H));
+
+        var top = svgEl("g", { "clip-path": "url(#clip-top)" });
+        clip("clip-top", geom.plotL - 8, geom.topT - 10, geom.plotR - geom.plotL + 16, geom.topB - geom.topT + 18);
+        if (state.mode === "discrete") drawDiscrete(top);
+        else if (state.mode === "continuous") drawPdf(top);
+        else drawBridge(top);
+        svg.appendChild(top);
+        axisFrame(svg, geom.plotL, geom.plotR, geom.topT, geom.topB);
+        yTicks(svg, state.mode === "discrete" ? [0, 0.5, 1] : ticksBetween(0, geom.yMax, 4), yTop, geom.plotL);
+        rotatedLabel(svg, yName(), (geom.topT + geom.topB) / 2);
+
+        if (!state.hideCdf) {
+          var bot = svgEl("g", { "clip-path": "url(#clip-bot)" });
+          clip("clip-bot", geom.plotL - 8, geom.botT - 10, geom.plotR - geom.plotL + 16, geom.botB - geom.botT + 18);
+          if (state.mode === "discrete") drawStep(bot);
+          else if (state.mode === "continuous") drawContCdf(bot);
+          else drawBridgeCdf(bot);
+          svg.appendChild(bot);
+          axisFrame(svg, geom.plotL, geom.plotR, geom.botT, geom.botB);
+          yTicks(svg, [0, 0.5, 1], yBot, geom.plotL);
+          rotatedLabel(svg, "F(x) = P(X ≤ x)", (geom.botT + geom.botB) / 2);
+          xTicks(svg, xTickValues(), geom.botB, geom.botB + 16);
+          addText(svg, (geom.plotL + geom.plotR) / 2, H - 4, "value of X", {
+            "text-anchor": "middle",
+            "font-size": "12",
+            "font-family": "Arial, sans-serif",
+            "font-weight": "700",
+            fill: color.axis
+          });
+        } else {
+          xTicks(svg, xTickValues(), geom.topB, geom.topB + 16);
+          addText(svg, (geom.plotL + geom.plotR) / 2, H - 4, "value of X", {
+            "text-anchor": "middle",
+            "font-size": "12",
+            "font-family": "Arial, sans-serif",
+            "font-weight": "700",
+            fill: color.axis
+          });
+        }
+
+        var lineX = px(playX());
+        var lineBottom = state.hideCdf ? geom.topB : geom.botB;
+        svg.appendChild(svgEl("line", {
+          x1: lineX,
+          y1: geom.topT,
+          x2: lineX,
+          y2: lineBottom,
+          stroke: color.play,
+          "stroke-width": 1.25,
+          "stroke-dasharray": "4 3",
+          "pointer-events": "none"
+        }));
+        writeLegend();
+        writeEq();
+      }
+
+      function yName() {
+        if (state.mode === "discrete") return "probability P(X = x)";
+        if (state.mode === "continuous") return "density f(x)";
+        return "probability per unit width";
+      }
+
+      function domainOf() {
+        var s;
+        if (state.mode === "discrete") {
+          s = support();
+          return [s[0] - 0.65, s[s.length - 1] + 0.65];
+        }
+        if (state.mode === "continuous") return contDomain();
+        return [engine.BRIDGE_LO, engine.BRIDGE_HI];
+      }
+
+      function topMax() {
+        var max = 0.05;
+        var i;
+        if (state.mode === "discrete") return 1;
+        if (state.mode === "continuous") {
+          var n = 80;
+          var x0 = contDomain()[0];
+          var x1 = contDomain()[1];
+          for (i = 0; i <= n; i++) max = Math.max(max, contPdf(x0 + (x1 - x0) * i / n));
+          return max * 1.12;
+        }
+        return 1;
+      }
+
+      function xTickValues() {
+        var s;
+        var out;
+        var step;
+        var i;
+        var ticks;
+        var v;
+        if (state.mode === "discrete") {
+          s = support();
+          if (s.length <= 16) return s;
+          step = s.length > 24 ? 5 : 2;
+          out = [];
+          for (i = 0; i < s.length; i += step) out.push(s[i]);
+          if (out[out.length - 1] !== s[s.length - 1]) out.push(s[s.length - 1]);
+          return out;
+        }
+        ticks = ticksBetween(geom.x0, geom.x1, 6);
+        out = [];
+        for (i = 0; i < ticks.length; i++) {
+          v = ticks[i];
+          if (v >= geom.x0 - 1e-6 && v <= geom.x1 + 1e-6) out.push(v);
+        }
+        return out;
+      }
+
+      function dataX(ev) {
+        var pt = svg.createSVGPoint();
+        var ctm;
+        var local;
+        pt.x = ev.clientX;
+        pt.y = ev.clientY;
+        ctm = svg.getScreenCTM();
+        if (!ctm || !geom) return null;
+        local = pt.matrixTransform(ctm.inverse());
+        return geom.x0 + (local.x - geom.plotL) / (geom.plotR - geom.plotL) * (geom.x1 - geom.x0);
+      }
+
+      function nearestK(x) {
+        var s = support();
+        var best = s[0];
+        var bestD = Infinity;
+        var i;
+        var d;
+        for (i = 0; i < s.length; i++) {
+          d = Math.abs(s[i] - x);
+          if (d < bestD) {
+            bestD = d;
+            best = s[i];
+          }
+        }
+        if (bestD > 0.55) return null;
+        return best;
+      }
+
+      function clampDomain(x) {
+        if (x < geom.x0) return geom.x0;
+        if (x > geom.x1) return geom.x1;
+        return x;
+      }
+
+      function finishAnim() {
+        var anim = state.anim;
+        var i;
+        var mid;
+        if (!anim) return;
+        if (anim.kind === "balls") {
+          for (i = 0; i < anim.pending.length; i++) state.counts[anim.pending[i]] += 1;
+          state.drops += anim.pending.length;
+        } else if (anim.kind === "squeeze") {
+          mid = (anim.lo0 + anim.hi0) / 2;
+          state.lo = mid;
+          state.hi = mid;
+        } else if (anim.kind === "sweep") {
+          state.cutoff = anim.to;
+        }
+        discardAnim();
+      }
+
+      function tick(now) {
+        var anim = state.anim;
+        var t;
+        var mid;
+        var e;
+        if (!anim) return;
+        if (!anim.t0) anim.t0 = now;
+        t = (now - anim.t0) / anim.ms;
+        if (t >= 1) {
+          anim.t = 1;
+          finishAnim();
+          render();
+          return;
+        }
+        anim.t = t;
+        if (anim.kind === "sweep") {
+          state.cutoff = anim.from + (anim.to - anim.from) * t;
+        } else if (anim.kind === "squeeze") {
+          mid = (anim.lo0 + anim.hi0) / 2;
+          e = t * t * (3 - 2 * t);
+          state.lo = anim.lo0 + (mid - anim.lo0) * e;
+          state.hi = anim.hi0 + (mid - anim.hi0) * e;
+        }
+        render();
+        raf = window.requestAnimationFrame(tick);
+      }
+
+      function startAnim(anim) {
+        discardAnim();
+        anim.t = 0;
+        anim.t0 = 0;
+        state.anim = anim;
+        raf = window.requestAnimationFrame(tick);
+        render();
+      }
+
+      function startBalls() {
+        var weights = state.disc === "die" ? engine.dieProbs() : engine.binomialProbs(state.n, state.p);
+        var pending = [];
+        var rng;
+        var i;
+        state.seed = (state.seed + 17) >>> 0;
+        rng = engine.createRng(state.seed);
+        for (i = 0; i < 50; i++) pending.push(engine.sampleIndex(weights, rng));
+        startAnim({
+          kind: "balls",
+          ms: motionMs(1400),
+          pending: pending
+        });
+      }
+
+      function enforceUniform() {
+        if (!(state.b > state.a + 0.049)) state.b = Math.min(3, state.a + 0.05);
+        document.getElementById("slider-a").value = String(state.a);
+        document.getElementById("slider-b").value = String(state.b);
+        document.getElementById("label-a").textContent = fmt(state.a, 2);
+        document.getElementById("label-b").textContent = fmt(state.b, 2);
+        if (!(Math.abs(state.a) < 1e-9 && Math.abs(state.b - 0.5) < 1e-9)) state.trap = false;
+      }
+
+      function onPointerDown(ev) {
+        var x = dataX(ev);
+        var handle = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-handle");
+        if (x == null || !geom) return;
+        if (state.mode === "continuous") {
+          if (!handle) {
+            if (state.query === "interval") {
+              handle = Math.abs(x - state.lo) <= Math.abs(x - state.hi) ? "lo" : "hi";
+            } else {
+              handle = "cutoff";
+            }
+          }
+          state.drag = handle;
+          applyDrag(x);
+          if (svg.setPointerCapture) svg.setPointerCapture(ev.pointerId);
+          ev.preventDefault();
+          return;
+        }
+        if (state.mode === "discrete") {
+          var k = nearestK(x);
+          if (k != null) {
+            state.selected = k;
+            state.hoverK = k;
+            render();
+          }
+        } else if (geom.bridge) {
+          state.hoverBin = binAt(geom.bridge, x);
+          render();
+        }
+      }
+
+      function applyDrag(x) {
+        x = clampDomain(x);
+        if (state.drag === "lo") state.lo = Math.min(x, state.hi);
+        else if (state.drag === "hi") state.hi = Math.max(x, state.lo);
+        else if (state.drag === "cutoff") state.cutoff = x;
+        if (state.anim && (state.anim.kind === "sweep" || state.anim.kind === "squeeze")) discardAnim();
+        render();
+      }
+
+      function onPointerMove(ev) {
+        var x = dataX(ev);
+        if (state.drag) {
+          if (x == null) return;
+          applyDrag(x);
+          return;
+        }
+        if (x == null) return;
+        if (state.mode === "discrete") {
+          var k = nearestK(x);
+          if (k !== state.hoverK) {
+            state.hoverK = k;
+            render();
+          }
+        } else if (state.mode === "bridge" && geom && geom.bridge) {
+          var b = binAt(geom.bridge, clampDomain(x));
+          if (b !== state.hoverBin) {
+            state.hoverBin = b;
+            render();
+          }
+        }
+      }
+
+      function onPointerUp() {
+        state.drag = null;
+      }
+
+      function onPointerLeave() {
+        if (state.drag) return;
+        if (state.hoverK != null || state.hoverBin != null) {
+          state.hoverK = null;
+          state.hoverBin = null;
+          render();
+        }
+      }
+
+      document.querySelectorAll("[data-mode]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var mode = button.getAttribute("data-mode");
+          if (state.anim && state.anim.kind === "balls") commitPartial();
+          else if (state.anim) discardAnim();
+          state.mode = mode;
+          document.querySelectorAll("[data-mode]").forEach(function (other) {
+            setPressed(other, other === button);
+          });
+          releasePress(button);
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-disc]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var name = button.getAttribute("data-disc");
+          discardAnim();
+          if (state.disc !== name) {
+            state.disc = name;
+            state.selected = name === "die" ? 4 : Math.round(state.n * state.p);
+            resetEmpirical();
+          }
+          document.querySelectorAll("[data-disc]").forEach(function (other) {
+            setPressed(other, other === button);
+          });
+          releasePress(button);
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-cont]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var name = button.getAttribute("data-cont");
+          if (state.anim) discardAnim();
+          state.cont = name;
+          if (name !== "uniform" || !(Math.abs(state.a) < 1e-9 && Math.abs(state.b - 0.5) < 1e-9)) {
+            if (name !== "uniform") state.trap = false;
+          }
+          if (name === "normal") {
+            state.lo = state.mu - state.sigma;
+            state.hi = state.mu + state.sigma;
+            state.cutoff = state.mu;
+            state.trap = false;
+          } else {
+            state.lo = state.a + (state.b - state.a) * 0.25;
+            state.hi = state.a + (state.b - state.a) * 0.75;
+            state.cutoff = (state.a + state.b) / 2;
+          }
+          document.querySelectorAll("[data-cont]").forEach(function (other) {
+            setPressed(other, other === button);
+          });
+          releasePress(button);
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-query]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          if (state.anim && state.anim.kind !== "balls") discardAnim();
+          state.query = button.getAttribute("data-query");
+          document.querySelectorAll("[data-query]").forEach(function (other) {
+            setPressed(other, other === button);
+          });
+          releasePress(button);
+          render();
+        });
+      });
+
+      document.getElementById("btn-hide").addEventListener("click", function (ev) {
+        state.hideCdf = !state.hideCdf;
+        releasePress(ev.currentTarget);
+        render();
+      });
+
+      document.getElementById("slider-n").addEventListener("input", function (ev) {
+        discardAnim();
+        state.n = parseInt(ev.target.value, 10);
+        document.getElementById("label-n").textContent = String(state.n);
+        if (state.selected > state.n) state.selected = state.n;
+        if (state.selected < 0) state.selected = 0;
+        resetEmpirical();
+        render();
+      });
+
+      document.getElementById("slider-p").addEventListener("input", function (ev) {
+        discardAnim();
+        state.p = parseFloat(ev.target.value);
+        document.getElementById("label-p").textContent = fmt(state.p, 2);
+        resetEmpirical();
+        render();
+      });
+
+      document.getElementById("slider-mu").addEventListener("input", function (ev) {
+        if (state.anim) discardAnim();
+        state.mu = parseFloat(ev.target.value);
+        document.getElementById("label-mu").textContent = fmt(state.mu, 1);
+        render();
+      });
+
+      document.getElementById("slider-sigma").addEventListener("input", function (ev) {
+        if (state.anim) discardAnim();
+        state.sigma = parseFloat(ev.target.value);
+        document.getElementById("label-sigma").textContent = fmt(state.sigma, 2);
+        render();
+      });
+
+      document.getElementById("slider-a").addEventListener("input", function (ev) {
+        if (state.anim) discardAnim();
+        state.a = parseFloat(ev.target.value);
+        enforceUniform();
+        render();
+      });
+
+      document.getElementById("slider-b").addEventListener("input", function (ev) {
+        if (state.anim) discardAnim();
+        state.b = parseFloat(ev.target.value);
+        if (state.b < state.a + 0.05) state.a = Math.max(-1, state.b - 0.05);
+        enforceUniform();
+        render();
+      });
+
+      document.getElementById("slider-bins").addEventListener("input", function (ev) {
+        state.bins = parseInt(ev.target.value, 10);
+        document.getElementById("label-bins").textContent = String(state.bins);
+        state.hoverBin = null;
+        render();
+      });
+
+      document.getElementById("btn-drop").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        if (state.anim && state.anim.kind === "balls") {
+          commitPartial();
+          render();
+          return;
+        }
+        startBalls();
+      });
+
+      document.getElementById("btn-sweep").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        if (state.anim && state.anim.kind === "sweep") {
+          discardAnim();
+          render();
+          return;
+        }
+        var domain = contDomain();
+        state.query = "cutoff";
+        document.querySelectorAll("[data-query]").forEach(function (other) {
+          setPressed(other, other.getAttribute("data-query") === "cutoff");
+        });
+        state.cutoff = domain[0];
+        startAnim({ kind: "sweep", ms: motionMs(2600), from: domain[0], to: domain[1] });
+      });
+
+      document.getElementById("btn-squeeze").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        if (state.anim && state.anim.kind === "squeeze") {
+          discardAnim();
+          render();
+          return;
+        }
+        state.query = "interval";
+        document.querySelectorAll("[data-query]").forEach(function (other) {
+          setPressed(other, other.getAttribute("data-query") === "interval");
+        });
+        startAnim({
+          kind: "squeeze",
+          ms: motionMs(1200),
+          lo0: state.lo,
+          hi0: state.hi
+        });
+      });
+
+      document.getElementById("btn-trap").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        if (state.anim) discardAnim();
+        state.mode = "continuous";
+        state.cont = "uniform";
+        state.query = "interval";
+        state.a = 0;
+        state.b = 0.5;
+        state.lo = 0;
+        state.hi = 0.5;
+        state.cutoff = 0.25;
+        state.trap = true;
+        document.querySelectorAll("[data-mode]").forEach(function (other) {
+          setPressed(other, other.getAttribute("data-mode") === "continuous");
+        });
+        document.querySelectorAll("[data-cont]").forEach(function (other) {
+          setPressed(other, other.getAttribute("data-cont") === "uniform");
+        });
+        document.querySelectorAll("[data-query]").forEach(function (other) {
+          setPressed(other, other.getAttribute("data-query") === "interval");
+        });
+        enforceUniform();
+        state.trap = true;
+        render();
+      });
+
+      svg.addEventListener("pointerdown", onPointerDown);
+      svg.addEventListener("pointermove", onPointerMove);
+      svg.addEventListener("pointerup", onPointerUp);
+      svg.addEventListener("pointercancel", onPointerUp);
+      svg.addEventListener("pointerleave", onPointerLeave);
+
+      resetEmpirical();
+      renderMathInElement(document.getElementById("math-fold"), {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+      render();
+
+      if (typeof ResizeObserver === "function") {
+        var lastWidth = 0;
+        var observer = new ResizeObserver(function () {
+          var host = document.getElementById("plot-host");
+          var width = host ? Math.round(host.clientWidth) : 0;
+          if (!width || width === lastWidth) return;
+          lastWidth = width;
+          render();
+        });
+        observer.observe(document.getElementById("plot-host"));
+      } else {
+        window.addEventListener("resize", render);
+      }
+    })();
+  </script>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
