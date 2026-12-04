@@ -232,6 +232,7 @@
             ssRes: ssRes,
             fitted: activeFit.fitted,
             olsFitted: olsFit.fitted,
+            exactFitted: exactFit.fitted,
             weights: useExact ? exactW : olsW,
             stat: stat,
             p: useExact ? shapiroP(exactStat, n) : franciaP(olsStat, n),

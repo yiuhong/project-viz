@@ -222,6 +222,50 @@
       background: var(--viz-residual);
     }
 
+    .swatch-rug {
+      width: 0.16rem;
+      height: 0.55rem;
+      border-radius: 1px;
+      background: var(--viz-sample);
+    }
+
+    /* On/off cue beside the fill. Empty when off, so a stuck hover
+       (black, like a selected chip) still reads as off. */
+    .layer-mark {
+      box-sizing: border-box;
+      width: 1.15rem;
+      height: 0.42rem;
+      border: 1.5px solid currentColor;
+      border-radius: 2px;
+      background: transparent;
+      display: inline-flex;
+      overflow: hidden;
+      flex: 0 0 auto;
+      pointer-events: none;
+    }
+
+    .layer-mark i {
+      flex: 1 1 50%;
+      background: transparent;
+    }
+
+    .demo-chip.is-active .layer-mark-total {
+      background: var(--viz-total);
+      border-color: var(--viz-total);
+    }
+
+    .demo-chip.is-active .layer-mark-anova {
+      border-color: transparent;
+    }
+
+    .demo-chip.is-active .layer-mark-anova i:first-child {
+      background: var(--viz-explained);
+    }
+
+    .demo-chip.is-active .layer-mark-anova i:last-child {
+      background: var(--viz-residual);
+    }
+
     .status,
     .mode-line,
     .aha,
@@ -410,8 +454,8 @@
         <div class="control-block wide">
           <span class="control-label" id="layer-label">Deviations on the plot</span>
           <div class="demo-chip-group" role="group" aria-labelledby="layer-label">
-            <button type="button" class="demo-chip is-active" id="btn-total" aria-pressed="true">Total variance</button>
-            <button type="button" class="demo-chip is-active" id="btn-anova" aria-pressed="true">ANOVA split</button>
+            <button type="button" class="demo-chip is-active" id="btn-total" aria-pressed="true"><span class="layer-mark layer-mark-total" aria-hidden="true"></span>Total variance</button>
+            <button type="button" class="demo-chip is-active" id="btn-anova" aria-pressed="true"><span class="layer-mark layer-mark-anova" aria-hidden="true"><i></i><i></i></span>ANOVA split</button>
           </div>
         </div>
         <div class="control-block wide">
@@ -428,6 +472,7 @@
           <h2>Normal Q–Q</h2>
           <ul class="legend">
             <li><i class="swatch swatch-score"></i> Ordered score</li>
+            <li><i class="swatch swatch-rug"></i> Score on the axis</li>
             <li><i class="swatch swatch-mean"></i> Mean, x̄</li>
             <li><i class="swatch swatch-fit"></i> Fitted value</li>
             <li id="legend-ols" hidden><i class="swatch swatch-ols"></i> Ordinary line</li>
@@ -728,12 +773,13 @@
           yLo = state.yLock[0];
           yHi = state.yLock[1];
         } else {
+          /* Same frame in both modes: the sample, the OLS fit, and the exact fit. */
           yLo = fit.mean;
           yHi = fit.mean;
           var j;
           for (j = 0; j < fit.n; j++) {
-            yLo = Math.min(yLo, fit.x[j], fit.fitted[j], fit.olsFitted[j]);
-            yHi = Math.max(yHi, fit.x[j], fit.fitted[j], fit.olsFitted[j]);
+            yLo = Math.min(yLo, fit.x[j], fit.olsFitted[j], fit.exactFitted[j]);
+            yHi = Math.max(yHi, fit.x[j], fit.olsFitted[j], fit.exactFitted[j]);
           }
           var yPad = (yHi - yLo) * 0.14 || 0.4;
           yLo -= yPad;
@@ -795,6 +841,21 @@
         svg.appendChild(yLabel);
 
         var marks = svgEl("g", { "clip-path": "url(#qq-clip)" });
+        var axisY = g.padT + g.plotH;
+        var rug = 5;
+        var r;
+        for (r = 0; r < fit.n; r++) {
+          var rugX = xOf(fit.m[r]);
+          marks.appendChild(svgEl("line", {
+            x1: rugX, x2: rugX, y1: axisY - 1, y2: axisY - 1 - rug,
+            stroke: color.sample, "stroke-width": "1.5"
+          }));
+          var rugY = yOf(fit.x[r]);
+          marks.appendChild(svgEl("line", {
+            x1: g.padL + 1, x2: g.padL + 1 + rug, y1: rugY, y2: rugY,
+            stroke: color.sample, "stroke-width": "1.5"
+          }));
+        }
         var yMean = yOf(fit.mean);
         marks.appendChild(svgEl("line", {
           x1: g.padL, x2: g.padL + g.plotW, y1: yMean, y2: yMean,
@@ -957,14 +1018,19 @@
         freshSample(false);
         render();
       });
+      function toggleLayer(button, on) {
+        setPressed(button, on);
+        /* A tap can leave :hover stuck, and an unselected chip turns black on hover. */
+        if (typeof button.blur === "function") button.blur();
+      }
       document.getElementById("btn-total").addEventListener("click", function (ev) {
         state.showTotal = !state.showTotal;
-        setPressed(ev.currentTarget, state.showTotal);
+        toggleLayer(ev.currentTarget, state.showTotal);
         render();
       });
       document.getElementById("btn-anova").addEventListener("click", function (ev) {
         state.showAnova = !state.showAnova;
-        setPressed(ev.currentTarget, state.showAnova);
+        toggleLayer(ev.currentTarget, state.showAnova);
         render();
       });
 
