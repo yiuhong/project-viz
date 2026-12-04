@@ -316,6 +316,7 @@
             uA: uA,
             uB: uB,
             uObs: Math.min(uA, uB),
+            theta: pairs ? uB / pairs : NaN,
             halfA: halfA
         };
     }

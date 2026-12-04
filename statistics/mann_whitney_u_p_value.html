@@ -317,6 +317,9 @@
       height: 2.4rem;
       padding: 0 0.4rem;
       border: 1px solid #000000;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.32s ease;
       border-radius: 4px;
       background: #ffffff;
       color: #000000;
@@ -419,7 +422,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .block-new {
+      .block-new,
+      .card {
         transition: none;
       }
     }
@@ -450,7 +454,7 @@
 
     <header class="page-head">
       <h1>Mann–Whitney U p-value</h1>
-      <p class="lede" data-teach="essential">The p-value is the share of equally likely deals that are as extreme as the observed $U$, or the normal approximation to that share. On Mann–Whitney U, $U$ and $\hat\theta$ are the win count and the win rate. They are the test statistic, not this probability. $U_{\mathrm{obs}}$ is the smaller of the two win counts. A tied pair counts as one half.</p>
+      <p class="lede" data-teach="essential">The cards open in the two observed groups. $U_A$ and $U_B$ are the pairwise win counts, with a tie counted as one half, and $\hat\theta=U_B/(n_A n_B)$ is the win rate for B. $U_{\mathrm{obs}}$ is the smaller of the two counts. The p-value is the share of equally likely ways to reassign these same cards that are as extreme as that $U$, or the normal approximation to that share. $U$ and $\hat\theta$ are the test statistic, not this probability.</p>
       <p class="note" data-teach="detail"><a href="mann_whitney_u.html">Mann–Whitney U</a> ranks the two samples and counts the pairwise wins. This page turns that count into a p-value.</p>
     </header>
 
@@ -473,7 +477,7 @@
         </div>
 
         <div class="panel" id="panel-exact">
-          <p class="howto" data-teach="essential">Every deal is already counted. Reset, then deal the cards. Each split adds one block at that $U$.</p>
+          <p class="howto" data-teach="essential">The cards are the observed groups. Deal the same cards into every equally likely split of these sizes. Each split adds one block at that $U$.</p>
           <div class="control-block wide">
             <span class="control-label" id="preset-label">Sample</span>
             <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
@@ -538,15 +542,11 @@
             <li><span class="swatch swatch-b"></span>Group B</li>
           </ul>
           <div class="bins" id="bins">
-            <div id="bin-pool">
-              <span class="bin-label">Scores</span>
-              <div class="cards" id="cards-pool"></div>
-            </div>
-            <div id="bin-a" hidden>
+            <div id="bin-a">
               <span class="bin-label grp-a">Group A</span>
               <div class="cards" id="cards-a"></div>
             </div>
-            <div id="bin-b" hidden>
+            <div id="bin-b">
               <span class="bin-label grp-b">Group B</span>
               <div class="cards" id="cards-b"></div>
             </div>
@@ -645,6 +645,7 @@
         filling: false,
         timer: 0,
         animateDrop: false,
+        animateCards: false,
         n1: 4,
         n2: 4,
         uObs: 0,
@@ -740,18 +741,23 @@
         play.textContent = "Auto-Play";
       }
 
+      function atOpening() {
+        return state.fit && state.cursor === 1 && state.lastHalf === null;
+      }
+
       function syncButtons() {
         var fit = state.fit;
         var done = fit && state.cursor >= fit.totalDeals;
-        var empty = state.cursor === 0;
         document.getElementById("btn-next").disabled = state.playing || state.filling || done;
         document.getElementById("btn-all").disabled = state.playing || state.filling;
         document.getElementById("btn-play").disabled = state.filling;
-        document.getElementById("btn-reset").disabled = state.playing || state.filling || empty;
+        document.getElementById("btn-reset").disabled = state.playing || state.filling || atOpening();
         document.getElementById("speed-read").textContent = speedWord(stepDelay());
       }
 
       function buildCards(fit) {
+        document.getElementById("cards-a").textContent = "";
+        document.getElementById("cards-b").textContent = "";
         state.cards = fit.cards.map(function (card) {
           var el = document.createElement("span");
           el.className = "card";
@@ -761,47 +767,61 @@
       }
 
       function placeCards(indices) {
-        var pool = document.getElementById("cards-pool");
         var hostA = document.getElementById("cards-a");
         var hostB = document.getElementById("cards-b");
-        var binPool = document.getElementById("bin-pool");
-        var binA = document.getElementById("bin-a");
-        var binB = document.getElementById("bin-b");
-        pool.textContent = "";
-        hostA.textContent = "";
-        hostB.textContent = "";
-        if (!indices) {
-          binPool.hidden = false;
-          binA.hidden = true;
-          binB.hidden = true;
-          state.cards.forEach(function (el) {
-            el.className = "card";
-            pool.appendChild(el);
-          });
-          return;
+        var animate = state.animateCards && !reduceMotion;
+        var first = [];
+        var i;
+        if (animate) {
+          for (i = 0; i < state.cards.length; i++) {
+            var before = state.cards[i].getBoundingClientRect();
+            first.push(before.width ? before : null);
+          }
         }
         var mark = {};
-        var i;
-        for (i = 0; i < indices.length; i++) mark[indices[i]] = true;
-        binPool.hidden = true;
-        binA.hidden = false;
-        binB.hidden = false;
-        state.cards.forEach(function (el, index) {
-          if (mark[index]) {
-            el.className = "card in-a";
-            hostA.appendChild(el);
-          } else {
-            el.className = "card in-b";
-            hostB.appendChild(el);
+        var chosen = indices || [];
+        for (i = 0; i < chosen.length; i++) mark[chosen[i]] = true;
+        for (i = 0; i < state.cards.length; i++) {
+          var el = state.cards[i];
+          var inA = !!mark[i];
+          el.className = inA ? "card in-a" : "card in-b";
+          el.style.transition = animate ? "none" : "";
+          el.style.transform = "";
+          (inA ? hostA : hostB).appendChild(el);
+        }
+        if (!animate) return;
+        var moves = [];
+        for (i = 0; i < state.cards.length; i++) {
+          var prev = first[i];
+          if (!prev) continue;
+          var node = state.cards[i];
+          var next = node.getBoundingClientRect();
+          var dx = prev.left - next.left;
+          var dy = prev.top - next.top;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+          node.style.transform = "translate(" + dx + "px," + dy + "px)";
+          moves.push(node);
+        }
+        if (!moves.length) {
+          for (i = 0; i < state.cards.length; i++) state.cards[i].style.transition = "";
+          return;
+        }
+        void document.getElementById("bins").offsetWidth;
+        requestAnimationFrame(function () {
+          var k;
+          for (k = 0; k < state.cards.length; k++) {
+            state.cards[k].style.transition = "";
+            state.cards[k].style.transform = "";
           }
         });
       }
 
       function shownIndices() {
         var fit = state.fit;
-        if (!fit || state.cursor <= 0) return null;
-        if (state.cursor >= fit.totalDeals && state.lastHalf === null) return fit.deals[0].indices;
-        return fit.deals[state.cursor - 1].indices;
+        if (!fit) return [];
+        var index = state.cursor <= 0 ? 0 : state.cursor - 1;
+        if (index >= fit.deals.length) index = fit.deals.length - 1;
+        return fit.deals[index].indices;
       }
 
       function shownCounts() {
@@ -848,15 +868,21 @@
         return n;
       }
 
-      function loadPreset(id, complete) {
+      function showObserved(animate) {
+        state.cursor = 1;
+        state.lastHalf = null;
+        state.animateCards = !!animate;
+        renderExact();
+        state.animateCards = false;
+      }
+
+      function loadPreset(id) {
         stopPlay();
         state.preset = id;
         var spec = engine.PRESETS[id];
         state.fit = engine.preparePreset(spec.a, spec.b);
         buildCards(state.fit);
-        state.cursor = complete ? state.fit.totalDeals : 0;
-        state.lastHalf = null;
-        renderExact();
+        showObserved(false);
       }
 
       function dealOne(animate) {
@@ -866,16 +892,16 @@
         state.cursor += 1;
         state.lastHalf = deal.half;
         state.animateDrop = !!animate && !reduceMotion;
+        state.animateCards = !reduceMotion && !state.filling;
         renderExact();
         state.animateDrop = false;
+        state.animateCards = false;
         return state.cursor < fit.totalDeals;
       }
 
       function resetDeals() {
         stopPlay();
-        state.cursor = 0;
-        state.lastHalf = null;
-        renderExact();
+        showObserved(true);
       }
 
       function play() {
@@ -885,8 +911,7 @@
           return;
         }
         if (state.cursor >= state.fit.totalDeals) {
-          state.cursor = 0;
-          state.lastHalf = null;
+          showObserved(true);
         }
         state.playing = true;
         document.getElementById("btn-play").textContent = "Stop";
@@ -906,21 +931,18 @@
 
       function dealAll() {
         if (state.playing) return;
-        if (state.cursor >= state.fit.totalDeals) {
-          state.cursor = 0;
-          state.lastHalf = null;
+        if (reduceMotion) {
+          state.cursor = state.fit.totalDeals;
+          state.lastHalf = state.fit.deals[state.fit.deals.length - 1].half;
+          state.animateCards = false;
+          renderExact();
+          return;
         }
+        if (state.cursor >= state.fit.totalDeals) showObserved(true);
         state.filling = true;
         syncButtons();
         var step = function () {
           if (!state.filling) return;
-          if (reduceMotion) {
-            state.cursor = state.fit.totalDeals;
-            state.lastHalf = state.fit.deals[state.fit.deals.length - 1].half;
-            state.filling = false;
-            renderExact();
-            return;
-          }
           var more = dealOne(false);
           if (!more) {
             state.filling = false;
@@ -941,12 +963,10 @@
         var extreme = extremeCount(counts, fit.halfA, fit.pairs, two);
         var dealCaption = document.getElementById("deal-caption");
         var histCaption = document.getElementById("deals-caption");
-        if (!indices) {
-          dealCaption.textContent = "The scores, before they are split. Letters keep equal scores distinct.";
-        } else if (state.cursor >= fit.totalDeals && state.lastHalf === null) {
-          dealCaption.textContent = "The observed split. Letters keep equal scores distinct.";
+        if (atOpening()) {
+          dealCaption.textContent = "The observed groups. Letters keep equal scores distinct.";
         } else {
-          dealCaption.textContent = "Deal " + state.cursor + " of " + fit.totalDeals + ".";
+          dealCaption.textContent = "Deal " + state.cursor + " of " + fit.totalDeals + ". Another equally likely assignment of the same cards.";
         }
         histCaption.textContent = two
           ? "Shaded bars are at least as far out as the observed U, on either side."
@@ -961,18 +981,20 @@
         var two = state.tail === "two";
         document.getElementById("readout-title").textContent = two ? "Two-tailed exact p-value" : "One-tailed exact p-value";
         var gloss = document.getElementById("gloss");
-        if (state.cursor === 0) {
-          gloss.textContent = "No deals counted yet. The fraction uses all " + fit.totalDeals + " equally likely deals.";
+        if (atOpening()) {
+          gloss.textContent = "These are the observed groups. This assignment is 1 of " + fit.totalDeals + " equally likely ways to place the same cards. The p-value divides by all " + fit.totalDeals + ".";
         } else if (state.cursor < fit.totalDeals) {
-          gloss.textContent = state.cursor + " of " + fit.totalDeals + " deals counted. " + extreme + " of those counted deals are in the shaded region. The denominator stays the full set of deals.";
+          gloss.textContent = state.cursor + " of " + fit.totalDeals + " reassignments counted. " + extreme + " of those counted are as extreme as the observed U. The denominator stays every reassignment.";
         } else {
-          gloss.textContent = "All " + fit.totalDeals + " deals are in. " + extreme + " of them are as extreme as the observed U.";
+          gloss.textContent = "All " + fit.totalDeals + " reassignments are in. " + extreme + " of them are as extreme as the observed U.";
         }
         tex(document.getElementById("eq-u"),
           "U_A=" + num(fit.uA, 1) + ",\\quad U_B=" + num(fit.uB, 1) + ",\\quad U_{\\mathrm{obs}}=\\min(U_A,U_B)=" + num(fit.uObs, 1));
+        var thetaTex = "\\hat\\theta=\\frac{" + num(fit.uB, 1) + "}{" + fit.pairs + "}";
+        if (Math.abs(fit.theta - Math.round(fit.theta)) < 1e-9) thetaTex += "=" + String(Math.round(fit.theta));
+        tex(document.getElementById("eq-mu"), thetaTex);
         tex(document.getElementById("eq-p"),
           "p=\\frac{" + extreme + "}{" + fit.totalDeals + "}=" + pTex(extreme / fit.totalDeals));
-        tex(document.getElementById("eq-mu"), "");
         tex(document.getElementById("eq-sigma"), "");
         tex(document.getElementById("eq-tie"), "");
         tex(document.getElementById("eq-z"), "");
@@ -1427,7 +1449,7 @@
         if (!button) return;
         var id = button.getAttribute("data-preset");
         selectIn(document.getElementById("preset-label").parentElement, "data-preset", id);
-        loadPreset(id, true);
+        loadPreset(id);
       });
 
       document.getElementById("btn-next").addEventListener("click", function () { dealOne(true); });
@@ -1476,7 +1498,7 @@
         throwOnError: false
       });
 
-      loadPreset("tied", true);
+      loadPreset("tied");
 
       if (typeof ResizeObserver === "function") {
         var lastSize = "";

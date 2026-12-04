@@ -61,6 +61,7 @@ check("tied binomial", engine.binomial(6, 3) === 20, String(engine.binomial(6, 3
 close("tied UA", tied.fit.uA, 2, 0);
 close("tied UB", tied.fit.uB, 7, 0);
 close("tied Uobs", tied.fit.uObs, 2, 0);
+close("tied theta", tied.fit.theta, 7 / 9, 1e-12);
 check("tied labels", tied.fit.cards.map(function (card) { return card.label; }).join(",") === "1,5a,5b,5c,5d,9", tied.fit.cards.map(function (card) { return card.label; }).join(","));
 check("tied one count", tied.one.one === 6, String(tied.one.one));
 check("tied two count", tied.two.two === 12, String(tied.two.two));
@@ -74,6 +75,7 @@ check("split binomial", engine.binomial(8, 4) === 70, String(engine.binomial(8, 
 close("split UA", split.fit.uA, 0, 0);
 close("split UB", split.fit.uB, 16, 0);
 close("split Uobs", split.fit.uObs, 0, 0);
+close("split theta", split.fit.theta, 1, 0);
 check("split one count", split.one.one === 1, String(split.one.one));
 check("split two count", split.two.two === 2, String(split.two.two));
 close("split one p", split.one.pOne, 1 / 70, 0);
