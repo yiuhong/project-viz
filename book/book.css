@@ -646,6 +646,17 @@ a.book-selftest > .book-still-arrow {
     font-size: 1em;
 }
 
+/* KaTeX 0.19.1 draws a fraction bar as a 0.04em border on .frac-line,
+   in a box whose min-height is 1px. The parent vlist span has height 0.
+   foundation.css gives every element border-box, so that border sits
+   inside the 1px and Safari on iPhone can drop the hairline. Content-box
+   is the sizing KaTeX assumes. .fbox and .angl stay border-box, because
+   KaTeX’s own selectors are more specific. */
+.katex,
+.katex * {
+    box-sizing: content-box;
+}
+
 /* KaTeX lets an inline formula break after a + or −. That split
    |F(x_{(i)}) − (i−1)/n| after the minus. The same nowrap the menu
    label uses keeps each formula in a paragraph on one line. Formula

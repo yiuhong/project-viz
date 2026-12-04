@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Book view and the draft PDF keep KaTeX fraction bars on content-box, so a border-box reset does not swallow the hairline. The Shapiro–Wilk Key points gloss, and the matching note in Notation and formulas, typeset the ordered score as math. The citation version is unchanged.
+
 - Book view’s contents menu shows each numbered chapter on two lines, breaking after the en dash so the title stays together. Introduction stays one line. The column width and the type size are unchanged. The citation version is unchanged.
 
 - Book view keeps the self-test row current after a jump to that self-test, from the address, from a contents link, and after the jump settles. Scrolling still moves the bar to the section, demonstration, or self-test the reader has reached. The bar no longer lands on the next section. The citation version is unchanged.
