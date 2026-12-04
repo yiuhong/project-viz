@@ -436,6 +436,15 @@
               "tags": [
                 "Simulation"
               ]
+            },
+            {
+              "href": "statistics/levene_test.html",
+              "title": "Levene’s Test",
+              "description": "Each score becomes its distance from the group center, and a one-way ANOVA asks whether those distances differ.",
+              "keywords": "Levene test Brown-Forsythe trimmed mean homogeneity of variance absolute deviation ANOVA Welch",
+              "tags": [
+                "Explorer"
+              ]
             }
           ]
         },
