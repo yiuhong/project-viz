@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Shapiro–Wilk on the Q–Q Plot</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/shapiro_wilk_qq_regression.html">
+    <meta name="description" content="Ordered scores against expected normal scores. The distance from the mean splits into the part on the fitted line and the part off it, and that ratio is R² or Shapiro–Wilk W.">
+    <meta property="og:title" content="Shapiro–Wilk on the Q–Q Plot">
+    <meta property="og:description" content="Ordered scores against expected normal scores. The distance from the mean splits into the part on the fitted line and the part off it, and that ratio is R² or Shapiro–Wilk W.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/shapiro_wilk_qq_regression.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Shapiro–Wilk on the Q–Q Plot">
+    <meta name="twitter:description" content="Ordered scores against expected normal scores. The distance from the mean splits into the part on the fitted line and the part off it, and that ratio is R² or Shapiro–Wilk W.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/shapiro_wilk_qq_regression.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    /* KaTeX draws a fraction bar as a hairline border. Content-box is the sizing it assumes. */
+    .page .katex,
+    .page .katex * {
+      box-sizing: content-box;
+    }
+
+    .page-head {
+      margin: 0 0 12px;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .note {
+      margin-top: 8px;
+    }
+
+    .page a {
+      color: #000000;
+    }
+
+    .lab {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls,
+    .figure-card,
+    .fold {
+      padding: 8px 10px 10px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 14px;
+    }
+
+    .controls .howto,
+    .controls .control-block.wide {
+      flex: 1 1 100%;
+      margin: 0;
+    }
+
+    .control-block {
+      flex: 1 1 11rem;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .action-row {
+      flex: 0 0 auto;
+      align-self: flex-end;
+      margin: 0 0 1.1rem;
+    }
+
+    .control-label {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .slider-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .slider-line label {
+      font-size: 0.92rem;
+      font-weight: bold;
+    }
+
+    .controls input[type="range"] {
+      width: 100%;
+      margin: 2px 0 0;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 0.78rem;
+    }
+
+    .controls .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.85fr);
+      gap: 8px;
+      align-items: start;
+    }
+
+    .figure-card {
+      min-width: 0;
+      margin: 0;
+    }
+
+    .figure-card h2 {
+      font-size: 1rem;
+      margin: 0 0 4px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin: 0 0 4px;
+      padding: 0;
+      list-style: none;
+      font-size: 0.78rem;
+    }
+
+    .legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 1.1rem;
+      height: 0.28rem;
+      border-radius: 2px;
+      flex: 0 0 auto;
+    }
+
+    .swatch-score {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--viz-sample);
+    }
+
+    .swatch-mean {
+      height: 0;
+      border-top: 2px dashed var(--viz-reference);
+      background: transparent;
+    }
+
+    .swatch-fit {
+      background: var(--viz-explained);
+    }
+
+    .swatch-ols {
+      height: 0;
+      border-top: 2px dashed var(--viz-density);
+      background: transparent;
+    }
+
+    .swatch-total {
+      background: var(--viz-total);
+    }
+
+    .swatch-res {
+      background: var(--viz-residual);
+    }
+
+    .swatch-rug {
+      width: 0.16rem;
+      height: 0.55rem;
+      border-radius: 1px;
+      background: var(--viz-sample);
+    }
+
+    /* Off deviation chips must stay white. Shared .demo-chip:hover is
+       black and is not limited to a fine pointer, so a tap or a pointer
+       still on the button would look selected again. */
+    #btn-total:not(.is-active):hover,
+    #btn-total:not(.is-active):focus,
+    #btn-total:not(.is-active):focus-visible,
+    #btn-anova:not(.is-active):hover,
+    #btn-anova:not(.is-active):focus,
+    #btn-anova:not(.is-active):focus-visible {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    /* Resample is a command, not a selected state. Shared .demo-btn:hover
+       is black and is not limited to a fine pointer. */
+    #btn-resample:hover,
+    #btn-resample:focus,
+    #btn-resample:focus-visible {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    .status,
+    .mode-line,
+    .aha {
+      margin: 0 0 4px;
+      font-size: 0.88rem;
+    }
+
+    .plot {
+      min-width: 0;
+    }
+
+    #qq-plot {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    #qq-plot .hit {
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .ss-bar {
+      display: flex;
+      height: 1.35rem;
+      margin: 4px 0 6px;
+      border: 1px solid #000000;
+      border-radius: 2px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .ss-reg { background: var(--viz-explained); }
+    .ss-res { background: var(--viz-residual); }
+
+    .ss-read {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin: 0 0 8px;
+      padding: 0;
+      list-style: none;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eq-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem 0.45rem;
+      margin: 0 0 4px;
+      font-size: 1.02rem;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+      margin: 0 0.1rem;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid #000000;
+      padding: 0 0.4rem 1px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 1px 0.4rem 0;
+      text-align: center;
+    }
+
+    .eq-def {
+      margin: 0 0 6px;
+      overflow-x: auto;
+      font-size: 0.95rem;
+    }
+
+    .ink-reg { color: var(--viz-explained); }
+    .ink-res { color: var(--viz-residual); }
+    .ink-tot { color: var(--viz-total); }
+    .ink-null { color: var(--viz-null); }
+
+    .both-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 16px;
+      margin: 0 0 6px;
+    }
+
+    .stat-row {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .stat-row strong,
+    .ss-read strong {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fold {
+      margin-top: 4px;
+    }
+
+    .fold summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .fold-body {
+      padding-top: 8px;
+    }
+
+    .fold-body p {
+      margin: 0 0 8px;
+    }
+
+    .fold-body .katex-display {
+      overflow-x: auto;
+      margin: 0.35em 0;
+    }
+
+    @media (max-width: 860px) {
+      .page {
+        padding: 10px 10px 28px;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .control-block.half {
+        flex: 1 1 calc(50% - 8px);
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <header class="page-head">
+      <h1>Shapiro–Wilk on the Q–Q Plot</h1>
+      <p class="lede" data-teach="detail">Each ordered score is plotted against its expected normal score. The distance from the mean splits into the part on the fitted line and the part off that line. The ratio of those sums of squares is R². With the covariance weights, the same ratio is Shapiro–Wilk W.</p>
+      <p class="note" data-teach="detail">The <a href="q_q_plot.html">Q-Q Plot</a> is the ordered-score picture on its own. <a href="kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</a> compares W with the largest gap and a binned count. <a href="variance_explained.html">Variance Explained</a> is this same split for an ordinary straight line.</p>
+    </header>
+
+    <div class="lab">
+      <div class="controls demo-card" data-teach="essential">
+        <p class="howto" data-teach="essential">Drag a point off the line. Then shift μ or stretch σ.</p>
+        <div class="control-block wide">
+          <span class="control-label" id="preset-label">Distribution</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
+            <button type="button" class="demo-chip is-active" data-preset="normal" aria-pressed="true">Normal</button>
+            <button type="button" class="demo-chip" data-preset="skew" aria-pressed="false">Right-skewed</button>
+            <button type="button" class="demo-chip" data-preset="heavy" aria-pressed="false">Heavy-tailed</button>
+            <button type="button" class="demo-chip" data-preset="uniform" aria-pressed="false">Uniform</button>
+            <button type="button" class="demo-chip" data-preset="bimodal" aria-pressed="false">Bimodal</button>
+          </div>
+        </div>
+        <div class="control-block">
+          <div class="slider-line">
+            <label for="slider-n">Sample size, n</label>
+            <span id="label-n" class="demo-value">20</span>
+          </div>
+          <input id="slider-n" type="range" min="10" max="50" step="1" value="20">
+          <div class="slider-ends"><span>10</span><span>50</span></div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="demo-btn" id="btn-resample">Resample</button>
+        </div>
+        <div class="control-block half">
+          <div class="slider-line">
+            <label for="slider-mu">Location, μ</label>
+            <span id="label-mu" class="demo-value">0.0</span>
+          </div>
+          <input id="slider-mu" type="range" min="-3" max="3" step="0.1" value="0">
+          <div class="slider-ends"><span>−3</span><span>3</span></div>
+        </div>
+        <div class="control-block half">
+          <div class="slider-line">
+            <label for="slider-sigma">Scale, σ</label>
+            <span id="label-sigma" class="demo-value">1.00</span>
+          </div>
+          <input id="slider-sigma" type="range" min="0.25" max="3" step="0.05" value="1">
+          <div class="slider-ends"><span>0.25</span><span>3</span></div>
+        </div>
+        <div class="control-block wide">
+          <span class="control-label" id="layer-label">Deviations on the plot</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="layer-label">
+            <button type="button" class="demo-chip is-active" id="btn-total" aria-pressed="true">Total variance</button>
+            <button type="button" class="demo-chip is-active" id="btn-anova" aria-pressed="true">ANOVA split</button>
+          </div>
+        </div>
+        <div class="control-block wide">
+          <span class="control-label" id="mode-label">Statistic</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="mode-label">
+            <button type="button" class="demo-chip is-active" data-mode="ols" aria-pressed="true">OLS, W′ = R²</button>
+            <button type="button" class="demo-chip" data-mode="exact" aria-pressed="false">Exact W</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <figure class="figure-card demo-card" data-teach="essential">
+          <h2>Normal Q–Q</h2>
+          <ul class="legend">
+            <li><i class="swatch swatch-score"></i> Ordered score</li>
+            <li><i class="swatch swatch-rug"></i> Score on the axis</li>
+            <li><i class="swatch swatch-mean"></i> Mean, x̄</li>
+            <li><i class="swatch swatch-fit"></i> Fitted value</li>
+            <li id="legend-ols" hidden><i class="swatch swatch-ols"></i> Ordinary line</li>
+            <li><i class="swatch swatch-total"></i> Distance from the mean</li>
+            <li><i class="swatch swatch-res"></i> Residual</li>
+          </ul>
+          <p id="sample-status" class="status">Normal, n = 20.</p>
+          <p id="mode-line" class="mode-line">Fitted line: ordinary least squares of the ordered score on the expected normal score.</p>
+          <div class="plot">
+            <svg id="qq-plot" role="img" aria-label="Normal Q–Q plot of ordered scores against expected normal scores"></svg>
+          </div>
+        </figure>
+
+        <section class="figure-card demo-card" data-teach="essential" aria-label="Variance split and the ratio">
+          <h2>Variance split</h2>
+          <div class="ss-bar" id="ss-bar" role="img" aria-label="Sum of squares split">
+            <span class="ss-reg" id="ss-reg-bar"></span>
+            <span class="ss-res" id="ss-res-bar"></span>
+          </div>
+          <ul class="ss-read">
+            <li class="ink-reg">SS<sub>reg</sub> <strong id="val-reg">—</strong></li>
+            <li class="ink-res">SS<sub>res</sub> <strong id="val-res">—</strong></li>
+            <li class="ink-tot">SS<sub>total</sub> <strong id="val-tot">—</strong></li>
+          </ul>
+          <p class="eq-line">
+            <span id="eq-name">W′ = R² =</span>
+            <span class="frac" id="eq-frac">
+              <span class="num"><span id="eq-num-sym" class="ink-reg"></span> <span id="eq-num-val" class="ink-reg">—</span></span>
+              <span class="den"><span id="eq-den-sym" class="ink-tot"></span> <span id="eq-den-val" class="ink-tot">—</span></span>
+            </span>
+            <span id="eq-stat">= —</span>
+          </p>
+          <p class="eq-def" id="eq-def"></p>
+          <div class="both-stats">
+            <p class="stat-row"><span>W′ = R²</span> <strong id="both-wp">—</strong> <span>p <strong id="both-wp-p">—</strong></span> <span id="both-wp-tail" class="ink-null"></span></p>
+            <p class="stat-row"><span>Exact W</span> <strong id="both-w">—</strong> <span>p <strong id="both-w-p">—</strong></span> <span id="both-w-tail" class="ink-null"></span></p>
+          </div>
+          <p class="aha" id="aha"></p>
+        </section>
+      </div>
+    </div>
+
+    <details class="fold demo-card" id="math-fold" data-teach="detail">
+      <summary>How the weights turn R² into W</summary>
+      <div class="fold-body">
+        <p>Ordinary least squares fits a straight line to the ordered score $x_{(i)}$ on the expected normal score $m_i$. The scores in this figure are Blom’s approximations,</p>
+        <p>$$m_i = \Phi^{-1}\!\left(\frac{i - 3/8}{n + 1/4}\right).$$</p>
+        <p>The squared correlation of the two columns is R². Weights proportional to $m_i$ make that R² the Shapiro–Francia statistic W′ (Shapiro and Francia, 1972). Those authors use the expected normal order statistics. Weisberg and Bingham (1975) put a machine approximation in their place. This figure uses the Blom scores above, which are also the scores Royston’s weights start from.</p>
+        <p>Exact Shapiro–Wilk uses a different weight $a_i$. Shapiro and Wilk (1965) take $a$ proportional to $V^{-1} m$, where $V$ is the covariance matrix of the normal order statistics, and scale $a$ so that $\sum a_i^2 = 1$.</p>
+        <p>$$W = \frac{\left(\sum a_i x_{(i)}\right)^2}{\sum \left(x_{(i)} - \bar{x}\right)^2}.$$</p>
+        <p>For these sample sizes each end weight is a little larger than the ordinary weight, and the others are not larger. The fitted marks bend off the straight line. The denominator is still the sum of squares about the mean. Shifting or stretching the scores multiplies SS<sub>reg</sub> and SS<sub>total</sub> by the same factor, so both ratios stay put.</p>
+        <p>The weights $a_i$ and the p-value of W follow Royston (1995), Algorithm AS R94. The p-value is exact for three observations and an approximation otherwise. The p-value of W′ uses the normal approximation to $\log(1 - W')$ in Royston (1993).</p>
+      </div>
+    </details>
+  </div>
+
+  <script src="shapiro_wilk_engine.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var color = {
+        sample: statsViz.color("--viz-sample"),
+        explained: statsViz.color("--viz-explained"),
+        residual: statsViz.color("--viz-residual"),
+        total: statsViz.color("--viz-total"),
+        reference: statsViz.color("--viz-reference"),
+        density: statsViz.color("--viz-density"),
+        highlight: statsViz.color("--viz-highlight")
+      };
+
+      var PRESET_NOTE = {
+        normal: "Normal scores.",
+        skew: "Standardized exponential, with a long right tail.",
+        heavy: "t on 3 degrees of freedom, scaled to variance 1.",
+        uniform: "Uniform scores, scaled to variance 1.",
+        bimodal: "An equal mix of two narrow normal curves."
+      };
+
+      var state = {
+        preset: "normal",
+        n: 20,
+        mu: 0,
+        sigma: 1,
+        raw: [],
+        edited: false,
+        showTotal: true,
+        showAnova: true,
+        mode: "ols",
+        yLock: null,
+        dragIndex: -1,
+        drawCount: 0,
+        marks: [],
+        geom: null,
+        scale: null
+      };
+
+      var svg = document.getElementById("qq-plot");
+      var NS = "http://www.w3.org/2000/svg";
+
+      function svgEl(name, attrs, text) {
+        var el = document.createElementNS(NS, name);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (key) {
+            el.setAttribute(key, attrs[key]);
+          });
+        }
+        if (text != null) el.textContent = text;
+        return el;
+      }
+
+      function setPressed(button, on) {
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      function fmt(v, digits) {
+        if (!Number.isFinite(v)) return "—";
+        return v.toFixed(digits);
+      }
+
+      function fmtP(p) {
+        if (!Number.isFinite(p)) return "—";
+        if (p < 0.0001) return "< 0.0001";
+        return p.toFixed(4);
+      }
+
+      function sampleSD(x, mean) {
+        if (x.length < 2) return 0;
+        var ss = 0;
+        var i;
+        for (i = 0; i < x.length; i++) {
+          var d = x[i] - mean;
+          ss += d * d;
+        }
+        return Math.sqrt(ss / (x.length - 1));
+      }
+
+      function displayed() {
+        var out = new Array(state.raw.length);
+        var i;
+        for (i = 0; i < state.raw.length; i++) out[i] = state.mu + state.sigma * state.raw[i];
+        return out;
+      }
+
+      function freshSample(resetLocation) {
+        state.drawCount += 1;
+        var rng = ShapiroQQ.createRng((20261204 + state.drawCount) >>> 0);
+        state.raw = ShapiroQQ.generate(state.preset, state.n, rng);
+        state.edited = false;
+        state.yLock = null;
+        state.dragIndex = -1;
+        if (resetLocation) {
+          state.mu = 0;
+          state.sigma = 1;
+          document.getElementById("slider-mu").value = "0";
+          document.getElementById("slider-sigma").value = "1";
+        }
+      }
+
+      function renderSymbols() {
+        katex.render("\\mathrm{SS}_{\\mathrm{reg}}", document.getElementById("eq-num-sym"), {
+          throwOnError: false, displayMode: false
+        });
+        katex.render("\\mathrm{SS}_{\\mathrm{total}}", document.getElementById("eq-den-sym"), {
+          throwOnError: false, displayMode: false
+        });
+        renderMathInElement(document.getElementById("math-fold"), {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      function renderDefinition() {
+        var host = document.getElementById("eq-def");
+        host.textContent = "";
+        var sym = document.createElement("span");
+        sym.className = "ink-reg";
+        katex.render("\\mathrm{SS}_{\\mathrm{reg}}", sym, { throwOnError: false, displayMode: false });
+        var rest = document.createElement("span");
+        var tex = state.mode === "exact"
+          ? "= \\left(\\sum a_i x_{(i)}\\right)^2"
+          : "= \\left(\\sum m_i x_{(i)}\\right)^2 \\big/ \\sum m_i^2";
+        katex.render(tex, rest, { throwOnError: false, displayMode: false });
+        host.appendChild(sym);
+        host.appendChild(document.createTextNode(" "));
+        host.appendChild(rest);
+      }
+
+      function updateReadouts(shown, base) {
+        var exact = state.mode === "exact";
+        document.getElementById("eq-name").textContent = exact ? "W =" : "W′ = R² =";
+        document.getElementById("eq-num-val").textContent = fmt(shown.ssReg, 2);
+        document.getElementById("eq-den-val").textContent = fmt(shown.ssTot, 2);
+        document.getElementById("eq-stat").textContent = "= " + fmt(shown.stat, 3);
+        document.getElementById("val-reg").textContent = fmt(shown.ssReg, 2);
+        document.getElementById("val-res").textContent = fmt(shown.ssRes, 2);
+        document.getElementById("val-tot").textContent = fmt(shown.ssTot, 2);
+        function tailText(p) {
+          return Number.isFinite(p) && p < 0.05 ? "Left tail" : "";
+        }
+        document.getElementById("both-wp").textContent = fmt(shown.olsStat, 3);
+        document.getElementById("both-wp-p").textContent = fmtP(shown.olsP);
+        document.getElementById("both-wp-tail").textContent = tailText(shown.olsP);
+        document.getElementById("both-w").textContent = fmt(shown.exactStat, 3);
+        document.getElementById("both-w-p").textContent = fmtP(shown.exactP);
+        document.getElementById("both-w-tail").textContent = tailText(shown.exactP);
+
+        var regPct = shown.ssTot > 1e-12 ? (100 * shown.ssReg / shown.ssTot) : 0;
+        var resPct = shown.ssTot > 1e-12 ? (100 * shown.ssRes / shown.ssTot) : 0;
+        document.getElementById("ss-reg-bar").style.width = regPct + "%";
+        document.getElementById("ss-res-bar").style.width = resPct + "%";
+        document.getElementById("ss-bar").setAttribute("aria-label",
+          "SS_reg " + fmt(shown.ssReg, 2) + ", SS_res " + fmt(shown.ssRes, 2) + ", SS_total " + fmt(shown.ssTot, 2));
+
+        var same = Math.abs(shown.olsStat - base.olsStat) < 1e-8 &&
+          Math.abs(shown.exactStat - base.exactStat) < 1e-8;
+        var aha = document.getElementById("aha");
+        var sums = "<span class=\"ink-reg\">SS<sub>reg</sub> " + fmt(shown.ssReg, 2) +
+          "</span>, <span class=\"ink-tot\">SS<sub>total</sub> " + fmt(shown.ssTot, 2) + "</span>. ";
+        if (Math.abs(state.mu) < 1e-9 && Math.abs(state.sigma - 1) < 1e-9) {
+          aha.innerHTML = sums + "Shift μ or stretch σ. Both sums scale together, so W′ and W stay put.";
+        } else if (same) {
+          aha.innerHTML = sums + "At μ = 0 and σ = 1 the ratios are the same: W′ " +
+            fmt(base.olsStat, 3) + ", W " + fmt(base.exactStat, 3) + ".";
+        } else {
+          aha.innerHTML = sums + "The ratios moved.";
+        }
+
+        var sd = sampleSD(shown.x, shown.mean);
+        var status = state.edited
+          ? "Edited sample, n = " + state.n + ". Resample or choose a preset for a fresh draw."
+          : PRESET_NOTE[state.preset];
+        document.getElementById("sample-status").textContent =
+          status + " Mean " + fmt(shown.mean, 2) + ", SD " + fmt(sd, 2) + ".";
+        document.getElementById("mode-line").textContent = exact
+          ? "Fitted marks use aᵢ. The end weights are a little larger, so the marks bend off the ordinary line."
+          : "Fitted line: ordinary least squares of the ordered score on the expected normal score.";
+        document.getElementById("legend-ols").hidden = !exact;
+        document.getElementById("label-n").textContent = String(state.n);
+        document.getElementById("label-mu").textContent = fmt(state.mu, 1);
+        document.getElementById("label-sigma").textContent = fmt(state.sigma, 2);
+        svg.setAttribute("aria-label",
+          "Normal Q–Q plot. Ordered scores against expected normal scores. " +
+          (exact ? "Exact W " : "R² ") + fmt(shown.stat, 3) + ".");
+      }
+
+      function geometry() {
+        var parent = svg.parentElement;
+        var w = Math.max(280, Math.round(parent ? parent.clientWidth : 640));
+        var h = Math.round(Math.max(230, Math.min(420, w * 0.72)));
+        return {
+          w: w,
+          h: h,
+          padL: 62,
+          padR: 14,
+          padT: 12,
+          padB: 46,
+          plotW: w - 76,
+          plotH: h - 58
+        };
+      }
+
+      function niceTicks(lo, hi, count) {
+        var span = hi - lo;
+        if (!(span > 0)) return [lo];
+        var raw = span / count;
+        var pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+        var err = raw / pow;
+        var step = err >= 7.5 ? 10 * pow : err >= 3.5 ? 5 * pow : err >= 1.5 ? 2 * pow : pow;
+        var start = Math.ceil(lo / step) * step;
+        var ticks = [];
+        var guard = 0;
+        for (var v = start; v <= hi + step * 0.01 && guard < 8; v += step, guard++) ticks.push(v);
+        return ticks;
+      }
+
+      function tickText(v) {
+        var a = Math.abs(v);
+        if (a >= 10) return String(Math.round(v));
+        if (a >= 1) return v.toFixed(1);
+        return v.toFixed(2);
+      }
+
+      function drawQQ(fit) {
+        var g = geometry();
+        state.geom = g;
+        svg.setAttribute("viewBox", "0 0 " + g.w + " " + g.h);
+        svg.setAttribute("width", String(g.w));
+        svg.textContent = "";
+
+        var m0 = fit.m[0];
+        var m1 = fit.m[fit.n - 1];
+        var xPad = (m1 - m0) * 0.06 || 0.25;
+        var xLo = m0 - xPad;
+        var xHi = m1 + xPad;
+        var yLo;
+        var yHi;
+        if (state.yLock) {
+          yLo = state.yLock[0];
+          yHi = state.yLock[1];
+        } else {
+          /* Same frame in both modes: the sample, the OLS fit, and the exact fit. */
+          yLo = fit.mean;
+          yHi = fit.mean;
+          var j;
+          for (j = 0; j < fit.n; j++) {
+            yLo = Math.min(yLo, fit.x[j], fit.olsFitted[j], fit.exactFitted[j]);
+            yHi = Math.max(yHi, fit.x[j], fit.olsFitted[j], fit.exactFitted[j]);
+          }
+          var yPad = (yHi - yLo) * 0.14 || 0.4;
+          yLo -= yPad;
+          yHi += yPad;
+        }
+        state.scale = { xLo: xLo, xHi: xHi, yLo: yLo, yHi: yHi };
+
+        function xOf(v) { return g.padL + (v - xLo) / (xHi - xLo) * g.plotW; }
+        function yOf(v) { return g.padT + (yHi - v) / (yHi - yLo) * g.plotH; }
+
+        var defs = svgEl("defs");
+        var clip = svgEl("clipPath", { id: "qq-clip" });
+        clip.appendChild(svgEl("rect", {
+          x: g.padL, y: g.padT, width: g.plotW, height: g.plotH
+        }));
+        defs.appendChild(clip);
+        svg.appendChild(defs);
+
+        var axis = svgEl("g", { fill: "none", stroke: "#000000", "stroke-width": "1" });
+        axis.appendChild(svgEl("line", {
+          x1: g.padL, y1: g.padT, x2: g.padL, y2: g.padT + g.plotH
+        }));
+        axis.appendChild(svgEl("line", {
+          x1: g.padL, y1: g.padT + g.plotH, x2: g.padL + g.plotW, y2: g.padT + g.plotH
+        }));
+        svg.appendChild(axis);
+
+        niceTicks(xLo, xHi, 5).forEach(function (tick) {
+          var x = xOf(tick);
+          if (x < g.padL - 1 || x > g.padL + g.plotW + 1) return;
+          svg.appendChild(svgEl("text", {
+            x: x, y: g.padT + g.plotH + 16, "text-anchor": "middle",
+            fill: "#000000", "font-size": "11", "font-family": "Arial, Helvetica, sans-serif"
+          }, tickText(tick)));
+        });
+        niceTicks(yLo, yHi, 5).forEach(function (tick) {
+          var y = yOf(tick);
+          if (y < g.padT - 1 || y > g.padT + g.plotH + 1) return;
+          svg.appendChild(svgEl("text", {
+            x: g.padL - 6, y: y + 4, "text-anchor": "end",
+            fill: "#000000", "font-size": "11", "font-family": "Arial, Helvetica, sans-serif"
+          }, tickText(tick)));
+        });
+
+        var xLabel = svgEl("text", {
+          x: g.padL + g.plotW / 2, y: g.h - 8, "text-anchor": "middle",
+          fill: "#000000", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif"
+        }, "Expected normal score, m");
+        xLabel.appendChild(svgEl("tspan", { "font-size": "0.75em", dy: "0.25em" }, "i"));
+        svg.appendChild(xLabel);
+
+        var yMid = g.padT + g.plotH / 2;
+        var yLabel = svgEl("text", {
+          x: 16, y: yMid, "text-anchor": "middle",
+          transform: "rotate(-90 16 " + yMid + ")",
+          fill: "#000000", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif"
+        }, "Ordered score, x");
+        yLabel.appendChild(svgEl("tspan", { "font-size": "0.75em", dy: "0.25em" }, "(i)"));
+        svg.appendChild(yLabel);
+
+        var marks = svgEl("g", { "clip-path": "url(#qq-clip)" });
+        var axisY = g.padT + g.plotH;
+        var rug = 5;
+        var r;
+        for (r = 0; r < fit.n; r++) {
+          var rugX = xOf(fit.m[r]);
+          marks.appendChild(svgEl("line", {
+            x1: rugX, x2: rugX, y1: axisY - 1, y2: axisY - 1 - rug,
+            stroke: color.sample, "stroke-width": "1.5"
+          }));
+          var rugY = yOf(fit.x[r]);
+          marks.appendChild(svgEl("line", {
+            x1: g.padL + 1, x2: g.padL + 1 + rug, y1: rugY, y2: rugY,
+            stroke: color.sample, "stroke-width": "1.5"
+          }));
+        }
+        var yMean = yOf(fit.mean);
+        marks.appendChild(svgEl("line", {
+          x1: g.padL, x2: g.padL + g.plotW, y1: yMean, y2: yMean,
+          stroke: color.reference, "stroke-width": "1.5", "stroke-dasharray": "5 4"
+        }));
+
+        function lineThrough(fitted, stroke, width, dash) {
+          var slope = (fitted[fit.n - 1] - fitted[0]) / (m1 - m0);
+          var yA = fitted[0] + slope * (xLo - m0);
+          var yB = fitted[0] + slope * (xHi - m0);
+          var attrs = {
+            x1: xOf(xLo), y1: yOf(yA), x2: xOf(xHi), y2: yOf(yB),
+            stroke: stroke, "stroke-width": width, fill: "none"
+          };
+          if (dash) attrs["stroke-dasharray"] = dash;
+          marks.appendChild(svgEl("line", attrs));
+        }
+
+        if (state.mode === "exact") {
+          lineThrough(fit.olsFitted, color.density, "1.5", "4 3");
+          var d = "";
+          var i;
+          for (i = 0; i < fit.n; i++) {
+            d += (i === 0 ? "M" : "L") + xOf(fit.m[i]) + " " + yOf(fit.fitted[i]) + " ";
+          }
+          marks.appendChild(svgEl("path", {
+            d: d, fill: "none", stroke: color.explained, "stroke-width": "2"
+          }));
+        } else {
+          lineThrough(fit.fitted, color.explained, "2", null);
+        }
+
+        var offset = state.showTotal && state.showAnova ? 2.5 : 0;
+        var maxAbs = 0;
+        var k;
+        for (k = 0; k < fit.n; k++) maxAbs = Math.max(maxAbs, Math.abs(fit.weights[k]));
+        state.marks = [];
+        for (k = 0; k < fit.n; k++) {
+          var px = xOf(fit.m[k]);
+          var py = yOf(fit.x[k]);
+          var pFit = yOf(fit.fitted[k]);
+          if (state.showTotal) {
+            marks.appendChild(svgEl("line", {
+              x1: px - offset, x2: px - offset, y1: py, y2: yMean,
+              stroke: color.total, "stroke-width": "1.6"
+            }));
+          }
+          if (state.showAnova) {
+            marks.appendChild(svgEl("line", {
+              x1: px + offset, x2: px + offset, y1: yMean, y2: pFit,
+              stroke: color.explained, "stroke-width": "2"
+            }));
+            marks.appendChild(svgEl("line", {
+              x1: px + offset, x2: px + offset, y1: pFit, y2: py,
+              stroke: color.residual, "stroke-width": "2"
+            }));
+          }
+          var emphasis = maxAbs > 0 ? Math.abs(fit.weights[k]) / maxAbs : 0;
+          var radius = (state.dragIndex === k ? 7.2 : 3.1 + 3.6 * emphasis);
+          var dot = svgEl("circle", {
+            cx: px, cy: py, r: radius,
+            fill: state.dragIndex === k ? color.highlight : color.sample,
+            "fill-opacity": String(0.55 + 0.45 * emphasis),
+            stroke: color.density, "stroke-width": "1"
+          });
+          marks.appendChild(dot);
+          var hit = svgEl("circle", {
+            cx: px, cy: py, r: "16", fill: "transparent", class: "hit"
+          });
+          hit.dataset.index = String(k);
+          marks.appendChild(hit);
+          state.marks.push({ x: px, y: py, index: k });
+        }
+        svg.appendChild(marks);
+      }
+
+      function render() {
+        var shownSample = displayed();
+        var shown = ShapiroQQ.analyze(shownSample, state.mode);
+        var base = ShapiroQQ.analyze(state.raw, state.mode);
+        renderDefinition();
+        updateReadouts(shown, base);
+        drawQQ(shown);
+      }
+
+      function pointerPos(ev) {
+        var rect = svg.getBoundingClientRect();
+        var g = state.geom;
+        return {
+          x: (ev.clientX - rect.left) * (g.w / rect.width),
+          y: (ev.clientY - rect.top) * (g.h / rect.height)
+        };
+      }
+
+      function yFromPixel(py) {
+        var g = state.geom;
+        var lock = state.yLock;
+        return lock[1] - (py - g.padT) / g.plotH * (lock[1] - lock[0]);
+      }
+
+      function applyDrag(index, yValue) {
+        var rawSorted = state.raw.slice().sort(function (a, b) { return a - b; });
+        var r = (yValue - state.mu) / state.sigma;
+        var eps = 1e-4 * (1 + Math.abs(r));
+        if (index > 0) r = Math.max(r, rawSorted[index - 1] + eps);
+        if (index < rawSorted.length - 1) r = Math.min(r, rawSorted[index + 1] - eps);
+        rawSorted[index] = r;
+        state.raw = rawSorted;
+        state.edited = true;
+      }
+
+      svg.addEventListener("pointerdown", function (ev) {
+        if (!ev.target || !ev.target.dataset || ev.target.dataset.index == null) return;
+        ev.preventDefault();
+        var index = Number(ev.target.dataset.index);
+        state.dragIndex = index;
+        var span = state.scale.yHi - state.scale.yLo;
+        var pad = span * 0.55;
+        state.yLock = [state.scale.yLo - pad, state.scale.yHi + pad];
+        svg.setPointerCapture(ev.pointerId);
+      });
+
+      svg.addEventListener("pointermove", function (ev) {
+        if (state.dragIndex < 0) return;
+        ev.preventDefault();
+        var pos = pointerPos(ev);
+        var y = yFromPixel(pos.y);
+        y = Math.max(state.yLock[0], Math.min(state.yLock[1], y));
+        applyDrag(state.dragIndex, y);
+        render();
+      });
+
+      function endDrag(ev) {
+        if (state.dragIndex < 0) return;
+        state.dragIndex = -1;
+        state.yLock = null;
+        if (ev && svg.hasPointerCapture && svg.hasPointerCapture(ev.pointerId)) {
+          svg.releasePointerCapture(ev.pointerId);
+        }
+        render();
+      }
+
+      svg.addEventListener("pointerup", endDrag);
+      svg.addEventListener("pointercancel", endDrag);
+
+      document.getElementById("slider-n").addEventListener("input", function (ev) {
+        state.n = Number(ev.target.value);
+        freshSample(false);
+        render();
+      });
+      document.getElementById("slider-mu").addEventListener("input", function (ev) {
+        state.mu = Number(ev.target.value);
+        render();
+      });
+      document.getElementById("slider-sigma").addEventListener("input", function (ev) {
+        state.sigma = Number(ev.target.value);
+        render();
+      });
+      /* :hover is black and is not limited to a fine pointer, so a tap can
+         leave an off control looking selected. Drop the hit target for one
+         frame so that stuck hover clears, then restore it. */
+      function releasePress(button) {
+        if (!button) return;
+        if (typeof button.blur === "function") button.blur();
+        button.style.pointerEvents = "none";
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            button.style.pointerEvents = "";
+          });
+        });
+      }
+      document.getElementById("btn-resample").addEventListener("click", function (ev) {
+        freshSample(false);
+        render();
+        releasePress(ev.currentTarget);
+      });
+      document.getElementById("btn-total").addEventListener("click", function (ev) {
+        state.showTotal = !state.showTotal;
+        setPressed(ev.currentTarget, state.showTotal);
+        releasePress(ev.currentTarget);
+        render();
+      });
+      document.getElementById("btn-anova").addEventListener("click", function (ev) {
+        state.showAnova = !state.showAnova;
+        setPressed(ev.currentTarget, state.showAnova);
+        releasePress(ev.currentTarget);
+        render();
+      });
+
+      document.querySelectorAll("[data-preset]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          state.preset = button.getAttribute("data-preset");
+          document.querySelectorAll("[data-preset]").forEach(function (other) {
+            setPressed(other, other === button);
+          });
+          freshSample(true);
+          render();
+        });
+      });
+      document.querySelectorAll("[data-mode]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          state.mode = button.getAttribute("data-mode");
+          document.querySelectorAll("[data-mode]").forEach(function (other) {
+            setPressed(other, other === button);
+          });
+          render();
+        });
+      });
+
+      renderSymbols();
+      freshSample(false);
+      render();
+
+      if (typeof ResizeObserver === "function") {
+        var observer = new ResizeObserver(function () {
+          if (state.raw.length >= 3) render();
+        });
+        observer.observe(svg.parentElement);
+      } else {
+        window.addEventListener("resize", function () {
+          if (state.raw.length >= 3) render();
+        });
+      }
+    })();
+  </script>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
