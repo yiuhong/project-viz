@@ -440,7 +440,7 @@
             {
               "href": "statistics/levene_test.html",
               "title": "Levene’s Test",
-              "description": "Each score becomes its distance from the group center, and a one-way ANOVA asks whether those distances differ.",
+              "description": "Center, Fold, and Compare. A one-way ANOVA compares the group means. Levene’s test runs that ANOVA on each score’s distance from its group center, so it asks whether the spreads differ.",
               "keywords": "Levene test Brown-Forsythe trimmed mean homogeneity of variance absolute deviation ANOVA Welch",
               "tags": [
                 "Explorer"
