@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Mann–Whitney U p-value</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/mann_whitney_u_p_value.html">
+    <meta name="description" content="How the Mann–Whitney U p-value is counted: exact small-sample deals, then the normal approximation, with a tie-corrected standard deviation.">
+    <meta property="og:title" content="Mann–Whitney U p-value">
+    <meta property="og:description" content="How the Mann–Whitney U p-value is counted: exact small-sample deals, then the normal approximation, with a tie-corrected standard deviation.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/mann_whitney_u_p_value.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Mann–Whitney U p-value">
+    <meta name="twitter:description" content="How the Mann–Whitney U p-value is counted: exact small-sample deals, then the normal approximation, with a tie-corrected standard deviation.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/mann_whitney_u_p_value.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      overflow-x: clip;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    .page .katex,
+    .page .katex * {
+      box-sizing: content-box;
+    }
+
+    .page-head {
+      margin: 0 0 12px;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto,
+    .caption,
+    .gloss,
+    .calc {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .note {
+      margin-top: 8px;
+    }
+
+    .page a {
+      color: #000000;
+    }
+
+    .lab {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls,
+    .figure-card,
+    .fold,
+    .readout {
+      padding: 8px 10px 10px;
+    }
+
+    .figure-card,
+    .readout {
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .stage-single {
+      display: block;
+    }
+
+    #fig-deal,
+    #fig-deals,
+    #fig-bridge {
+      height: 400px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 14px;
+    }
+
+    .page [hidden] {
+      display: none !important;
+    }
+
+    .howto,
+    .control-block.wide,
+    .panel {
+      flex: 1 1 100%;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 14px;
+    }
+
+    .control-block {
+      flex: 1 1 14rem;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .control-label {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .slider-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 0.78rem;
+    }
+
+    .controls input[type="range"] {
+      width: 100%;
+      margin: 2px 0 0;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin: 0;
+    }
+
+    .page .demo-chip.is-active,
+    .page .demo-chip.is-active:hover,
+    .page .demo-chip.is-active:focus,
+    .page .demo-chip.is-active:focus-visible,
+    .page .demo-chip.is-active:active {
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    .page .demo-chip:not(.is-active):hover,
+    .page .demo-chip:not(.is-active):focus,
+    .page .demo-chip:not(.is-active):focus-visible,
+    .page .demo-chip:not(.is-active):active {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    .page .cmd-plain:hover,
+    .page .cmd-plain:focus,
+    .page .cmd-plain:focus-visible,
+    .page .cmd-plain:active {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    .page .demo-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .figure-card h2,
+    .readout h2 {
+      flex: 0 0 1.5rem;
+      height: 1.5rem;
+      font-size: 1rem;
+      line-height: 1.5rem;
+      margin: 0 0 4px;
+      overflow: hidden;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 4px 12px;
+      flex: 0 0 2.6rem;
+      height: 2.6rem;
+      margin: 0 0 6px;
+      padding: 0;
+      list-style: none;
+      font-size: 0.78rem;
+      overflow: hidden;
+    }
+
+    .legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 2px;
+      flex: 0 0 auto;
+      border: 1px solid #000000;
+    }
+
+    .swatch-null { background: var(--viz-h0); }
+    .swatch-tail { background: var(--viz-null); }
+    .swatch-new { background: var(--viz-highlight); }
+    .swatch-obs { background: var(--viz-mean); }
+    .swatch-curve { background: var(--viz-density); }
+    .swatch-a { background: var(--viz-group-a); border-radius: 50%; }
+    .swatch-b { background: var(--viz-group-b); border-radius: 50%; }
+
+    .caption {
+      flex: 0 0 3.2em;
+      height: 3.2em;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .plot-host,
+    .bins {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .plot-host svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      font-family: inherit;
+    }
+
+    .bins {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .bin-label {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .bin-label.grp-a { color: var(--viz-group-a); }
+    .bin-label.grp-b { color: var(--viz-group-b); }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 2.5rem;
+      align-content: flex-start;
+    }
+
+    .card {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.4rem;
+      height: 2.4rem;
+      padding: 0 0.4rem;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #000000;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .card.in-a {
+      background: var(--viz-group-a);
+      color: #ffffff;
+    }
+
+    .card.in-b {
+      background: var(--viz-group-b);
+      color: #ffffff;
+    }
+
+    .gloss,
+    .calc {
+      margin: 0 0 6px;
+    }
+
+    .calc {
+      margin-bottom: 0;
+    }
+
+    .page .lede .katex,
+    .page .lede .katex .katex-html,
+    .page .lede .katex .base,
+    .page .readout .katex,
+    .page .readout .katex .katex-html,
+    .page .readout .katex .base,
+    .page .fold-body .katex,
+    .page .fold-body .katex .katex-html,
+    .page .fold-body .katex .base {
+      white-space: normal;
+    }
+
+    .eq {
+      margin: 0 0 2px;
+      max-width: 100%;
+      line-height: 1.8;
+      padding-bottom: 2px;
+      overflow: visible;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fold {
+      margin-top: 4px;
+    }
+
+    .fold summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .fold-body {
+      padding-top: 8px;
+      overflow-x: clip;
+    }
+
+    .fold-body p {
+      margin: 0 0 0.7em;
+    }
+
+    .fold-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .refs {
+      margin-top: 8px;
+      padding: 8px 10px 10px;
+    }
+
+    .refs h2 {
+      font-size: 1rem;
+      line-height: 1.5rem;
+      margin: 0 0 6px;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 0.55em;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-list a {
+      overflow-wrap: anywhere;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .block-new {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        padding: 10px 10px 28px;
+      }
+
+      .stage-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      #fig-deal,
+      #fig-deals,
+      #fig-bridge {
+        height: 400px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <header class="page-head">
+      <h1>Mann–Whitney U p-value</h1>
+      <p class="lede" data-teach="essential">The p-value is the share of equally likely deals that are as extreme as the observed $U$, or the normal approximation to that share. On Mann–Whitney U, $U$ and $\hat\theta$ are the win count and the win rate. They are the test statistic, not this probability. $U_{\mathrm{obs}}$ is the smaller of the two win counts. A tied pair counts as one half.</p>
+      <p class="note" data-teach="detail"><a href="mann_whitney_u.html">Mann–Whitney U</a> ranks the two samples and counts the pairwise wins. This page turns that count into a p-value.</p>
+    </header>
+
+    <div class="lab">
+      <div class="controls demo-card" data-teach="essential">
+        <div class="control-block wide">
+          <span class="control-label" id="mode-label">View</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="mode-label">
+            <button type="button" class="demo-chip is-active" data-mode="exact" aria-pressed="true">Exact permutation</button>
+            <button type="button" class="demo-chip" data-mode="normal" aria-pressed="false">Exact to normal</button>
+          </div>
+        </div>
+
+        <div class="control-block wide">
+          <span class="control-label" id="tail-label">Tail</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="tail-label">
+            <button type="button" class="demo-chip" data-tail="one" aria-pressed="false">One-tailed</button>
+            <button type="button" class="demo-chip is-active" data-tail="two" aria-pressed="true">Two-tailed</button>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-exact">
+          <p class="howto" data-teach="essential">Every deal is already counted. Reset, then deal the cards. Each split adds one block at that $U$.</p>
+          <div class="control-block wide">
+            <span class="control-label" id="preset-label">Sample</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
+              <button type="button" class="demo-chip is-active" data-preset="tied" aria-pressed="true">Tied example</button>
+              <button type="button" class="demo-chip" data-preset="split" aria-pressed="false">Smallest significant split</button>
+            </div>
+          </div>
+          <div class="action-row">
+            <button type="button" class="demo-btn cmd-plain" id="btn-next">Deal Next</button>
+            <button type="button" class="demo-btn demo-btn-primary" id="btn-play">Auto-Play</button>
+            <button type="button" class="demo-btn cmd-plain" id="btn-all">Deal All</button>
+            <button type="button" class="demo-btn demo-btn-primary" id="btn-reset">Reset</button>
+          </div>
+          <div class="control-block">
+            <label class="control-label" id="speed-label" for="slider-speed">Speed <span id="speed-read">Medium</span></label>
+            <input id="slider-speed" type="range" min="0" max="100" value="45" aria-labelledby="speed-label">
+          </div>
+        </div>
+
+        <div class="panel" id="panel-normal" hidden>
+          <p class="howto" data-teach="essential">Slide the sample sizes, the observed $U$, and the tied block. The bars are the exact null when it can be counted. The curve is the normal approximation.</p>
+          <div class="control-block">
+            <div class="slider-line">
+              <label class="control-label" id="n1-label" for="slider-n1">Group 1 size</label>
+              <span id="n1-read">4</span>
+            </div>
+            <input id="slider-n1" type="range" min="3" max="15" step="1" value="4" aria-labelledby="n1-label">
+            <div class="slider-ends"><span>3</span><span>15</span></div>
+          </div>
+          <div class="control-block">
+            <div class="slider-line">
+              <label class="control-label" id="n2-label" for="slider-n2">Group 2 size</label>
+              <span id="n2-read">4</span>
+            </div>
+            <input id="slider-n2" type="range" min="3" max="15" step="1" value="4" aria-labelledby="n2-label">
+            <div class="slider-ends"><span>3</span><span>15</span></div>
+          </div>
+          <div class="control-block">
+            <div class="slider-line">
+              <label class="control-label" id="u-label" for="slider-u">Observed U</label>
+              <span id="u-read">0</span>
+            </div>
+            <input id="slider-u" type="range" min="0" max="16" step="1" value="0" aria-labelledby="u-label">
+            <div class="slider-ends"><span>0</span><span id="u-max">16</span></div>
+          </div>
+          <div class="control-block">
+            <div class="slider-line">
+              <label class="control-label" id="t-label" for="slider-t">Tied block</label>
+              <span id="t-read">No ties</span>
+            </div>
+            <input id="slider-t" type="range" min="0" max="6" step="1" value="0" aria-labelledby="t-label">
+            <div class="slider-ends"><span>0</span><span>6</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-row" id="stage-exact">
+        <figure class="figure-card demo-card" id="fig-deal" data-teach="essential">
+          <h2 id="deal-title">The cards</h2>
+          <ul class="legend">
+            <li><span class="swatch swatch-a"></span>Group A</li>
+            <li><span class="swatch swatch-b"></span>Group B</li>
+          </ul>
+          <div class="bins" id="bins">
+            <div id="bin-pool">
+              <span class="bin-label">Scores</span>
+              <div class="cards" id="cards-pool"></div>
+            </div>
+            <div id="bin-a" hidden>
+              <span class="bin-label grp-a">Group A</span>
+              <div class="cards" id="cards-a"></div>
+            </div>
+            <div id="bin-b" hidden>
+              <span class="bin-label grp-b">Group B</span>
+              <div class="cards" id="cards-b"></div>
+            </div>
+          </div>
+          <p class="caption" id="deal-caption"></p>
+        </figure>
+
+        <figure class="figure-card demo-card" id="fig-deals" data-teach="essential">
+          <h2 id="deals-title">Deals of U</h2>
+          <ul class="legend">
+            <li><span class="swatch swatch-null"></span>Other deals</li>
+            <li><span class="swatch swatch-tail"></span>As extreme</li>
+            <li><span class="swatch swatch-new"></span>Latest</li>
+            <li><span class="swatch swatch-obs"></span>Observed U</li>
+          </ul>
+          <div class="plot-host" id="deals-host">
+            <svg id="deals-plot" role="img" aria-labelledby="deals-title"></svg>
+          </div>
+          <p class="caption" id="deals-caption"></p>
+        </figure>
+      </div>
+
+      <div class="stage-single" id="stage-normal" hidden>
+        <figure class="figure-card demo-card" id="fig-bridge" data-teach="essential">
+          <h2 id="bridge-title">Exact null and normal curve</h2>
+          <ul class="legend">
+            <li><span class="swatch swatch-null"></span>Exact null</li>
+            <li><span class="swatch swatch-tail"></span>As extreme</li>
+            <li><span class="swatch swatch-curve"></span>Normal curve</li>
+            <li><span class="swatch swatch-obs"></span>Observed U</li>
+          </ul>
+          <div class="plot-host" id="bridge-host">
+            <svg id="bridge-plot" role="img" aria-labelledby="bridge-title"></svg>
+          </div>
+          <p class="caption" id="bridge-caption"></p>
+        </figure>
+      </div>
+    </div>
+
+    <section class="readout demo-card" data-teach="essential" aria-label="Mann–Whitney U p-value">
+      <h2 id="readout-title">Exact p-value</h2>
+      <p class="gloss" id="gloss"></p>
+      <p class="eq" id="eq-u"></p>
+      <p class="eq" id="eq-p"></p>
+      <p class="eq" id="eq-mu"></p>
+      <p class="eq" id="eq-sigma"></p>
+      <p class="eq" id="eq-tie"></p>
+      <p class="eq" id="eq-z"></p>
+      <p class="eq" id="eq-normal"></p>
+      <p class="calc" id="calc"></p>
+    </section>
+
+    <details class="fold demo-card" id="fold-exact" data-teach="detail">
+      <summary>Counting the deals</summary>
+      <div class="fold-body">
+        <p>Under the null, the two groups are interchangeable. Every way of dealing $n_A$ of the $N$ cards into group A is equally likely. There are $\binom{N}{n_A}$ deals. $U_A$ counts pairs in which the group A score is larger, and a tie counts as one half. That is the rank sum for A minus $n_A(n_A+1)/2$. $U_B$ is the rest, so the two counts add to $n_A n_B$. $U_{\mathrm{obs}}$ is the smaller of them.</p>
+        <p>One tail is the share of deals at least as far out as the observed $U$, on the observed side. Two tails add the opposite side, deals with $U_A$ at least $n_A n_B-U_{\mathrm{obs}}$. A deal is not counted twice.</p>
+        <p>With no ties, Mann and Whitney (1947) give a recurrence for how often each $U$ occurs, and they tabulate the lower tail for sample sizes up to 8. Bellera, Julien, and Hanley (2010) write that frequency of $u$ as the frequency of $u-n_2$ after one observation leaves the first sample, plus the frequency of $u$ after one observation leaves the second. The probability is that frequency divided by the number of deals. For four and four distinct scores, the lower tail at $U=0$ is 1 deal in 70. Their table lists that probability as .014. Two tails add the opposite deal, so the share is $2/70$.</p>
+      </div>
+    </details>
+
+    <details class="fold demo-card" id="fold-normal" data-teach="detail">
+      <summary>The normal curve</summary>
+      <div class="fold-body">
+        <p>The mean of $U$ is $n_1 n_2/2$. The second moment of $U$ minus that mean is $n_1 n_2(n_1+n_2+1)/12$ (Mann and Whitney, 1947). As both sample sizes go to infinity, $U$ is approximately normal. Nachar (2008) takes the standard deviation to be the square root of that variance, and uses $z=(U-n_1 n_2/2)/\sigma_U$, when both sample sizes are larger than eight. The curve is still drawn for smaller samples, so the exact bars and the curve can be set side by side (Bellera, Julien, and Hanley, 2010).</p>
+        <p>Tied scores share the average rank. That is the same $U$ as counting a tied pair as one half. The tie-corrected standard deviation is the square root of $\frac{n_1 n_2}{N(N-1)}$ times $\frac{N^3-N}{12}-\sum_j\frac{t_j^3-t_j}{12}$. Here $t_j$ is the size of tied value $j$ in the pooled sample (Nachar, 2008). With ties, the no-tie recurrence is no longer the exact null, and the normal curve is not as close (Bellera, Julien, and Hanley, 2010). The bars are that midrank null when the deals can be counted. When there are too many deals, only the tie-corrected curve is shown.</p>
+      </div>
+    </details>
+
+    <section class="refs demo-card" data-teach="detail" aria-label="References">
+      <h2>References</h2>
+      <ul class="ref-list">
+        <li>Mann, H. B., &amp; Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. <em>The Annals of Mathematical Statistics, 18</em>(1), 50–60. <a href="https://doi.org/10.1214/aoms/1177730491">https://doi.org/10.1214/aoms/1177730491</a></li>
+        <li>Nachar, N. (2008). The Mann–Whitney U: A test for assessing whether two independent samples come from the same distribution. <em>Tutorials in Quantitative Methods for Psychology, 4</em>(1), 13–20. <a href="https://doi.org/10.20982/tqmp.04.1.p013">https://doi.org/10.20982/tqmp.04.1.p013</a></li>
+        <li>Bellera, C. A., Julien, M., &amp; Hanley, J. A. (2010). Normal approximations to the distributions of the Wilcoxon statistics: Accurate to what <em>N</em>? Graphical insights. <em>Journal of Statistics Education, 18</em>(2). <a href="https://doi.org/10.1080/10691898.2010.11889486">https://doi.org/10.1080/10691898.2010.11889486</a></li>
+      </ul>
+    </section>
+  </div>
+
+  <script src="mann_whitney_u_p_value_engine.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var engine = MannWhitneyUPValue;
+      var NS = "http://www.w3.org/2000/svg";
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var state = {
+        mode: "exact",
+        tail: "two",
+        preset: "tied",
+        fit: null,
+        cursor: 0,
+        lastHalf: null,
+        playing: false,
+        filling: false,
+        timer: 0,
+        animateDrop: false,
+        n1: 4,
+        n2: 4,
+        uObs: 0,
+        t: 0,
+        cards: []
+      };
+
+      var dealsPlot = document.getElementById("deals-plot");
+      var bridgePlot = document.getElementById("bridge-plot");
+      var speedSlider = document.getElementById("slider-speed");
+
+      function color(token) {
+        return statsViz.color(token);
+      }
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(NS, name);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (key) {
+            if (key === "text") node.textContent = attrs[key];
+            else node.setAttribute(key, attrs[key]);
+          });
+        }
+        return node;
+      }
+
+      function clearSvg(svg) {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+      }
+
+      function tex(node, source) {
+        if (!node) return;
+        if (!source) {
+          node.hidden = true;
+          node.textContent = "";
+          return;
+        }
+        node.hidden = false;
+        node.textContent = "";
+        if (typeof katex !== "undefined" && katex.render) {
+          katex.render(source, node, { throwOnError: false, displayMode: false });
+        } else {
+          node.textContent = source;
+        }
+      }
+
+      function num(x, digits) {
+        if (!Number.isFinite(x)) return "";
+        var scale = Math.pow(10, digits);
+        var rounded = Math.round(x * scale) / scale;
+        if (Math.abs(rounded - Math.round(rounded)) < 1e-9) return String(Math.round(rounded));
+        return rounded.toFixed(digits);
+      }
+
+      function pTex(x) {
+        if (!Number.isFinite(x)) return "";
+        var ax = Math.abs(x);
+        if (x !== 0 && ax < 0.0001) {
+          var exp = Math.floor(Math.log10(ax));
+          var mant = x / Math.pow(10, exp);
+          return num(mant, 2) + "\\times 10^{" + exp + "}";
+        }
+        return num(x, 4);
+      }
+
+      function selectIn(group, attr, value) {
+        group.querySelectorAll(".demo-chip").forEach(function (chip) {
+          var on = chip.getAttribute(attr) === value;
+          chip.classList.toggle("is-active", on);
+          chip.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+
+      function stepDelay() {
+        var v = Number(speedSlider.value);
+        return Math.round(820 - (v / 100) * 780);
+      }
+
+      function speedWord(ms) {
+        if (ms >= 560) return "Slow";
+        if (ms <= 220) return "Fast";
+        return "Medium";
+      }
+
+      function stopPlay() {
+        state.playing = false;
+        state.filling = false;
+        if (state.timer) {
+          clearTimeout(state.timer);
+          state.timer = 0;
+        }
+        var play = document.getElementById("btn-play");
+        play.textContent = "Auto-Play";
+      }
+
+      function syncButtons() {
+        var fit = state.fit;
+        var done = fit && state.cursor >= fit.totalDeals;
+        var empty = state.cursor === 0;
+        document.getElementById("btn-next").disabled = state.playing || state.filling || done;
+        document.getElementById("btn-all").disabled = state.playing || state.filling;
+        document.getElementById("btn-play").disabled = state.filling;
+        document.getElementById("btn-reset").disabled = state.playing || state.filling || empty;
+        document.getElementById("speed-read").textContent = speedWord(stepDelay());
+      }
+
+      function buildCards(fit) {
+        state.cards = fit.cards.map(function (card) {
+          var el = document.createElement("span");
+          el.className = "card";
+          el.textContent = card.label;
+          return el;
+        });
+      }
+
+      function placeCards(indices) {
+        var pool = document.getElementById("cards-pool");
+        var hostA = document.getElementById("cards-a");
+        var hostB = document.getElementById("cards-b");
+        var binPool = document.getElementById("bin-pool");
+        var binA = document.getElementById("bin-a");
+        var binB = document.getElementById("bin-b");
+        pool.textContent = "";
+        hostA.textContent = "";
+        hostB.textContent = "";
+        if (!indices) {
+          binPool.hidden = false;
+          binA.hidden = true;
+          binB.hidden = true;
+          state.cards.forEach(function (el) {
+            el.className = "card";
+            pool.appendChild(el);
+          });
+          return;
+        }
+        var mark = {};
+        var i;
+        for (i = 0; i < indices.length; i++) mark[indices[i]] = true;
+        binPool.hidden = true;
+        binA.hidden = false;
+        binB.hidden = false;
+        state.cards.forEach(function (el, index) {
+          if (mark[index]) {
+            el.className = "card in-a";
+            hostA.appendChild(el);
+          } else {
+            el.className = "card in-b";
+            hostB.appendChild(el);
+          }
+        });
+      }
+
+      function shownIndices() {
+        var fit = state.fit;
+        if (!fit || state.cursor <= 0) return null;
+        if (state.cursor >= fit.totalDeals && state.lastHalf === null) return fit.deals[0].indices;
+        return fit.deals[state.cursor - 1].indices;
+      }
+
+      function shownCounts() {
+        var fit = state.fit;
+        var arr = [];
+        var h;
+        for (h = 0; h < fit.counts.length; h++) arr.push(0);
+        var i;
+        for (i = 0; i < state.cursor; i++) arr[fit.deals[i].half] += 1;
+        return arr;
+      }
+
+      function fullMax(counts) {
+        var m = 1;
+        var i;
+        for (i = 0; i < counts.length; i++) if (counts[i] > m) m = counts[i];
+        return m;
+      }
+
+      function hasHalfStep(counts) {
+        var h;
+        for (h = 1; h < counts.length; h += 2) {
+          if (counts[h]) return true;
+        }
+        return false;
+      }
+
+      function isExtreme(half, observedHalf, pairsHalf, two) {
+        var small = observedHalf <= pairsHalf - observedHalf ? observedHalf : pairsHalf - observedHalf;
+        var upper = pairsHalf - small;
+        if (!two) {
+          if (observedHalf <= pairsHalf - observedHalf) return half <= observedHalf;
+          return half >= observedHalf;
+        }
+        return half <= small || half >= upper;
+      }
+
+      function extremeCount(counts, observedHalf, pairs, two) {
+        var n = 0;
+        var h;
+        for (h = 0; h < counts.length; h++) {
+          if (counts[h] && isExtreme(h, observedHalf, pairs * 2, two)) n += counts[h];
+        }
+        return n;
+      }
+
+      function loadPreset(id, complete) {
+        stopPlay();
+        state.preset = id;
+        var spec = engine.PRESETS[id];
+        state.fit = engine.preparePreset(spec.a, spec.b);
+        buildCards(state.fit);
+        state.cursor = complete ? state.fit.totalDeals : 0;
+        state.lastHalf = null;
+        renderExact();
+      }
+
+      function dealOne(animate) {
+        var fit = state.fit;
+        if (!fit || state.cursor >= fit.totalDeals) return false;
+        var deal = fit.deals[state.cursor];
+        state.cursor += 1;
+        state.lastHalf = deal.half;
+        state.animateDrop = !!animate && !reduceMotion;
+        renderExact();
+        state.animateDrop = false;
+        return state.cursor < fit.totalDeals;
+      }
+
+      function resetDeals() {
+        stopPlay();
+        state.cursor = 0;
+        state.lastHalf = null;
+        renderExact();
+      }
+
+      function play() {
+        if (state.playing) {
+          stopPlay();
+          syncButtons();
+          return;
+        }
+        if (state.cursor >= state.fit.totalDeals) {
+          state.cursor = 0;
+          state.lastHalf = null;
+        }
+        state.playing = true;
+        document.getElementById("btn-play").textContent = "Stop";
+        syncButtons();
+        var tick = function () {
+          if (!state.playing) return;
+          var more = dealOne(stepDelay() >= 160);
+          if (!more) {
+            stopPlay();
+            syncButtons();
+            return;
+          }
+          state.timer = setTimeout(tick, stepDelay());
+        };
+        state.timer = setTimeout(tick, stepDelay());
+      }
+
+      function dealAll() {
+        if (state.playing) return;
+        if (state.cursor >= state.fit.totalDeals) {
+          state.cursor = 0;
+          state.lastHalf = null;
+        }
+        state.filling = true;
+        syncButtons();
+        var step = function () {
+          if (!state.filling) return;
+          if (reduceMotion) {
+            state.cursor = state.fit.totalDeals;
+            state.lastHalf = state.fit.deals[state.fit.deals.length - 1].half;
+            state.filling = false;
+            renderExact();
+            return;
+          }
+          var more = dealOne(false);
+          if (!more) {
+            state.filling = false;
+            syncButtons();
+            return;
+          }
+          state.timer = setTimeout(step, 16);
+        };
+        step();
+      }
+
+      function renderExact() {
+        var fit = state.fit;
+        var two = state.tail === "two";
+        var counts = shownCounts();
+        var indices = shownIndices();
+        placeCards(indices);
+        var extreme = extremeCount(counts, fit.halfA, fit.pairs, two);
+        var dealCaption = document.getElementById("deal-caption");
+        var histCaption = document.getElementById("deals-caption");
+        if (!indices) {
+          dealCaption.textContent = "The scores, before they are split. Letters keep equal scores distinct.";
+        } else if (state.cursor >= fit.totalDeals && state.lastHalf === null) {
+          dealCaption.textContent = "The observed split. Letters keep equal scores distinct.";
+        } else {
+          dealCaption.textContent = "Deal " + state.cursor + " of " + fit.totalDeals + ".";
+        }
+        histCaption.textContent = two
+          ? "Shaded bars are at least as far out as the observed U, on either side."
+          : "Shaded bars are at least as far out as the observed U, on its side.";
+        drawDeals(counts, extreme);
+        writeExactReadout(extreme);
+        syncButtons();
+      }
+
+      function writeExactReadout(extreme) {
+        var fit = state.fit;
+        var two = state.tail === "two";
+        document.getElementById("readout-title").textContent = two ? "Two-tailed exact p-value" : "One-tailed exact p-value";
+        var gloss = document.getElementById("gloss");
+        if (state.cursor === 0) {
+          gloss.textContent = "No deals counted yet. The fraction uses all " + fit.totalDeals + " equally likely deals.";
+        } else if (state.cursor < fit.totalDeals) {
+          gloss.textContent = state.cursor + " of " + fit.totalDeals + " deals counted. " + extreme + " of those counted deals are in the shaded region. The denominator stays the full set of deals.";
+        } else {
+          gloss.textContent = "All " + fit.totalDeals + " deals are in. " + extreme + " of them are as extreme as the observed U.";
+        }
+        tex(document.getElementById("eq-u"),
+          "U_A=" + num(fit.uA, 1) + ",\\quad U_B=" + num(fit.uB, 1) + ",\\quad U_{\\mathrm{obs}}=\\min(U_A,U_B)=" + num(fit.uObs, 1));
+        tex(document.getElementById("eq-p"),
+          "p=\\frac{" + extreme + "}{" + fit.totalDeals + "}=" + pTex(extreme / fit.totalDeals));
+        tex(document.getElementById("eq-mu"), "");
+        tex(document.getElementById("eq-sigma"), "");
+        tex(document.getElementById("eq-tie"), "");
+        tex(document.getElementById("eq-z"), "");
+        tex(document.getElementById("eq-normal"), "");
+        var side = fit.halfA <= fit.pairs ? "U_A\\le " + num(fit.uObs, 1) : "U_A\\ge " + num(fit.uA, 1);
+        var rule = two
+          ? "U_A\\le " + num(fit.uObs, 1) + "\\ \\mathrm{or}\\ U_A\\ge " + num(fit.pairs - fit.uObs, 1)
+          : side;
+        tex(document.getElementById("calc"), "\\text{Shaded deals: }" + rule + ".");
+      }
+
+      function drawDeals(counts, extreme) {
+        var svg = dealsPlot;
+        var host = document.getElementById("deals-host");
+        var width = host.clientWidth;
+        var height = host.clientHeight;
+        clearSvg(svg);
+        if (width < 40 || height < 40) return;
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+        var fit = state.fit;
+        var two = state.tail === "two";
+        var pairs = fit.pairs;
+        var step = hasHalfStep(fit.counts) ? 0.5 : 1;
+        var yMax = fullMax(fit.counts);
+        var m = { left: 48, right: 14, top: 18, bottom: 36 };
+        var plotW = width - m.left - m.right;
+        var plotH = height - m.top - m.bottom;
+        var x0 = -0.6;
+        var x1 = pairs + 0.6;
+        function xScale(u) { return m.left + (u - x0) / (x1 - x0) * plotW; }
+        function yScale(v) { return m.top + plotH - (v / yMax) * plotH; }
+        var title = svgEl("title", { text: extreme + " of " + fit.totalDeals + " deals are as extreme as U = " + num(fit.uA, 1) + "." });
+        svg.appendChild(title);
+
+        paintTailBands(svg, xScale, m, plotW, plotH, pairs, fit.uA, two, step);
+        paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, "Deals", false);
+
+        var barW = Math.max(4, (xScale(step) - xScale(0)) * 0.72);
+        var unit = plotH / yMax;
+        var gap = unit > 7 ? 1.5 : 0;
+        var blockH = Math.max(1, unit - gap);
+        var h;
+        for (h = 0; h < counts.length; h++) {
+          var c = counts[h];
+          if (!c) continue;
+          var u = h / 2;
+          var extremeBar = isExtreme(h, fit.halfA, pairs * 2, two);
+          var x = xScale(u) - barW / 2;
+          var k;
+          for (k = 0; k < c; k++) {
+            var latest = state.animateDrop && h === state.lastHalf && k === c - 1;
+            var fill = latest ? color("highlight") : (extremeBar ? color("null") : color("h0"));
+            var y = yScale(k + 1) + (unit - blockH);
+            var rect = svgEl("rect", {
+              x: x,
+              y: y,
+              width: barW,
+              height: blockH,
+              fill: fill,
+              stroke: "#000000",
+              "stroke-width": "1"
+            });
+            if (latest) {
+              rect.setAttribute("class", "block-new");
+              rect.style.transition = "transform 0.18s ease-out";
+              rect.style.transform = "translateY(-16px)";
+              requestAnimationFrame(function (node) {
+                return function () { node.style.transform = "translateY(0)"; };
+              }(rect));
+            }
+            svg.appendChild(rect);
+          }
+        }
+        paintMarker(svg, xScale, m, plotH, fit.uA, num(fit.uA, 1));
+      }
+
+      function paintTailBands(svg, xScale, m, plotW, plotH, pairs, uObs, two, step) {
+        var small = Math.min(uObs, pairs - uObs);
+        var bands = [];
+        if (!two) {
+          if (uObs <= pairs - uObs) bands.push([-1e6, uObs + step / 2]);
+          else bands.push([uObs - step / 2, 1e6]);
+        } else {
+          bands.push([-1e6, small + step / 2]);
+          bands.push([pairs - small - step / 2, 1e6]);
+        }
+        bands.forEach(function (band) {
+          var xA = xScale(band[0]);
+          var xB = xScale(band[1]);
+          var left = Math.max(m.left, Math.min(xA, xB));
+          var right = Math.min(m.left + plotW, Math.max(xA, xB));
+          if (right <= left) return;
+          svg.appendChild(svgEl("rect", {
+            x: left,
+            y: m.top,
+            width: right - left,
+            height: plotH,
+            fill: color("null"),
+            opacity: "0.10"
+          }));
+        });
+      }
+
+      function paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, yName, density) {
+        svg.appendChild(svgEl("line", {
+          x1: m.left, y1: m.top, x2: m.left, y2: m.top + plotH,
+          stroke: "#000000", "stroke-width": "1"
+        }));
+        svg.appendChild(svgEl("line", {
+          x1: m.left, y1: m.top + plotH, x2: m.left + plotW, y2: m.top + plotH,
+          stroke: "#000000", "stroke-width": "1"
+        }));
+        var yTicks = niceTicks(yMax, 4);
+        yTicks.forEach(function (tick) {
+          if (tick > yMax * 1.001) return;
+          var y = yScale(tick);
+          svg.appendChild(svgEl("line", {
+            x1: m.left, y1: y, x2: m.left + plotW, y2: y,
+            stroke: "#e5e7eb", "stroke-width": "1"
+          }));
+          svg.appendChild(svgEl("text", {
+            x: m.left - 6,
+            y: y + 4,
+            text: tickText(tick, density),
+            "text-anchor": "end",
+            "font-size": "11",
+            fill: "#000000"
+          }));
+        });
+        var span = x1 - x0;
+        var step = span > 40 ? 10 : span > 20 ? 5 : span > 12 ? 2 : 1;
+        var start = Math.ceil((x0 - 1e-9) / step) * step;
+        var v;
+        for (v = start; v <= x1 + 1e-9; v += step) {
+          var shown = Math.round(v);
+          if (Math.abs(shown) < 1e-9) shown = 0;
+          var x = xScale(shown);
+          if (x < m.left - 1 || x > m.left + plotW + 1) continue;
+          svg.appendChild(svgEl("text", {
+            x: x,
+            y: m.top + plotH + 16,
+            text: String(shown),
+            "text-anchor": "middle",
+            "font-size": "11",
+            fill: "#000000"
+          }));
+        }
+        svg.appendChild(svgEl("text", {
+          x: m.left + plotW / 2,
+          y: m.top + plotH + 30,
+          text: "U",
+          "text-anchor": "middle",
+          "font-size": "12",
+          fill: "#000000"
+        }));
+        var yLabel = svgEl("text", {
+          x: 14,
+          y: m.top + plotH / 2,
+          text: yName,
+          "text-anchor": "middle",
+          "font-size": "12",
+          fill: "#000000"
+        });
+        yLabel.setAttribute("transform", "rotate(-90 14 " + (m.top + plotH / 2) + ")");
+        svg.appendChild(yLabel);
+      }
+
+      function tickText(tick, density) {
+        if (!density) return String(Math.round(tick));
+        if (tick >= 1) return num(tick, 2);
+        if (tick >= 0.1) return num(tick, 2);
+        return num(tick, 3);
+      }
+
+      function niceTicks(max, count) {
+        if (!(max > 0)) return [0];
+        var rough = max / Math.max(1, count);
+        var pow = Math.pow(10, Math.floor(Math.log10(rough)));
+        var err = rough / pow;
+        var step = err >= 7 ? 10 * pow : err >= 3 ? 5 * pow : err >= 1.5 ? 2 * pow : pow;
+        var ticks = [];
+        var guard = 0;
+        var v;
+        for (v = 0; v <= max + step * 0.2 && guard < 8; v += step) {
+          ticks.push(v);
+          guard += 1;
+        }
+        return ticks;
+      }
+
+      function paintMarker(svg, xScale, m, plotH, u, label) {
+        var x = xScale(u);
+        svg.appendChild(svgEl("line", {
+          x1: x, y1: m.top, x2: x, y2: m.top + plotH,
+          stroke: color("mean"),
+          "stroke-width": "2"
+        }));
+        var anchor = u < 1 ? "start" : "middle";
+        var lx = u < 1 ? x + 4 : x;
+        svg.appendChild(svgEl("text", {
+          x: lx,
+          y: m.top + 12,
+          text: label,
+          "text-anchor": anchor,
+          "font-size": "12",
+          "font-weight": "700",
+          fill: color("mean")
+        }));
+      }
+
+      function syncUSlider() {
+        var pairs = state.n1 * state.n2;
+        var step = state.t >= 2 ? 0.5 : 1;
+        var slider = document.getElementById("slider-u");
+        slider.min = "0";
+        slider.max = String(pairs);
+        slider.step = String(step);
+        var snapped = Math.round(state.uObs / step) * step;
+        if (snapped < 0) snapped = 0;
+        if (snapped > pairs) snapped = pairs;
+        snapped = Math.round(snapped * 2) / 2;
+        state.uObs = snapped;
+        slider.value = String(snapped);
+        document.getElementById("u-read").textContent = num(snapped, 1);
+        document.getElementById("u-max").textContent = String(pairs);
+        document.getElementById("n1-read").textContent = String(state.n1);
+        document.getElementById("n2-read").textContent = String(state.n2);
+        document.getElementById("t-read").textContent = state.t >= 2 ? String(state.t) + " tied" : "No ties";
+      }
+
+      function renderBridge() {
+        syncUSlider();
+        var fit = engine.bridge(state.n1, state.n2, state.uObs, state.t);
+        var two = state.tail === "two";
+        drawBridge(fit, two);
+        writeBridgeReadout(fit, two);
+      }
+
+      function writeBridgeReadout(fit, two) {
+        document.getElementById("readout-title").textContent = two ? "Two-tailed p-value" : "One-tailed p-value";
+        var gloss = document.getElementById("gloss");
+        var exactP = null;
+        var extreme = null;
+        if (fit.exact && fit.tails) {
+          extreme = two ? fit.tails.two : fit.tails.one;
+          exactP = extreme / fit.tails.total;
+        }
+        if (fit.exactSource === "too-many-deals") {
+          gloss.textContent = "Too many deals to count once scores are tied. The no-tie bars would not be that null, so they are left off. The curve uses the tie-corrected standard deviation.";
+        } else if (fit.sigma === 0) {
+          gloss.textContent = "Every one of these scores shares a single value, so the tie-corrected standard deviation is 0. There is no normal tail probability.";
+        } else if (fit.t >= 2) {
+          gloss.textContent = "The bars count every midrank deal. The curve uses the tie-corrected standard deviation, which is smaller than the no-tie value.";
+        } else {
+          gloss.textContent = "The bars are the exact null from the recurrence. The curve is the normal approximation.";
+        }
+        tex(document.getElementById("eq-u"), "U_{\\mathrm{obs}}=" + num(fit.uObs, 1));
+        if (exactP === null) tex(document.getElementById("eq-p"), "\\text{Exact }p\\text{ is not shown.}");
+        else {
+          tex(document.getElementById("eq-p"),
+            "p_{\\mathrm{exact}}=\\frac{" + extreme + "}{" + fit.tails.total + "}=" + pTex(exactP));
+        }
+        tex(document.getElementById("eq-mu"),
+          "\\mu_U=(" + fit.n1 + "\\times " + fit.n2 + ")/2=" + num(fit.mu, 1));
+        if (fit.t >= 2) {
+          var N = fit.N;
+          var raw = (N * N * N - N) / 12;
+          var corr = 0;
+          fit.tieSizes.forEach(function (t) { corr += (t * t * t - t) / 12; });
+          var factor = (fit.n1 * fit.n2) / (N * (N - 1));
+          tex(document.getElementById("eq-sigma"),
+            "\\frac{N^3-N}{12}-\\sum\\frac{t_j^3-t_j}{12}=" + num(raw - corr, 3));
+          tex(document.getElementById("eq-tie"),
+            "\\sigma_U=\\sqrt{" + num(factor, 4) + "\\times " + num(raw - corr, 3) + "}=" + num(fit.sigma, 3));
+        } else {
+          tex(document.getElementById("eq-sigma"),
+            "\\sigma_U=\\sqrt{(" + fit.n1 + "\\times " + fit.n2 + "\\times " + (fit.N + 1) + ")/12}=" + num(fit.sigma, 3));
+          tex(document.getElementById("eq-tie"), "");
+        }
+        if (!fit.normal) {
+          tex(document.getElementById("eq-z"), "");
+          tex(document.getElementById("eq-normal"), "");
+        } else {
+          tex(document.getElementById("eq-z"),
+            "z=(" + num(fit.uObs, 1) + "-" + num(fit.mu, 1) + ")/" + num(fit.sigma, 3) + "=" + num(fit.normal.z, 3));
+          var np = two ? fit.normal.pTwo : fit.normal.pOne;
+          var symbol = two ? "2\\Phi(-|z|)" : "\\Phi(-|z|)";
+          tex(document.getElementById("eq-normal"), "p_{\\mathrm{normal}}=" + symbol + "=" + pTex(np));
+        }
+        document.getElementById("calc").hidden = true;
+        document.getElementById("calc").textContent = "";
+      }
+
+      function drawBridge(fit, two) {
+        var svg = bridgePlot;
+        var host = document.getElementById("bridge-host");
+        var width = host.clientWidth;
+        var height = host.clientHeight;
+        clearSvg(svg);
+        if (width < 40 || height < 40) return;
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+        var pairs = fit.pairs;
+        var sigma = fit.sigma;
+        var pad = sigma > 0 ? Math.min(pairs * 0.25, Math.max(0.8, sigma * 0.45)) : 0.8;
+        var x0 = -pad;
+        var x1 = pairs + pad;
+        var step = fit.t >= 2 ? 0.5 : 1;
+        var heights = [];
+        var yMax = 0.0001;
+        if (fit.exact) {
+          var h;
+          for (h = 0; h < fit.exact.counts.length; h++) {
+            var c = fit.exact.counts[h];
+            if (!c) continue;
+            var mass = c / fit.exact.total;
+            heights.push({ u: h / 2, half: h, height: mass });
+            if (mass > yMax) yMax = mass;
+          }
+        }
+        var peak = 0;
+        if (sigma > 0) {
+          peak = 1 / (sigma * Math.sqrt(2 * Math.PI));
+          if (peak > yMax) yMax = peak;
+        }
+        yMax *= 1.12;
+        var m = { left: 52, right: 16, top: 18, bottom: 36 };
+        var plotW = width - m.left - m.right;
+        var plotH = height - m.top - m.bottom;
+        function xScale(u) { return m.left + (u - x0) / (x1 - x0) * plotW; }
+        function yScale(v) { return m.top + plotH - (v / yMax) * plotH; }
+        var titleText = "Observed U is " + num(fit.uObs, 1) + ".";
+        if (fit.exact && fit.tails) {
+          var extreme = two ? fit.tails.two : fit.tails.one;
+          titleText = "Exact p is " + extreme + " of " + fit.tails.total + ". Observed U is " + num(fit.uObs, 1) + ".";
+        }
+        svg.appendChild(svgEl("title", { text: titleText }));
+        paintTailBands(svg, xScale, m, plotW, plotH, pairs, fit.uObs, two, step);
+        paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, "Density", true);
+
+        if (sigma > 0) {
+          var samples = 180;
+          var i;
+          var dPath = "";
+          var fillPath = "";
+          var filling = false;
+          for (i = 0; i <= samples; i++) {
+            var x = x0 + (x1 - x0) * (i / samples);
+            var z = (x - fit.mu) / sigma;
+            var d = Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+            var px = xScale(x);
+            var py = yScale(d);
+            dPath += (i === 0 ? "M" : "L") + px + " " + py + " ";
+            var inTail = regionHas(x, fit.uObs, pairs, two);
+            if (inTail) {
+              if (!filling) {
+                fillPath += "M" + px + " " + yScale(0) + " ";
+                filling = true;
+              }
+              fillPath += "L" + px + " " + py + " ";
+            } else if (filling) {
+              fillPath += "L" + px + " " + yScale(0) + " Z ";
+              filling = false;
+            }
+          }
+          if (filling) fillPath += "L" + xScale(x1) + " " + yScale(0) + " Z ";
+          if (fillPath) {
+            svg.appendChild(svgEl("path", { d: fillPath, fill: color("null"), opacity: "0.18" }));
+          }
+          svg.appendChild(svgEl("path", {
+            d: dPath,
+            fill: "none",
+            stroke: color("density"),
+            "stroke-width": "2.5"
+          }));
+        } else {
+          var spike = xScale(fit.mu);
+          svg.appendChild(svgEl("line", {
+            x1: spike, y1: m.top + 8, x2: spike, y2: m.top + plotH,
+            stroke: color("density"),
+            "stroke-width": "2.5"
+          }));
+        }
+
+        var barW = Math.max(3, (xScale(step) - xScale(0)) * 0.78);
+        heights.forEach(function (bar) {
+          var extremeBar = isExtreme(bar.half, Math.round(fit.uObs * 2), pairs * 2, two);
+          var y = yScale(bar.height);
+          svg.appendChild(svgEl("rect", {
+            x: xScale(bar.u) - barW / 2,
+            y: y,
+            width: barW,
+            height: Math.max(0, m.top + plotH - y),
+            fill: extremeBar ? color("null") : color("h0"),
+            stroke: "#000000",
+            "stroke-width": "1"
+          }));
+        });
+        paintMarker(svg, xScale, m, plotH, fit.uObs, num(fit.uObs, 1));
+        var caption = document.getElementById("bridge-caption");
+        if (fit.exactSource === "too-many-deals") {
+          caption.textContent = "No exact bars. The curve narrows when the tied block grows.";
+        } else if (fit.sigma === 0) {
+          caption.textContent = "The tie-corrected normal has collapsed onto the mean.";
+        } else if (fit.t >= 2) {
+          caption.textContent = "Exact midrank bars, and the tie-corrected normal curve.";
+        } else {
+          caption.textContent = "Exact bars from the no-tie recurrence, and the normal curve.";
+        }
+      }
+
+      function regionHas(x, uObs, pairs, two) {
+        var small = Math.min(uObs, pairs - uObs);
+        if (!two) {
+          if (uObs <= pairs - uObs) return x <= uObs;
+          return x >= uObs;
+        }
+        return x <= small || x >= pairs - small;
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        selectIn(document.getElementById("mode-label").parentElement, "data-mode", mode);
+        document.getElementById("panel-exact").hidden = mode !== "exact";
+        document.getElementById("panel-normal").hidden = mode !== "normal";
+        document.getElementById("stage-exact").hidden = mode !== "exact";
+        document.getElementById("stage-normal").hidden = mode !== "normal";
+        if (mode !== "exact") stopPlay();
+        render();
+      }
+
+      function render() {
+        if (state.mode === "exact") renderExact();
+        else renderBridge();
+      }
+
+      document.getElementById("mode-label").parentElement.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-mode]");
+        if (!button) return;
+        setMode(button.getAttribute("data-mode"));
+      });
+
+      document.getElementById("tail-label").parentElement.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-tail]");
+        if (!button) return;
+        state.tail = button.getAttribute("data-tail");
+        selectIn(document.getElementById("tail-label").parentElement, "data-tail", state.tail);
+        render();
+      });
+
+      document.getElementById("preset-label").parentElement.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-preset]");
+        if (!button) return;
+        var id = button.getAttribute("data-preset");
+        selectIn(document.getElementById("preset-label").parentElement, "data-preset", id);
+        loadPreset(id, true);
+      });
+
+      document.getElementById("btn-next").addEventListener("click", function () { dealOne(true); });
+      document.getElementById("btn-play").addEventListener("click", play);
+      document.getElementById("btn-all").addEventListener("click", dealAll);
+      document.getElementById("btn-reset").addEventListener("click", resetDeals);
+      speedSlider.addEventListener("input", syncButtons);
+
+      ["slider-n1", "slider-n2", "slider-u", "slider-t"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", function () {
+          state.n1 = Number(document.getElementById("slider-n1").value);
+          state.n2 = Number(document.getElementById("slider-n2").value);
+          state.t = Number(document.getElementById("slider-t").value);
+          state.uObs = Number(document.getElementById("slider-u").value);
+          if (state.mode === "normal") renderBridge();
+        });
+      });
+
+      renderMathInElement(document.querySelector(".lede"), {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+      renderMathInElement(document.getElementById("panel-exact"), {
+        delimiters: [{ left: "$", right: "$", display: false }],
+        throwOnError: false
+      });
+      renderMathInElement(document.getElementById("panel-normal"), {
+        delimiters: [{ left: "$", right: "$", display: false }],
+        throwOnError: false
+      });
+      renderMathInElement(document.getElementById("fold-exact"), {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+      renderMathInElement(document.getElementById("fold-normal"), {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+
+      loadPreset("tied", true);
+
+      if (typeof ResizeObserver === "function") {
+        var lastSize = "";
+        var observer = new ResizeObserver(function () {
+          var dealsHost = document.getElementById("deals-host");
+          var bridgeHost = document.getElementById("bridge-host");
+          var key = dealsHost.clientWidth + "x" + dealsHost.clientHeight + "|" + bridgeHost.clientWidth + "x" + bridgeHost.clientHeight;
+          if (key === lastSize) return;
+          lastSize = key;
+          render();
+        });
+        observer.observe(document.getElementById("deals-host"));
+        observer.observe(document.getElementById("bridge-host"));
+      } else {
+        window.addEventListener("resize", function () { render(); });
+      }
+    })();
+  </script>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
