@@ -133,6 +133,15 @@
               ]
             },
             {
+              "href": "statistics/pmf_pdf_cdf.html",
+              "title": "PMF, PDF, and CDF",
+              "description": "A discrete bar is a probability. A density is not: the probability is the area, and the height can pass 1. The CDF is the probability to the left of x, a step under a bar and a smooth curve under a density.",
+              "keywords": "PMF PDF CDF probability mass function probability density function cumulative distribution function binomial fair die normal uniform right-continuous step function area",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/building_normal_distribution.html",
               "title": "Building the Normal Distribution",
               "description": "How a normal distribution is built.",

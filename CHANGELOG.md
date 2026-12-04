@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- PMF, PDF, and CDF (`statistics/pmf_pdf_cdf.html`) sets a discrete bar chart over its step CDF, a density over the area it accumulates, and a normal histogram whose areas stay 1 as the bins thin out. The citation version is unchanged.
+
 - Shapiro–Wilk: Extensions and Limitations (`statistics/shapiro_wilk_extensions.html`) shows why a location-scale family stays straight on its own Q–Q plot, with W′ unchanged by location and scale, and why a gamma or a t bends when the reference shape is wrong. The citation version is unchanged.
 
 - Shapiro–Wilk on the Q–Q Plot (`statistics/shapiro_wilk_qq_regression.html`) shows ordered scores against expected normal scores, the split of SS_total into SS_reg and SS_res, and the live ratio R² or Shapiro–Wilk W. The citation version is unchanged.
