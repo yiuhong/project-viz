@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Levene’s Test (`statistics/levene_test.html`) turns each score into its distance from a group center and runs a one-way ANOVA on those distances, for the mean, the median, and a 10% trimmed mean. The citation version is unchanged.
+
 - PMF, PDF, and CDF (`statistics/pmf_pdf_cdf.html`) sets a discrete bar chart over its step CDF, a density over the area it accumulates, and a normal histogram whose areas stay 1 as the bins thin out. The citation version is unchanged.
 
 - Shapiro–Wilk: Extensions and Limitations (`statistics/shapiro_wilk_extensions.html`) shows why a location-scale family stays straight on its own Q–Q plot, with W′ unchanged by location and scale, and why a gamma or a t bends when the reference shape is wrong. The citation version is unchanged.
