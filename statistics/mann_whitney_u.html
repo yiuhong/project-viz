@@ -322,63 +322,44 @@
     .pair.tie:focus-visible,
     .pair.tie.is-hot { background: color-mix(in srgb, var(--viz-highlight) 24%, #ffffff); }
 
-    .medians,
-    .checkline {
+    .gloss,
+    .calc,
+    .hook {
       margin: 0 0 6px;
-      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+    }
+
+    .gloss .math,
+    .eq .katex {
+      white-space: normal;
+    }
+
+    .page .readout .katex,
+    .page .readout .katex .katex-html,
+    .page .readout .katex .base,
+    .page .fold-body .katex,
+    .page .fold-body .katex .katex-html,
+    .page .fold-body .katex .base {
+      white-space: normal;
     }
 
     .eq {
-      margin: 0 0 4px;
-      min-height: 1.7em;
-      overflow-x: auto;
+      margin: 0 0 2px;
+      max-width: 100%;
+      line-height: 1.8;
+      padding-bottom: 2px;
+      overflow: visible;
       font-variant-numeric: tabular-nums;
     }
 
-    .callout {
-      height: 3.6em;
-      margin: 0 0 8px;
-      padding: 6px 8px;
-      border-left: 3px solid var(--viz-reference);
-      overflow: hidden;
+    .hook {
+      margin-top: 6px;
+      margin-bottom: 0;
     }
 
-    .callout.is-warn {
-      border-left-color: var(--viz-highlight);
-    }
-
-    .meter {
-      position: relative;
-      height: 14px;
-      margin: 6px 0 2px;
-      border: 1px solid #000000;
-      background: #ffffff;
-    }
-
-    .meter-fill {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      background: var(--viz-group-b);
-    }
-
-    .meter-half {
-      position: absolute;
-      left: 50%;
-      top: -3px;
-      bottom: -3px;
-      width: 2px;
-      margin-left: -1px;
-      background: var(--viz-reference);
-    }
-
-    .meter-scale {
-      display: flex;
-      justify-content: space-between;
-      margin: 0 0 4px;
-      font-size: 0.75rem;
-      font-variant-numeric: tabular-nums;
+    .hook.is-warn {
+      border-left: 3px solid var(--viz-highlight);
+      padding-left: 8px;
     }
 
     .fold {
@@ -395,12 +376,7 @@
     }
 
     .fold-body p {
-      margin: 0 0 8px;
-    }
-
-    .fold-body .katex-display {
-      overflow-x: auto;
-      margin: 0.35em 0;
+      margin: 0;
     }
 
     @media (max-width: 720px) {
@@ -509,29 +485,25 @@
 
     <section class="readout demo-card" data-teach="essential" aria-label="Mann–Whitney U">
       <h2>Mann–Whitney U</h2>
-      <p class="medians" id="medians"></p>
-      <p class="callout" id="callout"></p>
-      <p class="checkline"><span id="rank-eq"></span> <span id="rank-holds"></span></p>
+      <p class="gloss">
+        <span class="math" data-tex="n_A, n_B"></span>: counts in A and B.
+        <span class="math" data-tex="N = n_A + n_B"></span>.
+        <span class="math" data-tex="R_A, R_B"></span>: rank sums of A and B.
+        <span class="math" data-tex="U_A, U_B"></span>: how many pairs each group wins (a tie is half).
+        <span class="math" data-tex="\hat{\theta}"></span>: the share of pairs B wins.
+      </p>
+      <p class="eq" id="eq-rank"></p>
       <p class="eq" id="eq-ua"></p>
       <p class="eq" id="eq-ub"></p>
       <p class="eq" id="eq-theta"></p>
-      <p class="eq" id="eq-prob"></p>
-      <div class="meter" id="meter" role="img" aria-label="Proportion theta hat">
-        <div class="meter-fill" id="meter-fill"></div>
-        <div class="meter-half"></div>
-      </div>
-      <div class="meter-scale" aria-hidden="true"><span>0</span><span>1/2</span><span>1</span></div>
+      <p class="calc">θ̂ is <span class="math" data-tex="U_B"></span> divided by the number of pairs. <span class="math" data-tex="U_B"></span> is the sum of the matrix: 1 when B is larger, 0.5 on a tie, 0 when A is larger.</p>
+      <p class="hook" id="hook"></p>
     </section>
 
     <details class="fold demo-card" id="math-fold" data-teach="detail">
-      <summary>What U counts, and the sources</summary>
+      <summary>The formulas and the sources</summary>
       <div class="fold-body">
-        <p>Mann and Whitney (1947) compare two continuous variables, $x$ and $y$. They call $x$ stochastically smaller than $y$ when the cumulative distribution of $x$ sits above the cumulative distribution of $y$ at every point, and they test “the distributions are the same” against that ordering. Once the scores are ordered, $U$ counts how many times a $y$ comes before an $x$. Under the null they give the mean of that count as $nm/2$, and they show the test is consistent against the ordering above. Continuity makes a tie probability 0, so the paper does not average ranks. The text checked here is the JSTOR scan of Annals of Mathematical Statistics, 18(1), 50–60. The line that writes $U$ from Wilcoxon’s rank sum did not extract as a clean equation, so it is not quoted. Wilcoxon (1945) was not the text checked. Mann and Whitney describe his $T$ as the rank sum of the $y$ scores.</p>
-        <p>On this page $U_A = R_A - n_A(n_A+1)/2$ and $U_B = R_B - n_B(n_B+1)/2$. $U_A$ counts the pairs A wins, plus half a pair when the scores tie, and $U_B$ does the same for B. The two counts add to $n_A n_B$. SciPy 1.18’s mannwhitneyu notes print the same link from the other side: the rank sum of the first sample is $U$ plus $n(n+1)/2$, and the second sample’s $U$ is $n_A n_B$ minus the first. Tied scores here share the average of the ranks they occupy, so $R_A + R_B$ is still $N(N+1)/2$. Four 5s that occupy ranks 2 through 5 each receive 3.5.</p>
-        <p>$$\hat\theta = \dfrac{U_B}{n_A n_B} = P(B&gt;A) + \dfrac{1}{2}P(B=A).$$</p>
-        <p>Divine, Norton, Barón, and Juarez-Colunga (2018) treat that probability as what the procedure tests. In their notation the $U$ for the first sample is $n_1 n_2 + n_1(n_1+1)/2 - R_1$, the other sample’s win count, and dividing by $n_1 n_2$ estimates the probability. With A as the first sample, that count is $U_B$ here. The null value is $1/2$. Their worked comparison, $(1,1,1,2)$ against $(1,2,3,3)$, gives $13/16$. They also describe a grid of every pair, which they call a dominance diagram. The matrix on this page is that grid. The figure files in the article were not opened. SciPy 1.18 phrases a one-sided alternative as stochastic ordering, one survival function above the other at every point. It says a reading in terms of location needs a stricter set of assumptions, and it points to Fay and Proschan (2010, §5.1) for that reading. That paper was not the text checked here.</p>
-        <p>The same 2018 article is the source for the median warning. Under a pure shift, the same shape moved sideways, the medians do move, and every other location measure moves by the same amount. Without that assumption the procedure is not a function of the sample medians. Same median is the small case: both medians are 5, and $\hat\theta = 7/9$. Location shift is the shape $\{1,2,3,4\}$ moved up by 2. Separated has no overlap, so $U_A = 0$. The median on this page is the middle score, or the average of the two middle scores when the count is even. The page stops at the count. Mann and Whitney tabulate null probabilities for samples up to size 8. That table is not redrawn here.</p>
-        <p>Mann, H. B., and Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. The Annals of Mathematical Statistics, 18(1), 50–60. Divine, G. W., Norton, H. J., Barón, A. E., and Juarez-Colunga, E. (2018). The Wilcoxon–Mann–Whitney procedure fails as a test of medians. The American Statistician, 72(3), 278–286. The text read was the publisher’s HTML. SciPy 1.18 documentation for scipy.stats.mannwhitneyu. Fay, M. P., and Proschan, M. A. (2010) is the paper SciPy cites for the location reading. It was not read for this page. Wilcoxon, F. (1945) was not read. The rank-sum description used here is Mann and Whitney’s.</p>
+        <p>$U_A$ and $U_B$ count pairwise wins from the ranks: $U_A = R_A - n_A(n_A+1)/2$, and likewise for B. Tied scores share the average of the ranks they occupy. $\hat\theta = U_B/(n_A n_B)$ estimates $P(B&gt;A) + \frac{1}{2}P(B=A)$. That is not a comparison of the medians unless the two groups have the same shape. Mann and Whitney (1947); Divine, Norton, Barón, and Juarez-Colunga (2018), publisher HTML, figures not opened; SciPy 1.18 mannwhitneyu. Wilcoxon (1945) and Fay and Proschan (2010) were not read.</p>
       </div>
     </details>
   </div>
@@ -730,52 +702,33 @@
       function paintReadout() {
         var fit = state.fit;
         var ratio = ratioText(fit.UB, fit.pairs);
-        var decimal = fmt(fit.theta);
-        document.getElementById("medians").textContent =
-          "Median of A is " + fmt(fit.medianA) + ". Median of B is " + fmt(fit.medianB) + ".";
-        var callout = document.getElementById("callout");
-        callout.classList.toggle("is-warn", fit.medianCallout);
-        if (fit.medianCallout) {
-          callout.textContent = "Both medians are " + fmt(fit.medianA) + ", but θ̂ is " + decimal + ", not 0.5. B wins more pairs.";
-        } else if (fit.mediansEqual) {
-          callout.textContent = "The medians match, and θ̂ is 0.5. The pairs are split evenly.";
-        } else {
-          callout.textContent = "The medians differ. θ̂ is the pairwise win rate.";
-        }
         renderTex(
-          "rank-eq",
-          "R_A + R_B = " + fmt(fit.rankTotal) + " = N(N+1)/2",
-          "R_A + R_B = " + fmt(fit.rankTotal) + " = N(N+1)/2 = " + fmt(fit.rankCheck)
+          "eq-rank",
+          "R_A + R_B = N(N+1)/2 = " + fmt(fit.rankTotal),
+          "R_A + R_B = N(N+1)/2 = " + fmt(fit.rankTotal)
         );
-        var holds = Math.abs(fit.rankTotal - fit.rankCheck) < 1e-6;
-        document.getElementById("rank-holds").textContent = holds ? "Holds." : "Does not hold.";
         renderTex(
           "eq-ua",
           "U_A = R_A - n_A(n_A+1)/2 = " + fmt(fit.RA) + " - " + fmt(fit.minA) + " = " + fmt(fit.UA),
-          "U_A = " + fmt(fit.RA) + " − " + fmt(fit.minA) + " = " + fmt(fit.UA)
+          "U_A = R_A − n_A(n_A+1)/2 = " + fmt(fit.RA) + " − " + fmt(fit.minA) + " = " + fmt(fit.UA)
         );
         renderTex(
           "eq-ub",
           "U_B = R_B - n_B(n_B+1)/2 = " + fmt(fit.RB) + " - " + fmt(fit.minB) + " = " + fmt(fit.UB),
-          "U_B = " + fmt(fit.RB) + " − " + fmt(fit.minB) + " = " + fmt(fit.UB)
+          "U_B = R_B − n_B(n_B+1)/2 = " + fmt(fit.RB) + " − " + fmt(fit.minB) + " = " + fmt(fit.UB)
         );
-        var thetaTex = "\\hat{\\theta} = U_B/(n_A n_B) = " + ratio;
-        var thetaFallback = "θ̂ = U_B / (n_A n_B) = " + ratio;
-        if (ratio !== decimal) {
-          thetaTex += " = " + decimal;
-          thetaFallback += " = " + decimal;
-        }
+        var thetaTex = "\\hat{\\theta} = U_B/(n_A n_B) = " + ratio + " = P(B>A) + \\frac{1}{2}P(B=A)";
+        var thetaFallback = "θ̂ = U_B/(n_A n_B) = " + ratio + " = P(B>A) + (1/2)P(B=A)";
         renderTex("eq-theta", thetaTex, thetaFallback);
-        renderTex(
-          "eq-prob",
-          "\\hat{\\theta} = P(B>A) + \\frac{1}{2}P(B=A)",
-          "θ̂ = P(B > A) + (1/2) P(B = A)"
-        );
-        document.getElementById("meter-fill").style.width = (fit.theta * 100) + "%";
-        document.getElementById("meter").setAttribute(
-          "aria-label",
-          "θ̂ is " + decimal + ", the share of pairs B wins. The mark is at 1/2."
-        );
+        var hook = document.getElementById("hook");
+        hook.classList.toggle("is-warn", fit.medianCallout);
+        if (fit.medianCallout) {
+          hook.textContent = "Medians of A and B are " + fmt(fit.medianA) + " and " + fmt(fit.medianB) + ", but θ̂ is " + ratio + ", not 1/2.";
+        } else if (fit.mediansEqual) {
+          hook.textContent = "Medians of A and B are " + fmt(fit.medianA) + " and " + fmt(fit.medianB) + ", and θ̂ is 1/2.";
+        } else {
+          hook.textContent = "Medians of A and B are " + fmt(fit.medianA) + " and " + fmt(fit.medianB) + ". θ̂ is " + ratio + ".";
+        }
         svg.setAttribute(
           "aria-label",
           "Group A and group B on a score line from 1 to 10. U_B is " + fmt(fit.UB) + " out of " + fit.pairs + " pairs."
@@ -1352,6 +1305,12 @@
       svg.addEventListener("pointermove", moveDrag);
       svg.addEventListener("pointerup", onPointerUp);
       svg.addEventListener("pointercancel", onPointerUp);
+
+      document.querySelectorAll(".math").forEach(function (node) {
+        if (typeof katex !== "undefined" && katex.render) {
+          katex.render(node.getAttribute("data-tex"), node, { throwOnError: false, displayMode: false });
+        }
+      });
 
       renderMathInElement(document.getElementById("math-fold"), {
         delimiters: [
