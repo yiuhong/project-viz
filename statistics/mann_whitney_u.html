@@ -334,6 +334,9 @@
       white-space: normal;
     }
 
+    .page .lede .katex,
+    .page .lede .katex .katex-html,
+    .page .lede .katex .base,
     .page .readout .katex,
     .page .readout .katex .katex-html,
     .page .readout .katex .base,
@@ -379,6 +382,37 @@
       margin: 0;
     }
 
+    .refs {
+      margin-top: 8px;
+      padding: 8px 10px 10px;
+    }
+
+    .refs h2 {
+      font-size: 1rem;
+      line-height: 1.5rem;
+      margin: 0 0 6px;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 0.55em;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-list a {
+      overflow-wrap: anywhere;
+    }
+
     @media (max-width: 720px) {
       .page {
         padding: 10px 10px 28px;
@@ -404,7 +438,7 @@
 
     <header class="page-head">
       <h1>Mann–Whitney U</h1>
-      <p class="lede" data-teach="detail">U counts pairwise wins: how often a score in B beats a score in A, with a tie counted as half. Equal medians are not that count, unless the two groups have the same shape.</p>
+      <p class="lede" data-teach="essential">The Mann–Whitney U test compares two independent samples by their ranks, not by their means. Pool the scores, rank them from smallest to largest (ties share the average rank), then turn the rank sums into a pairwise win count. $U_B$ is how often a score in B beats a score in A, with a tie counted as half. $\hat\theta = U_B/(n_A n_B)$ is that win rate — the estimated probability that B is larger — not a p-value. Equal medians are not that count unless the two groups have the same shape.</p>
       <p class="note" data-teach="detail"><a href="independent_t_test_simulation.html">Independent Samples t-Test</a> compares the two sample means. This page compares the samples by ranks and pairwise wins.</p>
     </header>
 
@@ -485,13 +519,7 @@
 
     <section class="readout demo-card" data-teach="essential" aria-label="Mann–Whitney U">
       <h2>Mann–Whitney U</h2>
-      <p class="gloss">
-        <span class="math" data-tex="n_A, n_B"></span>: counts in A and B.
-        <span class="math" data-tex="N = n_A + n_B"></span>.
-        <span class="math" data-tex="R_A, R_B"></span>: rank sums of A and B.
-        <span class="math" data-tex="U_A, U_B"></span>: how many pairs each group wins (a tie is half).
-        <span class="math" data-tex="\hat{\theta}"></span>: the share of pairs B wins.
-      </p>
+      <p class="gloss" id="gloss"></p>
       <p class="eq" id="eq-rank"></p>
       <p class="eq" id="eq-ua"></p>
       <p class="eq" id="eq-ub"></p>
@@ -501,11 +529,19 @@
     </section>
 
     <details class="fold demo-card" id="math-fold" data-teach="detail">
-      <summary>The formulas and the sources</summary>
+      <summary>The formulas</summary>
       <div class="fold-body">
-        <p>$U_A$ and $U_B$ count pairwise wins from the ranks: $U_A = R_A - n_A(n_A+1)/2$, and likewise for B. Tied scores share the average of the ranks they occupy. $\hat\theta = U_B/(n_A n_B)$ estimates $P(B&gt;A) + \frac{1}{2}P(B=A)$. That is not a comparison of the medians unless the two groups have the same shape. Mann and Whitney (1947); Divine, Norton, Barón, and Juarez-Colunga (2018), publisher HTML, figures not opened; SciPy 1.18 mannwhitneyu. Wilcoxon (1945) and Fay and Proschan (2010) were not read.</p>
+        <p>$U_A$ and $U_B$ count pairwise wins from the ranks: $U_A = R_A - n_A(n_A+1)/2$, and likewise for B. Tied scores share the average of the ranks they occupy. $\hat\theta = U_B/(n_A n_B)$ estimates $P(B&gt;A) + \frac{1}{2}P(B=A)$. That is not a comparison of the medians unless the two groups have the same shape. Divine was read from the publisher HTML; the figure files were not opened. Wilcoxon (1945) and Fay and Proschan (2010) were not read.</p>
       </div>
     </details>
+
+    <section class="refs demo-card" data-teach="detail" aria-label="References">
+      <h2>References</h2>
+      <ul class="ref-list">
+        <li>Divine, G. W., Norton, H. J., Barón, A. E., &amp; Juarez-Colunga, E. (2018). The Wilcoxon–Mann–Whitney procedure fails as a test of medians. <em>The American Statistician, 72</em>(3), 278–286. <a href="https://doi.org/10.1080/00031305.2017.1305291">https://doi.org/10.1080/00031305.2017.1305291</a></li>
+        <li>Mann, H. B., &amp; Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. <em>The Annals of Mathematical Statistics, 18</em>(1), 50–60. <a href="https://doi.org/10.1214/aoms/1177730491">https://doi.org/10.1214/aoms/1177730491</a></li>
+      </ul>
+    </section>
   </div>
 
   <script src="mann_whitney_u_engine.js"></script>
@@ -699,9 +735,37 @@
         node.textContent = fallback;
       }
 
+      function paintGloss(fit, ratio) {
+        var gloss = document.getElementById("gloss");
+        var bits = [
+          ["n_A = " + fit.nA, "count in A"],
+          ["n_B = " + fit.nB, "count in B"],
+          ["N = " + fit.N, ""],
+          ["R_A = " + fmt(fit.RA), "rank sum of A"],
+          ["R_B = " + fmt(fit.RB), "rank sum of B"],
+          ["U_A = " + fmt(fit.UA), "how many pairs A wins (a tie is half)"],
+          ["U_B = " + fmt(fit.UB), "how many pairs B wins"],
+          ["\\hat{\\theta} = " + ratio, "the share of pairs B wins"]
+        ];
+        gloss.textContent = "";
+        bits.forEach(function (bit, index) {
+          if (index) gloss.appendChild(document.createTextNode(" "));
+          var math = document.createElement("span");
+          math.className = "math";
+          if (typeof katex !== "undefined" && katex.render) {
+            katex.render(bit[0], math, { throwOnError: false, displayMode: false });
+          } else {
+            math.textContent = bit[0];
+          }
+          gloss.appendChild(math);
+          gloss.appendChild(document.createTextNode(bit[1] ? ": " + bit[1] + "." : "."));
+        });
+      }
+
       function paintReadout() {
         var fit = state.fit;
         var ratio = ratioText(fit.UB, fit.pairs);
+        paintGloss(fit, ratio);
         renderTex(
           "eq-rank",
           "R_A + R_B = N(N+1)/2 = " + fmt(fit.rankTotal),
@@ -1310,6 +1374,14 @@
         if (typeof katex !== "undefined" && katex.render) {
           katex.render(node.getAttribute("data-tex"), node, { throwOnError: false, displayMode: false });
         }
+      });
+
+      renderMathInElement(document.querySelector(".lede"), {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
       });
 
       renderMathInElement(document.getElementById("math-fold"), {
