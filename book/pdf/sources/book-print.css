@@ -511,6 +511,18 @@ figure.book-fig figcaption {
     font-size: 1em;
 }
 
+/* shared.css sets border-box on every element. KaTeX 0.19.1 draws a
+   fraction bar as a 0.04em border on .frac-line, in a box whose
+   min-height is 1px, under a vlist span of height 0. That clash can
+   drop the hairline. Content-box is the sizing KaTeX assumes. .fbox
+   and .angl stay border-box, because KaTeX’s own selectors are more
+   specific. The print pipeline already painted the bar; this keeps
+   the same sizing as Book view. */
+.katex,
+.katex * {
+    box-sizing: content-box;
+}
+
 /* KaTeX lets an inline formula break after a + or −. That split
    |F(x_{(i)}) − (i−1)/n| after the minus. Keep each inline formula
    in a paragraph on one line. Display equations in formula boxes are
