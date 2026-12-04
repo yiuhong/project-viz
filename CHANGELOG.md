@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Mann–Whitney U (`statistics/mann_whitney_u.html`) ranks two samples, counts the pairwise wins, and shows a case where the medians match and the win rate does not. The citation version is unchanged.
+
 - Levene’s Test (`statistics/levene_test.html`) turns each score into its distance from a group center and runs a one-way ANOVA on those distances, for the mean, the median, and a 10% trimmed mean. The citation version is unchanged.
 
 - PMF, PDF, and CDF (`statistics/pmf_pdf_cdf.html`) sets a discrete bar chart over its step CDF, a density over the area it accumulates, and a normal histogram whose areas stay 1 as the bins thin out. The citation version is unchanged.

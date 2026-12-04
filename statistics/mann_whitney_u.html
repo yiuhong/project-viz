@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Mann–Whitney U</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/mann_whitney_u.html">
+    <meta name="description" content="Ranks two samples on one line and counts the pairwise wins that make up U. Equal medians are not that count unless the two groups have the same shape.">
+    <meta property="og:title" content="Mann–Whitney U">
+    <meta property="og:description" content="Ranks two samples on one line and counts the pairwise wins that make up U. Equal medians are not that count unless the two groups have the same shape.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/mann_whitney_u.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Mann–Whitney U">
+    <meta name="twitter:description" content="Ranks two samples on one line and counts the pairwise wins that make up U. Equal medians are not that count unless the two groups have the same shape.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/mann_whitney_u.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      overflow-x: clip;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    .page .katex,
+    .page .katex * {
+      box-sizing: content-box;
+    }
+
+    .page-head {
+      margin: 0 0 12px;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto,
+    .caption {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .note {
+      margin-top: 8px;
+    }
+
+    .page a {
+      color: #000000;
+    }
+
+    .lab {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls,
+    .figure-card,
+    .fold,
+    .readout {
+      padding: 8px 10px 10px;
+    }
+
+    .figure-card,
+    .readout {
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    #fig-scores,
+    #fig-matrix {
+      height: 400px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 14px;
+    }
+
+    .page [hidden] {
+      display: none !important;
+    }
+
+    .howto,
+    .control-block.wide {
+      flex: 1 1 100%;
+      margin: 0;
+    }
+
+    .control-block {
+      flex: 1 1 14rem;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .control-label {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin: 0;
+    }
+
+    .count {
+      font-variant-numeric: tabular-nums;
+      font-weight: bold;
+      min-width: 3.2rem;
+      text-align: center;
+    }
+
+    .page .demo-chip.is-active,
+    .page .demo-chip.is-active:hover,
+    .page .demo-chip.is-active:focus,
+    .page .demo-chip.is-active:focus-visible,
+    .page .demo-chip.is-active:active {
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    .page .demo-chip:not(.is-active):hover,
+    .page .demo-chip:not(.is-active):focus,
+    .page .demo-chip:not(.is-active):focus-visible,
+    .page .demo-chip:not(.is-active):active {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    .page .cmd-plain:hover,
+    .page .cmd-plain:focus,
+    .page .cmd-plain:focus-visible,
+    .page .cmd-plain:active {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    .page .demo-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .figure-card h2,
+    .readout h2 {
+      flex: 0 0 1.5rem;
+      height: 1.5rem;
+      font-size: 1rem;
+      line-height: 1.5rem;
+      margin: 0 0 4px;
+      overflow: hidden;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 4px 12px;
+      flex: 0 0 2.4rem;
+      height: 2.4rem;
+      margin: 0 0 6px;
+      padding: 0;
+      list-style: none;
+      font-size: 0.78rem;
+      overflow: hidden;
+    }
+
+    .legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      border: 1px solid #000000;
+    }
+
+    .swatch-a { background: var(--viz-group-a); }
+    .swatch-b { background: var(--viz-group-b); }
+    .swatch-tie {
+      background: color-mix(in srgb, var(--viz-highlight) 55%, #ffffff);
+      border-radius: 2px;
+    }
+
+    .caption {
+      flex: 0 0 3.2em;
+      height: 3.2em;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .plot-host,
+    .matrix-host {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .plot-host svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      cursor: ew-resize;
+      font-family: inherit;
+    }
+
+    .matrix-host {
+      display: grid;
+      gap: 3px;
+      grid-template-columns: 2.5rem repeat(var(--mcols, 3), minmax(0, 1fr));
+      grid-template-rows: 1.35rem repeat(var(--mrows, 3), minmax(0, 1fr));
+    }
+
+    .mh {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 0.72rem;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mh.grp-a { color: var(--viz-group-a); }
+    .mh.grp-b { color: var(--viz-group-b); }
+
+    .pair {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid #000000;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+      min-height: 0;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      font-weight: bold;
+      color: #000000;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .pair.win-b { background: var(--viz-group-b-soft); }
+    .pair.win-a { background: var(--viz-group-a-soft); }
+    .pair.tie { background: color-mix(in srgb, var(--viz-highlight) 24%, #ffffff); }
+
+    .pair:hover,
+    .pair:focus,
+    .pair:focus-visible,
+    .pair.is-hot {
+      outline: 2px solid var(--viz-highlight);
+      outline-offset: -2px;
+      background-color: inherit;
+    }
+
+    .pair.win-b:hover,
+    .pair.win-b:focus,
+    .pair.win-b:focus-visible,
+    .pair.win-b.is-hot { background: var(--viz-group-b-soft); }
+
+    .pair.win-a:hover,
+    .pair.win-a:focus,
+    .pair.win-a:focus-visible,
+    .pair.win-a.is-hot { background: var(--viz-group-a-soft); }
+
+    .pair.tie:hover,
+    .pair.tie:focus,
+    .pair.tie:focus-visible,
+    .pair.tie.is-hot { background: color-mix(in srgb, var(--viz-highlight) 24%, #ffffff); }
+
+    .medians,
+    .checkline {
+      margin: 0 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eq {
+      margin: 0 0 4px;
+      min-height: 1.7em;
+      overflow-x: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .callout {
+      height: 3.6em;
+      margin: 0 0 8px;
+      padding: 6px 8px;
+      border-left: 3px solid var(--viz-reference);
+      overflow: hidden;
+    }
+
+    .callout.is-warn {
+      border-left-color: var(--viz-highlight);
+    }
+
+    .meter {
+      position: relative;
+      height: 14px;
+      margin: 6px 0 2px;
+      border: 1px solid #000000;
+      background: #ffffff;
+    }
+
+    .meter-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--viz-group-b);
+    }
+
+    .meter-half {
+      position: absolute;
+      left: 50%;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--viz-reference);
+    }
+
+    .meter-scale {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 0 4px;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fold {
+      margin-top: 4px;
+    }
+
+    .fold summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .fold-body {
+      padding-top: 8px;
+    }
+
+    .fold-body p {
+      margin: 0 0 8px;
+    }
+
+    .fold-body .katex-display {
+      overflow-x: auto;
+      margin: 0.35em 0;
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        padding: 10px 10px 28px;
+      }
+
+      .stage-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      #fig-scores,
+      #fig-matrix {
+        height: 400px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <header class="page-head">
+      <h1>Mann–Whitney U</h1>
+      <p class="lede" data-teach="detail">U counts pairwise wins: how often a score in B beats a score in A, with a tie counted as half. Equal medians are not that count, unless the two groups have the same shape.</p>
+      <p class="note" data-teach="detail"><a href="independent_t_test_simulation.html">Independent Samples t-Test</a> compares the two sample means. This page compares the samples by ranks and pairwise wins.</p>
+    </header>
+
+    <div class="lab">
+      <div class="controls demo-card" data-teach="essential">
+        <p class="howto" data-teach="essential">Drag a dot left or right. It snaps to a whole number from 1 to 10. Add or remove a point, from 2 to 8 in each group. Pool and Rank put both groups on one line and turn the scores into ranks.</p>
+
+        <div class="control-block wide">
+          <span class="control-label" id="preset-label">Preset</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
+            <button type="button" class="demo-chip is-active" data-preset="same" aria-pressed="true">Same median</button>
+            <button type="button" class="demo-chip" data-preset="shift" aria-pressed="false">Location shift</button>
+            <button type="button" class="demo-chip" data-preset="apart" aria-pressed="false">Separated</button>
+          </div>
+        </div>
+
+        <div class="control-block wide">
+          <span class="control-label" id="stage-label">Stage</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="stage-label">
+            <button type="button" class="demo-chip is-active" data-stage="0" aria-pressed="true">Scores</button>
+            <button type="button" class="demo-chip" data-stage="1" aria-pressed="false">Pool</button>
+            <button type="button" class="demo-chip" data-stage="2" aria-pressed="false">Rank</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="demo-btn cmd-plain" id="btn-back">Back</button>
+          <button type="button" class="demo-btn cmd-plain" id="btn-play">Play</button>
+          <button type="button" class="demo-btn cmd-plain" id="btn-next">Next</button>
+          <button type="button" class="demo-btn demo-btn-primary" id="btn-reset">Reset</button>
+        </div>
+
+        <div class="control-block">
+          <span class="control-label" id="group-a-label">Group A</span>
+          <div class="action-row" role="group" aria-labelledby="group-a-label">
+            <button type="button" class="demo-btn cmd-plain" id="btn-remove-a">Remove</button>
+            <span class="count" id="count-a">n = 3</span>
+            <button type="button" class="demo-btn cmd-plain" id="btn-add-a">Add</button>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <span class="control-label" id="group-b-label">Group B</span>
+          <div class="action-row" role="group" aria-labelledby="group-b-label">
+            <button type="button" class="demo-btn cmd-plain" id="btn-remove-b">Remove</button>
+            <span class="count" id="count-b">n = 3</span>
+            <button type="button" class="demo-btn cmd-plain" id="btn-add-b">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-row">
+        <figure class="figure-card demo-card" id="fig-scores" data-teach="essential">
+          <h2 id="fig-title">Two number lines</h2>
+          <ul class="legend">
+            <li><span class="swatch swatch-a"></span>Group A</li>
+            <li><span class="swatch swatch-b"></span>Group B</li>
+            <li><span class="swatch swatch-tie"></span>Shared rank</li>
+          </ul>
+          <div class="plot-host" id="plot-host">
+            <svg id="plot" role="img" aria-labelledby="fig-title"></svg>
+          </div>
+          <p class="caption" id="caption">Each line is one group. Drag a dot. It snaps to a whole number from 1 to 10.</p>
+        </figure>
+
+        <figure class="figure-card demo-card" id="fig-matrix" data-teach="essential">
+          <h2>Pairwise wins</h2>
+          <ul class="legend">
+            <li><span class="swatch swatch-b"></span>B wins, 1</li>
+            <li><span class="swatch swatch-tie"></span>Tie, 0.5</li>
+            <li><span class="swatch swatch-a"></span>A wins, 0</li>
+          </ul>
+          <div class="matrix-host" id="matrix" role="group" aria-label="Pairwise wins. Each row is a score in A. Each column is a score in B."></div>
+          <p class="caption" id="matrix-caption">1 if B is larger, 0.5 on a tie, 0 if A is larger. Hover a cell to mark that pair.</p>
+        </figure>
+      </div>
+    </div>
+
+    <section class="readout demo-card" data-teach="essential" aria-label="Mann–Whitney U">
+      <h2>Mann–Whitney U</h2>
+      <p class="medians" id="medians"></p>
+      <p class="callout" id="callout"></p>
+      <p class="checkline"><span id="rank-eq"></span> <span id="rank-holds"></span></p>
+      <p class="eq" id="eq-ua"></p>
+      <p class="eq" id="eq-ub"></p>
+      <p class="eq" id="eq-theta"></p>
+      <p class="eq" id="eq-prob"></p>
+      <div class="meter" id="meter" role="img" aria-label="Proportion theta hat">
+        <div class="meter-fill" id="meter-fill"></div>
+        <div class="meter-half"></div>
+      </div>
+      <div class="meter-scale" aria-hidden="true"><span>0</span><span>1/2</span><span>1</span></div>
+    </section>
+
+    <details class="fold demo-card" id="math-fold" data-teach="detail">
+      <summary>What U counts, and the sources</summary>
+      <div class="fold-body">
+        <p>Mann and Whitney (1947) compare two continuous variables, $x$ and $y$. They call $x$ stochastically smaller than $y$ when the cumulative distribution of $x$ sits above the cumulative distribution of $y$ at every point, and they test “the distributions are the same” against that ordering. Once the scores are ordered, $U$ counts how many times a $y$ comes before an $x$. Under the null they give the mean of that count as $nm/2$, and they show the test is consistent against the ordering above. Continuity makes a tie probability 0, so the paper does not average ranks. The text checked here is the JSTOR scan of Annals of Mathematical Statistics, 18(1), 50–60. The line that writes $U$ from Wilcoxon’s rank sum did not extract as a clean equation, so it is not quoted. Wilcoxon (1945) was not the text checked. Mann and Whitney describe his $T$ as the rank sum of the $y$ scores.</p>
+        <p>On this page $U_A = R_A - n_A(n_A+1)/2$ and $U_B = R_B - n_B(n_B+1)/2$. $U_A$ counts the pairs A wins, plus half a pair when the scores tie, and $U_B$ does the same for B. The two counts add to $n_A n_B$. SciPy 1.18’s mannwhitneyu notes print the same link from the other side: the rank sum of the first sample is $U$ plus $n(n+1)/2$, and the second sample’s $U$ is $n_A n_B$ minus the first. Tied scores here share the average of the ranks they occupy, so $R_A + R_B$ is still $N(N+1)/2$. Four 5s that occupy ranks 2 through 5 each receive 3.5.</p>
+        <p>$$\hat\theta = \dfrac{U_B}{n_A n_B} = P(B&gt;A) + \dfrac{1}{2}P(B=A).$$</p>
+        <p>Divine, Norton, Barón, and Juarez-Colunga (2018) treat that probability as what the procedure tests. In their notation the $U$ for the first sample is $n_1 n_2 + n_1(n_1+1)/2 - R_1$, the other sample’s win count, and dividing by $n_1 n_2$ estimates the probability. With A as the first sample, that count is $U_B$ here. The null value is $1/2$. Their worked comparison, $(1,1,1,2)$ against $(1,2,3,3)$, gives $13/16$. They also describe a grid of every pair, which they call a dominance diagram. The matrix on this page is that grid. The figure files in the article were not opened. SciPy 1.18 phrases a one-sided alternative as stochastic ordering, one survival function above the other at every point. It says a reading in terms of location needs a stricter set of assumptions, and it points to Fay and Proschan (2010, §5.1) for that reading. That paper was not the text checked here.</p>
+        <p>The same 2018 article is the source for the median warning. Under a pure shift, the same shape moved sideways, the medians do move, and every other location measure moves by the same amount. Without that assumption the procedure is not a function of the sample medians. Same median is the small case: both medians are 5, and $\hat\theta = 7/9$. Location shift is the shape $\{1,2,3,4\}$ moved up by 2. Separated has no overlap, so $U_A = 0$. The median on this page is the middle score, or the average of the two middle scores when the count is even. The page stops at the count. Mann and Whitney tabulate null probabilities for samples up to size 8. That table is not redrawn here.</p>
+        <p>Mann, H. B., and Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. The Annals of Mathematical Statistics, 18(1), 50–60. Divine, G. W., Norton, H. J., Barón, A. E., and Juarez-Colunga, E. (2018). The Wilcoxon–Mann–Whitney procedure fails as a test of medians. The American Statistician, 72(3), 278–286. The text read was the publisher’s HTML. SciPy 1.18 documentation for scipy.stats.mannwhitneyu. Fay, M. P., and Proschan, M. A. (2010) is the paper SciPy cites for the location reading. It was not read for this page. Wilcoxon, F. (1945) was not read. The rank-sum description used here is Mann and Whitney’s.</p>
+      </div>
+    </details>
+  </div>
+
+  <script src="mann_whitney_u_engine.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var engine = MannWhitneyU;
+      var NS = "http://www.w3.org/2000/svg";
+      var svg = document.getElementById("plot");
+      var host = document.getElementById("plot-host");
+      var matrixHost = document.getElementById("matrix");
+      var TWEEN_MS = 600;
+      var HOLD_MS = 1100;
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var SUB = ["", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈"];
+      var TITLES = ["Two number lines", "One pooled line", "Ranks"];
+      var CAPTIONS = [
+        "Each line is one group. Drag a dot. It snaps to a whole number from 1 to 10.",
+        "Both groups sit on one line, still at their scores.",
+        "Smallest on the left. Tied scores share one average rank."
+      ];
+      var rafId = 0;
+
+      var state = {
+        a: [],
+        b: [],
+        nextId: 1,
+        stage: 0,
+        preset: "same",
+        playing: false,
+        holdUntil: 0,
+        tween: null,
+        drag: null,
+        hover: null,
+        fit: null,
+        geo: null,
+        drawn: {}
+      };
+
+      function svgEl(name, attrs) {
+        var node = document.createElementNS(NS, name);
+        var key;
+        if (attrs) {
+          for (key in attrs) {
+            if (Object.prototype.hasOwnProperty.call(attrs, key)) node.setAttribute(key, attrs[key]);
+          }
+        }
+        return node;
+      }
+
+      function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text != null) node.textContent = text;
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function fmt(n) {
+        if (!Number.isFinite(n)) return "—";
+        var r = Math.round(n * 1000) / 1000;
+        if (Math.abs(r - Math.round(r)) < 1e-9) return String(Math.round(r));
+        return r.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+      }
+
+      function gcd(a, b) {
+        var t;
+        a = Math.abs(a);
+        b = Math.abs(b);
+        while (b) {
+          t = a % b;
+          a = b;
+          b = t;
+        }
+        return a || 1;
+      }
+
+      function ratioText(num, den) {
+        var n = Math.round(num * 2);
+        var d = den * 2;
+        var g = gcd(n, d);
+        n /= g;
+        d /= g;
+        if (d === 1) return String(n);
+        return n + "/" + d;
+      }
+
+      function releasePress(button) {
+        if (!button || typeof button.blur !== "function") return;
+        button.blur();
+      }
+
+      function setPressed(button, on) {
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      function valuesOf(list) {
+        return list.map(function (point) { return point.value; });
+      }
+
+      function findPoint(id) {
+        var i;
+        for (i = 0; i < state.a.length; i++) if (state.a[i].id === id) return { point: state.a[i], group: "A", index: i };
+        for (i = 0; i < state.b.length; i++) if (state.b[i].id === id) return { point: state.b[i], group: "B", index: i };
+        return null;
+      }
+
+      function listsMatch(list, values) {
+        var i;
+        if (list.length !== values.length) return false;
+        for (i = 0; i < list.length; i++) if (list[i].value !== values[i]) return false;
+        return true;
+      }
+
+      function matchPreset() {
+        var keys = ["same", "shift", "apart"];
+        var i;
+        for (i = 0; i < keys.length; i++) {
+          var preset = engine.PRESETS[keys[i]];
+          if (listsMatch(state.a, preset.a) && listsMatch(state.b, preset.b)) return keys[i];
+        }
+        return null;
+      }
+
+      function headLabel(list, index) {
+        var value = list[index].value;
+        var order = 0;
+        var duplicates = 0;
+        var i;
+        for (i = 0; i < list.length; i++) {
+          if (list[i].value !== value) continue;
+          duplicates += 1;
+          if (i === index) order = duplicates;
+        }
+        if (duplicates < 2) return String(value);
+        return String(value) + (SUB[order] || "");
+      }
+
+      function ease(u) {
+        return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      }
+
+      function stopPlay() {
+        state.playing = false;
+        var button = document.getElementById("btn-play");
+        if (button) button.textContent = "Play";
+      }
+
+      function cancelTween() {
+        state.tween = null;
+      }
+
+      function paintPlay() {
+        document.getElementById("btn-play").textContent = state.playing ? "Pause" : "Play";
+      }
+
+      function paintControls() {
+        document.querySelectorAll("[data-preset]").forEach(function (button) {
+          setPressed(button, button.getAttribute("data-preset") === state.preset);
+        });
+        document.querySelectorAll("[data-stage]").forEach(function (button) {
+          setPressed(button, Number(button.getAttribute("data-stage")) === state.stage);
+        });
+        document.getElementById("count-a").textContent = "n = " + state.a.length;
+        document.getElementById("count-b").textContent = "n = " + state.b.length;
+        document.getElementById("btn-remove-a").disabled = state.a.length <= engine.MIN_N;
+        document.getElementById("btn-add-a").disabled = state.a.length >= engine.MAX_N;
+        document.getElementById("btn-remove-b").disabled = state.b.length <= engine.MIN_N;
+        document.getElementById("btn-add-b").disabled = state.b.length >= engine.MAX_N;
+        document.getElementById("btn-back").disabled = state.stage <= 0;
+        document.getElementById("btn-next").disabled = state.stage >= 2;
+        paintPlay();
+      }
+
+      function paintCaption() {
+        document.getElementById("fig-title").textContent = TITLES[state.stage];
+        document.getElementById("caption").textContent = CAPTIONS[state.stage];
+      }
+
+      function renderTex(id, tex, fallback) {
+        var node = document.getElementById(id);
+        if (typeof katex !== "undefined" && katex.render) {
+          katex.render(tex, node, { throwOnError: false, displayMode: false });
+          return;
+        }
+        node.textContent = fallback;
+      }
+
+      function paintReadout() {
+        var fit = state.fit;
+        var ratio = ratioText(fit.UB, fit.pairs);
+        var decimal = fmt(fit.theta);
+        document.getElementById("medians").textContent =
+          "Median of A is " + fmt(fit.medianA) + ". Median of B is " + fmt(fit.medianB) + ".";
+        var callout = document.getElementById("callout");
+        callout.classList.toggle("is-warn", fit.medianCallout);
+        if (fit.medianCallout) {
+          callout.textContent = "Both medians are " + fmt(fit.medianA) + ", but θ̂ is " + decimal + ", not 0.5. B wins more pairs.";
+        } else if (fit.mediansEqual) {
+          callout.textContent = "The medians match, and θ̂ is 0.5. The pairs are split evenly.";
+        } else {
+          callout.textContent = "The medians differ. θ̂ is the pairwise win rate.";
+        }
+        renderTex(
+          "rank-eq",
+          "R_A + R_B = " + fmt(fit.rankTotal) + " = N(N+1)/2",
+          "R_A + R_B = " + fmt(fit.rankTotal) + " = N(N+1)/2 = " + fmt(fit.rankCheck)
+        );
+        var holds = Math.abs(fit.rankTotal - fit.rankCheck) < 1e-6;
+        document.getElementById("rank-holds").textContent = holds ? "Holds." : "Does not hold.";
+        renderTex(
+          "eq-ua",
+          "U_A = R_A - n_A(n_A+1)/2 = " + fmt(fit.RA) + " - " + fmt(fit.minA) + " = " + fmt(fit.UA),
+          "U_A = " + fmt(fit.RA) + " − " + fmt(fit.minA) + " = " + fmt(fit.UA)
+        );
+        renderTex(
+          "eq-ub",
+          "U_B = R_B - n_B(n_B+1)/2 = " + fmt(fit.RB) + " - " + fmt(fit.minB) + " = " + fmt(fit.UB),
+          "U_B = " + fmt(fit.RB) + " − " + fmt(fit.minB) + " = " + fmt(fit.UB)
+        );
+        var thetaTex = "\\hat{\\theta} = U_B/(n_A n_B) = " + ratio;
+        var thetaFallback = "θ̂ = U_B / (n_A n_B) = " + ratio;
+        if (ratio !== decimal) {
+          thetaTex += " = " + decimal;
+          thetaFallback += " = " + decimal;
+        }
+        renderTex("eq-theta", thetaTex, thetaFallback);
+        renderTex(
+          "eq-prob",
+          "\\hat{\\theta} = P(B>A) + \\frac{1}{2}P(B=A)",
+          "θ̂ = P(B > A) + (1/2) P(B = A)"
+        );
+        document.getElementById("meter-fill").style.width = (fit.theta * 100) + "%";
+        document.getElementById("meter").setAttribute(
+          "aria-label",
+          "θ̂ is " + decimal + ", the share of pairs B wins. The mark is at 1/2."
+        );
+        svg.setAttribute(
+          "aria-label",
+          "Group A and group B on a score line from 1 to 10. U_B is " + fmt(fit.UB) + " out of " + fit.pairs + " pairs."
+        );
+      }
+
+      function cellClass(cell) {
+        if (cell === 1) return "pair win-b";
+        if (cell === 0) return "pair win-a";
+        return "pair tie";
+      }
+
+      function paintMatrix() {
+        var fit = state.fit;
+        var active = document.activeElement;
+        var keepI = active && matrixHost.contains(active) ? active.getAttribute("data-i") : null;
+        var keepJ = active && matrixHost.contains(active) ? active.getAttribute("data-j") : null;
+        matrixHost.style.setProperty("--mcols", String(fit.nB));
+        matrixHost.style.setProperty("--mrows", String(fit.nA));
+        matrixHost.style.fontSize = (fit.nA > 6 || fit.nB > 6) ? "0.68rem" : "0.85rem";
+        clearNode(matrixHost);
+        matrixHost.appendChild(el("div", "mh", "A\\B"));
+        var j;
+        var i;
+        for (j = 0; j < fit.nB; j++) {
+          matrixHost.appendChild(el("div", "mh grp-b", headLabel(state.b, j)));
+        }
+        for (i = 0; i < fit.nA; i++) {
+          matrixHost.appendChild(el("div", "mh grp-a", headLabel(state.a, i)));
+          for (j = 0; j < fit.nB; j++) {
+            var cell = fit.matrix[i][j];
+            var button = el("button", cellClass(cell), cell === 0.5 ? "0.5" : String(cell));
+            button.type = "button";
+            button.dataset.i = String(i);
+            button.dataset.j = String(j);
+            button.setAttribute(
+              "aria-label",
+              "A " + state.a[i].value + " against B " + state.b[j].value + ", " + (cell === 0.5 ? "0.5" : String(cell))
+            );
+            if (state.hover && state.hover.i === i && state.hover.j === j) button.classList.add("is-hot");
+            button.addEventListener("mouseenter", onCellEnter);
+            button.addEventListener("focus", onCellEnter);
+            matrixHost.appendChild(button);
+            if (keepI === String(i) && keepJ === String(j)) button.focus();
+          }
+        }
+      }
+
+      function onCellEnter(ev) {
+        setHover(Number(ev.currentTarget.dataset.i), Number(ev.currentTarget.dataset.j));
+      }
+
+      function setHover(i, j) {
+        state.hover = i == null ? null : { i: i, j: j };
+        var buttons = matrixHost.querySelectorAll(".pair");
+        var k;
+        for (k = 0; k < buttons.length; k++) {
+          var button = buttons[k];
+          var on = state.hover && Number(button.dataset.i) === state.hover.i && Number(button.dataset.j) === state.hover.j;
+          button.classList.toggle("is-hot", on);
+        }
+        draw(performance.now());
+      }
+
+      function layout(w, h, stage) {
+        var padL = 36;
+        var padR = 16;
+        var padT = 12;
+        var padB = 22;
+        var innerW = Math.max(10, w - padL - padR);
+        var yTop = padT;
+        var yBot = h - padB;
+        var span = Math.max(20, yBot - yTop);
+        var axes = [];
+        var laneOf = {};
+        var i;
+        if (stage === 0) {
+          axes = [
+            { y: yTop + span * 0.30, name: "A", color: "var(--viz-group-a)" },
+            { y: yTop + span * 0.74, name: "B", color: "var(--viz-group-b)" }
+          ];
+          for (i = 0; i < state.a.length; i++) laneOf[state.a[i].id] = 0;
+          for (i = 0; i < state.b.length; i++) laneOf[state.b[i].id] = 1;
+        } else {
+          axes = [{ y: yTop + span * 0.50, name: "", color: "#000000" }];
+          for (i = 0; i < state.a.length; i++) laneOf[state.a[i].id] = 0;
+          for (i = 0; i < state.b.length; i++) laneOf[state.b[i].id] = 0;
+        }
+        var band = stage === 0 ? Math.abs(axes[1].y - axes[0].y) * 0.46 : span * 0.42;
+        var rankOf = {};
+        var indexOf = {};
+        var groupOf = {};
+        state.fit.items.forEach(function (item) {
+          var list = item.group === "A" ? state.a : state.b;
+          var id = list[item.index].id;
+          rankOf[id] = item.rank;
+          indexOf[id] = item.index;
+          groupOf[id] = item.group;
+        });
+        var points = [];
+        function push(list, group) {
+          var p;
+          for (p = 0; p < list.length; p++) {
+            points.push({
+              id: list[p].id,
+              group: group,
+              index: indexOf[list[p].id],
+              value: list[p].value,
+              rank: rankOf[list[p].id],
+              lane: laneOf[list[p].id]
+            });
+          }
+        }
+        push(state.a, "A");
+        push(state.b, "B");
+        var stacks = {};
+        points.forEach(function (point) {
+          var key = point.lane + ":" + point.value;
+          if (!stacks[key]) stacks[key] = [];
+          stacks[key].push(point);
+        });
+        Object.keys(stacks).forEach(function (key) {
+          stacks[key].sort(function (p, q) {
+            if (p.group !== q.group) return p.group < q.group ? -1 : 1;
+            return p.id - q.id;
+          });
+        });
+        var placed = [];
+        Object.keys(stacks).forEach(function (key) {
+          var stack = stacks[key];
+          var count = stack.length;
+          var room = Math.max(band * 2, 16);
+          var spread = Math.min(32, room / count);
+          var radius = count === 1
+            ? Math.min(14, band * 0.55)
+            : Math.min(13, Math.max(4.5, (spread - 3) / 2));
+          if (count > 1 && radius * 2 + 2 > spread) radius = Math.max(4.5, (spread - 2) / 2);
+          var base = axes[stack[0].lane].y;
+          var s;
+          for (s = 0; s < count; s++) {
+            var point = stack[s];
+            var label = stage === 2 ? fmt(point.rank) : String(point.value);
+            placed.push({
+              id: point.id,
+              group: point.group,
+              index: point.index,
+              value: point.value,
+              rank: point.rank,
+              x: padL + ((point.value - 1) / 9) * innerW,
+              y: base + (s - (count - 1) / 2) * spread,
+              r: radius,
+              label: label
+            });
+          }
+        });
+        return { padL: padL, innerW: innerW, yLabel: h - 6, placed: placed, axes: axes };
+      }
+
+      function shownPoints(now) {
+        var w = host.clientWidth;
+        var h = host.clientHeight;
+        if (w < 20 || h < 20) return null;
+        var target = layout(w, h, state.stage);
+        var e = 1;
+        var fromStage = state.stage;
+        if (state.tween) {
+          var u = (now - state.tween.t0) / TWEEN_MS;
+          if (u >= 1) {
+            e = 1;
+            fromStage = state.tween.fromStage;
+            state.tween = null;
+            if (state.playing) state.holdUntil = now + HOLD_MS;
+          } else {
+            e = ease(Math.max(0, u));
+            fromStage = state.tween.fromStage;
+          }
+        }
+        var fromLayout = state.tween ? layout(w, h, state.tween.fromStage) : null;
+        var fromById = {};
+        if (state.tween && state.tween.from) {
+          Object.keys(state.tween.from).forEach(function (id) {
+            fromById[id] = state.tween.from[id];
+          });
+        } else if (fromLayout) {
+          fromLayout.placed.forEach(function (point) { fromById[point.id] = point; });
+        }
+        var placed = target.placed.map(function (point) {
+          var src = fromById[point.id];
+          if (!src || e === 1) return point;
+          return {
+            id: point.id,
+            group: point.group,
+            index: point.index,
+            value: point.value,
+            rank: point.rank,
+            x: src.x + (point.x - src.x) * e,
+            y: src.y + (point.y - src.y) * e,
+            r: src.r + (point.r - src.r) * e,
+            label: e > 0.55 ? point.label : src.label
+          };
+        });
+        state.geo = { padL: target.padL, innerW: target.innerW };
+        return {
+          w: w,
+          h: h,
+          placed: placed,
+          axes: target.axes,
+          fromAxes: fromLayout ? fromLayout.axes : null,
+          e: e,
+          fromStage: fromStage,
+          yLabel: target.yLabel,
+          showBracket: state.stage === 2 && (!state.tween || e > 0.82)
+        };
+      }
+
+      function draw(now) {
+        var scene = shownPoints(now || performance.now());
+        clearNode(svg);
+        if (!scene) return;
+        svg.setAttribute("viewBox", "0 0 " + scene.w + " " + scene.h);
+        var drawn = {};
+        scene.placed.forEach(function (point) { drawn[point.id] = point; });
+        state.drawn = drawn;
+
+        function drawAxes(axes, opacity) {
+          var a;
+          for (a = 0; a < axes.length; a++) {
+            var axis = axes[a];
+            var x1 = scene.w > 0 ? state.geo.padL : 0;
+            var x2 = state.geo.padL + state.geo.innerW;
+            svg.appendChild(svgEl("line", {
+              x1: x1, x2: x2, y1: axis.y, y2: axis.y,
+              stroke: "#000000", "stroke-width": "1.25", opacity: String(opacity)
+            }));
+            var v;
+            for (v = 1; v <= 10; v++) {
+              var x = state.geo.padL + ((v - 1) / 9) * state.geo.innerW;
+              svg.appendChild(svgEl("line", {
+                x1: x, x2: x, y1: axis.y, y2: axis.y + 5,
+                stroke: "#000000", "stroke-width": "1", opacity: String(opacity)
+              }));
+            }
+            if (axis.name) {
+              var name = svgEl("text", {
+                x: "4", y: axis.y, "dominant-baseline": "middle",
+                fill: axis.color, "font-size": "13", "font-weight": "700", opacity: String(opacity)
+              });
+              name.textContent = axis.name;
+              svg.appendChild(name);
+            }
+          }
+        }
+
+        if (scene.fromAxes && state.tween) {
+          drawAxes(scene.fromAxes, 1 - scene.e);
+          drawAxes(scene.axes, scene.e);
+        } else {
+          drawAxes(scene.axes, 1);
+        }
+        var v;
+        for (v = 1; v <= 10; v++) {
+          var label = svgEl("text", {
+            x: state.geo.padL + ((v - 1) / 9) * state.geo.innerW,
+            y: scene.yLabel,
+            "text-anchor": "middle",
+            fill: "#000000",
+            "font-size": "11"
+          });
+          label.textContent = String(v);
+          svg.appendChild(label);
+        }
+
+        if (scene.showBracket) {
+          var groups = {};
+          scene.placed.forEach(function (point) {
+            var key = String(point.value);
+            if (!groups[key]) groups[key] = [];
+            groups[key].push(point);
+          });
+          Object.keys(groups).forEach(function (key) {
+            var stack = groups[key];
+            if (stack.length < 2) return;
+            var minY = stack[0].y;
+            var maxY = stack[0].y;
+            var sumX = 0;
+            var radius = stack[0].r;
+            var s;
+            for (s = 0; s < stack.length; s++) {
+              minY = Math.min(minY, stack[s].y);
+              maxY = Math.max(maxY, stack[s].y);
+              sumX += stack[s].x;
+              radius = Math.max(radius, stack[s].r);
+            }
+            var x = sumX / stack.length;
+            var side = x + radius + 18 > scene.w - 4 ? -1 : 1;
+            var xEdge = x + side * (radius + 4);
+            var xTip = xEdge + side * 8;
+            var y0 = minY - radius;
+            var y1 = maxY + radius;
+            svg.appendChild(svgEl("path", {
+              d: "M " + xEdge + " " + y0 + " H " + xTip + " V " + y1 + " H " + xEdge,
+              fill: "none",
+              stroke: "var(--viz-highlight)",
+              "stroke-width": "2",
+              "stroke-linejoin": "round"
+            }));
+            if (radius < 8) {
+              var tag = svgEl("text", {
+                x: xTip + side * 4,
+                y: (y0 + y1) / 2,
+                dy: "0.35em",
+                "text-anchor": side > 0 ? "start" : "end",
+                fill: "#000000",
+                "font-size": "12",
+                "font-weight": "700"
+              });
+              tag.textContent = fmt(stack[0].rank);
+              svg.appendChild(tag);
+            }
+          });
+        }
+
+        scene.placed.forEach(function (point) {
+          var hot = state.hover && (
+            (point.group === "A" && point.index === state.hover.i) ||
+            (point.group === "B" && point.index === state.hover.j)
+          );
+          svg.appendChild(svgEl("circle", {
+            cx: point.x,
+            cy: point.y,
+            r: point.r,
+            fill: point.group === "A" ? "var(--viz-group-a)" : "var(--viz-group-b)",
+            stroke: hot ? "var(--viz-highlight)" : "#000000",
+            "stroke-width": hot ? "2.5" : "1"
+          }));
+          if (point.r >= 8) {
+            var text = svgEl("text", {
+              x: point.x,
+              y: point.y,
+              dy: "0.35em",
+              "text-anchor": "middle",
+              fill: "#ffffff",
+              "font-size": String(point.label.length >= 3 ? Math.min(12, Math.max(10, point.r * 0.82)) : Math.max(11, Math.min(14, point.r * 0.9))),
+              "font-weight": "700",
+              "pointer-events": "none"
+            });
+            text.textContent = point.label;
+            svg.appendChild(text);
+          }
+        });
+      }
+
+      function xToValue(x) {
+        if (!state.geo) return 5;
+        var t = (x - state.geo.padL) / state.geo.innerW;
+        var value = Math.round(1 + t * 9);
+        if (value < engine.AXIS_MIN) value = engine.AXIS_MIN;
+        if (value > engine.AXIS_MAX) value = engine.AXIS_MAX;
+        return value;
+      }
+
+      function pointerPoint(ev) {
+        var rect = svg.getBoundingClientRect();
+        var vb = svg.viewBox.baseVal;
+        var width = vb.width || rect.width || 1;
+        var height = vb.height || rect.height || 1;
+        return {
+          x: (ev.clientX - rect.left) * (width / (rect.width || 1)),
+          y: (ev.clientY - rect.top) * (height / (rect.height || 1))
+        };
+      }
+
+      function hitTest(p) {
+        var best = null;
+        var bestD = Infinity;
+        Object.keys(state.drawn).forEach(function (id) {
+          var point = state.drawn[id];
+          var dx = p.x - point.x;
+          var dy = p.y - point.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist <= point.r + 6 && dist < bestD) {
+            best = point;
+            bestD = dist;
+          }
+        });
+        return best;
+      }
+
+      function sync() {
+        state.fit = engine.analyze(valuesOf(state.a), valuesOf(state.b));
+        paintControls();
+        paintCaption();
+        paintReadout();
+        paintMatrix();
+        draw(performance.now());
+      }
+
+      function loadPreset(name) {
+        var preset = engine.PRESETS[name];
+        state.a = preset.a.map(function (value) { return { id: state.nextId++, value: value }; });
+        state.b = preset.b.map(function (value) { return { id: state.nextId++, value: value }; });
+        state.preset = name;
+        state.hover = null;
+        cancelTween();
+        sync();
+      }
+
+      function beginTween(stage) {
+        stage = Math.max(0, Math.min(2, stage));
+        if (reduceMotion || stage === state.stage) {
+          cancelTween();
+          state.stage = stage;
+          if (state.playing) state.holdUntil = performance.now() + HOLD_MS;
+          paintControls();
+          paintCaption();
+          draw(performance.now());
+          return;
+        }
+        state.tween = {
+          fromStage: state.stage,
+          toStage: stage,
+          t0: performance.now(),
+          from: state.drawn
+        };
+        state.stage = stage;
+        paintControls();
+        paintCaption();
+      }
+
+      function ensureFrame() {
+        if (!rafId) rafId = window.requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        if (state.playing && !state.tween && now >= state.holdUntil) {
+          if (state.stage >= 2) stopPlay();
+          else beginTween(state.stage + 1);
+        }
+        draw(now);
+        if (state.tween || state.playing || state.drag) rafId = window.requestAnimationFrame(tick);
+        else rafId = 0;
+      }
+
+      function go(stage) {
+        stopPlay();
+        beginTween(stage);
+        ensureFrame();
+      }
+
+      function addPoint(group) {
+        var list = group === "A" ? state.a : state.b;
+        if (list.length >= engine.MAX_N) return;
+        stopPlay();
+        cancelTween();
+        list.push({ id: state.nextId++, value: 5 });
+        state.preset = matchPreset();
+        state.hover = null;
+        sync();
+      }
+
+      function removePoint(group) {
+        var list = group === "A" ? state.a : state.b;
+        if (list.length <= engine.MIN_N) return;
+        stopPlay();
+        cancelTween();
+        list.pop();
+        state.preset = matchPreset();
+        state.hover = null;
+        sync();
+      }
+
+      function onPointerDown(ev) {
+        if (ev.button != null && ev.button !== 0) return;
+        var hit = hitTest(pointerPoint(ev));
+        if (!hit) return;
+        ev.preventDefault();
+        svg.setPointerCapture(ev.pointerId);
+        stopPlay();
+        cancelTween();
+        state.drag = { id: hit.id, pointerId: ev.pointerId };
+        moveDrag(ev);
+      }
+
+      function moveDrag(ev) {
+        if (!state.drag || ev.pointerId !== state.drag.pointerId) return;
+        var found = findPoint(state.drag.id);
+        if (!found) return;
+        var value = xToValue(pointerPoint(ev).x);
+        if (found.point.value !== value) {
+          found.point.value = value;
+          state.preset = matchPreset();
+          sync();
+        } else {
+          draw(performance.now());
+        }
+      }
+
+      function onPointerUp(ev) {
+        if (!state.drag || ev.pointerId !== state.drag.pointerId) return;
+        state.drag = null;
+        draw(performance.now());
+      }
+
+      document.querySelectorAll("[data-preset]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          releasePress(button);
+          stopPlay();
+          loadPreset(button.getAttribute("data-preset"));
+        });
+      });
+
+      document.querySelectorAll("[data-stage]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          releasePress(button);
+          go(Number(button.getAttribute("data-stage")));
+        });
+      });
+
+      document.getElementById("btn-back").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        if (state.stage > 0) go(state.stage - 1);
+      });
+
+      document.getElementById("btn-next").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        if (state.stage < 2) go(state.stage + 1);
+      });
+
+      document.getElementById("btn-play").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        if (state.playing) {
+          stopPlay();
+          return;
+        }
+        state.playing = true;
+        paintPlay();
+        if (!state.tween) {
+          if (state.stage >= 2) beginTween(0);
+          else beginTween(state.stage + 1);
+        }
+        ensureFrame();
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        stopPlay();
+        state.stage = 0;
+        loadPreset("same");
+      });
+
+      document.getElementById("btn-add-a").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        addPoint("A");
+      });
+      document.getElementById("btn-remove-a").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        removePoint("A");
+      });
+      document.getElementById("btn-add-b").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        addPoint("B");
+      });
+      document.getElementById("btn-remove-b").addEventListener("click", function (ev) {
+        releasePress(ev.currentTarget);
+        removePoint("B");
+      });
+
+      matrixHost.addEventListener("mouseleave", function () { setHover(null, null); });
+      matrixHost.addEventListener("focusout", function (ev) {
+        if (!matrixHost.contains(ev.relatedTarget)) setHover(null, null);
+      });
+
+      svg.addEventListener("pointerdown", onPointerDown);
+      svg.addEventListener("pointermove", moveDrag);
+      svg.addEventListener("pointerup", onPointerUp);
+      svg.addEventListener("pointercancel", onPointerUp);
+
+      renderMathInElement(document.getElementById("math-fold"), {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+
+      loadPreset("same");
+
+      if (typeof ResizeObserver === "function") {
+        var lastWidth = 0;
+        var observer = new ResizeObserver(function () {
+          var width = Math.round(host.clientWidth);
+          if (!width || width === lastWidth) return;
+          lastWidth = width;
+          draw(performance.now());
+        });
+        observer.observe(host);
+      } else {
+        window.addEventListener("resize", function () { draw(performance.now()); });
+      }
+    })();
+  </script>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
