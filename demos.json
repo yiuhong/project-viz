@@ -488,6 +488,15 @@
               ]
             },
             {
+              "href": "statistics/galton_regression_to_the_mean.html",
+              "title": "Galton’s Regression to the Mean",
+              "description": "A teaching sample of father and son heights. Sons of extreme fathers land closer to the generation mean, and the spread stays put only when that pull balances a fresh error.",
+              "keywords": "Galton regression to the mean father son height slope correlation teaching sample variance z-score",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/multiple_regression_sst_ssm_sse.html",
               "title": "Multiple Regression",
               "description": "A 3D partition of the total sum of squares into the part a regression plane explains and the part left as error.",

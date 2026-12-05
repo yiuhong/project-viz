@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Galton’s Regression to the Mean</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/galton_regression_to_the_mean.html">
+    <meta name="description" content="A teaching sample of father and son heights. Sons of extreme fathers land closer to the generation mean, and the spread stays put only when that pull balances a fresh error.">
+    <meta property="og:title" content="Galton’s Regression to the Mean">
+    <meta property="og:description" content="A teaching sample of father and son heights. Sons of extreme fathers land closer to the generation mean, and the spread stays put only when that pull balances a fresh error.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/galton_regression_to_the_mean.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Galton’s Regression to the Mean">
+    <meta name="twitter:description" content="A teaching sample of father and son heights. Sons of extreme fathers land closer to the generation mean, and the spread stays put only when that pull balances a fresh error.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/galton_regression_to_the_mean.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="d3,katex"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    .page .katex,
+    .page .katex * {
+      box-sizing: content-box;
+    }
+
+    .page-head {
+      margin: 0 0 14px;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto,
+    .caption,
+    .sentence {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .note,
+    .caption {
+      margin-top: 8px;
+    }
+
+    .page a {
+      color: #000000;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      line-height: 1.3;
+      margin: 22px 0 0;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 22rem);
+      gap: 16px;
+      align-items: stretch;
+      margin-top: 12px;
+    }
+
+    .controls,
+    .plot-card,
+    .fold,
+    .units-teach,
+    .refs {
+      padding: 10px 12px 12px;
+      min-width: 0;
+    }
+
+    .plot-card {
+      margin: 0;
+    }
+
+    .plot-card svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-label {
+      display: block;
+      margin: 0 0 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+
+    .slider-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .slider-line strong {
+      font-size: 0.95rem;
+    }
+
+    .controls input[type="range"] {
+      width: 100%;
+      margin: 4px 0 0;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2px;
+      font-size: 0.78rem;
+    }
+
+    .readout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      margin: 0;
+    }
+
+    .readout div {
+      min-width: 0;
+    }
+
+    .readout dt {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .readout dd {
+      margin: 1px 0 0;
+      font-size: 1.05rem;
+      font-weight: bold;
+    }
+
+    .readout .wide {
+      grid-column: 1 / -1;
+    }
+
+    .eq {
+      margin: 0;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-areas:
+        "spread-controls part-controls"
+        "spread-plot part-plot";
+      gap: 16px;
+      align-items: stretch;
+      margin-top: 16px;
+    }
+
+    .pair > .spread-controls { grid-area: spread-controls; }
+    .pair > .part-controls { grid-area: part-controls; }
+    .pair > .spread-plot { grid-area: spread-plot; }
+    .pair > .part-plot { grid-area: part-plot; }
+
+    .action-row,
+    .gen-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.82rem;
+    }
+
+    .legend li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+
+    .swatch.line {
+      width: 18px;
+      height: 0;
+      border-radius: 0;
+      border-top: 3px solid;
+      background: transparent !important;
+    }
+
+    .swatch.dashed {
+      border-top-style: dashed;
+    }
+
+    .swatch.sample { background: var(--viz-sample); }
+    .swatch.mean { background: var(--viz-mean); }
+    .swatch.explained { border-top-color: var(--viz-explained); }
+    .swatch.identity { border-top-color: var(--viz-median); }
+    .swatch.reference { border-top-color: var(--viz-reference); }
+    .swatch.short { background: var(--viz-group-c); }
+    .swatch.mid { background: var(--viz-reference); }
+    .swatch.tall { background: var(--viz-group-b); }
+
+    .split {
+      display: flex;
+      width: 100%;
+      height: 14px;
+      margin: 0;
+      border: 1px solid #000000;
+      background: #ffffff;
+    }
+
+    .split span {
+      display: block;
+      height: 100%;
+      min-width: 0;
+    }
+
+    .fold {
+      margin-top: 16px;
+    }
+
+    .fold summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .moments {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      gap: 10px 14px;
+      margin: 12px 0;
+    }
+
+    .moments dt {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    .moments dd {
+      margin: 2px 0 0;
+      font-size: 1.15rem;
+      font-weight: bold;
+    }
+
+    .fold p {
+      margin: 8px 0 0;
+    }
+
+    .section-block {
+      margin-top: 8px;
+    }
+
+    .section-page[hidden] {
+      display: none !important;
+    }
+
+    .units-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .units-teach p,
+    .refs p {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .units-teach p + p,
+    .refs p + p {
+      margin-top: 8px;
+    }
+
+    .plot-card,
+    .controls,
+    .fold,
+    .units-teach,
+    .refs {
+      overflow: visible;
+    }
+
+    @media (max-width: 860px) {
+      .stage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .stage .controls {
+        order: -1;
+      }
+
+      .pair {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "spread-controls"
+          "spread-plot"
+          "part-controls"
+          "part-plot";
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <header class="page-head">
+      <h1>Galton’s Regression to the Mean</h1>
+      <p class="lede" data-teach="detail">Galton found that children of parents far from average height were, on average, only about two-thirds as far from that average as the parents were. This page lets you move a father’s height through a teaching sample with a slope near that fraction, and set that cloud beside two models that do not pull back.</p>
+      <p class="note" data-teach="detail"><a href="galton_board.html">Galton Board</a> is the quincunx of left and right bounces. This page is the father-and-son height lesson.</p>
+      <p class="note" data-teach="detail">Galton (1886), <em>Regression towards mediocrity in hereditary stature</em>, reported the two-thirds figure for the mid-parent, the average of the two parents, and a level of mediocrity of 68¼ inches. A pull toward that average, balanced by a fresh scatter, kept the population spread steady. The points here are a teaching sample with a slope near that two-thirds.</p>
+    </header>
+
+    <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+      <button type="button" class="demo-tab" role="tab" id="tab-cloud" data-section-tab="cloud" aria-selected="true" aria-controls="panel-cloud" tabindex="0">Regression to the mean</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-spread" data-section-tab="spread" aria-selected="false" aria-controls="panel-spread" tabindex="-1">Why the spread stays put</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-units" data-section-tab="units" aria-selected="false" aria-controls="panel-units" tabindex="-1">Inches, centimetres, and z-scores</button>
+    </div>
+
+    <section class="section-page" id="panel-cloud" role="tabpanel" aria-labelledby="tab-cloud" data-section="cloud">
+    <div class="stage">
+      <figure class="plot-card demo-card" data-teach="essential">
+        <svg id="scatter-plot" viewBox="0 0 720 500" role="img" aria-label="Father’s height against son’s height. The cloud, the predicted-son line, the line where son height equals father height, and the generation-mean crosshair."></svg>
+        <ul class="legend" aria-label="Scatter legend">
+          <li><span class="swatch sample"></span> Regression to the mean pairs</li>
+          <li><span class="swatch line explained"></span> Predicted son average</li>
+          <li><span class="swatch line dashed identity"></span> Son height = father height</li>
+          <li><span class="swatch line dashed reference"></span> Generation mean, 68.2 in</li>
+          <li><span class="swatch mean"></span> Selected father</li>
+        </ul>
+      </figure>
+
+      <div class="controls demo-card" data-teach="essential">
+        <p class="howto" data-teach="essential">Slide the father’s height. Switch the cloud among the regression to the mean sample, Copy, and Unpulled. Hover or tap a point to read its residual.</p>
+
+        <div>
+          <div class="slider-line">
+            <label class="control-label" for="father-height">Father’s height</label>
+            <strong id="father-now">72.0 in</strong>
+          </div>
+          <input id="father-height" type="range" min="61" max="75" step="0.1" value="72" aria-valuemin="61" aria-valuemax="75" aria-valuenow="72" aria-valuetext="72.0 inches">
+          <div class="slider-ends"><span>61.0 in</span><span>75.0 in</span></div>
+        </div>
+
+        <div>
+          <span class="control-label" id="cloud-label">Scenario</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="cloud-label">
+            <button type="button" class="demo-chip is-active" id="cloud-sample" data-cloud="sample" aria-pressed="true">Regression to the mean sample</button>
+            <button type="button" class="demo-chip" id="cloud-copy" data-cloud="copy" aria-pressed="false">Copy (Y = X)</button>
+            <button type="button" class="demo-chip" id="cloud-unpulled" data-cloud="unpulled" aria-pressed="false">Unpulled (Y = X + ε)</button>
+          </div>
+        </div>
+
+        <dl class="readout">
+          <div>
+            <dt>Father’s height</dt>
+            <dd id="read-father">72.0 in</dd>
+          </div>
+          <div>
+            <dt>Predicted son average</dt>
+            <dd id="read-son">70.7 in</dd>
+          </div>
+          <div class="wide">
+            <dt>Pull toward the generation mean</dt>
+            <dd id="read-pull">−1.3 in</dd>
+          </div>
+        </dl>
+        <p class="eq" id="predict-eq" aria-live="polite"></p>
+        <p class="sentence" id="predict-sentence"></p>
+        <dl class="readout" id="point-readout">
+          <div>
+            <dt>Selected father</dt>
+            <dd id="point-x">—</dd>
+          </div>
+          <div>
+            <dt>Selected son</dt>
+            <dd id="point-y">—</dd>
+          </div>
+          <div class="wide">
+            <dt>Residual, son minus predicted average</dt>
+            <dd id="point-e">No pair selected</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <details class="fold demo-card" data-teach="detail">
+      <summary>Standard deviations, covariance, and the slope</summary>
+      <dl class="moments">
+        <div>
+          <dt>SD of fathers</dt>
+          <dd id="stat-sdx">—</dd>
+        </div>
+        <div>
+          <dt>SD of sons</dt>
+          <dd id="stat-sdy">—</dd>
+        </div>
+        <div>
+          <dt>Covariance</dt>
+          <dd id="stat-cov">—</dd>
+        </div>
+        <div>
+          <dt>Correlation, r</dt>
+          <dd id="stat-r">—</dd>
+        </div>
+      </dl>
+      <p class="eq" id="slope-eq"></p>
+      <p id="slope-note"></p>
+    </details>
+    </section>
+
+    <section class="section-page section-block" id="panel-spread" role="tabpanel" aria-labelledby="tab-spread" data-section="spread" hidden>
+      <h2 id="spread-title">Why the spread stays put</h2>
+      <p class="caption" data-teach="detail">A son’s height is a heritable piece of his father’s deviation from 68.2 in, plus a fresh error. Across generations that pull and that error can cancel, so the spread stays put. Copy freezes every height. Unpulled adds the error and never pulls back, so the spread grows.</p>
+      <div class="pair">
+          <div class="controls demo-card spread-controls" data-teach="essential">
+            <p class="howto" data-teach="essential">Step through the generations. Compare the regression to the mean sample with Copy and with Unpulled.</p>
+            <div>
+              <span class="control-label" id="spread-label">Model</span>
+              <div class="demo-chip-group" role="group" aria-labelledby="spread-label">
+                <button type="button" class="demo-chip is-active" data-spread="sample" aria-pressed="true">Regression to the mean sample</button>
+                <button type="button" class="demo-chip" data-spread="copy" aria-pressed="false">Copy (Y = X)</button>
+                <button type="button" class="demo-chip" data-spread="unpulled" aria-pressed="false">Unpulled (Y = X + ε)</button>
+              </div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="demo-btn" id="next-gen">Next generation</button>
+              <button type="button" class="demo-btn" id="reset-gen">Reset</button>
+            </div>
+            <div>
+              <span class="control-label" id="gen-label">Generation</span>
+              <div class="demo-chip-group gen-row" id="gen-chips" role="group" aria-labelledby="gen-label"></div>
+            </div>
+            <p class="sentence" id="spread-sentence"></p>
+            <p class="eq" id="spread-eq"></p>
+            <div class="split" id="spread-split" aria-hidden="true"></div>
+          </div>
+          <div class="controls demo-card part-controls" data-teach="essential">
+            <p class="howto" data-teach="essential">Resample draws a new error for one son of a 73.0 in father.</p>
+            <div class="action-row">
+              <button type="button" class="demo-btn" id="resample-son">Resample one son</button>
+            </div>
+            <p class="sentence" id="part-sentence"></p>
+          </div>
+          <figure class="plot-card demo-card spread-plot" data-teach="essential">
+            <svg id="spread-plot" viewBox="0 0 680 340" role="img" aria-label="Height curve across generations, with a rug of 26 families colored by their generation-1 height."></svg>
+            <ul class="legend" aria-label="Family colors">
+              <li><span class="swatch short"></span> Generation 1 under 66.8 in</li>
+              <li><span class="swatch mid"></span> Generation 1 from 66.8 to 69.6 in</li>
+              <li><span class="swatch tall"></span> Generation 1 over 69.6 in</li>
+            </ul>
+          </figure>
+          <figure class="plot-card demo-card part-plot" data-teach="essential">
+            <svg id="part-plot" viewBox="0 0 460 210" role="img" aria-label="One tall father split into a heritable part and an error, the expected son, and one resampled son."></svg>
+          </figure>
+      </div>
+    </section>
+
+    <section class="section-page section-block" id="panel-units" role="tabpanel" aria-labelledby="tab-units" data-section="units" hidden>
+      <h2 id="units-title">Inches, centimetres, and z-scores</h2>
+      <p class="caption" data-teach="detail">The cloud is the teaching sample either way. In inches and centimetres the slope is a rate of centimetres per inch. In z-scores the slope is the <a href="covariance_and_correlation.html">correlation</a>.</p>
+      <div class="units-stack">
+      <div class="controls demo-card" data-teach="essential">
+        <p class="howto" data-teach="essential">Switch between the raw units and z-scores. The rise over the run is the slope.</p>
+        <div>
+          <span class="control-label" id="unit-label">Units</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="unit-label">
+            <button type="button" class="demo-chip is-active" id="unit-raw" aria-pressed="true">Inches and centimetres</button>
+            <button type="button" class="demo-chip" id="unit-z" aria-pressed="false">z-scores</button>
+          </div>
+        </div>
+        <p class="eq" id="units-eq"></p>
+        <p class="sentence" id="units-sentence"></p>
+      </div>
+      <figure class="plot-card demo-card" data-teach="essential">
+        <svg id="units-plot" viewBox="0 0 680 320" role="img" aria-label="The teaching sample in inches against centimetres, or in z-scores. A triangle shows the slope from the mean to one standard deviation above it."></svg>
+      </figure>
+      <div class="units-teach demo-card" data-teach="detail">
+        <p>A raw slope changes with the size and the spread of the two measurements, and the two directions are not the same number, so it cannot compare different units. For stature and the cubit (elbow to the tip of the middle finger), one unit of cubit went with about 2.5 units of stature, and one unit of stature with 0.26 units of cubit.</p>
+        <p>Galton rescaled each series by its probable error Q, from the median M at the quarterly divisions. The series are fairly symmetric, so half the deviations fall within Q of the centre. Cubit Q is 0.56 in (1.42 cm); stature Q is 1.75 in (4.44 cm). Both directions then gave 0.8. Pearson measured deviations from the mean in units of the standard deviation — a z-score, in later language — and used the <a href="covariance_and_correlation.html">product-moment correlation</a>. On a roughly normal cloud the two scalings agree. His value uses every point. Under that model the most probable r is <span id="pearson-r"></span>. Earlier calculations had used only part of the observations. In present use r runs from −1 to +1.</p>
+      </div>
+      <div class="refs demo-card" data-teach="detail">
+        <p>Galton (1888), <em>Co-relations and their Measurement, chiefly from Anthropometric Data</em>, Proceedings of the Royal Society of London, 45, 135–145.</p>
+        <p>Pearson (1896), <em>Mathematical Contributions to the Theory of Evolution. III. Regression, Heredity, and Panmixia</em>, Philosophical Transactions of the Royal Society of London A, 187, 253–318.</p>
+      </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MEAN = 68.2;
+      var SLOPE = 0.66;
+      var SD = 2.4;
+      var SAMPLE_N = 60;
+      var SEED = 5208;
+      var sdNoise = SD * Math.sqrt(1 - SLOPE * SLOPE);
+      var minVal = 60;
+      var maxVal = 76;
+      var maxGen = 6;
+
+      var ink = {
+        sample: statsViz.color("sample"),
+        explained: statsViz.color("explained"),
+        mean: statsViz.color("mean"),
+        median: statsViz.color("median"),
+        reference: statsViz.color("reference"),
+        residual: statsViz.color("residual"),
+        groupB: statsViz.color("group-b"),
+        groupC: statsViz.color("group-c"),
+        total: statsViz.color("total")
+      };
+
+      function mulberry32(seed) {
+        var a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = a + 0x6D2B79F5 | 0;
+          var t = Math.imul(a ^ a >>> 15, 1 | a);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+
+      function gaussian(rng) {
+        var u = 1 - rng();
+        var v = rng();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      }
+
+      function motionMs(ms) {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+        return ms;
+      }
+
+      function ease(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function inches(value, digits) {
+        var places = digits == null ? 1 : digits;
+        return value.toFixed(places) + " in";
+      }
+
+      function signedInches(value) {
+        var shown = Math.abs(value) < 0.05 ? 0 : value;
+        return (shown > 0 ? "+" : "") + shown.toFixed(1) + " in";
+      }
+
+      function typeset(el, tex) {
+        if (!el) return;
+        el.replaceChildren();
+        katex.render(tex, el, { throwOnError: false, displayMode: false });
+      }
+
+      function releasePress(button) {
+        if (!button) return;
+        if (typeof button.blur === "function") button.blur();
+        button.style.pointerEvents = "none";
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            button.style.pointerEvents = "";
+          });
+        });
+      }
+
+      function setPressed(button, on) {
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      function moments(list, yOf) {
+        var n = list.length;
+        var meanX = 0;
+        var meanY = 0;
+        var i;
+        for (i = 0; i < n; i++) {
+          meanX += list[i].x;
+          meanY += yOf(list[i]);
+        }
+        meanX /= n;
+        meanY /= n;
+        var vx = 0;
+        var vy = 0;
+        var c = 0;
+        for (i = 0; i < n; i++) {
+          var dx = list[i].x - meanX;
+          var dy = yOf(list[i]) - meanY;
+          vx += dx * dx;
+          vy += dy * dy;
+          c += dx * dy;
+        }
+        vx /= n;
+        vy /= n;
+        c /= n;
+        var sdX = Math.sqrt(vx);
+        var sdY = Math.sqrt(vy);
+        var r = sdX * sdY === 0 ? 0 : Math.max(-1, Math.min(1, c / (sdX * sdY)));
+        var b = sdX === 0 ? 0 : r * (sdY / sdX);
+        return { n: n, meanX: meanX, meanY: meanY, sdX: sdX, sdY: sdY, cov: c, r: r, b: b };
+      }
+
+      function buildSample(seed) {
+        var rng = mulberry32(seed);
+        var rows = [];
+        var guard = 0;
+        while (rows.length < SAMPLE_N && guard < 4000) {
+          guard += 1;
+          var father = MEAN + gaussian(rng) * SD;
+          var noise = gaussian(rng) * sdNoise;
+          var son = MEAN + SLOPE * (father - MEAN) + noise;
+          var unpulled = father + noise;
+          if (
+            father >= 61.2 && father <= 74.8 &&
+            son >= 61.2 && son <= 74.8 &&
+            unpulled >= minVal + 0.4 && unpulled <= maxVal - 0.4
+          ) {
+            rows.push({ x: father, yEmpirical: son, y: son });
+          }
+        }
+        return rows;
+      }
+
+      var points = buildSample(SEED);
+      var frozen = moments(points, function (p) { return p.yEmpirical; });
+
+      function predict(father, slope) {
+        return MEAN + slope * (father - MEAN);
+      }
+
+      function targetY(p, mode) {
+        if (mode === "sample") return p.yEmpirical;
+        if (mode === "copy") return p.x;
+        var residual = p.yEmpirical - predict(p.x, SLOPE);
+        return Math.max(minVal + 0.3, Math.min(maxVal - 0.3, p.x + residual));
+      }
+
+      var cloudMode = "sample";
+      var slopeNow = SLOPE;
+      var hoverIndex = null;
+      var pinnedIndex = null;
+      var animToken = 0;
+
+      var scatter = d3.select("#scatter-plot");
+      var sMargin = { top: 28, right: 52, bottom: 48, left: 62 };
+      var sWidth = 720;
+      var sHeight = 500;
+      var xScale = d3.scaleLinear().domain([minVal, maxVal]).range([sMargin.left, sWidth - sMargin.right]);
+      var yScale = d3.scaleLinear().domain([minVal, maxVal]).range([sHeight - sMargin.bottom, sMargin.top]);
+      var gridLayer = scatter.append("g");
+      var lineLayer = scatter.append("g");
+      var pointLayer = scatter.append("g");
+      var guideLayer = scatter.append("g").attr("pointer-events", "none");
+      var hoverLayer = scatter.append("g").attr("pointer-events", "none");
+
+      function drawGrid() {
+        var ticks = d3.range(minVal, maxVal + 0.1, 2);
+        ticks.forEach(function (tick) {
+          gridLayer.append("line")
+            .attr("x1", xScale(tick)).attr("x2", xScale(tick))
+            .attr("y1", sMargin.top).attr("y2", sHeight - sMargin.bottom)
+            .attr("stroke", "#e5e5e5").attr("stroke-width", 1);
+          gridLayer.append("line")
+            .attr("x1", sMargin.left).attr("x2", sWidth - sMargin.right)
+            .attr("y1", yScale(tick)).attr("y2", yScale(tick))
+            .attr("stroke", "#e5e5e5").attr("stroke-width", 1);
+          gridLayer.append("text")
+            .attr("x", xScale(tick)).attr("y", sHeight - sMargin.bottom + 18)
+            .attr("text-anchor", "middle").attr("font-size", 12).attr("fill", "#000000")
+            .text(String(tick));
+          gridLayer.append("text")
+            .attr("x", sMargin.left - 8).attr("y", yScale(tick) + 4)
+            .attr("text-anchor", "end").attr("font-size", 12).attr("fill", "#000000")
+            .text(String(tick));
+        });
+        gridLayer.append("line")
+          .attr("x1", xScale(MEAN)).attr("x2", xScale(MEAN))
+          .attr("y1", sMargin.top).attr("y2", sHeight - sMargin.bottom)
+          .attr("stroke", ink.reference).attr("stroke-width", 1.25).attr("stroke-dasharray", "4 3");
+        gridLayer.append("line")
+          .attr("x1", sMargin.left).attr("x2", sWidth - sMargin.right)
+          .attr("y1", yScale(MEAN)).attr("y2", yScale(MEAN))
+          .attr("stroke", ink.reference).attr("stroke-width", 1.25).attr("stroke-dasharray", "4 3");
+        gridLayer.append("text")
+          .attr("x", xScale(MEAN)).attr("y", sMargin.top - 8)
+          .attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 700).attr("fill", ink.reference)
+          .text("68.2 in");
+        gridLayer.append("line")
+          .attr("x1", sMargin.left).attr("x2", sWidth - sMargin.right)
+          .attr("y1", sHeight - sMargin.bottom).attr("y2", sHeight - sMargin.bottom)
+          .attr("stroke", "#000000").attr("stroke-width", 1.5);
+        gridLayer.append("line")
+          .attr("x1", sMargin.left).attr("x2", sMargin.left)
+          .attr("y1", sMargin.top).attr("y2", sHeight - sMargin.bottom)
+          .attr("stroke", "#000000").attr("stroke-width", 1.5);
+        gridLayer.append("text")
+          .attr("x", (sMargin.left + sWidth - sMargin.right) / 2).attr("y", sHeight - 12)
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .text("Father’s height (inches)");
+        gridLayer.append("text")
+          .attr("transform", "rotate(-90)")
+          .attr("x", -(sMargin.top + sHeight - sMargin.bottom) / 2).attr("y", 16)
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .text("Son’s height (inches)");
+        lineLayer.append("line").attr("class", "identity")
+          .attr("stroke", ink.median).attr("stroke-width", 2).attr("stroke-dasharray", "6 5");
+        lineLayer.append("line").attr("class", "fit")
+          .attr("stroke", ink.explained).attr("stroke-width", 2.5);
+      }
+
+      function activeIndex() {
+        return hoverIndex != null ? hoverIndex : pinnedIndex;
+      }
+
+      function paintPoints() {
+        var circles = pointLayer.selectAll("circle.pair").data(points);
+        circles.enter().append("circle")
+          .attr("class", "pair")
+          .attr("r", 5)
+          .attr("fill", ink.sample)
+          .attr("fill-opacity", 0.82)
+          .attr("stroke", "#ffffff")
+          .attr("stroke-width", 1)
+          .attr("tabindex", 0)
+          .attr("role", "button")
+          .style("cursor", "pointer")
+          .on("pointerenter", function (event, d) {
+            if (event.pointerType === "touch") return;
+            hoverIndex = points.indexOf(d);
+            paintHover();
+            paintReadout();
+          })
+          .on("pointerleave", function (event, d) {
+            if (event.pointerType === "touch") return;
+            if (hoverIndex === points.indexOf(d)) hoverIndex = null;
+            paintHover();
+            paintReadout();
+          })
+          .on("click", function (event, d) {
+            event.stopPropagation();
+            var index = points.indexOf(d);
+            pinnedIndex = pinnedIndex === index ? null : index;
+            hoverIndex = pinnedIndex;
+            paintHover();
+            paintReadout();
+          })
+          .on("keydown", function (event, d) {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            var index = points.indexOf(d);
+            pinnedIndex = pinnedIndex === index ? null : index;
+            hoverIndex = pinnedIndex;
+            paintHover();
+            paintReadout();
+          })
+          .merge(circles)
+          .attr("cx", function (d) { return xScale(d.x); })
+          .attr("cy", function (d) { return yScale(d.y); })
+          .attr("aria-label", function (d) {
+            return "Father " + d.x.toFixed(1) + " inches, son " + d.y.toFixed(1) + " inches";
+          });
+      }
+
+      function paintLines() {
+        lineLayer.select(".identity")
+          .attr("x1", xScale(minVal)).attr("y1", yScale(minVal))
+          .attr("x2", xScale(maxVal)).attr("y2", yScale(maxVal));
+        lineLayer.select(".fit")
+          .attr("x1", xScale(minVal)).attr("y1", yScale(predict(minVal, slopeNow)))
+          .attr("x2", xScale(maxVal)).attr("y2", yScale(predict(maxVal, slopeNow)));
+      }
+
+      function paintGuide() {
+        guideLayer.selectAll("*").remove();
+        var father = parseFloat(document.getElementById("father-height").value);
+        var son = predict(father, slopeNow);
+        var fx = xScale(father);
+        var sy = yScale(son);
+        var py = yScale(father);
+        guideLayer.append("line")
+          .attr("x1", fx).attr("x2", fx)
+          .attr("y1", sHeight - sMargin.bottom).attr("y2", Math.min(sy, py))
+          .attr("stroke", ink.mean).attr("stroke-width", 1.25).attr("stroke-dasharray", "4 3");
+        if (Math.abs(sy - py) > 2) {
+          guideLayer.append("line")
+            .attr("x1", fx).attr("x2", fx).attr("y1", py).attr("y2", sy)
+            .attr("stroke", ink.mean).attr("stroke-width", 3);
+        }
+        guideLayer.append("circle")
+          .attr("cx", fx).attr("cy", py).attr("r", 4.5)
+          .attr("fill", ink.median).attr("stroke", "#ffffff").attr("stroke-width", 1.25);
+        guideLayer.append("circle")
+          .attr("cx", fx).attr("cy", sy).attr("r", 7)
+          .attr("fill", ink.mean).attr("stroke", "#ffffff").attr("stroke-width", 1.75);
+      }
+
+      function paintHover() {
+        hoverLayer.selectAll("*").remove();
+        var index = activeIndex();
+        if (index == null || !points[index]) return;
+        var p = points[index];
+        var expected = predict(p.x, slopeNow);
+        var residual = p.y - expected;
+        if (Math.abs(residual) < 0.005) residual = 0;
+        var fx = xScale(p.x);
+        var sy = yScale(p.y);
+        var ey = yScale(expected);
+        var color = residual > 0 ? ink.groupB : (residual < 0 ? ink.residual : ink.median);
+        hoverLayer.append("line")
+          .attr("x1", fx).attr("x2", fx).attr("y1", sy).attr("y2", ey)
+          .attr("stroke", color).attr("stroke-width", 2.5);
+        hoverLayer.append("circle")
+          .attr("cx", fx).attr("cy", ey).attr("r", 4)
+          .attr("fill", ink.explained).attr("stroke", "#ffffff").attr("stroke-width", 1.25);
+        hoverLayer.append("circle")
+          .attr("cx", fx).attr("cy", sy).attr("r", 7)
+          .attr("fill", color).attr("stroke", "#ffffff").attr("stroke-width", 1.5);
+      }
+
+      function paintReadout() {
+        var father = parseFloat(document.getElementById("father-height").value);
+        var son = predict(father, slopeNow);
+        var pull = son - father;
+        document.getElementById("father-now").textContent = inches(father);
+        document.getElementById("read-father").textContent = inches(father);
+        document.getElementById("read-son").textContent = inches(son);
+        document.getElementById("read-pull").textContent = signedInches(pull);
+        var slider = document.getElementById("father-height");
+        slider.setAttribute("aria-valuenow", String(father));
+        slider.setAttribute("aria-valuetext", father.toFixed(1) + " inches");
+        var slopeText = Math.abs(slopeNow - 1) < 0.005 ? "1" : slopeNow.toFixed(2);
+        if (Math.abs(slopeNow - 1) < 0.005) {
+          typeset(document.getElementById("predict-eq"), "\\hat{Y} = X");
+        } else {
+          typeset(document.getElementById("predict-eq"), "\\hat{Y} = 68.2 + " + slopeText + "\\,(X - 68.2)");
+        }
+        var sentence;
+        var gap = Math.abs(father - son);
+        if (cloudMode === "copy") {
+          sentence = "Copy sets the son’s height equal to the father’s, so the pull toward 68.2 in is 0.";
+        } else if (cloudMode === "unpulled") {
+          sentence = "Unpulled keeps the sons’ average on the father’s height. The points still scatter around that height.";
+        } else if (Math.abs(father - MEAN) < 0.35) {
+          sentence = "This father is near 68.2 in, so the predicted son average is near 68.2 in as well.";
+        } else if (father > MEAN) {
+          sentence = "At " + inches(father) + ", the predicted son average is " + inches(son) + ", " + gap.toFixed(1) + " in closer to 68.2 in.";
+        } else {
+          sentence = "At " + inches(father) + ", the predicted son average is " + inches(son) + ", " + gap.toFixed(1) + " in closer to 68.2 in.";
+        }
+        document.getElementById("predict-sentence").textContent = sentence;
+
+        var index = activeIndex();
+        if (index == null || !points[index]) {
+          document.getElementById("point-x").textContent = "—";
+          document.getElementById("point-y").textContent = "—";
+          document.getElementById("point-e").textContent = "No pair selected";
+        } else {
+          var p = points[index];
+          var expected = predict(p.x, slopeNow);
+          var residual = p.y - expected;
+          if (Math.abs(residual) < 0.005) residual = 0;
+          document.getElementById("point-x").textContent = inches(p.x);
+          document.getElementById("point-y").textContent = inches(p.y);
+          document.getElementById("point-e").textContent = signedInches(residual);
+        }
+        paintMoments();
+      }
+
+      function paintMoments() {
+        var stats = moments(points, function (p) { return p.y; });
+        document.getElementById("stat-sdx").textContent = stats.sdX.toFixed(2) + " in";
+        document.getElementById("stat-sdy").textContent = stats.sdY.toFixed(2) + " in";
+        document.getElementById("stat-cov").textContent = stats.cov.toFixed(2);
+        document.getElementById("stat-r").textContent = stats.r.toFixed(2);
+        typeset(
+          document.getElementById("slope-eq"),
+          "b = r \\times (s_Y / s_X) = " + stats.r.toFixed(2) + " \\times (" + stats.sdY.toFixed(2) + " / " + stats.sdX.toFixed(2) + ") = " + stats.b.toFixed(2)
+        );
+        var note = "These moments use divisor N = " + stats.n + ", the same divisor in every term. ";
+        if (cloudMode === "sample") {
+          note += "The line on the chart is the teaching slope 0.66 through 68.2 in. This sample’s slope rounds to that same 0.66.";
+        } else if (cloudMode === "copy") {
+          note += "Copy puts every son on his father’s height, so the correlation is 1 and the slope is 1.";
+        } else {
+          note += "Unpulled keeps the average on the father’s height, so the slope is about 1 and the sons’ SD is wider.";
+        }
+        document.getElementById("slope-note").textContent = note;
+      }
+
+      function paintScatter() {
+        paintLines();
+        paintPoints();
+        paintGuide();
+        paintHover();
+        paintReadout();
+      }
+
+      function setCloud(mode, button) {
+        if (cloudMode === mode && animToken) return;
+        cloudMode = mode;
+        document.querySelectorAll("[data-cloud]").forEach(function (chip) {
+          setPressed(chip, chip.getAttribute("data-cloud") === mode);
+        });
+        var targetSlope = mode === "sample" ? SLOPE : 1;
+        points.forEach(function (p) {
+          p.yStart = p.y;
+          p.yTarget = targetY(p, mode);
+        });
+        var startSlope = slopeNow;
+        var token = ++animToken;
+        var ms = motionMs(620);
+        if (ms <= 0) {
+          slopeNow = targetSlope;
+          points.forEach(function (p) { p.y = p.yTarget; });
+          paintScatter();
+          return;
+        }
+        var t0 = performance.now();
+        function frame(now) {
+          if (token !== animToken) return;
+          var raw = Math.min(1, (now - t0) / ms);
+          var t = ease(raw);
+          slopeNow = startSlope + (targetSlope - startSlope) * t;
+          points.forEach(function (p) {
+            p.y = p.yStart + (p.yTarget - p.yStart) * t;
+          });
+          paintScatter();
+          if (raw < 1) requestAnimationFrame(frame);
+          else {
+            slopeNow = targetSlope;
+            points.forEach(function (p) { p.y = p.yTarget; });
+            paintScatter();
+          }
+        }
+        requestAnimationFrame(frame);
+        if (button) releasePress(button);
+      }
+
+      scatter.on("click", function () {
+        pinnedIndex = null;
+        hoverIndex = null;
+        paintHover();
+        paintReadout();
+      });
+
+      document.getElementById("father-height").addEventListener("input", function () {
+        paintGuide();
+        paintReadout();
+      });
+      document.querySelectorAll("[data-cloud]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          setCloud(chip.getAttribute("data-cloud"), chip);
+        });
+      });
+
+      var zSeeds = [
+        -2.07, -1.57, -1.30, -1.10, -0.94, -0.80, -0.67,
+        -0.56, -0.45, -0.34, -0.24, -0.15, -0.05,
+        0.05, 0.15, 0.24, 0.34, 0.45, 0.56,
+        0.67, 0.80, 0.94, 1.10, 1.30, 1.57, 2.07
+      ];
+
+      function buildLineages() {
+        var rng = mulberry32(SEED + 1);
+        var steps = [];
+        var g;
+        var i;
+        for (g = 0; g < maxGen - 1; g++) {
+          var raw = [];
+          var sum = 0;
+          for (i = 0; i < zSeeds.length; i++) {
+            var e = gaussian(rng) * sdNoise;
+            raw.push(e);
+            sum += e;
+          }
+          var avg = sum / zSeeds.length;
+          var centered = raw.map(function (value) { return value - avg; });
+          var empVar = centered.reduce(function (acc, value) { return acc + value * value; }, 0) / zSeeds.length;
+          var scale = empVar > 0 ? sdNoise / Math.sqrt(empVar) : 1;
+          steps.push(centered.map(function (value) { return value * scale; }));
+        }
+        return zSeeds.map(function (z, index) {
+          var h1 = MEAN + z * SD;
+          var samplePath = [h1];
+          var copyPath = [h1];
+          var unpulledPath = [h1];
+          for (var step = 1; step < maxGen; step++) {
+            var eps = steps[step - 1][index];
+            var prevSample = samplePath[step - 1];
+            var prevUnpulled = unpulledPath[step - 1];
+            samplePath.push(MEAN + SLOPE * (prevSample - MEAN) + eps);
+            copyPath.push(h1);
+            unpulledPath.push(prevUnpulled + eps);
+          }
+          return {
+            color: h1 < 66.8 ? ink.groupC : (h1 > 69.6 ? ink.groupB : ink.reference),
+            paths: { sample: samplePath, copy: copyPath, unpulled: unpulledPath }
+          };
+        });
+      }
+
+      var lineages = buildLineages();
+      var spreadMode = "sample";
+      var currentGen = 1;
+      var spreadToken = 0;
+      var spreadSvg = d3.select("#spread-plot");
+
+      function genSD(gen, mode) {
+        if (mode === "unpulled") return Math.sqrt(SD * SD + (gen - 1) * sdNoise * sdNoise);
+        return SD;
+      }
+
+      function meanShift(fromGen, toGen, mode) {
+        if (fromGen === toGen || mode === "copy") return 0;
+        var total = 0;
+        lineages.forEach(function (row) {
+          total += Math.abs(row.paths[mode][toGen - 1] - row.paths[mode][fromGen - 1]);
+        });
+        return total / lineages.length;
+      }
+
+      function drawSpread(sdDraw, positions) {
+        spreadSvg.selectAll("*").remove();
+        var minH = 52;
+        var maxH = 84.4;
+        var padL = 58;
+        var padR = 16;
+        var padT = 22;
+        var baseY = 176;
+        var width = 680 - padL - padR;
+        var xMap = d3.scaleLinear().domain([minH, maxH]).range([padL, padL + width]);
+        var peak = 1 / (SD * Math.sqrt(2 * Math.PI));
+        function densityY(xVal, sd) {
+          var z = (xVal - MEAN) / sd;
+          var dens = Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+          return baseY - (dens / (peak * 1.12)) * (baseY - padT);
+        }
+        function curve(sd) {
+          var data = [];
+          var steps = 110;
+          for (var i = 0; i <= steps; i++) {
+            var xVal = minH + (i / steps) * (maxH - minH);
+            data.push([xMap(xVal), densityY(xVal, sd)]);
+          }
+          return data;
+        }
+        var stroke = spreadMode === "sample" ? ink.explained : (spreadMode === "copy" ? ink.median : ink.residual);
+        var ref = d3.line()(curve(SD));
+        var current = curve(sdDraw);
+        var currentPath = d3.line()(current);
+        var fill = currentPath + " L " + xMap(maxH) + " " + baseY + " L " + xMap(minH) + " " + baseY + " Z";
+        var meanX = xMap(MEAN);
+        spreadSvg.append("line")
+          .attr("x1", meanX).attr("x2", meanX).attr("y1", padT).attr("y2", baseY)
+          .attr("stroke", ink.reference).attr("stroke-dasharray", "3 3");
+        spreadSvg.append("path").attr("d", ref).attr("fill", "none")
+          .attr("stroke", ink.reference).attr("stroke-width", 1.4).attr("stroke-dasharray", "5 4");
+        spreadSvg.append("path").attr("d", fill).attr("fill", stroke).attr("fill-opacity", 0.12);
+        spreadSvg.append("path").attr("d", currentPath).attr("fill", "none")
+          .attr("stroke", stroke).attr("stroke-width", 2.4);
+        var sdLeft = xMap(Math.max(minH, MEAN - sdDraw));
+        var sdRight = xMap(Math.min(maxH, MEAN + sdDraw));
+        var bracketY = baseY - 16;
+        spreadSvg.append("line")
+          .attr("x1", sdLeft).attr("x2", sdRight).attr("y1", bracketY).attr("y2", bracketY)
+          .attr("stroke", stroke).attr("stroke-width", 2);
+        spreadSvg.append("line")
+          .attr("x1", sdLeft).attr("x2", sdLeft).attr("y1", bracketY - 5).attr("y2", bracketY + 5)
+          .attr("stroke", stroke).attr("stroke-width", 2);
+        spreadSvg.append("line")
+          .attr("x1", sdRight).attr("x2", sdRight).attr("y1", bracketY - 5).attr("y2", bracketY + 5)
+          .attr("stroke", stroke).attr("stroke-width", 2);
+        spreadSvg.append("text")
+          .attr("x", meanX).attr("y", bracketY - 8)
+          .attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 700).attr("fill", stroke)
+          .text("±1 SD, " + sdDraw.toFixed(2) + " in");
+        spreadSvg.append("line")
+          .attr("x1", padL).attr("x2", padL + width).attr("y1", baseY).attr("y2", baseY)
+          .attr("stroke", "#000000").attr("stroke-width", 1.4);
+        [56, 64, 72, 80].forEach(function (tick) {
+          spreadSvg.append("text")
+            .attr("x", xMap(tick)).attr("y", baseY + 16)
+            .attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#000000")
+            .text(String(tick));
+        });
+        spreadSvg.append("text")
+          .attr("x", meanX).attr("y", baseY + 16)
+          .attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 700).attr("fill", ink.reference)
+          .text("68.2");
+        spreadSvg.append("text")
+          .attr("x", padL + width / 2).attr("y", 332)
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .text("Height (inches)");
+
+        var rugTop = 214;
+        spreadSvg.append("text")
+          .attr("x", padL - 8).attr("y", rugTop + 16)
+          .attr("text-anchor", "end").attr("font-size", 11).attr("fill", ink.reference)
+          .text("Gen 1");
+        spreadSvg.append("text")
+          .attr("x", padL - 8).attr("y", rugTop + 48)
+          .attr("text-anchor", "end").attr("font-size", 11).attr("font-weight", 700).attr("fill", stroke)
+          .text("Gen " + currentGen);
+        lineages.forEach(function (row, index) {
+          var x0 = xMap(Math.max(minH, Math.min(maxH, row.paths.copy[0])));
+          var x1 = xMap(Math.max(minH, Math.min(maxH, positions[index])));
+          spreadSvg.append("line")
+            .attr("x1", x0).attr("x2", x0).attr("y1", rugTop + 4).attr("y2", rugTop + 22)
+            .attr("stroke", row.color).attr("stroke-width", 2.4).attr("stroke-linecap", "round").attr("opacity", 0.4);
+          spreadSvg.append("line")
+            .attr("x1", x1).attr("x2", x1).attr("y1", rugTop + 32).attr("y2", rugTop + 56)
+            .attr("stroke", row.color).attr("stroke-width", 3.2).attr("stroke-linecap", "round");
+        });
+        spreadSvg.append("line")
+          .attr("x1", meanX).attr("x2", meanX).attr("y1", rugTop).attr("y2", rugTop + 60)
+          .attr("stroke", ink.reference).attr("stroke-dasharray", "3 3");
+      }
+
+      function updateSpreadText(sdDraw, fromGen) {
+        var shift = meanShift(fromGen, currentGen, spreadMode);
+        var sentence = document.getElementById("spread-sentence");
+        var passed = SLOPE * SLOPE;
+        var fresh = 1 - passed;
+        var split = document.getElementById("spread-split");
+        split.replaceChildren();
+        function seg(share, color) {
+          var node = document.createElement("span");
+          node.style.width = Math.max(0, share * 100) + "%";
+          node.style.background = color;
+          split.appendChild(node);
+        }
+        if (spreadMode === "sample") {
+          var move = shift < 0.005 ? "" : " Mean absolute move this step is " + shift.toFixed(2) + " in.";
+          sentence.textContent = "Generation " + currentGen + " of " + maxGen + ". The SD stays " + sdDraw.toFixed(2) + " in." + move;
+          typeset(document.getElementById("spread-eq"), "\\mathrm{Var}(Y) = " + passed.toFixed(2) + "\\,\\mathrm{Var}(X) + " + fresh.toFixed(2) + "\\,\\mathrm{Var}(\\varepsilon)");
+          seg(passed, ink.explained);
+          seg(fresh, ink.groupB);
+        } else if (spreadMode === "copy") {
+          sentence.textContent = "Generation " + currentGen + " of " + maxGen + ". Copy keeps every height, so the SD stays " + sdDraw.toFixed(2) + " in and the move is 0.";
+          typeset(document.getElementById("spread-eq"), "\\mathrm{Var}(Y) = \\mathrm{Var}(X)");
+          seg(1, ink.median);
+        } else {
+          var ratio = (sdDraw * sdDraw) / (SD * SD);
+          var baseShare = 1 / ratio;
+          sentence.textContent = "Generation " + currentGen + " of " + maxGen + ". The SD is " + sdDraw.toFixed(2) + " in, " + Math.round(ratio * 100) + "% of generation 1. Mean absolute move this step is " + shift.toFixed(2) + " in.";
+          typeset(document.getElementById("spread-eq"), "\\text{Var(generation " + currentGen + ")} = " + ratio.toFixed(2) + " \\times \\text{Var(generation 1)}");
+          seg(baseShare, ink.explained);
+          seg(1 - baseShare, ink.residual);
+        }
+        document.querySelectorAll("#gen-chips .demo-chip").forEach(function (chip) {
+          setPressed(chip, Number(chip.getAttribute("data-gen")) === currentGen);
+        });
+        var next = document.getElementById("next-gen");
+        next.textContent = currentGen >= maxGen ? "Back to generation 1" : "Next generation";
+      }
+
+      function renderSpread(fromGen, animate) {
+        var token = ++spreadToken;
+        var startSD = genSD(fromGen, spreadMode);
+        var targetSD = genSD(currentGen, spreadMode);
+        var startPos = lineages.map(function (row) { return row.paths[spreadMode][fromGen - 1]; });
+        var targetPos = lineages.map(function (row) { return row.paths[spreadMode][currentGen - 1]; });
+        updateSpreadText(targetSD, fromGen);
+        var ms = animate ? motionMs(480) : 0;
+        if (ms <= 0 || fromGen === currentGen) {
+          drawSpread(targetSD, targetPos);
+          return;
+        }
+        var t0 = performance.now();
+        function frame(now) {
+          if (token !== spreadToken) return;
+          var raw = Math.min(1, (now - t0) / ms);
+          var t = ease(raw);
+          var sdDraw = startSD + (targetSD - startSD) * t;
+          var positions = startPos.map(function (start, index) {
+            return start + (targetPos[index] - start) * t;
+          });
+          drawSpread(sdDraw, positions);
+          if (raw < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function setSpread(mode) {
+        spreadMode = mode;
+        document.querySelectorAll("[data-spread]").forEach(function (chip) {
+          setPressed(chip, chip.getAttribute("data-spread") === mode);
+        });
+        currentGen = 1;
+        renderSpread(1, false);
+      }
+
+      var genHost = document.getElementById("gen-chips");
+      for (var gen = 1; gen <= maxGen; gen++) {
+        var genButton = document.createElement("button");
+        genButton.type = "button";
+        genButton.className = "demo-chip" + (gen === 1 ? " is-active" : "");
+        genButton.setAttribute("data-gen", String(gen));
+        genButton.setAttribute("aria-pressed", gen === 1 ? "true" : "false");
+        genButton.setAttribute("aria-label", "Generation " + gen);
+        genButton.textContent = String(gen);
+        genButton.addEventListener("click", function (event) {
+          var target = Number(event.currentTarget.getAttribute("data-gen"));
+          if (target === currentGen) {
+            releasePress(event.currentTarget);
+            return;
+          }
+          var from = currentGen;
+          currentGen = target;
+          renderSpread(from, true);
+        });
+        genHost.appendChild(genButton);
+      }
+      document.querySelectorAll("[data-spread]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          setSpread(chip.getAttribute("data-spread"));
+        });
+      });
+      document.getElementById("next-gen").addEventListener("click", function (event) {
+        if (currentGen >= maxGen) {
+          currentGen = 1;
+          renderSpread(1, false);
+        } else {
+          var from = currentGen;
+          currentGen += 1;
+          renderSpread(from, true);
+        }
+        releasePress(event.currentTarget);
+      });
+      document.getElementById("reset-gen").addEventListener("click", function (event) {
+        currentGen = 1;
+        renderSpread(1, false);
+        releasePress(event.currentTarget);
+      });
+
+      var partSvg = d3.select("#part-plot");
+      var sonResidual = -0.9;
+      var partRng = mulberry32(SEED + 17);
+
+      function drawPart() {
+        partSvg.selectAll("*").remove();
+        var minH = 62;
+        var maxH = 76;
+        var left = 148;
+        var right = 16;
+        var width = 460 - left - right;
+        var xMap = d3.scaleLinear().domain([minH, maxH]).range([left, left + width]);
+        var fatherH = 73;
+        var heritable = SLOPE * (fatherH - MEAN);
+        var expected = MEAN + heritable;
+        var clamped = Math.max(minH + 0.4 - expected, Math.min(maxH - 0.4 - expected, sonResidual));
+        if (Math.abs(clamped) < 0.005) clamped = 0;
+        var simSon = expected + clamped;
+        [64, 66, 68, 70, 72, 74].forEach(function (tick) {
+          partSvg.append("line")
+            .attr("x1", xMap(tick)).attr("x2", xMap(tick)).attr("y1", 16).attr("y2", 168)
+            .attr("stroke", "#e5e5e5");
+          partSvg.append("text")
+            .attr("x", xMap(tick)).attr("y", 186)
+            .attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#000000")
+            .text(String(tick));
+        });
+        partSvg.append("line")
+          .attr("x1", xMap(MEAN)).attr("x2", xMap(MEAN)).attr("y1", 12).attr("y2", 172)
+          .attr("stroke", ink.reference).attr("stroke-dasharray", "4 3");
+        partSvg.append("text")
+          .attr("x", xMap(MEAN)).attr("y", 12)
+          .attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 700).attr("fill", ink.reference)
+          .text("68.2 in");
+        var rows = [
+          { label: "Father, 73.0 in", y: 28 },
+          { label: "Expected son", y: 78 },
+          { label: "One son, " + simSon.toFixed(1) + " in", y: 128 }
+        ];
+        rows.forEach(function (row) {
+          partSvg.append("text")
+            .attr("x", left - 8).attr("y", row.y + 16)
+            .attr("text-anchor", "end").attr("font-size", 12).attr("font-weight", 700).attr("fill", "#000000")
+            .text(row.label);
+        });
+        var meanX = xMap(MEAN);
+        var heritX = xMap(expected);
+        var fatherX = xMap(fatherH);
+        partSvg.append("rect").attr("x", meanX).attr("y", rows[0].y).attr("width", heritX - meanX).attr("height", 22).attr("fill", ink.explained);
+        partSvg.append("rect").attr("x", heritX).attr("y", rows[0].y).attr("width", fatherX - heritX).attr("height", 22).attr("fill", ink.groupB);
+        partSvg.append("rect").attr("x", meanX).attr("y", rows[1].y).attr("width", heritX - meanX).attr("height", 22).attr("fill", ink.explained);
+        var simX = xMap(simSon);
+        partSvg.append("rect").attr("x", meanX).attr("y", rows[2].y).attr("width", heritX - meanX).attr("height", 22).attr("fill", ink.explained).attr("fill-opacity", 0.35);
+        partSvg.append("rect")
+          .attr("x", Math.min(heritX, simX)).attr("y", rows[2].y + 4)
+          .attr("width", Math.max(2, Math.abs(simX - heritX))).attr("height", 14)
+          .attr("fill", clamped >= 0 ? ink.groupB : ink.residual);
+        partSvg.append("circle")
+          .attr("cx", simX).attr("cy", rows[2].y + 11).attr("r", 4.5)
+          .attr("fill", ink.total).attr("stroke", "#ffffff").attr("stroke-width", 1.25);
+        partSvg.append("text")
+          .attr("x", (left + 460) / 2).attr("y", 204)
+          .attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 700).attr("fill", "#000000")
+          .text("Height (inches)");
+        var sign = clamped > 0 ? "+" : "";
+        document.getElementById("part-sentence").textContent =
+          "The heritable part is " + heritable.toFixed(1) + " in of the father’s " + (fatherH - MEAN).toFixed(1) + " in deviation. This son’s fresh error is " + sign + clamped.toFixed(2) + " in, so his height is " + simSon.toFixed(1) + " in.";
+      }
+
+      document.getElementById("resample-son").addEventListener("click", function (event) {
+        sonResidual = gaussian(partRng) * sdNoise;
+        drawPart();
+        releasePress(event.currentTarget);
+      });
+
+      var unitMode = "raw";
+      var unitsSvg = d3.select("#units-plot");
+
+      function drawUnits() {
+        unitsSvg.selectAll("*").remove();
+        var padL = 78;
+        var padR = 28;
+        var padT = 18;
+        var padB = 46;
+        var plotW = 680 - padL - padR;
+        var plotH = 320 - padT - padB;
+        var zMin = -2.8;
+        var zMax = 2.8;
+        var mapX = d3.scaleLinear().domain([zMin, zMax]).range([padL, padL + plotW]);
+        var mapY = d3.scaleLinear().domain([zMin, zMax]).range([padT + plotH, padT]);
+        [-2, -1, 0, 1, 2].forEach(function (z) {
+          var zero = z === 0;
+          unitsSvg.append("line")
+            .attr("x1", mapX(z)).attr("x2", mapX(z)).attr("y1", padT).attr("y2", padT + plotH)
+            .attr("stroke", zero ? ink.reference : "#e5e5e5")
+            .attr("stroke-dasharray", zero ? "4 3" : null);
+          unitsSvg.append("line")
+            .attr("x1", padL).attr("x2", padL + plotW).attr("y1", mapY(z)).attr("y2", mapY(z))
+            .attr("stroke", zero ? ink.reference : "#e5e5e5")
+            .attr("stroke-dasharray", zero ? "4 3" : null);
+          var xLbl = unitMode === "raw"
+            ? (frozen.meanX + z * frozen.sdX).toFixed(1)
+            : (z > 0 ? "+" : "") + z + (z === 0 ? "" : " SD");
+          var yLbl = unitMode === "raw"
+            ? ((frozen.meanY + z * frozen.sdY) * 2.54).toFixed(0)
+            : (z > 0 ? "+" : "") + z + (z === 0 ? "" : " SD");
+          unitsSvg.append("text")
+            .attr("x", mapX(z)).attr("y", padT + plotH + 16)
+            .attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#000000")
+            .text(xLbl);
+          unitsSvg.append("text")
+            .attr("x", padL - 8).attr("y", mapY(z) + 4)
+            .attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#000000")
+            .text(yLbl);
+        });
+        unitsSvg.append("line")
+          .attr("x1", padL).attr("x2", padL + plotW).attr("y1", padT + plotH).attr("y2", padT + plotH)
+          .attr("stroke", "#000000");
+        unitsSvg.append("line")
+          .attr("x1", padL).attr("x2", padL).attr("y1", padT).attr("y2", padT + plotH)
+          .attr("stroke", "#000000");
+        points.forEach(function (p) {
+          var zx = (p.x - frozen.meanX) / frozen.sdX;
+          var zy = (p.yEmpirical - frozen.meanY) / frozen.sdY;
+          if (zx < zMin || zx > zMax || zy < zMin || zy > zMax) return;
+          unitsSvg.append("circle")
+            .attr("cx", mapX(zx)).attr("cy", mapY(zy)).attr("r", 3.4)
+            .attr("fill", ink.sample).attr("fill-opacity", 0.55);
+        });
+        unitsSvg.append("line")
+          .attr("x1", mapX(zMin)).attr("y1", mapY(frozen.r * zMin))
+          .attr("x2", mapX(zMax)).attr("y2", mapY(frozen.r * zMax))
+          .attr("stroke", ink.explained).attr("stroke-width", 2.4);
+        var x0 = mapX(0);
+        var y0 = mapY(0);
+        var x1 = mapX(1);
+        var y1 = mapY(frozen.r);
+        unitsSvg.append("line")
+          .attr("x1", x0).attr("x2", x1).attr("y1", y0).attr("y2", y0)
+          .attr("stroke", ink.mean).attr("stroke-width", 2).attr("stroke-dasharray", "3 2");
+        unitsSvg.append("line")
+          .attr("x1", x1).attr("x2", x1).attr("y1", y0).attr("y2", y1)
+          .attr("stroke", ink.mean).attr("stroke-width", 2);
+        var runTxt = unitMode === "raw" ? "+" + frozen.sdX.toFixed(1) + " in" : "+1 SD";
+        var riseCm = frozen.r * frozen.sdY * 2.54;
+        var riseTxt = unitMode === "raw" ? "+" + riseCm.toFixed(1) + " cm" : "+" + frozen.r.toFixed(2) + " SD";
+        unitsSvg.append("text")
+          .attr("x", (x0 + x1) / 2).attr("y", y0 + 16)
+          .attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 700).attr("fill", ink.mean)
+          .text(runTxt);
+        unitsSvg.append("text")
+          .attr("x", x1 + 8).attr("y", (y0 + y1) / 2)
+          .attr("font-size", 12).attr("font-weight", 700).attr("fill", ink.mean)
+          .text(riseTxt);
+        var xTitle = unitMode === "raw" ? "Father’s height (inches)" : "Father’s height (z-score)";
+        var yTitle = unitMode === "raw" ? "Son’s height (centimetres)" : "Son’s height (z-score)";
+        unitsSvg.append("text")
+          .attr("x", padL + plotW / 2).attr("y", 308)
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .text(xTitle);
+        unitsSvg.append("text")
+          .attr("transform", "rotate(-90)")
+          .attr("x", -(padT + plotH / 2)).attr("y", 16)
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .text(yTitle);
+        var rawSlope = frozen.r * (frozen.sdY * 2.54) / frozen.sdX;
+        if (unitMode === "raw") {
+          typeset(document.getElementById("units-eq"), "\\text{slope} = " + rawSlope.toFixed(2) + "\\text{ cm per inch}");
+          document.getElementById("units-sentence").textContent =
+            "The origin is the sample mean, " + frozen.meanX.toFixed(1) + " in and " + (frozen.meanY * 2.54).toFixed(1) + " cm. A one-SD step in the father’s height is " + riseCm.toFixed(1) + " cm in the son’s average.";
+        } else {
+          typeset(document.getElementById("units-eq"), "\\text{standardized slope} = r = " + frozen.r.toFixed(2));
+          document.getElementById("units-sentence").textContent =
+            "The origin is 0 SD on both axes. One standard deviation in the father’s height goes with " + frozen.r.toFixed(2) + " standard deviations in the son’s average, which is r.";
+        }
+      }
+
+      function setUnits(mode) {
+        unitMode = mode;
+        setPressed(document.getElementById("unit-raw"), mode === "raw");
+        setPressed(document.getElementById("unit-z"), mode === "z");
+        drawUnits();
+      }
+
+      document.getElementById("unit-raw").addEventListener("click", function () { setUnits("raw"); });
+      document.getElementById("unit-z").addEventListener("click", function () { setUnits("z"); });
+
+      function paintSpreadNow() {
+        var sdDraw = genSD(currentGen, spreadMode);
+        var positions = lineages.map(function (row) {
+          return row.paths[spreadMode][currentGen - 1];
+        });
+        drawSpread(sdDraw, positions);
+      }
+
+      function showSection(name) {
+        document.querySelectorAll(".section-page").forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-section") !== name;
+        });
+        document.querySelectorAll("[data-section-tab]").forEach(function (tab) {
+          var on = tab.getAttribute("data-section-tab") === name;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
+        });
+        window.requestAnimationFrame(function () {
+          if (name === "cloud") paintScatter();
+          if (name === "spread") {
+            paintSpreadNow();
+            drawPart();
+          }
+          if (name === "units") drawUnits();
+        });
+      }
+
+      var sectionTabs = document.querySelectorAll("[data-section-tab]");
+      sectionTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          showSection(tab.getAttribute("data-section-tab"));
+        });
+        tab.addEventListener("keydown", function (event) {
+          var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          var list = Array.prototype.slice.call(sectionTabs);
+          var index = list.indexOf(tab);
+          if (event.key === "Home") index = 0;
+          else if (event.key === "End") index = list.length - 1;
+          else if (event.key === "ArrowRight") index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          list[index].focus();
+          showSection(list[index].getAttribute("data-section-tab"));
+        });
+      });
+
+      typeset(document.getElementById("pearson-r"), "S(xy)/(n\\sigma_1\\sigma_2)");
+
+      drawGrid();
+      paintScatter();
+      renderSpread(1, false);
+      drawPart();
+      drawUnits();
+    })();
+  </script>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>

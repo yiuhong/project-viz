@@ -182,6 +182,86 @@
     outline-offset: 3px;
 }
 
+/* Section pages. A light rail with rectangular tabs on a shared baseline.
+   A 1px bar sits only between neighbouring tabs. The selected tab stays
+   black on hover and focus. See docs/button-conventions.md. */
+.demo-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0;
+    margin: 0 0 12px;
+    padding: 8px 10px 0;
+    border: 0;
+    border-bottom: 1px solid #000000;
+    background: #f6f6f6;
+}
+
+.demo-tab {
+    appearance: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 -1px;
+    padding: 0.55em 0.9em;
+    border: 1px solid transparent;
+    border-bottom: 1px solid #000000;
+    border-radius: 0;
+    background: transparent;
+    color: #000000;
+    box-shadow: none;
+    font-family: var(--demo-font);
+    font-size: 0.82rem;
+    font-weight: bold;
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.demo-tab:not(:last-child) {
+    margin-right: 21px;
+}
+
+.demo-tab:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 0.4em;
+    bottom: 0.45em;
+    left: calc(100% + 10px);
+    width: 1px;
+    background: #000000;
+    pointer-events: none;
+}
+
+.demo-tab:hover {
+    background: #000000;
+    color: #ffffff;
+    border-color: transparent;
+    border-bottom-color: #000000;
+}
+
+.demo-tab[aria-selected="true"],
+.demo-tab[aria-selected="true"]:hover,
+.demo-tab[aria-selected="true"]:focus,
+.demo-tab[aria-selected="true"]:focus-visible {
+    background: #000000;
+    color: #ffffff;
+    border-color: transparent;
+    border-bottom-color: #000000;
+}
+
+.demo-tab:focus {
+    outline: none;
+}
+
+.demo-tab:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 3px;
+}
+
 .demo-chip-group {
     display: flex;
     flex-wrap: wrap;
