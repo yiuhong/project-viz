@@ -122,7 +122,9 @@ function sliceInner(html, node) {
 
 /* Book view and the PDF share the chapter HTML. A span.book-only
    stays on the website. A span.pdf-only is the wording this PDF
-   prints in its place. Book view hides that span. */
+   prints in its place. Book view hides that span.
+   A direct child marked book-only, including the introduction
+   cover thumbnail, is website chrome and is not printed. */
 function forPrint(html) {
     return html
         .replace(/<span\b[^>]*\bclass="book-only"[^>]*>[\s\S]*?<\/span>/g, "")
@@ -363,10 +365,15 @@ function findArticle(html) {
     return findDescendant(htmlNode, (node) => node.tag === "article" && classes(node).has("book-doc"));
 }
 
+function skipWebOnly(node, cls) {
+    return cls.has("book-cover-thumb") || (node.tag === "span" && cls.has("book-only"));
+}
+
 function walkChildren(nodes, ctx, blocks, figures, extras) {
     for (const node of nodes || []) {
         if (node.text) continue;
         const cls = classes(node);
+        if (skipWebOnly(node, cls)) continue;
         if (node.tag === "a" && cls.has("book-selftest")) continue;
         if (node.tag === "script" || node.tag === "button" || node.tag === "svg") continue;
         if (node.tag === "section" && cls.has("viz-pane")) continue;
@@ -421,6 +428,7 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
     for (const node of nodes || []) {
         if (node.text) continue;
         const cls = classes(node);
+        if (skipWebOnly(node, cls)) continue;
         if (node.tag === "a" && cls.has("book-selftest")) continue;
         if (node.tag === "script" || node.tag === "button" || node.tag === "svg") continue;
         if (node.tag === "section" && cls.has("viz-pane")) continue;
@@ -1439,6 +1447,9 @@ function assertPdfIntroduction(blocks) {
     if (!text.includes(lookLine)) throw new Error("PDF introduction does not use the Look convention");
     if (text.includes("Try this")) throw new Error("PDF introduction still names Try this");
     if (/book-only|pdf-only/.test(para.html)) throw new Error("A medium span leaked into the PDF introduction");
+    if (blocks.some((block) => /book-cover-thumb|cover-6x9/.test(block.html || ""))) {
+        throw new Error("The website cover thumbnail leaked into the PDF");
+    }
 }
 
 async function main() {

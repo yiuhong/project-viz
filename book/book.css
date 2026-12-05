@@ -14,7 +14,8 @@
  */
 
 /* The PDF builder prints span.pdf-only and drops span.book-only.
-   hidden already keeps the PDF sentence off this page. */
+   hidden already keeps the PDF sentence off this page.
+   The introduction cover is that book-only span. It is not printed. */
 .pdf-only {
     display: none;
 }
@@ -313,6 +314,66 @@ body.book-page #footer a.book-pdf-link .book-pdf-icon {
     font-size: 1.35rem;
     letter-spacing: -0.02em;
     line-height: 1.25;
+}
+
+/* The cover sits with the heading. The paragraphs take the full
+   column under that row, so the thumb is not in the prose.
+   6rem by 9rem keeps the 6×9 cover small on the sheet. */
+.book-doc > header#introduction {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 1.05rem;
+    align-items: center;
+}
+
+.book-doc > header#introduction > h1 {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+}
+
+.book-doc > header#introduction > span.book-only {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.book-doc > header#introduction > p {
+    grid-column: 1 / -1;
+}
+
+.book-doc > header#introduction > p:first-of-type {
+    margin-top: 0.7rem;
+}
+
+a.book-cover-thumb {
+    display: block;
+    width: 6rem;
+    line-height: 0;
+    border-bottom: 0;
+}
+
+a.book-cover-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 6 / 9;
+    border: 1px solid #000000;
+}
+
+a.book-cover-thumb:hover,
+a.book-cover-thumb:focus,
+a.book-cover-thumb:focus-visible {
+    border-bottom: 0;
+    color: #000000;
+}
+
+a.book-cover-thumb:focus {
+    outline: none;
+}
+
+a.book-cover-thumb:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 3px;
 }
 
 .book-doc [data-book-section] {
