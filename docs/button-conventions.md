@@ -48,6 +48,8 @@ Neighbouring panels and cards do not touch. Leave a clear, consistent gap betwee
 
 Do not pack too many words into one panel. Keep the copy concise. If the text is long, split it across panels or shorten it, rather than a dense wall of words or a scrolling panel. Do not invent copy. Do not drop a sourced teaching note. It may be split into more than one panel, or tightened. A formula may still scroll locally so the page stays free of a horizontal scrollbar.
 
+When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one.
+
 [Chrome](../CONTRIBUTING.md#chrome) is the same rule. Apply it on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
 ## Teach and Learn

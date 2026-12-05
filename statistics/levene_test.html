@@ -411,6 +411,16 @@
       font-weight: bold;
     }
 
+    .refs h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+
+    .refs p {
+      margin: 0;
+    }
+
     .fold-body {
       padding-top: 8px;
     }
@@ -611,7 +621,7 @@
       </div>
     </div>
 
-    <section class="readout demo-card" data-teach="essential" aria-label="ANOVA on the distances">
+    <section class="readout demo-card" id="anova-readout" data-teach="essential" aria-label="ANOVA on the distances">
       <h2>ANOVA on Z</h2>
       <p class="eq" id="eq"></p>
       <div class="compare" id="compare"></div>
@@ -625,65 +635,19 @@
     </section>
 
     <div class="notes" id="source-notes">
-      <details class="fold demo-card" data-teach="detail">
+      <details class="fold demo-card" id="fold-f" data-teach="detail">
         <summary>The F ratio</summary>
         <div class="fold-body">
           <p>The NIST/SEMATECH e-Handbook, §1.3.5.10, defines Levene’s test as a one-way ANOVA on distances from a center of each group. The three centers it prints are absolute deviations: the group mean, the group median, and the 10% trimmed mean. With $Z_{ij}$ those distances, group size $n_i$, $k$ groups, and $N$ scores,</p>
           <p>$$W=\dfrac{N-k}{k-1}\dfrac{\sum_i n_i(\bar Z_{i\cdot}-\bar Z_{\cdot\cdot})^2}{\sum_i\sum_j(Z_{ij}-\bar Z_{i\cdot})^2}.$$</p>
           <p>That is $\mathrm{MS}_{\mathrm{between}}(Z)/\mathrm{MS}_{\mathrm{within}}(Z)$, on $k-1$ and $N-k$ degrees of freedom. The handbook rejects equal variances when $W$ exceeds the upper critical value of that F. The p-value on this page is that upper tail, computed from the regularized incomplete beta.</p>
+          <p>The 10% trimmed mean on this page drops the lowest and the highest $\lfloor 0.1n\rfloor$ scores in the group, then averages the rest. Dimmed points are left out of the center. They still enter $Z$. For $n&lt;10$, nothing is dropped, so the trimmed mean is the mean.</p>
         </div>
       </details>
-      <details class="fold demo-card" data-teach="detail">
-        <summary>Centers</summary>
-        <div class="fold-body">
-          <p>The same section says Levene’s 1960 paper proposed the mean only, and that Brown and Forsythe (1974) added the median and the trimmed mean. Its summary of their Monte Carlo: the trimmed mean did best for a Cauchy sample, the median for a chi-square on 4 degrees of freedom, and the mean had the best power for symmetric, moderate tails. The robustness view here draws normal, lognormal, and $t$ on 3 degrees of freedom. Those are not the laws in that summary.</p>
-        </div>
-      </details>
-      <details class="fold demo-card" data-teach="detail">
-        <summary>The 10% trimmed mean</summary>
-        <div class="fold-body">
-          <p>The 10% trimmed mean on this page drops the lowest and the highest $\lfloor 0.1n\rfloor$ scores in the group, then averages the rest. Dimmed points are left out of the center. They still enter $Z$. For $n&lt;10$, nothing is dropped, so the trimmed mean is the mean. SciPy 1.18’s levene defaults the trim proportion to 0.05, a different cut. An even group takes the average of the two middle scores as the median, the estimator Gastwirth, Gel, and Miao (2009) describe.</p>
-        </div>
-      </details>
-      <details class="fold demo-card" data-teach="detail">
-        <summary>Squared deviations</summary>
-        <div class="fold-body">
-          <p>Squared deviations use $Z_{ij}=(Y_{ij}-\hat\theta_i)^2$. Gastwirth, Gel, and Miao (2009, arXiv:1010.0308) write that Levene considered both the absolute deviation and the square, and that the test he proposed is the ANOVA on the absolute deviations. NIST prints only the absolute form. The squared chip is that comparison, not the statistic in the handbook.</p>
-        </div>
-      </details>
-      <details class="fold demo-card" data-teach="detail">
-        <summary>W is not exactly an F</summary>
-        <div class="fold-body">
-          <p>The distances are not normal, and they are not independent inside a group, so $W$ is not exactly an F variate. Gastwirth, Gel, and Miao say Levene’s simulations supported the usual critical values at 0.01 and 0.05. This page uses that reference.</p>
-        </div>
-      </details>
-      <details class="fold demo-card" data-teach="detail">
-        <summary>The usual next analysis</summary>
-        <div class="fold-body">
-          <p>The line under the table is the classroom step at $\alpha=.05$. Above .05, the usual next analysis is the standard ANOVA or Student’s $t$. At or below .05, it is Welch’s. Gastwirth, Gel, and Miao recommend Welch’s ANOVA for general use, because the loss of power when the variances really are equal is small. If a Levene-type test is used as a gate, they put its level at about 15% to 25%, not 5%. They cite Welch (1951) for several means. With two groups that procedure is the Welch two-sample $t$ (Welch, 1938). Those two papers were not read for this page. The wording is theirs.</p>
-        </div>
-      </details>
-      <details class="fold demo-card" data-teach="detail">
-        <summary>Deviations from the sample mean sum to 0</summary>
-        <div class="fold-body">
-          <p>Deviations from the sample mean sum to 0, so an ANOVA on the signed deviations has $F=0$. Shifting a whole group does not change $Z$ for the mean, the median, or the trimmed mean.</p>
-        </div>
-      </details>
-      <details class="fold demo-card" data-teach="detail">
-        <summary>Large n</summary>
-        <div class="fold-body">
-          <p>Large n uses $n=100$ and an SD ratio of 1.2, so the variance ratio is 1.44. Under normality a variance ratio of 1.2, at this sample size, does not by itself push this F over the 5% critical value. The preset therefore uses the SD ratio 1.2, and the slider reports the variance ratio that follows.</p>
-        </div>
-      </details>
-      <details class="fold demo-card" data-teach="detail">
-        <summary>Sources</summary>
-        <div class="fold-body">
-          <p>Levene, H. (1960). Robust tests for equality of variances. In I. Olkin et al. (Eds.), Contributions to Probability and Statistics: Essays in Honor of Harold Hotelling (pp. 278–292). Stanford University Press. The page range is the one in the SciPy 1.18 reference list. The chapter itself was not the text checked here.</p>
-          <p>Brown, M. B., and Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364–367. NIST attributes the median and the trimmed mean to that paper. The article body was not the text checked here.</p>
-          <p>Gastwirth, J. L., Gel, Y. R., and Miao, W. (2009). The impact of Levene’s test of equality of variances on statistical theory and practice. arXiv:1010.0308.</p>
-          <p>NIST/SEMATECH e-Handbook of Statistical Methods, §1.3.5.10.</p>
-        </div>
-      </details>
+      <section class="fold demo-card refs" data-teach="detail" aria-labelledby="refs-heading">
+        <h2 id="refs-heading">References</h2>
+        <p>NIST/SEMATECH e-Handbook of Statistical Methods, §1.3.5.10.</p>
+      </section>
     </div>
   </div>
 
@@ -1553,6 +1517,7 @@
         document.getElementById("panel-procedure").hidden = robust;
         document.getElementById("panel-robustness").hidden = !robust;
         document.getElementById("source-notes").hidden = robust;
+        document.getElementById("anova-readout").hidden = robust;
         syncTabs();
         window.requestAnimationFrame(function () {
           render();
