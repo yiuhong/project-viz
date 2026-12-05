@@ -347,6 +347,15 @@
               ]
             },
             {
+              "href": "statistics/mann_whitney_u_p_value.html",
+              "title": "Wilcoxon–Mann–Whitney test statistical inference",
+              "description": "How the Mann–Whitney U p-value is counted: exact small-sample deals, then the normal approximation, with a tie-corrected standard deviation.",
+              "keywords": "Mann-Whitney U p-value exact permutation small sample normal approximation tie-corrected standard deviation Wilcoxon rank-sum",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/paired_t_test_simulation.html",
               "title": "Paired Sample t-Test",
               "description": "A simulation of the paired-samples t-test and mean differences.",
