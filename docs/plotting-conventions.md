@@ -84,7 +84,8 @@ A self-test question must test the knowledge and concepts the track teaches, not
 - Do not bump Three.js while changing a plot. A Three.js upgrade is its own change, and it has to smoke both regression planes.
 - Name the axis, the legend, and the readout by the quantity (sample mean, SSE, frequency), not by a generic y or value.
 - Keep a formula on screen when the formula is the lesson. A reference formula may sit in a disclosure. [Demo interface](../CONTRIBUTING.md#demo-interface) is the rest of that rule.
-- Ship Teach and Learn with the page, and compose the page by the two sections below. Load [`assets/teach.js`](../assets/teach.js) and [`assets/teach.css`](../assets/teach.css) immediately after the `embed=shell` hook. Give the page a `.demo-topbar` (with Back, or alone when there is no Back link) so the Teach / Learn pair is on the page. [Teach and Learn](../CONTRIBUTING.md#teach-and-learn) and [Interface principles](../CONTRIBUTING.md#interface-principles) are the same standard.
+- Ship Teach and Learn with the page, and compose the page by the sections below. Load [`assets/teach.js`](../assets/teach.js) and [`assets/teach.css`](../assets/teach.css) immediately after the `embed=shell` hook. Give the page a `.demo-topbar` (with Back, or alone when there is no Back link) so the Teach / Learn pair is on the page. [Teach and Learn](../CONTRIBUTING.md#teach-and-learn) and [Interface principles](../CONTRIBUTING.md#interface-principles) are the same standard.
+- Write the visible Learn intro as [Intro](#intro) requires.
 - A new public page uses the light statistics theme. Do not invent a third chrome theme. Files in `cognitive_psychology/`, `neuroscience/`, and `personality_psychology/` remain for a later project and are not part of the public catalog. A neuroscience file there may keep the dark lab. A personality or cognitive file may keep its own look, as [Demo interface](../CONTRIBUTING.md#demo-interface) already says.
 - Do not put a scrollbar over a canvas, especially a WebGL canvas. In Chrome that scrollbar can paint as a black band.
 - Phone and coarse-pointer range inputs stay a 44px target. [Range sliders](../CONTRIBUTING.md#range-sliders) is that rule. Do not paint the hit box back to a thin track.
@@ -121,7 +122,7 @@ An unmarked region follows a conservative default. Canvases, plots, headers, and
 
 Visibility test. Open the page in default Learn and leave collapsed notes closed. Switch to Teach. Commentary objects leave. Demonstration objects stay, and they feel more central, because the figure can use the space the commentary left. If you have to hunt for what changed, the test failed. Either a short how-to was marked as commentary, or the commentary was already invisible in default Learn.
 
-A closed drawer is a density tool inside a commentary object. It is not a substitute for Teach. Default Learn still shows a short commentary object without opening a drawer: a visible lede or a short teaching paragraph, even when the long term-by-term note starts closed. Do not recategorize a useful how-to just to create contrast. Do not invent a dummy note or a bibliography so Teach has something to hide. A page that is already a pure explorer may show only a tiny difference. That is acceptable. The switch still ships, so the library stays consistent. An existing page picks this list up the next time that page is touched. Do not restyle the current library in order to apply it.
+A closed drawer is a density tool inside a commentary object. It is not a substitute for Teach. Default Learn still shows a short commentary object without opening a drawer: a visible lede or a short teaching paragraph, even when the long term-by-term note starts closed. [Intro](#intro) is what that lede has to say. Do not recategorize a useful how-to just to create contrast. Do not invent a dummy note or a bibliography so Teach has something to hide. A page that is already a pure explorer may show only a tiny difference. That is acceptable. The switch still ships, so the library stays consistent. An existing page picks this list up the next time that page is touched. Do not restyle the current library in order to apply it.
 
 Citations stay in Learn. Do not add a second reference list for Teach. There is no blanket bibliography. Footer, license, and cite-the-library pages do not need a reference list of their own. Cite a source only where the teaching depends on one, in the style of a short teaching note next to that teaching, and mark the note `data-teach="detail"`. Do not invent a citation.
 
@@ -136,9 +137,27 @@ Use this list when you compose a new demonstration, and when you next touch an e
 - No scrollbar inside a panel. The content wraps or fits in the card. On a stacked phone or a narrow window, the page is the vertical scroller. [Demo interface](../CONTRIBUTING.md#demo-interface) still allows a desktop inspector to scroll when the page is locked to the viewport, and a formula to scroll locally so the page stays free of a horizontal scrollbar. The plot is not also a vertical scroller. Never put a scrollbar over a canvas.
 - Teach and Learn is one site-wide switch. Do not add a per-demo theme, a second pair of names, or a mode that only this page understands.
 - Chrome is the shared chrome. Load the matching shared theme, keep `class="demo-page"` on `body`, and run the `embed=shell` hook. Do not invent a third library-chrome theme. A personality or cognitive file that remains for a later project may keep its own look. It is not a catalog page. It still needs the embed hook.
-- Default Learn still shows a short commentary object before any drawer is opened: a visible lede or a short teaching paragraph. A long term-by-term note may start closed. That closed drawer is density inside the commentary. It is not Teach.
+- Default Learn still shows a short commentary object before any drawer is opened: a visible lede or a short teaching paragraph. A long term-by-term note may start closed. That closed drawer is density inside the commentary. It is not Teach. [Intro](#intro) is what that lede has to say.
 
-A pure explorer may have almost no commentary. Do not invent a note so this list has something to show. The switch still ships.
+A pure explorer may still have a short intro. [Intro](#intro) is that paragraph. Do not invent a long essay, a dummy note, or a bibliography so this list has something to show. The switch still ships.
+
+### Intro
+
+Every public catalog demonstration’s visible Learn intro (the lede or short teaching paragraph shown in default Learn before any drawer is opened) must do two jobs: give a little context, then say what this page lets you see or try.
+
+Sibling-link notes and the short how-to are not the intro. Keep them. Do not turn them into the intro or replace them with it. The how-to stays a demonstration object (`data-teach="essential"`) when it already is one. The intro lede stays commentary (`data-teach="detail"`).
+
+Use explicit headings — exactly “Context” and “What this demonstration does” — only when the intro is long enough to need them. A tight two-sentence lede should stay running prose with both beats, and no headings.
+
+Do not require a fixed length, a fixed layout, a particular grid, or the same wording across pages. Do not rebuild a page to look like another demonstration. This is a copy standard, not a layout restyle.
+
+Do not narrate the obvious interface in the intro (no control tours). Do not invent citations, dummy Teach notes, or unread sources. Keep copy concrete, clear, and concise.
+
+A pure explorer may still have a short intro that covers the two beats. Do not invent a long essay. Default Learn must still show this intro without opening a drawer.
+
+Apply this on every new public catalog demonstration.
+
+[Intro](../CONTRIBUTING.md#intro) is the same rule.
 
 ## How to upgrade a library later
 

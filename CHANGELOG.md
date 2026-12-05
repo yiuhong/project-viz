@@ -59,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Every public catalog demonstration’s Learn intro gives a little context, then says what that page lets you see or try. Sibling-link notes and the short how-to stay. The headings “Context” and “What this demonstration does” are only for an intro long enough to need them; the ledes in this pass stay running prose. The rule is in CONTRIBUTING.md and in docs/plotting-conventions.md. The citation version is unchanged.
+
 - The shared statistics palette separates the emerald mode from explained variation by making explained a deep green, and keeps the residual a rose rather than a magenta. The female factor level is a darker pink so it stays clear of that rose. The mean stays red. There is no second theme and no toggle. Book stills and the draft PDF are unchanged. The citation version is unchanged.
 
 - The shared statistics palette keeps one default and shifts only the close role pairs, staying in the same hue families. The residual is a deeper rose, the null and the remove mark are a step deeper in that rose, the density curve is a darker blue, and the male factor level is a darker indigo. The mean stays red. There is no second theme and no toggle. Catalog pages that still painted teaching marks with their own hexes now read the shared tokens. Book stills and the draft PDF are unchanged. The citation version is unchanged.
