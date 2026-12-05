@@ -113,64 +113,121 @@
 
     .exact-col {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
       gap: 8px;
+      height: 400px;
       min-width: 0;
       align-items: stretch;
     }
 
-    #fig-deal,
     #fig-deals,
-    #fig-bridge,
-    #fig-matrix {
+    #fig-bridge {
       height: 400px;
       display: flex;
       flex-direction: column;
       min-width: 0;
     }
 
+    #fig-matrix {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      height: auto;
+      padding: 6px 8px;
+    }
+
+    #fig-deal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr) auto auto;
+      column-gap: 8px;
+      row-gap: 2px;
+      min-width: 0;
+      min-height: 0;
+      height: auto;
+      padding: 6px 8px;
+    }
+
+    #fig-deal h2 {
+      grid-column: 1;
+      height: auto;
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.2rem;
+    }
+
     #fig-deal .legend {
-      flex-basis: 1.3rem;
-      height: 1.3rem;
-      margin-bottom: 2px;
+      grid-column: 2;
+      align-self: center;
+      flex: none;
+      height: auto;
+      margin: 0;
       gap: 2px 8px;
       font-size: 0.72rem;
     }
 
-    #fig-deal .caption {
-      flex-basis: 2.4em;
-      height: 2.4em;
+    #fig-deal .bins {
+      grid-column: 1 / -1;
+      flex-direction: column;
+      justify-content: center;
+      align-content: center;
+      gap: 5px;
     }
 
-    #fig-deal .bins {
-      gap: 2px;
-      justify-content: center;
+    #fig-deal .bins > div {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
     }
 
     #fig-deal .bin-label {
+      flex: 0 0 4.1rem;
       margin: 0;
-      line-height: 1.15;
+      line-height: 1.1;
     }
 
     #fig-deal .cards {
-      min-height: 1.7rem;
+      flex: 1 1 auto;
+      min-height: 1.55rem;
       gap: 3px;
+      align-content: center;
     }
 
     #fig-deal .card {
-      height: 1.7rem;
-      min-width: 1.7rem;
-      padding: 0 0.12rem;
-      font-size: 0.75rem;
+      height: 1.55rem;
+      min-width: 1.55rem;
+      padding: 0 0.1rem;
+      font-size: 0.72rem;
+    }
+
+    #fig-deal .caption {
+      grid-column: 1 / -1;
+      flex: none;
+      height: auto;
+      margin-top: 0;
+      font-size: 0.85rem;
+      line-height: 1.2;
+    }
+
+    #fig-matrix h2 {
+      flex: 0 0 1.2rem;
+      height: 1.2rem;
+      margin: 0 0 2px;
+      font-size: 0.95rem;
+      line-height: 1.2rem;
     }
 
     .round-line {
-      flex: 0 0 1.45rem;
-      height: 1.45rem;
-      margin: 2px 0 0;
+      grid-column: 1 / -1;
+      flex: none;
+      height: 1.25rem;
+      margin: 0;
       overflow: hidden;
-      font-size: 0.72rem;
-      line-height: 1.45rem;
+      font-size: 0.78rem;
+      line-height: 1.25rem;
     }
 
     .matrix-wrap {
@@ -585,10 +642,9 @@
         grid-template-columns: minmax(0, 1fr);
       }
 
-      #fig-deal,
+      .exact-col,
       #fig-deals,
-      #fig-bridge,
-      #fig-matrix {
+      #fig-bridge {
         height: 400px;
       }
     }
