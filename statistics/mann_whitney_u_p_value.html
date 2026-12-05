@@ -104,17 +104,23 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 8px;
-      align-items: stretch;
+      align-items: start;
     }
 
     .stage-single {
       display: block;
     }
 
-    #fig-deal,
     #fig-deals,
     #fig-bridge {
       height: 400px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #fig-deal {
+      height: auto;
+      min-height: 400px;
       display: flex;
       flex-direction: column;
     }
@@ -156,6 +162,55 @@
       overflow: hidden;
       font-size: 0.88rem;
       line-height: 1.65rem;
+    }
+
+    .matrix-wrap {
+      margin-top: 6px;
+      min-width: 0;
+    }
+
+    .matrix {
+      display: grid;
+      gap: 2px;
+      grid-template-columns: 2.2rem repeat(var(--mcols, 3), minmax(0, 1fr));
+      min-width: 0;
+    }
+
+    .mx {
+      min-width: 0;
+      min-height: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 0.72rem;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid transparent;
+    }
+
+    .mx.grp-a { color: var(--viz-group-a); }
+    .mx.grp-b { color: var(--viz-group-b); }
+
+    .mx.cell {
+      border-color: #000000;
+      background: #ffffff;
+      color: #000000;
+    }
+
+    .mx.win-b { background: var(--viz-group-b-soft); }
+    .mx.win-a { background: var(--viz-group-a-soft); }
+    .mx.tie { background: color-mix(in srgb, var(--viz-highlight) 24%, #ffffff); }
+
+    .mx.cell:hover {
+      outline: 2px solid var(--viz-highlight);
+      outline-offset: -2px;
+    }
+
+    .matrix-note {
+      margin: 4px 0 0;
+      font-size: 0.78rem;
+      line-height: 1.3;
     }
 
     .page #btn-play.is-active,
@@ -485,10 +540,14 @@
         grid-template-columns: minmax(0, 1fr);
       }
 
-      #fig-deal,
       #fig-deals,
       #fig-bridge {
         height: 400px;
+      }
+
+      #fig-deal {
+        height: auto;
+        min-height: 400px;
       }
     }
   </style>
@@ -525,7 +584,7 @@
         </div>
 
         <div class="panel" id="panel-exact">
-          <p class="howto" data-teach="essential">Deal the same cards into every equally likely split. Each split adds one block at that $U$.</p>
+          <p class="howto" data-teach="essential">Scores become ranks, then each split adds one block at that $U$.</p>
           <div class="control-block wide">
             <span class="control-label" id="preset-label">Sample</span>
             <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
@@ -539,11 +598,7 @@
             <button type="button" class="demo-btn cmd-plain" id="btn-all">Deal All</button>
             <button type="button" class="demo-btn demo-btn-primary" id="btn-reset">Reset</button>
           </div>
-          <div class="control-block">
-            <label class="control-label" id="speed-label" for="slider-speed">Speed <span id="speed-read">Medium</span></label>
-            <input id="slider-speed" type="range" min="0" max="100" value="45" aria-labelledby="speed-label">
           </div>
-        </div>
 
         <div class="panel" id="panel-normal" hidden>
           <p class="howto" data-teach="essential">Slide the sizes, the observed $U$, and the tied block. Bars are the exact null. The curve is the normal approximation.</p>
@@ -604,6 +659,10 @@
             </div>
           </div>
           <p class="round-line" id="round-line"></p>
+          <div class="matrix-wrap" id="matrix-wrap" hidden>
+            <div class="matrix" id="matrix" role="group" aria-label="Pairwise wins. Rows are group A. Columns are group B."></div>
+            <p class="matrix-note">1 if B is larger, 0.5 on a tie, 0 if A is larger.</p>
+          </div>
           <p class="caption" id="deal-caption"></p>
         </figure>
 
@@ -693,7 +752,7 @@
         fit: null,
         cursor: 0,
         lastHalf: null,
-        phase: "pool",
+        phase: "raw",
         roundDeal: null,
         playing: false,
         filling: false,
@@ -711,7 +770,7 @@
 
       var dealsPlot = document.getElementById("deals-plot");
       var bridgePlot = document.getElementById("bridge-plot");
-      var speedSlider = document.getElementById("slider-speed");
+      var SLOW_MS = 820;
 
       function color(token) {
         return statsViz.color(token);
@@ -776,14 +835,7 @@
       }
 
       function stepDelay() {
-        var v = Number(speedSlider.value);
-        return Math.round(820 - (v / 100) * 780);
-      }
-
-      function speedWord(ms) {
-        if (ms >= 560) return "Slow";
-        if (ms <= 220) return "Fast";
-        return "Medium";
+        return SLOW_MS;
       }
 
       function setPlayLook(on) {
@@ -824,7 +876,6 @@
         document.getElementById("btn-all").disabled = busy;
         document.getElementById("btn-play").disabled = state.filling;
         document.getElementById("btn-reset").disabled = state.filling || atOpening();
-        document.getElementById("speed-read").textContent = speedWord(stepDelay());
       }
 
       function buildCards(fit) {
@@ -861,6 +912,7 @@
           var inA = !pooled && !!mark[i];
           var inB = !pooled && !mark[i];
           el.className = inA ? "card in-a" : (inB ? "card in-b" : "card");
+          el.textContent = faceText(i);
           el.style.transition = animate ? "none" : "";
           el.style.transform = "";
           (pooled ? hostPool : (inA ? hostA : hostB)).appendChild(el);
@@ -944,15 +996,29 @@
         return n;
       }
 
-      function openPool(animate) {
+      function faceText(index) {
+        if (state.phase === "raw") return state.fit.cards[index].label;
+        var rank = state.fit.ranks[index];
+        if (Math.abs(rank - Math.round(rank)) < 1e-9) return String(Math.round(rank));
+        return rank.toFixed(1);
+      }
+
+      function openRaw(animate) {
         clearMove();
         state.cursor = 0;
         state.lastHalf = null;
-        state.phase = "pool";
+        state.phase = "raw";
         state.roundDeal = null;
         state.animateCards = !!animate;
         renderExact();
         state.animateCards = false;
+      }
+
+      function showRanks() {
+        state.phase = "ranked";
+        state.roundDeal = null;
+        state.animateCards = false;
+        renderExact();
       }
 
       function loadPreset(id) {
@@ -961,7 +1027,7 @@
         var spec = engine.PRESETS[id];
         state.fit = engine.preparePreset(spec.a, spec.b);
         buildCards(state.fit);
-        openPool(false);
+        openRaw(false);
       }
 
       function landDeal(deal, animate) {
@@ -983,7 +1049,7 @@
           return;
         }
         var deal = fit.deals[state.cursor];
-        var gather = animate && !reduceMotion && state.cursor > 0 && state.phase === "assigned";
+        var gather = animate && !reduceMotion && state.phase === "assigned";
         state.moving = true;
         state.phase = "pool";
         state.roundDeal = null;
@@ -1003,7 +1069,7 @@
 
       function resetDeals() {
         stopPlay();
-        openPool(true);
+        openRaw(true);
       }
 
       function play() {
@@ -1012,12 +1078,17 @@
           syncButtons();
           return;
         }
-        if (state.cursor >= state.fit.totalDeals) openPool(false);
+        if (state.cursor >= state.fit.totalDeals) openRaw(false);
         state.playing = true;
         setPlayLook(true);
         syncButtons();
         var tick = function () {
           if (!state.playing) return;
+          if (state.phase === "raw") {
+            showRanks();
+            state.timer = setTimeout(tick, stepDelay());
+            return;
+          }
           beginDeal(true, function (more) {
             if (!state.playing) return;
             if (!more) {
@@ -1025,8 +1096,7 @@
               syncButtons();
               return;
             }
-            var pause = Math.max(40, stepDelay() - 340);
-            state.timer = setTimeout(tick, pause);
+            state.timer = setTimeout(tick, stepDelay() - 340);
           });
         };
         tick();
@@ -1047,16 +1117,11 @@
 
       function dealAll() {
         if (state.playing || state.moving) return;
-        if (reduceMotion || state.cursor >= state.fit.totalDeals) {
-          if (state.cursor >= state.fit.totalDeals && reduceMotion) {
-            finishAll();
-            return;
-          }
-          if (state.cursor >= state.fit.totalDeals) openPool(false);
-          if (reduceMotion) {
-            finishAll();
-            return;
-          }
+        if (state.cursor >= state.fit.totalDeals) openRaw(false);
+        if (state.phase === "raw") showRanks();
+        if (reduceMotion) {
+          finishAll();
+          return;
         }
         state.filling = true;
         syncButtons();
@@ -1083,8 +1148,10 @@
         var extreme = extremeCount(counts, fit.halfA, fit.pairs, two);
         var dealCaption = document.getElementById("deal-caption");
         var histCaption = document.getElementById("deals-caption");
-        if (!assigned && state.cursor === 0) {
-          dealCaption.textContent = "Not yet assigned. Letters keep equal scores distinct.";
+        if (state.phase === "raw") {
+          dealCaption.textContent = "Raw scores. Letters keep equal scores distinct.";
+        } else if (!assigned && state.cursor === 0) {
+          dealCaption.textContent = "Ranks. Ties share the average rank.";
         } else if (!assigned) {
           dealCaption.textContent = "Gathered for the next split.";
         } else {
@@ -1092,9 +1159,51 @@
         }
         histCaption.textContent = "Shaded bars are as extreme as the observed U.";
         writeRound(assigned ? state.roundDeal : null, fit.pairs);
+        renderMatrix(assigned ? state.roundDeal : null);
         drawDeals(counts, extreme);
         writeExactReadout(extreme);
         syncButtons();
+      }
+
+      function otherIndices(indices) {
+        var mark = {};
+        var i;
+        for (i = 0; i < indices.length; i++) mark[indices[i]] = true;
+        var out = [];
+        for (i = 0; i < state.fit.cards.length; i++) if (!mark[i]) out.push(i);
+        return out;
+      }
+
+      function renderMatrix(deal) {
+        var wrap = document.getElementById("matrix-wrap");
+        var host = document.getElementById("matrix");
+        host.textContent = "";
+        if (!deal || state.phase !== "assigned") {
+          wrap.hidden = true;
+          return;
+        }
+        wrap.hidden = false;
+        var fit = state.fit;
+        var bIdx = otherIndices(deal.indices);
+        var aValues = deal.indices.map(function (index) { return fit.cards[index].value; });
+        var bValues = bIdx.map(function (index) { return fit.cards[index].value; });
+        var matrix = engine.winMatrix(aValues, bValues);
+        host.style.setProperty("--mcols", String(bIdx.length));
+        function add(className, text) {
+          var cell = document.createElement("span");
+          cell.className = "mx " + className;
+          cell.textContent = text;
+          host.appendChild(cell);
+        }
+        add("head", "");
+        bIdx.forEach(function (index) { add("head grp-b", faceText(index)); });
+        matrix.cells.forEach(function (row, r) {
+          add("head grp-a", faceText(deal.indices[r]));
+          row.forEach(function (cell) {
+            var kind = cell === 1 ? "win-b" : (cell === 0 ? "win-a" : "tie");
+            add("cell " + kind, cell === 0.5 ? "0.5" : String(cell));
+          });
+        });
       }
 
       function writeRound(deal, pairs) {
@@ -1588,11 +1697,17 @@
         loadPreset(id);
       });
 
-      document.getElementById("btn-next").addEventListener("click", function () { beginDeal(true); });
+      document.getElementById("btn-next").addEventListener("click", function () {
+        if (state.moving || state.playing || state.filling) return;
+        if (state.phase === "raw") {
+          showRanks();
+          return;
+        }
+        beginDeal(true);
+      });
       document.getElementById("btn-play").addEventListener("click", play);
       document.getElementById("btn-all").addEventListener("click", dealAll);
       document.getElementById("btn-reset").addEventListener("click", resetDeals);
-      speedSlider.addEventListener("input", syncButtons);
 
       ["slider-n1", "slider-n2", "slider-u", "slider-t"].forEach(function (id) {
         document.getElementById(id).addEventListener("input", function () {

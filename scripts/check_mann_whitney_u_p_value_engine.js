@@ -67,12 +67,14 @@ close("tied deal UB", tied.fit.deals[0].uB, 7, 0);
 close("tied deal Uobs", tied.fit.deals[0].uObs, 2, 0);
 close("tied deal theta", tied.fit.deals[0].theta, 7 / 9, 1e-12);
 check("tied labels", tied.fit.cards.map(function (card) { return card.label; }).join(",") === "1,5a,5b,5c,5d,9", tied.fit.cards.map(function (card) { return card.label; }).join(","));
+check("tied midranks", tied.fit.ranks.join(",") === "1,3.5,3.5,3.5,3.5,6", tied.fit.ranks.join(","));
 check("tied one count", tied.one.one === 6, String(tied.one.one));
 check("tied two count", tied.two.two === 12, String(tied.two.two));
 close("tied one p", tied.one.pOne, 6 / 20, 0);
 close("tied two p", tied.two.pTwo, 12 / 20, 0);
 check("tied no double count", tied.two.two === 12 && tied.two.total === 20, String(tied.two.two));
 
+var splitRanks = engine.midranks([1, 2, 3, 4, 5, 6, 7, 8]);
 var split = presetReport("split", engine.preparePreset(engine.PRESETS.split.a, engine.PRESETS.split.b));
 check("split deals", split.fit.totalDeals === 70, String(split.fit.totalDeals));
 check("split binomial", engine.binomial(8, 4) === 70, String(engine.binomial(8, 4)));
@@ -84,6 +86,41 @@ close("split deal UA", split.fit.deals[0].uA, 0, 0);
 close("split deal UB", split.fit.deals[0].uB, 16, 0);
 close("split deal Uobs", split.fit.deals[0].uObs, 0, 0);
 close("split deal theta", split.fit.deals[0].theta, 1, 0);
+check("split preset midranks", split.fit.ranks.join(",") === "1,2,3,4,5,6,7,8", split.fit.ranks.join(","));
+check("split list midranks", splitRanks.join(",") === "1,2,3,4,5,6,7,8", splitRanks.join(","));
+
+function valuesFor(fit, indices) {
+    return indices.map(function (index) { return fit.cards[index].value; });
+}
+
+function otherIndices(fit, indices) {
+    var mark = {};
+    indices.forEach(function (index) { mark[index] = true; });
+    var out = [];
+    var i;
+    for (i = 0; i < fit.cards.length; i++) if (!mark[i]) out.push(i);
+    return out;
+}
+
+function checkMatrix(name, fit, deal) {
+    var matrix = engine.winMatrix(valuesFor(fit, deal.indices), valuesFor(fit, otherIndices(fit, deal.indices)));
+    var sum = 0;
+    matrix.cells.forEach(function (row) {
+        row.forEach(function (cell) { sum += cell; });
+    });
+    close(name + " matrix UB", sum, deal.uB, 1e-12);
+    close(name + " matrix field", matrix.uB, deal.uB, 1e-12);
+}
+
+checkMatrix("tied observed", tied.fit, tied.fit.deals[0]);
+checkMatrix("split observed", split.fit, split.fit.deals[0]);
+tied.fit.deals.forEach(function (deal, index) {
+    if (index % 5 === 0) checkMatrix("tied " + index, tied.fit, deal);
+});
+split.fit.deals.forEach(function (deal, index) {
+    if (index % 10 === 0) checkMatrix("split " + index, split.fit, deal);
+});
+
 tied.fit.deals.forEach(function (deal, index) {
     close("tied deal sum " + index, deal.uA + deal.uB, tied.fit.pairs, 1e-12);
     close("tied deal rate " + index, deal.theta, deal.uB / tied.fit.pairs, 1e-12);

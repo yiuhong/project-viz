@@ -281,6 +281,44 @@
         return arr;
     }
 
+    function midranks(values) {
+        var order = [];
+        var i;
+        for (i = 0; i < values.length; i++) order.push(i);
+        order.sort(function (p, q) {
+            if (values[p] !== values[q]) return values[p] - values[q];
+            return p - q;
+        });
+        var ranks = new Array(values.length);
+        var k = 0;
+        while (k < order.length) {
+            var end = k + 1;
+            while (end < order.length && values[order[end]] === values[order[k]]) end += 1;
+            var avg = ((k + 1) + end) / 2;
+            var t;
+            for (t = k; t < end; t++) ranks[order[t]] = avg;
+            k = end;
+        }
+        return ranks;
+    }
+
+    function winMatrix(aValues, bValues) {
+        var cells = [];
+        var uB = 0;
+        var i;
+        var j;
+        for (i = 0; i < aValues.length; i++) {
+            var row = [];
+            for (j = 0; j < bValues.length; j++) {
+                var cell = bValues[j] > aValues[i] ? 1 : (bValues[j] < aValues[i] ? 0 : 0.5);
+                row.push(cell);
+                uB += cell;
+            }
+            cells.push(row);
+        }
+        return { cells: cells, uB: uB };
+    }
+
     function cardLabels(aValues, bValues) {
         var raw = [];
         var i;
@@ -307,6 +345,7 @@
     function preparePreset(aValues, bValues) {
         var cards = cardLabels(aValues, bValues);
         var scores = cards.map(function (card) { return card.value; });
+        var ranks = midranks(scores);
         var nA = aValues.length;
         var listed = enumerateHalves(scores, nA);
         var observed = listed.deals[0];
@@ -317,6 +356,7 @@
         var uB = halfB / 2;
         return {
             cards: cards,
+            ranks: ranks,
             nA: nA,
             nB: bValues.length,
             N: scores.length,
@@ -465,6 +505,8 @@
         normalTail: normalTail,
         nullCounts: nullCounts,
         uHalves: uHalves,
+        midranks: midranks,
+        winMatrix: winMatrix,
         pooledScores: pooledScores,
         tieSizesOf: tieSizesOf,
         preparePreset: preparePreset,
