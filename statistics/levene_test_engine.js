@@ -7,10 +7,10 @@
  * and df2 = N-k. The upper-tail p-value is the regularized incomplete
  * beta, the same identity as elsewhere in the library.
  *
- * The formulas follow the NIST/SEMATECH e-Handbook §1.3.5.10. The
- * squared form is the comparison Gastwirth, Gel, and Miao (2009)
- * say Levene considered before proposing the absolute deviation.
- * It is not the statistic NIST prints.
+ * Gastwirth, Gel, and Miao (2009) describe Levene's test as the usual
+ * ANOVA F on the absolute deviations. The squared form is the comparison
+ * they say Levene considered before proposing the absolute deviation.
+ * It is not the standard statistic.
  */
 (function (root, factory) {
     var api = factory();
@@ -58,11 +58,21 @@
 
     function drawUnit(dist, rng) {
         var z;
+        var g;
         var v;
+        var i;
         if (dist === "lognormal") return Math.exp(0.5 * gaussian(rng));
+        /* Student-t on 3 df: one normal, divided by the root of an
+           independent chi-square on 3 df. Each chi-square term is the
+           square of a single normal. A product of two different normals
+           is not that square, and it makes the root fail. */
         if (dist === "t3") {
             z = gaussian(rng);
-            v = gaussian(rng) * gaussian(rng) + gaussian(rng) * gaussian(rng) + gaussian(rng) * gaussian(rng);
+            v = 0;
+            for (i = 0; i < 3; i++) {
+                g = gaussian(rng);
+                v += g * g;
+            }
             return z / Math.sqrt(v / 3);
         }
         return gaussian(rng);
