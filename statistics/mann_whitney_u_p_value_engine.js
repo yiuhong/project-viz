@@ -281,6 +281,10 @@
         return arr;
     }
 
+    function thetaOf(u, pairs) {
+        return pairs ? (pairs - u) / pairs : NaN;
+    }
+
     function midranks(values) {
         var order = [];
         var i;
@@ -506,6 +510,7 @@
         nullCounts: nullCounts,
         uHalves: uHalves,
         midranks: midranks,
+        thetaOf: thetaOf,
         winMatrix: winMatrix,
         pooledScores: pooledScores,
         tieSizesOf: tieSizesOf,

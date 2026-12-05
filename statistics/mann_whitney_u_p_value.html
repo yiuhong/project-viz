@@ -111,6 +111,14 @@
       display: block;
     }
 
+    .exact-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    #fig-deal,
     #fig-deals,
     #fig-bridge {
       height: 400px;
@@ -118,11 +126,10 @@
       flex-direction: column;
     }
 
-    #fig-deal {
-      height: auto;
-      min-height: 400px;
+    #fig-matrix {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     #fig-deal .legend {
@@ -412,6 +419,33 @@
       align-content: flex-start;
     }
 
+    .fig-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex: 0 0 1.8rem;
+      height: 1.8rem;
+      margin: 0 0 4px;
+      min-width: 0;
+    }
+
+    .figure-card .fig-head h2 {
+      flex: 1 1 auto;
+      height: 1.5rem;
+      margin: 0;
+    }
+
+    .scale-group {
+      flex: 0 0 auto;
+      padding: 0.12rem;
+    }
+
+    .scale-group .demo-chip {
+      padding: 0.15em 0.65em;
+      font-size: 0.75rem;
+    }
+
     .card {
       display: inline-flex;
       align-items: center;
@@ -422,13 +456,17 @@
       border: 1px solid #000000;
       position: relative;
       z-index: 1;
-      transition: transform 0.32s ease;
+      transition: transform 0.32s ease, border-radius 0.2s ease;
       border-radius: 4px;
       background: #ffffff;
       color: #000000;
       font-weight: bold;
       font-variant-numeric: tabular-nums;
       line-height: 1;
+    }
+
+    .card.is-raw {
+      border-radius: 50%;
     }
 
     .card.in-a {
@@ -540,14 +578,10 @@
         grid-template-columns: minmax(0, 1fr);
       }
 
+      #fig-deal,
       #fig-deals,
       #fig-bridge {
         height: 400px;
-      }
-
-      #fig-deal {
-        height: auto;
-        min-height: 400px;
       }
     }
   </style>
@@ -638,6 +672,7 @@
       </div>
 
       <div class="stage-row" id="stage-exact">
+        <div class="exact-col">
         <figure class="figure-card demo-card" id="fig-deal" data-teach="essential">
           <h2 id="deal-title">The cards</h2>
           <ul class="legend">
@@ -659,15 +694,23 @@
             </div>
           </div>
           <p class="round-line" id="round-line"></p>
-          <div class="matrix-wrap" id="matrix-wrap" hidden>
-            <div class="matrix" id="matrix" role="group" aria-label="Pairwise wins. Rows are group A. Columns are group B."></div>
-            <p class="matrix-note">1 if B is larger, 0.5 on a tie, 0 if A is larger.</p>
-          </div>
           <p class="caption" id="deal-caption"></p>
         </figure>
+        <figure class="figure-card demo-card" id="fig-matrix" data-teach="essential">
+          <h2 id="matrix-title">Counting U</h2>
+          <div class="matrix" id="matrix" role="group" aria-label="Pairwise wins. Rows are group A. Columns are group B."></div>
+          <p class="matrix-note">1 if B is larger, 0.5 on a tie, 0 if A is larger.</p>
+        </figure>
+        </div>
 
         <figure class="figure-card demo-card" id="fig-deals" data-teach="essential">
-          <h2 id="deals-title">Counted deals</h2>
+          <div class="fig-head">
+            <h2 id="deals-title">Counted deals</h2>
+            <div class="demo-chip-group scale-group" id="deals-scale" role="group" aria-label="Counted deals scale">
+              <button type="button" class="demo-chip is-active" data-scale="u" aria-pressed="true">U</button>
+              <button type="button" class="demo-chip" data-scale="theta" aria-pressed="false">θ̂</button>
+            </div>
+          </div>
           <ul class="legend">
             <li><span class="swatch swatch-null"></span>Other</li>
             <li><span class="swatch swatch-tail"></span>Extreme</li>
@@ -683,7 +726,13 @@
 
       <div class="stage-single" id="stage-normal" hidden>
         <figure class="figure-card demo-card" id="fig-bridge" data-teach="essential">
-          <h2 id="bridge-title">Null and curve</h2>
+          <div class="fig-head">
+            <h2 id="bridge-title">Null and curve</h2>
+            <div class="demo-chip-group scale-group" id="bridge-scale" role="group" aria-label="Null and curve scale">
+              <button type="button" class="demo-chip is-active" data-scale="u" aria-pressed="true">U</button>
+              <button type="button" class="demo-chip" data-scale="theta" aria-pressed="false">θ̂</button>
+            </div>
+          </div>
           <ul class="legend">
             <li><span class="swatch swatch-null"></span>Exact</li>
             <li><span class="swatch swatch-tail"></span>Extreme</li>
@@ -753,6 +802,8 @@
         cursor: 0,
         lastHalf: null,
         phase: "raw",
+        dealScale: "u",
+        bridgeScale: "u",
         roundDeal: null,
         playing: false,
         filling: false,
@@ -911,7 +962,8 @@
           var el = state.cards[i];
           var inA = !pooled && !!mark[i];
           var inB = !pooled && !mark[i];
-          el.className = inA ? "card in-a" : (inB ? "card in-b" : "card");
+          var shape = state.phase === "raw" ? " is-raw" : "";
+          el.className = (inA ? "card in-a" : (inB ? "card in-b" : "card")) + shape;
           el.textContent = faceText(i);
           el.style.transition = animate ? "none" : "";
           el.style.transform = "";
@@ -1175,35 +1227,43 @@
       }
 
       function renderMatrix(deal) {
-        var wrap = document.getElementById("matrix-wrap");
         var host = document.getElementById("matrix");
+        if (!host || !state.fit) return;
         host.textContent = "";
-        if (!deal || state.phase !== "assigned") {
-          wrap.hidden = true;
-          return;
-        }
-        wrap.hidden = false;
         var fit = state.fit;
-        var bIdx = otherIndices(deal.indices);
-        var aValues = deal.indices.map(function (index) { return fit.cards[index].value; });
-        var bValues = bIdx.map(function (index) { return fit.cards[index].value; });
-        var matrix = engine.winMatrix(aValues, bValues);
-        host.style.setProperty("--mcols", String(bIdx.length));
+        var nB = fit.nB;
+        var nA = fit.nA;
+        var bIdx = deal ? otherIndices(deal.indices) : [];
+        var matrix = null;
+        if (deal) {
+          matrix = engine.winMatrix(
+            deal.indices.map(function (index) { return fit.cards[index].value; }),
+            bIdx.map(function (index) { return fit.cards[index].value; })
+          );
+        }
+        host.style.setProperty("--mcols", String(nB));
         function add(className, text) {
           var cell = document.createElement("span");
           cell.className = "mx " + className;
           cell.textContent = text;
           host.appendChild(cell);
         }
+        var r;
+        var c;
         add("head", "");
-        bIdx.forEach(function (index) { add("head grp-b", faceText(index)); });
-        matrix.cells.forEach(function (row, r) {
-          add("head grp-a", faceText(deal.indices[r]));
-          row.forEach(function (cell) {
-            var kind = cell === 1 ? "win-b" : (cell === 0 ? "win-a" : "tie");
-            add("cell " + kind, cell === 0.5 ? "0.5" : String(cell));
-          });
-        });
+        for (c = 0; c < nB; c++) add("head grp-b", deal ? faceText(bIdx[c]) : "");
+        for (r = 0; r < nA; r++) {
+          add("head grp-a", deal ? faceText(deal.indices[r]) : "");
+          for (c = 0; c < nB; c++) {
+            if (!matrix) {
+              add("cell", "");
+            } else {
+              var cell = matrix.cells[r][c];
+              var kind = cell === 1 ? "win-b" : (cell === 0 ? "win-a" : "tie");
+              add("cell " + kind, cell === 0.5 ? "0.5" : String(cell));
+            }
+          }
+        }
       }
 
       function writeRound(deal, pairs) {
@@ -1265,17 +1325,19 @@
         var m = { left: 48, right: 14, top: 18, bottom: 36 };
         var plotW = width - m.left - m.right;
         var plotH = height - m.top - m.bottom;
-        var x0 = -0.6;
-        var x1 = pairs + 0.6;
-        function xScale(u) { return m.left + (u - x0) / (x1 - x0) * plotW; }
+        var theta = state.dealScale === "theta";
+        var x0 = theta ? -0.08 : -0.6;
+        var x1 = theta ? 1.08 : pairs + 0.6;
+        function toDisplay(u) { return theta ? engine.thetaOf(u, pairs) : u; }
+        function xScale(x) { return m.left + (x - x0) / (x1 - x0) * plotW; }
         function yScale(v) { return m.top + plotH - (v / yMax) * plotH; }
-        var title = svgEl("title", { text: extreme + " of " + fit.totalDeals + " deals are as extreme as U = " + num(fit.uA, 1) + "." });
+        var title = svgEl("title", { text: extreme + " of " + fit.totalDeals + " deals are as extreme as the observed value." });
         svg.appendChild(title);
 
-        paintTailBands(svg, xScale, m, plotW, plotH, pairs, fit.uA, two, step);
-        paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, "Deals", false);
+        paintTailBands(svg, xScale, toDisplay, m, plotW, plotH, pairs, fit.uA, two, step);
+        paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, "Deals", false, theta ? "theta" : "U");
 
-        var barW = Math.max(4, (xScale(step) - xScale(0)) * 0.72);
+        var barW = Math.max(4, Math.abs(xScale(toDisplay(step)) - xScale(toDisplay(0))) * 0.72);
         var unit = plotH / yMax;
         var gap = unit > 7 ? 1.5 : 0;
         var blockH = Math.max(1, unit - gap);
@@ -1285,7 +1347,7 @@
           if (!c) continue;
           var u = h / 2;
           var extremeBar = isExtreme(h, fit.halfA, pairs * 2, two);
-          var x = xScale(u) - barW / 2;
+          var x = xScale(toDisplay(u)) - barW / 2;
           var k;
           for (k = 0; k < c; k++) {
             var latest = state.animateDrop && h === state.lastHalf && k === c - 1;
@@ -1311,10 +1373,10 @@
             svg.appendChild(rect);
           }
         }
-        paintMarker(svg, xScale, m, plotH, fit.uA, num(fit.uA, 1));
+        paintMarker(svg, xScale, m, plotH, toDisplay(fit.uA), theta ? axisTick(toDisplay(fit.uA)) : num(fit.uA, 1));
       }
 
-      function paintTailBands(svg, xScale, m, plotW, plotH, pairs, uObs, two, step) {
+      function paintTailBands(svg, xScale, toDisplay, m, plotW, plotH, pairs, uObs, two, step) {
         var small = Math.min(uObs, pairs - uObs);
         var bands = [];
         if (!two) {
@@ -1325,8 +1387,8 @@
           bands.push([pairs - small - step / 2, 1e6]);
         }
         bands.forEach(function (band) {
-          var xA = xScale(band[0]);
-          var xB = xScale(band[1]);
+          var xA = xScale(toDisplay(band[0]));
+          var xB = xScale(toDisplay(band[1]));
           var left = Math.max(m.left, Math.min(xA, xB));
           var right = Math.min(m.left + plotW, Math.max(xA, xB));
           if (right <= left) return;
@@ -1341,7 +1403,14 @@
         });
       }
 
-      function paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, yName, density) {
+      function axisTick(value) {
+        if (Math.abs(value) < 1e-9) return "0";
+        if (Math.abs(value - 1) < 1e-9) return "1";
+        if (Math.abs(value - 0.5) < 1e-9) return "0.5";
+        return value.toFixed(2);
+      }
+
+      function paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, yName, density, xName) {
         svg.appendChild(svgEl("line", {
           x1: m.left, y1: m.top, x2: m.left, y2: m.top + plotH,
           stroke: "#000000", "stroke-width": "1"
@@ -1367,28 +1436,31 @@
             fill: "#000000"
           }));
         });
-        var span = x1 - x0;
-        var step = span > 40 ? 10 : span > 20 ? 5 : span > 12 ? 2 : 1;
-        var start = Math.ceil((x0 - 1e-9) / step) * step;
-        var v;
-        for (v = start; v <= x1 + 1e-9; v += step) {
-          var shown = Math.round(v);
-          if (Math.abs(shown) < 1e-9) shown = 0;
+        var ticks = xName === "theta" ? [0, 0.5, 1] : null;
+        if (!ticks) {
+          var span = x1 - x0;
+          var step = span > 40 ? 10 : span > 20 ? 5 : span > 12 ? 2 : 1;
+          ticks = [];
+          var start = Math.ceil((x0 - 1e-9) / step) * step;
+          var v;
+          for (v = start; v <= x1 + 1e-9; v += step) ticks.push(Math.round(v));
+        }
+        ticks.forEach(function (shown) {
           var x = xScale(shown);
-          if (x < m.left - 1 || x > m.left + plotW + 1) continue;
+          if (x < m.left - 1 || x > m.left + plotW + 1) return;
           svg.appendChild(svgEl("text", {
             x: x,
             y: m.top + plotH + 16,
-            text: String(shown),
+            text: xName === "theta" ? axisTick(shown) : String(shown),
             "text-anchor": "middle",
             "font-size": "11",
             fill: "#000000"
           }));
-        }
+        });
         svg.appendChild(svgEl("text", {
           x: m.left + plotW / 2,
           y: m.top + plotH + 30,
-          text: "U",
+          text: xName === "theta" ? "θ̂" : "U",
           "text-anchor": "middle",
           "font-size": "12",
           fill: "#000000"
@@ -1542,8 +1614,9 @@
         var pairs = fit.pairs;
         var sigma = fit.sigma;
         var pad = sigma > 0 ? Math.min(pairs * 0.25, Math.max(0.8, sigma * 0.45)) : 0.8;
-        var x0 = -pad;
-        var x1 = pairs + pad;
+        var theta = state.bridgeScale === "theta";
+        var x0 = theta ? -0.08 : -pad;
+        var x1 = theta ? 1.08 : pairs + pad;
         var step = fit.t >= 2 ? 0.5 : 1;
         var heights = [];
         var yMax = 0.0001;
@@ -1566,16 +1639,18 @@
         var m = { left: 52, right: 16, top: 18, bottom: 36 };
         var plotW = width - m.left - m.right;
         var plotH = height - m.top - m.bottom;
-        function xScale(u) { return m.left + (u - x0) / (x1 - x0) * plotW; }
+        function toDisplay(u) { return theta ? engine.thetaOf(u, pairs) : u; }
+        function toU(x) { return theta ? pairs * (1 - x) : x; }
+        function xScale(x) { return m.left + (x - x0) / (x1 - x0) * plotW; }
         function yScale(v) { return m.top + plotH - (v / yMax) * plotH; }
-        var titleText = "Observed U is " + num(fit.uObs, 1) + ".";
+        var titleText = "Observed value is marked.";
         if (fit.exact && fit.tails) {
           var extreme = two ? fit.tails.two : fit.tails.one;
-          titleText = "Exact p is " + extreme + " of " + fit.tails.total + ". Observed U is " + num(fit.uObs, 1) + ".";
+          titleText = "Exact p is " + extreme + " of " + fit.tails.total + ".";
         }
         svg.appendChild(svgEl("title", { text: titleText }));
-        paintTailBands(svg, xScale, m, plotW, plotH, pairs, fit.uObs, two, step);
-        paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, "Density", true);
+        paintTailBands(svg, xScale, toDisplay, m, plotW, plotH, pairs, fit.uObs, two, step);
+        paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, "Density", true, theta ? "theta" : "U");
 
         if (sigma > 0) {
           var samples = 180;
@@ -1585,12 +1660,13 @@
           var filling = false;
           for (i = 0; i <= samples; i++) {
             var x = x0 + (x1 - x0) * (i / samples);
-            var z = (x - fit.mu) / sigma;
+            var u = toU(x);
+            var z = (u - fit.mu) / sigma;
             var d = Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
             var px = xScale(x);
             var py = yScale(d);
             dPath += (i === 0 ? "M" : "L") + px + " " + py + " ";
-            var inTail = regionHas(x, fit.uObs, pairs, two);
+            var inTail = regionHas(u, fit.uObs, pairs, two);
             if (inTail) {
               if (!filling) {
                 fillPath += "M" + px + " " + yScale(0) + " ";
@@ -1613,7 +1689,7 @@
             "stroke-width": "2.5"
           }));
         } else {
-          var spike = xScale(fit.mu);
+          var spike = xScale(toDisplay(fit.mu));
           svg.appendChild(svgEl("line", {
             x1: spike, y1: m.top + 8, x2: spike, y2: m.top + plotH,
             stroke: color("density"),
@@ -1621,12 +1697,12 @@
           }));
         }
 
-        var barW = Math.max(3, (xScale(step) - xScale(0)) * 0.78);
+        var barW = Math.max(3, Math.abs(xScale(toDisplay(step)) - xScale(toDisplay(0))) * 0.78);
         heights.forEach(function (bar) {
           var extremeBar = isExtreme(bar.half, Math.round(fit.uObs * 2), pairs * 2, two);
           var y = yScale(bar.height);
           svg.appendChild(svgEl("rect", {
-            x: xScale(bar.u) - barW / 2,
+            x: xScale(toDisplay(bar.u)) - barW / 2,
             y: y,
             width: barW,
             height: Math.max(0, m.top + plotH - y),
@@ -1635,7 +1711,7 @@
             "stroke-width": "1"
           }));
         });
-        paintMarker(svg, xScale, m, plotH, fit.uObs, num(fit.uObs, 1));
+        paintMarker(svg, xScale, m, plotH, toDisplay(fit.uObs), theta ? axisTick(toDisplay(fit.uObs)) : num(fit.uObs, 1));
         var caption = document.getElementById("bridge-caption");
         if (fit.exactSource === "too-many-deals") {
           caption.textContent = "No exact bars. Tie-corrected curve only.";
@@ -1696,6 +1772,18 @@
         selectIn(document.getElementById("preset-label").parentElement, "data-preset", id);
         loadPreset(id);
       });
+
+      function bindScale(id, key) {
+        document.getElementById(id).addEventListener("click", function (event) {
+          var button = event.target.closest("[data-scale]");
+          if (!button) return;
+          state[key] = button.getAttribute("data-scale");
+          selectIn(document.getElementById(id), "data-scale", state[key]);
+          render();
+        });
+      }
+      bindScale("deals-scale", "dealScale");
+      bindScale("bridge-scale", "bridgeScale");
 
       document.getElementById("btn-next").addEventListener("click", function () {
         if (state.moving || state.playing || state.filling) return;
