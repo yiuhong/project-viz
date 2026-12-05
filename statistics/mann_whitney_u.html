@@ -7,16 +7,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
-  <title>Mann–Whitney U</title>
+  <title>Wilcoxon–Mann–Whitney test</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/mann_whitney_u.html">
     <meta name="description" content="Ranks two samples on one line and counts the pairwise wins that make up U. Equal medians are not that count unless the two groups have the same shape.">
-    <meta property="og:title" content="Mann–Whitney U">
+    <meta property="og:title" content="Wilcoxon–Mann–Whitney test">
     <meta property="og:description" content="Ranks two samples on one line and counts the pairwise wins that make up U. Equal medians are not that count unless the two groups have the same shape.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/mann_whitney_u.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Mann–Whitney U">
+    <meta name="twitter:title" content="Wilcoxon–Mann–Whitney test">
     <meta name="twitter:description" content="Ranks two samples on one line and counts the pairwise wins that make up U. Equal medians are not that count unless the two groups have the same shape.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/mann_whitney_u.html">
     <!-- /site-share -->
@@ -227,9 +227,18 @@
 
     .swatch-a { background: var(--viz-group-a); }
     .swatch-b { background: var(--viz-group-b); }
+    .swatch-a,
+    .swatch-b {
+      transition: border-radius 0.2s ease;
+    }
     .swatch-tie {
       background: color-mix(in srgb, var(--viz-highlight) 55%, #ffffff);
       border-radius: 2px;
+    }
+
+    #fig-scores.is-ranks .swatch-a,
+    #fig-scores.is-ranks .swatch-b {
+      border-radius: 4px;
     }
 
     .caption {
@@ -340,9 +349,9 @@
     .page .readout .katex,
     .page .readout .katex .katex-html,
     .page .readout .katex .base,
-    .page .fold-body .katex,
-    .page .fold-body .katex .katex-html,
-    .page .fold-body .katex .base {
+    .page #matrix-caption .katex,
+    .page #matrix-caption .katex .katex-html,
+    .page #matrix-caption .katex .base {
       white-space: normal;
     }
 
@@ -360,26 +369,27 @@
       margin-bottom: 0;
     }
 
+    #pair-read {
+      flex: 0 0 2.8rem;
+      height: 2.8rem;
+      margin: 4px 0 0;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      line-height: 1.2;
+      font-size: 0.9rem;
+    }
+
+    #matrix-caption {
+      flex: 0 0 auto;
+      height: auto;
+      line-height: 1.35;
+    }
+
     .hook.is-warn {
       border-left: 3px solid var(--viz-highlight);
       padding-left: 8px;
-    }
-
-    .fold {
-      margin-top: 4px;
-    }
-
-    .fold summary {
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .fold-body {
-      padding-top: 8px;
-    }
-
-    .fold-body p {
-      margin: 0;
     }
 
     .refs {
@@ -413,6 +423,13 @@
       overflow-wrap: anywhere;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .swatch-a,
+      .swatch-b {
+        transition: none;
+      }
+    }
+
     @media (max-width: 720px) {
       .page {
         padding: 10px 10px 28px;
@@ -437,14 +454,14 @@
     </div>
 
     <header class="page-head">
-      <h1>Mann–Whitney U</h1>
-      <p class="lede" data-teach="essential">The Mann–Whitney U test compares two independent samples by their ranks, not by their means. Pool the scores, rank them from smallest to largest (ties share the average rank), then turn the rank sums into a pairwise win count. $U_B$ is how often a score in B beats a score in A, with a tie counted as half. $\hat\theta = U_B/(n_A n_B)$ is $U$ written as a rate — the estimated probability that B is larger. $U$ and $\hat\theta$ are one test statistic on two scales. Under the null that the two groups are interchangeable, $\theta = 1/2$, and a permutation test (the exact Mann–Whitney test for small $n$) asks how unusual the observed win rate is. Equal medians are not that count unless the two groups have the same shape.</p>
+      <h1>Wilcoxon–Mann–Whitney test</h1>
+      <p class="lede" data-teach="essential">The Wilcoxon–Mann–Whitney test compares two independent samples by their ranks, not by their means. It is also called the Mann–Whitney U test and the Wilcoxon rank-sum test. $U$, and thus $\hat\theta$, can be computed two ways: pairwise comparison, or the rank formula. Both ways give the same $U$ and the same $\hat\theta$. $U_B$ is how often a score in B beats a score in A, with a tie counted as half. $\hat\theta = U_B/(n_A n_B)$ is $U$ written as a rate — the estimated probability that B is larger, not a p-value. $U$ and $\hat\theta$ are one test statistic on two scales. Under the null that the two groups are interchangeable, $\theta = 1/2$, and a permutation test (the exact Mann–Whitney test for small $n$) asks how unusual the observed win rate is. Equal medians are not that count unless the two groups have the same shape.</p>
       <p class="note" data-teach="detail"><a href="independent_t_test_simulation.html">Independent Samples t-Test</a> compares the two sample means. This page compares the samples by ranks and pairwise wins.</p>
     </header>
 
     <div class="lab">
       <div class="controls demo-card" data-teach="essential">
-        <p class="howto" data-teach="essential">Drag a dot left or right. It snaps to a whole number from 1 to 10. Add or remove a point, from 2 to 8 in each group. Pool and Rank put both groups on one line and turn the scores into ranks.</p>
+        <p class="howto" data-teach="essential">Drag a score left or right. It snaps to a whole number from 1 to 10. Add or remove a point, from 2 to 8 in each group. Pool and Rank put both groups on one line and turn the scores into ranks.</p>
 
         <div class="control-block wide">
           <span class="control-label" id="preset-label">Preset</span>
@@ -512,28 +529,22 @@
             <li><span class="swatch swatch-a"></span>A wins, 0</li>
           </ul>
           <div class="matrix-host" id="matrix" role="group" aria-label="Pairwise wins. Each row is a score in A. Each column is a score in B."></div>
-          <p class="caption" id="matrix-caption">1 if B is larger, 0.5 on a tie, 0 if A is larger. Hover a cell to mark that pair.</p>
+          <p class="eq" id="pair-read"></p>
+          <p class="caption" id="matrix-caption">θ̂ is <span class="math" data-tex="U_B"></span> divided by the number of pairs. <span class="math" data-tex="U_B"></span> is the sum of the matrix: 1 when B is larger, 0.5 on a tie, 0 when A is larger.</p>
         </figure>
       </div>
     </div>
 
-    <section class="readout demo-card" data-teach="essential" aria-label="Mann–Whitney U">
-      <h2>Mann–Whitney U</h2>
+    <section class="readout demo-card" data-teach="essential" aria-label="Rank-based calculation">
+      <h2>Rank-based calculation</h2>
       <p class="gloss" id="gloss"></p>
       <p class="eq" id="eq-rank"></p>
       <p class="eq" id="eq-ua"></p>
       <p class="eq" id="eq-ub"></p>
       <p class="eq" id="eq-theta"></p>
-      <p class="calc">θ̂ is <span class="math" data-tex="U_B"></span> divided by the number of pairs. <span class="math" data-tex="U_B"></span> is the sum of the matrix: 1 when B is larger, 0.5 on a tie, 0 when A is larger.</p>
+      <p class="calc" id="rank-note">These rank sums give the same <span class="math" data-tex="U"></span> and the same <span class="math" data-tex="\hat\theta"></span> as the pairwise count. Tied scores share the average of the ranks they occupy. This is not a comparison of the medians unless the two groups have the same shape.</p>
       <p class="hook" id="hook"></p>
     </section>
-
-    <details class="fold demo-card" id="math-fold" data-teach="detail">
-      <summary>The formulas</summary>
-      <div class="fold-body">
-        <p>$U_A$ and $U_B$ count pairwise wins from the ranks: $U_A = R_A - n_A(n_A+1)/2$, and likewise for B. Tied scores share the average of the ranks they occupy. $\hat\theta = U_B/(n_A n_B)$ estimates $P(B&gt;A) + \frac{1}{2}P(B=A)$. That is not a comparison of the medians unless the two groups have the same shape.</p>
-      </div>
-    </details>
 
     <section class="refs demo-card" data-teach="detail" aria-label="References">
       <h2>References</h2>
@@ -724,6 +735,7 @@
       function paintCaption() {
         document.getElementById("fig-title").textContent = TITLES[state.stage];
         document.getElementById("caption").textContent = CAPTIONS[state.stage];
+        document.getElementById("fig-scores").classList.toggle("is-ranks", state.stage === 2);
       }
 
       function renderTex(id, tex, fallback) {
@@ -766,6 +778,11 @@
         var fit = state.fit;
         var ratio = ratioText(fit.UB, fit.pairs);
         paintGloss(fit, ratio);
+        renderTex(
+          "pair-read",
+          "U_A = " + fmt(fit.UA) + ",\\ U_B = " + fmt(fit.UB) + ",\\ \\hat{\\theta} = " + ratio,
+          "U_A = " + fmt(fit.UA) + ", U_B = " + fmt(fit.UB) + ", θ̂ = " + ratio
+        );
         renderTex(
           "eq-rank",
           "R_A + R_B = N(N+1)/2 = " + fmt(fit.rankTotal),
@@ -944,6 +961,7 @@
               x: padL + ((point.value - 1) / 9) * innerW,
               y: base + (s - (count - 1) / 2) * spread,
               r: radius,
+              rx: stage === 2 ? Math.min(4, radius) : radius,
               label: label
             });
           }
@@ -979,9 +997,17 @@
         } else if (fromLayout) {
           fromLayout.placed.forEach(function (point) { fromById[point.id] = point; });
         }
+        var shapeE = e;
+        if (state.tween) {
+          var shapeU = (now - state.tween.t0) / 200;
+          shapeE = shapeU >= 1 ? 1 : ease(Math.max(0, shapeU));
+        }
         var placed = target.placed.map(function (point) {
           var src = fromById[point.id];
           if (!src || e === 1) return point;
+          var srcRx = src.rx == null ? src.r : src.rx;
+          var dstRx = point.rx == null ? point.r : point.rx;
+          var rxE = (srcRx >= src.r - 0.5 && dstRx >= point.r - 0.5) ? e : shapeE;
           return {
             id: point.id,
             group: point.group,
@@ -991,6 +1017,7 @@
             x: src.x + (point.x - src.x) * e,
             y: src.y + (point.y - src.y) * e,
             r: src.r + (point.r - src.r) * e,
+            rx: srcRx + (dstRx - srcRx) * rxE,
             label: e > 0.55 ? point.label : src.label
           };
         });
@@ -1120,10 +1147,14 @@
             (point.group === "A" && point.index === state.hover.i) ||
             (point.group === "B" && point.index === state.hover.j)
           );
-          svg.appendChild(svgEl("circle", {
-            cx: point.x,
-            cy: point.y,
-            r: point.r,
+          var rx = point.rx == null ? point.r : point.rx;
+          svg.appendChild(svgEl("rect", {
+            x: point.x - point.r,
+            y: point.y - point.r,
+            width: point.r * 2,
+            height: point.r * 2,
+            rx: rx,
+            ry: rx,
             fill: point.group === "A" ? "var(--viz-group-a)" : "var(--viz-group-b)",
             stroke: hot ? "var(--viz-highlight)" : "#000000",
             "stroke-width": hot ? "2.5" : "1"
@@ -1172,8 +1203,13 @@
           var point = state.drawn[id];
           var dx = p.x - point.x;
           var dy = p.y - point.y;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist <= point.r + 6 && dist < bestD) {
+          var pad = point.r + 6;
+          var rx = point.rx == null ? point.r : point.rx;
+          var round = rx >= point.r - 0.5;
+          var dist = round
+            ? Math.sqrt(dx * dx + dy * dy)
+            : Math.max(Math.abs(dx), Math.abs(dy));
+          if (dist <= pad && dist < bestD) {
             best = point;
             bestD = dist;
           }
@@ -1377,14 +1413,6 @@
       });
 
       renderMathInElement(document.querySelector(".lede"), {
-        delimiters: [
-          { left: "$$", right: "$$", display: true },
-          { left: "$", right: "$", display: false }
-        ],
-        throwOnError: false
-      });
-
-      renderMathInElement(document.getElementById("math-fold"), {
         delimiters: [
           { left: "$$", right: "$$", display: true },
           { left: "$", right: "$", display: false }
