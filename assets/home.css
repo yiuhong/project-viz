@@ -360,6 +360,56 @@ a.library-full-cite {
     border-bottom: 1px solid #000000 !important;
 }
 
+/* The same 6×9 still as Book view, to the right of the Book label
+   and the book citation. The citation wording stays in the box. */
+.hub-book-cite {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.95rem;
+    margin: 0 0 1.5em;
+}
+
+.hub-book-cite-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.hub-book-cite .library-preferred-cite {
+    margin-bottom: 0;
+}
+
+a.hub-book-cover {
+    display: block;
+    flex: 0 0 auto;
+    width: 6rem;
+    line-height: 0;
+    border-bottom: 0;
+}
+
+a.hub-book-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 6 / 9;
+    border: 1px solid #000000;
+}
+
+a.hub-book-cover:hover,
+a.hub-book-cover:focus,
+a.hub-book-cover:focus-visible {
+    border-bottom: 0;
+    color: #000000;
+}
+
+a.hub-book-cover:focus {
+    outline: none;
+}
+
+a.hub-book-cover:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 3px;
+}
+
 .home-features {
     margin-top: 3.25rem;
 }

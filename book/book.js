@@ -474,6 +474,23 @@
         downloadLink.appendChild(document.createTextNode("Download PDF"));
         download.appendChild(downloadLink);
         panel.appendChild(download);
+        panel.appendChild(coverThumb());
+    }
+
+    /* The still of the locked cover. It sits under Download PDF in
+       this rail. The footer link is separate and stays words only.
+       The PDF builder reads the article, not this menu. */
+    function coverThumb() {
+        var link = document.createElement("a");
+        link.className = "book-cover-thumb";
+        link.href = "visual-demonstrations.pdf";
+        var img = document.createElement("img");
+        img.src = "cover-6x9.png";
+        img.width = 864;
+        img.height = 1296;
+        img.alt = "Cover of Visual Demonstrations of Statistical Concepts";
+        link.appendChild(img);
+        return link;
     }
 
     /* A document with a folded corner and a PDF mark. The mark is

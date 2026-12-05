@@ -717,6 +717,46 @@ a.book-selftest > .book-still-arrow {
     }
 }
 
+/* Under Download PDF in the contents rail. The same 6×9 still as
+   the home colophon. The row rules above would paint this link as
+   a menu row, including a black hover fill, so they stop here. */
+.book-menu a.book-cover-thumb {
+    display: block;
+    width: 6rem;
+    min-height: 0;
+    margin: 0.45rem 0 0.5rem 0.75rem;
+    padding: 0;
+    border-bottom: 0;
+    line-height: 0;
+    background: transparent;
+    font-weight: normal;
+}
+
+.book-menu a.book-cover-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 6 / 9;
+    border: 1px solid #000000;
+}
+
+.book-menu a.book-cover-thumb:hover,
+.book-menu a.book-cover-thumb:focus,
+.book-menu a.book-cover-thumb:focus-visible {
+    background: transparent;
+    color: #000000;
+    border-bottom: 0;
+}
+
+.book-menu a.book-cover-thumb:focus {
+    outline: none;
+}
+
+.book-menu a.book-cover-thumb:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 3px;
+}
+
 @media (min-width: 960px) {
     /* App shell: the top bar and the compact footer stay put, and the
        chapter (both columns) scrolls between them. The footer is full
