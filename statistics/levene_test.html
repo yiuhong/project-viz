@@ -318,65 +318,28 @@
       overflow: hidden;
     }
 
-    .compare {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin: 0 0 8px;
-    }
-
-    .compare.is-split {
-      box-shadow: inset 3px 0 0 var(--viz-highlight);
-    }
-
-    .cmp {
-      border: 1px solid var(--demo-border);
-      padding: 6px 8px;
-      min-width: 0;
-    }
-
-    .cmp.is-current {
-      border: 2px solid #000000;
-    }
-
-    .cmp .k {
-      font-size: 0.78rem;
-      font-weight: bold;
-    }
-
-    .cmp .v {
-      font-variant-numeric: tabular-nums;
-      margin: 0;
-    }
-
     .callout {
-      flex: 0 0 4.6em;
-      height: 4.6em;
+      flex: 0 0 auto;
+      height: auto;
       margin: 0 0 8px;
       padding: 6px 8px;
       border-left: 3px solid var(--viz-reference);
       font-size: 0.95rem;
-      overflow: hidden;
     }
 
     .f-host {
-      height: 168px;
-      min-height: 168px;
-      max-height: 168px;
-    }
-
-    .split {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 10px;
-      align-items: center;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 240px;
+      height: auto;
     }
 
     .anova {
       display: grid;
       grid-template-columns: auto repeat(3, minmax(0, 1fr));
       gap: 2px 8px;
-      margin: 0;
+      flex: 0 0 auto;
+      margin: 0 0 8px;
       font-variant-numeric: tabular-nums;
       font-size: 0.88rem;
       align-items: baseline;
@@ -462,15 +425,6 @@
         height: 4.4em;
       }
 
-      .callout {
-        flex-basis: 6.9em;
-        height: 6.9em;
-      }
-
-      .compare,
-      .split {
-        grid-template-columns: minmax(0, 1fr);
-      }
     }
   </style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
@@ -623,13 +577,10 @@
     <section class="readout demo-card" id="anova-readout" data-teach="essential" aria-label="ANOVA on the distances">
       <h2>ANOVA on Z</h2>
       <p class="eq" id="eq"></p>
-      <div class="compare" id="compare"></div>
       <p class="callout" id="route"></p>
-      <div class="split">
-        <div class="anova" id="anova"></div>
-        <div class="plot-host f-host">
-          <svg id="fplot" role="img" aria-label="F distribution with the 5% rejection region"></svg>
-        </div>
+      <div class="anova" id="anova"></div>
+      <div class="plot-host f-host">
+        <svg id="fplot" role="img" aria-label="F distribution. The horizontal axis is F and the vertical axis is density. The dashed line is the 5% critical value. The solid line is the observed F."></svg>
       </div>
     </section>
 
@@ -1311,21 +1262,6 @@
         eq.appendChild(document.createTextNode("(Z) = " + fmt(fit.anova.msBetween, 3) + " / " + fmt(fit.anova.msWithin, 3) + " = " + fmt(fit.anova.F, 3) + pClause));
       }
 
-      function fillCompare(m) {
-        var box = document.getElementById("compare");
-        clearNode(box);
-        box.classList.toggle("is-split", m.cmp.disagree);
-        ["mean", "median", "trimmed"].forEach(function (kind) {
-          var fit = m.cmp[kind];
-          var cell = el("div", "cmp" + (kind === state.center ? " is-current" : ""));
-          cell.appendChild(el("div", "k", CENTER_NAME[kind]));
-          cell.appendChild(el("p", "v", "F " + fmt(fit.anova.F, 2)));
-          var decision = !Number.isFinite(fit.anova.p) ? "—" : (fit.anova.p <= 0.05 ? "rejects at .05" : "not at .05");
-          cell.appendChild(el("p", "v", "p " + fmtP(fit.anova.p) + " · " + decision));
-          box.appendChild(cell);
-        });
-      }
-
       function fillAnova(fit) {
         var box = document.getElementById("anova");
         clearNode(box);
@@ -1342,32 +1278,67 @@
         row("Within", fit.anova.ssWithin, fit.anova.df2, fit.anova.msWithin);
       }
 
+      function axisStep(span, count) {
+        var raw = span / Math.max(1, count);
+        var pow = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-9))));
+        var err = raw / pow;
+        if (err >= 5) return 5 * pow;
+        if (err >= 2) return 2 * pow;
+        return pow;
+      }
+
+      function axisTicks(max, count) {
+        var step = axisStep(max, count);
+        var out = [];
+        var v;
+        var guard = 0;
+        for (v = 0; v <= max + step * 0.01 && guard < 8; v += step) {
+          if (v > max + step * 0.2) break;
+          out.push(v);
+          guard += 1;
+        }
+        return out;
+      }
+
+      function tickLabel(v, step) {
+        if (step >= 1) return String(Math.round(v));
+        var digits = step >= 0.1 ? 1 : 2;
+        return v.toFixed(digits);
+      }
+
       function drawF(fit) {
         var host = fsvg.parentNode;
-        if (!host || host.clientWidth < 20) return;
+        if (!host || host.clientWidth < 20 || host.clientHeight < 20) {
+          if ((drawF.tries || 0) < 3 && state.view !== "robust") {
+            drawF.tries = (drawF.tries || 0) + 1;
+            window.requestAnimationFrame(function () { render(); });
+          }
+          return;
+        }
+        drawF.tries = 0;
         var width = host.clientWidth;
         var height = host.clientHeight;
-        if (!(width > 20) || !(height > 20)) return;
-        var pad = { l: 36, r: 10, t: 16, b: 28 };
+        var pad = { l: 64, r: 18, t: 28, b: 48 };
         var df1 = fit.anova.df1;
         var df2 = fit.anova.df2;
         var F = fit.anova.F;
         var crit = engine.fCritical(df1, df2, 0.05);
         var xmax = Math.max(crit * 2.4, 4);
-        if (Number.isFinite(F) && F > 0 && F < xmax * 1.35) xmax = Math.max(xmax, F * 1.12);
+        if (Number.isFinite(F) && F > 0 && F < xmax * 1.35) xmax = Math.max(xmax, F * 1.18);
         var innerW = width - pad.l - pad.r;
         var innerH = height - pad.t - pad.b;
         var peak = 0;
         var i;
         var x;
         var y;
-        for (i = 1; i <= 80; i++) {
-          y = engine.fPdf((i / 80) * xmax, df1, df2);
+        for (i = 1; i <= 120; i++) {
+          y = engine.fPdf((i / 120) * xmax, df1, df2);
           if (y > peak) peak = y;
         }
         if (!(peak > 0)) peak = 1;
+        var yMax = peak * 1.12;
         function xAt(v) { return pad.l + (v / xmax) * innerW; }
-        function yAt(v) { return pad.t + (1 - v / (peak * 1.08)) * innerH; }
+        function yAt(v) { return pad.t + (1 - v / yMax) * innerH; }
         clearNode(fsvg);
         fsvg.setAttribute("viewBox", "0 0 " + width + " " + height);
         var shade = "";
@@ -1385,37 +1356,93 @@
           stroke: "none"
         }));
         var d = "";
-        for (i = 1; i <= 80; i++) {
-          x = (i / 80) * xmax;
+        for (i = 1; i <= 120; i++) {
+          x = (i / 120) * xmax;
           d += (i === 1 ? "M" : "L") + xAt(x) + " " + yAt(engine.fPdf(x, df1, df2)) + " ";
         }
         fsvg.appendChild(svgEl("path", {
           d: d, fill: "none", stroke: colorOf("--viz-density"), "stroke-width": "2"
         }));
+        var xTicks = axisTicks(xmax, 5);
+        var yTicks = axisTicks(yMax, 4);
+        var xStep = xTicks.length > 1 ? xTicks[1] - xTicks[0] : xmax;
+        var yStep = yTicks.length > 1 ? yTicks[1] - yTicks[0] : yMax;
+        var axisY = pad.t + innerH;
         fsvg.appendChild(svgEl("line", {
-          x1: xAt(Math.min(crit, xmax)), x2: xAt(Math.min(crit, xmax)),
-          y1: pad.t, y2: pad.t + innerH,
+          x1: pad.l, x2: pad.l + innerW, y1: axisY, y2: axisY,
+          stroke: "#000000", "stroke-width": "1"
+        }));
+        fsvg.appendChild(svgEl("line", {
+          x1: pad.l, x2: pad.l, y1: pad.t, y2: axisY,
+          stroke: "#000000", "stroke-width": "1"
+        }));
+        xTicks.forEach(function (tick) {
+          var tx = xAt(tick);
+          fsvg.appendChild(svgEl("line", {
+            x1: tx, x2: tx, y1: axisY, y2: axisY + 5,
+            stroke: "#000000", "stroke-width": "1"
+          }));
+          var label = svgEl("text", {
+            x: tx, y: axisY + 18,
+            "text-anchor": "middle", fill: "#000000", "font-size": "11"
+          });
+          label.textContent = tickLabel(tick, xStep);
+          fsvg.appendChild(label);
+        });
+        yTicks.forEach(function (tick) {
+          if (tick <= 0) return;
+          var ty = yAt(tick);
+          fsvg.appendChild(svgEl("line", {
+            x1: pad.l - 5, x2: pad.l, y1: ty, y2: ty,
+            stroke: "#000000", "stroke-width": "1"
+          }));
+          var label = svgEl("text", {
+            x: pad.l - 8, y: ty + 4,
+            "text-anchor": "end", fill: "#000000", "font-size": "11"
+          });
+          label.textContent = tickLabel(tick, yStep);
+          fsvg.appendChild(label);
+        });
+        var xTitle = svgEl("text", {
+          x: pad.l + innerW / 2, y: height - 8,
+          "text-anchor": "middle", fill: "#000000", "font-size": "13", "font-weight": "700"
+        });
+        xTitle.textContent = "F";
+        fsvg.appendChild(xTitle);
+        var yMid = pad.t + innerH / 2;
+        var yTitle = svgEl("text", {
+          x: 16, y: yMid,
+          "text-anchor": "middle", fill: "#000000", "font-size": "13", "font-weight": "700",
+          transform: "rotate(-90 16 " + yMid + ")"
+        });
+        yTitle.textContent = "Density";
+        fsvg.appendChild(yTitle);
+        var critX = xAt(Math.min(Math.max(crit, 0), xmax));
+        fsvg.appendChild(svgEl("line", {
+          x1: critX, x2: critX,
+          y1: pad.t, y2: axisY,
           stroke: colorOf("--viz-null"), "stroke-width": "1.25", "stroke-dasharray": "3 2"
         }));
         var mark = Number.isFinite(F) ? Math.min(Math.max(F, 0), xmax) : 0;
+        var markX = xAt(mark);
         fsvg.appendChild(svgEl("line", {
-          x1: xAt(mark), x2: xAt(mark),
-          y1: pad.t, y2: pad.t + innerH,
-          stroke: colorOf("--viz-mean"), "stroke-width": "2"
+          x1: markX, x2: markX,
+          y1: pad.t, y2: axisY,
+          stroke: centerColor(), "stroke-width": "2"
         }));
-        fsvg.appendChild(svgEl("line", {
-          x1: pad.l, x2: pad.l + innerW, y1: pad.t + innerH, y2: pad.t + innerH,
-          stroke: "#000000", "stroke-width": "1"
-        }));
+        var critAnchor = critX > pad.l + innerW - 36 ? "end" : "start";
         var critLabel = svgEl("text", {
-          x: xAt(Math.min(crit, xmax)), y: pad.t + innerH + 14,
-          "text-anchor": "middle", fill: "#000000", "font-size": "11"
+          x: critAnchor === "end" ? critX - 4 : critX + 4,
+          y: axisY - 8,
+          "text-anchor": critAnchor, fill: "#000000", "font-size": "11", "font-weight": "700"
         });
         critLabel.textContent = "5%";
         fsvg.appendChild(critLabel);
+        var fAnchor = markX > pad.l + innerW - 48 ? "end" : "start";
         var fLabel = svgEl("text", {
-          x: Math.min(xAt(mark) + 4, width - 36), y: pad.t + 12,
-          fill: "#000000", "font-size": "11", "font-weight": "700"
+          x: fAnchor === "end" ? markX - 4 : markX + 4,
+          y: pad.t + 14,
+          "text-anchor": fAnchor, fill: "#000000", "font-size": "12", "font-weight": "700"
         });
         fLabel.textContent = "F " + fmt(F, 2);
         fsvg.appendChild(fLabel);
@@ -1520,9 +1547,10 @@
         window.requestAnimationFrame(function () {
           render();
           var host = document.getElementById(state.view === "stages" ? "plot-host" : "lab-host");
-          if (host && (host.clientWidth < 20 || host.clientHeight < 20)) {
-            window.requestAnimationFrame(render);
-          }
+          var fHost = fsvg.parentNode;
+          var plotShort = host && (host.clientWidth < 20 || host.clientHeight < 20);
+          var fShort = state.view !== "robust" && fHost && (fHost.clientWidth < 20 || fHost.clientHeight < 20);
+          if (plotShort || fShort) window.requestAnimationFrame(render);
         });
       }
 
@@ -1542,7 +1570,6 @@
           drawLab();
         }
         fillEq(m.fit);
-        fillCompare(m);
         fillAnova(m.fit);
         paintRoute(m);
         drawF(m.fit);
@@ -1768,6 +1795,7 @@
           if (next !== state.center) {
             state.center = next;
             retarget();
+            window.requestAnimationFrame(function () { render(); });
           }
           releasePress(button);
         });
