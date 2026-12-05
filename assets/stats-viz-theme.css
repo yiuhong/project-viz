@@ -18,12 +18,14 @@
  *                     needs it to diverge.
  *   --viz-after       Paired "after". Same teal as group B until it must diverge.
  *   --viz-density     Density / theoretical curve drawn over a sample
- *                     (normal, χ², F, CLT reference). Darker blue.
+ *                     (normal, χ², F, CLT reference). Navy, darker than
+ *                     the sample blue.
  *   --viz-mean        Mean marker (central tendency). Red.
- *   --viz-median      Median marker. Violet.
+ *   --viz-median      Median marker. Deep violet.
  *   --viz-mode        Mode marker. Emerald.
- *   --viz-explained   Explained / predicted / model / SS between. Green.
- *   --viz-residual    Residual / unexplained / error. Rose, not the mean red.
+ *   --viz-explained   Explained / predicted / model / SS between.
+ *                     Deep green, darker than the emerald mode.
+ *   --viz-residual    Residual / unexplained / error. Magenta, not the mean red.
  *   --viz-total       Total SS partition. Neutral slate.
  *   --viz-reference   Baseline reference line (the "grey mean line" when the
  *                     mean is a baseline, not the featured mean marker).
@@ -31,16 +33,19 @@
  *   --viz-difference  Mean difference / effect contrast. Same red as --viz-mean
  *                     so the focal marked statistic stays one red; stored as
  *                     its own token so a later demo can split them.
- *   --viz-se          Estimated standard error. Purple, distinct from median.
+ *   --viz-se          Estimated standard error. Purple, distinct from the
+ *                     deep-violet median.
  *   --viz-highlight   Transient highlight (newest bin, hover). Brighter amber
  *                     than group C so it pops on a red series; not used for text.
  *   --viz-significant Assumption met / equal / hit / statistical power (1−β).
  *                     Emerald, same hex as mode.
  *   --viz-null        Assumption violated / unequal / miss / Type I (α) region /
- *                     CI that misses. Deeper rose than residual so a warning
- *                     label is not the residual series.
- *   --viz-remove      Pointer affordance only (click a dot to delete). Darker
- *                     rose so hover does not impersonate the mean marker.
+ *                     CI that misses. Deep crimson, darker than the mean and
+ *                     not the residual magenta, so a warning label is not
+ *                     the residual series.
+ *   --viz-remove      Pointer affordance only (click a dot to delete). Near-black
+ *                     crimson, darker than the null, so hover does not
+ *                     impersonate the mean marker.
  *   --viz-assoc-*     Strength ramp for a single R² readout. Derived from
  *                     explained + reference. Not a new hue family.
  *   --viz-h0          Null-hypothesis distribution or H₀ state. Same blue as
@@ -55,8 +60,8 @@
  *   --viz-subjects    RM-ANOVA subject-baseline sum of squares. Same teal as
  *                     group B until a demo must show both.
  *   --viz-level-f     Second-factor level (female / factor B) when groups A–C
- *                     already encode factor A. Pink, not residual rose.
- *   --viz-level-m     Second-factor level (male). Indigo, not group-A blue.
+ *                     already encode factor A. Pink, not residual magenta.
+ *   --viz-level-m     Second-factor level (male). Deep indigo, not group-A blue.
  *   --viz-subject-1…6 Repeated-measures person identity. Qualitative ramp so a
  *                     trajectory is not a mean, a residual, or an SS partition.
  *                     Okabe–Ito order, stable across the RM demo.
@@ -76,14 +81,14 @@
     --viz-group-c: #b45309;
     --viz-before: #2563eb;
     --viz-after: #0f766e;
-    --viz-density: #1e40af;
+    --viz-density: #12306a;
 
     --viz-mean: #dc2626;
-    --viz-median: #6d28d9;
+    --viz-median: #4c1d95;
     --viz-mode: #047857;
 
-    --viz-explained: #15803d;
-    --viz-residual: #e11d48;
+    --viz-explained: #052e16;
+    --viz-residual: #86198f;
     --viz-total: #334155;
     --viz-reference: #475569;
 
@@ -92,13 +97,13 @@
     --viz-highlight: #d97706;
 
     --viz-significant: #047857;
-    --viz-null: #be123c;
-    --viz-remove: #9f1239;
+    --viz-null: #4c0d18;
+    --viz-remove: #25060e;
 
     --viz-assoc-none: #475569;
     --viz-assoc-low: #3d6b56;
-    --viz-assoc-mid: #15803d;
-    --viz-assoc-high: #14532d;
+    --viz-assoc-mid: #052e16;
+    --viz-assoc-high: #02140b;
 
     --viz-h0: var(--viz-group-a);
     --viz-h1: var(--viz-difference);
@@ -107,7 +112,7 @@
     --viz-subjects: var(--viz-group-b);
 
     --viz-level-f: #db2777;
-    --viz-level-m: #4338ca;
+    --viz-level-m: #1e1b4b;
 
     --viz-subject-1: #0072b2;
     --viz-subject-2: #d55e00;
