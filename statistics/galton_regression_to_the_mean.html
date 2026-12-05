@@ -86,8 +86,8 @@
     .stage {
       display: grid;
       grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 22rem);
-      gap: 12px;
-      align-items: start;
+      gap: 16px;
+      align-items: stretch;
       margin-top: 12px;
     }
 
@@ -173,24 +173,25 @@
 
     .eq {
       margin: 0;
-      overflow-x: auto;
       max-width: 100%;
+      overflow: visible;
     }
 
     .pair {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.9fr);
-      gap: 12px;
-      align-items: start;
-      margin-top: 10px;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-areas:
+        "spread-controls part-controls"
+        "spread-plot part-plot";
+      gap: 16px;
+      align-items: stretch;
+      margin-top: 16px;
     }
 
-    .pair-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
+    .pair > .spread-controls { grid-area: spread-controls; }
+    .pair > .part-controls { grid-area: part-controls; }
+    .pair > .spread-plot { grid-area: spread-plot; }
+    .pair > .part-plot { grid-area: part-plot; }
 
     .action-row,
     .gen-row {
@@ -259,6 +260,10 @@
       min-width: 0;
     }
 
+    .fold {
+      margin-top: 16px;
+    }
+
     .fold summary {
       cursor: pointer;
       font-weight: bold;
@@ -304,19 +309,48 @@
       display: none !important;
     }
 
-    .units-teach p {
-      margin: 8px 0 0;
+    .units-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .units-teach p,
+    .refs p {
+      margin: 0;
       font-size: 0.98rem;
     }
 
+    .units-teach p + p,
+    .refs p + p {
+      margin-top: 8px;
+    }
+
+    .plot-card,
+    .controls,
+    .fold,
+    .units-teach,
+    .refs {
+      overflow: visible;
+    }
+
     @media (max-width: 860px) {
-      .stage,
-      .pair {
+      .stage {
         grid-template-columns: minmax(0, 1fr);
       }
 
       .stage .controls {
         order: -1;
+      }
+
+      .pair {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "spread-controls"
+          "spread-plot"
+          "part-controls"
+          "part-plot";
       }
     }
   </style>
@@ -439,8 +473,7 @@
       <h2 id="spread-title">Why the spread stays put</h2>
       <p class="caption" data-teach="detail">A son’s height is a heritable piece of his father’s deviation from 68.2 in, plus a fresh error. Across generations that pull and that error can cancel, so the spread stays put. Copy freezes every height. Unpulled adds the error and never pulls back, so the spread grows.</p>
       <div class="pair">
-        <div class="pair-col">
-          <div class="controls demo-card" data-teach="essential">
+          <div class="controls demo-card spread-controls" data-teach="essential">
             <p class="howto" data-teach="essential">Step through the generations. Compare the regression to the mean sample with Copy and with Unpulled.</p>
             <div>
               <span class="control-label" id="spread-label">Model</span>
@@ -462,7 +495,14 @@
             <p class="eq" id="spread-eq"></p>
             <div class="split" id="spread-split" aria-hidden="true"></div>
           </div>
-          <figure class="plot-card demo-card" data-teach="essential">
+          <div class="controls demo-card part-controls" data-teach="essential">
+            <p class="howto" data-teach="essential">Resample draws a new error for one son of a 73.0 in father.</p>
+            <div class="action-row">
+              <button type="button" class="demo-btn" id="resample-son">Resample one son</button>
+            </div>
+            <p class="sentence" id="part-sentence"></p>
+          </div>
+          <figure class="plot-card demo-card spread-plot" data-teach="essential">
             <svg id="spread-plot" viewBox="0 0 680 340" role="img" aria-label="Height curve across generations, with a rug of 26 families colored by their generation-1 height."></svg>
             <ul class="legend" aria-label="Family colors">
               <li><span class="swatch short"></span> Generation 1 under 66.8 in</li>
@@ -470,26 +510,17 @@
               <li><span class="swatch tall"></span> Generation 1 over 69.6 in</li>
             </ul>
           </figure>
-        </div>
-        <div class="pair-col">
-          <div class="controls demo-card" data-teach="essential">
-            <p class="howto" data-teach="essential">Resample draws a new error for one son of a 73.0 in father.</p>
-            <div class="action-row">
-              <button type="button" class="demo-btn" id="resample-son">Resample one son</button>
-            </div>
-            <p class="sentence" id="part-sentence"></p>
-          </div>
-          <figure class="plot-card demo-card" data-teach="essential">
+          <figure class="plot-card demo-card part-plot" data-teach="essential">
             <svg id="part-plot" viewBox="0 0 460 210" role="img" aria-label="One tall father split into a heritable part and an error, the expected son, and one resampled son."></svg>
           </figure>
-        </div>
       </div>
     </section>
 
     <section class="section-page section-block" data-section="units" aria-labelledby="units-title" hidden>
       <h2 id="units-title">Inches, centimetres, and z-scores</h2>
-      <p class="caption" data-teach="detail">The cloud is the teaching sample either way. In inches and centimetres the slope is a rate of centimetres per inch. In z-scores the slope is the correlation.</p>
-      <div class="controls demo-card" data-teach="essential" style="margin-top:10px">
+      <p class="caption" data-teach="detail">The cloud is the teaching sample either way. In inches and centimetres the slope is a rate of centimetres per inch. In z-scores the slope is the <a href="covariance_and_correlation.html">correlation</a>.</p>
+      <div class="units-stack">
+      <div class="controls demo-card" data-teach="essential">
         <p class="howto" data-teach="essential">Switch between the raw units and z-scores. The rise over the run is the slope.</p>
         <div>
           <span class="control-label" id="unit-label">Units</span>
@@ -501,14 +532,17 @@
         <p class="eq" id="units-eq"></p>
         <p class="sentence" id="units-sentence"></p>
       </div>
-      <figure class="plot-card demo-card" data-teach="essential" style="margin-top:8px">
+      <figure class="plot-card demo-card" data-teach="essential">
         <svg id="units-plot" viewBox="0 0 680 320" role="img" aria-label="The teaching sample in inches against centimetres, or in z-scores. A triangle shows the slope from the mean to one standard deviation above it."></svg>
       </figure>
-      <div class="units-teach" data-teach="detail">
-        <p>A raw slope changes with the size and the spread of the two measurements, and the two directions are not the same number, so it cannot compare pairs that use different units. For stature and the cubit — from the elbow to the tip of the middle finger — one unit of cubit deviation went on average with 2.5 units of stature, and one unit of stature with 0.26 units of cubit.</p>
-        <p>Galton rescaled each series by its probable error, Q. He ordered the measures and marked the first, second, and third quarterly divisions. The middle one, M, is the median, and deviations are measured from it. Q is the probable error of one measure in that series. Because the series are fairly symmetric, half the deviations fall within Q of the centre. For the cubit, Q is 0.56 in (1.42 cm); for stature, 1.75 in (4.44 cm). Both directions then gave the same unit-free measure, 0.8.</p>
-        <p>Pearson measured deviations from the mean in units of the standard deviation — a z-score, in later language — and used the product-moment correlation. On a roughly normal cloud that scaling and Galton’s Q agree. His value uses every point. Under that model the most probable r is <span id="pearson-r"></span>. Earlier calculations had used only part of the observations. In present use the correlation r runs from −1 to +1.</p>
-        <p class="note">Galton (1888), <em>Co-relations and their Measurement, chiefly from Anthropometric Data</em>, Proceedings of the Royal Society of London, 45, 135–145. Pearson (1896), <em>Mathematical Contributions to the Theory of Evolution. III. Regression, Heredity, and Panmixia</em>, Philosophical Transactions of the Royal Society of London A, 187, 253–318.</p>
+      <div class="units-teach demo-card" data-teach="detail">
+        <p>A raw slope changes with the size and the spread of the two measurements, and the two directions are not the same number, so it cannot compare different units. For stature and the cubit (elbow to the tip of the middle finger), one unit of cubit went with about 2.5 units of stature, and one unit of stature with 0.26 units of cubit.</p>
+        <p>Galton rescaled each series by its probable error Q, from the median M at the quarterly divisions. The series are fairly symmetric, so half the deviations fall within Q of the centre. Cubit Q is 0.56 in (1.42 cm); stature Q is 1.75 in (4.44 cm). Both directions then gave 0.8. Pearson measured deviations from the mean in units of the standard deviation — a z-score, in later language — and used the <a href="covariance_and_correlation.html">product-moment correlation</a>. On a roughly normal cloud the two scalings agree. His value uses every point. Under that model the most probable r is <span id="pearson-r"></span>. Earlier calculations had used only part of the observations. In present use r runs from −1 to +1.</p>
+      </div>
+      <div class="refs demo-card" data-teach="detail">
+        <p>Galton (1888), <em>Co-relations and their Measurement, chiefly from Anthropometric Data</em>, Proceedings of the Royal Society of London, 45, 135–145.</p>
+        <p>Pearson (1896), <em>Mathematical Contributions to the Theory of Evolution. III. Regression, Heredity, and Panmixia</em>, Philosophical Transactions of the Royal Society of London A, 187, 253–318.</p>
+      </div>
       </div>
     </section>
   </div>
