@@ -251,11 +251,22 @@
             var chosen = copyIndices(idx);
             var a = valuesAt(scores, chosen);
             var b = valuesAt(scores, complement(n, chosen));
+            var pairs = n1 * (n - n1);
             var half = uHalves(a, b);
+            var halfB = pairs * 2 - half;
+            var uA = half / 2;
+            var uB = halfB / 2;
             var key = String(half);
             counts[key] = (counts[key] || 0) + 1;
             total += 1;
-            deals.push({ indices: chosen, half: half });
+            deals.push({
+                indices: chosen,
+                half: half,
+                uA: uA,
+                uB: uB,
+                uObs: uA < uB ? uA : uB,
+                theta: pairs ? uB / pairs : NaN
+            });
         });
         return { counts: counts, total: total, deals: deals, pairs: n1 * (n - n1) };
     }

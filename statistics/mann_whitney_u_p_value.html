@@ -119,6 +119,54 @@
       flex-direction: column;
     }
 
+    #fig-deal .legend {
+      flex-basis: 1.4rem;
+      height: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    #fig-deal .caption {
+      flex-basis: 2.4em;
+      height: 2.4em;
+    }
+
+    #fig-deal .bins {
+      gap: 2px;
+      justify-content: center;
+    }
+
+    #fig-deal .bin-label {
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    #fig-deal .cards {
+      min-height: 2.15rem;
+    }
+
+    #fig-deal .card {
+      height: 2.15rem;
+      min-width: 2.15rem;
+    }
+
+    .round-line {
+      flex: 0 0 1.65rem;
+      height: 1.65rem;
+      margin: 2px 0 0;
+      overflow: hidden;
+      font-size: 0.88rem;
+      line-height: 1.65rem;
+    }
+
+    .page #btn-play.is-active,
+    .page #btn-play.is-active:hover,
+    .page #btn-play.is-active:focus,
+    .page #btn-play.is-active:focus-visible,
+    .page #btn-play.is-active:active {
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -454,7 +502,7 @@
 
     <header class="page-head">
       <h1>Mann–Whitney U p-value</h1>
-      <p class="lede" data-teach="essential">The cards open in the two observed groups. $U_A$ and $U_B$ are the pairwise win counts, with a tie counted as one half, and $\hat\theta=U_B/(n_A n_B)$ is the win rate for B. $U_{\mathrm{obs}}$ is the smaller of the two counts. The p-value is the share of equally likely ways to reassign these same cards that are as extreme as that $U$, or the normal approximation to that share. $U$ and $\hat\theta$ are the test statistic, not this probability.</p>
+      <p class="lede" data-teach="essential">For the observed assignment, $U_A$ and $U_B$ are the pairwise win counts, with a tie counted as one half, and $\hat\theta=U_B/(n_A n_B)$ is the win rate for B. $U_{\mathrm{obs}}$ is the smaller of the two counts. The p-value is the share of equally likely ways to reassign these same cards that are as extreme as that $U$, or the normal approximation to that share. $U$ and $\hat\theta$ are the test statistic, not this probability.</p>
       <p class="note" data-teach="detail"><a href="mann_whitney_u.html">Mann–Whitney U</a> ranks the two samples and counts the pairwise wins. This page turns that count into a p-value.</p>
     </header>
 
@@ -477,7 +525,7 @@
         </div>
 
         <div class="panel" id="panel-exact">
-          <p class="howto" data-teach="essential">The cards are the observed groups. Deal the same cards into every equally likely split of these sizes. Each split adds one block at that $U$.</p>
+          <p class="howto" data-teach="essential">Deal the same cards into every equally likely split. Each split adds one block at that $U$.</p>
           <div class="control-block wide">
             <span class="control-label" id="preset-label">Sample</span>
             <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
@@ -487,7 +535,7 @@
           </div>
           <div class="action-row">
             <button type="button" class="demo-btn cmd-plain" id="btn-next">Deal Next</button>
-            <button type="button" class="demo-btn demo-btn-primary" id="btn-play">Auto-Play</button>
+            <button type="button" class="demo-btn" id="btn-play" aria-pressed="false">Auto-Play</button>
             <button type="button" class="demo-btn cmd-plain" id="btn-all">Deal All</button>
             <button type="button" class="demo-btn demo-btn-primary" id="btn-reset">Reset</button>
           </div>
@@ -498,7 +546,7 @@
         </div>
 
         <div class="panel" id="panel-normal" hidden>
-          <p class="howto" data-teach="essential">Slide the sample sizes, the observed $U$, and the tied block. The bars are the exact null when it can be counted. The curve is the normal approximation.</p>
+          <p class="howto" data-teach="essential">Slide the sizes, the observed $U$, and the tied block. Bars are the exact null. The curve is the normal approximation.</p>
           <div class="control-block">
             <div class="slider-line">
               <label class="control-label" id="n1-label" for="slider-n1">Group 1 size</label>
@@ -542,6 +590,10 @@
             <li><span class="swatch swatch-b"></span>Group B</li>
           </ul>
           <div class="bins" id="bins">
+            <div id="bin-pool">
+              <span class="bin-label">Cards</span>
+              <div class="cards" id="cards-pool"></div>
+            </div>
             <div id="bin-a">
               <span class="bin-label grp-a">Group A</span>
               <div class="cards" id="cards-a"></div>
@@ -551,16 +603,17 @@
               <div class="cards" id="cards-b"></div>
             </div>
           </div>
+          <p class="round-line" id="round-line"></p>
           <p class="caption" id="deal-caption"></p>
         </figure>
 
         <figure class="figure-card demo-card" id="fig-deals" data-teach="essential">
-          <h2 id="deals-title">Deals of U</h2>
+          <h2 id="deals-title">Counted deals</h2>
           <ul class="legend">
-            <li><span class="swatch swatch-null"></span>Other deals</li>
-            <li><span class="swatch swatch-tail"></span>As extreme</li>
+            <li><span class="swatch swatch-null"></span>Other</li>
+            <li><span class="swatch swatch-tail"></span>Extreme</li>
             <li><span class="swatch swatch-new"></span>Latest</li>
-            <li><span class="swatch swatch-obs"></span>Observed U</li>
+            <li><span class="swatch swatch-obs"></span>Observed</li>
           </ul>
           <div class="plot-host" id="deals-host">
             <svg id="deals-plot" role="img" aria-labelledby="deals-title"></svg>
@@ -571,12 +624,12 @@
 
       <div class="stage-single" id="stage-normal" hidden>
         <figure class="figure-card demo-card" id="fig-bridge" data-teach="essential">
-          <h2 id="bridge-title">Exact null and normal curve</h2>
+          <h2 id="bridge-title">Null and curve</h2>
           <ul class="legend">
-            <li><span class="swatch swatch-null"></span>Exact null</li>
-            <li><span class="swatch swatch-tail"></span>As extreme</li>
-            <li><span class="swatch swatch-curve"></span>Normal curve</li>
-            <li><span class="swatch swatch-obs"></span>Observed U</li>
+            <li><span class="swatch swatch-null"></span>Exact</li>
+            <li><span class="swatch swatch-tail"></span>Extreme</li>
+            <li><span class="swatch swatch-curve"></span>Curve</li>
+            <li><span class="swatch swatch-obs"></span>Observed</li>
           </ul>
           <div class="plot-host" id="bridge-host">
             <svg id="bridge-plot" role="img" aria-labelledby="bridge-title"></svg>
@@ -602,17 +655,16 @@
     <details class="fold demo-card" id="fold-exact" data-teach="detail">
       <summary>Counting the deals</summary>
       <div class="fold-body">
-        <p>Under the null, the two groups are interchangeable. Every way of dealing $n_A$ of the $N$ cards into group A is equally likely. There are $\binom{N}{n_A}$ deals. $U_A$ counts pairs in which the group A score is larger, and a tie counts as one half. That is the rank sum for A minus $n_A(n_A+1)/2$. $U_B$ is the rest, so the two counts add to $n_A n_B$. $U_{\mathrm{obs}}$ is the smaller of them.</p>
-        <p>One tail is the share of deals at least as far out as the observed $U$, on the observed side. Two tails add the opposite side, deals with $U_A$ at least $n_A n_B-U_{\mathrm{obs}}$. A deal is not counted twice.</p>
-        <p>With no ties, Mann and Whitney (1947) give a recurrence for how often each $U$ occurs, and they tabulate the lower tail for sample sizes up to 8. Bellera, Julien, and Hanley (2010) write that frequency of $u$ as the frequency of $u-n_2$ after one observation leaves the first sample, plus the frequency of $u$ after one observation leaves the second. The probability is that frequency divided by the number of deals. For four and four distinct scores, the lower tail at $U=0$ is 1 deal in 70. Their table lists that probability as .014. Two tails add the opposite deal, so the share is $2/70$.</p>
+        <p>Every way of dealing $n_A$ of the $N$ cards into group A is equally likely. $U_{\mathrm{obs}}$ is the smaller of $U_A$ and $U_B$. A tie counts as one half. One tail is the observed side. Two tails add the opposite side, $U_A$ at least $n_A n_B-U_{\mathrm{obs}}$, and a deal is not counted twice.</p>
+        <p>With no ties, Mann and Whitney (1947) give a recurrence for how often each $U$ occurs. Bellera, Julien, and Hanley (2010) write the frequency of $u$ as the frequency of $u-n_2$ after one observation leaves the first sample, plus the frequency of $u$ after one leaves the second. For four and four distinct scores, the lower tail at $U=0$ is 1 deal in 70. Their table lists that probability as .014. Two tails are $2/70$.</p>
       </div>
     </details>
 
-    <details class="fold demo-card" id="fold-normal" data-teach="detail">
+    <details class="fold demo-card" id="fold-normal" data-teach="detail" hidden>
       <summary>The normal curve</summary>
       <div class="fold-body">
-        <p>The mean of $U$ is $n_1 n_2/2$. The second moment of $U$ minus that mean is $n_1 n_2(n_1+n_2+1)/12$ (Mann and Whitney, 1947). As both sample sizes go to infinity, $U$ is approximately normal. Nachar (2008) takes the standard deviation to be the square root of that variance, and uses $z=(U-n_1 n_2/2)/\sigma_U$, when both sample sizes are larger than eight. The curve is still drawn for smaller samples, so the exact bars and the curve can be set side by side (Bellera, Julien, and Hanley, 2010).</p>
-        <p>Tied scores share the average rank. That is the same $U$ as counting a tied pair as one half. The tie-corrected standard deviation is the square root of $\frac{n_1 n_2}{N(N-1)}$ times $\frac{N^3-N}{12}-\sum_j\frac{t_j^3-t_j}{12}$. Here $t_j$ is the size of tied value $j$ in the pooled sample (Nachar, 2008). With ties, the no-tie recurrence is no longer the exact null, and the normal curve is not as close (Bellera, Julien, and Hanley, 2010). The bars are that midrank null when the deals can be counted. When there are too many deals, only the tie-corrected curve is shown.</p>
+        <p>The mean of $U$ is $n_1 n_2/2$. The no-tie variance is $n_1 n_2(n_1+n_2+1)/12$ (Mann and Whitney, 1947). Nachar (2008) takes $\sigma_U$ as the square root of that variance, and $z=(U-n_1 n_2/2)/\sigma_U$. The curve is also drawn for smaller samples, beside the exact bars (Bellera, Julien, and Hanley, 2010).</p>
+        <p>The tie-corrected standard deviation is the square root of $\frac{n_1 n_2}{N(N-1)}$ times $\frac{N^3-N}{12}-\sum_j\frac{t_j^3-t_j}{12}$, with $t_j$ the size of tied value $j$ in the pooled sample (Nachar, 2008). With ties, the no-tie recurrence is not the exact null, and the curve is not as close (Bellera, Julien, and Hanley, 2010).</p>
       </div>
     </details>
 
@@ -641,9 +693,13 @@
         fit: null,
         cursor: 0,
         lastHalf: null,
+        phase: "pool",
+        roundDeal: null,
         playing: false,
         filling: false,
+        moving: false,
         timer: 0,
+        moveTimer: 0,
         animateDrop: false,
         animateCards: false,
         n1: 4,
@@ -730,6 +786,21 @@
         return "Medium";
       }
 
+      function setPlayLook(on) {
+        var play = document.getElementById("btn-play");
+        play.textContent = on ? "Stop" : "Auto-Play";
+        play.classList.toggle("is-active", on);
+        play.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      function clearMove() {
+        if (state.moveTimer) {
+          clearTimeout(state.moveTimer);
+          state.moveTimer = 0;
+        }
+        state.moving = false;
+      }
+
       function stopPlay() {
         state.playing = false;
         state.filling = false;
@@ -737,25 +808,27 @@
           clearTimeout(state.timer);
           state.timer = 0;
         }
-        var play = document.getElementById("btn-play");
-        play.textContent = "Auto-Play";
+        clearMove();
+        setPlayLook(false);
       }
 
       function atOpening() {
-        return state.fit && state.cursor === 1 && state.lastHalf === null;
+        return state.fit && state.cursor === 0 && !state.moving;
       }
 
       function syncButtons() {
         var fit = state.fit;
         var done = fit && state.cursor >= fit.totalDeals;
-        document.getElementById("btn-next").disabled = state.playing || state.filling || done;
-        document.getElementById("btn-all").disabled = state.playing || state.filling;
+        var busy = state.playing || state.filling || state.moving;
+        document.getElementById("btn-next").disabled = busy || done;
+        document.getElementById("btn-all").disabled = busy;
         document.getElementById("btn-play").disabled = state.filling;
-        document.getElementById("btn-reset").disabled = state.playing || state.filling || atOpening();
+        document.getElementById("btn-reset").disabled = state.filling || atOpening();
         document.getElementById("speed-read").textContent = speedWord(stepDelay());
       }
 
       function buildCards(fit) {
+        document.getElementById("cards-pool").textContent = "";
         document.getElementById("cards-a").textContent = "";
         document.getElementById("cards-b").textContent = "";
         state.cards = fit.cards.map(function (card) {
@@ -767,9 +840,11 @@
       }
 
       function placeCards(indices) {
+        var hostPool = document.getElementById("cards-pool");
         var hostA = document.getElementById("cards-a");
         var hostB = document.getElementById("cards-b");
         var animate = state.animateCards && !reduceMotion;
+        var pooled = !indices;
         var first = [];
         var i;
         if (animate) {
@@ -783,11 +858,12 @@
         for (i = 0; i < chosen.length; i++) mark[chosen[i]] = true;
         for (i = 0; i < state.cards.length; i++) {
           var el = state.cards[i];
-          var inA = !!mark[i];
-          el.className = inA ? "card in-a" : "card in-b";
+          var inA = !pooled && !!mark[i];
+          var inB = !pooled && !mark[i];
+          el.className = inA ? "card in-a" : (inB ? "card in-b" : "card");
           el.style.transition = animate ? "none" : "";
           el.style.transform = "";
-          (inA ? hostA : hostB).appendChild(el);
+          (pooled ? hostPool : (inA ? hostA : hostB)).appendChild(el);
         }
         if (!animate) return;
         var moves = [];
@@ -868,9 +944,12 @@
         return n;
       }
 
-      function showObserved(animate) {
-        state.cursor = 1;
+      function openPool(animate) {
+        clearMove();
+        state.cursor = 0;
         state.lastHalf = null;
+        state.phase = "pool";
+        state.roundDeal = null;
         state.animateCards = !!animate;
         renderExact();
         state.animateCards = false;
@@ -882,26 +961,49 @@
         var spec = engine.PRESETS[id];
         state.fit = engine.preparePreset(spec.a, spec.b);
         buildCards(state.fit);
-        showObserved(false);
+        openPool(false);
       }
 
-      function dealOne(animate) {
-        var fit = state.fit;
-        if (!fit || state.cursor >= fit.totalDeals) return false;
-        var deal = fit.deals[state.cursor];
+      function landDeal(deal, animate) {
+        state.phase = "assigned";
         state.cursor += 1;
         state.lastHalf = deal.half;
+        state.roundDeal = deal;
+        state.animateCards = !!animate && !reduceMotion;
         state.animateDrop = !!animate && !reduceMotion;
-        state.animateCards = !reduceMotion && !state.filling;
         renderExact();
-        state.animateDrop = false;
         state.animateCards = false;
-        return state.cursor < fit.totalDeals;
+        state.animateDrop = false;
+      }
+
+      function beginDeal(animate, done) {
+        var fit = state.fit;
+        if (!fit || state.moving || state.cursor >= fit.totalDeals) {
+          if (done) done(false);
+          return;
+        }
+        var deal = fit.deals[state.cursor];
+        var gather = animate && !reduceMotion && state.cursor > 0 && state.phase === "assigned";
+        state.moving = true;
+        state.phase = "pool";
+        state.roundDeal = null;
+        state.animateCards = gather;
+        renderExact();
+        state.animateCards = false;
+        syncButtons();
+        state.moveTimer = setTimeout(function () {
+          state.moveTimer = 0;
+          if (!state.moving) return;
+          landDeal(deal, animate);
+          state.moving = false;
+          syncButtons();
+          if (done) done(state.cursor < fit.totalDeals);
+        }, gather || (animate && !reduceMotion) ? 340 : 0);
       }
 
       function resetDeals() {
         stopPlay();
-        showObserved(true);
+        openPool(true);
       }
 
       function play() {
@@ -910,45 +1012,62 @@
           syncButtons();
           return;
         }
-        if (state.cursor >= state.fit.totalDeals) {
-          showObserved(true);
-        }
+        if (state.cursor >= state.fit.totalDeals) openPool(false);
         state.playing = true;
-        document.getElementById("btn-play").textContent = "Stop";
+        setPlayLook(true);
         syncButtons();
         var tick = function () {
           if (!state.playing) return;
-          var more = dealOne(stepDelay() >= 160);
-          if (!more) {
-            stopPlay();
-            syncButtons();
-            return;
-          }
-          state.timer = setTimeout(tick, stepDelay());
+          beginDeal(true, function (more) {
+            if (!state.playing) return;
+            if (!more) {
+              stopPlay();
+              syncButtons();
+              return;
+            }
+            var pause = Math.max(40, stepDelay() - 340);
+            state.timer = setTimeout(tick, pause);
+          });
         };
-        state.timer = setTimeout(tick, stepDelay());
+        tick();
+      }
+
+      function finishAll() {
+        var fit = state.fit;
+        var last = fit.deals[fit.deals.length - 1];
+        state.cursor = fit.totalDeals;
+        state.lastHalf = last.half;
+        state.phase = "assigned";
+        state.roundDeal = last;
+        state.animateCards = false;
+        state.animateDrop = false;
+        state.moving = false;
+        renderExact();
       }
 
       function dealAll() {
-        if (state.playing) return;
-        if (reduceMotion) {
-          state.cursor = state.fit.totalDeals;
-          state.lastHalf = state.fit.deals[state.fit.deals.length - 1].half;
-          state.animateCards = false;
-          renderExact();
-          return;
+        if (state.playing || state.moving) return;
+        if (reduceMotion || state.cursor >= state.fit.totalDeals) {
+          if (state.cursor >= state.fit.totalDeals && reduceMotion) {
+            finishAll();
+            return;
+          }
+          if (state.cursor >= state.fit.totalDeals) openPool(false);
+          if (reduceMotion) {
+            finishAll();
+            return;
+          }
         }
-        if (state.cursor >= state.fit.totalDeals) showObserved(true);
         state.filling = true;
         syncButtons();
         var step = function () {
           if (!state.filling) return;
-          var more = dealOne(false);
-          if (!more) {
+          if (state.cursor >= state.fit.totalDeals) {
             state.filling = false;
             syncButtons();
             return;
           }
+          landDeal(state.fit.deals[state.cursor], false);
           state.timer = setTimeout(step, 16);
         };
         step();
@@ -958,22 +1077,37 @@
         var fit = state.fit;
         var two = state.tail === "two";
         var counts = shownCounts();
-        var indices = shownIndices();
+        var assigned = state.phase === "assigned" && state.cursor > 0;
+        var indices = assigned ? fit.deals[state.cursor - 1].indices : null;
         placeCards(indices);
         var extreme = extremeCount(counts, fit.halfA, fit.pairs, two);
         var dealCaption = document.getElementById("deal-caption");
         var histCaption = document.getElementById("deals-caption");
-        if (atOpening()) {
-          dealCaption.textContent = "The observed groups. Letters keep equal scores distinct.";
+        if (!assigned && state.cursor === 0) {
+          dealCaption.textContent = "Not yet assigned. Letters keep equal scores distinct.";
+        } else if (!assigned) {
+          dealCaption.textContent = "Gathered for the next split.";
         } else {
-          dealCaption.textContent = "Deal " + state.cursor + " of " + fit.totalDeals + ". Another equally likely assignment of the same cards.";
+          dealCaption.textContent = "Deal " + state.cursor + " of " + fit.totalDeals + ".";
         }
-        histCaption.textContent = two
-          ? "Shaded bars are at least as far out as the observed U, on either side."
-          : "Shaded bars are at least as far out as the observed U, on its side.";
+        histCaption.textContent = "Shaded bars are as extreme as the observed U.";
+        writeRound(assigned ? state.roundDeal : null, fit.pairs);
         drawDeals(counts, extreme);
         writeExactReadout(extreme);
         syncButtons();
+      }
+
+      function writeRound(deal, pairs) {
+        var line = document.getElementById("round-line");
+        if (!deal) {
+          line.hidden = false;
+          line.textContent = "";
+          return;
+        }
+        var rate = "\\hat\\theta=\\frac{" + num(deal.uB, 1) + "}{" + pairs + "}";
+        if (Math.abs(deal.theta - Math.round(deal.theta)) < 1e-9) rate += "=" + String(Math.round(deal.theta));
+        tex(document.getElementById("round-line"),
+          "U_A=" + num(deal.uA, 1) + ",\\ U_B=" + num(deal.uB, 1) + ",\\ U_{\\mathrm{obs}}=" + num(deal.uObs, 1) + ",\\ " + rate);
       }
 
       function writeExactReadout(extreme) {
@@ -981,12 +1115,12 @@
         var two = state.tail === "two";
         document.getElementById("readout-title").textContent = two ? "Two-tailed exact p-value" : "One-tailed exact p-value";
         var gloss = document.getElementById("gloss");
-        if (atOpening()) {
-          gloss.textContent = "These are the observed groups. This assignment is 1 of " + fit.totalDeals + " equally likely ways to place the same cards. The p-value divides by all " + fit.totalDeals + ".";
+        if (state.cursor === 0) {
+          gloss.textContent = "No split counted yet. The denominator is all " + fit.totalDeals + " equally likely reassignments.";
         } else if (state.cursor < fit.totalDeals) {
-          gloss.textContent = state.cursor + " of " + fit.totalDeals + " reassignments counted. " + extreme + " of those counted are as extreme as the observed U. The denominator stays every reassignment.";
+          gloss.textContent = state.cursor + " of " + fit.totalDeals + " counted. " + extreme + " are as extreme as the observed U.";
         } else {
-          gloss.textContent = "All " + fit.totalDeals + " reassignments are in. " + extreme + " of them are as extreme as the observed U.";
+          gloss.textContent = "All " + fit.totalDeals + " are in. " + extreme + " are as extreme as the observed U.";
         }
         tex(document.getElementById("eq-u"),
           "U_A=" + num(fit.uA, 1) + ",\\quad U_B=" + num(fit.uB, 1) + ",\\quad U_{\\mathrm{obs}}=\\min(U_A,U_B)=" + num(fit.uObs, 1));
@@ -1243,13 +1377,13 @@
           exactP = extreme / fit.tails.total;
         }
         if (fit.exactSource === "too-many-deals") {
-          gloss.textContent = "Too many deals to count once scores are tied. The no-tie bars would not be that null, so they are left off. The curve uses the tie-corrected standard deviation.";
+          gloss.textContent = "Too many deals to count with ties. Only the tie-corrected curve is shown.";
         } else if (fit.sigma === 0) {
-          gloss.textContent = "Every one of these scores shares a single value, so the tie-corrected standard deviation is 0. There is no normal tail probability.";
+          gloss.textContent = "Every score shares one value, so the tie-corrected standard deviation is 0.";
         } else if (fit.t >= 2) {
-          gloss.textContent = "The bars count every midrank deal. The curve uses the tie-corrected standard deviation, which is smaller than the no-tie value.";
+          gloss.textContent = "Bars are the midrank null. The curve uses the tie-corrected standard deviation.";
         } else {
-          gloss.textContent = "The bars are the exact null from the recurrence. The curve is the normal approximation.";
+          gloss.textContent = "Bars are the exact null. The curve is the normal approximation.";
         }
         tex(document.getElementById("eq-u"), "U_{\\mathrm{obs}}=" + num(fit.uObs, 1));
         if (exactP === null) tex(document.getElementById("eq-p"), "\\text{Exact }p\\text{ is not shown.}");
@@ -1395,13 +1529,13 @@
         paintMarker(svg, xScale, m, plotH, fit.uObs, num(fit.uObs, 1));
         var caption = document.getElementById("bridge-caption");
         if (fit.exactSource === "too-many-deals") {
-          caption.textContent = "No exact bars. The curve narrows when the tied block grows.";
+          caption.textContent = "No exact bars. Tie-corrected curve only.";
         } else if (fit.sigma === 0) {
-          caption.textContent = "The tie-corrected normal has collapsed onto the mean.";
+          caption.textContent = "Tie-corrected normal collapsed at the mean.";
         } else if (fit.t >= 2) {
-          caption.textContent = "Exact midrank bars, and the tie-corrected normal curve.";
+          caption.textContent = "Midrank bars and the tie-corrected curve.";
         } else {
-          caption.textContent = "Exact bars from the no-tie recurrence, and the normal curve.";
+          caption.textContent = "Exact bars and the normal curve.";
         }
       }
 
@@ -1421,6 +1555,8 @@
         document.getElementById("panel-normal").hidden = mode !== "normal";
         document.getElementById("stage-exact").hidden = mode !== "exact";
         document.getElementById("stage-normal").hidden = mode !== "normal";
+        document.getElementById("fold-exact").hidden = mode !== "exact";
+        document.getElementById("fold-normal").hidden = mode !== "normal";
         if (mode !== "exact") stopPlay();
         render();
       }
@@ -1452,7 +1588,7 @@
         loadPreset(id);
       });
 
-      document.getElementById("btn-next").addEventListener("click", function () { dealOne(true); });
+      document.getElementById("btn-next").addEventListener("click", function () { beginDeal(true); });
       document.getElementById("btn-play").addEventListener("click", play);
       document.getElementById("btn-all").addEventListener("click", dealAll);
       document.getElementById("btn-reset").addEventListener("click", resetDeals);
