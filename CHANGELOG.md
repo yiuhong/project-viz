@@ -55,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Wilcoxon–Mann–Whitney test (`statistics/mann_whitney_u.html`) leaves the same gap above Rank-based calculation as between the other panels, and the lede says the test is of stochastic dominance, from U or θ̂. The citation version is unchanged.
+
 - Wilcoxon–Mann–Whitney test (`statistics/mann_whitney_u.html`) is the name of this page, in the title and on the catalog card. U, and thus θ̂, can be counted two ways: pairwise comparison on the number line and the matrix, or the rank formula in Rank-based calculation. On the ranks stage the scores are squares. The citation version is unchanged.
 
 - Library footers lead the author line with © 2026 Yiu Hong Ko. The demo strip stays one line and adds that notice plus a Licenses link. LICENSE, the README, and the Licenses page state that this notice covers Yiu Hong Ko’s original implementation and teaching materials, not classic statistical procedures, tests, or paradigm designs. The citation version is unchanged.
