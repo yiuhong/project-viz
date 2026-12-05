@@ -23,9 +23,9 @@
  *   --viz-mean        Mean marker (central tendency). Red.
  *   --viz-median      Median marker. Violet.
  *   --viz-mode        Mode marker. Emerald.
- *   --viz-explained   Explained / predicted / model / SS between. Green.
- *   --viz-residual    Residual / unexplained / error. Deeper rose than
- *                     the mean red.
+ *   --viz-explained   Explained / predicted / model / SS between.
+ *                     Deep green, darker than the emerald mode.
+ *   --viz-residual    Residual / unexplained / error. Rose, not the mean red.
  *   --viz-total       Total SS partition. Neutral slate.
  *   --viz-reference   Baseline reference line (the "grey mean line" when the
  *                     mean is a baseline, not the featured mean marker).
@@ -58,7 +58,7 @@
  *   --viz-subjects    RM-ANOVA subject-baseline sum of squares. Same teal as
  *                     group B until a demo must show both.
  *   --viz-level-f     Second-factor level (female / factor B) when groups A–C
- *                     already encode factor A. Pink, not residual rose.
+ *                     already encode factor A. Darker pink, not residual rose.
  *   --viz-level-m     Second-factor level (male). Indigo, a step darker than
  *                     group-A blue.
  *   --viz-subject-1…6 Repeated-measures person identity. Qualitative ramp so a
@@ -86,8 +86,8 @@
     --viz-median: #6d28d9;
     --viz-mode: #047857;
 
-    --viz-explained: #15803d;
-    --viz-residual: #ae0022;
+    --viz-explained: #0d4626;
+    --viz-residual: #bc3c51;
     --viz-total: #334155;
     --viz-reference: #475569;
 
@@ -101,8 +101,8 @@
 
     --viz-assoc-none: #475569;
     --viz-assoc-low: #3d6b56;
-    --viz-assoc-mid: #15803d;
-    --viz-assoc-high: #14532d;
+    --viz-assoc-mid: #0d4626;
+    --viz-assoc-high: #103722;
 
     --viz-h0: var(--viz-group-a);
     --viz-h1: var(--viz-difference);
@@ -110,7 +110,7 @@
     --viz-within: var(--viz-group-c);
     --viz-subjects: var(--viz-group-b);
 
-    --viz-level-f: #db2777;
+    --viz-level-f: #7f4279;
     --viz-level-m: #3730a3;
 
     --viz-subject-1: #0072b2;
