@@ -1717,7 +1717,7 @@
           }));
         }
 
-        // 2. Null Model (Y_bar) & SST Squares / Distances (Matched to Tab B Indigo #6366f1)
+        // 2. Null Model (Y_bar) and SST squares / distances (total token)
         if (showNull) {
           const pyMean = yToPx(st.meanY);
           const pxMean = xToPx(st.meanX);
@@ -1855,7 +1855,7 @@
           }
         }
 
-        // 3. Analytical OLS Error Visuals Package (Rose #e11d48 matching Tab B SSE_OLS)
+        // 3. Analytical OLS error visuals (residual token)
         if (showOLS) {
           st.pointDiagnostics.forEach((d, idx) => {
             const px = xToPx(d.x);
@@ -1953,7 +1953,7 @@
           });
         }
 
-        // 4. Candidate Line Error Visuals Package (Amber #d97706 matching Tab B SSE(b))
+        // 4. Candidate-line error visuals (highlight token)
         if (showCand) {
           st.pointDiagnostics.forEach((d, idx) => {
             const px = xToPx(d.x);
@@ -2056,7 +2056,7 @@
         // Determine if candidate line is effectively at OLS optimum
         const isAtOLS = Math.abs(state.b0 - st.beta0) < 0.015 && Math.abs(state.b1 - st.beta1) < 0.008;
 
-        // 5. Analytical OLS Line (#0d9488 Teal matching Tab B SSR / OLS Model)
+        // 5. Analytical OLS line (explained token)
         if (showOLS) {
           const y1 = st.beta0 + st.beta1 * PLOT.xMin;
           const y2 = st.beta0 + st.beta1 * PLOT.xMax;
@@ -2070,7 +2070,7 @@
           clipped.appendChild(olsLine);
         }
 
-        // 6. Candidate User Line + Direct Drag Handles (#d97706 Amber matching Tab B)
+        // 6. Candidate line and drag handles (highlight token)
         if (showCand) {
           const y1 = state.b0 + state.b1 * PLOT.xMin;
           const y2 = state.b0 + state.b1 * PLOT.xMax;

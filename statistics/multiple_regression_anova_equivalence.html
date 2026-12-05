@@ -1245,14 +1245,12 @@
         equiv: "≡", leftrightarrow: "↔", neq: "≠", quad: "\u2003"
       };
       var texColor = {
-        "#f59e0b": "ink-intercept",
-        "#38bdf8": "ink-x1",
-        "#fb7185": "ink-x2",
-        "#a78bfa": "ink-interaction",
-        "#34d399": "ink-model",
-        "#10b981": "ink-model",
-        "#f87171": "ink-error",
-        "#ef4444": "ink-error"
+        "intercept": "ink-intercept",
+        "x1": "ink-x1",
+        "x2": "ink-x2",
+        "interaction": "ink-interaction",
+        "model": "ink-model",
+        "error": "ink-error"
       };
 
       function parseSeq(stop) {
@@ -1503,7 +1501,7 @@
     function yToWorld(y)   { return (y - 4.0) * 0.85; }
 
     // Continuous X2 moderator color gradient for Stage 1:
-    // Interpolates from Cyan (#38bdf8) at X2 = 0 -> Gold (#f59e0b) at X2 = 0.5 -> Coral (#fb7185) at X2 = 1.0
+    // Interpolates from group A at X2 = 0 through group C at X2 = 0.5 to group B at X2 = 1.
     // r128 stored a hex color as written. r187 converts it unless this is off.
     THREE.ColorManagement.enabled = false;
     const COLOR_CYAN  = new THREE.Color(INK.x1);
@@ -2877,11 +2875,11 @@
       }
 
       if (STATE.page === 1) {
-        const intStr = useInt ? ` ${s3} \\color{#a78bfa}{${Math.abs(st.b3Hat).toFixed(2)}X_1 X_2}` : '';
+        const intStr = useInt ? ` ${s3} \\color{interaction}{${Math.abs(st.b3Hat).toFixed(2)}X_1 X_2}` : '';
         const slopeAtX2_1 = st.b1Hat + st.b3Hat;
         setMathHTML(
           'live-formula',
-          `$$\\hat{Y} = \\color{#f59e0b}{${st.b0Hat.toFixed(2)}} ${s1} \\color{#38bdf8}{${Math.abs(st.b1Hat).toFixed(2)}X_1} ${s2} \\color{#fb7185}{${Math.abs(st.b2Hat).toFixed(2)}X_2}${intStr}$$`
+          `$$\\hat{Y} = \\color{intercept}{${st.b0Hat.toFixed(2)}} ${s1} \\color{x1}{${Math.abs(st.b1Hat).toFixed(2)}X_1} ${s2} \\color{x2}{${Math.abs(st.b2Hat).toFixed(2)}X_2}${intStr}$$`
         );
         setMathHTML(
           'param-meanings',
@@ -2896,11 +2894,11 @@
           `
         );
       } else if (STATE.page === 2) {
-        const intStr = useInt ? ` ${s3} \\color{#a78bfa}{${Math.abs(st.b3Hat).toFixed(2)}(X_1 \\cdot \\text{Group})}` : '';
+        const intStr = useInt ? ` ${s3} \\color{interaction}{${Math.abs(st.b3Hat).toFixed(2)}(X_1 \\cdot \\text{Group})}` : '';
         const grp1Slope = st.b1Hat + st.b3Hat;
         setMathHTML(
           'live-formula',
-          `$$\\hat{Y} = \\color{#f59e0b}{${st.b0Hat.toFixed(2)}} ${s1} \\color{#38bdf8}{${Math.abs(st.b1Hat).toFixed(2)}X_1} ${s2} \\color{#fb7185}{${Math.abs(st.b2Hat).toFixed(2)}\\text{Group}}${intStr}$$`
+          `$$\\hat{Y} = \\color{intercept}{${st.b0Hat.toFixed(2)}} ${s1} \\color{x1}{${Math.abs(st.b1Hat).toFixed(2)}X_1} ${s2} \\color{x2}{${Math.abs(st.b2Hat).toFixed(2)}\\text{Group}}${intStr}$$`
         );
         setMathHTML(
           'param-meanings',
@@ -2915,11 +2913,11 @@
           `
         );
       } else if (STATE.page === 3) {
-        const intStr = useInt ? ` ${s3} \\color{#a78bfa}{${Math.abs(st.b3Hat).toFixed(2)}X_1 X_2}` : '';
+        const intStr = useInt ? ` ${s3} \\color{interaction}{${Math.abs(st.b3Hat).toFixed(2)}X_1 X_2}` : '';
         const slopeX2_1 = st.b1Hat + st.b3Hat;
         setMathHTML(
           'live-formula',
-          `$$\\hat{Y} = \\color{#f59e0b}{${st.b0Hat.toFixed(2)}} ${s1} \\color{#38bdf8}{${Math.abs(st.b1Hat).toFixed(2)}X_1} ${s2} \\color{#fb7185}{${Math.abs(st.b2Hat).toFixed(2)}X_2}${intStr}$$`
+          `$$\\hat{Y} = \\color{intercept}{${st.b0Hat.toFixed(2)}} ${s1} \\color{x1}{${Math.abs(st.b1Hat).toFixed(2)}X_1} ${s2} \\color{x2}{${Math.abs(st.b2Hat).toFixed(2)}X_2}${intStr}$$`
         );
         setMathHTML(
           'param-meanings',
@@ -2946,7 +2944,7 @@
           setMathHTML(
             'live-formula',
             `
-            <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:2px;">Dummy Regression: $\\hat{Y} = \\color{#f59e0b}{${st.b0Hat.toFixed(2)}} ${s1} \\color{#38bdf8}{${Math.abs(st.b1Hat).toFixed(2)}D_1} ${s2} \\color{#fb7185}{${Math.abs(st.b2Hat).toFixed(2)}D_2}$</div>
+            <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:2px;">Dummy Regression: $\\hat{Y} = \\color{intercept}{${st.b0Hat.toFixed(2)}} ${s1} \\color{x1}{${Math.abs(st.b1Hat).toFixed(2)}D_1} ${s2} \\color{x2}{${Math.abs(st.b2Hat).toFixed(2)}D_2}$</div>
             <div style="color:var(--emerald)">2D ANOVA: $\\hat{Y}_{ik} = \\bar{Y} \\text{ (${st.yBar.toFixed(2)})} + \\hat{\\alpha}_k \\; (\\bar{Y}_k - \\bar{Y})$</div>
             `
           );
@@ -2961,7 +2959,7 @@
         } else {
           setMathHTML(
             'live-formula',
-            `$$\\hat{Y} = \\color{#f59e0b}{${st.b0Hat.toFixed(2)}} ${s1} \\color{#38bdf8}{${Math.abs(st.b1Hat).toFixed(2)}D_1} ${s2} \\color{#fb7185}{${Math.abs(st.b2Hat).toFixed(2)}D_2}$$`
+            `$$\\hat{Y} = \\color{intercept}{${st.b0Hat.toFixed(2)}} ${s1} \\color{x1}{${Math.abs(st.b1Hat).toFixed(2)}D_1} ${s2} \\color{x2}{${Math.abs(st.b2Hat).toFixed(2)}D_2}$$`
           );
           setMathHTML(
             'param-meanings',

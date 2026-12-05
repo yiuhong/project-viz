@@ -59,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The shared statistics palette in `assets/stats-viz-theme.css` retunes the close role pairs so the one default is easier to separate for readers with color-vision deficiency, and stays distinct in typical vision. The mean stays red and the residual is magenta; the median is a deeper violet; the density curve is navy; explained variation is a deep green; a missed or null result is a deep crimson; the male factor level is a deep indigo. There is no second theme and no toggle. Book stills and the draft PDF are unchanged. The citation version is unchanged.
+- The shared statistics palette keeps one default and shifts only the close role pairs, staying in the same hue families. The residual is a deeper rose, the null and the remove mark are a step deeper in that rose, the density curve is a darker blue, and the male factor level is a darker indigo. The mean stays red. There is no second theme and no toggle. Catalog pages that still painted teaching marks with their own hexes now read the shared tokens. Book stills and the draft PDF are unchanged. The citation version is unchanged.
 
 - The home Coverage blurb now reads “Over 50 interactive demonstrations, from introductory to advanced statistics, for beginners through researchers.” The README opening says the public catalog has over 50 interactive demonstrations, from introductory to advanced statistics, for beginners through researchers. That figure is the public catalog of teaching demonstrations. Book view self-tests and pages outside the catalog are not part of it. The other Features blurbs, the tagline, and the citation version are unchanged.
 
