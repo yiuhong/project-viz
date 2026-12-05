@@ -91,9 +91,25 @@ Use this list when you compose a new demonstration, and when you next touch an e
 - No scrollbar inside a panel. The content wraps or fits in the card. On a stacked phone or a narrow window, the page is the vertical scroller. The locked-viewport cases later in this section still stand: a desktop inspector may scroll when the page is locked to the viewport, and a formula may scroll locally so the page stays free of a horizontal scrollbar. The plot is not also a vertical scroller. Never put a scrollbar over a canvas.
 - Teach and Learn is one site-wide switch. Do not add a per-demo theme, a second pair of names, or a mode that only this page understands. [Teach and Learn](#teach-and-learn) is the control and the object list.
 - Chrome is the shared chrome. Load the matching shared theme, keep `class="demo-page"` on `body`, and run the `embed=shell` hook. Do not invent a third library-chrome theme. A personality or cognitive file that remains for a later project may keep its own look. It is not a catalog page. It still needs the embed hook.
-- Default Learn still shows a short commentary object before any drawer is opened: a visible lede or a short teaching paragraph. A long term-by-term note may start closed. That closed drawer is density inside the commentary. It is not Teach.
+- Default Learn still shows a short commentary object before any drawer is opened: a visible lede or a short teaching paragraph. A long term-by-term note may start closed. That closed drawer is density inside the commentary. It is not Teach. [Intro](#intro) is what that lede has to say.
 
-A pure explorer may have almost no commentary. Do not invent a note so this list has something to show. The switch still ships, so the library stays consistent.
+A pure explorer may still have a short intro. [Intro](#intro) is that paragraph. Do not invent a long essay, a dummy note, or a bibliography so this list has something to show. The switch still ships, so the library stays consistent.
+
+### Intro
+
+Every public catalog demonstration’s visible Learn intro (the lede or short teaching paragraph shown in default Learn before any drawer is opened) must do two jobs: give a little context, then say what this page lets you see or try.
+
+Sibling-link notes and the short how-to are not the intro. Keep them. Do not turn them into the intro or replace them with it. The how-to stays a demonstration object (`data-teach="essential"`) when it already is one. The intro lede stays commentary (`data-teach="detail"`).
+
+Use explicit headings — exactly “Context” and “What this demonstration does” — only when the intro is long enough to need them. A tight two-sentence lede should stay running prose with both beats, and no headings.
+
+Do not require a fixed length, a fixed layout, a particular grid, or the same wording across pages. Do not rebuild a page to look like another demonstration. This is a copy standard, not a layout restyle.
+
+Do not narrate the obvious interface in the intro (no control tours). Do not invent citations, dummy Teach notes, or unread sources. Keep copy concrete, clear, and concise.
+
+A pure explorer may still have a short intro that covers the two beats. Do not invent a long essay. Default Learn must still show this intro without opening a drawer.
+
+Apply this on every new public catalog demonstration. [docs/plotting-conventions.md](docs/plotting-conventions.md) repeats this rule under [Rules for a new page](docs/plotting-conventions.md#intro).
 
 ### Teach and Learn
 
@@ -136,7 +152,7 @@ An unmarked region follows a conservative default. Canvases, plots, headers, and
 
 Visibility test. Open the page in default Learn and leave collapsed notes closed. Switch to Teach. Commentary objects leave. Demonstration objects stay, and they feel more central, because the figure can use the space the commentary left. If you have to hunt for what changed, the test failed. Either a short how-to was marked as commentary, or the commentary was already invisible in default Learn.
 
-Collapsed-by-default is a density tool inside a commentary object. It is not a substitute for Teach. Default Learn still shows commentary without opening a drawer: a visible lede or a short teaching paragraph, even when the long term-by-term note starts closed. Do not recategorize a useful how-to just to create contrast. Do not invent a dummy note or a bibliography so Teach has something to hide. A page that is already a pure explorer may show only a tiny difference. That is acceptable. The switch still ships, so the library stays consistent.
+Collapsed-by-default is a density tool inside a commentary object. It is not a substitute for Teach. Default Learn still shows commentary without opening a drawer: a visible lede or a short teaching paragraph, even when the long term-by-term note starts closed. [Intro](#intro) is what that lede has to say. Do not recategorize a useful how-to just to create contrast. Do not invent a dummy note or a bibliography so Teach has something to hide. A page that is already a pure explorer may show only a tiny difference. That is acceptable. The switch still ships, so the library stays consistent.
 
 Citations stay in Learn. Do not add a second reference list for Teach. There is no blanket bibliography. Footer, license, and cite-the-library pages do not need a reference list of their own. Footer and license chrome may stay as a thin line. Cite a source only where the teaching depends on one, in the style of a short teaching note next to that teaching, and mark the note `data-teach="detail"`. Do not invent a citation.
 
@@ -145,7 +161,7 @@ This markup is the standing standard, not a one-time pass. A new demonstration i
 - Load [`assets/teach.js`](assets/teach.js) and [`assets/teach.css`](assets/teach.css) the same way the demonstrations already do, immediately after the `embed=shell` hook.
 - `data-teach="essential"` on every demonstration object: the figure, canvas, or plot; the live equation or readout; the controls that change the figure; the short how-to; and, on a connection page, the Key points.
 - `data-teach="detail"` on every commentary object: the lede or short takeaway; a teaching note or pedagogy box; a term-by-term explanation, including its drawer; a citation; and, on a connection page, the note and “In the next demo.”
-- Run the visibility test above. Default Learn shows a short commentary object before any drawer is opened, unless the page is a pure explorer with nothing to hide.
+- Run the visibility test above. Default Learn shows the intro before any drawer is opened. [Intro](#intro) is that paragraph.
 - The page has a top bar. [`assets/teach.js`](assets/teach.js) inserts the Teach / Learn pair after `.demo-back`. A page with no Back link still needs a `.demo-topbar`, and the same pair is inserted there. The pair hides when `html` has `viz-embedded`.
 - Learn is the default and is the full page. Teach includes only demonstration objects. The layout reflows so the figure can use the freed space. Teach does not recompute a result, rewrite teaching text, reset the simulation, or add a scrollbar inside a panel.
 

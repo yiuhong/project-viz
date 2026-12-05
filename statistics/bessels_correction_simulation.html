@@ -45,8 +45,11 @@
     <div class="demo-card overflow-hidden">
         <div class="demo-header">
             <h1 class="text-2xl font-bold mb-2">Understanding Bessel's Correction ($n-1$)</h1>
-            <p class="text-sm max-w-4xl" data-teach="essential">
-                Draw repeated samples. One running average divides the variance by $n$; the other divides by $n - 1$. Compare both with the true variance.
+            <p class="text-sm max-w-4xl" data-teach="detail">
+                One running average divides the variance by $n$; the other divides by $n - 1$. Bessel’s correction is that second divisor. This page sets both averages against the true variance.
+            </p>
+            <p class="text-sm max-w-4xl mt-2" data-teach="essential">
+                Draw repeated samples.
             </p>
 <p class="note" data-teach="detail" style="margin:0.45rem 0 0"><a href="moments_as_averages.html" style="color:inherit;text-decoration:underline">Moments</a> shows the variance as an average of squared deviations, before the choice of divisor. <a href="z_distribution_vs_t_distribution.html" style="color:inherit;text-decoration:underline">z-Distribution vs t-Distribution</a> replaces the z curve with the t curve when the spread in the denominator is the sample standard deviation.</p>
         </div>
