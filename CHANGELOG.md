@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Galton’s Regression to the Mean (`statistics/galton_regression_to_the_mean.html`) is in the catalog under Correlation and regression, after Ordinary Least Squares (OLS) and before Multiple Regression. The cloud is a teaching sample with a slope near the two-thirds Galton reported for mid-parents and children, not his 1886 table. The citation version is unchanged.
+
 ### Fixed
 
 - Book view and the draft PDF keep KaTeX fraction bars on content-box, so a border-box reset does not swallow the hairline. The Shapiro–Wilk Key points gloss, and the matching note in Notation and formulas, typeset the ordered score as math. The citation version is unchanged.
