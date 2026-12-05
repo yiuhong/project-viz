@@ -266,8 +266,16 @@
       height: 100%;
       touch-action: none;
       user-select: none;
-      cursor: ew-resize;
+      cursor: default;
       font-family: inherit;
+    }
+
+    .plot-host svg rect {
+      cursor: ew-resize;
+    }
+
+    .plot-host svg.is-drag {
+      cursor: ew-resize;
     }
 
     .matrix-host {
@@ -1313,6 +1321,7 @@
         stopPlay();
         cancelTween();
         state.drag = { id: hit.id, pointerId: ev.pointerId };
+        svg.classList.add("is-drag");
         moveDrag(ev);
       }
 
@@ -1333,6 +1342,7 @@
       function onPointerUp(ev) {
         if (!state.drag || ev.pointerId !== state.drag.pointerId) return;
         state.drag = null;
+        svg.classList.remove("is-drag");
         draw(performance.now());
       }
 
