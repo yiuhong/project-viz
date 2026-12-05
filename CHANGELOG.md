@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Mann–Whitney U p-value (`statistics/mann_whitney_u_p_value.html`) is in the catalog under t-test, after Mann–Whitney U and before Paired Sample t-Test. The citation version is unchanged.
+
 - Mann–Whitney U p-value (`statistics/mann_whitney_u_p_value.html`) counts the exact permutation p-value of U for a small sample, then sets that null beside the normal approximation, including a tie-corrected standard deviation. The page is not in the catalog. The citation version is unchanged.
 
 - Mann–Whitney U (`statistics/mann_whitney_u.html`) ranks two samples, counts the pairwise wins, and shows a case where the medians match and the win rate does not. The citation version is unchanged.
