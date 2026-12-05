@@ -291,6 +291,24 @@
       margin-top: 8px;
     }
 
+    .section-tabs {
+      margin: 0 0 12px;
+    }
+
+    .section-tabs .demo-chip {
+      white-space: normal;
+      text-align: center;
+    }
+
+    .section-page[hidden] {
+      display: none !important;
+    }
+
+    .units-teach p {
+      margin: 8px 0 0;
+      font-size: 0.98rem;
+    }
+
     @media (max-width: 860px) {
       .stage,
       .pair {
@@ -317,11 +335,20 @@
       <p class="note" data-teach="detail">Galton (1886), <em>Regression towards mediocrity in hereditary stature</em>, reported that two-thirds for the mid-parent, the average of the two parents, and a level of mediocrity of 68¼ inches. A pull toward that average, balanced by a fresh scatter, kept the population spread steady. The points here are a teaching sample with a slope near that two-thirds. They are not his table, and 68.2 inches is this sample’s teaching mean.</p>
     </header>
 
+    <div class="section-tabs" data-teach="essential">
+      <div class="demo-chip-group" role="group" aria-label="Section">
+        <button type="button" class="demo-chip is-active" data-section-tab="cloud" aria-pressed="true">Regression to the mean</button>
+        <button type="button" class="demo-chip" data-section-tab="spread" aria-pressed="false">Why the spread stays put</button>
+        <button type="button" class="demo-chip" data-section-tab="units" aria-pressed="false">Inches, centimetres, and z-scores</button>
+      </div>
+    </div>
+
+    <section class="section-page" data-section="cloud">
     <div class="stage">
       <figure class="plot-card demo-card" data-teach="essential">
         <svg id="scatter-plot" viewBox="0 0 720 500" role="img" aria-label="Father’s height against son’s height. The cloud, the predicted-son line, the line where son height equals father height, and the generation-mean crosshair."></svg>
         <ul class="legend" aria-label="Scatter legend">
-          <li><span class="swatch sample"></span> Teaching pairs</li>
+          <li><span class="swatch sample"></span> Regression to the mean pairs</li>
           <li><span class="swatch line explained"></span> Predicted son average</li>
           <li><span class="swatch line dashed identity"></span> Son height = father height</li>
           <li><span class="swatch line dashed reference"></span> Generation mean, 68.2 in</li>
@@ -330,7 +357,7 @@
       </figure>
 
       <div class="controls demo-card" data-teach="essential">
-        <p class="howto" data-teach="essential">Slide the father’s height. Switch the cloud among the teaching sample, Copy, and Unpulled. Hover or tap a point to read its residual.</p>
+        <p class="howto" data-teach="essential">Slide the father’s height. Switch the cloud among the regression to the mean sample, Copy, and Unpulled. Hover or tap a point to read its residual.</p>
 
         <div>
           <div class="slider-line">
@@ -344,7 +371,7 @@
         <div>
           <span class="control-label" id="cloud-label">Cloud</span>
           <div class="demo-chip-group" role="group" aria-labelledby="cloud-label">
-            <button type="button" class="demo-chip is-active" id="cloud-sample" data-cloud="sample" aria-pressed="true">Teaching sample</button>
+            <button type="button" class="demo-chip is-active" id="cloud-sample" data-cloud="sample" aria-pressed="true">Regression to the mean sample</button>
             <button type="button" class="demo-chip" id="cloud-copy" data-cloud="copy" aria-pressed="false">Copy (Y = X)</button>
             <button type="button" class="demo-chip" id="cloud-unpulled" data-cloud="unpulled" aria-pressed="false">Unpulled (Y = X + ε)</button>
           </div>
@@ -406,18 +433,19 @@
       <p class="eq" id="slope-eq"></p>
       <p id="slope-note"></p>
     </details>
+    </section>
 
-    <section class="section-block" aria-labelledby="spread-title">
+    <section class="section-page section-block" data-section="spread" aria-labelledby="spread-title" hidden>
       <h2 id="spread-title">Why the spread stays put</h2>
       <p class="caption" data-teach="detail">A son’s height is a heritable piece of his father’s deviation from 68.2 in, plus a fresh error. Across generations that pull and that error can cancel, so the spread stays put. Copy freezes every height. Unpulled adds the error and never pulls back, so the spread grows.</p>
       <div class="pair">
         <div class="pair-col">
           <div class="controls demo-card" data-teach="essential">
-            <p class="howto" data-teach="essential">Step through the generations. Compare the teaching sample with Copy and with Unpulled.</p>
+            <p class="howto" data-teach="essential">Step through the generations. Compare the regression to the mean sample with Copy and with Unpulled.</p>
             <div>
               <span class="control-label" id="spread-label">Model</span>
               <div class="demo-chip-group" role="group" aria-labelledby="spread-label">
-                <button type="button" class="demo-chip is-active" data-spread="sample" aria-pressed="true">Teaching sample</button>
+                <button type="button" class="demo-chip is-active" data-spread="sample" aria-pressed="true">Regression to the mean sample</button>
                 <button type="button" class="demo-chip" data-spread="copy" aria-pressed="false">Copy (Y = X)</button>
                 <button type="button" class="demo-chip" data-spread="unpulled" aria-pressed="false">Unpulled (Y = X + ε)</button>
               </div>
@@ -458,7 +486,7 @@
       </div>
     </section>
 
-    <section class="section-block" aria-labelledby="units-title">
+    <section class="section-page section-block" data-section="units" aria-labelledby="units-title" hidden>
       <h2 id="units-title">Inches, centimetres, and z-scores</h2>
       <p class="caption" data-teach="detail">The cloud is the teaching sample either way. In inches and centimetres the slope is a rate of centimetres per inch. In z-scores the slope is the correlation.</p>
       <div class="controls demo-card" data-teach="essential" style="margin-top:10px">
@@ -476,6 +504,12 @@
       <figure class="plot-card demo-card" data-teach="essential" style="margin-top:8px">
         <svg id="units-plot" viewBox="0 0 680 320" role="img" aria-label="The teaching sample in inches against centimetres, or in z-scores. A triangle shows the slope from the mean to one standard deviation above it."></svg>
       </figure>
+      <div class="units-teach" data-teach="detail">
+        <p>A raw slope changes with the size and the spread of the two measurements, and the two directions are not the same number, so it cannot compare pairs that use different units. For stature and the cubit — from the elbow to the tip of the middle finger — one unit of cubit deviation went on average with 2.5 units of stature, and one unit of stature with 0.26 units of cubit.</p>
+        <p>Galton rescaled each series by its probable error, Q. He ordered the measures and marked the first, second, and third quarterly divisions. The middle one, M, is the median, and deviations are measured from it. Q is the probable error of one measure in that series. Because the series are fairly symmetric, half the deviations fall within Q of the centre. For the cubit, Q is 0.56 in (1.42 cm); for stature, 1.75 in (4.44 cm). Both directions then gave the same unit-free measure, 0.8.</p>
+        <p>Pearson measured deviations from the mean in units of the standard deviation — a z-score, in later language — and used the product-moment correlation. On a roughly normal cloud that scaling and Galton’s Q agree. His value uses every point. Under that model the most probable r is <span id="pearson-r"></span>. Earlier calculations had used only part of the observations. In present use the correlation r runs from −1 to +1.</p>
+        <p class="note">Galton (1888), <em>Co-relations and their Measurement, chiefly from Anthropometric Data</em>, Proceedings of the Royal Society of London, 45, 135–145. Pearson (1896), <em>Mathematical Contributions to the Theory of Evolution. III. Regression, Heredity, and Panmixia</em>, Philosophical Transactions of the Royal Society of London A, 187, 253–318.</p>
+      </div>
     </section>
   </div>
 
@@ -1413,6 +1447,39 @@
 
       document.getElementById("unit-raw").addEventListener("click", function () { setUnits("raw"); });
       document.getElementById("unit-z").addEventListener("click", function () { setUnits("z"); });
+
+      function paintSpreadNow() {
+        var sdDraw = genSD(currentGen, spreadMode);
+        var positions = lineages.map(function (row) {
+          return row.paths[spreadMode][currentGen - 1];
+        });
+        drawSpread(sdDraw, positions);
+      }
+
+      function showSection(name) {
+        document.querySelectorAll(".section-page").forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-section") !== name;
+        });
+        document.querySelectorAll("[data-section-tab]").forEach(function (chip) {
+          setPressed(chip, chip.getAttribute("data-section-tab") === name);
+        });
+        window.requestAnimationFrame(function () {
+          if (name === "cloud") paintScatter();
+          if (name === "spread") {
+            paintSpreadNow();
+            drawPart();
+          }
+          if (name === "units") drawUnits();
+        });
+      }
+
+      document.querySelectorAll("[data-section-tab]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          showSection(chip.getAttribute("data-section-tab"));
+        });
+      });
+
+      typeset(document.getElementById("pearson-r"), "S(xy)/(n\\sigma_1\\sigma_2)");
 
       drawGrid();
       paintScatter();

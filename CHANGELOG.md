@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Galton’s Regression to the Mean (`statistics/galton_regression_to_the_mean.html`) is in the catalog under Correlation and regression, after Ordinary Least Squares (OLS) and before Multiple Regression. The cloud is a teaching sample with a slope near the two-thirds Galton reported for mid-parents and children, not his 1886 table. The citation version is unchanged.
+- Galton’s Regression to the Mean (`statistics/galton_regression_to_the_mean.html`) is in the catalog under Correlation and regression, after Ordinary Least Squares (OLS) and before Multiple Regression. The page has three section tabs: Regression to the mean, Why the spread stays put, and Inches, centimetres, and z-scores. The cloud is a teaching sample with a slope near the two-thirds Galton reported for mid-parents and children, not his 1886 table. The citation version is unchanged.
 
 ### Fixed
 
