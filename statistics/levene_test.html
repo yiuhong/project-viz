@@ -473,20 +473,8 @@
               <button type="button" class="demo-chip" data-center="trimmed" aria-pressed="false">10% trimmed</button>
             </div>
           </div>
-          <div class="control-block">
-            <span class="control-label" id="distance-label">Distance</span>
-            <div class="demo-chip-group" role="group" aria-labelledby="distance-label">
-              <button type="button" class="demo-chip" id="btn-squared" aria-pressed="false">Squared</button>
-            </div>
-          </div>
-          <div class="control-block">
-            <span class="control-label" id="guides-label">Overlays</span>
-            <div class="demo-chip-group" role="group" aria-labelledby="guides-label">
-              <button type="button" class="demo-chip is-active" id="btn-guides" aria-pressed="true">Guides</button>
-            </div>
-          </div>
           <div class="control-block wide">
-            <span class="control-label" id="preset-label">Preset</span>
+            <span class="control-label" id="preset-label">Scenario</span>
             <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
               <button type="button" class="demo-chip" data-preset="equal" aria-pressed="false">Equal spread</button>
               <button type="button" class="demo-chip is-active" data-preset="hetero" aria-pressed="true">Unequal spread</button>
@@ -620,8 +608,6 @@
         view: "stages",
         stage: 0,
         center: "mean",
-        squared: false,
-        guides: true,
         preset: "hetero",
         k: 3,
         n: 24,
@@ -715,7 +701,7 @@
 
       function model() {
         var groups = engine.sliceGroups(state.points, state.n);
-        var cmp = engine.compare(groups, state.squared);
+        var cmp = engine.compare(groups, false);
         return { groups: groups, cmp: cmp, fit: cmp[state.center] };
       }
 
@@ -1012,8 +998,6 @@
 
       function resetAll() {
         state.center = "mean";
-        state.squared = false;
-        state.guides = true;
         state.view = "stages";
         state.dist = "normal";
         stopMc();
@@ -1160,7 +1144,7 @@
         var i;
         for (g = 0; g < pose.ys.length; g++) {
           var xc = geo.pad.l + (g + 0.5) * geo.col;
-          if (state.guides && pose.showBetween > 0.04) {
+          if (pose.showBetween > 0.04) {
             svg.appendChild(svgEl("line", {
               x1: xc + 10, x2: xc + 10,
               y1: geo.yAt(pose.zBar[g]), y2: geo.yAt(pose.grand),
@@ -1169,7 +1153,7 @@
               opacity: String(0.85 * pose.showBetween)
             }));
           }
-          if (state.guides && pose.showCenter > 0.04) {
+          if (pose.showCenter > 0.04) {
             for (i = 0; i < pose.ys[g].length; i++) {
               svg.appendChild(svgEl("line", {
                 x1: geo.xAt(g, i), x2: geo.xAt(g, i),
@@ -1179,7 +1163,7 @@
               }));
             }
           }
-          if (state.guides && pose.showBetween > 0.04) {
+          if (pose.showBetween > 0.04) {
             for (i = 0; i < pose.ys[g].length; i++) {
               svg.appendChild(svgEl("line", {
                 x1: geo.xAt(g, i), x2: geo.xAt(g, i),
@@ -1250,10 +1234,17 @@
         }
       }
 
+      function fLead(fit) {
+        var df1 = fit.anova.df1;
+        var df2 = fit.anova.df2;
+        if (!Number.isFinite(df1) || !Number.isFinite(df2)) return "F";
+        return "F(" + df1 + ", " + df2 + ")";
+      }
+
       function fillEq(fit) {
         var eq = document.getElementById("eq");
         clearNode(eq);
-        eq.appendChild(document.createTextNode("F = MS"));
+        eq.appendChild(document.createTextNode(fLead(fit) + " = MS"));
         eq.appendChild(el("sub", null, "between"));
         eq.appendChild(document.createTextNode("(Z) / MS"));
         eq.appendChild(el("sub", null, "within"));
@@ -1430,21 +1421,55 @@
           y1: pad.t, y2: axisY,
           stroke: centerColor(), "stroke-width": "2"
         }));
-        var critAnchor = critX > pad.l + innerW - 36 ? "end" : "start";
+        var critText = "5%";
+        var critW = critText.length * 7;
+        var critAnchor = "start";
+        var critLabelX = critX + 4;
+        if (critLabelX + critW > pad.l + innerW - 2) {
+          critAnchor = "end";
+          critLabelX = critX - 4;
+        }
+        if (critAnchor === "end" && critLabelX - critW < pad.l + 2) {
+          critAnchor = "start";
+          critLabelX = pad.l + 2;
+        }
+        var critLabelY = axisY - 8;
         var critLabel = svgEl("text", {
-          x: critAnchor === "end" ? critX - 4 : critX + 4,
-          y: axisY - 8,
+          x: critLabelX, y: critLabelY,
           "text-anchor": critAnchor, fill: "#000000", "font-size": "11", "font-weight": "700"
         });
-        critLabel.textContent = "5%";
+        critLabel.textContent = critText;
         fsvg.appendChild(critLabel);
-        var fAnchor = markX > pad.l + innerW - 48 ? "end" : "start";
+        var fText = Number.isFinite(df1) && Number.isFinite(df2)
+          ? "F(" + df1 + ", " + df2 + ") = " + fmt(F, 2)
+          : "F " + fmt(F, 2);
+        var fW = fText.length * 7.4;
+        var fAnchor = "start";
+        var fX = markX + 6;
+        var rightLimit = width - 8;
+        var leftLimit = pad.l + 4;
+        if (fX + fW > rightLimit) {
+          fAnchor = "end";
+          fX = markX - 6;
+        }
+        if (fAnchor === "end" && fX - fW < leftLimit) {
+          fAnchor = "start";
+          fX = leftLimit;
+        }
+        if (fAnchor === "start" && fX + fW > rightLimit) fX = Math.max(leftLimit, rightLimit - fW);
+        var fY = pad.t + 14;
+        var fLeft = fAnchor === "end" ? fX - fW : fX;
+        var fRight = fAnchor === "end" ? fX : fX + fW;
+        var critLeft = critAnchor === "end" ? critLabelX - critW : critLabelX;
+        var critRight = critAnchor === "end" ? critLabelX : critLabelX + critW;
+        if (Math.abs(fY - critLabelY) < 16 && fRight > critLeft - 6 && fLeft < critRight + 6) {
+          fY = Math.max(14, critLabelY - 18);
+        }
         var fLabel = svgEl("text", {
-          x: fAnchor === "end" ? markX - 4 : markX + 4,
-          y: pad.t + 14,
+          x: fX, y: fY,
           "text-anchor": fAnchor, fill: "#000000", "font-size": "12", "font-weight": "700"
         });
-        fLabel.textContent = "F " + fmt(F, 2);
+        fLabel.textContent = fText;
         fsvg.appendChild(fLabel);
       }
 
@@ -1484,7 +1509,6 @@
           return "Each group slid so its center is on zero. The means of these signed deviations are not all zero (F = " + fmt(signedF, 2) + "), so this is not yet a test of spread.";
         }
         if (state.stage === 2) {
-          if (state.squared) return "The height is the squared deviation. The bar is the mean of those squares.";
           return "Negative deviations flip up across the crease. The bar is the mean distance.";
         }
         return "F is the between mean square of Z divided by the within mean square.";
@@ -1522,8 +1546,6 @@
         document.querySelectorAll("[data-dist]").forEach(function (button) {
           setPressed(button, button.getAttribute("data-dist") === state.dist);
         });
-        setPressed(document.getElementById("btn-squared"), state.squared);
-        setPressed(document.getElementById("btn-guides"), state.guides);
       }
 
       function syncLabels(m) {
@@ -1827,18 +1849,6 @@
           releasePress(button);
           render();
         });
-      });
-
-      document.getElementById("btn-squared").addEventListener("click", function (ev) {
-        state.squared = !state.squared;
-        releasePress(ev.currentTarget);
-        retarget();
-      });
-
-      document.getElementById("btn-guides").addEventListener("click", function (ev) {
-        state.guides = !state.guides;
-        releasePress(ev.currentTarget);
-        render();
       });
 
       document.getElementById("btn-back").addEventListener("click", function (ev) {
