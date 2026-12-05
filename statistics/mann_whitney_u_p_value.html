@@ -682,12 +682,19 @@
         </div>
 
         <div class="panel" id="panel-exact">
-          <p class="howto" data-teach="essential">Scores become ranks, then each split adds one block at that $U$.</p>
+          <p class="howto" data-teach="essential">Each split adds one block at that $U$.</p>
           <div class="control-block wide">
             <span class="control-label" id="preset-label">Sample</span>
             <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
               <button type="button" class="demo-chip is-active" data-preset="tied" aria-pressed="true">Tied example</button>
               <button type="button" class="demo-chip" data-preset="split" aria-pressed="false">Smallest significant split</button>
+            </div>
+          </div>
+          <div class="control-block">
+            <span class="control-label" id="face-label">Cards</span>
+            <div class="demo-chip-group" id="face-group" role="group" aria-labelledby="face-label">
+              <button type="button" class="demo-chip is-active" data-face="raw" aria-pressed="true">Raw</button>
+              <button type="button" class="demo-chip" data-face="ranks" aria-pressed="false">Ranks</button>
             </div>
           </div>
           <div class="action-row">
@@ -865,7 +872,8 @@
         fit: null,
         cursor: 0,
         lastHalf: null,
-        phase: "raw",
+        phase: "idle",
+        face: "raw",
         dealScale: "u",
         bridgeScale: "u",
         roundDeal: null,
@@ -1026,7 +1034,7 @@
           var el = state.cards[i];
           var inA = !pooled && !!mark[i];
           var inB = !pooled && !mark[i];
-          var shape = state.phase === "raw" ? " is-raw" : "";
+          var shape = state.face === "raw" ? " is-raw" : "";
           el.className = (inA ? "card in-a" : (inB ? "card in-b" : "card")) + shape;
           el.textContent = faceText(i);
           el.style.transition = animate ? "none" : "";
@@ -1112,29 +1120,26 @@
         return n;
       }
 
-      function faceText(index) {
-        if (state.phase === "raw") return state.fit.cards[index].label;
+      function rankText(index) {
         var rank = state.fit.ranks[index];
         if (Math.abs(rank - Math.round(rank)) < 1e-9) return String(Math.round(rank));
         return rank.toFixed(1);
       }
 
-      function openRaw(animate) {
+      function faceText(index) {
+        if (state.face === "raw") return state.fit.cards[index].label;
+        return rankText(index);
+      }
+
+      function openIdle(animate) {
         clearMove();
         state.cursor = 0;
         state.lastHalf = null;
-        state.phase = "raw";
+        state.phase = "idle";
         state.roundDeal = null;
         state.animateCards = !!animate;
         renderExact();
         state.animateCards = false;
-      }
-
-      function showRanks() {
-        state.phase = "ranked";
-        state.roundDeal = null;
-        state.animateCards = false;
-        renderExact();
       }
 
       function loadPreset(id) {
@@ -1143,7 +1148,7 @@
         var spec = engine.PRESETS[id];
         state.fit = engine.preparePreset(spec.a, spec.b);
         buildCards(state.fit);
-        openRaw(false);
+        openIdle(false);
       }
 
       function landDeal(deal, animate) {
@@ -1180,12 +1185,12 @@
           state.moving = false;
           syncButtons();
           if (done) done(state.cursor < fit.totalDeals);
-        }, gather || (animate && !reduceMotion) ? 340 : 0);
+        }, gather ? 340 : 0);
       }
 
       function resetDeals() {
         stopPlay();
-        openRaw(true);
+        openIdle(true);
       }
 
       function play() {
@@ -1194,17 +1199,12 @@
           syncButtons();
           return;
         }
-        if (state.cursor >= state.fit.totalDeals) openRaw(false);
+        if (state.cursor >= state.fit.totalDeals) openIdle(false);
         state.playing = true;
         setPlayLook(true);
         syncButtons();
         var tick = function () {
           if (!state.playing) return;
-          if (state.phase === "raw") {
-            showRanks();
-            state.timer = setTimeout(tick, stepDelay());
-            return;
-          }
           beginDeal(true, function (more) {
             if (!state.playing) return;
             if (!more) {
@@ -1233,8 +1233,7 @@
 
       function dealAll() {
         if (state.playing || state.moving) return;
-        if (state.cursor >= state.fit.totalDeals) openRaw(false);
-        if (state.phase === "raw") showRanks();
+        if (state.cursor >= state.fit.totalDeals) openIdle(false);
         if (reduceMotion) {
           finishAll();
           return;
@@ -1264,10 +1263,10 @@
         var extreme = extremeCount(counts, fit.halfA, fit.pairs, two);
         var dealCaption = document.getElementById("deal-caption");
         var histCaption = document.getElementById("deals-caption");
-        if (state.phase === "raw") {
-          dealCaption.textContent = "Raw scores. Letters keep equal scores distinct.";
-        } else if (!assigned && state.cursor === 0) {
-          dealCaption.textContent = "Ranks. Ties share the average rank.";
+        if (!assigned && state.cursor === 0) {
+          dealCaption.textContent = state.face === "raw"
+            ? "Raw scores. Letters keep equal scores distinct."
+            : "Ranks. Ties share the average rank.";
         } else if (!assigned) {
           dealCaption.textContent = "Gathered for the next split.";
         } else {
@@ -1316,9 +1315,9 @@
         var r;
         var c;
         add("head", "");
-        for (c = 0; c < nB; c++) add("head grp-b", deal ? faceText(bIdx[c]) : "");
+        for (c = 0; c < nB; c++) add("head grp-b", deal ? rankText(bIdx[c]) : "");
         for (r = 0; r < nA; r++) {
-          add("head grp-a", deal ? faceText(deal.indices[r]) : "");
+          add("head grp-a", deal ? rankText(deal.indices[r]) : "");
           for (c = 0; c < nB; c++) {
             if (!matrix) {
               add("cell", "");
@@ -1850,12 +1849,24 @@
       bindScale("deals-scale", "dealScale");
       bindScale("bridge-scale", "bridgeScale");
 
-      document.getElementById("btn-next").addEventListener("click", function () {
-        if (state.moving || state.playing || state.filling) return;
-        if (state.phase === "raw") {
-          showRanks();
+      document.getElementById("face-group").addEventListener("click", function (event) {
+        var button = event.target.closest("[data-face]");
+        if (!button || state.face === button.getAttribute("data-face")) return;
+        state.face = button.getAttribute("data-face");
+        selectIn(document.getElementById("face-group"), "data-face", state.face);
+        if (state.moving) {
+          var i;
+          for (i = 0; i < state.cards.length; i++) {
+            state.cards[i].textContent = faceText(i);
+            state.cards[i].classList.toggle("is-raw", state.face === "raw");
+          }
           return;
         }
+        if (state.mode === "exact") renderExact();
+      });
+
+      document.getElementById("btn-next").addEventListener("click", function () {
+        if (state.moving || state.playing || state.filling) return;
         beginDeal(true);
       });
       document.getElementById("btn-play").addEventListener("click", play);
