@@ -7,10 +7,10 @@
  * and df2 = N-k. The upper-tail p-value is the regularized incomplete
  * beta, the same identity as elsewhere in the library.
  *
- * The formulas follow the NIST/SEMATECH e-Handbook §1.3.5.10. The
- * squared form is the comparison Gastwirth, Gel, and Miao (2009)
- * say Levene considered before proposing the absolute deviation.
- * It is not the statistic NIST prints.
+ * Gastwirth, Gel, and Miao (2009) describe Levene's test as the usual
+ * ANOVA F on the absolute deviations. The squared form is the comparison
+ * they say Levene considered before proposing the absolute deviation.
+ * It is not the standard statistic.
  */
 (function (root, factory) {
     var api = factory();
