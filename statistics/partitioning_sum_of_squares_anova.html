@@ -375,10 +375,10 @@
       margin-top: 12px;
       padding: 10px 14px;
       border-radius: 8px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background: var(--viz-group-a-soft);
+      border: 1px solid var(--viz-group-a-line);
       font-size: 0.81rem;
-      color: #1e3a8a;
+      color: var(--viz-density);
       line-height: 1.45;
     }
 
@@ -531,15 +531,15 @@
     }
 
     .rule-card.rule-match-theme {
-      border-top-color: #8b5cf6;
+      border-top-color: var(--viz-median);
     }
 
     .rule-card.rule-df-theme {
-      border-top-color: #0d9488;
+      border-top-color: var(--viz-group-b);
     }
 
     .rule-card.rule-boundary-theme {
-      border-top-color: #eab308;
+      border-top-color: var(--viz-highlight);
     }
 
     .rule-card.active-rule-card {
@@ -1242,7 +1242,7 @@
     }
 
     .f-table tr.active-row {
-      background: #eff6ff;
+      background: var(--viz-group-a-soft);
     }
 
     /* Summary Comparison Table */
@@ -1732,7 +1732,7 @@
                 <span style="font-size: 0.7rem; color: var(--muted); font-weight: 600;">Error Term Selection</span>
               </div>
               <h4>The Subscript Matching Rule (<em>F</em>-Ratio Denominators)</h4>
-              <p class="rule-statement" style="border-left-color: #8b5cf6; margin: 6px 0;" data-teach="detail">
+              <p class="rule-statement" style="border-left-color: var(--viz-median); margin: 6px 0;" data-teach="detail">
                 The correct error term for testing a treatment effect must contain the exact repeated-factor letters of that treatment brick in its subscript, plus the Subject designation (<em>S</em> or <em>S/A</em>).
               </p>
               <p class="rule-logic" data-teach="detail">
@@ -1754,7 +1754,7 @@
                 <span style="font-size: 0.7rem; color: var(--muted); font-weight: 600;">Algebraic Bracket Size</span>
               </div>
               <h4>The Degrees of Freedom (<em>df</em>) Multiplier Rule</h4>
-              <p class="rule-statement" style="border-left-color: #0d9488; margin: 6px 0;" data-teach="detail">
+              <p class="rule-statement" style="border-left-color: var(--viz-group-b); margin: 6px 0;" data-teach="detail">
                 To calculate the degrees of freedom for a nested or interaction error brick, multiply the <em>df</em> of the factor outside the nesting slash by the total levels of the factors inside.
               </p>
               <p class="rule-logic" data-teach="detail">
@@ -1775,7 +1775,7 @@
                 <span style="font-size: 0.7rem; color: var(--muted); font-weight: 600;">Pure vs. Mixed Fracture</span>
               </div>
               <h4>The Design Boundary Rule (Pure vs. Mixed)</h4>
-              <p class="rule-statement" style="border-left-color: #eab308; margin: 6px 0;" data-teach="detail">
+              <p class="rule-statement" style="border-left-color: var(--viz-highlight); margin: 6px 0;" data-teach="detail">
                 The composition of the Within-Conditions pool changes predictably based on whether subjects are nested (Between-Subjects) or crossed (Within-Subjects) across factors.
               </p>
               <p class="rule-logic" data-teach="detail">

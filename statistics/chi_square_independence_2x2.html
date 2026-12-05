@@ -174,11 +174,11 @@
     }
 
     .pocket-pill.red {
-      background: #b91c1c;
+      background: var(--viz-mean);
     }
 
     .pocket-pill.black {
-      background: #111111;
+      background: var(--viz-total);
     }
 
     .felt {
@@ -248,8 +248,8 @@
       font-weight: 700;
     }
 
-    .spot-red { background: rgba(185, 28, 28, 0.92); }
-    .spot-black { background: rgba(17, 17, 17, 0.92); }
+    .spot-red { background: color-mix(in srgb, var(--viz-mean) 92%, transparent); }
+    .spot-black { background: color-mix(in srgb, var(--viz-total) 92%, transparent); }
     .spot-neutral { background: rgba(6, 78, 59, 0.92); }
 
     .chip {
@@ -259,7 +259,7 @@
       height: 26px;
       border: 3px dashed #ffffff;
       border-radius: 50%;
-      background: radial-gradient(circle, #fde68a 30%, #b45309 100%);
+      background: radial-gradient(circle, #fde68a 30%, var(--viz-group-c) 100%);
       color: #111111;
       font-size: 0.62rem;
       font-weight: 800;
@@ -468,8 +468,8 @@
       vertical-align: -1px;
     }
 
-    .swatch-red { background: #b91c1c; }
-    .swatch-black { background: #111111; }
+    .swatch-red { background: var(--viz-mean); }
+    .swatch-black { background: var(--viz-total); }
 
     .cell-obs {
       font-size: 1.05rem;
@@ -1377,7 +1377,7 @@
       var rim = ctx.createRadialGradient(cx, cy, 115, cx, cy, 150);
       rim.addColorStop(0, "#451a03");
       rim.addColorStop(0.7, "#78350f");
-      rim.addColorStop(0.92, "#d97706");
+      rim.addColorStop(0.92, statsViz.color("highlight"));
       rim.addColorStop(1, "#1c1917");
       ctx.beginPath();
       ctx.arc(cx, cy, 148, 0, Math.PI * 2);
@@ -1403,7 +1403,7 @@
         ctx.arc(cx, cy, innerR, end, start, true);
         ctx.closePath();
         var hot = i === state.highlightedPocketIndex;
-        ctx.fillStyle = pocket.isRed ? (hot ? "#ef4444" : "#b91c1c") : (hot ? "#334155" : "#111111");
+        ctx.fillStyle = pocket.isRed ? statsViz.color("mean") : statsViz.color("total");
         ctx.fill();
         ctx.strokeStyle = hot ? "#fde047" : "#d4af37";
         ctx.lineWidth = hot ? 2.2 : 0.9;
@@ -1420,13 +1420,13 @@
 
       var turret = ctx.createRadialGradient(cx, cy, 8, cx, cy, innerR);
       turret.addColorStop(0, "#fde68a");
-      turret.addColorStop(0.4, "#b45309");
+      turret.addColorStop(0.4, statsViz.color("group-c"));
       turret.addColorStop(1, "#1c1917");
       ctx.beginPath();
       ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
       ctx.fillStyle = turret;
       ctx.fill();
-      ctx.strokeStyle = "#d97706";
+      ctx.strokeStyle = statsViz.color("highlight");
       ctx.lineWidth = 2;
       ctx.stroke();
 
