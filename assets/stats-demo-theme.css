@@ -189,11 +189,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 0;
+    gap: 6px;
     margin: 0 0 12px;
     padding: 0;
     border: 0;
-    border-bottom: 1px solid #000000;
     background: transparent;
 }
 
@@ -202,10 +201,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin: 0 0 -1px;
+    margin: 0;
     padding: 0.55em 0.9em;
-    border: 1px solid transparent;
-    border-bottom: 1px solid #000000;
+    border: 1px solid #000000;
     border-radius: 0;
     background: #ffffff;
     color: #000000;
@@ -223,6 +221,7 @@
 .demo-tab:hover {
     background: #000000;
     color: #ffffff;
+    border-color: #000000;
 }
 
 .demo-tab[aria-selected="true"] {
