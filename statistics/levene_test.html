@@ -533,7 +533,7 @@
             </div>
           </div>
           <div class="action-row">
-            <button type="button" class="demo-btn demo-btn-primary" id="btn-run">Run 500</button>
+            <button type="button" class="demo-btn demo-btn-primary" id="btn-run">Run 500 samples</button>
           </div>
           <p class="progress" id="mc-progress" data-teach="essential">Equal population variances. The line is the 5% rate.</p>
         </div>
@@ -1515,7 +1515,7 @@
       }
 
       function howtoText() {
-        if (state.view === "robust") return "Pick a shape. The groups share it, so the population variances match. Run 500 samples.";
+        if (state.view === "robust") return "Choose a population shape. Every group is drawn from that same distribution, so the population variances are equal. Run 500 samples to see how often each version of the test — mean, median, or 10% trimmed center — incorrectly rejects at the 5% level.";
         if (state.stage === 0) return "Drag a point up or down. The bar is that group’s center.";
         if (state.stage === 1) return "The groups have slid as rigid units. Fold turns the deviations into scores.";
         return "A drag here returns to Raw, where the sign of each deviation is visible.";
@@ -1595,6 +1595,40 @@
         fillAnova(m.fit);
         paintRoute(m);
         drawF(m.fit);
+      }
+
+      function versionList(list, plural) {
+        if (list.length === 1) return "the " + list[0] + " version";
+        if (list.length === 2) return "the " + list[0] + " and " + list[1] + " versions";
+        return "the " + list.join(", ").replace(/, ([^,]+)$/, ", and $1") + (plural ? " versions" : "");
+      }
+
+      function robustnessSentence() {
+        var labels = ["mean", "median", "10% trimmed"];
+        var shape = state.dist === "lognormal" ? "lognormal" : (state.dist === "t3" ? "t (3)" : "normal");
+        var near = [];
+        var high = [];
+        var low = [];
+        var i;
+        var rate;
+        for (i = 0; i < 3; i++) {
+          rate = state.mc.hits[i] / state.mc.done;
+          if (rate >= 0.03 && rate <= 0.07) near.push(labels[i]);
+          else if (rate > 0.07) high.push(labels[i]);
+          else low.push(labels[i]);
+        }
+        var head = "Under a " + shape + " population, ";
+        if (near.length === 3) return head + "the mean, median, and 10% trimmed versions all stayed near the 5% rate.";
+        function aside(list, often) {
+          if (!list.length) return "";
+          return versionList(list, true) + (often ? " rejected too often" : " rejected too rarely");
+        }
+        var tails = [];
+        if (high.length) tails.push(aside(high, true));
+        if (low.length) tails.push(aside(low, false));
+        var tail = tails.length ? ", while " + tails.join(" and ") : "";
+        if (!near.length) return head + "none of the versions stayed near the 5% rate" + tail + ".";
+        return head + versionList(near, true) + " stayed near the 5% rate" + tail + ".";
       }
 
       function drawLab() {
@@ -1682,6 +1716,7 @@
         }
         var progress = document.getElementById("mc-progress");
         if (state.mc.running) progress.textContent = state.mc.done + " of " + state.mc.total + " samples.";
+        else if (state.mc.done === state.mc.total && state.mc.done > 0) progress.textContent = robustnessSentence();
         else if (state.mc.done > 0) progress.textContent = state.mc.done + " samples. The line is the 5% rate.";
         else progress.textContent = "Equal population variances. The line is the 5% rate.";
       }
@@ -1696,7 +1731,7 @@
         state.mc.running = false;
         state.mc.token += 1;
         var btn = document.getElementById("btn-run");
-        if (btn) btn.textContent = "Run 500";
+        if (btn) btn.textContent = "Run 500 samples";
       }
 
       function runMc() {
@@ -1728,7 +1763,7 @@
             window.requestAnimationFrame(chunk);
           } else {
             state.mc.running = false;
-            document.getElementById("btn-run").textContent = "Run 500";
+            document.getElementById("btn-run").textContent = "Run 500 samples";
             if (state.view === "robust") drawLab();
           }
         }
