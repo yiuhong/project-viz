@@ -4,6 +4,8 @@
 
 A visual library for teaching and learning statistics through interactive demonstrations.
 
+The public catalog has over 50 interactive demonstrations, from introductory to advanced statistics, for beginners through researchers.
+
 Designed for everyone — from absolute beginners and high school students to undergraduates, postgraduates, and researchers.
 
 **🌟 [View Project Viz](https://yiuhong.github.io/project-viz/)**
