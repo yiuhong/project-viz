@@ -58,11 +58,21 @@
 
     function drawUnit(dist, rng) {
         var z;
+        var g;
         var v;
+        var i;
         if (dist === "lognormal") return Math.exp(0.5 * gaussian(rng));
+        /* Student-t on 3 df: one normal, divided by the root of an
+           independent chi-square on 3 df. Each chi-square term is the
+           square of a single normal. A product of two different normals
+           is not that square, and it makes the root fail. */
         if (dist === "t3") {
             z = gaussian(rng);
-            v = gaussian(rng) * gaussian(rng) + gaussian(rng) * gaussian(rng) + gaussian(rng) * gaussian(rng);
+            v = 0;
+            for (i = 0; i < 3; i++) {
+                g = gaussian(rng);
+                v += g * g;
+            }
             return z / Math.sqrt(v / 3);
         }
         return gaussian(rng);

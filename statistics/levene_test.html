@@ -51,7 +51,7 @@
     }
 
     .demo-header {
-      margin: 0 0 12px;
+      margin: 0 0 16px;
     }
 
     .demo-header h1 {
@@ -89,7 +89,16 @@
     .lab {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 16px;
+    }
+
+    .page .demo-tablist {
+      margin: 0 0 16px;
+    }
+
+    .view-panel {
+      width: 100%;
+      min-width: 0;
     }
 
     .controls,
@@ -106,6 +115,11 @@
       min-width: 0;
       box-sizing: border-box;
       overflow: hidden;
+    }
+
+    .readout,
+    .notes {
+      margin-top: 16px;
     }
 
     #fig-stages,
@@ -382,8 +396,14 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .notes {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
     .fold {
-      margin-top: 4px;
+      margin: 0;
     }
 
     .fold summary {
@@ -458,17 +478,14 @@
       <p class="note" data-teach="detail"><a href="anova_assumptions.html">ANOVA Assumptions</a> shows what unequal variances do to a pooled F. <a href="independent_t_test_simulation.html">Independent Samples t-Test</a> is Student’s t beside Welch’s t.</p>
     </header>
 
+    <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+      <button type="button" class="demo-tab" role="tab" id="tab-procedure" data-view="stages" aria-selected="true" aria-controls="panel-procedure" tabindex="0">Procedure</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-robust" data-view="robust" aria-selected="false" aria-controls="panel-robustness" tabindex="-1">Robustness</button>
+    </div>
+
     <div class="lab">
       <div class="controls demo-card" data-teach="essential">
         <p class="howto" id="howto" data-teach="essential">Drag a point up or down. The bar is that group’s center.</p>
-
-        <div class="control-block wide">
-          <span class="control-label" id="view-label">View</span>
-          <div class="demo-chip-group" role="group" aria-labelledby="view-label">
-            <button type="button" class="demo-chip is-active" data-view="stages" aria-pressed="true">Stages</button>
-            <button type="button" class="demo-chip" data-view="robust" aria-pressed="false">Robustness</button>
-          </div>
-        </div>
 
         <div id="panel-stages" class="control-block wide">
           <div class="control-block wide">
@@ -571,6 +588,7 @@
         </div>
       </div>
 
+      <div id="panel-procedure" class="view-panel" role="tabpanel" aria-labelledby="tab-procedure">
       <figure class="figure-card demo-card" id="fig-stages" data-teach="essential">
         <h2 id="fig-title">Raw scores</h2>
         <ul class="legend" id="legend"></ul>
@@ -579,8 +597,10 @@
         </div>
         <p class="caption" id="caption">The bar is the group center. A tether is the deviation.</p>
       </figure>
+      </div>
 
-      <figure class="figure-card demo-card" id="fig-robust" data-teach="essential" hidden>
+      <div id="panel-robustness" class="view-panel" role="tabpanel" aria-labelledby="tab-robust" hidden>
+      <figure class="figure-card demo-card" id="fig-robust" data-teach="essential">
         <h2>Type I error under equal variances</h2>
         <ul class="legend" id="lab-legend"></ul>
         <div class="plot-host" id="lab-host">
@@ -588,6 +608,7 @@
         </div>
         <p class="caption" id="lab-caption">Three groups, same population variance. Each bar is the share of samples with p ≤ .05.</p>
       </figure>
+      </div>
     </div>
 
     <section class="readout demo-card" data-teach="essential" aria-label="ANOVA on the distances">
@@ -603,22 +624,67 @@
       </div>
     </section>
 
-    <details class="fold demo-card" id="math-fold" data-teach="detail">
-      <summary>Centers, the F ratio, and the sources</summary>
-      <div class="fold-body">
-        <p>The NIST/SEMATECH e-Handbook, §1.3.5.10, defines Levene’s test as a one-way ANOVA on distances from a center of each group. The three centers it prints are absolute deviations: the group mean, the group median, and the 10% trimmed mean. With $Z_{ij}$ those distances, group size $n_i$, $k$ groups, and $N$ scores,</p>
-        <p>$$W=\dfrac{N-k}{k-1}\dfrac{\sum_i n_i(\bar Z_{i\cdot}-\bar Z_{\cdot\cdot})^2}{\sum_i\sum_j(Z_{ij}-\bar Z_{i\cdot})^2}.$$</p>
-        <p>That is $\mathrm{MS}_{\mathrm{between}}(Z)/\mathrm{MS}_{\mathrm{within}}(Z)$, on $k-1$ and $N-k$ degrees of freedom. The handbook rejects equal variances when $W$ exceeds the upper critical value of that F. The p-value on this page is that upper tail, computed from the regularized incomplete beta.</p>
-        <p>The same section says Levene’s 1960 paper proposed the mean only, and that Brown and Forsythe (1974) added the median and the trimmed mean. Its summary of their Monte Carlo: the trimmed mean did best for a Cauchy sample, the median for a chi-square on 4 degrees of freedom, and the mean had the best power for symmetric, moderate tails. The robustness view here draws normal, lognormal, and $t$ on 3 degrees of freedom. Those are not the laws in that summary.</p>
-        <p>The 10% trimmed mean on this page drops the lowest and the highest $\lfloor 0.1n\rfloor$ scores in the group, then averages the rest. Dimmed points are left out of the center. They still enter $Z$. For $n&lt;10$, nothing is dropped, so the trimmed mean is the mean. SciPy 1.18’s levene defaults the trim proportion to 0.05, a different cut. An even group takes the average of the two middle scores as the median, the estimator Gastwirth, Gel, and Miao (2009) describe.</p>
-        <p>Squared deviations use $Z_{ij}=(Y_{ij}-\hat\theta_i)^2$. Gastwirth, Gel, and Miao (2009, arXiv:1010.0308) write that Levene considered both the absolute deviation and the square, and that the test he proposed is the ANOVA on the absolute deviations. NIST prints only the absolute form. The squared chip is that comparison, not the statistic in the handbook.</p>
-        <p>The distances are not normal, and they are not independent inside a group, so $W$ is not exactly an F variate. Gastwirth, Gel, and Miao say Levene’s simulations supported the usual critical values at 0.01 and 0.05. This page uses that reference.</p>
-        <p>The line under the table is the classroom step at $\alpha=.05$. Above .05, the usual next analysis is the standard ANOVA or Student’s $t$. At or below .05, it is Welch’s. Gastwirth, Gel, and Miao recommend Welch’s ANOVA for general use, because the loss of power when the variances really are equal is small. If a Levene-type test is used as a gate, they put its level at about 15% to 25%, not 5%. They cite Welch (1951) for several means. With two groups that procedure is the Welch two-sample $t$ (Welch, 1938). Those two papers were not read for this page. The wording is theirs.</p>
-        <p>Deviations from the sample mean sum to 0, so an ANOVA on the signed deviations has $F=0$. Shifting a whole group does not change $Z$ for the mean, the median, or the trimmed mean.</p>
-        <p>Large n uses $n=100$ and an SD ratio of 1.2, so the variance ratio is 1.44. Under normality a variance ratio of 1.2, at this sample size, does not by itself push this F over the 5% critical value. The preset therefore uses the SD ratio 1.2, and the slider reports the variance ratio that follows.</p>
-        <p>Levene, H. (1960). Robust tests for equality of variances. In I. Olkin et al. (Eds.), Contributions to Probability and Statistics: Essays in Honor of Harold Hotelling (pp. 278–292). Stanford University Press. The page range is the one in the SciPy 1.18 reference list. The chapter itself was not the text checked here. Brown, M. B., and Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364–367. NIST attributes the median and the trimmed mean to that paper. The article body was not the text checked here. Gastwirth, J. L., Gel, Y. R., and Miao, W. (2009). The impact of Levene’s test of equality of variances on statistical theory and practice. arXiv:1010.0308. NIST/SEMATECH e-Handbook of Statistical Methods, §1.3.5.10.</p>
-      </div>
-    </details>
+    <div class="notes" id="source-notes">
+      <details class="fold demo-card" data-teach="detail">
+        <summary>The F ratio</summary>
+        <div class="fold-body">
+          <p>The NIST/SEMATECH e-Handbook, §1.3.5.10, defines Levene’s test as a one-way ANOVA on distances from a center of each group. The three centers it prints are absolute deviations: the group mean, the group median, and the 10% trimmed mean. With $Z_{ij}$ those distances, group size $n_i$, $k$ groups, and $N$ scores,</p>
+          <p>$$W=\dfrac{N-k}{k-1}\dfrac{\sum_i n_i(\bar Z_{i\cdot}-\bar Z_{\cdot\cdot})^2}{\sum_i\sum_j(Z_{ij}-\bar Z_{i\cdot})^2}.$$</p>
+          <p>That is $\mathrm{MS}_{\mathrm{between}}(Z)/\mathrm{MS}_{\mathrm{within}}(Z)$, on $k-1$ and $N-k$ degrees of freedom. The handbook rejects equal variances when $W$ exceeds the upper critical value of that F. The p-value on this page is that upper tail, computed from the regularized incomplete beta.</p>
+        </div>
+      </details>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>Centers</summary>
+        <div class="fold-body">
+          <p>The same section says Levene’s 1960 paper proposed the mean only, and that Brown and Forsythe (1974) added the median and the trimmed mean. Its summary of their Monte Carlo: the trimmed mean did best for a Cauchy sample, the median for a chi-square on 4 degrees of freedom, and the mean had the best power for symmetric, moderate tails. The robustness view here draws normal, lognormal, and $t$ on 3 degrees of freedom. Those are not the laws in that summary.</p>
+        </div>
+      </details>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>The 10% trimmed mean</summary>
+        <div class="fold-body">
+          <p>The 10% trimmed mean on this page drops the lowest and the highest $\lfloor 0.1n\rfloor$ scores in the group, then averages the rest. Dimmed points are left out of the center. They still enter $Z$. For $n&lt;10$, nothing is dropped, so the trimmed mean is the mean. SciPy 1.18’s levene defaults the trim proportion to 0.05, a different cut. An even group takes the average of the two middle scores as the median, the estimator Gastwirth, Gel, and Miao (2009) describe.</p>
+        </div>
+      </details>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>Squared deviations</summary>
+        <div class="fold-body">
+          <p>Squared deviations use $Z_{ij}=(Y_{ij}-\hat\theta_i)^2$. Gastwirth, Gel, and Miao (2009, arXiv:1010.0308) write that Levene considered both the absolute deviation and the square, and that the test he proposed is the ANOVA on the absolute deviations. NIST prints only the absolute form. The squared chip is that comparison, not the statistic in the handbook.</p>
+        </div>
+      </details>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>W is not exactly an F</summary>
+        <div class="fold-body">
+          <p>The distances are not normal, and they are not independent inside a group, so $W$ is not exactly an F variate. Gastwirth, Gel, and Miao say Levene’s simulations supported the usual critical values at 0.01 and 0.05. This page uses that reference.</p>
+        </div>
+      </details>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>The usual next analysis</summary>
+        <div class="fold-body">
+          <p>The line under the table is the classroom step at $\alpha=.05$. Above .05, the usual next analysis is the standard ANOVA or Student’s $t$. At or below .05, it is Welch’s. Gastwirth, Gel, and Miao recommend Welch’s ANOVA for general use, because the loss of power when the variances really are equal is small. If a Levene-type test is used as a gate, they put its level at about 15% to 25%, not 5%. They cite Welch (1951) for several means. With two groups that procedure is the Welch two-sample $t$ (Welch, 1938). Those two papers were not read for this page. The wording is theirs.</p>
+        </div>
+      </details>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>Deviations from the sample mean sum to 0</summary>
+        <div class="fold-body">
+          <p>Deviations from the sample mean sum to 0, so an ANOVA on the signed deviations has $F=0$. Shifting a whole group does not change $Z$ for the mean, the median, or the trimmed mean.</p>
+        </div>
+      </details>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>Large n</summary>
+        <div class="fold-body">
+          <p>Large n uses $n=100$ and an SD ratio of 1.2, so the variance ratio is 1.44. Under normality a variance ratio of 1.2, at this sample size, does not by itself push this F over the 5% critical value. The preset therefore uses the SD ratio 1.2, and the slider reports the variance ratio that follows.</p>
+        </div>
+      </details>
+      <details class="fold demo-card" data-teach="detail">
+        <summary>Sources</summary>
+        <div class="fold-body">
+          <p>Levene, H. (1960). Robust tests for equality of variances. In I. Olkin et al. (Eds.), Contributions to Probability and Statistics: Essays in Honor of Harold Hotelling (pp. 278–292). Stanford University Press. The page range is the one in the SciPy 1.18 reference list. The chapter itself was not the text checked here.</p>
+          <p>Brown, M. B., and Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364–367. NIST attributes the median and the trimmed mean to that paper. The article body was not the text checked here.</p>
+          <p>Gastwirth, J. L., Gel, Y. R., and Miao, W. (2009). The impact of Levene’s test of equality of variances on statistical theory and practice. arXiv:1010.0308.</p>
+          <p>NIST/SEMATECH e-Handbook of Statistical Methods, §1.3.5.10.</p>
+        </div>
+      </details>
+    </div>
   </div>
 
   <script src="levene_test_engine.js"></script>
@@ -1442,10 +1508,16 @@
         return "A drag here returns to Raw, where the sign of each deviation is visible.";
       }
 
-      function syncChips() {
-        document.querySelectorAll("[data-view]").forEach(function (button) {
-          setPressed(button, button.getAttribute("data-view") === state.view);
+      function syncTabs() {
+        document.querySelectorAll("[data-view]").forEach(function (tab) {
+          var on = tab.getAttribute("data-view") === state.view;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
         });
+      }
+
+      function syncChips() {
+        syncTabs();
         document.querySelectorAll("[data-stage]").forEach(function (button) {
           setPressed(button, Number(button.getAttribute("data-stage")) === state.stage);
         });
@@ -1478,8 +1550,17 @@
         var robust = state.view === "robust";
         document.getElementById("panel-stages").hidden = robust;
         document.getElementById("panel-robust").hidden = !robust;
-        document.getElementById("fig-stages").hidden = robust;
-        document.getElementById("fig-robust").hidden = !robust;
+        document.getElementById("panel-procedure").hidden = robust;
+        document.getElementById("panel-robustness").hidden = !robust;
+        document.getElementById("source-notes").hidden = robust;
+        syncTabs();
+        window.requestAnimationFrame(function () {
+          render();
+          var host = document.getElementById(state.view === "stages" ? "plot-host" : "lab-host");
+          if (host && (host.clientWidth < 20 || host.clientHeight < 20)) {
+            window.requestAnimationFrame(render);
+          }
+        });
       }
 
       function render() {
@@ -1506,7 +1587,16 @@
 
       function drawLab() {
         var host = document.getElementById("lab-host");
-        if (!host || host.clientWidth < 20) return;
+        if (!host || host.clientWidth < 20 || host.clientHeight < 20) {
+          if (state.view === "robust" && (drawLab.tries || 0) < 4) {
+            drawLab.tries = (drawLab.tries || 0) + 1;
+            window.requestAnimationFrame(function () {
+              if (state.view === "robust") drawLab();
+            });
+          }
+          return;
+        }
+        drawLab.tries = 0;
         var width = host.clientWidth;
         var height = host.clientHeight;
         if (!(width > 20) || !(height > 20)) return;
@@ -1676,16 +1766,29 @@
         render();
       }
 
-      document.querySelectorAll("[data-view]").forEach(function (button) {
-        button.addEventListener("click", function () {
-          state.view = button.getAttribute("data-view");
+      var sectionTabs = document.querySelectorAll("[data-view]");
+      sectionTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var next = tab.getAttribute("data-view");
+          if (next === state.view) return;
+          state.view = next;
           if (state.view !== "stages") stopPlay();
           showView();
-          releasePress(button);
-          render();
-          if (document.getElementById(state.view === "stages" ? "plot-host" : "lab-host").clientWidth < 20) {
-            window.requestAnimationFrame(render);
-          }
+        });
+        tab.addEventListener("keydown", function (event) {
+          var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          var list = Array.prototype.slice.call(sectionTabs);
+          var index = list.indexOf(tab);
+          if (event.key === "Home") index = 0;
+          else if (event.key === "End") index = list.length - 1;
+          else if (event.key === "ArrowRight") index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          state.view = list[index].getAttribute("data-view");
+          if (state.view !== "stages") stopPlay();
+          list[index].focus();
+          showView();
         });
       });
 
@@ -1809,7 +1912,7 @@
       svg.addEventListener("pointerup", onPointerUp);
       svg.addEventListener("pointercancel", onPointerUp);
 
-      renderMathInElement(document.getElementById("math-fold"), {
+      renderMathInElement(document.getElementById("source-notes"), {
         delimiters: [
           { left: "$$", right: "$$", display: true },
           { left: "$", right: "$", display: false }
@@ -1820,12 +1923,13 @@
       loadPreset("hetero");
 
       if (typeof ResizeObserver === "function") {
-        var lastWidth = 0;
+        var seenWidth = { "plot-host": 0, "lab-host": 0 };
         var observer = new ResizeObserver(function () {
-          var host = document.getElementById(state.view === "stages" ? "plot-host" : "lab-host");
+          var id = state.view === "stages" ? "plot-host" : "lab-host";
+          var host = document.getElementById(id);
           var width = host ? Math.round(host.clientWidth) : 0;
-          if (!width || width === lastWidth) return;
-          lastWidth = width;
+          if (!width || width === seenWidth[id]) return;
+          seenWidth[id] = width;
           render();
         });
         observer.observe(document.getElementById("plot-host"));

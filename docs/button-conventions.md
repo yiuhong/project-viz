@@ -42,6 +42,14 @@ Use tab semantics: `role="tablist"` on the rail, `role="tab"` and `aria-selected
 <div id="panel-one" role="tabpanel" aria-labelledby="tab-one"></div>
 ```
 
+## Panels
+
+Neighbouring panels and cards do not touch. Leave a clear, consistent gap between them, and keep them aligned. Use a 16px gap, the spacing on Galton’s Regression to the Mean, not a one-off.
+
+Do not pack too many words into one panel. Keep the copy concise. If the text is long, split it across panels or shorten it, rather than a dense wall of words or a scrolling panel. Do not invent copy. Do not drop a sourced teaching note. It may be split into more than one panel, or tightened. A formula may still scroll locally so the page stays free of a horizontal scrollbar.
+
+[Chrome](../CONTRIBUTING.md#chrome) is the same rule. Apply it on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
+
 ## Teach and Learn
 
 The selected Teach or Learn name stays black, with white text, on hover. The rule is in [`assets/teach.css`](../assets/teach.css), inside `@media (hover: hover) and (pointer: fine)`. Do not invent a second Teach / Learn theme. Leave [`assets/teach.css`](../assets/teach.css) and [`assets/teach.js`](../assets/teach.js) as they are.
