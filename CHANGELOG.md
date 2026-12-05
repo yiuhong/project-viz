@@ -57,6 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The catalog side menu groups are Averages and variance, Distribution shape, Normality and Q–Q plots, Probability distributions, Count distributions, Sampling distributions and intervals, Chi-square and goodness-of-fit, Kolmogorov–Smirnov, t-test, Statistical power, ANOVA, and Correlation and regression. Averages and variance keeps Mean, Median, and Mode, Moments, and Bessel's Correction. Distribution shape keeps Skewed Distribution, Boxplot and Histogram, Boxplot and Outliers, and Kernel Density Estimate (KDE), then Limitations of summary statistics. Normality and Q–Q plots keeps Q-Q Plot, Shapiro–Wilk on the Q–Q Plot, and Shapiro–Wilk: Extensions and Limitations, in that order. Probability distributions, Count distributions, Chi-square and goodness-of-fit, and Correlation and regression keep the demonstrations of the groups they replace. Sampling distributions and intervals, Kolmogorov–Smirnov, t-test, Statistical power, and ANOVA stay as they were. Demonstration titles and card blurbs stay. Same summaries, different graphs is no longer a catalog group. The citation version is unchanged.
+
 - Wilcoxon–Mann–Whitney test (`statistics/mann_whitney_u.html`) shows the left-right arrow only on a score on the number line, and keeps that arrow while the score is dragged. The citation version is unchanged.
 
 - Wilcoxon–Mann–Whitney test (`statistics/mann_whitney_u.html`) leaves the same gap above Rank-based calculation as between the other panels, and the lede says the test is of stochastic dominance, from U or θ̂. The citation version is unchanged.

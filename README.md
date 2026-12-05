@@ -67,7 +67,7 @@ The catalog page fetches [`demos.json`](demos.json) and builds the curriculum gr
       "panel": "style3",
       "subcategories": [
         {
-          "title": "Center and spread",
+          "title": "Averages and variance",
           "demos": [
             {
               "href": "statistics/example_demo.html",
@@ -92,7 +92,7 @@ Each category has:
 * `domId` — optional element id. `catalog.html#stats-category` still opens the catalog. Older home links for `cognitive-category`, `neuro-category`, and `personality-category` are not redirected.
 * `subcategories` — ordered curriculum groups. The catalog shows these groups and their cards.
 
-Each subcategory has `title`, `demos`, and an optional `group`. Subcategories with the same `group` render under one topic heading. Omit `group` for a normal subcategory. Statistics topics are flat headings. Their names match these sections in Book view: Center and spread, Shape and pictures, Same summaries, different graphs, From process to distribution, Counts, arrivals, and the board, Sampling distributions and intervals, t-test, Statistical power, ANOVA, and Association. From chi-square to goodness-of-fit is a further playlist under Probability & sampling, and it is not a catalog heading.
+Each subcategory has `title`, `demos`, and an optional `group`. Subcategories with the same `group` render under one topic heading. Omit `group` for a normal subcategory. Statistics topics are flat headings. The catalog side menu, in order, is Averages and variance, Distribution shape, Normality and Q–Q plots, Probability distributions, Count distributions, Sampling distributions and intervals, Chi-square and goodness-of-fit, Kolmogorov–Smirnov, t-test, Statistical power, ANOVA, and Correlation and regression.
 
 Each demo has:
 
