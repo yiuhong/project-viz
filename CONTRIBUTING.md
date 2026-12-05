@@ -62,6 +62,8 @@ Page-specific thumb colors are fine. Do not override that hit box back to a thin
 
 These are general chrome rules, not a strict template. Do not rebuild an existing demonstration so it looks like Multiple Regression and ANOVA Equivalence. Apply the rules on new work, and when you next touch an existing demonstration.
 
+[Chrome](#chrome) is the section-tab treatment and the black intro panel. Those two rules apply on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the library in order to apply them.
+
 [Shell](#shell) covers the notebook grid and the two shared looks. [Range sliders](#range-sliders) is the 44px standard. That section is also where a new demonstration loads the matching shared theme and keeps `class="demo-page"` on `body`.
 
 The public catalog is statistics. A statistics page loads [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). Files in `cognitive_psychology/`, `neuroscience/`, and `personality_psychology/` remain in the repository for a later project and are not part of the public catalog. Do not add them to `demos.json`. A neuroscience file in that set still loads [`assets/neuroscience-demo-theme.css`](assets/neuroscience-demo-theme.css). A personality or cognitive file may keep its own look. It still needs the embed hook and an embedding contract: when `html` has `viz-embedded`, hide the return link and keep the shell pane free of a page-level horizontal scrollbar. Do not invent a third library-chrome theme. Do not force those pages onto the statistics light sheet or the neuroscience dark lab.
@@ -95,6 +97,14 @@ Use this list when you compose a new demonstration, and when you next touch an e
 
 A pure explorer may still have a short intro. [Intro](#intro) is that paragraph. Do not invent a long essay, a dummy note, or a bibliography so this list has something to show. The switch still ships, so the library stays consistent.
 
+### Chrome
+
+Section tabs and the intro panel are general chrome, not a required layout. Do not require every demonstration to have section tabs. Do not rebuild a page so it looks like Multiple Regression and ANOVA Equivalence, or like any other demonstration. Apply these two rules on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply them.
+
+When a demonstration has intra-page section tabs, use `.demo-tablist` and `.demo-tab` from [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). Galton’s Regression to the Mean already uses that treatment. The rail is light `#f6f6f6`. The tabs sit on one shared 1px black baseline. There is no box around each tab. A 1px black vertical bar sits only between neighbouring tabs, with space so the bar does not melt into the selected tab. The selected tab is filled black with white text, and it keeps that look on hover and on focus. It does not invert. An unselected tab may turn black on hover. Keyboard focus is a separate 2px black outline, offset 3px. Use tab semantics: `role="tablist"` on the rail, `role="tab"` and `aria-selected` on each tab, and `role="tabpanel"` on the panel it controls. Option chips — Scenario, units, and other mode chips — stay `.demo-chip`. They do not pick up tab chrome. [Button conventions](docs/button-conventions.md#section-tabs) records the same states.
+
+The visible Learn intro, the lede or short teaching paragraph shown in default Learn before any drawer is opened, sits in a black panel with white text. Use the shared `.demo-header` class. Mean, Median, and Mode, Ordinary Least Squares, and Galton Board already use that class. Do not paint the panel with a one-off colour. Links in the panel stay readable on the black. [Intro](#intro) is what that lede says. The panel does not change that copy standard.
+
 ### Intro
 
 Every public catalog demonstration’s visible Learn intro (the lede or short teaching paragraph shown in default Learn before any drawer is opened) must do two jobs: give a little context, then say what this page lets you see or try.
@@ -110,6 +120,8 @@ Do not narrate the obvious interface in the intro (no control tours). Do not inv
 A pure explorer may still have a short intro that covers the two beats. Do not invent a long essay. Default Learn must still show this intro without opening a drawer.
 
 Apply this on every new public catalog demonstration. [docs/plotting-conventions.md](docs/plotting-conventions.md) repeats this rule under [Rules for a new page](docs/plotting-conventions.md#intro).
+
+The lede sits in the black `.demo-header` panel in [Chrome](#chrome). That is the panel, not a change to the copy above. A sibling-link note may sit in the same panel when it already sits in the header block, and its links stay readable on the black. Apply the panel on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
 ### Teach and Learn
 

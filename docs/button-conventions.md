@@ -14,6 +14,8 @@ A toggle or a preset button outside a chip group is `.demo-btn.is-active`. The c
 
 Both keep that fill on `:hover`, `:focus`, and `:focus-visible`.
 
+An intra-page section tab is not a chip. When the page has those tabs, the selected one is `.demo-tab` with `aria-selected="true"`. [Section tabs](#section-tabs) is that control.
+
 Do not use `.demo-btn-primary` to mean the current selection. Do not select the fill from `aria-pressed` alone. A running command can be pressed and is still a command.
 
 ## Hover that may change
@@ -21,6 +23,24 @@ Do not use `.demo-btn-primary` to mean the current selection. Do not select the 
 An unselected `.demo-chip` may turn black on hover. A plain `.demo-btn` may turn black on hover. The Back link, `.demo-back`, may turn black on hover.
 
 A primary command uses `.demo-btn-primary` and may invert on hover: white fill, black text. Draw a sample, Reset, and Reveal True OLS are primary commands when they carry that class. Auto, while it is running and the label is Stop, keeps `.demo-btn-primary`. Leave that hover alone.
+
+## Section tabs
+
+An intra-page section tab is not an option chip. Scenario, units, and other mode chips stay `.demo-chip`. Do not give those chips tab chrome. Do not require every demonstration to have section tabs.
+
+When a demonstration has those tabs, the rail is `.demo-tablist` and each tab is `.demo-tab`. The rail is light `#f6f6f6`. The tabs share a 1px black baseline. There is no box around each tab. A 1px black vertical bar sits only between neighbouring tabs, with space so the bar does not melt into the selected tab.
+
+The selected tab is `[aria-selected="true"]`. It is filled black with white text, and it keeps that look on `:hover`, `:focus`, and `:focus-visible`. It does not invert. An unselected tab may turn black on hover. Keyboard focus is a separate 2px black outline, offset 3px. Do not add a page-local color that inverts the selected tab.
+
+Use tab semantics: `role="tablist"` on the rail, `role="tab"` and `aria-selected` on each tab, and `role="tabpanel"` on the panel. Galton’s Regression to the Mean is the live example. The rules live in [`assets/stats-demo-theme.css`](../assets/stats-demo-theme.css). [Chrome](../CONTRIBUTING.md#chrome) is the same rule. Apply it on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
+
+```html
+<div class="demo-tablist" role="tablist" aria-label="Section">
+  <button type="button" class="demo-tab" role="tab" id="tab-one" aria-selected="true" aria-controls="panel-one">One</button>
+  <button type="button" class="demo-tab" role="tab" id="tab-two" aria-selected="false" aria-controls="panel-two" tabindex="-1">Two</button>
+</div>
+<div id="panel-one" role="tabpanel" aria-labelledby="tab-one"></div>
+```
 
 ## Teach and Learn
 

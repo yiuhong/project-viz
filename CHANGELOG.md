@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Intra-page section tabs and the visible Learn intro are shared chrome. When a demonstration has section tabs, they use `.demo-tablist` and `.demo-tab`: a light `#f6f6f6` rail, a shared 1px black baseline, and a 1px bar only between neighbouring tabs, with space so the bar does not melt into the selected tab. The selected tab stays black with white text on hover and focus. Option chips stay `.demo-chip`. The visible Learn intro sits in the shared `.demo-header`, a black panel with white text. The intro copy standard is unchanged. The rules are in CONTRIBUTING.md, docs/plotting-conventions.md, and docs/button-conventions.md. They apply on a new public catalog demonstration and when an existing page is next touched. This is not a library-wide rollout. Levene’s Test (`statistics/levene_test.html`) is the reviewable example of that intro panel. It has no section tabs. Other demonstrations are unchanged. The citation version is unchanged.
+
 - Galton’s Regression to the Mean (`statistics/galton_regression_to_the_mean.html`) is in the catalog under Correlation and regression, after Ordinary Least Squares (OLS) and before Multiple Regression. The page has three section tabs — Regression to the mean, Why the spread stays put, and Inches, centimetres, and z-scores — on a light rail with a vertical bar between neighbouring tabs, not as option chips. The units tab keeps a short note, with Galton (1888) and Pearson (1896) in their own box. The cloud is a teaching sample with a slope near the two-thirds Galton reported for mid-parents and children, not his 1886 table. The citation version is unchanged.
 
 ### Fixed

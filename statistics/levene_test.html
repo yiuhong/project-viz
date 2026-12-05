@@ -50,11 +50,11 @@
       box-sizing: content-box;
     }
 
-    .page-head {
+    .demo-header {
       margin: 0 0 12px;
     }
 
-    .page-head h1 {
+    .demo-header h1 {
       font-size: 1.55rem;
       line-height: 1.25;
       margin: 0 0 6px;
@@ -73,8 +73,17 @@
       margin-top: 8px;
     }
 
+    .demo-header .note {
+      margin-top: 8px;
+    }
+
     .page a {
       color: #000000;
+    }
+
+    .page .demo-header a {
+      color: inherit;
+      text-decoration: underline;
     }
 
     .lab {
@@ -443,7 +452,7 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="demo-header">
       <h1>Levene’s Test</h1>
       <p class="lede" data-teach="detail">Center, Fold, and Compare. A one-way ANOVA compares the group means. Levene’s test runs that ANOVA on each score’s distance from its group center, so it asks whether the spreads differ.</p>
       <p class="note" data-teach="detail"><a href="anova_assumptions.html">ANOVA Assumptions</a> shows what unequal variances do to a pooled F. <a href="independent_t_test_simulation.html">Independent Samples t-Test</a> is Student’s t beside Welch’s t.</p>
