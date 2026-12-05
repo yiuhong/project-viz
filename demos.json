@@ -7,7 +7,7 @@
       "panel": "style3",
       "subcategories": [
         {
-          "title": "Center and spread",
+          "title": "Averages and variance",
           "demos": [
             {
               "href": "statistics/mean_mode_median_dot_plot.html",
@@ -39,7 +39,7 @@
           ]
         },
         {
-          "title": "Shape and pictures",
+          "title": "Distribution shape",
           "demos": [
             {
               "href": "statistics/skewed_distribution.html",
@@ -76,11 +76,20 @@
               "tags": [
                 "Explorer"
               ]
+            },
+            {
+              "href": "statistics/limitations_of_summary_statistics.html",
+              "title": "Limitations of summary statistics",
+              "description": "The same means, variances, and correlation can hide different graphs: the Datasaurus Dozen and Anscombe's quartet.",
+              "keywords": "Datasaurus Dozen Anscombe quartet same summary statistics different graphs Matejka Fitzmaurice mean variance correlation",
+              "tags": [
+                "Explorer"
+              ]
             }
           ]
         },
         {
-          "title": "Same summaries, different graphs",
+          "title": "Normality and Q–Q plots",
           "demos": [
             {
               "href": "statistics/q_q_plot.html",
@@ -108,20 +117,11 @@
               "tags": [
                 "Explorer"
               ]
-            },
-            {
-              "href": "statistics/limitations_of_summary_statistics.html",
-              "title": "Limitations of summary statistics",
-              "description": "The same means, variances, and correlation can hide different graphs: the Datasaurus Dozen and Anscombe's quartet.",
-              "keywords": "Datasaurus Dozen Anscombe quartet same summary statistics different graphs Matejka Fitzmaurice mean variance correlation",
-              "tags": [
-                "Explorer"
-              ]
             }
           ]
         },
         {
-          "title": "From process to distribution",
+          "title": "Probability distributions",
           "demos": [
             {
               "href": "statistics/stats_conceptual_hierarchy.html",
@@ -162,7 +162,7 @@
           ]
         },
         {
-          "title": "Counts, arrivals, and the board",
+          "title": "Count distributions",
           "demos": [
             {
               "href": "statistics/binomial_bernoulli.html",
@@ -235,7 +235,7 @@
           ]
         },
         {
-          "title": "From chi-square to goodness-of-fit",
+          "title": "Chi-square and goodness-of-fit",
           "demos": [
             {
               "href": "statistics/chi_square_squared_distance.html",
@@ -458,7 +458,7 @@
           ]
         },
         {
-          "title": "Association",
+          "title": "Correlation and regression",
           "demos": [
             {
               "href": "statistics/covariance_and_correlation.html",
