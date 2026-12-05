@@ -360,8 +360,8 @@ a.library-full-cite {
     border-bottom: 1px solid #000000 !important;
 }
 
-/* The same 6×9 still as Book view, beside the Book label and the
-   book citation. The citation wording stays in the box. */
+/* The same 6×9 still as Book view, to the right of the Book label
+   and the book citation. The citation wording stays in the box. */
 .hub-book-cite {
     display: flex;
     align-items: flex-start;

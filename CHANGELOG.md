@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Book view’s Introduction shows a small 6×9 cover of *Visual Demonstrations of Statistical Concepts* beside the heading, and About this library shows the same cover beside the Book citation. Each thumbnail opens the draft PDF. The image is a still of the official cover. That thumbnail stays on the website: the PDF builder does not print it, so the draft PDF does not gain a second cover or an in-text figure. The citation version is unchanged.
+- Book view shows a small 6×9 cover of *Visual Demonstrations of Statistical Concepts* under Download PDF in the table of contents, and About this library shows the same cover to the right of the Book citation. Each thumbnail opens the draft PDF. The image is a still of the official cover. The cover stays in the contents rail, which the PDF builder does not read, so the draft PDF does not gain a second cover or an in-text figure. The citation version is unchanged.
 
 - Wilcoxon–Mann–Whitney test statistical inference (`statistics/mann_whitney_u_p_value.html`), formerly Mann–Whitney U p-value, is in the catalog under t-test, after Wilcoxon–Mann–Whitney test and before Paired Sample t-Test. The citation version is unchanged.
 

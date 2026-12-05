@@ -123,8 +123,9 @@ function sliceInner(html, node) {
 /* Book view and the PDF share the chapter HTML. A span.book-only
    stays on the website. A span.pdf-only is the wording this PDF
    prints in its place. Book view hides that span.
-   A direct child marked book-only, including the introduction
-   cover thumbnail, is website chrome and is not printed. */
+   The cover thumbnail is in the contents rail, which this walk
+   does not read. A book-cover-thumb that lands in the article is
+   skipped, and the introduction check rejects it in a printed block. */
 function forPrint(html) {
     return html
         .replace(/<span\b[^>]*\bclass="book-only"[^>]*>[\s\S]*?<\/span>/g, "")
