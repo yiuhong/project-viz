@@ -56,7 +56,7 @@ Use tab semantics: `role="tablist"` on the rail, `role="tab"` and `aria-selected
 
 Neighbouring panels and cards do not touch. Leave a clear, consistent gap between them, and keep them aligned. Use a 16px gap, the spacing on Galton’s Regression to the Mean, not a one-off.
 
-Do not pack too many words into one panel. Keep the copy concise. If the text is long, split it across panels or shorten it, rather than a dense wall of words or a scrolling panel. Do not invent copy. Do not drop a sourced teaching note. It may be split into more than one panel, or tightened. A panel, including a formula in a note, fits without a scrollbar.
+Avoid panels that are very dense with text. Do not set a numeric word limit. Include a mainly-text panel only when it is necessary and the information is essential, such as a formula or other important information needed to understand the figure. Do not break one long text into several small text panels. Shorten the copy, or drop what is not essential. Splitting a long passage across multiple text-only panels is not an acceptable fix for density. Do not invent copy. A sourced essential teaching note may be tightened; it must not be shredded into a row of small text panels, and it must not be dropped if it is essential. A panel, including a formula in a note, fits without a scrollbar.
 
 Visible labels should be student-facing and complete: Scenario rather than Preset, Procedure rather than Stages, “Run 500 samples” rather than “Run 500.” Chip labels may stay short; sentences on the page can be fuller. Levene’s Test is a live example.
 
