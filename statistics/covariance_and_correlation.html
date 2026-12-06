@@ -148,7 +148,7 @@
            and a long press does not open the platform menu. */
         .plot-hit {
             cursor: crosshair;
-            touch-action: none;
+            touch-action: pan-y;
             -webkit-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
@@ -240,9 +240,8 @@
         .math-num-text {
             display: block;
             width: 100%;
-            overflow-x: auto;
+            overflow-x: clip;
             overflow-y: hidden;
-            scrollbar-width: none;
             text-align: center;
             white-space: nowrap;
             line-height: 1.45;
@@ -264,8 +263,8 @@
             #plug-mean-y .math-num-text {
                 white-space: normal;
                 max-height: calc(2 * 1.45em);
-                overflow-x: hidden;
-                overflow-y: auto;
+                overflow-x: clip;
+                overflow-y: clip;
             }
         }
         .live-formula [id^="plug-"] .math-eq {
@@ -302,9 +301,8 @@
         }
         .math-result-work {
             min-width: 0;
-            overflow-x: auto;
+            overflow-x: clip;
             overflow-y: hidden;
-            scrollbar-width: none;
             text-align: right;
         }
         .math-result-work::-webkit-scrollbar {

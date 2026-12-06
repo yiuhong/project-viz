@@ -555,7 +555,7 @@
       padding: 8px 11px;
       border-radius: 4px;
       font-size: 12.5px;
-      overflow-x: auto;
+      overflow-x: clip;
     }
 
     .point-inspector {
@@ -634,7 +634,7 @@
 
     svg#scatterSvg,
     canvas#lossCanvas {
-      touch-action: none;
+      touch-action: pan-y;
     }
 
     /* Long-press removes the point. The stroke warns before it goes.
@@ -753,12 +753,12 @@
       <h1>Ordinary Least Squares (OLS)</h1>
       <p data-teach="detail">Ordinary least squares chooses the straight line that makes the squared vertical gaps as small as they can be. The total sum of squares then splits into SSR, the part the line explains, and SSE, the part left over.</p>
       <p data-teach="detail">Drag the line or the points, or try the guess-the-line challenge.</p>
-      <p data-teach="detail">Reference. Presets 4a–4d are Anscombe’s quartet, Anscombe (1973), <em>Graphs in statistical analysis</em>.</p>
+      <p data-teach="detail">Reference. Scenarios 4a–4d are Anscombe’s quartet, Anscombe (1973), <em>Graphs in statistical analysis</em>.</p>
 <p class="note" data-teach="detail" style="margin:0.45rem 0 0"><a href="covariance_and_correlation.html" style="color:inherit;text-decoration:underline">Covariance and Correlation</a> is the association this line summarizes. <a href="limitations_of_summary_statistics.html" style="color:inherit;text-decoration:underline">Limitations of summary statistics</a> includes Anscombe’s quartet, the presets whose summaries match and whose graphs do not. <a href="multiple_regression_sst_ssm_sse.html" style="color:inherit;text-decoration:underline">Multiple Regression</a> is the same squared-gap split with two predictors. <a href="variance_explained.html" style="color:inherit;text-decoration:underline">Variance Explained</a> is the share of the total the line accounts for. <a href="galton_regression_to_the_mean.html" style="color:inherit;text-decoration:underline">Galton’s Regression to the Mean</a> is a slope below 1, so sons of extreme fathers land closer to the generation mean.</p>
     </header>
 
     <div class="header-controls" data-teach="essential">
-      <label for="presetSelect">Preset</label>
+      <label for="presetSelect">Scenario</label>
       <select id="presetSelect" class="demo-select" title="Select a curated statistical dataset">
         <option value="classic">1. Classic Linear Trend (r = 0.86, n = 12)</option>
         <option value="null_noise">2. Zero Slope / Pure Noise (r = 0.00, n = 14)</option>
@@ -971,14 +971,14 @@
 
     <!-- RIGHT STAGE: MULTI-TAB COMPANION VISUALIZATION -->
     <aside class="panel right-stage">
-      <div class="tab-bar">
-        <button class="tab-btn active" data-tab="tabLoss">A. Loss Surface</button>
-        <button class="tab-btn" data-tab="tabDecomp">B. SS Area Comparator</button>
-        <button class="tab-btn" data-tab="tabResid">C. Residual Plot</button>
+      <div class="demo-tablist" role="tablist" aria-label="Companion plot">
+        <button type="button" class="demo-tab" role="tab" id="tabbtn-loss" data-tab="tabLoss" aria-selected="true" aria-controls="tabLoss" tabindex="0">Loss surface</button>
+        <button type="button" class="demo-tab" role="tab" id="tabbtn-decomp" data-tab="tabDecomp" aria-selected="false" aria-controls="tabDecomp" tabindex="-1">Sum of squares</button>
+        <button type="button" class="demo-tab" role="tab" id="tabbtn-resid" data-tab="tabResid" aria-selected="false" aria-controls="tabResid" tabindex="-1">Residual plot</button>
       </div>
 
       <!-- TAB A: 2D PARAMETER SPACE & LOSS SURFACE -->
-      <div id="tabLoss" class="tab-pane active">
+      <div id="tabLoss" class="tab-pane active" role="tabpanel" aria-labelledby="tabbtn-loss">
         <div style="font-size:12px; color:var(--text-muted);">
           <b>Parameter Space $(b_0, b_1) \to SSE$:</b> Each point on this contour map represents an entire line in data space. Click or drag anywhere on the bowl to test $(b_0, b_1)$!
         </div>
@@ -992,7 +992,7 @@
       </div>
 
       <!-- TAB B: VARIANCE DECOMPOSITION & AREA COMPARATOR -->
-      <div id="tabDecomp" class="tab-pane">
+      <div id="tabDecomp" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-decomp">
         <div style="font-size:12px; color:var(--text-muted);" data-teach="detail">
           <b>Total Squared Area Comparison:</b> Why does OLS partition $SST = SSR + SSE$ cleanly while non-OLS lines can have $SSE > SST$?
         </div>
@@ -1004,7 +1004,7 @@
       </div>
 
       <!-- TAB C: RESIDUAL DIAGNOSTICS PLOT -->
-      <div id="tabResid" class="tab-pane">
+      <div id="tabResid" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-resid">
         <div style="font-size:12px; color:var(--text-muted);">
           <b>Residuals ($e_i = Y_i - \tilde{Y}_i$) vs. Predictor ($X_i$).</b>
           <span data-teach="detail">Notice that only at the OLS solution does the residual trend line sit flat on $e = 0$ ($\sum e_i = 0$ and $\sum X_i e_i = 0$).</span>
@@ -3311,13 +3311,31 @@
       });
 
       // Companion Tabs
-      document.querySelectorAll(".tab-btn").forEach(btn => {
+      const companionTabs = document.querySelectorAll(".demo-tablist .demo-tab");
+      companionTabs.forEach(btn => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          companionTabs.forEach(b => {
+            b.setAttribute("aria-selected", "false");
+            b.tabIndex = -1;
+          });
           document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          btn.tabIndex = 0;
           document.getElementById(btn.dataset.tab).classList.add("active");
-          updateAll();
+          requestAnimationFrame(() => updateAll());
+        });
+        btn.addEventListener("keydown", (event) => {
+          const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+          if (!keys.includes(event.key)) return;
+          event.preventDefault();
+          const list = Array.from(companionTabs);
+          let index = list.indexOf(btn);
+          if (event.key === "Home") index = 0;
+          else if (event.key === "End") index = list.length - 1;
+          else if (event.key === "ArrowRight") index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          list[index].focus();
+          list[index].click();
         });
       });
 

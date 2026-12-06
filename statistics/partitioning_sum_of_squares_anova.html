@@ -861,7 +861,7 @@
       padding: 20px 18px;
       margin-bottom: 18px;
       width: 100%;
-      overflow-x: auto;
+      overflow-x: clip;
     }
 
     .design-header {
@@ -1281,7 +1281,7 @@
       border-radius: 4px !important;
       background: #fff;
     }
-    .tab-btn, .factor-pill, .ftest-btn, .rules-toggle-btn {
+    .factor-pill, .ftest-btn, .rules-toggle-btn {
       background: #fff !important;
       color: #000 !important;
       border: 1px solid #000 !important;
@@ -1289,7 +1289,7 @@
       font-family: Arial, Helvetica, sans-serif !important;
       font-weight: 700 !important;
     }
-    .tab-btn.active, .factor-pill.active, .ftest-btn.active {
+    .factor-pill.active, .ftest-btn.active {
       background: #000 !important;
       color: #fff !important;
     }
@@ -1532,11 +1532,11 @@
     <div class="controls-grid" data-teach="essential">
       <div class="panel">
         <div class="panel-title"><span>1. Select ANOVA Design, Number of Factors &amp; Decomposition Perspective</span></div>
-        <div class="tabs">
-          <button class="tab-btn active" onclick="setDesign('between')">1. Between-Subjects</button>
-          <button class="tab-btn" onclick="setDesign('within')">2. Within-Subjects</button>
-          <button class="tab-btn" onclick="setDesign('mixed')">3. Mixed</button>
-          <button class="tab-btn" onclick="setDesign('compare')">Summary Comparison</button>
+        <div class="demo-tablist" role="tablist" aria-label="Design">
+          <button type="button" class="demo-tab" role="tab" id="tab-between" aria-selected="true" tabindex="0" onclick="setDesign('between')">Between-subjects</button>
+          <button type="button" class="demo-tab" role="tab" id="tab-within" aria-selected="false" tabindex="-1" onclick="setDesign('within')">Within-subjects</button>
+          <button type="button" class="demo-tab" role="tab" id="tab-mixed" aria-selected="false" tabindex="-1" onclick="setDesign('mixed')">Mixed</button>
+          <button type="button" class="demo-tab" role="tab" id="tab-compare" aria-selected="false" tabindex="-1" onclick="setDesign('compare')">Summary comparison</button>
         </div>
 
         <div class="factor-toggle-row">
@@ -1697,7 +1697,7 @@
               </p>
             </div>
             <div class="rule-refs" data-teach="detail">
-              <strong>Academic References:</strong><br/>
+              <strong>References</strong><br/>
               &bull; <strong>Kirk, R. E. (2012).</strong> <em>Experimental Design: Procedures for the Behavioral Sciences</em> (4th ed.). Sage. (Partitions total variance into between-blocks and within-blocks variance, isolating random subject effects from fixed treatment boundaries).<br/>
               &bull; <strong>Winer, B. J. (1971).</strong> <em>Statistical Principles in Experimental Design</em> (2nd ed.). McGraw-Hill. (Documents that variations within identical treatment combinations are functionally identical to subject-level residual error).
             </div>
@@ -1719,7 +1719,7 @@
               </p>
             </div>
             <div class="rule-refs" data-teach="detail">
-              <strong>Academic References:</strong><br/>
+              <strong>References</strong><br/>
               &bull; <strong>Keppel, G., &amp; Wickens, T. D. (2004).</strong> <em>Design and Analysis: A Researcher&rsquo;s Handbook</em> (4th ed.). Pearson. (Illustrates via a &ldquo;nested tree&rdquo; visual paradigm that treatment effects rely strictly on collapsing individual scores into group averages, stripping random subject noise from the fixed factor pool).
             </div>
           </div>
@@ -1740,7 +1740,7 @@
               </p>
             </div>
             <div class="rule-refs" data-teach="detail">
-              <strong>Academic References:</strong><br/>
+              <strong>References</strong><br/>
               &bull; <strong>Montgomery, D. C. (2012).</strong> <em>Design and Analysis of Experiments</em> (8th ed.). Wiley. (Ch. 12: Formal Expected Mean Squares [EMS] algorithm matching fixed effect subscripts to random interaction subscripts).<br/>
               &bull; <strong>Cornfield, J., &amp; Tukey, J. W. (1956).</strong> Average values of mean squares in factorials. <em>JASA</em>, 51(274), 307&ndash;369. (Seminal <strong>Cornfield-Tukey Algorithm</strong> using subscripts to identify exact error terms mechanically).
             </div>
@@ -1762,7 +1762,7 @@
               </p>
             </div>
             <div class="rule-refs" data-teach="detail">
-              <strong>Academic References:</strong><br/>
+              <strong>References</strong><br/>
               &bull; <strong>Oehlert, G. W. (2010).</strong> <em>A First Course in Design and Analysis of Experiments</em>. W. H. Freeman. (Ch. 11 details the visual and arithmetic mechanics of tracking <em>df</em> by multiplying structural brackets based on whether indices are nested or crossed).
             </div>
           </div>
@@ -1785,7 +1785,7 @@
               </p>
             </div>
             <div class="rule-refs" data-teach="detail">
-              <strong>Academic References:</strong><br/>
+              <strong>References</strong><br/>
               &bull; <strong>Kutner, M. H., Nachtsheim, C. J., Neter, J., &amp; Li, W. (2005).</strong> <em>Applied Linear Statistical Models</em> (5th ed.). McGraw-Hill. (Demonstrates how shifting a factor from a between-subjects grouping variable to a repeated measure forces the error pool to fracture from a global residual into distinct factor-by-subject interactions).
             </div>
           </div>
@@ -3459,14 +3459,13 @@
         sliderB.value = lastTwoWayB || 2;
       }
 
-      const buttons = document.querySelectorAll('.tab-btn');
-      buttons.forEach((btn, idx) => {
-        const keys = ['between', 'within', 'mixed', 'compare'];
-        btn.classList.toggle('active', keys[idx] === designKey);
+      document.querySelectorAll('.demo-tablist .demo-tab').forEach((btn) => {
+        const on = btn.id === 'tab-' + designKey;
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
       });
 
       syncFactorUI();
-      updateParams();
 
       const showMain = designKey !== 'compare';
       document.getElementById('diagram-view').style.display = showMain ? 'block' : 'none';
@@ -3474,6 +3473,7 @@
       document.getElementById('bottom-view').style.display = showMain ? 'grid' : 'none';
       document.getElementById('ftest-bar').style.display = showMain ? 'flex' : 'none';
       document.getElementById('compare-view').style.display = showMain ? 'none' : 'block';
+      requestAnimationFrame(function () { updateParams(); });
     }
 
     function updateParams() {

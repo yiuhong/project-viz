@@ -329,7 +329,8 @@
 
     .eq-def {
       margin: 0 0 6px;
-      overflow-x: auto;
+      overflow-x: clip;
+      max-width: 100%;
       font-size: 0.95rem;
     }
 
@@ -373,7 +374,8 @@
     }
 
     .fold-body .katex-display {
-      overflow-x: auto;
+      overflow-x: clip;
+      max-width: 100%;
       margin: 0.35em 0;
     }
 
@@ -399,7 +401,7 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="page-head demo-header">
       <h1>Shapiro–Wilk on the Q–Q Plot</h1>
       <p class="lede" data-teach="detail">Each ordered score is plotted against its expected normal score. The distance from the mean splits into the part on the fitted line and the part off that line. The ratio of those sums of squares is R². With the covariance weights, the same ratio is Shapiro–Wilk W.</p>
       <p class="note" data-teach="detail">The <a href="q_q_plot.html">Q-Q Plot</a> is the ordered-score picture on its own. <a href="kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</a> compares W with the largest gap and a binned count. <a href="variance_explained.html">Variance Explained</a> is this same split for an ordinary straight line. <a href="shapiro_wilk_extensions.html">Shapiro–Wilk: Extensions and Limitations</a> follows this correlation off the normal, and into a gamma or a t whose shape is not fixed.</p>

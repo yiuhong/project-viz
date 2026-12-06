@@ -90,6 +90,23 @@
     margin: 0;
 }
 
+.demo-header p + p {
+    margin-top: 0.55rem;
+}
+
+.demo-header a,
+.demo-header a:hover {
+    color: #ffffff !important;
+}
+
+.demo-header .katex {
+    color: #ffffff !important;
+}
+
+.page-head.demo-header {
+    margin: 0 0 16px;
+}
+
 .demo-back {
     display: inline-flex;
     align-items: center;

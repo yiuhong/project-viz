@@ -264,7 +264,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      touch-action: none;
+      touch-action: pan-y;
       user-select: none;
       cursor: default;
       font-family: inherit;
@@ -465,7 +465,7 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="page-head demo-header">
       <h1>Wilcoxon–Mann–Whitney test</h1>
       <p class="lede" data-teach="detail">The Wilcoxon–Mann–Whitney test compares two independent samples by their ranks, not by their means. It is also called the Mann–Whitney U test and the Wilcoxon rank-sum test. It tests stochastic dominance — a head-to-head advantage, or a consistent tendency to score higher — based on the statistics $U$ or $\hat\theta$. $U$, and thus $\hat\theta$, can be computed two ways: pairwise comparison, or the rank formula. Both ways give the same $U$ and the same $\hat\theta$. $U_B$ is how often a score in B beats a score in A, with a tie counted as half. $\hat\theta = U_B/(n_A n_B)$ is $U$ written as a rate — the estimated probability that B is larger, not a p-value. $U$ and $\hat\theta$ are one test statistic on two scales. Under the null that the two groups are interchangeable, $\theta = 1/2$, and a permutation test (the exact Mann–Whitney test for small $n$) asks how unusual the observed win rate is. Equal medians are not that count unless the two groups have the same shape.</p>
       <p class="note" data-teach="detail"><a href="independent_t_test_simulation.html">Independent Samples t-Test</a> compares the two sample means. This page compares the samples by ranks and pairwise wins.</p>
@@ -476,7 +476,7 @@
         <p class="howto" data-teach="essential">Drag a score left or right. It snaps to a whole number from 1 to 10. Add or remove a point, from 2 to 8 in each group. Pool and Rank put both groups on one line and turn the scores into ranks.</p>
 
         <div class="control-block wide">
-          <span class="control-label" id="preset-label">Preset</span>
+          <span class="control-label" id="preset-label">Scenario</span>
           <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
             <button type="button" class="demo-chip is-active" data-preset="same" aria-pressed="true">Same median</button>
             <button type="button" class="demo-chip" data-preset="shift" aria-pressed="false">Location shift</button>
@@ -485,7 +485,7 @@
         </div>
 
         <div class="control-block wide">
-          <span class="control-label" id="stage-label">Stage</span>
+          <span class="control-label" id="stage-label">Procedure</span>
           <div class="demo-chip-group" role="group" aria-labelledby="stage-label">
             <button type="button" class="demo-chip is-active" data-stage="0" aria-pressed="true">Scores</button>
             <button type="button" class="demo-chip" data-stage="1" aria-pressed="false">Pool</button>

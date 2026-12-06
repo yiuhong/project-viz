@@ -430,7 +430,8 @@
     }
 
     .fold-body .katex-display {
-      overflow-x: auto;
+      overflow-x: clip;
+      max-width: 100%;
       overflow-y: hidden;
       margin: 0.4em 0;
     }
@@ -510,19 +511,19 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="page-head demo-header">
       <h1>The Null Distribution of D</h1>
       <p class="lede" data-teach="detail">Under the null, the distribution of D and its critical value depend only on the sample size and the significance level, for a fully specified continuous reference curve.</p>
       <p class="note" data-teach="detail">The <a href="kolmogorov_smirnov.html">Kolmogorov–Smirnov Test</a> shows how D is measured. <a href="kolmogorov_smirnov_power_and_pitfalls.html">Kolmogorov–Smirnov: Power and Pitfalls</a> covers the small-sample, heavy-tail, and estimated-parameter cases, where this critical value no longer applies as stated. <a href="kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</a> reads the same gap beside two other tests.</p>
     </header>
 
-    <div class="section-switch demo-chip-group" role="tablist" aria-label="Section" data-teach="essential">
-      <button type="button" class="demo-chip is-active" role="tab" id="tab-morph" aria-selected="true" data-section="morph">Curves and Points Move Sideways</button>
-      <button type="button" class="demo-chip" role="tab" id="tab-null" aria-selected="false" data-section="null">Many Samples under the Null</button>
-      <button type="button" class="demo-chip" role="tab" id="tab-mean" aria-selected="false" data-section="mean">The Sample Mean beside D</button>
+    <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+      <button type="button" class="demo-tab" role="tab" id="tab-morph" aria-selected="true" aria-controls="morph" data-section="morph" tabindex="0">Curves and Points Move Sideways</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-null" aria-selected="false" aria-controls="null" data-section="null" tabindex="-1">Many Samples under the Null</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-mean" aria-selected="false" aria-controls="mean" data-section="mean" tabindex="-1">The Sample Mean beside D</button>
     </div>
 
-    <div class="viz-section" id="morph">
+    <div class="viz-section" id="morph" role="tabpanel" aria-labelledby="tab-morph">
 <div class="lab">
         <figure class="lab-figure figure-card demo-card" data-teach="essential">
           <h3>Cumulative curve and density</h3>
@@ -699,7 +700,7 @@
       </details>
     </div>
 
-    <div class="viz-section" id="null" hidden>
+    <div class="viz-section" id="null" role="tabpanel" aria-labelledby="tab-null" hidden>
 <div class="lab lab-2">
         <figure class="lab-figure figure-card demo-card" data-teach="essential">
           <h3>Null distribution of D</h3>
@@ -790,7 +791,7 @@
       <p class="why" data-teach="detail">Each sample is drawn from the curve you chose, and D is the gap against that same curve. A fresh draw jitters. The critical value does not: it is fixed by n and α. The smooth curve is an approximation to the null density of D, except when n is 1. Then the density is exactly 2 between 0.5 and 1. The reference curve is specified before the scores are drawn. It is not fitted from those scores.</p>
     </div>
 
-    <div class="viz-section" id="mean" hidden>
+    <div class="viz-section" id="mean" role="tabpanel" aria-labelledby="tab-mean" hidden>
 <div class="control-bar demo-card" data-teach="essential">
         <p class="howto span-all" data-teach="essential">Move the spread. Both piles use the same normal samples, and both axes stay fixed.</p>
         <div class="control-block">
@@ -1781,10 +1782,10 @@
       document.querySelectorAll('.viz-section').forEach(function (section) {
         section.hidden = section.id !== id;
       });
-      document.querySelectorAll('.section-switch .demo-chip').forEach(function (btn) {
+      document.querySelectorAll('.demo-tablist .demo-tab').forEach(function (btn) {
         var on = btn.getAttribute('data-section') === id;
-        btn.classList.toggle('is-active', on);
         btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
       });
       requestAnimationFrame(function () {
         if (id === 'morph') s1Render();
@@ -1912,9 +1913,23 @@
       });
       document.getElementById('s3-new').addEventListener('click', s3Generate);
       s3Generate();
-      document.querySelectorAll('.section-switch .demo-chip').forEach(function (btn) {
+      var sectionTabs = document.querySelectorAll('.demo-tablist .demo-tab');
+      sectionTabs.forEach(function (btn) {
         btn.addEventListener('click', function () {
           showSection(btn.getAttribute('data-section'));
+        });
+        btn.addEventListener('keydown', function (event) {
+          var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          var list = Array.prototype.slice.call(sectionTabs);
+          var index = list.indexOf(btn);
+          if (event.key === 'Home') index = 0;
+          else if (event.key === 'End') index = list.length - 1;
+          else if (event.key === 'ArrowRight') index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          list[index].focus();
+          showSection(list[index].getAttribute('data-section'));
         });
       });
       watchPlots(function () {

@@ -422,7 +422,8 @@
     }
 
     .fold-body .katex-display {
-      overflow-x: auto;
+      overflow-x: clip;
+      max-width: 100%;
       overflow-y: hidden;
       margin: 0.4em 0;
     }
@@ -456,7 +457,7 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="page-head demo-header">
       <h1>Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</h1>
       <p class="lede" data-teach="detail">The same sample is read by three tests at α = 0.05. Kolmogorov–Smirnov uses the largest gap between the sample step curve and a normal curve. Shapiro–Wilk uses the ordered scores against normal quantiles. Chi-square uses the counts in k bins.</p>
       <p class="note" data-teach="detail">The <a href="kolmogorov_smirnov.html">Kolmogorov–Smirnov Test</a> shows how D is measured. <a href="null_distribution_of_d.html">The Null Distribution of D</a> and <a href="kolmogorov_smirnov_power_and_pitfalls.html">Kolmogorov–Smirnov: Power and Pitfalls</a> cover the critical value, and the small-sample, heavy-tail, and estimated-parameter cases. The <a href="q_q_plot.html">Q–Q plot</a> and <a href="chi_square_goodness_of_fit.html">Pearson’s χ² goodness-of-fit</a> show those two pictures on their own. <a href="shapiro_wilk_qq_regression.html">Shapiro–Wilk on the Q–Q Plot</a> is that ordered-score test as a regression and an ANOVA split. <a href="shapiro_wilk_extensions.html">Shapiro–Wilk: Extensions and Limitations</a> shows where that Q–Q correlation stays straight, and where a shape parameter bends it.</p>
@@ -632,8 +633,8 @@
           <div class="slider-ends"><span>3</span><span>12</span></div>
         </div>
         <div class="action-row">
-          <button type="button" class="demo-btn demo-btn-primary" id="btn-draw">Draw a fresh sample</button>
-          <button type="button" class="demo-btn demo-btn-primary" id="btn-sim">Run 200 simulations</button>
+          <button type="button" class="demo-btn" id="btn-draw">Draw a fresh sample</button>
+          <button type="button" class="demo-btn" id="btn-sim">Run 200 simulations</button>
         </div>
       </div>
     </div>

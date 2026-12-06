@@ -402,7 +402,8 @@
     }
 
     .fold-body .katex-display {
-      overflow-x: auto;
+      overflow-x: clip;
+      max-width: 100%;
       overflow-y: hidden;
       margin: 0.4em 0;
     }
@@ -433,19 +434,19 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="page-head demo-header">
       <h1>Kolmogorov–Smirnov: Power and Pitfalls</h1>
       <p class="lede" data-teach="detail">The test rejects when the largest gap D leaves a band around a fully specified continuous reference curve. A small sample, a heavy tail, a curve fitted from the same sample, or tied scores each change what that gap means.</p>
       <p class="note" data-teach="detail">The <a href="kolmogorov_smirnov.html">Kolmogorov–Smirnov Test</a> shows how D is measured. <a href="null_distribution_of_d.html">The Null Distribution of D</a> shows why, under a fully specified continuous reference, the critical value depends only on the sample size and the significance level. <a href="kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</a> reads this gap beside the Shapiro–Wilk test and a chi-square count on the same sample.</p>
     </header>
 
-    <div class="section-switch demo-chip-group" role="tablist" aria-label="Section" data-teach="essential">
-      <button type="button" class="demo-chip is-active" role="tab" id="tab-power" aria-selected="true" data-section="power">Small-sample power</button>
-      <button type="button" class="demo-chip" role="tab" id="tab-pin" aria-selected="false" data-section="pin">Pinning and tails</button>
-      <button type="button" class="demo-chip" role="tab" id="tab-break" aria-selected="false" data-section="break">When the test breaks</button>
+    <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+      <button type="button" class="demo-tab" role="tab" id="tab-power" aria-selected="true" aria-controls="power" data-section="power" tabindex="0">Small-sample power</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-pin" aria-selected="false" aria-controls="pin" data-section="pin" tabindex="-1">Pinning and tails</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-break" aria-selected="false" aria-controls="break" data-section="break" tabindex="-1">When the test breaks</button>
     </div>
 
-    <div class="viz-section" id="power">
+    <div class="viz-section" id="power" role="tabpanel" aria-labelledby="tab-power">
       <div class="lab lab-2">
         <div class="lab-figures">
           <div class="pair align-plots">
@@ -518,8 +519,8 @@
             <input id="power-n" type="range" min="5" max="60" step="1" value="8">
           </div>
           <div class="action-row">
-            <button type="button" class="demo-btn demo-btn-primary" id="power-draw">Draw a sample</button>
-            <button type="button" class="demo-btn demo-btn-primary" id="power-run">Run 500 trials</button>
+            <button type="button" class="demo-btn" id="power-draw">Draw a sample</button>
+            <button type="button" class="demo-btn" id="power-run">Run 500 trials</button>
           </div>
         </div>
       </div>
@@ -536,7 +537,7 @@
       </details>
     </div>
 
-    <div class="viz-section" id="pin" hidden>
+    <div class="viz-section" id="pin" role="tabpanel" aria-labelledby="tab-pin" hidden>
       <div class="lab lab-2">
         <div class="lab-figures">
           <div class="pair align-plots">
@@ -639,8 +640,8 @@
           </div>
           <div class="action-row">
             <button type="button" class="demo-btn is-active" id="pin-band" aria-pressed="true">Pinning band</button>
-            <button type="button" class="demo-btn demo-btn-primary" id="pin-draw">Draw a pair</button>
-            <button type="button" class="demo-btn demo-btn-primary" id="pin-run">Run 300 trials</button>
+            <button type="button" class="demo-btn" id="pin-draw">Draw a pair</button>
+            <button type="button" class="demo-btn" id="pin-run">Run 300 trials</button>
           </div>
         </div>
       </div>
@@ -649,7 +650,7 @@
       <p class="why" data-teach="detail">A shift of the mean opens a gap near the middle, where the curve is not pinned. A heavy tail, or a few extreme scores, barely moves the step curve. D treats every vertical gap the same. When the tails matter, a check that puts more weight on the tails, or a <a href="q_q_plot.html">Q-Q plot</a>, shows a discrepancy D misses.</p>
     </div>
 
-    <div class="viz-section" id="break" hidden>
+    <div class="viz-section" id="break" role="tabpanel" aria-labelledby="tab-break" hidden>
       <div class="lab lab-2">
         <div class="lab-figures">
           <div class="break-grid">
@@ -742,8 +743,8 @@
             </div>
           </div>
           <div class="action-row">
-            <button type="button" class="demo-btn demo-btn-primary" id="fit-one-draw">New sample</button>
-            <button type="button" class="demo-btn demo-btn-primary" id="fit-run">Draw 500 samples</button>
+            <button type="button" class="demo-btn" id="fit-one-draw">New sample</button>
+            <button type="button" class="demo-btn" id="fit-run">Draw 500 samples</button>
           </div>
         </div>
       </div>
@@ -806,7 +807,7 @@
             </div>
           </div>
           <div class="action-row">
-            <button type="button" class="demo-btn demo-btn-primary" id="disc-draw">Draw a sample</button>
+            <button type="button" class="demo-btn" id="disc-draw">Draw a sample</button>
           </div>
         </div>
       </div>
@@ -1632,8 +1633,9 @@
       document.getElementById('fit-crit-est').textContent = fit.dCrit.toFixed(3);
       document.getElementById('fit-rate-known').textContent = percentText(fit.rateKnown);
       document.getElementById('fit-rate-est').textContent = percentText(fit.rateEst);
-      document.getElementById('fit-known-status').textContent = '500 samples from a standard normal curve. Reference specified before each sample is drawn.';
-      document.getElementById('fit-est-status').textContent = 'The same 500 samples. Mean and spread estimated from each sample.';
+      var nFit = fit.known.length;
+      document.getElementById('fit-known-status').textContent = nFit + ' samples from a standard normal. ' + percentText(fit.rateKnown) + ' were past the critical value when the reference was fixed before the sample.';
+      document.getElementById('fit-est-status').textContent = 'The same ' + nFit + ' samples. ' + percentText(fit.rateEst) + ' were past it when the mean and spread were estimated from each sample.';
     }
 
     function runFit() {
@@ -1830,10 +1832,10 @@
       document.querySelectorAll('.viz-section').forEach(function (section) {
         section.hidden = section.id !== id;
       });
-      document.querySelectorAll('.section-switch .demo-chip').forEach(function (btn) {
+      document.querySelectorAll('.demo-tablist .demo-tab').forEach(function (btn) {
         var on = btn.getAttribute('data-section') === id;
-        btn.classList.toggle('is-active', on);
         btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.tabIndex = on ? 0 : -1;
       });
       requestAnimationFrame(function () {
         if (id === 'power') {
@@ -1878,9 +1880,23 @@
     }
 
     function init() {
-      document.querySelectorAll('.section-switch .demo-chip').forEach(function (btn) {
+      var sectionTabs = document.querySelectorAll('.demo-tablist .demo-tab');
+      sectionTabs.forEach(function (btn) {
         btn.addEventListener('click', function () {
           showSection(btn.getAttribute('data-section'));
+        });
+        btn.addEventListener('keydown', function (event) {
+          var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          var list = Array.prototype.slice.call(sectionTabs);
+          var index = list.indexOf(btn);
+          if (event.key === 'Home') index = 0;
+          else if (event.key === 'End') index = list.length - 1;
+          else if (event.key === 'ArrowRight') index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          list[index].focus();
+          showSection(list[index].getAttribute('data-section'));
         });
       });
       document.querySelectorAll('[data-preset]').forEach(function (btn) {

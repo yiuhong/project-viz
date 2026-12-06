@@ -125,7 +125,7 @@
     .formula-fit {
       max-width: 100%;
       min-width: 0;
-      overflow-x: auto;
+      overflow-x: clip;
     }
 
     .math-box {
@@ -428,7 +428,7 @@
       margin-top: 10px;
       font-size: 0.86rem;
       text-align: center;
-      overflow-x: auto;
+      overflow-x: clip;
     }
 
     .demo-page input[type="checkbox"] {
@@ -481,10 +481,10 @@
           </div>
 
           <div class="btn-row">
-            <button class="demo-btn demo-btn-primary span-2" type="button" id="btn-flip-once">Flip once</button>
+            <button class="demo-btn span-2" type="button" id="btn-flip-once">Flip once</button>
             <button class="demo-btn" type="button" id="btn-run-50">+50 trials</button>
             <button class="demo-btn" type="button" id="btn-run-500">+500 trials</button>
-            <button class="demo-btn span-2" type="button" id="btn-reset">Reset counts</button>
+            <button class="demo-btn demo-btn-primary span-2" type="button" id="btn-reset">Reset counts</button>
           </div>
         </div>
 

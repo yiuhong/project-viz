@@ -173,23 +173,21 @@
         <div class="demo-topbar shrink-0">
             <a class="demo-back" href="../index.html">← Project Viz</a>
         </div>
+        <header class="demo-header" style="margin-bottom:16px">
+            <h1>The χ² distribution</h1>
+            <p id="case-blurb" data-teach="detail">Each draw squares that many standard normals and adds them; the histogram is those sums.</p>
+            <p id="case-howto" data-teach="essential">Set the degrees of freedom and draw samples.</p>
+            <p class="note" data-teach="detail"><a href="chi_square_squared_distance.html">Chi-Square as Squared Distance</a> is the same sum of squares as distance from a bullseye. <a href="binomial_counts_to_chi_square.html">From Binomial Counts to Chi-Square</a> builds the count case from binomial residuals. <a href="chi_square_goodness_of_fit.html">Pearson’s χ² Goodness-of-Fit</a> compares a live sum with this curve, and <a href="chi_square_independence_2x2.html">χ² Roulette: Goodness-of-Fit vs Independence</a> uses it for both readings of one table. <a href="probability_distributions_map.html">Probability Distributions Map</a> places this curve among the sampling distributions.</p>
+        </header>
         <div class="chi-layout flex flex-col lg:flex-row gap-4">
 
         <aside class="chi-aside demo-card w-full lg:w-1/4 p-6 flex flex-col gap-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800 mb-2">The <span class="viz-ink-group-a font-serif">$\chi^2$</span> Distribution</h1>
                 <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Case</div>
                 <div class="case-switch" role="group" aria-label="Chi-square case">
                     <button id="btn-case-normals" class="demo-chip is-active" type="button" aria-pressed="true">Squared normals</button>
                     <button id="btn-case-counts" class="demo-chip" type="button" aria-pressed="false">Observed and expected counts</button>
                 </div>
-                <p id="case-howto" class="text-sm text-gray-600 leading-relaxed mt-4" data-teach="essential">
-                    Set the degrees of freedom and draw samples.
-                </p>
-                <p id="case-blurb" class="text-sm text-gray-600 leading-relaxed mt-2" data-teach="detail">
-                    Each draw squares that many standard normals and adds them; the histogram is those sums.
-                </p>
-<p class="note text-sm leading-relaxed" data-teach="detail" style="margin:0.45rem 0 0"><a href="chi_square_squared_distance.html" style="color:inherit;text-decoration:underline">Chi-Square as Squared Distance</a> is the same sum of squares as distance from a bullseye. <a href="binomial_counts_to_chi_square.html" style="color:inherit;text-decoration:underline">From Binomial Counts to Chi-Square</a> builds the count case from binomial residuals. <a href="chi_square_goodness_of_fit.html" style="color:inherit;text-decoration:underline">Pearson’s χ² Goodness-of-Fit</a> compares a live sum with this curve, and <a href="chi_square_independence_2x2.html" style="color:inherit;text-decoration:underline">χ² Roulette: Goodness-of-Fit vs Independence</a> uses it for both readings of one table. <a href="probability_distributions_map.html" style="color:inherit;text-decoration:underline">Probability Distributions Map</a> places this curve among the sampling distributions.</p>
                 <div id="dynamic-formula" class="mt-4 p-3 viz-soft-group-a viz-ink-group-a viz-border-group-a rounded-lg text-center font-semibold border" data-teach="essential">
                     <div id="formula-primary"></div>
                     <div id="formula-secondary"></div>
@@ -222,16 +220,16 @@
             </div>
 
             <div class="flex flex-col gap-2" data-teach="essential">
-                <button id="btn-draw-1" class="demo-btn demo-btn-primary is-block" type="button">
+                <button id="btn-draw-1" class="demo-btn is-block" type="button">
                     Draw 1 Sample (Animation)
                 </button>
-                <button id="btn-draw-10" class="demo-btn demo-btn-primary is-block" type="button">
+                <button id="btn-draw-10" class="demo-btn is-block" type="button">
                     Draw 10 Samples (Fast)
                 </button>
-                <button id="btn-draw-1000" class="demo-btn demo-btn-primary is-block" type="button">
+                <button id="btn-draw-1000" class="demo-btn is-block" type="button">
                     Simulate 1,000 Samples (Fast)
                 </button>
-                <button id="btn-reset" class="demo-btn is-block" type="button">
+                <button id="btn-reset" class="demo-btn demo-btn-primary is-block" type="button">
                     Reset Data
                 </button>
             </div>
@@ -831,7 +829,7 @@
                     .attr('fill', 'currentColor')
                     .attr('class', 'text-xs font-bold')
                     .style('fill', statsViz.color('--viz-group-c'))
-                    .text('This draw = ' + latestStat.toFixed(2));
+                    .text('χ²(' + df + ') = ' + latestStat.toFixed(2));
             }
 
             cSvg.append('g')

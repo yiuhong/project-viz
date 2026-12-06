@@ -73,7 +73,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow-x: auto;
+      overflow-x: clip;
+      max-width: 100%;
     }
     .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .metric-box { padding: 8px; text-align: center; }
@@ -177,7 +178,7 @@
 
         <div class="actions-row">
           <div class="btn-group">
-            <button class="btn demo-btn primary" id="btn-play-one">▶ Watch 1 Window</button>
+            <button class="btn demo-btn" id="btn-play-one">▶ Watch 1 Window</button>
             <button class="btn demo-btn" id="btn-auto-loop">🔁 Auto-Loop Windows: OFF</button>
             <button class="btn amber" id="btn-fast-100">+100 Windows</button>
             <button class="btn amber" id="btn-fast-1000">🚀 +1,000 Windows</button>
@@ -1404,7 +1405,7 @@
     document.getElementById('btn-auto-loop').addEventListener('click', (e) => {
       state.autoLoop = !state.autoLoop;
       e.currentTarget.textContent = state.autoLoop ? '🔁 Auto-Loop Windows: ON' : '🔁 Auto-Loop Windows: OFF';
-      e.currentTarget.classList.toggle('primary', state.autoLoop);
+      e.currentTarget.classList.remove('primary');
       if (state.autoLoop && !state.isPlaying) {
         startSingleWindowPlayback();
       } else if (!state.autoLoop) {

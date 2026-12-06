@@ -28,6 +28,8 @@
         .formula-box {
             background-color: #f1f5f9;
             border-left: 4px solid var(--viz-mean);
+            overflow-x: clip;
+            max-width: 100%;
         }
         .slider-thumb {
             -webkit-appearance: none;
@@ -99,11 +101,11 @@
 
     <header class="demo-header mb-6 text-center">
         <h1 class="text-3xl font-bold mb-2">Moments are Just Averages</h1>
-        <p class="max-w-2xl mx-auto" data-teach="essential">
-            Drag the points. Toggle a moment to draw it.
-        </p>
-        <p class="max-w-2xl mx-auto mt-2" data-teach="detail">
+        <p class="max-w-2xl mx-auto" data-teach="detail">
             The 1st moment is their average, the 2nd is the average of squared deviations, and the 3rd is the average of cubed deviations.
+        </p>
+        <p class="max-w-2xl mx-auto mt-2" data-teach="essential">
+            Drag the points. Toggle a moment to draw it.
         </p>
 <p class="note" data-teach="detail" style="margin:0.45rem 0 0"><a href="mean_mode_median_dot_plot.html" style="color:inherit;text-decoration:underline">Mean, Median, and Mode</a> places the first moment beside the median and the mode on a dot plot. <a href="bessels_correction_simulation.html" style="color:inherit;text-decoration:underline">Bessel's Correction</a> is why a sample variance divides by n − 1. <a href="skewed_distribution.html" style="color:inherit;text-decoration:underline">Skewed Distribution</a> is the shape the third moment measures, and <a href="limitations_of_summary_statistics.html" style="color:inherit;text-decoration:underline">Limitations of summary statistics</a> keeps a mean and a spread fixed while the graph changes.</p>
     </header>
@@ -180,7 +182,7 @@
         <p class="text-center text-gray-600 mb-6 text-sm max-w-3xl mx-auto" data-teach="detail">
             Each column is one moment. The bottom row is the average of that column, the same number drawn on the chart.
         </p>
-        <div class="overflow-x-auto">
+        <div class="max-w-full">
             <table class="w-full text-sm text-center border-collapse min-w-[800px]">
                 <thead class="text-xs text-gray-700 uppercase bg-gray-100">
                     <tr>
@@ -215,7 +217,7 @@
             <p class="text-gray-600 mb-4 text-sm flex-grow" data-teach="detail">
                 The mean is the average of the raw values. It tells us the "center of mass" of the distribution.
             </p>
-            <div class="formula-box p-3 rounded-r-lg mb-4 overflow-x-auto text-center" data-teach="essential">
+            <div class="formula-box p-3 rounded-r-lg mb-4 max-w-full text-center" data-teach="essential">
                 $$ \mu = E[X] = \frac{1}{N} \sum_{i=1}^{N} x_i $$
             </div>
             <div class="flex flex-col gap-2 viz-soft-mean viz-ink-mean p-3 rounded mt-auto text-center">
@@ -233,7 +235,7 @@
             <p class="text-gray-600 mb-4 text-sm flex-grow" data-teach="detail">
                 Variance is the average of the <em>squared differences</em> from the mean. It tells us the "scale" or how spread out the data is. <strong>Unlike higher moments, we do not divide by standard deviation here.</strong> Why? Because variance is exactly what we use to measure that scale! If we standardized the data first, the variance would always just equal 1.
             </p>
-            <div class="formula-box p-3 rounded-r-lg mb-4 overflow-x-auto text-center" style="border-left-color: var(--viz-explained);" data-teach="essential">
+            <div class="formula-box p-3 rounded-r-lg mb-4 max-w-full text-center" style="border-left-color: var(--viz-explained);" data-teach="essential">
                 $$ \sigma^2 = E[(X - \mu)^2] = \frac{1}{N} \sum_{i=1}^{N} (x_i - \mu)^2 $$
             </div>
             <div class="flex flex-col gap-2 viz-soft-explained viz-ink-explained p-3 rounded mt-auto text-center">
@@ -251,7 +253,7 @@
             <p class="text-gray-600 mb-4 text-sm flex-grow" data-teach="detail">
                 Skewness is the average of the <em>cubed differences</em>. We divide by standard deviation (σ) to <strong>standardize</strong> it, making it a "scale-free" measure of asymmetry. Because it's cubed, signs are preserved: negative outliers pull it left, positive pull it right.
             </p>
-            <div class="formula-box p-3 rounded-r-lg mb-4 overflow-x-auto text-center" style="border-left-color: var(--viz-density);" data-teach="essential">
+            <div class="formula-box p-3 rounded-r-lg mb-4 max-w-full text-center" style="border-left-color: var(--viz-density);" data-teach="essential">
                 $$ \text{Skew} = E\left[\left(\frac{X - \mu}{\sigma}\right)^3\right] = \frac{1}{N} \sum_{i=1}^{N} \left(\frac{x_i - \mu}{\sigma}\right)^3 $$
             </div>
             <div class="flex flex-col gap-2 viz-soft-density viz-ink-density p-3 rounded mt-auto text-center">
@@ -269,7 +271,7 @@
             <p class="text-gray-600 mb-4 text-sm flex-grow" data-teach="detail">
                 Kurtosis is the average of the data raised to the <em>fourth power</em>. Like skewness, we divide by standard deviation (σ) to remove units (like meters or dollars) so we can strictly measure the "tailedness" or shape of the distribution. Extreme outliers get massively amplified.
             </p>
-            <div class="formula-box p-3 rounded-r-lg mb-4 overflow-x-auto text-center" style="border-left-color: var(--viz-group-c);" data-teach="essential">
+            <div class="formula-box p-3 rounded-r-lg mb-4 max-w-full text-center" style="border-left-color: var(--viz-group-c);" data-teach="essential">
                 $$ \text{Kurtosis} = E\left[\left(\frac{X - \mu}{\sigma}\right)^4\right] = \frac{1}{N} \sum_{i=1}^{N} \left(\frac{x_i - \mu}{\sigma}\right)^4 $$
             </div>
             <div class="flex flex-col gap-2 viz-soft-group-c viz-ink-group-c p-3 rounded mt-auto text-center">

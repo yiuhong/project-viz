@@ -1007,14 +1007,14 @@
     <div class="sidebar-landscape-bar">
       <button type="button" class="pane-toggle" id="pane-toggle-side">Plot</button>
     </div>
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h1 style="font-size:17px; font-weight:800; letter-spacing:-0.02em; color:var(--text-main);">Multiple Regression</h1>
-      <span class="formula-chip">
-        <span class="math-var">&#374;</span> = <span class="math-var">b</span><sub>0</sub> + <span class="math-var">b</span><sub>1</sub><span class="math-var">X</span><sub>1</sub> + <span class="math-var">b</span><sub>2</sub><span class="math-var">X</span><sub>2</sub>
-      </span>
-    </div>
-<p data-teach="detail" style="margin:8px 0 0; font-size:12px; line-height:1.45">With two predictors the fitted surface is a plane. The total sum of squares splits into the part that plane explains and the part left as error. This page draws that split in three dimensions.</p>
-<p class="note" data-teach="detail" style="margin:8px 0 0; font-size:12px; line-height:1.45"><a href="ols_simple_linear_regression.html" style="color:inherit;text-decoration:underline">Ordinary Least Squares (OLS)</a> is the one-predictor line and the same split of the total into the part the model explains and the part left as error. <a href="variance_explained.html" style="color:inherit;text-decoration:underline">Variance Explained</a> is that share for a line or for group means. <a href="multiple_regression_anova_equivalence.html" style="color:inherit;text-decoration:underline">Multiple Regression and ANOVA Equivalence</a> starts from this two-predictor plane and recodes the predictors as factors. <a href="geometric_anova_regression.html" style="color:inherit;text-decoration:underline">Geometric ANOVA Regression</a> draws five ANOVA designs as that kind of fitted surface.</p>
+    <header class="demo-header">
+      <h1>Multiple Regression</h1>
+      <p data-teach="detail">With two predictors the fitted surface is a plane. The total sum of squares splits into the part that plane explains and the part left as error. This page draws that split in three dimensions.</p>
+      <p class="note" data-teach="detail"><a href="ols_simple_linear_regression.html">Ordinary Least Squares (OLS)</a> is the one-predictor line and the same split of the total into the part the model explains and the part left as error. <a href="variance_explained.html">Variance Explained</a> is that share for a line or for group means. <a href="multiple_regression_anova_equivalence.html">Multiple Regression and ANOVA Equivalence</a> starts from this two-predictor plane and recodes the predictors as factors. <a href="geometric_anova_regression.html">Geometric ANOVA Regression</a> draws five ANOVA designs as that kind of fitted surface.</p>
+    </header>
+    <span class="formula-chip">
+      <span class="math-var">&#374;</span> = <span class="math-var">b</span><sub>0</sub> + <span class="math-var">b</span><sub>1</sub><span class="math-var">X</span><sub>1</sub> + <span class="math-var">b</span><sub>2</sub><span class="math-var">X</span><sub>2</sub>
+    </span>
 
     <!-- Section 1: Dataset & Visual Layers -->
     <div class="panel-section">
@@ -1022,10 +1022,10 @@
         <span>1. Dataset &amp; 3D Geometric Layers</span>
       </div>
       <select id="dataset-select">
-        <option value="high_r2">Preset 1: High R&sup2; (~0.88) &mdash; Strong Dual Predictors</option>
-        <option value="single_pred">Preset 2: Single Active Predictor (b&#8321; &gt; 0, b&#8322; &approx; 0)</option>
-        <option value="low_r2">Preset 3: Low R&sup2; (~0.14) &mdash; High Noise / Weak Fit</option>
-        <option value="outlier">Preset 4: High Leverage Outlier (Click point to drag Y)</option>
+        <option value="high_r2">Scenario 1: High R&sup2; (~0.88) &mdash; Strong Dual Predictors</option>
+        <option value="single_pred">Scenario 2: Single Active Predictor (b&#8321; &gt; 0, b&#8322; &approx; 0)</option>
+        <option value="low_r2">Scenario 3: Low R&sup2; (~0.14) &mdash; High Noise / Weak Fit</option>
+        <option value="outlier">Scenario 4: High Leverage Outlier (Click point to drag Y)</option>
       </select>
 
       <div class="marker-legend">

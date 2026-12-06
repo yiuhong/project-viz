@@ -247,7 +247,7 @@
       padding: 12px;
       text-align: center;
       margin-bottom: 10px;
-      overflow-x: auto;
+      overflow-x: clip;
     }
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat-card {
@@ -1773,9 +1773,10 @@
       e.stopPropagation();
     }, true);
 
-    // Zoom only while the wheel is over the map, so the rest of the page still scrolls.
+    // The map scrolls the page. Ctrl or ⌘ plus the wheel zooms; + and − do the same.
     mapContainer.addEventListener('wheel', (e) => {
       if (!mapContainer.contains(e.target)) return;
+      if (!(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.1 : 0.9;
       scale = Math.min(2.4, Math.max(0.55, scale * factor));

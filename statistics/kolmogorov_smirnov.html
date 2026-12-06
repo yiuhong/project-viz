@@ -627,7 +627,7 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="page-head demo-header">
       <h1>Kolmogorov–Smirnov Test</h1>
       <p class="lede" data-teach="detail">D is the largest vertical gap between the sample’s cumulative curve and the curve you are comparing it with.</p>
 <p class="note" data-teach="detail"><a href="null_distribution_of_d.html">The Null Distribution of D</a> shows why, under a fully specified continuous reference, the critical value depends only on the sample size and the significance level. <a href="kolmogorov_smirnov_power_and_pitfalls.html">Kolmogorov–Smirnov: Power and Pitfalls</a> covers the small-sample, heavy-tail, estimated-parameter, and tied-score cases. <a href="kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</a> reads this gap beside the Shapiro–Wilk test and <a href="chi_square_goodness_of_fit.html">Pearson’s χ² Goodness-of-Fit</a>.</p>
@@ -637,9 +637,9 @@
       <div class="steer-row">
         <div class="control-block">
           <span class="control-label" id="mode-label">Comparison</span>
-          <div class="demo-chip-group" role="tablist" aria-labelledby="mode-label">
-            <button id="btn-mode-one" type="button" class="demo-chip is-active" role="tab" aria-selected="true">One sample</button>
-            <button id="btn-mode-two" type="button" class="demo-chip" role="tab" aria-selected="false">Two samples</button>
+          <div class="demo-chip-group" role="group" aria-labelledby="mode-label">
+            <button id="btn-mode-one" type="button" class="demo-chip is-active" aria-pressed="true">One sample</button>
+            <button id="btn-mode-two" type="button" class="demo-chip" aria-pressed="false">Two samples</button>
           </div>
         </div>
 
@@ -2460,8 +2460,8 @@
         var oneOn = state.mode === 'one';
         oneBtn.classList.toggle('is-active', oneOn);
         twoBtn.classList.toggle('is-active', !oneOn);
-        oneBtn.setAttribute('aria-selected', oneOn ? 'true' : 'false');
-        twoBtn.setAttribute('aria-selected', oneOn ? 'false' : 'true');
+        oneBtn.setAttribute('aria-pressed', oneOn ? 'true' : 'false');
+        twoBtn.setAttribute('aria-pressed', oneOn ? 'false' : 'true');
         document.getElementById('band-toggle').hidden = !oneOn;
         document.getElementById('figure-title').textContent = oneOn
           ? 'Empirical CDF and reference CDF'
