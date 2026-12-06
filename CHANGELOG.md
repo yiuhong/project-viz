@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Ordinary Least Squares (`statistics/ols_simple_linear_regression.html`) no longer includes the Guess the Line Challenge. The remaining scatter, fitted line, residuals, and sum-of-squares panels keep a 16px gap, and neighbouring cards share aligned edges. The citation version is unchanged.
+
 - Multiple Regression (`statistics/multiple_regression_sst_ssm_sse.html`) uses the standard section tabs for the four-step sequence. The short-landscape sideways scroll on those tabs is gone. The camera snaps (3D Isometric, Front, Side, and Top) are removed; the figure stays on its opening view, and orbit is unchanged. The step description stays visible in Learn and hides in Teach through the shared switch. This page has no separate Hide description control. The citation version is unchanged.
 
 - On The 5-Level Conceptual Hierarchy of Statistics (`statistics/stats_conceptual_hierarchy.html`), the random-walk and coin-toss view switch uses the shared section tabs (`.demo-tablist` / `.demo-tab`) instead of mode chips. A tab change redraws on the next frame. The page-local button rule no longer paints the shared Teach/Learn control, so the selected name stays black with white text on hover and focus. The 0→4 mark is removed from the intro panel. The citation version is unchanged.

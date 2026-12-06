@@ -10,7 +10,7 @@ A control that shows the current mode, page, section, preset, or on/off state st
 
 In a chip group, that control is `.demo-chip.is-active`.
 
-A toggle or a preset button outside a chip group is `.demo-btn.is-active`. The camera presets beside Reset, Normalize axes, and Guess the Line Challenge use this class.
+A toggle or a preset button outside a chip group is `.demo-btn.is-active`. The camera presets beside Reset and Normalize axes use this class.
 
 Both keep that fill on `:hover`, `:focus`, and `:focus-visible`.
 
@@ -30,7 +30,7 @@ A click-or-tap action, such as Resample or Run 500 samples, is not a status cont
 
 An unselected `.demo-chip` may turn black on hover. A plain `.demo-btn` may turn black on hover. The Back link, `.demo-back`, may turn black on hover.
 
-A primary command uses `.demo-btn-primary` and may invert on hover: white fill, black text. Draw a sample, Reset, and Reveal True OLS are primary commands when they carry that class. Auto, while it is running and the label is Stop, keeps `.demo-btn-primary`. Leave that hover alone.
+A primary command uses `.demo-btn-primary` and may invert on hover: white fill, black text. Draw a sample and Reset are primary commands when they carry that class. Auto, while it is running and the label is Stop, keeps `.demo-btn-primary`. Leave that hover alone.
 
 A click-or-tap action that is not a clearly prominent command stays white at rest. [Actions](#actions) is that rule.
 
