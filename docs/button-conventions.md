@@ -14,15 +14,25 @@ A toggle or a preset button outside a chip group is `.demo-btn.is-active`. The c
 
 Both keep that fill on `:hover`, `:focus`, and `:focus-visible`.
 
+Do not add a toggle for something that should always be on. If a guide is always useful, just draw it. Levene’s Test is a live example: the guide is drawn, and there is no toggle for it. Do not require every demonstration to draw that guide. [Demo interface](../CONTRIBUTING.md#demo-interface) records the same rule. Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
+
 An intra-page section tab is not a chip. When the page has those tabs, the selected one is `.demo-tab` with `aria-selected="true"`. [Section tabs](#section-tabs) is that control.
 
 Do not use `.demo-btn-primary` to mean the current selection. Do not select the fill from `aria-pressed` alone. A running command can be pressed and is still a command.
+
+A click-or-tap action is not a status control. [Actions](#actions) is that rule.
+
+## Actions
+
+A click-or-tap action, such as Resample or Run 500 samples, is not a status control. It stays white at rest and must not look selected after a tap, or after a nearby chip is pressed. Keep the always-black primary style (`.demo-btn-primary`) for a clearly prominent command such as Reset. Do not use `.demo-btn-primary` to mean the current selection. A running command can be pressed and is still a command. Levene’s Test is a live example: Resample and Run 500 samples stay white at rest, and Reset is the primary command. Leave the shared sheet as it is. [Demo interface](../CONTRIBUTING.md#demo-interface) is the same rule. Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
 ## Hover that may change
 
 An unselected `.demo-chip` may turn black on hover. A plain `.demo-btn` may turn black on hover. The Back link, `.demo-back`, may turn black on hover.
 
 A primary command uses `.demo-btn-primary` and may invert on hover: white fill, black text. Draw a sample, Reset, and Reveal True OLS are primary commands when they carry that class. Auto, while it is running and the label is Stop, keeps `.demo-btn-primary`. Leave that hover alone.
+
+A click-or-tap action that is not a clearly prominent command stays white at rest. [Actions](#actions) is that rule.
 
 ## Section tabs
 
@@ -48,7 +58,11 @@ Neighbouring panels and cards do not touch. Leave a clear, consistent gap betwee
 
 Do not pack too many words into one panel. Keep the copy concise. If the text is long, split it across panels or shorten it, rather than a dense wall of words or a scrolling panel. Do not invent copy. Do not drop a sourced teaching note. It may be split into more than one panel, or tightened. A panel, including a formula in a note, fits without a scrollbar.
 
+Visible labels should be student-facing and complete: Scenario rather than Preset, Procedure rather than Stages, “Run 500 samples” rather than “Run 500.” Chip labels may stay short; sentences on the page can be fuller. Levene’s Test is a live example.
+
 When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one.
+
+Show a panel only on the view that needs it. A live readout follows the current mode — do not show every alternative at once unless that comparison itself is the lesson. Levene’s Test is a live example: Procedure shows the readout for the current center, and Robustness hides it. Do not require every demonstration to adopt that layout.
 
 [Chrome](../CONTRIBUTING.md#chrome) is the same rule. Apply it on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
@@ -63,6 +77,8 @@ A selected marker in the site chrome stays visibly selected on hover and keyboar
 Home carousel dots keep the white fill and the black ring ([`assets/home.css`](../assets/home.css)). Catalog groups, the open demonstration, Book view contents, and the legacy tracks rail keep the current inset bar or outline ([`assets/shell.css`](../assets/shell.css), [`assets/catalog.css`](../assets/catalog.css), [`assets/concept-maps.css`](../assets/concept-maps.css), [`book/book.css`](../book/book.css)).
 
 Prev and Next, the contents toggle, and Download PDF are commands and may invert. Do not add a page-local color that undoes a selected marker. Do not use `.demo-btn-primary` to mean currently selected.
+
+A click-or-tap action is not a status control. [Actions](#actions) is that rule.
 
 ## Shared sheet
 
@@ -93,7 +109,13 @@ Command. This one may invert on hover.
 <button type="button" class="demo-btn demo-btn-primary">Draw a sample</button>
 ```
 
-Switch the selected class from script. Leave `.demo-btn-primary` on commands only.
+Action. This one stays white at rest. It must not look selected after a tap, or after a nearby chip is pressed.
+
+```html
+<button type="button" class="demo-btn">Resample</button>
+```
+
+Switch the selected class from script. Leave `.demo-btn-primary` on commands only. Do not add `is-active` to a click-or-tap action after the tap, or when a nearby chip is pressed. A running command can be pressed and is still a command.
 
 ```javascript
 button.classList.toggle("is-active", on);
