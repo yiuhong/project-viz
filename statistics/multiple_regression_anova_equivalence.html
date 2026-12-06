@@ -121,7 +121,8 @@
       padding: 8px 12px;
       background: #ffffff;
       background-image: none !important;
-      border-bottom: 1px solid #000000;
+      /* The stage rail below the header carries the divider. */
+      border-bottom: none;
       z-index: 5;
     }
 
@@ -134,7 +135,7 @@
       letter-spacing: 0;
     }
 
-    .stepper, .camera-bar {
+    .camera-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
@@ -143,7 +144,13 @@
       border: none;
     }
 
-    .step-btn, .cam-btn, .action-btn, .radio-pill, .desc-toggle, .inspector-tab, .pane-toggle {
+    /* Stage sequence: the shared rail, in the page column under the header. */
+    body.demo-page > #stage-tabs {
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .cam-btn, .action-btn, .radio-pill, .desc-toggle, .pane-toggle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -159,36 +166,12 @@
       text-align: center;
     }
 
-    .step-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .step-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #000000;
-      color: #ffffff;
-      font-size: 11px;
-    }
-
-    .step-btn.active, .cam-btn.active, .action-btn.active, .radio-pill.active,
-    .inspector-tab.active, .pane-toggle.active,
-    .step-btn:hover, .cam-btn:hover, .action-btn:hover, .radio-pill:hover,
-    .desc-toggle:hover, .inspector-tab:hover, .pane-toggle:hover {
+    .cam-btn.active, .action-btn.active, .radio-pill.active, .pane-toggle.active,
+    .cam-btn:hover, .action-btn:hover, .radio-pill:hover,
+    .desc-toggle:hover, .pane-toggle:hover {
       background: #000000;
       color: #ffffff;
       border-color: #000000;
-    }
-
-    .step-btn.active .step-num {
-      background: #ffffff;
-      color: #000000;
     }
 
     .radio-pill.active, .radio-pill.active .math-var { color: #ffffff !important; }
@@ -346,7 +329,7 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
       font-size: 14px;
       line-height: 1.45;
     }
@@ -354,10 +337,15 @@
     .inspector-tabs {
       flex: 0 0 auto;
       display: flex;
-      gap: 4px;
+      align-items: flex-end;
+      gap: 8px;
     }
 
-    .inspector-tab { flex: 1 1 0; }
+    .inspector-tabs .demo-tablist {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+    }
 
     .inspector-panels {
       flex: 1 1 auto;
@@ -371,10 +359,11 @@
     .inspector-panel {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
     }
 
-    .inspector-panel[hidden] { display: none !important; }
+    .inspector-panel[hidden],
+    [id^="ctrl-page-"][hidden] { display: none !important; }
 
     .card {
       background: #ffffff;
@@ -605,7 +594,6 @@
         max-width: none;
         border-radius: 0;
       }
-      .stepper,
       .camera-bar {
         flex: 1 1 100%;
         min-width: 0;
@@ -617,7 +605,6 @@
         scrollbar-width: thin;
       }
 
-      .stepper .step-btn,
       .camera-bar .cam-btn {
         flex: 0 0 auto;
       }
@@ -660,8 +647,7 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
         grid-template-areas:
-          "brand camera"
-          "stages stages";
+          "brand camera";
         align-items: center;
         gap: 4px 8px;
         padding: 4px 8px;
@@ -696,17 +682,16 @@
         scrollbar-width: thin;
       }
 
-      .stepper {
-        grid-area: stages;
+      /* One row of stages, so the plot under the header keeps its height. */
+      body.demo-page > #stage-tabs {
         flex-wrap: nowrap;
-        min-width: 0;
-        max-width: 100%;
         overflow-x: auto;
+        overflow-y: hidden;
         overscroll-behavior-x: contain;
         scrollbar-width: thin;
       }
 
-      .stepper .step-btn,
+      body.demo-page > #stage-tabs .demo-tab,
       .camera-bar .cam-btn {
         flex: 0 0 auto;
       }
@@ -800,18 +785,12 @@
 
     /*
      * Same split as the shared 44px range target in stats-demo-theme.css.
-     * These pills belong to this demonstration. A fine pointer on a wide
+     * Section tabs and this page's pills. A fine pointer on a wide
      * screen keeps the compact padding above.
      */
     @media (max-width: 768px), (pointer: coarse) {
-      .step-btn, .cam-btn, .action-btn, .radio-pill, .desc-toggle, .inspector-tab, .pane-toggle {
+      .demo-tab, .cam-btn, .action-btn, .radio-pill, .desc-toggle, .pane-toggle {
         min-height: 44px;
-      }
-
-      .step-num {
-        width: 22px;
-        height: 22px;
-        font-size: 12px;
       }
     }
 
@@ -821,7 +800,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .ss-bar-model, .ss-bar-error, .step-btn, .cam-btn, .action-btn, .radio-pill, .label-3d {
+      .ss-bar-model, .ss-bar-error, .demo-tab, .cam-btn, .action-btn, .radio-pill, .label-3d {
         transition: none;
       }
     }
@@ -838,21 +817,6 @@
 <p class="note" data-teach="detail"><a href="multiple_regression_sst_ssm_sse.html">Multiple Regression</a> is the two-predictor plane this walkthrough starts from. <a href="two_way_anova.html">Two-Way ANOVA</a> is the 2×2 at the third stage, and <a href="t_test_to_anova.html">From t-Test to ANOVA</a> is the one-way the dummy codes reach. <a href="geometric_anova_regression.html">Geometric ANOVA Regression</a> draws those designs as fitted surfaces.</p>
     </div>
 
-    <div class="stepper">
-      <button class="step-btn active" onclick="setPage(1)" id="step-1">
-        <span class="step-num">1</span> Both Continuous
-      </button>
-      <button class="step-btn" onclick="setPage(2)" id="step-2">
-        <span class="step-num">2</span> 1 Cont + 1 Binary (ANCOVA)
-      </button>
-      <button class="step-btn" onclick="setPage(3)" id="step-3">
-        <span class="step-num">3</span> <span class="math-tex">Both Binary ($2 \times 2$ ANOVA)</span>
-      </button>
-      <button class="step-btn" onclick="setPage(4)" id="step-4">
-        <span class="step-num">4</span> Dummy Coding (One-Way ANOVA)
-      </button>
-    </div>
-
     <div class="camera-bar">
       <button class="cam-btn" onclick="animateCameraPreset('iso')" title="3D Isometric Orbit">3D Orbit</button>
       <button class="cam-btn math-tex" onclick="animateCameraPreset('front')" title="Front Elevation (Y vs X1)">Front ($Y\text{--}X_1$)</button>
@@ -861,6 +825,13 @@
       <button class="cam-btn" id="proj-toggle-btn" onclick="toggleProjection()">Perspective</button>
     </div>
   </header>
+
+  <div class="demo-tablist" id="stage-tabs" role="tablist" aria-label="Stage">
+    <button type="button" class="demo-tab" role="tab" id="step-1" data-page="1" aria-selected="true" aria-controls="ctrl-page-1" tabindex="0">Both Continuous</button>
+    <button type="button" class="demo-tab" role="tab" id="step-2" data-page="2" aria-selected="false" aria-controls="ctrl-page-2" tabindex="-1">1 Cont + 1 Binary (ANCOVA)</button>
+    <button type="button" class="demo-tab" role="tab" id="step-3" data-page="3" aria-selected="false" aria-controls="ctrl-page-3" tabindex="-1"><span class="math-tex">Both Binary ($2 \times 2$ ANOVA)</span></button>
+    <button type="button" class="demo-tab" role="tab" id="step-4" data-page="4" aria-selected="false" aria-controls="ctrl-page-4" tabindex="-1">Dummy Coding (One-Way ANOVA)</button>
+  </div>
 
   <!-- MAIN WORKSPACE -->
   <div class="workspace">
@@ -896,12 +867,14 @@
     <!-- RIGHT MATHEMATICAL INSPECTOR SIDEBAR -->
     <aside class="sidebar">
       <div class="inspector-tabs">
-        <button type="button" class="inspector-tab active" id="tab-controls" aria-pressed="true">Controls</button>
-        <button type="button" class="inspector-tab" id="tab-model" aria-pressed="false">Model / Fit</button>
+        <div class="demo-tablist" id="inspector-tablist" role="tablist" aria-label="Inspector">
+          <button type="button" class="demo-tab" role="tab" id="tab-controls" data-inspector="controls" aria-selected="true" aria-controls="panel-controls" tabindex="0">Controls</button>
+          <button type="button" class="demo-tab" role="tab" id="tab-model" data-inspector="model" aria-selected="false" aria-controls="panel-model" tabindex="-1">Model / Fit</button>
+        </div>
         <button type="button" class="pane-toggle" id="pane-toggle-side">Plot</button>
       </div>
       <div class="inspector-panels">
-        <div class="inspector-panel" id="panel-controls">
+        <div class="inspector-panel" id="panel-controls" role="tabpanel" aria-labelledby="tab-controls">
       <!-- 2. STAGE-SPECIFIC INTERACTIVE CONTROLS -->
       <div class="card" id="stage-specific-card">
         <div class="card-header">
@@ -938,7 +911,7 @@
         </div>
 
         <!-- Stage 1 Controls -->
-        <div id="ctrl-page-1">
+        <div id="ctrl-page-1" role="tabpanel" aria-labelledby="step-1">
           <div class="control-group">
             <div class="slider-header">
               <span id="slicer-label-hdr">Cross-Section Slicer Plane ($X_2 = 0.50$)</span>
@@ -998,7 +971,7 @@
         </div>
 
         <!-- Stage 2 Controls (ANCOVA + 3D-to-2D Morph) -->
-        <div id="ctrl-page-2" style="display:none;">
+        <div id="ctrl-page-2" role="tabpanel" aria-labelledby="step-2" hidden>
           <div class="math-tex step-note" id="step-note-2" style="font-size:0.74rem; color:var(--text-muted); margin-bottom:6px;" data-teach="detail">
             All points snap to <strong style="color:var(--cyan)">$X_2 = 0$ (Group 0)</strong> or <strong style="color:var(--coral)">$X_2 = 1$ (Group 1)</strong>. Morph the 3D surface into a 2D ANCOVA plot to compare Group 0's slope ($\hat{b}_1$) with Group 1's slope ($\hat{b}_1 + \hat{b}_3$).
           </div>
@@ -1017,7 +990,7 @@
         </div>
 
         <!-- Stage 3 Controls (2x2 Factorial + 3D-to-2D Interaction Plot Morph) -->
-        <div id="ctrl-page-3" style="display:none;">
+        <div id="ctrl-page-3" role="tabpanel" aria-labelledby="step-3" hidden>
           <div class="control-group" style="margin-top:2px;">
             <label style="font-size:0.74rem; display:flex; align-items:center; gap:6px; cursor:pointer;">
               <input type="checkbox" id="jitter-toggle" checked onchange="updateSceneTargets(350)" />
@@ -1042,7 +1015,7 @@
         </div>
 
         <!-- Stage 4 Controls (Dummy Coding + Integrated 3D-to-2D One-Way ANOVA Morph) -->
-        <div id="ctrl-page-4" style="display:none;">
+        <div id="ctrl-page-4" role="tabpanel" aria-labelledby="step-4" hidden>
           <div class="math-tex" style="font-size:0.73rem; font-weight:700; margin-bottom:4px; color:var(--text-muted);">
             Reference Group Switcher (Origin $D_1 = 0, D_2 = 0$):
           </div>
@@ -1098,7 +1071,7 @@
       </div>
 
         </div>
-        <div class="inspector-panel" id="panel-model" hidden>
+        <div class="inspector-panel" id="panel-model" role="tabpanel" aria-labelledby="tab-model" hidden>
       <!-- 1. DYNAMIC ALGEBRAIC FORMULA & ESTIMATES -->
       <div class="card">
         <div class="card-header">
@@ -3122,6 +3095,34 @@
       });
     }
 
+    function redrawAfterTab() {
+      requestAnimationFrame(function () {
+        syncHeaderOffset();
+        onWindowResize();
+        if (renderer && scene && activeCamera) renderer.render(scene, activeCamera);
+      });
+    }
+
+    function bindTabKeys(tablist, activate) {
+      const tabs = Array.from(tablist.querySelectorAll(".demo-tab"));
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => activate(tab));
+        tab.addEventListener("keydown", (event) => {
+          const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+          if (!keys.includes(event.key)) return;
+          event.preventDefault();
+          let index = tabs.indexOf(tab);
+          if (event.key === "Home") index = 0;
+          else if (event.key === "End") index = tabs.length - 1;
+          else if (event.key === "ArrowRight") index = (index + 1) % tabs.length;
+          else index = (index - 1 + tabs.length) % tabs.length;
+          const next = tabs[index];
+          next.focus();
+          activate(next);
+        });
+      });
+    }
+
     function setInspectorTab(which) {
       const controls = which !== "model";
       const panelControls = document.getElementById("panel-controls");
@@ -3131,14 +3132,19 @@
       if (!panelControls || !panelModel || !tabControls || !tabModel) return;
       panelControls.hidden = !controls;
       panelModel.hidden = controls;
-      tabControls.classList.toggle("active", controls);
-      tabModel.classList.toggle("active", !controls);
-      tabControls.setAttribute("aria-pressed", controls ? "true" : "false");
-      tabModel.setAttribute("aria-pressed", controls ? "false" : "true");
+      tabControls.setAttribute("aria-selected", controls ? "true" : "false");
+      tabModel.setAttribute("aria-selected", controls ? "false" : "true");
+      tabControls.tabIndex = controls ? 0 : -1;
+      tabModel.tabIndex = controls ? -1 : 0;
+      redrawAfterTab();
     }
 
-    document.getElementById("tab-controls").addEventListener("click", () => setInspectorTab("controls"));
-    document.getElementById("tab-model").addEventListener("click", () => setInspectorTab("model"));
+    bindTabKeys(document.getElementById("inspector-tablist"), (tab) => {
+      setInspectorTab(tab.getAttribute("data-inspector"));
+    });
+    bindTabKeys(document.getElementById("stage-tabs"), (tab) => {
+      setPage(Number(tab.getAttribute("data-page")));
+    });
 
     setStepDescriptionsOpen(descriptionsShouldOpen(), false);
 
@@ -3172,8 +3178,11 @@
       }
 
       for (let i = 1; i <= 4; i++) {
-        document.getElementById(`step-${i}`).classList.toggle('active', i === pageNum);
-        document.getElementById(`ctrl-page-${i}`).style.display = (i === pageNum) ? 'block' : 'none';
+        const on = i === pageNum;
+        const tab = document.getElementById(`step-${i}`);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+        document.getElementById(`ctrl-page-${i}`).hidden = !on;
       }
       scrollStepIntoBar(pageNum);
 
@@ -3185,6 +3194,7 @@
 
       if (STATE.isOrtho) animateCameraPreset('iso', false);
       updateSceneTargets(650);
+      redrawAfterTab();
     }
 
     function onParamChange() {
@@ -3402,8 +3412,14 @@
     }
     function syncHeaderOffset() {
       const header = document.querySelector('header');
+      const stageTabs = document.getElementById('stage-tabs');
       if (!header) return;
-      const next = header.offsetHeight + 'px';
+      let stageH = 0;
+      if (stageTabs) {
+        const cs = getComputedStyle(stageTabs);
+        stageH = stageTabs.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+      }
+      const next = (header.offsetHeight + stageH) + 'px';
       if (document.documentElement.style.getPropertyValue('--demo-header-h') === next) return;
       document.documentElement.style.setProperty('--demo-header-h', next);
     }
@@ -3454,6 +3470,8 @@
       viewportObserver.observe(viewportEl);
       const headerObserver = new ResizeObserver(syncHeaderOffset);
       headerObserver.observe(document.querySelector('header'));
+      const stageTabsEl = document.getElementById('stage-tabs');
+      if (stageTabsEl) headerObserver.observe(stageTabsEl);
     }
 
     function animate(now) {
