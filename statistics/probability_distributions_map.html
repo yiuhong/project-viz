@@ -54,27 +54,53 @@
     .demo-header { margin: 16px 0; }
     .demo-header h1 { font-size: 1.55rem; }
 
-    .controls-bar { margin-bottom: 14px; }
+    /* Neighborhoods are the section switch. A tab that wraps must stay
+       inside the rail: the shared 21px gap is the bar between neighbours. */
+    #neighborhood-filters.demo-tablist {
+      margin: 0 0 16px;
+      max-width: 100%;
+    }
+
+    #neighborhood-filters .demo-tab {
+      gap: 6px;
+      max-width: calc(100% - 21px);
+      min-width: 0;
+    }
+
+    #neighborhood-filters .demo-tab:last-child {
+      max-width: 100%;
+    }
 
     .workspace {
       display: flex;
-      min-height: 720px;
-      height: calc(100vh - 210px);
-      border: 1px solid #000;
-      border-radius: 4px;
-      overflow: hidden;
-      background: #fff;
+      align-items: stretch;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .map-column {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .map-container {
-      flex: 1;
       position: relative;
-      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 1150 / 780;
+      max-height: min(70vh, 680px);
+      min-height: 240px;
+      border: 1px solid #000;
+      border-radius: 4px;
       background: #f6f6f6;
       cursor: grab;
       min-width: 0;
-      /* Vertical one-finger slides scroll the page. Horizontal slides and
-         two-finger gestures pan and zoom the map. */
+      /* The drawing stays inside the SVG. This only bounds the frame so the
+         page does not grow a second scroller. Vertical slides scroll the page.
+         Horizontal slides and two-finger gestures pan and zoom the map. */
+      overflow: hidden;
       touch-action: pan-y;
     }
 
@@ -83,9 +109,9 @@
     #network-svg { width: 100%; height: 100%; display: block; }
 
     .map-overlay-bottom {
-      position: absolute;
-      bottom: 16px;
-      left: 16px;
+      position: static;
+      width: 100%;
+      box-sizing: border-box;
       background: #fff;
       border: 1px solid #000;
       border-radius: 4px;
@@ -190,12 +216,16 @@
     .dimmed { opacity: 0.16 !important; }
 
     .inspector-panel {
-      width: 420px;
+      flex: 0 0 auto;
+      width: 440px;
+      max-width: 100%;
+      min-width: 0;
       background: #fff;
-      border-left: 1px solid #000;
+      border: 1px solid #000;
+      border-radius: 4px;
       display: flex;
       flex-direction: column;
-      overflow-y: auto;
+      overflow: visible;
     }
 
     .inspector-header { padding: 16px 18px 12px; border-bottom: 1px solid #000; }
@@ -224,7 +254,7 @@
       font-weight: 700;
       background: #fff;
     }
-    .inspector-section { padding: 14px 18px; border-bottom: 1px solid #000; }
+    .inspector-section { padding: 14px 18px; border-bottom: 1px solid #000; min-width: 0; }
     .section-label {
       font-size: 0.72rem;
       text-transform: uppercase;
@@ -246,32 +276,55 @@
       border-radius: 4px;
       padding: 12px;
       text-align: center;
-      margin-bottom: 10px;
-      overflow-x: clip;
+      margin-bottom: 16px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: visible;
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .formula-box .katex-display {
+      margin: 0.25em 0;
+      overflow: visible;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      min-width: 0;
+    }
     .stat-card {
       background: #f6f6f6;
       border: 1px solid #000;
       border-radius: 4px;
-      padding: 8px;
-      text-align: center;
+      padding: 10px 12px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 7.2rem minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
-    .stat-card .stat-name { font-size: 0.68rem; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
-    .stat-card .stat-val { font-size: 0.82rem; font-weight: 700; }
+    .stat-card .stat-name { font-size: 0.68rem; text-transform: uppercase; margin-bottom: 0; font-weight: 700; }
+    .stat-card .stat-val {
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-width: 0;
+      max-width: 100%;
+      text-align: right;
+      overflow: visible;
+    }
     .plot-box {
       background: #fff;
       border: 1px solid #000;
       border-radius: 4px;
       padding: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
-    #dist-plot-svg { width: 100%; height: 170px; display: block; }
+    #dist-plot-svg { width: 100%; height: 170px; display: block; touch-action: pan-y; }
     .sliders-container { display: flex; flex-direction: column; gap: 10px; }
     .slider-header { display: flex; justify-content: space-between; font-size: 0.8rem; align-items: center; }
     .param-val { color: #000; }
     input[type="range"] { width: 100%; cursor: pointer; }
-    .connections-list { display: flex; flex-direction: column; gap: 8px; }
+    .connections-list { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .connection-item {
       background: #fff;
       border: 1px solid #000;
@@ -281,7 +334,7 @@
       cursor: pointer;
     }
     .connection-item:hover { background: #f6f6f6; }
-    .conn-header { display: flex; align-items: center; justify-content: space-between; font-weight: 700; gap: 8px; }
+    .conn-header { display: flex; align-items: center; justify-content: space-between; font-weight: 700; gap: 8px; flex-wrap: wrap; }
     .conn-label { color: var(--viz-density); font-size: 0.75rem; }
     .conn-badge { font-size: 0.68rem; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; text-transform: uppercase; font-weight: 700; }
     .conn-badge.special { color: var(--viz-highlight); background: color-mix(in srgb, var(--viz-highlight) 14%, #fff); }
@@ -302,16 +355,14 @@
     }
     .tip-desc { color: var(--viz-reference); }
 
-    @media (max-width: 960px) {
-      .workspace { flex-direction: column; height: auto; }
-      /* flex:1 would shrink this back to a short letterboxed frame.
-         A fixed slice of the viewport keeps the drawing tall enough to read. */
+    @media (max-width: 960px), (max-height: 560px) {
+      .workspace { flex-direction: column; }
       .map-container {
-        flex: 0 0 auto;
-        height: min(70vh, 640px);
-        min-height: 480px;
+        max-height: none;
+        min-height: 0;
+        height: auto;
       }
-      .inspector-panel { width: 100%; border-left: none; border-top: 1px solid #000; }
+      .inspector-panel { width: 100%; flex-basis: auto; }
     }
 
   </style>
@@ -325,15 +376,16 @@
       <p data-teach="essential">Filter a neighborhood, or pan and zoom. Select a distribution to read its links.</p>
 <p class="note" data-teach="detail" style="margin:0.45rem 0 0"><a href="building_normal_distribution.html" style="color:inherit;text-decoration:underline">Building the Normal Distribution</a> constructs the normal curve this map places among its neighbors. <a href="binomial_bernoulli.html" style="color:inherit;text-decoration:underline">Binomial Distribution &amp; Bernoulli Process</a> and <a href="poisson_point_process.html" style="color:inherit;text-decoration:underline">Poisson Distribution &amp; Poisson Point Process</a> are the counting distributions in the coin-flip and arrivals neighborhoods. <a href="chi_square_distribution.html" style="color:inherit;text-decoration:underline">Chi-Square Distribution</a> and <a href="z_distribution_vs_t_distribution.html" style="color:inherit;text-decoration:underline">z-Distribution vs t-Distribution</a> are sampling distributions that follow from normal scores. <a href="pmf_pdf_cdf.html" style="color:inherit;text-decoration:underline">PMF, PDF, and CDF</a> is the bar, the density, and the CDF those neighbors share.</p>
     </header>
-    <div class="controls-bar demo-chip-group" id="neighborhood-filters" data-teach="essential">
-      <button class="demo-chip is-active" type="button" data-filter="all">All 16 Distributions</button>
-      <button class="demo-chip" type="button" data-filter="coin"><span class="dot" style="background:var(--c-coin)"></span>1. Coin Flip (Counts)</button>
-      <button class="demo-chip" type="button" data-filter="time"><span class="dot" style="background:var(--c-time)"></span>2. Arrivals &amp; Time</button>
-      <button class="demo-chip" type="button" data-filter="nature"><span class="dot" style="background:var(--c-nature)"></span>3. Natural World</button>
-      <button class="demo-chip" type="button" data-filter="tools"><span class="dot" style="background:var(--c-tools)"></span>4. Statistician's Toolbelt</button>
-      <button class="demo-chip" type="button" data-filter="bounds"><span class="dot" style="background:var(--c-bounds)"></span>5. Boundaries &amp; Extremes</button>
+    <div class="demo-tablist" id="neighborhood-filters" role="tablist" aria-label="Neighborhood" data-teach="essential">
+      <button class="demo-tab" type="button" role="tab" id="tab-nb-all" data-filter="all" aria-selected="true" aria-controls="map-workspace" tabindex="0">All 16 Distributions</button>
+      <button class="demo-tab" type="button" role="tab" id="tab-nb-coin" data-filter="coin" aria-selected="false" aria-controls="map-workspace" tabindex="-1"><span class="dot" style="background:var(--c-coin)"></span>1. Coin Flip (Counts)</button>
+      <button class="demo-tab" type="button" role="tab" id="tab-nb-time" data-filter="time" aria-selected="false" aria-controls="map-workspace" tabindex="-1"><span class="dot" style="background:var(--c-time)"></span>2. Arrivals &amp; Time</button>
+      <button class="demo-tab" type="button" role="tab" id="tab-nb-nature" data-filter="nature" aria-selected="false" aria-controls="map-workspace" tabindex="-1"><span class="dot" style="background:var(--c-nature)"></span>3. Natural World</button>
+      <button class="demo-tab" type="button" role="tab" id="tab-nb-tools" data-filter="tools" aria-selected="false" aria-controls="map-workspace" tabindex="-1"><span class="dot" style="background:var(--c-tools)"></span>4. Statistician's Toolbelt</button>
+      <button class="demo-tab" type="button" role="tab" id="tab-nb-bounds" data-filter="bounds" aria-selected="false" aria-controls="map-workspace" tabindex="-1"><span class="dot" style="background:var(--c-bounds)"></span>5. Boundaries &amp; Extremes</button>
     </div>
-    <div class="workspace">
+    <div class="workspace" id="map-workspace" role="tabpanel" aria-labelledby="tab-nb-all">
+      <div class="map-column">
       <div class="map-container" id="map-container">
         <div class="zoom-controls">
           <button class="demo-btn icon-btn" id="btn-zoom-in" type="button" title="Zoom In">+</button>
@@ -358,7 +410,9 @@
             <g id="nodes-layer"></g>
           </g>
         </svg>
-        <div class="map-overlay-bottom">
+        <div id="map-tooltip"></div>
+      </div>
+      <div class="map-overlay-bottom">
           <div class="legend-title">Arrow Types (Click to Toggle)</div>
           <div class="edge-legend-items">
             <div class="edge-legend-item" data-edgetype="special">
@@ -375,7 +429,6 @@
             </div>
           </div>
         </div>
-        <div id="map-tooltip"></div>
       </div>
     <aside class="inspector-panel">
 
@@ -1351,14 +1404,55 @@
         item.addEventListener('click', () => selectDistribution(otherDist.id));
         connList.appendChild(item);
       });
+      fitInspectorMath();
+      window.requestAnimationFrame(fitInspectorMath);
     }
 
     function renderMath(el, latexStr, displayMode) {
       if (window.katex) {
         katex.render(latexStr, el, { displayMode, throwOnError: false });
+        fitMath(el);
       } else {
         el.textContent = latexStr;
       }
+    }
+
+    // Scale a formula down until it sits in the card. No scrollbar, no clip.
+    function mathInkWidth(katexEl) {
+      const base = katexEl.querySelector('.base');
+      const html = katexEl.querySelector('.katex-html');
+      let width = 0;
+      [base, html].forEach((node) => {
+        if (!node) return;
+        width = Math.max(width, node.scrollWidth || 0, node.getBoundingClientRect().width || 0);
+      });
+      return width;
+    }
+
+    function fitMath(el) {
+      const katexEl = el.querySelector('.katex');
+      if (!katexEl) return;
+      katexEl.style.fontSize = '';
+      const style = getComputedStyle(el);
+      const pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      const available = el.clientWidth - pad;
+      if (available < 8) return;
+      let needed = mathInkWidth(katexEl);
+      if (needed <= available + 1) return;
+      const current = parseFloat(getComputedStyle(katexEl).fontSize) || 16;
+      katexEl.style.fontSize = Math.max(12, current * (available / needed)).toFixed(2) + 'px';
+      needed = mathInkWidth(katexEl);
+      if (needed > available + 1) {
+        const sized = parseFloat(getComputedStyle(katexEl).fontSize) || 12;
+        katexEl.style.fontSize = Math.max(12, sized * (available / needed)).toFixed(2) + 'px';
+      }
+    }
+
+    function fitInspectorMath() {
+      ['insp-formula', 'insp-support', 'insp-mean', 'insp-var'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) fitMath(el);
+      });
     }
 
     // Legend and moment captions are static $...$ in the HTML. The inspector
@@ -1598,19 +1692,41 @@
     // =========================================================================
     // 8. UI CONTROLS: FILTER PILLS, ZOOM/PAN & TOOLTIPS
     // =========================================================================
-    document.querySelectorAll('#neighborhood-filters .demo-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#neighborhood-filters .demo-chip').forEach(b => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        activeNeighborhoodFilter = btn.getAttribute('data-filter');
+    const neighborhoodTabs = Array.from(document.querySelectorAll('#neighborhood-filters .demo-tab'));
 
-        // If filtering to a neighborhood, auto-select its first distribution
+    function activateNeighborhood(btn) {
+      neighborhoodTabs.forEach((tab) => {
+        const on = tab === btn;
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        tab.tabIndex = on ? 0 : -1;
+      });
+      document.getElementById('map-workspace').setAttribute('aria-labelledby', btn.id);
+      activeNeighborhoodFilter = btn.getAttribute('data-filter');
+      // Layout settles on this frame. Redraw on the next one.
+      window.requestAnimationFrame(() => {
         if (activeNeighborhoodFilter !== 'all') {
           const firstInNb = DISTRIBUTIONS.find(d => d.neighborhood === activeNeighborhoodFilter);
           if (firstInNb) selectDistribution(firstInNb.id);
+          else updateMapHighlighting();
         } else {
           updateMapHighlighting();
         }
+      });
+    }
+
+    neighborhoodTabs.forEach((btn) => {
+      btn.addEventListener('click', () => activateNeighborhood(btn));
+      btn.addEventListener('keydown', (event) => {
+        const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+        if (!keys.includes(event.key)) return;
+        event.preventDefault();
+        let index = neighborhoodTabs.indexOf(btn);
+        if (event.key === 'Home') index = 0;
+        else if (event.key === 'End') index = neighborhoodTabs.length - 1;
+        else if (event.key === 'ArrowRight') index = (index + 1) % neighborhoodTabs.length;
+        else index = (index - 1 + neighborhoodTabs.length) % neighborhoodTabs.length;
+        neighborhoodTabs[index].focus();
+        activateNeighborhood(neighborhoodTabs[index]);
       });
     });
 
@@ -1641,15 +1757,10 @@
       viewportGroup.setAttribute('transform', `translate(${panX}, ${panY}) scale(${scale})`);
     }
 
-    // On a narrow frame the wide viewBox would letterbox. Slice fills the
-    // height so the nodes are large enough to read; a horizontal pan shows
-    // the sides. Wide frames still meet the whole map.
+    // The frame shows the whole map. Pan and zoom are still available.
     function fitMapFrame() {
-      const rect = mapContainer.getBoundingClientRect();
-      if (rect.width < 40 || rect.height < 40) return;
-      // Slice only in the stacked layout. Side-by-side desktops still show the whole map.
-      const stacked = window.innerWidth <= 960;
-      svg.setAttribute('preserveAspectRatio', stacked ? 'xMidYMid slice' : 'xMidYMid meet');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      fitInspectorMath();
     }
 
     function endMapPointer(e) {
@@ -1844,7 +1955,10 @@
       // Wait briefly for KaTeX script if deferred
       setTimeout(() => selectDistribution('normal'), 60);
     });
-    window.addEventListener('resize', fitMapFrame);
+    window.addEventListener('resize', () => {
+      fitMapFrame();
+      window.requestAnimationFrame(fitInspectorMath);
+    });
   </script>
 
   <script src="../assets/site-meta.js"></script>
