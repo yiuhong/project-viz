@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Limitations of summary statistics (`statistics/limitations_of_summary_statistics.html`) switches Datasaurus and Quartet on the standard section tabs. The all-graphs grid view is gone. The citation version is unchanged.
+
 - On Probability Distributions Map, the neighborhood view switches use the standard section tabs, on the light `.demo-tablist` rail. The map and the inspector sit in the page flow with a 16px gap, so the inspector no longer relies on a locked-frame scrollbar. A formula fits in its panel without a scrollbar. The citation version is unchanged.
 
 - Building the Normal Distribution removes the inset graph from the left explanation panel, and removes the icon from the intro panel. The explanation and the steps stay in the page flow, with no scrollbar inside that panel or in a locked step column. The main figure stays. The citation version is unchanged.

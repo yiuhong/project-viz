@@ -186,7 +186,6 @@
       accent-color: #000000;
     }
 
-    .demo-chip.active,
     .demo-chip.primary {
       background: #000000 !important;
       color: #ffffff !important;
@@ -220,91 +219,6 @@
       text-align: center;
     }
 
-    .poster-grid {
-      display: none;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.85rem;
-      margin-top: 0;
-      padding: 1rem;
-      background: var(--demo-panel);
-      border: 1px solid #000000;
-      border-radius: var(--demo-radius);
-    }
-
-    .poster-grid.anscombe-grid-layout {
-      grid-template-columns: repeat(2, 1fr);
-      max-width: 920px;
-      margin-right: auto;
-      margin-left: auto;
-    }
-
-    @media (max-width: 780px) {
-      .poster-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 520px) {
-      .poster-grid,
-      .poster-grid.anscombe-grid-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .poster-text-cell {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      padding: 0.75rem 0.55rem;
-      font-size: 0.95rem;
-    }
-
-    .poster-text-cell h3 {
-      margin: 0 0 0.75rem;
-      font-size: 1.02rem;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-
-    .poster-text-cell .stat-block {
-      margin-bottom: 0.6rem;
-      line-height: 1.45;
-    }
-
-    .poster-credit {
-      margin-top: auto;
-      font-size: 0.8rem;
-    }
-
-    .mini-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 0.35rem;
-      border-radius: var(--demo-radius);
-      cursor: pointer;
-    }
-
-    .mini-card:hover {
-      background: #ffffff;
-    }
-
-    .mini-card canvas {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 1 / 1;
-      background: #ffffff;
-      border: 1px solid #000000;
-    }
-
-    .mini-label {
-      margin-top: 0.25rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-align: center;
-    }
-
     .ref-list {
       margin: 0;
       padding: 0;
@@ -334,19 +248,16 @@
 <p class="note" data-teach="detail" style="margin:0.45rem 0 0"><a href="moments_as_averages.html" style="color:inherit;text-decoration:underline">Moments</a> treats the locked means and standard deviations as averages, and <a href="mean_mode_median_dot_plot.html" style="color:inherit;text-decoration:underline">Mean, Median, and Mode</a> is the center on a dot plot. <a href="covariance_and_correlation.html" style="color:inherit;text-decoration:underline">Covariance and Correlation</a> is the locked correlation. <a href="ols_simple_linear_regression.html" style="color:inherit;text-decoration:underline">Ordinary Least Squares (OLS)</a> fits a line to Anscombe’s quartet, one of the two collections here.</p>
       </div>
       <div class="demo-toolbar">
-        <div class="demo-chip-group" role="group" aria-label="Dataset collection">
-          <button id="btnSuiteDatasaurus" class="demo-chip active" type="button">Datasaurus Dozen (13)</button>
-          <button id="btnSuiteAnscombe" class="demo-chip" type="button">Anscombe's Quartet (4)</button>
-        </div>
-        <div class="demo-chip-group" role="group" aria-label="View mode">
-          <button id="btnViewExplorer" class="demo-chip active" type="button">Interactive Explorer</button>
-          <button id="btnViewPoster" class="demo-chip" type="button">All-Graphs Grid</button>
-        </div>
         <button id="btnAutoPlay" class="demo-chip" type="button">Start Auto-Morph Tour</button>
       </div>
     </section>
 
-    <div class="workspace" id="explorerWorkspace">
+    <div class="demo-tablist" role="tablist" aria-label="Dataset" data-teach="essential">
+      <button type="button" class="demo-tab" role="tab" id="tab-datasaurus" data-suite="datasaurus" aria-selected="true" aria-controls="explorerWorkspace" tabindex="0">Datasaurus</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-quartet" data-suite="anscombe" aria-selected="false" aria-controls="explorerWorkspace" tabindex="-1">Quartet</button>
+    </div>
+
+    <div class="workspace" id="explorerWorkspace" role="tabpanel" aria-labelledby="tab-datasaurus">
       <div class="sidebar">
         <div class="demo-card">
           <div class="card-body">
@@ -439,8 +350,6 @@
         </div>
       </div>
     </div>
-
-    <div class="poster-grid" id="posterWorkspace"></div>
 
     <section class="demo-card mt-4" data-teach="detail">
       <div class="card-body">
@@ -987,7 +896,6 @@
       const mainCanvas = document.getElementById("mainCanvas");
       const ctx = mainCanvas.getContext("2d");
       const shapeButtonsContainer = document.getElementById("shapeButtonsContainer");
-      const posterWorkspace = document.getElementById("posterWorkspace");
       const explorerWorkspace = document.getElementById("explorerWorkspace");
 
       function getActiveDatasets() {
@@ -1025,16 +933,30 @@
         });
       }
 
-      // Switch between Datasaurus Dozen and Anscombe's Quartet
+      function setSuiteTab(suiteKey) {
+        let selectedId = "tab-datasaurus";
+        document.querySelectorAll(".demo-tablist .demo-tab").forEach(function(tab) {
+          const on = tab.getAttribute("data-suite") === suiteKey;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
+          if (on) selectedId = tab.id;
+        });
+        explorerWorkspace.setAttribute("aria-labelledby", selectedId);
+      }
+
+      // Switch between Datasaurus and Quartet
       function switchSuite(suiteKey) {
         if (autoPlayTimer) {
           stopAutoPlay();
         }
+        if (suiteKey === activeSuiteKey) return;
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
         activeSuiteKey = suiteKey;
         currentIdx = suiteKey === "datasaurus" ? 3 : 0; // Dino for Datasaurus, Dataset I for Anscombe
-
-        document.getElementById("btnSuiteDatasaurus").classList.toggle("active", suiteKey === "datasaurus");
-        document.getElementById("btnSuiteAnscombe").classList.toggle("active", suiteKey === "anscombe");
+        setSuiteTab(suiteKey);
 
         const cfg = getActiveConfig();
         document.getElementById("statsHeaderTitle").textContent = "Summary Statistics (n = " + cfg.n + ")";
@@ -1052,9 +974,10 @@
 
         livePoints = getActiveDatasets()[currentIdx].points.map(function(p) { return { x: p.x, y: p.y }; });
         renderShapeSelectorButtons();
-        buildPosterGrid();
-        renderMainCanvas();
         updateStatsPanel();
+        requestAnimationFrame(function() {
+          renderMainCanvas();
+        });
       }
 
       function selectDataset(idx, animate) {
@@ -1429,155 +1352,6 @@
       mainCanvas.addEventListener("pointerup", endPointDrag);
       mainCanvas.addEventListener("pointercancel", endPointDrag);
 
-      // Build Reference Small Multiples Grid for either Datasaurus Dozen or Anscombe's Quartet
-      function buildPosterGrid() {
-        const cfg = getActiveConfig();
-        const datasets = getActiveDatasets();
-        posterWorkspace.innerHTML = "";
-        posterWorkspace.classList.toggle("anscombe-grid-layout", activeSuiteKey === "anscombe");
-
-        if (activeSuiteKey === "datasaurus") {
-          const textCell = document.createElement("div");
-          textCell.className = "poster-text-cell";
-          textCell.innerHTML =
-            "<h3>All of the following 13 graphs have the same summary statistics:</h3>" +
-            "<div class='stat-block'>Mean, x-axis = 54.26<br/>Mean, y-axis = 47.83</div>" +
-            "<div class='stat-block'>Standard deviation, x-axis = 16.76<br/>Standard deviation, y-axis = 26.93</div>" +
-            "<div class='stat-block'>Correlation = -0.06</div>" +
-            "<p class='poster-credit'>Matejka &amp; Fitzmaurice (2017). Click any graph to inspect in the Explorer.</p>";
-          posterWorkspace.appendChild(textCell);
-        }
-
-        datasets.forEach(function(ds, idx) {
-          const cell = document.createElement("div");
-          cell.className = "mini-card";
-          const cnv = document.createElement("canvas");
-          cnv.width = 340;
-          cnv.height = 340;
-          cell.appendChild(cnv);
-
-          const lbl = document.createElement("div");
-          lbl.className = "mini-label";
-          lbl.textContent = ds.name;
-          cell.appendChild(lbl);
-
-          cell.addEventListener("click", function() {
-            switchView("explorer");
-            selectDataset(idx, false);
-          });
-
-          posterWorkspace.appendChild(cell);
-
-          const gridIndex = idx + 1;
-          const showNumbers = activeSuiteKey === "anscombe" ? true : (gridIndex === 1 || gridIndex % 3 === 0);
-          drawMiniPlot(cnv, ds, cfg, showNumbers);
-        });
-      }
-
-      function drawMiniPlot(cnv, ds, cfg, showNumbers) {
-        const c = cnv.getContext("2d");
-        const W = cnv.width;
-        const H = cnv.height;
-        const padL = 44, padR = 18, padT = 18, padB = 36;
-        const pW = W - padL - padR;
-        const pH = H - padT - padB;
-        const xMin = cfg.domainX[0], xMax = cfg.domainX[1];
-        const yMin = cfg.domainY[0], yMax = cfg.domainY[1];
-
-        c.clearRect(0, 0, W, H);
-
-        // If Anscombe, draw the shared OLS line y = 3 + 0.5x
-        if (cfg.key === "anscombe") {
-          const st = computeStats(ds.points);
-          const y0 = st.slope * xMin + st.intercept;
-          const y1 = st.slope * xMax + st.intercept;
-          const px0 = padL;
-          const py0 = padT + ((yMax - y0) / (yMax - yMin)) * pH;
-          const px1 = padL + pW;
-          const py1 = padT + ((yMax - y1) / (yMax - yMin)) * pH;
-          c.save();
-          c.beginPath();
-          c.rect(padL, padT, pW, pH);
-          c.clip();
-          c.strokeStyle = statsViz.color("--viz-explained");
-          c.lineWidth = 1.6;
-          c.setLineDash([4, 4]);
-          c.beginPath();
-          c.moveTo(px0, py0);
-          c.lineTo(px1, py1);
-          c.stroke();
-          c.restore();
-        }
-
-        // Points (clipped to mini plot interior)
-        const ptRadius = cfg.key === "datasaurus" ? 4.2 : 5.6;
-        c.save();
-        c.beginPath();
-        c.rect(padL, padT, pW, pH);
-        c.clip();
-        c.fillStyle = ds.color + "aa";
-        c.strokeStyle = ds.color;
-        c.lineWidth = 1;
-        for (let i = 0; i < ds.points.length; i++) {
-          const cx = Math.max(xMin, Math.min(xMax, ds.points[i].x));
-          const cy = Math.max(yMin, Math.min(yMax, ds.points[i].y));
-          const px = padL + ((cx - xMin) / (xMax - xMin)) * pW;
-          const py = padT + ((yMax - cy) / (yMax - yMin)) * pH;
-          c.beginPath();
-          c.arc(px, py, ptRadius, 0, Math.PI * 2);
-          c.fill();
-          c.stroke();
-        }
-        c.restore();
-
-        // Axes L-shape
-        c.strokeStyle = "#000000";
-        c.lineWidth = 1.4;
-        c.beginPath();
-        c.moveTo(padL, padT);
-        c.lineTo(padL, padT + pH);
-        c.lineTo(padL + pW, padT + pH);
-        c.stroke();
-
-        // Ticks
-        c.fillStyle = "#000000";
-        c.font = "12px Arial, Helvetica, sans-serif";
-        for (let vx = xMin; vx <= xMax; vx += cfg.tickStepX) {
-          const tx = padL + ((vx - xMin) / (xMax - xMin)) * pW;
-          c.beginPath();
-          c.moveTo(tx, padT + pH);
-          c.lineTo(tx, padT + pH + 5);
-          c.stroke();
-          if (showNumbers) {
-            c.textAlign = "center";
-            c.textBaseline = "top";
-            c.fillText(String(vx), tx, padT + pH + 7);
-          }
-        }
-
-        for (let vy = yMin; vy <= yMax; vy += cfg.tickStepY) {
-          const ty = padT + ((yMax - vy) / (yMax - yMin)) * pH;
-          c.beginPath();
-          c.moveTo(padL - 5, ty);
-          c.lineTo(padL, ty);
-          c.stroke();
-          if (showNumbers) {
-            c.textAlign = "right";
-            c.textBaseline = "middle";
-            c.fillText(String(vy), padL - 8, ty);
-          }
-        }
-      }
-
-      // View Switching & Toolbar Controls
-      function switchView(mode) {
-        const isExplorer = mode === "explorer";
-        explorerWorkspace.style.display = isExplorer ? "grid" : "none";
-        posterWorkspace.style.display = isExplorer ? "none" : "grid";
-        document.getElementById("btnViewExplorer").classList.toggle("active", isExplorer);
-        document.getElementById("btnViewPoster").classList.toggle("active", !isExplorer);
-      }
-
       function stopAutoPlay() {
         if (autoPlayTimer) {
           clearInterval(autoPlayTimer);
@@ -1588,20 +1362,24 @@
         btn.classList.remove("primary");
       }
 
-      document.getElementById("btnSuiteDatasaurus").addEventListener("click", function() {
-        switchSuite("datasaurus");
-      });
-
-      document.getElementById("btnSuiteAnscombe").addEventListener("click", function() {
-        switchSuite("anscombe");
-      });
-
-      document.getElementById("btnViewExplorer").addEventListener("click", function() {
-        switchView("explorer");
-      });
-
-      document.getElementById("btnViewPoster").addEventListener("click", function() {
-        switchView("poster");
+      const sectionTabs = document.querySelectorAll(".demo-tablist .demo-tab");
+      sectionTabs.forEach(function(tab) {
+        tab.addEventListener("click", function() {
+          switchSuite(tab.getAttribute("data-suite"));
+        });
+        tab.addEventListener("keydown", function(event) {
+          const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          const list = Array.prototype.slice.call(sectionTabs);
+          let index = list.indexOf(tab);
+          if (event.key === "Home") index = 0;
+          else if (event.key === "End") index = list.length - 1;
+          else if (event.key === "ArrowRight") index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          list[index].focus();
+          switchSuite(list[index].getAttribute("data-suite"));
+        });
       });
 
       document.getElementById("btnAutoPlay").addEventListener("click", function() {
@@ -1609,7 +1387,6 @@
         if (autoPlayTimer) {
           stopAutoPlay();
         } else {
-          switchView("explorer");
           btn.textContent = "Stop Auto-Morph Tour";
           btn.classList.add("primary");
           const datasets = getActiveDatasets();
@@ -1641,7 +1418,6 @@
 
       // Initialize App
       renderShapeSelectorButtons();
-      buildPosterGrid();
       renderMainCanvas();
       updateStatsPanel();
     })();
