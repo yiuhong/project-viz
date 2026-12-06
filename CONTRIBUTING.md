@@ -62,6 +62,8 @@ Page-specific thumb colors are fine. Do not override that hit box back to a thin
 
 These are general chrome rules, not a strict template. Do not rebuild an existing demonstration so it looks like Multiple Regression and ANOVA Equivalence. Apply the rules on new work, and when you next touch an existing demonstration.
 
+[Chrome](#chrome) covers section tabs, the black intro panel, the 16px gap between cards, concise panel copy, and the References name for a references panel. Apply these on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the library in order to apply them.
+
 [Shell](#shell) covers the notebook grid and the two shared looks. [Range sliders](#range-sliders) is the 44px standard. That section is also where a new demonstration loads the matching shared theme and keeps `class="demo-page"` on `body`.
 
 The public catalog is statistics. A statistics page loads [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). Files in `cognitive_psychology/`, `neuroscience/`, and `personality_psychology/` remain in the repository for a later project and are not part of the public catalog. Do not add them to `demos.json`. A neuroscience file in that set still loads [`assets/neuroscience-demo-theme.css`](assets/neuroscience-demo-theme.css). A personality or cognitive file may keep its own look. It still needs the embed hook and an embedding contract: when `html` has `viz-embedded`, hide the return link and keep the shell pane free of a page-level horizontal scrollbar. Do not invent a third library-chrome theme. Do not force those pages onto the statistics light sheet or the neuroscience dark lab.
@@ -88,12 +90,29 @@ Use this list when you compose a new demonstration, and when you next touch an e
 - Controls update the figure at once.
 - The live equation or readout stays with the plot. When that equation, the plug-in arithmetic, or the sum-of-squares partition is the lesson, it stays on screen next to the figure, in Learn and in Teach. A formula that is only reference material may sit in a disclosure.
 - Phone and coarse-pointer sliders stay a 44px target. [Range sliders](#range-sliders) is that rule. Do not paint the hit box back to a thin track.
-- No scrollbar inside a panel. The content wraps or fits in the card. On a stacked phone or a narrow window, the page is the vertical scroller. The locked-viewport cases later in this section still stand: a desktop inspector may scroll when the page is locked to the viewport, and a formula may scroll locally so the page stays free of a horizontal scrollbar. The plot is not also a vertical scroller. Never put a scrollbar over a canvas.
+- No scrollbar inside a panel. The content wraps or fits in the card. A formula in a note fits in that panel without a scrollbar. On a stacked phone or a narrow window, the page is the vertical scroller. The locked-viewport cases later in this section still stand: a desktop inspector may scroll when the page is locked to the viewport. The plot is not also a vertical scroller. Never put a scrollbar over a canvas.
+- Neighbouring panels and cards do not touch. Leave a clear, consistent gap between them, and keep them aligned. Use a 16px gap, the spacing on Galton’s Regression to the Mean, not a one-off.
+- Do not pack too many words into one panel. Keep the copy concise. If the text is long, split it across panels or shorten it, rather than a dense wall of words or a scrolling panel. Do not invent copy. Do not drop a sourced teaching note. It may be split into more than one panel, or tightened.
+- When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one.
 - Teach and Learn is one site-wide switch. Do not add a per-demo theme, a second pair of names, or a mode that only this page understands. [Teach and Learn](#teach-and-learn) is the control and the object list.
 - Chrome is the shared chrome. Load the matching shared theme, keep `class="demo-page"` on `body`, and run the `embed=shell` hook. Do not invent a third library-chrome theme. A personality or cognitive file that remains for a later project may keep its own look. It is not a catalog page. It still needs the embed hook.
 - Default Learn still shows a short commentary object before any drawer is opened: a visible lede or a short teaching paragraph. A long term-by-term note may start closed. That closed drawer is density inside the commentary. It is not Teach. [Intro](#intro) is what that lede has to say.
 
 A pure explorer may still have a short intro. [Intro](#intro) is that paragraph. Do not invent a long essay, a dummy note, or a bibliography so this list has something to show. The switch still ships, so the library stays consistent.
+
+### Chrome
+
+Section tabs, the intro panel, the gap between cards, the length of panel copy, and the name of a references panel are general chrome, not a required layout. Do not require every demonstration to have section tabs. Do not require every demonstration to have a references panel. Do not rebuild a page so it looks like Multiple Regression and ANOVA Equivalence, or like any other demonstration. Apply these rules on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply them.
+
+When a demonstration has intra-page section tabs, use `.demo-tablist` and `.demo-tab` from [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). Galton’s Regression to the Mean already uses that treatment. The rail is light `#f6f6f6`. The tabs sit on one shared 1px black baseline. There is no box around each tab. A 1px black vertical bar sits only between neighbouring tabs, with space so the bar does not melt into the selected tab. The selected tab is filled black with white text, and it keeps that look on hover and on focus. It does not invert. An unselected tab may turn black on hover. Keyboard focus is a separate 2px black outline, offset 3px. Use tab semantics: `role="tablist"` on the rail, `role="tab"` and `aria-selected` on each tab, and `role="tabpanel"` on the panel it controls. Option chips — Scenario, units, and other mode chips — stay `.demo-chip`. They do not pick up tab chrome. [Button conventions](docs/button-conventions.md#section-tabs) records the same states.
+
+The visible Learn intro, the lede or short teaching paragraph shown in default Learn before any drawer is opened, sits in a black panel with white text. Use the shared `.demo-header` class. Mean, Median, and Mode, Ordinary Least Squares, and Galton Board already use that class. Do not paint the panel with a one-off colour. Links in the panel stay readable on the black. [Intro](#intro) is what that lede says. The panel does not change that copy standard.
+
+Neighbouring panels and cards do not touch. Leave a clear, consistent gap between them, and keep them aligned. Use a 16px gap, the spacing on Galton’s Regression to the Mean, not a one-off.
+
+Do not pack too many words into one panel. Keep the copy concise. If the text is long, split it across panels or shorten it, rather than a dense wall of words or a scrolling panel. Do not invent copy. Do not drop a sourced teaching note. It may be split into more than one panel, or tightened. A panel, including a formula in a note, fits without a scrollbar.
+
+When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one.
 
 ### Intro
 
@@ -110,6 +129,8 @@ Do not narrate the obvious interface in the intro (no control tours). Do not inv
 A pure explorer may still have a short intro that covers the two beats. Do not invent a long essay. Default Learn must still show this intro without opening a drawer.
 
 Apply this on every new public catalog demonstration. [docs/plotting-conventions.md](docs/plotting-conventions.md) repeats this rule under [Rules for a new page](docs/plotting-conventions.md#intro).
+
+The lede sits in the black `.demo-header` panel in [Chrome](#chrome). That is the panel, not a change to the copy above. A sibling-link note may sit in the same panel when it already sits in the header block, and its links stay readable on the black. Apply the panel on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
 ### Teach and Learn
 
@@ -173,7 +194,7 @@ On Pearson’s χ² goodness-of-fit the live sum already sits outside “How a P
 
 Size the page for the catalog iframe. Avoid a page-level horizontal scrollbar. Never put a scrollbar over a canvas, especially WebGL. In Chrome that scrollbar can paint as a black band. Prefer wrapping, or a non-scrolling overlay. `height: 100vh` plus `overflow: hidden` on `body`, with no stacked fallback, is not safe in an iframe or on a phone.
 
-For a plot-plus-inspector or a locked-viewport explorer, a stacked narrow view puts a shorter plot in the page flow, lets the page be the only vertical scroller, and wraps or locally scrolls formulae so the demonstration does not open a page-level horizontal scrollbar. On Multiple Regression and ANOVA Equivalence, a 960px stacked layout and a plot height of `min(52vh, 90vw)` are a proven example. They are not a mandatory size. A simple document-flow page does not need that media block.
+For a plot-plus-inspector or a locked-viewport explorer, a stacked narrow view puts a shorter plot in the page flow, lets the page be the only vertical scroller, and wraps formulae so they fit and the demonstration does not open a page-level horizontal scrollbar. On Multiple Regression and ANOVA Equivalence, a 960px stacked layout and a plot height of `min(52vh, 90vw)` are a proven example. They are not a mandatory size. A simple document-flow page does not need that media block.
 
 A Plot / Inspector toggle, or a Plot / Controls toggle, is only for a short landscape view of one main plot plus a dense inspector. Do not force it onto a simple one-column page, a multi-plot lesson whose figures must be seen together, a map or a conceptual dashboard, or a document-like step tour.
 

@@ -143,6 +143,26 @@ check("normal type I mean band", rejects.mean / reps < 0.2, String(rejects.mean)
 check("normal type I median band", rejects.median / reps < 0.2, String(rejects.median));
 check("lognormal runs", engine.h0Once("lognormal", 2, 10, engine.createRng(3)).mean.anova.p >= 0, "p");
 check("t3 runs", engine.h0Once("t3", 2, 10, engine.createRng(9)).trimmed.anova.p >= 0, "p");
+var t3Finite = 0;
+var t3Max = 0;
+var t3NonfiniteP = 0;
+var t3MeanHits = 0;
+var rngT = engine.createRng(17);
+for (r = 0; r < 200; r++) {
+    draw = engine.drawUnit("t3", rngT);
+    if (Number.isFinite(draw)) t3Finite += 1;
+    if (Math.abs(draw) > t3Max) t3Max = Math.abs(draw);
+}
+check("t3 draws are finite", t3Finite === 200, String(t3Finite));
+check("t3 draws have a heavy tail", t3Max > 8, String(t3Max));
+rngT = engine.createRng(17);
+for (r = 0; r < 200; r++) {
+    draw = engine.h0Once("t3", 3, 24, rngT);
+    if (!Number.isFinite(draw.mean.anova.p) || !Number.isFinite(draw.median.anova.p) || !Number.isFinite(draw.trimmed.anova.p)) t3NonfiniteP += 1;
+    if (draw.mean.anova.p <= 0.05) t3MeanHits += 1;
+}
+check("t3 p values are finite", t3NonfiniteP === 0, String(t3NonfiniteP));
+check("t3 mean rejects some equal-variance samples", t3MeanHits >= 1, String(t3MeanHits));
 
 if (failures.length) {
     console.error(failures.join("\n"));

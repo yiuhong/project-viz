@@ -50,11 +50,11 @@
       box-sizing: content-box;
     }
 
-    .page-head {
-      margin: 0 0 12px;
+    .demo-header {
+      margin: 0 0 16px;
     }
 
-    .page-head h1 {
+    .demo-header h1 {
       font-size: 1.55rem;
       line-height: 1.25;
       margin: 0 0 6px;
@@ -73,14 +73,32 @@
       margin-top: 8px;
     }
 
+    .demo-header .note {
+      margin-top: 8px;
+    }
+
     .page a {
       color: #000000;
+    }
+
+    .page .demo-header a {
+      color: inherit;
+      text-decoration: underline;
     }
 
     .lab {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 16px;
+    }
+
+    .page .demo-tablist {
+      margin: 0 0 16px;
+    }
+
+    .view-panel {
+      width: 100%;
+      min-width: 0;
     }
 
     .controls,
@@ -97,6 +115,11 @@
       min-width: 0;
       box-sizing: border-box;
       overflow: hidden;
+    }
+
+    .readout,
+    .notes {
+      margin-top: 16px;
     }
 
     #fig-stages,
@@ -275,8 +298,13 @@
       display: block;
       width: 100%;
       height: 100%;
-      touch-action: none;
+      touch-action: pan-y;
       user-select: none;
+      cursor: default;
+    }
+
+    .plot-host svg .drag-point {
+      touch-action: none;
       cursor: ns-resize;
     }
 
@@ -295,65 +323,28 @@
       overflow: hidden;
     }
 
-    .compare {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin: 0 0 8px;
-    }
-
-    .compare.is-split {
-      box-shadow: inset 3px 0 0 var(--viz-highlight);
-    }
-
-    .cmp {
-      border: 1px solid var(--demo-border);
-      padding: 6px 8px;
-      min-width: 0;
-    }
-
-    .cmp.is-current {
-      border: 2px solid #000000;
-    }
-
-    .cmp .k {
-      font-size: 0.78rem;
-      font-weight: bold;
-    }
-
-    .cmp .v {
-      font-variant-numeric: tabular-nums;
-      margin: 0;
-    }
-
     .callout {
-      flex: 0 0 4.6em;
-      height: 4.6em;
+      flex: 0 0 auto;
+      height: auto;
       margin: 0 0 8px;
       padding: 6px 8px;
       border-left: 3px solid var(--viz-reference);
       font-size: 0.95rem;
-      overflow: hidden;
     }
 
     .f-host {
-      height: 168px;
-      min-height: 168px;
-      max-height: 168px;
-    }
-
-    .split {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 10px;
-      align-items: center;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 240px;
+      height: auto;
     }
 
     .anova {
       display: grid;
       grid-template-columns: auto repeat(3, minmax(0, 1fr));
       gap: 2px 8px;
-      margin: 0;
+      flex: 0 0 auto;
+      margin: 0 0 8px;
       font-variant-numeric: tabular-nums;
       font-size: 0.88rem;
       align-items: baseline;
@@ -373,13 +364,29 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .notes {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
     .fold {
-      margin-top: 4px;
+      margin: 0;
     }
 
     .fold summary {
       cursor: pointer;
       font-weight: bold;
+    }
+
+    .refs h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+
+    .refs p {
+      margin: 0;
     }
 
     .fold-body {
@@ -391,7 +398,6 @@
     }
 
     .fold-body .katex-display {
-      overflow-x: auto;
       margin: 0.35em 0;
     }
 
@@ -424,15 +430,6 @@
         height: 4.4em;
       }
 
-      .callout {
-        flex-basis: 6.9em;
-        height: 6.9em;
-      }
-
-      .compare,
-      .split {
-        grid-template-columns: minmax(0, 1fr);
-      }
     }
   </style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
@@ -443,23 +440,20 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="demo-header">
       <h1>Levene’s Test</h1>
       <p class="lede" data-teach="detail">Center, Fold, and Compare. A one-way ANOVA compares the group means. Levene’s test runs that ANOVA on each score’s distance from its group center, so it asks whether the spreads differ.</p>
       <p class="note" data-teach="detail"><a href="anova_assumptions.html">ANOVA Assumptions</a> shows what unequal variances do to a pooled F. <a href="independent_t_test_simulation.html">Independent Samples t-Test</a> is Student’s t beside Welch’s t.</p>
     </header>
 
+    <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+      <button type="button" class="demo-tab" role="tab" id="tab-procedure" data-view="stages" aria-selected="true" aria-controls="panel-procedure" tabindex="0">Procedure</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-robust" data-view="robust" aria-selected="false" aria-controls="panel-robustness" tabindex="-1">Robustness</button>
+    </div>
+
     <div class="lab">
       <div class="controls demo-card" data-teach="essential">
         <p class="howto" id="howto" data-teach="essential">Drag a point up or down. The bar is that group’s center.</p>
-
-        <div class="control-block wide">
-          <span class="control-label" id="view-label">View</span>
-          <div class="demo-chip-group" role="group" aria-labelledby="view-label">
-            <button type="button" class="demo-chip is-active" data-view="stages" aria-pressed="true">Stages</button>
-            <button type="button" class="demo-chip" data-view="robust" aria-pressed="false">Robustness</button>
-          </div>
-        </div>
 
         <div id="panel-stages" class="control-block wide">
           <div class="control-block wide">
@@ -484,20 +478,8 @@
               <button type="button" class="demo-chip" data-center="trimmed" aria-pressed="false">10% trimmed</button>
             </div>
           </div>
-          <div class="control-block">
-            <span class="control-label" id="distance-label">Distance</span>
-            <div class="demo-chip-group" role="group" aria-labelledby="distance-label">
-              <button type="button" class="demo-chip" id="btn-squared" aria-pressed="false">Squared</button>
-            </div>
-          </div>
-          <div class="control-block">
-            <span class="control-label" id="guides-label">Overlays</span>
-            <div class="demo-chip-group" role="group" aria-labelledby="guides-label">
-              <button type="button" class="demo-chip is-active" id="btn-guides" aria-pressed="true">Guides</button>
-            </div>
-          </div>
           <div class="control-block wide">
-            <span class="control-label" id="preset-label">Preset</span>
+            <span class="control-label" id="preset-label">Scenario</span>
             <div class="demo-chip-group" role="group" aria-labelledby="preset-label">
               <button type="button" class="demo-chip" data-preset="equal" aria-pressed="false">Equal spread</button>
               <button type="button" class="demo-chip is-active" data-preset="hetero" aria-pressed="true">Unequal spread</button>
@@ -556,12 +538,13 @@
             </div>
           </div>
           <div class="action-row">
-            <button type="button" class="demo-btn demo-btn-primary" id="btn-run">Run 500</button>
+            <button type="button" class="demo-btn cmd-plain" id="btn-run">Run 500 samples</button>
           </div>
           <p class="progress" id="mc-progress" data-teach="essential">Equal population variances. The line is the 5% rate.</p>
         </div>
       </div>
 
+      <div id="panel-procedure" class="view-panel" role="tabpanel" aria-labelledby="tab-procedure">
       <figure class="figure-card demo-card" id="fig-stages" data-teach="essential">
         <h2 id="fig-title">Raw scores</h2>
         <ul class="legend" id="legend"></ul>
@@ -570,8 +553,10 @@
         </div>
         <p class="caption" id="caption">The bar is the group center. A tether is the deviation.</p>
       </figure>
+      </div>
 
-      <figure class="figure-card demo-card" id="fig-robust" data-teach="essential" hidden>
+      <div id="panel-robustness" class="view-panel" role="tabpanel" aria-labelledby="tab-robust" hidden>
+      <figure class="figure-card demo-card" id="fig-robust" data-teach="essential">
         <h2>Type I error under equal variances</h2>
         <ul class="legend" id="lab-legend"></ul>
         <div class="plot-host" id="lab-host">
@@ -579,37 +564,33 @@
         </div>
         <p class="caption" id="lab-caption">Three groups, same population variance. Each bar is the share of samples with p ≤ .05.</p>
       </figure>
+      </div>
     </div>
 
-    <section class="readout demo-card" data-teach="essential" aria-label="ANOVA on the distances">
+    <section class="readout demo-card" id="anova-readout" data-teach="essential" aria-label="ANOVA on the distances">
       <h2>ANOVA on Z</h2>
       <p class="eq" id="eq"></p>
-      <div class="compare" id="compare"></div>
       <p class="callout" id="route"></p>
-      <div class="split">
-        <div class="anova" id="anova"></div>
-        <div class="plot-host f-host">
-          <svg id="fplot" role="img" aria-label="F distribution with the 5% rejection region"></svg>
-        </div>
+      <div class="anova" id="anova"></div>
+      <div class="plot-host f-host">
+        <svg id="fplot" role="img" aria-label="F distribution. The horizontal axis is F and the vertical axis is density. The dashed line is the 5% critical value. The solid line is the observed F."></svg>
       </div>
     </section>
 
-    <details class="fold demo-card" id="math-fold" data-teach="detail">
-      <summary>Centers, the F ratio, and the sources</summary>
-      <div class="fold-body">
-        <p>The NIST/SEMATECH e-Handbook, §1.3.5.10, defines Levene’s test as a one-way ANOVA on distances from a center of each group. The three centers it prints are absolute deviations: the group mean, the group median, and the 10% trimmed mean. With $Z_{ij}$ those distances, group size $n_i$, $k$ groups, and $N$ scores,</p>
-        <p>$$W=\dfrac{N-k}{k-1}\dfrac{\sum_i n_i(\bar Z_{i\cdot}-\bar Z_{\cdot\cdot})^2}{\sum_i\sum_j(Z_{ij}-\bar Z_{i\cdot})^2}.$$</p>
-        <p>That is $\mathrm{MS}_{\mathrm{between}}(Z)/\mathrm{MS}_{\mathrm{within}}(Z)$, on $k-1$ and $N-k$ degrees of freedom. The handbook rejects equal variances when $W$ exceeds the upper critical value of that F. The p-value on this page is that upper tail, computed from the regularized incomplete beta.</p>
-        <p>The same section says Levene’s 1960 paper proposed the mean only, and that Brown and Forsythe (1974) added the median and the trimmed mean. Its summary of their Monte Carlo: the trimmed mean did best for a Cauchy sample, the median for a chi-square on 4 degrees of freedom, and the mean had the best power for symmetric, moderate tails. The robustness view here draws normal, lognormal, and $t$ on 3 degrees of freedom. Those are not the laws in that summary.</p>
-        <p>The 10% trimmed mean on this page drops the lowest and the highest $\lfloor 0.1n\rfloor$ scores in the group, then averages the rest. Dimmed points are left out of the center. They still enter $Z$. For $n&lt;10$, nothing is dropped, so the trimmed mean is the mean. SciPy 1.18’s levene defaults the trim proportion to 0.05, a different cut. An even group takes the average of the two middle scores as the median, the estimator Gastwirth, Gel, and Miao (2009) describe.</p>
-        <p>Squared deviations use $Z_{ij}=(Y_{ij}-\hat\theta_i)^2$. Gastwirth, Gel, and Miao (2009, arXiv:1010.0308) write that Levene considered both the absolute deviation and the square, and that the test he proposed is the ANOVA on the absolute deviations. NIST prints only the absolute form. The squared chip is that comparison, not the statistic in the handbook.</p>
-        <p>The distances are not normal, and they are not independent inside a group, so $W$ is not exactly an F variate. Gastwirth, Gel, and Miao say Levene’s simulations supported the usual critical values at 0.01 and 0.05. This page uses that reference.</p>
-        <p>The line under the table is the classroom step at $\alpha=.05$. Above .05, the usual next analysis is the standard ANOVA or Student’s $t$. At or below .05, it is Welch’s. Gastwirth, Gel, and Miao recommend Welch’s ANOVA for general use, because the loss of power when the variances really are equal is small. If a Levene-type test is used as a gate, they put its level at about 15% to 25%, not 5%. They cite Welch (1951) for several means. With two groups that procedure is the Welch two-sample $t$ (Welch, 1938). Those two papers were not read for this page. The wording is theirs.</p>
-        <p>Deviations from the sample mean sum to 0, so an ANOVA on the signed deviations has $F=0$. Shifting a whole group does not change $Z$ for the mean, the median, or the trimmed mean.</p>
-        <p>Large n uses $n=100$ and an SD ratio of 1.2, so the variance ratio is 1.44. Under normality a variance ratio of 1.2, at this sample size, does not by itself push this F over the 5% critical value. The preset therefore uses the SD ratio 1.2, and the slider reports the variance ratio that follows.</p>
-        <p>Levene, H. (1960). Robust tests for equality of variances. In I. Olkin et al. (Eds.), Contributions to Probability and Statistics: Essays in Honor of Harold Hotelling (pp. 278–292). Stanford University Press. The page range is the one in the SciPy 1.18 reference list. The chapter itself was not the text checked here. Brown, M. B., and Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364–367. NIST attributes the median and the trimmed mean to that paper. The article body was not the text checked here. Gastwirth, J. L., Gel, Y. R., and Miao, W. (2009). The impact of Levene’s test of equality of variances on statistical theory and practice. arXiv:1010.0308. NIST/SEMATECH e-Handbook of Statistical Methods, §1.3.5.10.</p>
-      </div>
-    </details>
+    <div class="notes" id="source-notes">
+      <details class="fold demo-card" id="fold-f" data-teach="detail">
+        <summary>The F ratio</summary>
+        <div class="fold-body">
+          <p>Gastwirth, Gel, and Miao (2009) describe Levene’s test as the usual ANOVA F applied to the absolute deviations of each score from its group center. Levene used the group mean; a common robust modification uses a more robust center, such as the median. This page also includes a 10% trimmed mean. With $Z_{ij}$ those distances, group size $n_i$, $k$ groups, and $N$ scores,</p>
+          <p>$$W=\dfrac{N-k}{k-1}\dfrac{\sum_i n_i(\bar Z_{i\cdot}-\bar Z_{\cdot\cdot})^2}{\sum_i\sum_j(Z_{ij}-\bar Z_{i\cdot})^2}.$$</p>
+          <p>That is $\mathrm{MS}_{\mathrm{between}}(Z)/\mathrm{MS}_{\mathrm{within}}(Z)$, on $k-1$ and $N-k$ degrees of freedom. The p-value on this page is the upper tail of that F.</p>
+        </div>
+      </details>
+      <section class="fold demo-card refs" data-teach="detail" aria-labelledby="refs-heading">
+        <h2 id="refs-heading">References</h2>
+        <p>Gastwirth, J. L., Gel, Y. R., &amp; Miao, W. (2009). The impact of Levene’s test of equality of variances on statistical theory and practice. <em>Statistical Science, 24</em>(3), 343–360. https://doi.org/10.1214/09-STS301</p>
+      </section>
+    </div>
   </div>
 
   <script src="levene_test_engine.js"></script>
@@ -632,8 +613,6 @@
         view: "stages",
         stage: 0,
         center: "mean",
-        squared: false,
-        guides: true,
         preset: "hetero",
         k: 3,
         n: 24,
@@ -727,7 +706,7 @@
 
       function model() {
         var groups = engine.sliceGroups(state.points, state.n);
-        var cmp = engine.compare(groups, state.squared);
+        var cmp = engine.compare(groups, false);
         return { groups: groups, cmp: cmp, fit: cmp[state.center] };
       }
 
@@ -1024,8 +1003,6 @@
 
       function resetAll() {
         state.center = "mean";
-        state.squared = false;
-        state.guides = true;
         state.view = "stages";
         state.dist = "normal";
         stopMc();
@@ -1172,7 +1149,7 @@
         var i;
         for (g = 0; g < pose.ys.length; g++) {
           var xc = geo.pad.l + (g + 0.5) * geo.col;
-          if (state.guides && pose.showBetween > 0.04) {
+          if (pose.showBetween > 0.04) {
             svg.appendChild(svgEl("line", {
               x1: xc + 10, x2: xc + 10,
               y1: geo.yAt(pose.zBar[g]), y2: geo.yAt(pose.grand),
@@ -1181,7 +1158,7 @@
               opacity: String(0.85 * pose.showBetween)
             }));
           }
-          if (state.guides && pose.showCenter > 0.04) {
+          if (pose.showCenter > 0.04) {
             for (i = 0; i < pose.ys[g].length; i++) {
               svg.appendChild(svgEl("line", {
                 x1: geo.xAt(g, i), x2: geo.xAt(g, i),
@@ -1191,7 +1168,7 @@
               }));
             }
           }
-          if (state.guides && pose.showBetween > 0.04) {
+          if (pose.showBetween > 0.04) {
             for (i = 0; i < pose.ys[g].length; i++) {
               svg.appendChild(svgEl("line", {
                 x1: geo.xAt(g, i), x2: geo.xAt(g, i),
@@ -1219,8 +1196,17 @@
           }
           for (i = 0; i < pose.ys[g].length; i++) {
             var dim = state.center === "trimmed" && m.fit.aside[g] && m.fit.aside[g][i];
+            var px = geo.xAt(g, i);
+            var py = geo.yAt(pose.ys[g][i]);
             svg.appendChild(svgEl("circle", {
-              cx: geo.xAt(g, i), cy: geo.yAt(pose.ys[g][i]), r: radius,
+              class: "drag-point",
+              cx: px, cy: py, r: 16,
+              fill: "transparent", stroke: "none",
+              "pointer-events": "all"
+            }));
+            svg.appendChild(svgEl("circle", {
+              class: "drag-point",
+              cx: px, cy: py, r: radius,
               fill: groupColor(g), stroke: "#000000", "stroke-width": "1",
               opacity: dim ? "0.32" : "0.95"
             }));
@@ -1262,31 +1248,23 @@
         }
       }
 
+      function fLead(fit) {
+        var df1 = fit.anova.df1;
+        var df2 = fit.anova.df2;
+        if (!Number.isFinite(df1) || !Number.isFinite(df2)) return "F";
+        return "F(" + df1 + ", " + df2 + ")";
+      }
+
       function fillEq(fit) {
         var eq = document.getElementById("eq");
         clearNode(eq);
-        eq.appendChild(document.createTextNode("F = MS"));
+        eq.appendChild(document.createTextNode(fLead(fit) + " = MS"));
         eq.appendChild(el("sub", null, "between"));
         eq.appendChild(document.createTextNode("(Z) / MS"));
         eq.appendChild(el("sub", null, "within"));
         var pText = fmtP(fit.anova.p);
         var pClause = pText.charAt(0) === "<" ? ", p " + pText : ", p = " + pText;
         eq.appendChild(document.createTextNode("(Z) = " + fmt(fit.anova.msBetween, 3) + " / " + fmt(fit.anova.msWithin, 3) + " = " + fmt(fit.anova.F, 3) + pClause));
-      }
-
-      function fillCompare(m) {
-        var box = document.getElementById("compare");
-        clearNode(box);
-        box.classList.toggle("is-split", m.cmp.disagree);
-        ["mean", "median", "trimmed"].forEach(function (kind) {
-          var fit = m.cmp[kind];
-          var cell = el("div", "cmp" + (kind === state.center ? " is-current" : ""));
-          cell.appendChild(el("div", "k", CENTER_NAME[kind]));
-          cell.appendChild(el("p", "v", "F " + fmt(fit.anova.F, 2)));
-          var decision = !Number.isFinite(fit.anova.p) ? "—" : (fit.anova.p <= 0.05 ? "rejects at .05" : "not at .05");
-          cell.appendChild(el("p", "v", "p " + fmtP(fit.anova.p) + " · " + decision));
-          box.appendChild(cell);
-        });
       }
 
       function fillAnova(fit) {
@@ -1305,32 +1283,67 @@
         row("Within", fit.anova.ssWithin, fit.anova.df2, fit.anova.msWithin);
       }
 
+      function axisStep(span, count) {
+        var raw = span / Math.max(1, count);
+        var pow = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-9))));
+        var err = raw / pow;
+        if (err >= 5) return 5 * pow;
+        if (err >= 2) return 2 * pow;
+        return pow;
+      }
+
+      function axisTicks(max, count) {
+        var step = axisStep(max, count);
+        var out = [];
+        var v;
+        var guard = 0;
+        for (v = 0; v <= max + step * 0.01 && guard < 8; v += step) {
+          if (v > max + step * 0.2) break;
+          out.push(v);
+          guard += 1;
+        }
+        return out;
+      }
+
+      function tickLabel(v, step) {
+        if (step >= 1) return String(Math.round(v));
+        var digits = step >= 0.1 ? 1 : 2;
+        return v.toFixed(digits);
+      }
+
       function drawF(fit) {
         var host = fsvg.parentNode;
-        if (!host || host.clientWidth < 20) return;
+        if (!host || host.clientWidth < 20 || host.clientHeight < 20) {
+          if ((drawF.tries || 0) < 3 && state.view !== "robust") {
+            drawF.tries = (drawF.tries || 0) + 1;
+            window.requestAnimationFrame(function () { render(); });
+          }
+          return;
+        }
+        drawF.tries = 0;
         var width = host.clientWidth;
         var height = host.clientHeight;
-        if (!(width > 20) || !(height > 20)) return;
-        var pad = { l: 36, r: 10, t: 16, b: 28 };
+        var pad = { l: 64, r: 18, t: 28, b: 48 };
         var df1 = fit.anova.df1;
         var df2 = fit.anova.df2;
         var F = fit.anova.F;
         var crit = engine.fCritical(df1, df2, 0.05);
         var xmax = Math.max(crit * 2.4, 4);
-        if (Number.isFinite(F) && F > 0 && F < xmax * 1.35) xmax = Math.max(xmax, F * 1.12);
+        if (Number.isFinite(F) && F > 0 && F < xmax * 1.35) xmax = Math.max(xmax, F * 1.18);
         var innerW = width - pad.l - pad.r;
         var innerH = height - pad.t - pad.b;
         var peak = 0;
         var i;
         var x;
         var y;
-        for (i = 1; i <= 80; i++) {
-          y = engine.fPdf((i / 80) * xmax, df1, df2);
+        for (i = 1; i <= 120; i++) {
+          y = engine.fPdf((i / 120) * xmax, df1, df2);
           if (y > peak) peak = y;
         }
         if (!(peak > 0)) peak = 1;
+        var yMax = peak * 1.12;
         function xAt(v) { return pad.l + (v / xmax) * innerW; }
-        function yAt(v) { return pad.t + (1 - v / (peak * 1.08)) * innerH; }
+        function yAt(v) { return pad.t + (1 - v / yMax) * innerH; }
         clearNode(fsvg);
         fsvg.setAttribute("viewBox", "0 0 " + width + " " + height);
         var shade = "";
@@ -1348,39 +1361,129 @@
           stroke: "none"
         }));
         var d = "";
-        for (i = 1; i <= 80; i++) {
-          x = (i / 80) * xmax;
+        for (i = 1; i <= 120; i++) {
+          x = (i / 120) * xmax;
           d += (i === 1 ? "M" : "L") + xAt(x) + " " + yAt(engine.fPdf(x, df1, df2)) + " ";
         }
         fsvg.appendChild(svgEl("path", {
           d: d, fill: "none", stroke: colorOf("--viz-density"), "stroke-width": "2"
         }));
+        var xTicks = axisTicks(xmax, 5);
+        var yTicks = axisTicks(yMax, 4);
+        var xStep = xTicks.length > 1 ? xTicks[1] - xTicks[0] : xmax;
+        var yStep = yTicks.length > 1 ? yTicks[1] - yTicks[0] : yMax;
+        var axisY = pad.t + innerH;
         fsvg.appendChild(svgEl("line", {
-          x1: xAt(Math.min(crit, xmax)), x2: xAt(Math.min(crit, xmax)),
-          y1: pad.t, y2: pad.t + innerH,
+          x1: pad.l, x2: pad.l + innerW, y1: axisY, y2: axisY,
+          stroke: "#000000", "stroke-width": "1"
+        }));
+        fsvg.appendChild(svgEl("line", {
+          x1: pad.l, x2: pad.l, y1: pad.t, y2: axisY,
+          stroke: "#000000", "stroke-width": "1"
+        }));
+        xTicks.forEach(function (tick) {
+          var tx = xAt(tick);
+          fsvg.appendChild(svgEl("line", {
+            x1: tx, x2: tx, y1: axisY, y2: axisY + 5,
+            stroke: "#000000", "stroke-width": "1"
+          }));
+          var label = svgEl("text", {
+            x: tx, y: axisY + 18,
+            "text-anchor": "middle", fill: "#000000", "font-size": "11"
+          });
+          label.textContent = tickLabel(tick, xStep);
+          fsvg.appendChild(label);
+        });
+        yTicks.forEach(function (tick) {
+          if (tick <= 0) return;
+          var ty = yAt(tick);
+          fsvg.appendChild(svgEl("line", {
+            x1: pad.l - 5, x2: pad.l, y1: ty, y2: ty,
+            stroke: "#000000", "stroke-width": "1"
+          }));
+          var label = svgEl("text", {
+            x: pad.l - 8, y: ty + 4,
+            "text-anchor": "end", fill: "#000000", "font-size": "11"
+          });
+          label.textContent = tickLabel(tick, yStep);
+          fsvg.appendChild(label);
+        });
+        var xTitle = svgEl("text", {
+          x: pad.l + innerW / 2, y: height - 8,
+          "text-anchor": "middle", fill: "#000000", "font-size": "13", "font-weight": "700"
+        });
+        xTitle.textContent = "F";
+        fsvg.appendChild(xTitle);
+        var yMid = pad.t + innerH / 2;
+        var yTitle = svgEl("text", {
+          x: 16, y: yMid,
+          "text-anchor": "middle", fill: "#000000", "font-size": "13", "font-weight": "700",
+          transform: "rotate(-90 16 " + yMid + ")"
+        });
+        yTitle.textContent = "Density";
+        fsvg.appendChild(yTitle);
+        var critX = xAt(Math.min(Math.max(crit, 0), xmax));
+        fsvg.appendChild(svgEl("line", {
+          x1: critX, x2: critX,
+          y1: pad.t, y2: axisY,
           stroke: colorOf("--viz-null"), "stroke-width": "1.25", "stroke-dasharray": "3 2"
         }));
         var mark = Number.isFinite(F) ? Math.min(Math.max(F, 0), xmax) : 0;
+        var markX = xAt(mark);
         fsvg.appendChild(svgEl("line", {
-          x1: xAt(mark), x2: xAt(mark),
-          y1: pad.t, y2: pad.t + innerH,
-          stroke: colorOf("--viz-mean"), "stroke-width": "2"
+          x1: markX, x2: markX,
+          y1: pad.t, y2: axisY,
+          stroke: centerColor(), "stroke-width": "2"
         }));
-        fsvg.appendChild(svgEl("line", {
-          x1: pad.l, x2: pad.l + innerW, y1: pad.t + innerH, y2: pad.t + innerH,
-          stroke: "#000000", "stroke-width": "1"
-        }));
+        var critText = "5%";
+        var critW = critText.length * 7;
+        var critAnchor = "start";
+        var critLabelX = critX + 4;
+        if (critLabelX + critW > pad.l + innerW - 2) {
+          critAnchor = "end";
+          critLabelX = critX - 4;
+        }
+        if (critAnchor === "end" && critLabelX - critW < pad.l + 2) {
+          critAnchor = "start";
+          critLabelX = pad.l + 2;
+        }
+        var critLabelY = axisY - 8;
         var critLabel = svgEl("text", {
-          x: xAt(Math.min(crit, xmax)), y: pad.t + innerH + 14,
-          "text-anchor": "middle", fill: "#000000", "font-size": "11"
+          x: critLabelX, y: critLabelY,
+          "text-anchor": critAnchor, fill: "#000000", "font-size": "11", "font-weight": "700"
         });
-        critLabel.textContent = "5%";
+        critLabel.textContent = critText;
         fsvg.appendChild(critLabel);
+        var fText = Number.isFinite(df1) && Number.isFinite(df2)
+          ? "F(" + df1 + ", " + df2 + ") = " + fmt(F, 2)
+          : "F " + fmt(F, 2);
+        var fW = fText.length * 7.4;
+        var fAnchor = "start";
+        var fX = markX + 6;
+        var rightLimit = width - 8;
+        var leftLimit = pad.l + 4;
+        if (fX + fW > rightLimit) {
+          fAnchor = "end";
+          fX = markX - 6;
+        }
+        if (fAnchor === "end" && fX - fW < leftLimit) {
+          fAnchor = "start";
+          fX = leftLimit;
+        }
+        if (fAnchor === "start" && fX + fW > rightLimit) fX = Math.max(leftLimit, rightLimit - fW);
+        var fY = pad.t + 14;
+        var fLeft = fAnchor === "end" ? fX - fW : fX;
+        var fRight = fAnchor === "end" ? fX : fX + fW;
+        var critLeft = critAnchor === "end" ? critLabelX - critW : critLabelX;
+        var critRight = critAnchor === "end" ? critLabelX : critLabelX + critW;
+        if (Math.abs(fY - critLabelY) < 16 && fRight > critLeft - 6 && fLeft < critRight + 6) {
+          fY = Math.max(14, critLabelY - 18);
+        }
         var fLabel = svgEl("text", {
-          x: Math.min(xAt(mark) + 4, width - 36), y: pad.t + 12,
-          fill: "#000000", "font-size": "11", "font-weight": "700"
+          x: fX, y: fY,
+          "text-anchor": fAnchor, fill: "#000000", "font-size": "12", "font-weight": "700"
         });
-        fLabel.textContent = "F " + fmt(F, 2);
+        fLabel.textContent = fText;
         fsvg.appendChild(fLabel);
       }
 
@@ -1420,23 +1523,28 @@
           return "Each group slid so its center is on zero. The means of these signed deviations are not all zero (F = " + fmt(signedF, 2) + "), so this is not yet a test of spread.";
         }
         if (state.stage === 2) {
-          if (state.squared) return "The height is the squared deviation. The bar is the mean of those squares.";
           return "Negative deviations flip up across the crease. The bar is the mean distance.";
         }
         return "F is the between mean square of Z divided by the within mean square.";
       }
 
       function howtoText() {
-        if (state.view === "robust") return "Pick a shape. The groups share it, so the population variances match. Run 500 samples.";
+        if (state.view === "robust") return "Choose a population shape. Every group is drawn from that same distribution, so the population variances are equal. Run 500 samples to see how often each version of the test — mean, median, or 10% trimmed center — incorrectly rejects at the 5% level.";
         if (state.stage === 0) return "Drag a point up or down. The bar is that group’s center.";
         if (state.stage === 1) return "The groups have slid as rigid units. Fold turns the deviations into scores.";
         return "A drag here returns to Raw, where the sign of each deviation is visible.";
       }
 
-      function syncChips() {
-        document.querySelectorAll("[data-view]").forEach(function (button) {
-          setPressed(button, button.getAttribute("data-view") === state.view);
+      function syncTabs() {
+        document.querySelectorAll("[data-view]").forEach(function (tab) {
+          var on = tab.getAttribute("data-view") === state.view;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
         });
+      }
+
+      function syncChips() {
+        syncTabs();
         document.querySelectorAll("[data-stage]").forEach(function (button) {
           setPressed(button, Number(button.getAttribute("data-stage")) === state.stage);
         });
@@ -1452,8 +1560,6 @@
         document.querySelectorAll("[data-dist]").forEach(function (button) {
           setPressed(button, button.getAttribute("data-dist") === state.dist);
         });
-        setPressed(document.getElementById("btn-squared"), state.squared);
-        setPressed(document.getElementById("btn-guides"), state.guides);
       }
 
       function syncLabels(m) {
@@ -1469,8 +1575,19 @@
         var robust = state.view === "robust";
         document.getElementById("panel-stages").hidden = robust;
         document.getElementById("panel-robust").hidden = !robust;
-        document.getElementById("fig-stages").hidden = robust;
-        document.getElementById("fig-robust").hidden = !robust;
+        document.getElementById("panel-procedure").hidden = robust;
+        document.getElementById("panel-robustness").hidden = !robust;
+        document.getElementById("source-notes").hidden = robust;
+        document.getElementById("anova-readout").hidden = robust;
+        syncTabs();
+        window.requestAnimationFrame(function () {
+          render();
+          var host = document.getElementById(state.view === "stages" ? "plot-host" : "lab-host");
+          var fHost = fsvg.parentNode;
+          var plotShort = host && (host.clientWidth < 20 || host.clientHeight < 20);
+          var fShort = state.view !== "robust" && fHost && (fHost.clientWidth < 20 || fHost.clientHeight < 20);
+          if (plotShort || fShort) window.requestAnimationFrame(render);
+        });
       }
 
       function render() {
@@ -1489,15 +1606,58 @@
           drawLab();
         }
         fillEq(m.fit);
-        fillCompare(m);
         fillAnova(m.fit);
         paintRoute(m);
         drawF(m.fit);
       }
 
+      function versionList(list, plural) {
+        if (list.length === 1) return "the " + list[0] + " version";
+        if (list.length === 2) return "the " + list[0] + " and " + list[1] + " versions";
+        return "the " + list.join(", ").replace(/, ([^,]+)$/, ", and $1") + (plural ? " versions" : "");
+      }
+
+      function robustnessSentence() {
+        var labels = ["mean", "median", "10% trimmed"];
+        var head = state.dist === "t3"
+          ? "Under a t-distribution with df = 3, "
+          : "Under a " + (state.dist === "lognormal" ? "lognormal" : "normal") + " population, ";
+        var near = [];
+        var high = [];
+        var low = [];
+        var i;
+        var rate;
+        for (i = 0; i < 3; i++) {
+          rate = state.mc.hits[i] / state.mc.done;
+          if (rate >= 0.03 && rate <= 0.07) near.push(labels[i]);
+          else if (rate > 0.07) high.push(labels[i]);
+          else low.push(labels[i]);
+        }
+        if (near.length === 3) return head + "the mean, median, and 10% trimmed versions all stayed near the 5% rate.";
+        function aside(list, often) {
+          if (!list.length) return "";
+          return versionList(list, true) + (often ? " rejected too often" : " rejected too rarely");
+        }
+        var tails = [];
+        if (high.length) tails.push(aside(high, true));
+        if (low.length) tails.push(aside(low, false));
+        var tail = tails.length ? ", while " + tails.join(" and ") : "";
+        if (!near.length) return head + "none of the versions stayed near the 5% rate" + tail + ".";
+        return head + versionList(near, true) + " stayed near the 5% rate" + tail + ".";
+      }
+
       function drawLab() {
         var host = document.getElementById("lab-host");
-        if (!host || host.clientWidth < 20) return;
+        if (!host || host.clientWidth < 20 || host.clientHeight < 20) {
+          if (state.view === "robust" && (drawLab.tries || 0) < 4) {
+            drawLab.tries = (drawLab.tries || 0) + 1;
+            window.requestAnimationFrame(function () {
+              if (state.view === "robust") drawLab();
+            });
+          }
+          return;
+        }
+        drawLab.tries = 0;
         var width = host.clientWidth;
         var height = host.clientHeight;
         if (!(width > 20) || !(height > 20)) return;
@@ -1571,21 +1731,32 @@
         }
         var progress = document.getElementById("mc-progress");
         if (state.mc.running) progress.textContent = state.mc.done + " of " + state.mc.total + " samples.";
+        else if (state.mc.done === state.mc.total && state.mc.done > 0) progress.textContent = robustnessSentence();
         else if (state.mc.done > 0) progress.textContent = state.mc.done + " samples. The line is the 5% rate.";
         else progress.textContent = "Equal population variances. The line is the 5% rate.";
+      }
+
+      function settleRunButton() {
+        var btn = document.getElementById("btn-run");
+        if (!btn) return;
+        btn.classList.remove("is-active");
+        btn.removeAttribute("aria-pressed");
+        releasePress(btn);
       }
 
       function clearMc() {
         state.mc.done = 0;
         state.mc.hits = [0, 0, 0];
         state.mc.rng = null;
+        settleRunButton();
       }
 
       function stopMc() {
         state.mc.running = false;
         state.mc.token += 1;
         var btn = document.getElementById("btn-run");
-        if (btn) btn.textContent = "Run 500";
+        if (btn) btn.textContent = "Run 500 samples";
+        settleRunButton();
       }
 
       function runMc() {
@@ -1617,7 +1788,8 @@
             window.requestAnimationFrame(chunk);
           } else {
             state.mc.running = false;
-            document.getElementById("btn-run").textContent = "Run 500";
+            document.getElementById("btn-run").textContent = "Run 500 samples";
+            settleRunButton();
             if (state.view === "robust") drawLab();
           }
         }
@@ -1667,16 +1839,29 @@
         render();
       }
 
-      document.querySelectorAll("[data-view]").forEach(function (button) {
-        button.addEventListener("click", function () {
-          state.view = button.getAttribute("data-view");
+      var sectionTabs = document.querySelectorAll("[data-view]");
+      sectionTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var next = tab.getAttribute("data-view");
+          if (next === state.view) return;
+          state.view = next;
           if (state.view !== "stages") stopPlay();
           showView();
-          releasePress(button);
-          render();
-          if (document.getElementById(state.view === "stages" ? "plot-host" : "lab-host").clientWidth < 20) {
-            window.requestAnimationFrame(render);
-          }
+        });
+        tab.addEventListener("keydown", function (event) {
+          var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          var list = Array.prototype.slice.call(sectionTabs);
+          var index = list.indexOf(tab);
+          if (event.key === "Home") index = 0;
+          else if (event.key === "End") index = list.length - 1;
+          else if (event.key === "ArrowRight") index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          state.view = list[index].getAttribute("data-view");
+          if (state.view !== "stages") stopPlay();
+          list[index].focus();
+          showView();
         });
       });
 
@@ -1693,6 +1878,7 @@
           if (next !== state.center) {
             state.center = next;
             retarget();
+            window.requestAnimationFrame(function () { render(); });
           }
           releasePress(button);
         });
@@ -1722,20 +1908,9 @@
             clearMc();
           }
           releasePress(button);
+          settleRunButton();
           render();
         });
-      });
-
-      document.getElementById("btn-squared").addEventListener("click", function (ev) {
-        state.squared = !state.squared;
-        releasePress(ev.currentTarget);
-        retarget();
-      });
-
-      document.getElementById("btn-guides").addEventListener("click", function (ev) {
-        state.guides = !state.guides;
-        releasePress(ev.currentTarget);
-        render();
       });
 
       document.getElementById("btn-back").addEventListener("click", function (ev) {
@@ -1800,7 +1975,7 @@
       svg.addEventListener("pointerup", onPointerUp);
       svg.addEventListener("pointercancel", onPointerUp);
 
-      renderMathInElement(document.getElementById("math-fold"), {
+      renderMathInElement(document.getElementById("source-notes"), {
         delimiters: [
           { left: "$$", right: "$$", display: true },
           { left: "$", right: "$", display: false }
@@ -1811,12 +1986,13 @@
       loadPreset("hetero");
 
       if (typeof ResizeObserver === "function") {
-        var lastWidth = 0;
+        var seenWidth = { "plot-host": 0, "lab-host": 0 };
         var observer = new ResizeObserver(function () {
-          var host = document.getElementById(state.view === "stages" ? "plot-host" : "lab-host");
+          var id = state.view === "stages" ? "plot-host" : "lab-host";
+          var host = document.getElementById(id);
           var width = host ? Math.round(host.clientWidth) : 0;
-          if (!width || width === lastWidth) return;
-          lastWidth = width;
+          if (!width || width === seenWidth[id]) return;
+          seenWidth[id] = width;
           render();
         });
         observer.observe(document.getElementById("plot-host"));
