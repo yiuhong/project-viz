@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Building the Normal Distribution removes the inset graph from the left explanation panel, and removes the icon from the intro panel. The explanation and the steps stay in the page flow, with no scrollbar inside that panel or in a locked step column. The main figure stays. The citation version is unchanged.
+
 - Shapiro–Wilk: Extensions and Limitations (`statistics/shapiro_wilk_extensions.html`) uses the standard section tabs for Where it works and Where it breaks. The pointwise confidence bands stay on, and the toggle that hid them is removed. Neighbouring cards keep a 16px gap. The citation version is unchanged.
 
 - Ordinary Least Squares (`statistics/ols_simple_linear_regression.html`) no longer includes the Guess the Line Challenge. The remaining scatter, fitted line, residuals, and sum-of-squares panels keep a 16px gap, and neighbouring cards share aligned edges. The citation version is unchanged.
