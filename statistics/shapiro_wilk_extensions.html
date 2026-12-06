@@ -78,7 +78,13 @@
     .lab {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 16px;
+    }
+
+    .page .demo-tablist {
+      margin: 0 0 16px;
+      max-width: 100%;
+      overflow: visible;
     }
 
     .controls,
@@ -193,7 +199,7 @@
     .plots {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-      gap: 8px;
+      gap: 16px;
       align-items: start;
     }
 
@@ -332,7 +338,7 @@
     }
 
     .fold {
-      margin-top: 4px;
+      margin-top: 16px;
     }
 
     .fold summary {
@@ -378,24 +384,16 @@
       <p class="note" data-teach="detail"><a href="shapiro_wilk_qq_regression.html">Shapiro–Wilk on the Q–Q Plot</a> is this correlation for normal scores, including the exact weights. The <a href="q_q_plot.html">Q-Q Plot</a> is the ordered-score picture on its own. <a href="kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</a> sets that normal correlation beside a cumulative gap and a binned count.</p>
     </header>
 
+    <div class="demo-tablist" role="tablist" aria-label="View" data-teach="essential">
+      <button type="button" class="demo-tab" role="tab" id="tab-works" data-view="works" aria-selected="true" aria-controls="panel-works" tabindex="0">Where it works</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-breaks" data-view="breaks" aria-selected="false" aria-controls="panel-breaks" tabindex="-1">Where it breaks</button>
+    </div>
+
     <div class="lab">
       <div class="controls demo-card" data-teach="essential">
         <p class="howto" id="howto" data-teach="essential">Match the reference to the data, then move μ and σ. Try Exponential against Normal, then switch the reference.</p>
-        <div class="control-block wide">
-          <span class="control-label" id="view-label">View</span>
-          <div class="demo-chip-group" role="group" aria-labelledby="view-label">
-            <button type="button" class="demo-chip is-active" data-view="works" aria-pressed="true">Where it works</button>
-            <button type="button" class="demo-chip" data-view="breaks" aria-pressed="false">Where it breaks</button>
-          </div>
-        </div>
-        <div class="control-block">
-          <span class="control-label" id="band-label">Envelope</span>
-          <div class="demo-chip-group" role="group" aria-labelledby="band-label">
-            <button type="button" class="demo-chip" id="btn-band" aria-pressed="false">Pointwise 95% band</button>
-          </div>
-        </div>
 
-        <div class="panel" id="panel-works">
+        <div class="panel" id="panel-works" role="tabpanel" aria-labelledby="tab-works">
           <div class="control-block wide">
             <span class="control-label" id="data-label">Data</span>
             <div class="demo-chip-group" role="group" aria-labelledby="data-label">
@@ -452,7 +450,7 @@
           </div>
         </div>
 
-        <div class="panel" id="panel-breaks" hidden>
+        <div class="panel" id="panel-breaks" role="tabpanel" aria-labelledby="tab-breaks" hidden>
           <div class="control-block wide">
             <span class="control-label" id="shape-label">Family</span>
             <div class="demo-chip-group" role="group" aria-labelledby="shape-label">
@@ -528,8 +526,8 @@
           <ul class="legend">
             <li><i class="swatch swatch-score"></i> Ordered value</li>
             <li><i class="swatch swatch-fit"></i> Fitted line</li>
-            <li id="legend-band" hidden><i class="swatch swatch-band"></i> Pointwise 95% band</li>
-            <li id="legend-out" hidden><i class="swatch swatch-out"></i> Outside the band</li>
+            <li><i class="swatch swatch-band"></i> Pointwise 95% band</li>
+            <li><i class="swatch swatch-out"></i> Outside the band</li>
           </ul>
           <p class="eq-line" id="eq-line">
             <span>W′ = R² =</span>
@@ -618,7 +616,6 @@
         mu: 0,
         sigma: 1,
         logOn: false,
-        bandOn: false,
         shapeFamily: "gamma",
         kTrue: 0.5,
         kRef: 5,
@@ -704,7 +701,7 @@
       }
 
       function bandSentence(fit) {
-        if (!state.bandOn) return "";
+        if (!fit.lo) return "";
         var count = outsideCount(fit);
         var noun = count === 1 ? "point sits" : "points sit";
         return " " + count + " of " + fit.n + " " + noun + " outside the pointwise band.";
@@ -721,8 +718,17 @@
         return "W′ is " + fmt(hereR, 3) + ", close to " + matchName + " (" + fmt(matchR, 3) + "). A small gap can leave the correlation high. Look at the curve.";
       }
 
+      function syncTabs() {
+        document.querySelectorAll(".demo-tablist .demo-tab").forEach(function (tab) {
+          var on = tab.getAttribute("data-view") === state.view;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
+        });
+      }
+
       function syncChrome() {
         var works = state.view === "works";
+        syncTabs();
         document.getElementById("panel-works").hidden = !works;
         document.getElementById("panel-breaks").hidden = works;
         document.getElementById("log-block").hidden = !works || state.dataFamily !== "lognormal";
@@ -733,8 +739,6 @@
         document.getElementById("nu-ref-block").hidden = gamma;
         document.getElementById("legend-hist").hidden = !works;
         document.getElementById("legend-pdf").hidden = works;
-        document.getElementById("legend-band").hidden = !state.bandOn;
-        document.getElementById("legend-out").hidden = !state.bandOn;
         document.getElementById("howto").textContent = works
           ? "Match the reference to the data, then move μ and σ. Try Exponential against Normal, then switch the reference."
           : "Move the reference shape off the true shape, then match it again.";
@@ -1005,7 +1009,7 @@
         var map = axisFrame(qqSvg, g, xLo, xHi, yLo, yHi, "Reference score", "Ordered value", "qq-clip");
         var marks = svgEl("g", { "clip-path": "url(#qq-clip)" });
 
-        if (state.bandOn && fit.lo) {
+        if (fit.lo) {
           var upper = "";
           var lower = "";
           for (i = 0; i < fit.n; i++) {
@@ -1037,7 +1041,7 @@
 
         var radius = fit.n > 120 ? 2.1 : fit.n > 60 ? 2.7 : 3.5;
         for (i = 0; i < fit.n; i++) {
-          var outside = state.bandOn && fit.se && Number.isFinite(fit.se[i]) &&
+          var outside = fit.se && Number.isFinite(fit.se[i]) &&
             (fit.x[i] < fit.lo[i] || fit.x[i] > fit.hi[i]);
           marks.appendChild(svgEl("circle", {
             cx: map.xOf(m[i]),
@@ -1101,7 +1105,7 @@
           "Q–Q plot against " + REF_NAME[state.refFamily] + " scores. W prime " + fmt(fit.r2, 3) + ".");
 
         var moved = Math.abs(state.mu) > 1e-9 || Math.abs(state.sigma - 1) > 1e-9;
-        var bandBit = state.bandOn ? " The band moves with the line." : "";
+        var bandBit = " The band moves with the line.";
         var aha;
         if (state.dataFamily === "lognormal" && !state.logOn) {
           aha = "On the log scale, against Normal scores, W′ is " + fmt(matchFit.r2, 3) +
@@ -1228,12 +1232,6 @@
         render();
         releasePress(ev.currentTarget);
       });
-      document.getElementById("btn-band").addEventListener("click", function (ev) {
-        state.bandOn = !state.bandOn;
-        setPressed(ev.currentTarget, state.bandOn);
-        releasePress(ev.currentTarget);
-        render();
-      });
       document.getElementById("btn-log").addEventListener("click", function (ev) {
         state.logOn = !state.logOn;
         setPressed(ev.currentTarget, state.logOn);
@@ -1242,14 +1240,30 @@
         render();
       });
 
-      document.querySelectorAll("[data-view]").forEach(function (button) {
-        button.addEventListener("click", function () {
-          state.view = button.getAttribute("data-view");
-          document.querySelectorAll("[data-view]").forEach(function (other) {
-            setPressed(other, other === button);
-          });
-          releasePress(button);
-          render();
+      function showView(name) {
+        if (name === state.view) return;
+        state.view = name;
+        syncChrome();
+        window.requestAnimationFrame(render);
+      }
+
+      var sectionTabs = document.querySelectorAll(".demo-tablist .demo-tab");
+      sectionTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          showView(tab.getAttribute("data-view"));
+        });
+        tab.addEventListener("keydown", function (event) {
+          var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          var list = Array.prototype.slice.call(sectionTabs);
+          var index = list.indexOf(tab);
+          if (event.key === "Home") index = 0;
+          else if (event.key === "End") index = list.length - 1;
+          else if (event.key === "ArrowRight") index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          list[index].focus();
+          showView(list[index].getAttribute("data-view"));
         });
       });
       document.querySelectorAll("[data-data]").forEach(function (button) {
