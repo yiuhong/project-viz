@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On Probability Distributions Map, the neighborhood view switches use the standard section tabs, on the light `.demo-tablist` rail. The map and the inspector sit in the page flow with a 16px gap, so the inspector no longer relies on a locked-frame scrollbar. A formula fits in its panel without a scrollbar. The citation version is unchanged.
+
 - Building the Normal Distribution removes the inset graph from the left explanation panel, and removes the icon from the intro panel. The explanation and the steps stay in the page flow, with no scrollbar inside that panel or in a locked step column. The main figure stays. The citation version is unchanged.
 
 - Shapiro–Wilk: Extensions and Limitations (`statistics/shapiro_wilk_extensions.html`) uses the standard section tabs for Where it works and Where it breaks. The pointwise confidence bands stay on, and the toggle that hid them is removed. Neighbouring cards keep a 16px gap. The citation version is unchanged.
