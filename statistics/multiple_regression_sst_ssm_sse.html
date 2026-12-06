@@ -108,8 +108,6 @@
     }
 
     .plot-chrome .stage-chrome,
-    .plot-chrome .camera-row,
-    .plot-chrome .camera-bar,
     .plot-chrome .pane-toggle {
       pointer-events: auto;
     }
@@ -242,51 +240,6 @@
       border-right: 1px solid var(--panel-border);
       border-bottom: 1px solid var(--panel-border);
       box-shadow: none;
-    }
-
-    /* Camera snaps. Bottom left on a tall screen. The row wraps; it does not scroll sideways. */
-    .camera-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: flex-start;
-      gap: 6px;
-      align-self: flex-start;
-      max-width: 100%;
-      min-width: 0;
-      overflow: visible;
-    }
-
-    .camera-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: #ffffff;
-      padding: 6px;
-      border-radius: var(--radius);
-      border: 1px solid var(--panel-border);
-      box-shadow: none;
-      align-self: flex-start;
-      max-width: 100%;
-      min-width: 0;
-      overflow: visible;
-    }
-
-    .cam-btn {
-      background: #ffffff;
-      color: #000000;
-      border: 1px solid #000000;
-      padding: 6px 11px;
-      border-radius: 3em;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: var(--font-sans);
-    }
-
-    .cam-btn:hover {
-      background: #000000;
-      color: #ffffff;
     }
 
     /* Point Inspector Floating Card */
@@ -726,10 +679,10 @@
 
     /*
      * Stacked layout (portrait phone, portrait tablet, a narrow window).
-     * The step tabs and camera snaps sit above the plot and wrap, so
-     * they are not cropped over the figure and they do not scroll
-     * sideways. The page is the only vertical scroller. The short
-     * landscape query below overrides the plot height.
+     * The step tabs sit above the plot and wrap, so they are not
+     * cropped over the figure and they do not scroll sideways. The
+     * page is the only vertical scroller. The short landscape query
+     * below overrides the plot height.
      */
     @media (max-width: 960px) {
       body.demo-page {
@@ -782,28 +735,10 @@
       }
 
       .stage-chrome,
-      .stage-chrome > .demo-tablist,
-      .camera-row,
-      .camera-bar {
+      .stage-chrome > .demo-tablist {
         max-width: 100%;
         min-width: 0;
         overflow: visible;
-      }
-
-      .camera-row {
-        align-self: stretch;
-        width: 100%;
-      }
-
-      .camera-bar {
-        flex: 0 1 auto;
-        width: auto;
-      }
-
-      .cam-btn {
-        max-width: 100%;
-        white-space: normal;
-        text-align: center;
       }
 
       .top-overlay {
@@ -815,10 +750,10 @@
 
     /*
      * Short landscape, such as a phone on its side (about 844×390).
-     * The step tabs and camera snaps sit above the plot and wrap onto
-     * extra rows. Nothing in those bars scrolls sideways, and nothing
-     * is clipped to keep a single row. The page scrolls vertically
-     * when the wrapped header and the plot are taller than the window.
+     * The step tabs sit above the plot and wrap onto extra rows.
+     * Nothing in that rail scrolls sideways, and nothing is clipped
+     * to keep a single row. The page scrolls vertically when the
+     * wrapped header and the plot are taller than the window.
      * Controls opens the sidebar in that same page scroll.
      * A scrollport over the WebGL canvas paints a black band in Chrome,
      * so the plot box stays overflow hidden and the story and point
@@ -869,38 +804,20 @@
       }
 
       .stage-chrome,
-      .stage-chrome > .demo-tablist,
-      .camera-row,
-      .camera-bar {
+      .stage-chrome > .demo-tablist {
         overflow: visible;
         max-width: 100%;
         min-width: 0;
       }
 
-      .camera-row {
-        align-self: stretch;
-        width: 100%;
-      }
-
-      .camera-bar {
-        flex: 0 1 auto;
-        width: auto;
-      }
-
-      .cam-btn {
-        white-space: normal;
-        text-align: center;
-      }
-
       .pane-toggle {
         display: inline-flex;
         flex: 0 0 auto;
-        align-self: flex-start;
+        align-self: flex-end;
         min-height: 44px;
       }
 
       .stage-chrome .demo-tab,
-      .cam-btn,
       .btn-primary {
         min-height: 44px;
       }
@@ -994,15 +911,7 @@
           <button type="button" class="demo-tab" role="tab" id="tab-step-4" data-step="4" aria-selected="true" aria-controls="story-text" tabindex="0">4. Full Synthesis (<span class="math-var">SS</span><sub>T</sub> = <span class="math-var">SS</span><sub>M</sub> + <span class="math-var">SS</span><sub>E</sub>)</button>
         </div>
       </div>
-      <div class="camera-row">
-        <div class="camera-bar">
-          <button type="button" class="cam-btn" id="cam-iso">3D Isometric</button>
-          <button type="button" class="cam-btn" id="cam-x1">Front (<span class="math-var">Y</span> vs <span class="math-var">X</span><sub>1</sub>)</button>
-          <button type="button" class="cam-btn" id="cam-x2">Side (<span class="math-var">Y</span> vs <span class="math-var">X</span><sub>2</sub>)</button>
-          <button type="button" class="cam-btn" id="cam-top">Top (<span class="math-var">X</span><sub>1</sub> vs <span class="math-var">X</span><sub>2</sub>)</button>
-        </div>
-        <button type="button" class="pane-toggle" id="pane-toggle" aria-pressed="false">Controls</button>
-      </div>
+      <button type="button" class="pane-toggle" id="pane-toggle" aria-pressed="false">Controls</button>
     </header>
   <div id="viewport-container" data-teach="essential">
     <canvas id="three-canvas" data-teach="essential"></canvas>
@@ -2177,17 +2086,6 @@
       });
     });
 
-    // Camera Quick-Snap Views
-    let camTargetPos = null;
-    function snapCamera(x, y, z) {
-      camTargetPos = new THREE.Vector3(x, y, z);
-    }
-
-    document.getElementById('cam-iso').addEventListener('click', () => snapCamera(18.5, 13.5, 19.5));
-    document.getElementById('cam-x1').addEventListener('click', () => snapCamera(5, 5.2, 23.5));
-    document.getElementById('cam-x2').addEventListener('click', () => snapCamera(23.5, 5.2, 5));
-    document.getElementById('cam-top').addEventListener('click', () => snapCamera(5, 24.5, 5.01));
-
     // Raycaster for Clicking 3D Data Points
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
@@ -2318,13 +2216,6 @@
     // Animation Loop
     function animate() {
       requestAnimationFrame(animate);
-
-      if (camTargetPos) {
-        camera.position.lerp(camTargetPos, 0.12);
-        if (camera.position.distanceTo(camTargetPos) < 0.08) {
-          camTargetPos = null;
-        }
-      }
 
       controls.update();
       updateAxisLabels();
