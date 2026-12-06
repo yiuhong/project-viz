@@ -1605,7 +1605,9 @@
 
       function robustnessSentence() {
         var labels = ["mean", "median", "10% trimmed"];
-        var shape = state.dist === "lognormal" ? "lognormal" : (state.dist === "t3" ? "t (3)" : "normal");
+        var head = state.dist === "t3"
+          ? "Under a t-distribution with df = 3, "
+          : "Under a " + (state.dist === "lognormal" ? "lognormal" : "normal") + " population, ";
         var near = [];
         var high = [];
         var low = [];
@@ -1617,7 +1619,6 @@
           else if (rate > 0.07) high.push(labels[i]);
           else low.push(labels[i]);
         }
-        var head = "Under a " + shape + " population, ";
         if (near.length === 3) return head + "the mean, median, and 10% trimmed versions all stayed near the 5% rate.";
         function aside(list, often) {
           if (!list.length) return "";
