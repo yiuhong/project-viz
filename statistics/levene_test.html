@@ -533,7 +533,7 @@
             </div>
           </div>
           <div class="action-row">
-            <button type="button" class="demo-btn demo-btn-primary" id="btn-run">Run 500 samples</button>
+            <button type="button" class="demo-btn cmd-plain" id="btn-run">Run 500 samples</button>
           </div>
           <p class="progress" id="mc-progress" data-teach="essential">Equal population variances. The line is the 5% rate.</p>
         </div>
@@ -1722,10 +1722,19 @@
         else progress.textContent = "Equal population variances. The line is the 5% rate.";
       }
 
+      function settleRunButton() {
+        var btn = document.getElementById("btn-run");
+        if (!btn) return;
+        btn.classList.remove("is-active");
+        btn.removeAttribute("aria-pressed");
+        releasePress(btn);
+      }
+
       function clearMc() {
         state.mc.done = 0;
         state.mc.hits = [0, 0, 0];
         state.mc.rng = null;
+        settleRunButton();
       }
 
       function stopMc() {
@@ -1733,6 +1742,7 @@
         state.mc.token += 1;
         var btn = document.getElementById("btn-run");
         if (btn) btn.textContent = "Run 500 samples";
+        settleRunButton();
       }
 
       function runMc() {
@@ -1765,6 +1775,7 @@
           } else {
             state.mc.running = false;
             document.getElementById("btn-run").textContent = "Run 500 samples";
+            settleRunButton();
             if (state.view === "robust") drawLab();
           }
         }
@@ -1883,6 +1894,7 @@
             clearMc();
           }
           releasePress(button);
+          settleRunButton();
           render();
         });
       });
