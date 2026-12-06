@@ -822,7 +822,7 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="page-head demo-header">
       <h1>χ² roulette: goodness-of-fit and independence</h1>
       <p class="lede" data-teach="detail">Both tests use the same $\chi^2 = \sum \frac{(O-E)^2}{E}$. The difference is whether each expected count is fixed by a known probability or estimated from the sample margins.</p>
 <p class="note" data-teach="detail"><a href="chi_square_goodness_of_fit.html">Pearson’s χ² Goodness-of-Fit</a> is this goodness-of-fit reading on its own wheel. <a href="binomial_counts_to_chi_square.html">From Binomial Counts to Chi-Square</a> shows where the cell formula comes from. <a href="chi_square_distribution.html">Chi-Square Distribution</a> is the curve both tests use.</p>
@@ -831,7 +831,7 @@
     </header>
 
     <div class="toolbar demo-card" data-teach="essential">
-      <span class="field-label" id="presetLabel">Classroom presets</span>
+      <span class="field-label" id="presetLabel">Scenarios</span>
       <div class="demo-chip-group" role="group" aria-labelledby="presetLabel">
         <button type="button" class="demo-chip preset-btn is-active" data-preset="fair_hl">Fair wheel (color × high/low)</button>
         <button type="button" class="demo-chip preset-btn" data-preset="magnet_rh">Rigged magnet on red-high</button>
@@ -877,7 +877,7 @@
               <p class="felt-note" data-teach="detail">Each count is a new gambler placing two outside bets at once. The two bets are free to vary on their own.</p>
             </div>
             <div class="sampling-bar">
-              <button type="button" class="demo-btn demo-btn-primary" id="btnAdd1">+1 Spin</button>
+              <button type="button" class="demo-btn" id="btnAdd1">+1 Spin</button>
               <button type="button" class="demo-btn" id="btnAdd10">+10</button>
               <button type="button" class="demo-btn" id="btnAdd100">+100</button>
               <button type="button" class="demo-btn" id="btnAdd1000">+1000</button>
@@ -887,7 +887,7 @@
                 <input type="checkbox" id="chkFastAnim">
                 <span>Fast +1 animation</span>
               </label>
-              <button type="button" class="demo-btn" id="btnReset">Reset data (N = 0)</button>
+              <button type="button" class="demo-btn demo-btn-primary" id="btnReset">Reset data (N = 0)</button>
             </div>
           </div>
         </section>
@@ -1137,7 +1137,7 @@
           <p class="kicker">A compound null</p>
           <h3>Testing association with goodness-of-fit</h3>
           <p>Goodness-of-fit can look for association when both factors’ probabilities are known in advance, using E = N p q. A large χ² can mean the factors are associated, or that the assumed margins were wrong.</p>
-          <p class="takeaway-math">Preset: skewed red (75%). Goodness-of-fit rejects. Independence can keep b = 0.</p>
+          <p class="takeaway-math">Scenario: skewed red (75%). Goodness-of-fit rejects. Independence can keep b = 0.</p>
         </article>
         <article class="takeaway demo-panel">
           <p class="kicker">Parameters estimated from data</p>

@@ -62,7 +62,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: var(--demo-font, Arial, Helvetica, sans-serif); background-color: var(--bg-app); color: var(--text-main); line-height: 1.5; padding-bottom: 3rem; }
 
-    header { background: #000000; color: #ffffff; border-bottom: 1px solid #000000; padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 100; box-shadow: none; }
+    header.demo-header { position: static; }
     .header-container { max-width: 1520px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
     .title-group h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; }
     .title-group p { font-size: 0.82rem; color: #ffffff; }
@@ -167,7 +167,7 @@
     @media (max-width: 1280px) { .bottom-grid { grid-template-columns: minmax(0, 1fr); } }
     .bottom-grid > .card { min-width: 0; max-width: 100%; }
 
-    .formula-box { background: var(--bg-subtle); border-radius: 8px; padding: 0.75rem 0.9rem; border: 1px solid var(--border); overflow-x: auto; overflow-y: hidden; min-height: 50px; min-width: 0; max-width: 100%; container-type: inline-size; container-name: formulabox; }
+    .formula-box { background: var(--bg-subtle); border-radius: 8px; padding: 0.75rem 0.9rem; border: 1px solid var(--border); overflow-x: clip; overflow-y: hidden; min-height: 50px; min-width: 0; max-width: 100%; container-type: inline-size; container-name: formulabox; }
     /* Scale display math to the box. 1.21em is KaTeX's own size; the cap
        keeps the single-column layout from enlarging formulas. */
     .formula-box .katex { font-size: clamp(0.78em, 3.85cqi, 1.21em); }
@@ -176,7 +176,7 @@
     .breakdown-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 0.75rem; padding: 0.35rem 0.55rem; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border); min-width: 0; max-width: 100%; }
     .breakdown-row > span { min-width: 0; max-width: 100%; }
     .breakdown-row .mono { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
-    .anova-scroll { min-width: 0; max-width: 100%; overflow-x: auto; }
+    .anova-scroll { min-width: 0; max-width: 100%; overflow-x: clip; }
     .anova-table th:not(:first-child),
     .anova-table td:not(:first-child) { white-space: nowrap; }
 
@@ -213,28 +213,19 @@
 
 <div id="pedagogical-tooltip"></div>
 
-<header>
-  <div class="header-container">
-    <div class="title-group">
-      <a class="demo-back" href="../index.html" style="margin-bottom:0.65rem">← Project Viz</a>
-      <h1>From Paired <em>t</em>-Test to Repeated-Measures ANOVA</h1>
-      <p data-teach="detail">A paired $t$-test stops at two times. Repeated-measures ANOVA keeps going, and the correlation across times splits the within-conditions sum of squares into a subjects piece and a residual. This page shows that split for two times and for three.</p>
-      <p data-teach="essential">Slide the cross-timepoint correlation. Switch the paired $t$ (two time points) and the repeated-measures ANOVA (three).</p>
-<p class="note" data-teach="detail" style="margin:0.45rem 0 0"><a href="paired_t_test_simulation.html" style="color:inherit;text-decoration:underline">Paired Sample t-Test</a> draws the pairs. <a href="additivity_of_variance.html" style="color:inherit;text-decoration:underline">Additivity of Variance &amp; SS</a> shows why a difference has less variance when the two scores correlate. <a href="mixed_anova_2x2.html" style="color:inherit;text-decoration:underline">2×2 Mixed ANOVA</a> crosses the within-subjects factor with a group, and <a href="partitioning_sum_of_squares_anova.html" style="color:inherit;text-decoration:underline">Partitioning Sum of Squares in 1-Way, 2-Way, and 3-Way ANOVA</a> is that split as bricks. <a href="anova_assumptions.html" style="color:inherit;text-decoration:underline">ANOVA Assumptions</a> includes the case where those repeated scores are not independent.</p>
-    </div>
-
-    <div class="mode-switcher" role="tablist" aria-label="Analysis Mode Switcher">
-      <button class="mode-btn active" data-mode="ttest" id="btn-mode-ttest">
-        <span>Mode A: Paired <em>t</em>-Test</span>
-        <span class="mode-badge">k = 2</span>
-      </button>
-      <button class="mode-btn" data-mode="anova" id="btn-mode-anova">
-        <span>Mode B: RM ANOVA</span>
-        <span class="mode-badge">k = 3</span>
-      </button>
-    </div>
-  </div>
+<div class="demo-topbar" style="max-width:1520px;margin:0 auto;padding:0.75rem 1.5rem 0">
+  <a class="demo-back" href="../index.html">← Project Viz</a>
+</div>
+<header class="demo-header" style="margin:0.75rem auto 0;max-width:1520px">
+  <h1>From Paired <em>t</em>-Test to Repeated-Measures ANOVA</h1>
+  <p data-teach="detail">A paired $t$-test stops at two times. Repeated-measures ANOVA keeps going, and the correlation across times splits the within-conditions sum of squares into a subjects piece and a residual. This page shows that split for two times and for three.</p>
+  <p data-teach="essential">Slide the cross-timepoint correlation. Switch the paired $t$ (two time points) and the repeated-measures ANOVA (three).</p>
+  <p class="note" data-teach="detail"><a href="paired_t_test_simulation.html">Paired Sample t-Test</a> draws the pairs. <a href="additivity_of_variance.html">Additivity of Variance &amp; SS</a> shows why a difference has less variance when the two scores correlate. <a href="mixed_anova_2x2.html">2×2 Mixed ANOVA</a> crosses the within-subjects factor with a group, and <a href="partitioning_sum_of_squares_anova.html">Partitioning Sum of Squares in 1-Way, 2-Way, and 3-Way ANOVA</a> is that split as bricks. <a href="anova_assumptions.html">ANOVA Assumptions</a> includes the case where those repeated scores are not independent.</p>
 </header>
+<div class="demo-tablist" role="tablist" aria-label="Analysis" style="max-width:1520px;margin:12px auto 0">
+  <button type="button" class="demo-tab" role="tab" data-mode="ttest" id="btn-mode-ttest" aria-selected="true" tabindex="0">Paired t-test (two times)</button>
+  <button type="button" class="demo-tab" role="tab" data-mode="anova" id="btn-mode-anova" aria-selected="false" tabindex="-1">Repeated-measures ANOVA (three times)</button>
+</div>
 
 <main class="main-container">
   <section class="control-bar" data-teach="essential">
@@ -1073,9 +1064,15 @@
     });
   }
 
-  document.querySelectorAll('.mode-btn').forEach(btn => {
+  const modeTabs = document.querySelectorAll('.demo-tablist .demo-tab');
+  modeTabs.forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+      modeTabs.forEach(b => {
+        b.setAttribute('aria-selected', 'false');
+        b.tabIndex = -1;
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.tabIndex = 0;
       state.mode = btn.getAttribute('data-mode');
       document.getElementById('card-math-ttest').style.borderColor = state.mode === 'ttest' ? 'var(--col-diff)' : 'var(--border)';
       if (state.mode === 'ttest') { 
@@ -1083,7 +1080,7 @@
         document.querySelector('.toggle-pill[data-overlay="diff"]').classList.add('active'); 
         document.querySelector('.toggle-pill[data-overlay="diff"] input').checked = true; 
       }
-      updateAll();
+      requestAnimationFrame(() => updateAll());
     });
   });
 

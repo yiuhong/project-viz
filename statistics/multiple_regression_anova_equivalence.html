@@ -669,6 +669,11 @@
         padding-right: max(8px, env(safe-area-inset-right, 0px));
       }
 
+      header > .demo-header {
+        grid-column: 1 / -1;
+        padding: 0.4rem 0.55rem;
+      }
+
       .brand {
         grid-area: brand;
         flex: initial;
@@ -827,9 +832,11 @@
   <!-- TOP NAVIGATION BAR (4 CORE STAGES) -->
   <header>
     <div class="demo-topbar"></div>
+    <div class="demo-header" style="flex:1 1 100%; padding:0.7rem 0.9rem">
     <h1 class="brand">Multiple Regression and ANOVA Equivalence</h1>
-<p data-teach="detail" style="flex:0 0 100%; width:100%; margin:2px 0 6px; font-size:13px; line-height:1.45">Regression and ANOVA are one linear model. This walkthrough changes the predictors, from two continuous variables, through ANCOVA, and a 2×2 ANOVA, to a one-way ANOVA written with dummy codes.</p>
-<p class="note" data-teach="detail" style="flex:0 0 100%; width:100%; margin:2px 0 6px; font-size:13px; line-height:1.45"><a href="multiple_regression_sst_ssm_sse.html" style="color:inherit;text-decoration:underline">Multiple Regression</a> is the two-predictor plane this walkthrough starts from. <a href="two_way_anova.html" style="color:inherit;text-decoration:underline">Two-Way ANOVA</a> is the 2×2 at the third stage, and <a href="t_test_to_anova.html" style="color:inherit;text-decoration:underline">From t-Test to ANOVA</a> is the one-way the dummy codes reach. <a href="geometric_anova_regression.html" style="color:inherit;text-decoration:underline">Geometric ANOVA Regression</a> draws those designs as fitted surfaces.</p>
+<p data-teach="detail">Regression and ANOVA are one linear model. This walkthrough changes the predictors, from two continuous variables, through ANCOVA, and a 2×2 ANOVA, to a one-way ANOVA written with dummy codes.</p>
+<p class="note" data-teach="detail"><a href="multiple_regression_sst_ssm_sse.html">Multiple Regression</a> is the two-predictor plane this walkthrough starts from. <a href="two_way_anova.html">Two-Way ANOVA</a> is the 2×2 at the third stage, and <a href="t_test_to_anova.html">From t-Test to ANOVA</a> is the one-way the dummy codes reach. <a href="geometric_anova_regression.html">Geometric ANOVA Regression</a> draws those designs as fitted surfaces.</p>
+    </div>
 
     <div class="stepper">
       <button class="step-btn active" onclick="setPage(1)" id="step-1">

@@ -550,7 +550,6 @@
                         tooltip.style("opacity", 0);
                     })
                     .on("mousemove touchmove", function(event) {
-                        event.preventDefault();
                         if(!currentSampleData || currentSampleData.length === 0 || !currentNormalData || currentNormalData.length === 0) return;
                         
                         // Support for touch devices

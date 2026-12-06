@@ -277,7 +277,8 @@
     }
 
     .fold-body .katex-display {
-      overflow-x: auto;
+      overflow-x: clip;
+      max-width: 100%;
       margin: 0.35em 0;
     }
 
@@ -295,7 +296,7 @@
       <a class="demo-back" href="../index.html">← Project Viz</a>
     </div>
 
-    <header class="page-head">
+    <header class="page-head demo-header">
       <h1>PMF, PDF, and CDF</h1>
       <p class="lede" data-teach="detail">A bar’s height is the probability of that outcome. On a density, the height is probability per unit length: the probability is the area, and the height can pass 1. The lower curve is the probability to the left of x. For a discrete outcome that curve steps, and the step equals the bar.</p>
       <p class="note" data-teach="detail"><a href="building_normal_distribution.html">Building the Normal Distribution</a> constructs the smooth curve. <a href="binomial_bernoulli.html">Binomial Distribution &amp; Bernoulli Process</a> is the coin-count on its own. <a href="galton_board.html">Galton Board</a> piles counts into a normal shape. <a href="probability_distributions_map.html">Probability Distributions Map</a> places the bar and the curve among their neighbors.</p>

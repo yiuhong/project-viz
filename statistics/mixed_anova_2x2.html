@@ -825,7 +825,7 @@
         justify-content: flex-start;
       }
       .se-selector { flex-wrap: wrap; }
-      .section-card { max-width: 100%; overflow-x: auto; }
+      .section-card { max-width: 100%; overflow-x: clip; }
     }
 
     /* Trial Teach on this page only. The how-to is Learn.
@@ -901,19 +901,10 @@
   <p data-teach="detail">Lens 3 splits the picture into midpoints and pre-to-post changes.</p>
 <p class="note" data-teach="detail" style="margin:0.45rem 0 0"><a href="two_way_anova.html" style="color:inherit;text-decoration:underline">Two-Way ANOVA</a> keeps both factors between subjects. <a href="paired_t_to_rm_anova.html" style="color:inherit;text-decoration:underline">From Paired t-Test to RM-ANOVA</a> is the within-subjects correlation without a group factor. <a href="partitioning_sum_of_squares_anova.html" style="color:inherit;text-decoration:underline">Partitioning Sum of Squares in 1-Way, 2-Way, and 3-Way ANOVA</a> splits the mixed design into bricks. <a href="geometric_anova_regression.html" style="color:inherit;text-decoration:underline">Geometric ANOVA Regression</a> nests each person’s line in the two groups.</p>
 </header>
-<div class="lens-switcher" id="lens-switcher">
-    <button class="lens-btn" id="lens-1" onclick="setLens(1)">
-      <span class="lens-dot" style="background: var(--grey-line);"></span>
-      Lens 1: One-Way RM-ANOVA (Ignore Groups)
-    </button>
-    <button class="lens-btn active" id="lens-2" onclick="setLens(2)">
-      <span class="lens-dot" style="background: var(--blue);"></span>
-      Lens 2: Full 2×2 Mixed ANOVA (Split Errors!)
-    </button>
-    <button class="lens-btn" id="lens-3" onclick="setLens(3)">
-      <span class="lens-dot" style="background: var(--purple);"></span>
-      Lens 3: Secret Identity (2 Simple <span class="math">t</span>-Tests: Midpoints vs. Δ)
-    </button>
+<div class="demo-tablist" id="lens-switcher" role="tablist" aria-label="Lens">
+    <button type="button" class="demo-tab" role="tab" id="lens-1" aria-selected="false" tabindex="-1" onclick="setLens(1)">Lens 1: One-way repeated-measures (ignore groups)</button>
+    <button type="button" class="demo-tab" role="tab" id="lens-2" aria-selected="true" tabindex="0" onclick="setLens(2)">Lens 2: Full 2×2 mixed ANOVA</button>
+    <button type="button" class="demo-tab" role="tab" id="lens-3" aria-selected="false" tabindex="-1" onclick="setLens(3)">Lens 3: Midpoints and pre-to-post changes</button>
   </div>
 
 <!-- MAIN 3-COLUMN WORKSPACE -->
@@ -986,7 +977,7 @@
     <!-- C. 4 ONE-CLICK PRESETS -->
     <div class="section-card" style="flex:1; justify-content:space-between;">
       <div class="section-header">
-        <span>C. Pedagogical Scenario Presets</span>
+        <span>Scenarios</span>
         <span style="font-size:9.5px; color:var(--blue);">Click to Sculpt</span>
       </div>
 
@@ -1040,7 +1031,7 @@
 
     <div class="canvas-wrap">
       <div class="callout-banner" id="canvas-callout" data-teach="detail">
-        <b>Preset 1 — Baseline Noise Trap:</b> Notice how massive Between-Subject baseline variation creates overlapping Between-Subject SE bars, yet because every Treatment subject slopes steeper than Control, the Within-Subjects Interaction test is highly significant!
+        <b>Scenario 1 — Baseline Noise Trap:</b> Notice how massive Between-Subject baseline variation creates overlapping Between-Subject SE bars, yet because every Treatment subject slopes steeper than Control, the Within-Subjects Interaction test is highly significant!
       </div>
       <svg id="traj-svg" viewBox="0 0 720 470" preserveAspectRatio="xMidYMid meet" data-teach="essential"></svg>
     </div>
@@ -1927,11 +1918,14 @@
   function setLens(lensNum) {
     state.lens = lensNum;
     [1, 2, 3].forEach(n => {
-      document.getElementById(`lens-${n}`).classList.toggle('active', n === lensNum);
+      const tab = document.getElementById(`lens-${n}`);
+      const on = n === lensNum;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
     });
     const ahaCard = document.getElementById('aha-widget');
     ahaCard.style.boxShadow = lensNum === 3 ? '0 0 16px rgba(192,132,252,0.45)' : 'none';
-    updateAll();
+    requestAnimationFrame(() => updateAll());
   }
 
   function setSEMode(mode) {
@@ -2012,7 +2006,7 @@
       state.sigmaB    = 13.5;
       state.sigmaW    = 1.8;
       setSEMode('between');
-      callout.innerHTML = `<b>Preset 1 — Baseline Noise Trap:</b> Huge Between-Subject baseline spread (<span class="math">σ</span><sub>B</sub> = 13.5) produces massive overlapping Between-Subject SE bars. Switch to <b>Within-Subject SE</b> below to see why the Interaction is highly significant (<span class="math">p</span> &lt; .01)!`;
+      callout.innerHTML = `<b>Scenario 1 — Baseline Noise Trap:</b> Huge Between-Subject baseline spread (<span class="math">σ</span><sub>B</sub> = 13.5) produces massive overlapping Between-Subject SE bars. Switch to <b>Within-Subject SE</b> below to see why the Interaction is highly significant (<span class="math">p</span> &lt; .01)!`;
     } else if (num === 2) {
       state.grandMean = 50;
       state.groupEff  = 0.0;
@@ -2020,7 +2014,7 @@
       state.intEff    = 20.0;
       state.sigmaB    = 5.0;
       state.sigmaW    = 2.0;
-      callout.innerHTML = `<b>Preset 2 — Pure Crossover ("X" Shape):</b> Group A drops by 10 while Group B rises by 10. Their midpoints are equal (<span class="math">SS</span><sub>Group</sub> = 0) and average Pre equals average Post (<span class="math">SS</span><sub>Time</sub> = 0), while <span class="math">SS</span><sub>Interaction</sub> captures 100% of the signal!`;
+      callout.innerHTML = `<b>Scenario 2 — Pure Crossover ("X" Shape):</b> Group A drops by 10 while Group B rises by 10. Their midpoints are equal (<span class="math">SS</span><sub>Group</sub> = 0) and average Pre equals average Post (<span class="math">SS</span><sub>Time</sub> = 0), while <span class="math">SS</span><sub>Interaction</sub> captures 100% of the signal!`;
     } else if (num === 3) {
       state.grandMean = 50;
       state.groupEff  = 14.0;
@@ -2028,7 +2022,7 @@
       state.intEff    = 0.0;
       state.sigmaB    = 5.5;
       state.sigmaW    = 2.0;
-      callout.innerHTML = `<b>Preset 3 — Parallel Improvements:</b> Both Group and Time main effects are strongly significant, yet because both groups improve at the exact same slope (<span class="overline">Δ</span><sub>A</sub> = <span class="overline">Δ</span><sub>B</sub> = +12), the Group × Time interaction is exactly zero (<span class="math">F</span><sub>Int</sub> = 0)!`;
+      callout.innerHTML = `<b>Scenario 3 — Parallel Improvements:</b> Both Group and Time main effects are strongly significant, yet because both groups improve at the exact same slope (<span class="overline">Δ</span><sub>A</sub> = <span class="overline">Δ</span><sub>B</sub> = +12), the Group × Time interaction is exactly zero (<span class="math">F</span><sub>Int</sub> = 0)!`;
     } else if (num === 4) {
       state.grandMean = 51;
       state.groupEff  = 12.0;
@@ -2036,7 +2030,7 @@
       state.intEff    = 20.0;
       state.sigmaB    = 6.0;
       state.sigmaW    = 2.5;
-      callout.innerHTML = `<b>Preset 4 — Classic Clinical Trial:</b> Groups start nearly equal at Pre, and only Treatment shoots up at Post. Notice why a 2×2 trial with divergence at Post naturally produces <b>both</b> main effects AND a significant Group × Time interaction!`;
+      callout.innerHTML = `<b>Scenario 4 — Classic Clinical Trial:</b> Groups start nearly equal at Pre, and only Treatment shoots up at Post. Notice why a 2×2 trial with divergence at Post naturally produces <b>both</b> main effects AND a significant Group × Time interaction!`;
     }
 
     updateAll();
@@ -2087,7 +2081,7 @@
   svg.addEventListener('pointerup', endNodeDrag);
   svg.addEventListener('pointercancel', endNodeDrag);
 
-  // Initialize with Preset 1 (Baseline Noise Trap)
+  // Initialize with Scenario 1 (Baseline Noise Trap)
   applyPreset(1);
 </script>
   </div>

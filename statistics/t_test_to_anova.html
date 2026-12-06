@@ -489,7 +489,7 @@
             document.getElementById('out-mdiff').textContent = fmtDec(meanDiff);
             document.getElementById('out-pooled-var').textContent = fmtDec(pooledVar);
             document.getElementById('out-se').textContent = fmtDec(standardError);
-            document.getElementById('out-tstat').textContent = fmtDec(tStat);
+            document.getElementById('out-tstat').textContent = 't(' + dfW + ') = ' + fmtDec(tStat);
             document.getElementById('out-tdf').textContent = dfW;
             if(document.getElementById('out-tdf-sub')) {
                 document.getElementById('out-tdf-sub').textContent = dfW;
@@ -505,7 +505,7 @@
             
             document.getElementById('out-msb').textContent = fmtDec(msB);
             document.getElementById('out-msw').textContent = fmtDec(msW);
-            document.getElementById('out-fstat').textContent = fmtDec(fRatio);
+            document.getElementById('out-fstat').textContent = 'F(' + dfB + ', ' + dfW + ') = ' + fmtDec(fRatio);
             document.getElementById('out-pval').textContent = fmtP(pVal);
 
             // Middle Panel Updates
