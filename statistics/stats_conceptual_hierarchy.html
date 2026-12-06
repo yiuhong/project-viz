@@ -74,13 +74,43 @@
       font-weight: 700;
       font-size: 0.75rem;
     }
+    .page-column {
+      width: min(1600px, 100%);
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 16px;
+      padding-right: 16px;
+      box-sizing: border-box;
+    }
+    .page-column > .demo-header {
+      margin: 16px 0 0;
+      max-width: none;
+    }
+    .page-column > .demo-tablist {
+      margin: 16px 0 0;
+      overflow: visible;
+      max-width: none;
+    }
+    .page-column > .demo-tablist .demo-tab {
+      max-width: 100%;
+      min-width: 0;
+    }
     .demo-toolbar-row {
-      max-width: 1600px;
-      margin: 12px auto 0;
+      max-width: none;
+      margin: 16px 0 0;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+    main.hierarchy-main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 16px;
+    }
+    main.hierarchy-main > .level-row {
+      gap: 16px;
     }
     body.demo-page .demo-header { padding: 1.05rem 1.25rem; border-radius: 4px; border: 1px solid #000; }
     body.demo-page section.demo-card {
@@ -89,7 +119,10 @@
       border-radius: 4px !important;
       box-shadow: none !important;
     }
-    body.demo-page button {
+    /* Action buttons stay white pills. Section tabs and the shared
+       Teach/Learn switch keep the shared sheets, so a selected tab
+       or the selected Teach/Learn name is not forced white. */
+    body.demo-page button:not(.demo-tab):not(.demo-embed):not([data-viz-teach-choice]) {
       background: #fff !important;
       color: #000 !important;
       border: 1px solid #000 !important;
@@ -97,12 +130,16 @@
       box-shadow: none !important;
       font-weight: 700 !important;
     }
-    body.demo-page button[class*="bg-indigo"],
-    body.demo-page button[class*="bg-amber"] {
+    body.demo-page button:not(.demo-tab):not(.demo-embed):not([data-viz-teach-choice])[class*="bg-indigo"],
+    body.demo-page button:not(.demo-tab):not(.demo-embed):not([data-viz-teach-choice])[class*="bg-amber"] {
       background: #000 !important;
       color: #fff !important;
     }
     #distributionChart, .demo-page canvas { background: #fff; }
+    #processCanvas,
+    #distributionChart {
+      touch-action: pan-y;
+    }
     input[type="range"] { accent-color: #000; }
     @keyframes rvFlash {
       0% { outline: 3px solid var(--viz-group-b); }
@@ -122,8 +159,9 @@
     <a class="demo-back" href="../index.html">← Project Viz</a>
   </div>
 
+  <div class="page-column">
   <!-- Top Header & Mode Switcher -->
-  <header class="demo-header max-w-[1600px] mx-auto mt-4">
+  <header class="demo-header">
     <div class="flex items-center gap-3">
       <span class="level-mark">0→4</span>
       <div>
@@ -134,19 +172,11 @@
       </div>
     </div>
   </header>
-  <div class="demo-toolbar-row">
-        
-        <!-- Mode Segmented Control -->
-        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
-          <button id="modeWalkBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm">
-            Mode A: 1D Random Walk (CLT)
-          </button>
-          <button id="modeCoinBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200">
-            Mode B: Bernoulli Trials (Binomial)
-          </button>
-        </div>
-
-        <div class="h-6 w-[1px] bg-slate-800 hidden sm:block"></div>
+  <div class="demo-tablist" role="tablist" aria-label="View" data-teach="essential">
+    <button type="button" class="demo-tab" role="tab" id="modeWalkBtn" data-mode="walk" aria-selected="true" aria-controls="hierarchy" tabindex="0">Mode A: 1D Random Walk (CLT)</button>
+    <button type="button" class="demo-tab" role="tab" id="modeCoinBtn" data-mode="coin" aria-selected="false" aria-controls="hierarchy" tabindex="-1">Mode B: Bernoulli Trials (Binomial)</button>
+  </div>
+  <div class="demo-toolbar-row" data-teach="essential">
 
         <!-- Execution Control Bar -->
         <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl p-1.5">
@@ -181,12 +211,13 @@
         </div>
 
   </div>
+  </div>
 
   <!-- Main 5-Level Dashboard Grid -->
-  <main class="max-w-[1600px] mx-auto px-4 lg:px-8 pt-6 space-y-6">
+  <main id="hierarchy" class="page-column hierarchy-main" role="tabpanel" aria-labelledby="modeWalkBtn">
 
     <!-- TOP ROW: Level 0 (Parameters) -> Level 1 (Process) -> Level 2 (Random Variable) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <div class="level-row grid grid-cols-1 lg:grid-cols-12 items-stretch">
 
       <!-- LEVEL 0: PARAMETERS (INDIGO ACCENT) -->
       <section class="demo-card lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden shadow-xl">
@@ -206,7 +237,7 @@
           </p>
 
           <!-- Interactive Parameter Sliders -->
-          <div class="mt-5 space-y-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+          <div class="mt-5 space-y-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80" data-teach="essential">
             <!-- N Slider -->
             <div>
               <div class="flex justify-between items-center text-xs mb-1.5">
@@ -365,7 +396,7 @@
             <span class="font-semibold uppercase tracking-wider">Recent Realizations $\{x_i\}$</span>
             <span id="rvSupportLabel" class="font-mono-num text-emerald-400">Support: [-50, 50]</span>
           </div>
-          <div id="recentRealizationsList" class="flex items-center gap-1.5 overflow-x-auto py-1 min-h-[32px]">
+          <div id="recentRealizationsList" class="flex flex-wrap items-center gap-1.5 py-1 min-h-[32px]">
             <span class="text-xs text-slate-600 font-mono-num italic">No observations recorded yet</span>
           </div>
         </div>
@@ -374,7 +405,7 @@
     </div>
 
     <!-- BOTTOM ROW: Level 3 (Distribution) -> Level 4 (Statistics & Inference) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <div class="level-row grid grid-cols-1 lg:grid-cols-12 items-stretch">
 
       <!-- LEVEL 3: THE DISTRIBUTION (AMBER / VIOLET ACCENTS) -->
       <section class="demo-card lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden shadow-xl">
@@ -1549,16 +1580,18 @@
         resizeAndRenderProcessCanvas();
       }
 
-      function switchSimulationMode(newMode) {
-        if (state.mode === newMode) return;
-        state.mode = newMode;
+      function syncModeTabs() {
+        const walk = state.mode === 'walk';
+        dom.modeWalkBtn.setAttribute('aria-selected', walk ? 'true' : 'false');
+        dom.modeCoinBtn.setAttribute('aria-selected', walk ? 'false' : 'true');
+        dom.modeWalkBtn.tabIndex = walk ? 0 : -1;
+        dom.modeCoinBtn.tabIndex = walk ? -1 : 0;
+        const panel = document.getElementById('hierarchy');
+        if (panel) panel.setAttribute('aria-labelledby', walk ? 'modeWalkBtn' : 'modeCoinBtn');
+      }
 
-        if (newMode === 'walk') {
-          dom.modeWalkBtn.className =
-            'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm';
-          dom.modeCoinBtn.className =
-            'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
-
+      function applyModeRange(mode) {
+        if (mode === 'walk') {
           dom.paramNSlider.min = '10';
           dom.paramNSlider.max = '200';
           dom.paramNSlider.step = '2';
@@ -1568,11 +1601,6 @@
           dom.paramNMid.textContent = '100';
           dom.paramNMax.textContent = '200';
         } else {
-          dom.modeCoinBtn.className =
-            'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm';
-          dom.modeWalkBtn.className =
-            'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
-
           dom.paramNSlider.min = '5';
           dom.paramNSlider.max = '100';
           dom.paramNSlider.step = '1';
@@ -1582,15 +1610,38 @@
           dom.paramNMid.textContent = '50';
           dom.paramNMax.textContent = '100';
         }
+      }
 
-        resetSimulationHistory();
+      function switchSimulationMode(newMode) {
+        if (state.mode === newMode) return;
+        state.mode = newMode;
+        syncModeTabs();
+        applyModeRange(newMode);
+        window.requestAnimationFrame(function () {
+          resetSimulationHistory();
+        });
       }
 
       // =========================================================================
       // 11. EVENT LISTENERS & INITIALIZATION
       // =========================================================================
-      dom.modeWalkBtn.addEventListener('click', () => switchSimulationMode('walk'));
-      dom.modeCoinBtn.addEventListener('click', () => switchSimulationMode('coin'));
+      const modeTabs = document.querySelectorAll('.demo-tablist .demo-tab');
+      modeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => switchSimulationMode(tab.getAttribute('data-mode')));
+        tab.addEventListener('keydown', (event) => {
+          const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          const list = Array.prototype.slice.call(modeTabs);
+          let index = list.indexOf(tab);
+          if (event.key === 'Home') index = 0;
+          else if (event.key === 'End') index = list.length - 1;
+          else if (event.key === 'ArrowRight') index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          list[index].focus();
+          switchSimulationMode(list[index].getAttribute('data-mode'));
+        });
+      });
 
       dom.paramNSlider.addEventListener('input', (e) => {
         state.N = parseInt(e.target.value, 10);
@@ -1633,6 +1684,22 @@
       window.addEventListener('resize', () => {
         resizeAndRenderProcessCanvas();
       });
+
+      if (window.ResizeObserver) {
+        const canvasHost = dom.processCanvas.parentElement;
+        let canvasW = 0;
+        let canvasH = 0;
+        const canvasObserver = new ResizeObserver(() => {
+          const rect = dom.processCanvas.getBoundingClientRect();
+          const w = Math.floor(rect.width);
+          const h = Math.floor(rect.height);
+          if (w === canvasW && h === canvasH) return;
+          canvasW = w;
+          canvasH = h;
+          resizeAndRenderProcessCanvas();
+        });
+        canvasObserver.observe(canvasHost);
+      }
 
       // Boot sequence
       window.addEventListener('DOMContentLoaded', () => {
