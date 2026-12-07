@@ -105,38 +105,6 @@
             stroke-width: 0;
         }
 
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        button {
-            padding: 0.55em 1.1em;
-            border: 1px solid #000000;
-            border-radius: 3em;
-            background-color: #ffffff;
-            color: #000000;
-            font-family: var(--demo-font);
-            font-weight: bold;
-            font-size: 0.82rem;
-            cursor: pointer;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-
-        button:hover {
-            background-color: #000000;
-            color: #ffffff;
-        }
-
-        button.active {
-            background-color: #000000;
-            color: #ffffff;
-            border-color: #000000;
-        }
-
         .chart-container {
             position: relative;
             width: 100%;
@@ -215,12 +183,12 @@
         <span class="text-slate-600 font-medium text-sm">Standardized Data</span>
     </div>
 
-    <div class="btn-group">
-        <button id="btn-normal" class="active" onclick="updateData('normal')">Normal Distribution</button>
-        <button id="btn-pos-skew" onclick="updateData('pos-skew')">Positively Skewed (Right-tailed)</button>
-        <button id="btn-neg-skew" onclick="updateData('neg-skew')">Negatively Skewed (Left-tailed)</button>
-        <button id="btn-heavy-tails" onclick="updateData('heavy-tails')">Heavy Tails</button>
-        <button id="btn-light-tails" onclick="updateData('light-tails')">Light Tails</button>
+    <div class="demo-chip-group mb-4" role="group" aria-label="Shape">
+        <button type="button" id="btn-normal" class="demo-chip is-active" aria-pressed="true" onclick="updateData('normal')">Normal Distribution</button>
+        <button type="button" id="btn-pos-skew" class="demo-chip" aria-pressed="false" onclick="updateData('pos-skew')">Positively Skewed (Right-tailed)</button>
+        <button type="button" id="btn-neg-skew" class="demo-chip" aria-pressed="false" onclick="updateData('neg-skew')">Negatively Skewed (Left-tailed)</button>
+        <button type="button" id="btn-heavy-tails" class="demo-chip" aria-pressed="false" onclick="updateData('heavy-tails')">Heavy Tails</button>
+        <button type="button" id="btn-light-tails" class="demo-chip" aria-pressed="false" onclick="updateData('light-tails')">Light Tails</button>
     </div>
 
     <div class="chart-container" id="chart-div" data-teach="essential">
@@ -620,8 +588,11 @@
 
     function updateDescriptions(type) {
         currentType = type;
-        document.querySelectorAll('.btn-group button').forEach(btn => btn.classList.remove('active'));
-        document.getElementById(`btn-${type}`).classList.add('active');
+        document.querySelectorAll('.demo-chip-group .demo-chip').forEach(btn => {
+            const on = btn.id === `btn-${type}`;
+            btn.classList.toggle('is-active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
 
         const descEl = document.getElementById('dynamic-description');
         switch(type) {

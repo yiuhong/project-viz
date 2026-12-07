@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Q-Q Plot (`statistics/q_q_plot.html`) paints its shape controls as standard chips (`.demo-chip` in a `.demo-chip-group`), with `is-active` and `aria-pressed`. Those chips use the shared type: 0.82rem, bold, letter-spacing 0.01em, line-height 1.35, and padding 0.55em 1.1em. A selected chip stays black with white text on hover and focus. The citation version is unchanged.
+
 - Book view and the draft PDF keep KaTeX fraction bars on content-box, so a border-box reset does not swallow the hairline. The Shapiro–Wilk Key points gloss, and the matching note in Notation and formulas, typeset the ordered score as math. The citation version is unchanged.
 
 - Book view’s contents menu shows each numbered chapter on two lines, breaking after the en dash so the title stays together. Introduction stays one line. The column width and the type size are unchanged. The citation version is unchanged.
