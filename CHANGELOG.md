@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The catalog card and the share text for PMF, PDF, and CDF (`statistics/pmf_pdf_cdf.html`) now use this wording: “A bar’s height is the probability of that outcome. On a density, the height is probability per unit length: the probability is the area, and the height can pass 1. The lower curve is the probability to the left of x. For a discrete outcome that curve steps, and the step equals the bar.” The citation version is unchanged.
+
 - PMF, PDF, and CDF (`statistics/pmf_pdf_cdf.html`) switches Discrete (PMF), Continuous (PDF), and Bridge (Bin Morph) on the standard section tabs (`.demo-tablist` / `.demo-tab`). A tab change redraws on the next frame. The note is split by view, with the heading Bars and the step on Discrete (PMF), Area under the density on Continuous (PDF), and From bars to a density on Bridge (Bin Morph). Only that view’s note is shown. Each view has a References panel for the sources already used in that note. Those bibliographic parentheticals leave the teaching prose. The note and the References panel stay in Learn and hide in Teach. Hide CDF stays a chip. The citation version is unchanged.
 
 - On Multiple Regression and ANOVA Equivalence (`statistics/multiple_regression_anova_equivalence.html`), the Controls / Model / Fit switch and the four-stage sequence both use the standard section tabs (`.demo-tablist` / `.demo-tab`). A tab change redraws on the next frame. The Show description / Hide description buttons are gone. The step text shows in Learn and hides in Teach. The citation version is unchanged.
