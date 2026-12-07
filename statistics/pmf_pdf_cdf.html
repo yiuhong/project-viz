@@ -88,7 +88,8 @@
 
     .controls,
     .figure-card,
-    .fold {
+    .fold,
+    .refs {
       padding: 8px 10px 10px;
     }
 
@@ -273,10 +274,32 @@
       pointer-events: all;
     }
 
-    .fold {
+    .fold,
+    .refs {
       margin-top: 0;
       max-height: none;
       overflow: visible;
+    }
+
+    .refs h2 {
+      font-size: 1rem;
+      margin: 0 0 8px;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 8px;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
     }
 
     .fold summary {
@@ -439,24 +462,53 @@
         </div>
       </figure>
 
-      <details class="fold demo-card" id="math-fold" data-teach="detail">
-        <summary>Bars, area, and the step</summary>
-        <div class="fold-body" id="fold-discrete" data-fold="discrete">
-          <p>A fair die puts probability $1/6$ on each face. That number is the probability of the single outcome (Grinstead and Snell, <em>Introduction to Probability</em>, American Mathematical Society, Example 1.8, p. 20). The binomial bar is the probability of $k$ successes in $n$ trials,</p>
+      <details class="fold demo-card" id="fold-discrete" data-fold="discrete" data-teach="detail">
+        <summary>Bars and the step</summary>
+        <div class="fold-body">
+          <p>A fair die puts probability $1/6$ on each face. That number is the probability of the single outcome. The binomial bar is the probability of $k$ successes in $n$ trials,</p>
           <p>$$p(k)=\binom{n}{k}p^{k}(1-p)^{n-k},$$</p>
-          <p>for $k = 0, 1, \ldots, n$ (Chan, <em>Introduction to Probability for Data Science</em>, 2nd ed., Michigan Publishing, 2026, Definition 3.9).</p>
-          <p>The CDF is $F(x) = P(X \le x)$ (Grinstead and Snell, Definition 2.2, p. 61). For the die and the binomial it is a staircase. The gap at a jump is the probability at that point, so the jump has the same height as the bar. Each step is drawn with a filled dot on the left and an open dot on the right, because the definition uses $\le$. Chan calls that right-continuity (2026, §3.3 and Theorem 4.3).</p>
-        </div>
-        <div class="fold-body" id="fold-continuous" data-fold="continuous" hidden>
-          <p>A density is defined by area,</p>
-          <p>$$P(a \le X \le b) = \int_a^b f(x)\,dx$$</p>
-          <p>(Grinstead and Snell, Definition 2.1, p. 59). The height $f(x)$ is probability per unit length. On p. 60 they note that a density can already exceed 1; in their dart example $f(3/4) = 3/2$. A continuous uniform on $[a, b]$ has height $1/(b-a)$ (Chan, 2026, Definition 4.11). He draws Uniform$(0.2, 0.6)$, height $2.5$, and says a height above 1 is still a density. The button on this page uses the same rule on $[0, 0.5]$: the height is 2, and $0.5 \times 2 = 1$. A point has no width, so its probability is 0 (Grinstead and Snell, p. 60). Squeezing the handles together is that limit.</p>
-          <p>The normal curve is the Gaussian density with mean $\mu$ and standard deviation $\sigma$ (Chan, 2026, Definition 4.13). He also notes that a very small $\sigma$ can push that height above 1 while the area stays 1. The lower curve is the area to the left of $x$, which is why it tracks the shading.</p>
-        </div>
-        <div class="fold-body" id="fold-bridge" data-fold="bridge" hidden>
-          <p>The bridge draws a standard normal, $N(0, 1)$, on $[-4, 4]$. Bar height is probability per unit width, so the areas add to 1 and the outline can meet the density. Grinstead and Snell (pp. 58–60) build the bar graph that way: the area estimates the probability, the height estimates the density, and a slice of width $dx$ has probability about $f(x)\,dx$, which goes to 0 as $dx$ goes to 0. Chan (2026, §4.1) describes the density as that histogram taken to an infinitesimal bin. Narrower bins shrink each bar’s probability. The height stays with the curve.</p>
+          <p>for $k = 0, 1, \ldots, n$.</p>
+          <p>The CDF is $F(x) = P(X \le x)$. For the die and the binomial it is a staircase. The gap at a jump is the probability at that point, so the jump has the same height as the bar. Each step is drawn with a filled dot on the left and an open dot on the right, because the definition uses $\le$. Chan calls that right-continuity.</p>
         </div>
       </details>
+      <section class="refs demo-card" data-fold="discrete" data-teach="detail" aria-labelledby="refs-h-discrete">
+        <h2 id="refs-h-discrete">References</h2>
+        <ul class="ref-list">
+          <li>Grinstead &amp; Snell. <em>Introduction to probability</em>. American Mathematical Society. Example 1.8, p. 20; Definition 2.2, p. 61.</li>
+          <li>Chan. (2026). <em>Introduction to probability for data science</em> (2nd ed.). Michigan Publishing. Definition 3.9; §3.3; Theorem 4.3.</li>
+        </ul>
+      </section>
+
+      <details class="fold demo-card" id="fold-continuous" data-fold="continuous" data-teach="detail" hidden>
+        <summary>Area under the density</summary>
+        <div class="fold-body">
+          <p>A density is defined by area,</p>
+          <p>$$P(a \le X \le b) = \int_a^b f(x)\,dx$$</p>
+          <p>The height $f(x)$ is probability per unit length. On p. 60 Grinstead and Snell note that a density can already exceed 1; in their dart example $f(3/4) = 3/2$. A continuous uniform on $[a, b]$ has height $1/(b-a)$. Chan draws Uniform$(0.2, 0.6)$, height $2.5$, and says a height above 1 is still a density. The button on this page uses the same rule on $[0, 0.5]$: the height is 2, and $0.5 \times 2 = 1$. A point has no width, so its probability is 0. Squeezing the handles together is that limit.</p>
+          <p>The normal curve is the Gaussian density with mean $\mu$ and standard deviation $\sigma$. Chan also notes that a very small $\sigma$ can push that height above 1 while the area stays 1. The lower curve is the area to the left of $x$, which is why it tracks the shading.</p>
+        </div>
+      </details>
+      <section class="refs demo-card" data-fold="continuous" data-teach="detail" aria-labelledby="refs-h-continuous" hidden>
+        <h2 id="refs-h-continuous">References</h2>
+        <ul class="ref-list">
+          <li>Grinstead &amp; Snell. <em>Introduction to probability</em>. American Mathematical Society. Definition 2.1, p. 59; p. 60.</li>
+          <li>Chan. (2026). <em>Introduction to probability for data science</em> (2nd ed.). Michigan Publishing. Definition 4.11; Definition 4.13.</li>
+        </ul>
+      </section>
+
+      <details class="fold demo-card" id="fold-bridge" data-fold="bridge" data-teach="detail" hidden>
+        <summary>From bars to a density</summary>
+        <div class="fold-body">
+          <p>The bridge draws a standard normal, $N(0, 1)$, on $[-4, 4]$. Bar height is probability per unit width, so the areas add to 1 and the outline can meet the density. Grinstead and Snell build the bar graph that way: the area estimates the probability, the height estimates the density, and a slice of width $dx$ has probability about $f(x)\,dx$, which goes to 0 as $dx$ goes to 0. Chan describes the density as that histogram taken to an infinitesimal bin. Narrower bins shrink each bar’s probability. The height stays with the curve.</p>
+        </div>
+      </details>
+      <section class="refs demo-card" data-fold="bridge" data-teach="detail" aria-labelledby="refs-h-bridge" hidden>
+        <h2 id="refs-h-bridge">References</h2>
+        <ul class="ref-list">
+          <li>Grinstead &amp; Snell. <em>Introduction to probability</em>. American Mathematical Society. pp. 58–60.</li>
+          <li>Chan. (2026). <em>Introduction to probability for data science</em> (2nd ed.). Michigan Publishing. §4.1.</li>
+        </ul>
+      </section>
     </div>
   </div>
 
@@ -1827,12 +1879,14 @@
       svg.addEventListener("pointerleave", onPointerLeave);
 
       resetEmpirical();
-      renderMathInElement(document.getElementById("math-fold"), {
-        delimiters: [
-          { left: "$$", right: "$$", display: true },
-          { left: "$", right: "$", display: false }
-        ],
-        throwOnError: false
+      document.querySelectorAll(".fold").forEach(function (node) {
+        renderMathInElement(node, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
       });
       render();
 
