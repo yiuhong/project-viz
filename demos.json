@@ -135,7 +135,7 @@
             {
               "href": "statistics/pmf_pdf_cdf.html",
               "title": "PMF, PDF, and CDF",
-              "description": "A bar’s height is the probability of that outcome. On a density, the height is probability per unit length: the probability is the area, and the height can pass 1. The lower curve is the probability to the left of x. For a discrete outcome that curve steps, and the step equals the bar.",
+              "description": "On a PMF, a bar’s height is the probability of that outcome. On a PDF, height is probability density and can pass 1; the probability is the area under the curve. The CDF is the total probability at or to the left of x.",
               "keywords": "PMF PDF CDF probability mass function probability density function cumulative distribution function binomial fair die normal uniform right-continuous step function area",
               "tags": [
                 "Explorer"
