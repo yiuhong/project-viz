@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- PMF, PDF, and CDF (`statistics/pmf_pdf_cdf.html`) switches Discrete (PMF), Continuous (PDF), and Bridge (Bin Morph) on the standard section tabs (`.demo-tablist` / `.demo-tab`). A tab change redraws on the next frame. The note Bars, area, and the step is split by view: discrete bars and the staircase on Discrete (PMF), the density and its area on Continuous (PDF), and the histogram-to-density story on Bridge (Bin Morph). Only the part for the current view is shown. That note stays in Learn and hides in Teach. Hide CDF stays a chip. The citation version is unchanged.
+
 - On Multiple Regression and ANOVA Equivalence (`statistics/multiple_regression_anova_equivalence.html`), the Controls / Model / Fit switch and the four-stage sequence both use the standard section tabs (`.demo-tablist` / `.demo-tab`). A tab change redraws on the next frame. The Show description / Hide description buttons are gone. The step text shows in Learn and hides in Teach. The citation version is unchanged.
 
 - Limitations of summary statistics (`statistics/limitations_of_summary_statistics.html`) switches Datasaurus and Quartet on the standard section tabs. The all-graphs grid view is gone. Panels no longer scroll inside themselves. The citation version is unchanged.
