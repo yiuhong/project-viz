@@ -77,12 +77,19 @@
     .lab {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .page .demo-tablist {
+      margin: 0 0 16px;
+      max-width: 100%;
     }
 
     .controls,
     .figure-card,
-    .fold {
+    .fold,
+    .refs {
       padding: 8px 10px 10px;
     }
 
@@ -255,12 +262,44 @@
       display: block;
       width: 100%;
       height: auto;
-      touch-action: manipulation;
+      max-height: none;
+      overflow: visible;
+      touch-action: pan-y;
       user-select: none;
     }
 
-    .fold {
-      margin-top: 4px;
+    .plot-host svg [data-handle] {
+      touch-action: none;
+      cursor: ew-resize;
+      pointer-events: all;
+    }
+
+    .fold,
+    .refs {
+      margin-top: 0;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .refs h2 {
+      font-size: 1rem;
+      margin: 0 0 8px;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 8px;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
     }
 
     .fold summary {
@@ -302,17 +341,15 @@
       <p class="note" data-teach="detail"><a href="building_normal_distribution.html">Building the Normal Distribution</a> constructs the smooth curve. <a href="binomial_bernoulli.html">Binomial Distribution &amp; Bernoulli Process</a> is the coin-count on its own. <a href="galton_board.html">Galton Board</a> piles counts into a normal shape. <a href="probability_distributions_map.html">Probability Distributions Map</a> places the bar and the curve among their neighbors.</p>
     </header>
 
-    <div class="lab">
+    <div class="demo-tablist" role="tablist" aria-label="View" data-teach="essential">
+      <button type="button" class="demo-tab" role="tab" id="tab-discrete" data-mode="discrete" aria-selected="true" aria-controls="view-panel" tabindex="0">Discrete (PMF)</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-continuous" data-mode="continuous" aria-selected="false" aria-controls="view-panel" tabindex="-1">Continuous (PDF)</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-bridge" data-mode="bridge" aria-selected="false" aria-controls="view-panel" tabindex="-1">Bridge (Bin Morph)</button>
+    </div>
+
+    <div class="lab" id="view-panel" role="tabpanel" aria-labelledby="tab-discrete">
       <div class="controls demo-card" data-teach="essential">
         <p class="howto" id="howto" data-teach="essential">Choose a bar. Drop 50 balls and the shares move toward the theoretical bars.</p>
-        <div class="control-block wide">
-          <span class="control-label" id="mode-label">View</span>
-          <div class="demo-chip-group" role="group" aria-labelledby="mode-label">
-            <button type="button" class="demo-chip is-active" data-mode="discrete" aria-pressed="true">Discrete (PMF)</button>
-            <button type="button" class="demo-chip" data-mode="continuous" aria-pressed="false">Continuous (PDF)</button>
-            <button type="button" class="demo-chip" data-mode="bridge" aria-pressed="false">Bridge (Bin Morph)</button>
-          </div>
-        </div>
         <div class="control-block">
           <span class="control-label" id="cdf-label">Lower curve</span>
           <div class="demo-chip-group" role="group" aria-labelledby="cdf-label">
@@ -424,22 +461,55 @@
           <svg id="plot" role="img" aria-label="Probability chart"></svg>
         </div>
       </figure>
-    </div>
 
-    <details class="fold demo-card" id="math-fold" data-teach="detail">
-      <summary>Bars, area, and the step</summary>
-      <div class="fold-body">
-        <p>A fair die puts probability $1/6$ on each face. That number is the probability of the single outcome (Grinstead and Snell, <em>Introduction to Probability</em>, American Mathematical Society, Example 1.8, p. 20). The binomial bar is the probability of $k$ successes in $n$ trials,</p>
-        <p>$$p(k)=\binom{n}{k}p^{k}(1-p)^{n-k},$$</p>
-        <p>for $k = 0, 1, \ldots, n$ (Chan, <em>Introduction to Probability for Data Science</em>, 2nd ed., Michigan Publishing, 2026, Definition 3.9).</p>
-        <p>The CDF is $F(x) = P(X \le x)$ (Grinstead and Snell, Definition 2.2, p. 61). For the die and the binomial it is a staircase. The gap at a jump is the probability at that point, so the jump has the same height as the bar. Each step is drawn with a filled dot on the left and an open dot on the right, because the definition uses $\le$. Chan calls that right-continuity (2026, §3.3 and Theorem 4.3).</p>
-        <p>A density is defined by area,</p>
-        <p>$$P(a \le X \le b) = \int_a^b f(x)\,dx$$</p>
-        <p>(Grinstead and Snell, Definition 2.1, p. 59). The height $f(x)$ is probability per unit length. On p. 60 they note that a density can already exceed 1; in their dart example $f(3/4) = 3/2$. A continuous uniform on $[a, b]$ has height $1/(b-a)$ (Chan, 2026, Definition 4.11). He draws Uniform$(0.2, 0.6)$, height $2.5$, and says a height above 1 is still a density. The button on this page uses the same rule on $[0, 0.5]$: the height is 2, and $0.5 \times 2 = 1$. A point has no width, so its probability is 0 (Grinstead and Snell, p. 60). Squeezing the handles together is that limit.</p>
-        <p>The normal curve is the Gaussian density with mean $\mu$ and standard deviation $\sigma$ (Chan, 2026, Definition 4.13). He also notes that a very small $\sigma$ can push that height above 1 while the area stays 1. The lower curve is the area to the left of $x$, which is why it tracks the shading.</p>
-        <p>The bridge draws a standard normal, $N(0, 1)$, on $[-4, 4]$. Bar height is probability per unit width, so the areas add to 1 and the outline can meet the density. Grinstead and Snell (pp. 58–60) build the bar graph that way: the area estimates the probability, the height estimates the density, and a slice of width $dx$ has probability about $f(x)\,dx$, which goes to 0 as $dx$ goes to 0. Chan (2026, §4.1) describes the density as that histogram taken to an infinitesimal bin. Narrower bins shrink each bar’s probability. The height stays with the curve.</p>
-      </div>
-    </details>
+      <details class="fold demo-card" id="fold-discrete" data-fold="discrete" data-teach="detail">
+        <summary>Bars and the step</summary>
+        <div class="fold-body">
+          <p>A fair die puts probability $1/6$ on each face. That number is the probability of the single outcome. The binomial bar is the probability of $k$ successes in $n$ trials,</p>
+          <p>$$p(k)=\binom{n}{k}p^{k}(1-p)^{n-k},$$</p>
+          <p>for $k = 0, 1, \ldots, n$.</p>
+          <p>The CDF is $F(x) = P(X \le x)$. For the die and the binomial it is a staircase. The gap at a jump is the probability at that point, so the jump has the same height as the bar. Each step is drawn with a filled dot on the left and an open dot on the right, because the definition uses $\le$. Chan calls that right-continuity.</p>
+        </div>
+      </details>
+      <section class="refs demo-card" data-fold="discrete" data-teach="detail" aria-labelledby="refs-h-discrete">
+        <h2 id="refs-h-discrete">References</h2>
+        <ul class="ref-list">
+          <li>Grinstead &amp; Snell. <em>Introduction to probability</em>. American Mathematical Society. Example 1.8, p. 20; Definition 2.2, p. 61.</li>
+          <li>Chan. (2026). <em>Introduction to probability for data science</em> (2nd ed.). Michigan Publishing. Definition 3.9; §3.3; Theorem 4.3.</li>
+        </ul>
+      </section>
+
+      <details class="fold demo-card" id="fold-continuous" data-fold="continuous" data-teach="detail" hidden>
+        <summary>Area under the density</summary>
+        <div class="fold-body">
+          <p>A density is defined by area,</p>
+          <p>$$P(a \le X \le b) = \int_a^b f(x)\,dx$$</p>
+          <p>The height $f(x)$ is probability per unit length. On p. 60 Grinstead and Snell note that a density can already exceed 1; in their dart example $f(3/4) = 3/2$. A continuous uniform on $[a, b]$ has height $1/(b-a)$. Chan draws Uniform$(0.2, 0.6)$, height $2.5$, and says a height above 1 is still a density. The button on this page uses the same rule on $[0, 0.5]$: the height is 2, and $0.5 \times 2 = 1$. A point has no width, so its probability is 0. Squeezing the handles together is that limit.</p>
+          <p>The normal curve is the Gaussian density with mean $\mu$ and standard deviation $\sigma$. Chan also notes that a very small $\sigma$ can push that height above 1 while the area stays 1. The lower curve is the area to the left of $x$, which is why it tracks the shading.</p>
+        </div>
+      </details>
+      <section class="refs demo-card" data-fold="continuous" data-teach="detail" aria-labelledby="refs-h-continuous" hidden>
+        <h2 id="refs-h-continuous">References</h2>
+        <ul class="ref-list">
+          <li>Grinstead &amp; Snell. <em>Introduction to probability</em>. American Mathematical Society. Definition 2.1, p. 59; p. 60.</li>
+          <li>Chan. (2026). <em>Introduction to probability for data science</em> (2nd ed.). Michigan Publishing. Definition 4.11; Definition 4.13.</li>
+        </ul>
+      </section>
+
+      <details class="fold demo-card" id="fold-bridge" data-fold="bridge" data-teach="detail" hidden>
+        <summary>From bars to a density</summary>
+        <div class="fold-body">
+          <p>The bridge draws a standard normal, $N(0, 1)$, on $[-4, 4]$. Bar height is probability per unit width, so the areas add to 1 and the outline can meet the density. Grinstead and Snell build the bar graph that way: the area estimates the probability, the height estimates the density, and a slice of width $dx$ has probability about $f(x)\,dx$, which goes to 0 as $dx$ goes to 0. Chan describes the density as that histogram taken to an infinitesimal bin. Narrower bins shrink each bar’s probability. The height stays with the curve.</p>
+        </div>
+      </details>
+      <section class="refs demo-card" data-fold="bridge" data-teach="detail" aria-labelledby="refs-h-bridge" hidden>
+        <h2 id="refs-h-bridge">References</h2>
+        <ul class="ref-list">
+          <li>Grinstead &amp; Snell. <em>Introduction to probability</em>. American Mathematical Society. pp. 58–60.</li>
+          <li>Chan. (2026). <em>Introduction to probability for data science</em> (2nd ed.). Michigan Publishing. §4.1.</li>
+        </ul>
+      </section>
+    </div>
   </div>
 
   <script src="pmf_pdf_cdf_engine.js"></script>
@@ -666,6 +736,9 @@
         document.getElementById("btn-squeeze").hidden = !(continuous && state.query === "interval");
         document.getElementById("btn-sweep").hidden = !(continuous && state.query === "cutoff");
         document.getElementById("callout").hidden = !(state.trap && continuous);
+        document.querySelectorAll("[data-fold]").forEach(function (node) {
+          node.hidden = node.getAttribute("data-fold") !== state.mode;
+        });
         setPressed(document.getElementById("btn-hide"), state.hideCdf);
 
         var drop = document.getElementById("btn-drop");
@@ -1020,18 +1093,23 @@
         var cx = px(x);
         parent.appendChild(svgEl("line", {
           x1: cx, y1: geom.topT, x2: cx, y2: geom.topB,
-          stroke: color.highlight,
-          "stroke-width": 1.5
+          stroke: "transparent",
+          "stroke-width": 28,
+          "data-handle": name
         }));
-        var hit = svgEl("circle", {
+        parent.appendChild(svgEl("line", {
+          x1: cx, y1: geom.topT, x2: cx, y2: geom.topB,
+          stroke: color.highlight,
+          "stroke-width": 1.5,
+          "pointer-events": "none"
+        }));
+        parent.appendChild(svgEl("circle", {
           cx: cx,
           cy: (geom.topT + geom.topB) / 2,
           r: 16,
           fill: "transparent",
           "data-handle": name
-        });
-        hit.style.cursor = "ew-resize";
-        parent.appendChild(hit);
+        }));
         parent.appendChild(svgEl("circle", {
           cx: cx,
           cy: yTop(contPdf(x)),
@@ -1498,14 +1576,9 @@
         var handle = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-handle");
         if (x == null || !geom) return;
         if (state.mode === "continuous") {
-          if (!handle) {
-            if (state.query === "interval") {
-              handle = Math.abs(x - state.lo) <= Math.abs(x - state.hi) ? "lo" : "hi";
-            } else {
-              handle = "cutoff";
-            }
-          }
+          if (!handle) return;
           state.drag = handle;
+          svg.style.touchAction = "none";
           applyDrag(x);
           if (svg.setPointerCapture) svg.setPointerCapture(ev.pointerId);
           ev.preventDefault();
@@ -1558,6 +1631,7 @@
 
       function onPointerUp() {
         state.drag = null;
+        svg.style.touchAction = "";
       }
 
       function onPointerLeave() {
@@ -1569,17 +1643,46 @@
         }
       }
 
-      document.querySelectorAll("[data-mode]").forEach(function (button) {
-        button.addEventListener("click", function () {
-          var mode = button.getAttribute("data-mode");
-          if (state.anim && state.anim.kind === "balls") commitPartial();
-          else if (state.anim) discardAnim();
-          state.mode = mode;
-          document.querySelectorAll("[data-mode]").forEach(function (other) {
-            setPressed(other, other === button);
-          });
-          releasePress(button);
+      function syncModeTabs() {
+        var selectedId = "tab-discrete";
+        document.querySelectorAll(".demo-tablist .demo-tab").forEach(function (tab) {
+          var on = tab.getAttribute("data-mode") === state.mode;
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+          tab.tabIndex = on ? 0 : -1;
+          if (on) selectedId = tab.id;
+        });
+        var panel = document.getElementById("view-panel");
+        if (panel) panel.setAttribute("aria-labelledby", selectedId);
+      }
+
+      function setMode(mode) {
+        if (state.mode === mode) return;
+        if (state.anim && state.anim.kind === "balls") commitPartial();
+        else if (state.anim) discardAnim();
+        state.mode = mode;
+        syncModeTabs();
+        window.requestAnimationFrame(function () {
           render();
+        });
+      }
+
+      var modeTabs = document.querySelectorAll(".demo-tablist .demo-tab");
+      modeTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          setMode(tab.getAttribute("data-mode"));
+        });
+        tab.addEventListener("keydown", function (event) {
+          var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+          if (keys.indexOf(event.key) === -1) return;
+          event.preventDefault();
+          var list = Array.prototype.slice.call(modeTabs);
+          var index = list.indexOf(tab);
+          if (event.key === "Home") index = 0;
+          else if (event.key === "End") index = list.length - 1;
+          else if (event.key === "ArrowRight") index = (index + 1) % list.length;
+          else index = (index - 1 + list.length) % list.length;
+          list[index].focus();
+          setMode(list[index].getAttribute("data-mode"));
         });
       });
 
@@ -1755,9 +1858,7 @@
         state.hi = 0.5;
         state.cutoff = 0.25;
         state.trap = true;
-        document.querySelectorAll("[data-mode]").forEach(function (other) {
-          setPressed(other, other.getAttribute("data-mode") === "continuous");
-        });
+        syncModeTabs();
         document.querySelectorAll("[data-cont]").forEach(function (other) {
           setPressed(other, other.getAttribute("data-cont") === "uniform");
         });
@@ -1766,7 +1867,9 @@
         });
         enforceUniform();
         state.trap = true;
-        render();
+        window.requestAnimationFrame(function () {
+          render();
+        });
       });
 
       svg.addEventListener("pointerdown", onPointerDown);
@@ -1776,12 +1879,14 @@
       svg.addEventListener("pointerleave", onPointerLeave);
 
       resetEmpirical();
-      renderMathInElement(document.getElementById("math-fold"), {
-        delimiters: [
-          { left: "$$", right: "$$", display: true },
-          { left: "$", right: "$", display: false }
-        ],
-        throwOnError: false
+      document.querySelectorAll(".fold").forEach(function (node) {
+        renderMathInElement(node, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
       });
       render();
 
