@@ -85,6 +85,7 @@ TAILWIND_PAGES = (
     "statistics/galton_board.html",
     "statistics/horowitz_1974_simulation_CLT.html",
     "statistics/independent_t_test_simulation.html",
+    "statistics/kapteyn_skew_machine.html",
     "statistics/kde_plots.html",
     "statistics/limitations_of_summary_statistics.html",
     "statistics/mean_mode_median_dot_plot.html",
