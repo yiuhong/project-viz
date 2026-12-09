@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Signal Detection Theory (`statistics/signal_detection_theory.html`) is named Signal Detection Theory (SDT) in the catalog and on the page. The sibling link on the ROC page uses that name. Catalog search matches the name and the keyword SDT. The citation version is unchanged.
+
+- Receiver Operating Characteristic (ROC) Curves and Decisions (`statistics/signal_detection_roc.html`) uses that full name in the catalog, the page title, and the heading. Searching the catalog for Receiver Operating Characteristic or ROC finds it. On ROC and variance, the criterion and the operating point grow under the pointer and show their values, including while dragged, as Covariance and Correlation does for a point. The two graphs sit side by side in one row, snug around the plots, and the settings panel is a full-width row underneath, with a 16px gap. Payoff cutoff uses that same arrangement. Yes/no and 2AFC puts its one graph above a full-width settings panel. On a phone the settings stay above the stacked figures. The citation version is unchanged.
+
 - Galton Board (`statistics/galton_board.html`) locks flow rate at 2/s and gravity at 0.5×, the slow end of each former slider, and removes those controls from the board settings. Number of beads stays. The citation version is unchanged.
 
 - Kapteyn’s Skew Machine (`statistics/kapteyn_skew_machine.html`) pours at the slow rate, and the pour-speed slider is gone. The board settings are labeled Rows (N), Growth factor (r) (Step size (r) on the Galton board), and Chance of a right split (p). The note says sand in a narrow chute on the left piles up, and sand in a wider chute on the right spreads out. The page is not in the catalog. The citation version is unchanged.

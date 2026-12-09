@@ -7,16 +7,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
-    <title>ROC Curves and Decisions</title>
+    <title>Receiver Operating Characteristic (ROC) Curves and Decisions</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/signal_detection_roc.html">
     <meta name="description" content="One sensitivity as a curve of hit rate against false-alarm rate, with unequal signal spread, a payoff cutoff, and yes/no against two-alternative forced choice.">
-    <meta property="og:title" content="ROC Curves and Decisions">
+    <meta property="og:title" content="Receiver Operating Characteristic (ROC) Curves and Decisions">
     <meta property="og:description" content="One sensitivity as a curve of hit rate against false-alarm rate, with unequal signal spread, a payoff cutoff, and yes/no against two-alternative forced choice.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/signal_detection_roc.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="ROC Curves and Decisions">
+    <meta name="twitter:title" content="Receiver Operating Characteristic (ROC) Curves and Decisions">
     <meta name="twitter:description" content="One sensitivity as a curve of hit rate against false-alarm rate, with unequal signal spread, a payoff cutoff, and yes/no against two-alternative forced choice.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/signal_detection_roc.html">
     <!-- /site-share -->
@@ -37,14 +37,20 @@
         .section-page { display: flex; flex-direction: column; gap: 16px; }
         .section-page[hidden] { display: none !important; }
         .pad { padding: 16px; min-width: 0; }
-        .stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 22rem); gap: 16px; align-items: start; }
+        .stage { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
         .stage > *, .figures > *, .plot, .plot canvas, .controls { min-width: 0; max-width: 100%; }
-        .figures { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-width: 0; }
-        .controls { display: flex; flex-direction: column; gap: 12px; }
-        .plot { position: relative; width: 100%; background: #ffffff; touch-action: pan-y; }
-        .plot canvas { display: block; width: 100%; height: 300px; background: #ffffff; touch-action: pan-y; }
-        #afc-canvas { height: 360px; }
-        .plot figcaption { margin: 0; padding: 8px 10px 0; font-size: 0.78rem; font-weight: bold; }
+        .figures { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+        .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; align-items: start; }
+        .controls > .span-all { grid-column: 1 / -1; }
+        .controls > .span-2 { grid-column: span 2; }
+        .slider-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+        .slider-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .settings-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
+        .settings-split > div { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+        .plot { display: flex; flex-direction: column; position: relative; width: 100%; margin: 0; background: #ffffff; touch-action: pan-y; }
+        .plot canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; background: #ffffff; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+        .stage-single .plot canvas { aspect-ratio: 2.2 / 1; }
+        .plot figcaption { flex: 0 0 auto; margin: 0; padding: 8px 10px 4px; min-height: 2.4rem; font-size: 0.78rem; font-weight: bold; line-height: 1.3; }
         .control-label { display: block; margin: 0 0 4px; font-size: 0.78rem; font-weight: bold; }
         .slider-line, .ends { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
         .ends { margin-top: 2px; font-size: 0.78rem; }
@@ -56,7 +62,7 @@
         .legend { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 0.82rem; }
         .legend li { display: flex; align-items: flex-start; gap: 6px; }
         .swatch { width: 12px; height: 12px; margin-top: 3px; border: 1px solid #000000; flex: 0 0 auto; }
-        .pay { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .pay { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
         .pay label { display: block; font-size: 0.75rem; font-weight: bold; }
         .pay-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
         .pay-row input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; }
@@ -73,9 +79,11 @@
         .refs p { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.45; }
         .refs p:last-child { margin-bottom: 0; }
         @media (max-width: 900px) {
-            .stage, .figures { grid-template-columns: minmax(0, 1fr); }
-            .stage .controls { order: -1; }
-            .plot canvas, #afc-canvas { height: 240px; }
+            .figures { grid-template-columns: minmax(0, 1fr); }
+            .stage .controls { order: -1; display: flex; flex-direction: column; }
+            .slider-grid, .slider-grid-2, .settings-split { grid-template-columns: minmax(0, 1fr); }
+            .pay { grid-template-columns: 1fr 1fr; }
+            .plot canvas, .stage-single .plot canvas { aspect-ratio: auto; height: 240px; }
             .readout { grid-template-columns: 1fr 1fr; }
         }
     </style>
@@ -87,9 +95,9 @@
             <a class="demo-back" href="../index.html">← Project Viz</a>
         </div>
         <header class="page-head demo-header">
-            <h1>ROC Curves and Decisions</h1>
+            <h1>Receiver Operating Characteristic (ROC) Curves and Decisions</h1>
             <p class="lede" data-teach="detail">Moving the cutoff traces a curve of hit rate against false-alarm rate. Set that curve’s spread, place a payoff cutoff, and compare yes/no with a two-alternative forced choice.</p>
-            <p class="note" data-teach="detail"><a href="signal_detection_theory.html">Signal Detection Theory</a> is the two watches these points come from. A watch saved in this browser replaces the sample.</p>
+            <p class="note" data-teach="detail"><a href="signal_detection_theory.html">Signal Detection Theory (SDT)</a> is the two watches these points come from. A watch saved in this browser replaces the sample.</p>
         </header>
 
         <div class="demo-tablist" role="tablist" aria-label="Section">
@@ -99,7 +107,7 @@
         </div>
 
         <section class="section-page" id="panel-roc" role="tabpanel" aria-labelledby="tab-roc" data-section="roc">
-            <div class="stage">
+            <div class="stage stage-pair">
                 <div class="figures">
                     <figure class="plot demo-card" data-teach="essential">
                         <figcaption>Evidence</figcaption>
@@ -111,17 +119,18 @@
                     </figure>
                 </div>
                 <div class="controls demo-card pad" data-teach="essential">
-                    <p class="howto" data-teach="essential">Drag either figure. One criterion is one point on the curve. The two watch points use the log-linear rates.</p>
-                    <div class="actions">
+                    <p class="howto span-all" data-teach="essential">Drag either figure. One criterion is one point on the curve. The two watch points use the log-linear rates.</p>
+                    <div class="actions span-all">
                         <button type="button" class="demo-btn" id="btn-sweep">Play sweep</button>
                         <button type="button" class="demo-btn" id="btn-fit">Fit curve to these watches</button>
                         <button type="button" class="demo-btn demo-btn-primary" id="btn-reset-roc">Reset</button>
                     </div>
-                    <dl class="readout">
+                    <dl class="readout span-all">
                         <div><dt>Hit rate</dt><dd class="viz-ink-significant" id="roc-hr">78.8%</dd></div>
                         <div><dt>False-alarm rate</dt><dd class="viz-ink-null" id="roc-far">21.2%</dd></div>
                         <div><dt>Area under the curve</dt><dd id="roc-auc">0.871</dd></div>
                     </dl>
+                    <div class="slider-grid span-all">
                     <div>
                         <div class="slider-line"><label class="control-label" for="slider-roc-d">Sensitivity d′</label><strong id="val-roc-d">1.60</strong></div>
                         <input id="slider-roc-d" type="range" min="0" max="3.8" step="0.05" value="1.6">
@@ -137,21 +146,26 @@
                         <input id="slider-sigma" type="range" min="0.5" max="2" step="0.05" value="1">
                         <div class="ends"><span>0.50</span><span>2.00</span></div>
                     </div>
+                    </div>
+                    <div class="settings-split span-all">
+                    <div>
                     <div class="chip-row" role="group" aria-label="Curves to show">
                         <button type="button" class="demo-chip is-active" id="chip-auc" aria-pressed="true">Shade area</button>
                         <button type="button" class="demo-chip is-active" id="chip-1942" aria-pressed="true">d′ = 0.8</button>
                         <button type="button" class="demo-chip is-active" id="chip-1954" aria-pressed="true">d′ = 2.2</button>
                         <button type="button" class="demo-chip is-active" id="chip-chance" aria-pressed="true">Chance</button>
                     </div>
-                    <ul class="legend" id="shift-legend"></ul>
                     <button type="button" class="demo-btn" id="btn-sample">Use sample watches</button>
-                    <p class="note" data-teach="detail">The slope of a z-score ROC is the noise spread divided by the signal spread, so unequal variance bends the curve in probability space. Area under the equal-variance curve is the two-alternative percent correct (Stanislaw &amp; Todorov, 1999).</p>
+                    </div>
+                    <ul class="legend" id="shift-legend"></ul>
+                    </div>
+                    <p class="note span-all" data-teach="detail">The slope of a z-score ROC is the noise spread divided by the signal spread, so unequal variance bends the curve in probability space. Area under the equal-variance curve is the two-alternative percent correct (Stanislaw &amp; Todorov, 1999).</p>
                 </div>
             </div>
         </section>
 
         <section class="section-page" id="panel-optimal" role="tabpanel" aria-labelledby="tab-optimal" data-section="optimal" hidden>
-            <div class="stage">
+            <div class="stage stage-pair">
                 <div class="figures">
                     <figure class="plot demo-card" data-teach="essential">
                         <figcaption>Prior-weighted evidence</figcaption>
@@ -163,13 +177,14 @@
                     </figure>
                 </div>
                 <div class="controls demo-card pad" data-teach="essential">
-                    <p class="howto" data-teach="essential">The cutoff maximises expected value. A rarer signal, or a costlier false alarm, moves it toward no.</p>
-                    <div class="chip-row" role="group" aria-label="Payoff scenario">
+                    <p class="howto span-all" data-teach="essential">The cutoff maximises expected value. A rarer signal, or a costlier false alarm, moves it toward no.</p>
+                    <div class="chip-row span-all" role="group" aria-label="Payoff scenario">
                         <button type="button" class="demo-chip" data-scenario="balanced">Balanced</button>
                         <button type="button" class="demo-chip" data-scenario="raid">Air raid</button>
                         <button type="button" class="demo-chip" data-scenario="ration">Fuel rationing</button>
                         <button type="button" class="demo-chip" data-scenario="rare">Rare threat</button>
                     </div>
+                    <div class="slider-grid slider-grid-2 span-all">
                     <div>
                         <div class="slider-line"><label class="control-label" for="slider-base">Signal base rate</label><strong id="val-base">50%</strong></div>
                         <input id="slider-base" type="range" min="5" max="95" step="1" value="50">
@@ -179,7 +194,8 @@
                         <div class="slider-line"><label class="control-label" for="slider-opt-d">Sensitivity d′</label><strong id="val-opt-d">1.60</strong></div>
                         <input id="slider-opt-d" type="range" min="0.4" max="3.5" step="0.05" value="1.6">
                     </div>
-                    <div class="pay" aria-label="Payoff matrix">
+                    </div>
+                    <div class="pay span-all" aria-label="Payoff matrix">
                         <div>
                             <label for="num-hit">Value of a hit</label>
                             <div class="pay-row"><input id="rng-hit" type="range" min="0" max="500" step="10" value="100" aria-label="Hit value"><input id="num-hit" type="number" value="100" step="10"></div>
@@ -219,13 +235,13 @@
         </section>
 
         <section class="section-page" id="panel-afc" role="tabpanel" aria-labelledby="tab-afc" data-section="afc" hidden>
-            <div class="stage">
+            <div class="stage stage-single">
                 <figure class="plot demo-card" data-teach="essential">
                     <figcaption id="afc-caption">Yes/no: one sample against a criterion</figcaption>
                     <canvas id="afc-canvas" aria-label="Yes/no densities or the 2AFC difference distribution."></canvas>
                 </figure>
                 <div class="controls demo-card pad" data-teach="essential">
-                    <p class="howto" data-teach="essential">Yes/no compares one sample with c. Two-alternative forced choice shows one signal and one noise sample and picks the larger. That comparison has no criterion.</p>
+                    <p class="howto span-all" data-teach="essential">Yes/no compares one sample with c. Two-alternative forced choice shows one signal and one noise sample and picks the larger. That comparison has no criterion.</p>
                     <div class="chip-row" role="group" aria-label="Task">
                         <button type="button" class="demo-chip is-active" data-afc="yesno" aria-pressed="true">Yes/no</button>
                         <button type="button" class="demo-chip" data-afc="2afc" aria-pressed="false">2AFC</button>
@@ -239,20 +255,20 @@
                         <input id="slider-afc-c" type="range" min="-1.8" max="1.8" step="0.05" value="0.6">
                         <div class="ends"><span>Moves yes/no only</span><span>2AFC stays put</span></div>
                     </div>
-                    <dl class="readout">
+                    <dl class="readout span-all">
                         <div><dt>Yes/no percent correct</dt><dd id="yn-acc">73.8%</dd></div>
                         <div><dt>Unbiased yes/no</dt><dd id="yn-max">75.8%</dd></div>
                         <div><dt>2AFC percent correct</dt><dd id="afc-acc">83.9%</dd></div>
                     </dl>
-                    <p class="plug" id="afc-eq"></p>
+                    <p class="plug span-2" id="afc-eq"></p>
                     <p class="howto" data-teach="essential">2AFC percent correct is Φ(d′ / √2), the area under the equal-variance ROC. Effective sensitivity is √2 · d′.</p>
                     <button type="button" class="demo-btn" id="btn-sim">Simulate 1,000 trials</button>
-                    <div class="bars" aria-label="Monte Carlo percent correct">
+                    <div class="bars span-2" aria-label="Monte Carlo percent correct">
                         <div class="bar-row"><span>Yes/no</span><div class="bar"><span class="viz-bg-group-c" id="sim-yn-bar"></span></div><span id="sim-yn">—</span></div>
                         <div class="bar-row"><span>2AFC</span><div class="bar"><span class="viz-bg-significant" id="sim-afc-bar"></span></div><span id="sim-afc">—</span></div>
                     </div>
-                    <p class="note" id="sim-note" data-teach="detail"></p>
-                    <p class="note" data-teach="detail">The difference of a signal draw and a noise draw is normal with mean d′ and standard deviation √2, because the variances add. The chance it is positive does not use the yes/no criterion, and it matches the area under the ROC (Stanislaw &amp; Todorov, 1999).</p>
+                    <p class="note span-all" id="sim-note" data-teach="detail"></p>
+                    <p class="note span-all" data-teach="detail">The difference of a signal draw and a noise draw is normal with mean d′ and standard deviation √2, because the variances add. The chance it is positive does not use the yes/no criterion, and it matches the area under the ROC (Stanislaw &amp; Todorov, 1999).</p>
                 </div>
             </div>
         </section>
@@ -349,29 +365,138 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app.watches)); } catch (err) { /* private mode */ }
         }
 
-        function bindHorizontalDrag(canvas, onX) {
+        var pointHot = { gauss: false, roc: false };
+        var pointPtr = { gauss: null, roc: null };
+        var pointDrag = "";
+        var pointGeom = { gauss: null, roc: null };
+
+        function nearGauss(point, geom) {
+            if (!point || !geom) return false;
+            var nearHandle = Math.hypot(point.x - geom.x, point.y - geom.top) <= 18;
+            var nearLine = Math.abs(point.x - geom.x) <= 14 && point.y >= geom.top - 8 && point.y <= geom.base + 6;
+            return nearHandle || nearLine;
+        }
+        function hitGauss(point) { return nearGauss(point, pointGeom.gauss); }
+        function hitRoc(point) {
+            var geom = pointGeom.roc;
+            if (!point || !geom) return false;
+            return Math.hypot(point.x - geom.x, point.y - geom.y) <= 18;
+        }
+        function drawValueTip(ctx, lines, ax, ay, w, h, side) {
+            if (!lines.length) return;
+            ctx.save();
+            ctx.font = "bold 12px Arial, sans-serif";
+            var padX = 8;
+            var lineH = 16;
+            var boxW = 0;
+            var i;
+            for (i = 0; i < lines.length; i++) boxW = Math.max(boxW, ctx.measureText(lines[i]).width);
+            boxW = Math.ceil(boxW) + padX * 2;
+            var boxH = lineH * lines.length + 10;
+            var left = side === "left" ? ax - boxW - 14 : ax + 14;
+            var top = side ? ay - boxH / 2 : ay - boxH - 12;
+            if (left + boxW > w - 6) left = ax - boxW - 14;
+            if (left < 6) left = ax + 14;
+            if (left < 6) left = 6;
+            if (left + boxW > w - 6) left = Math.max(6, w - boxW - 6);
+            if (top < 6) top = ay + 14;
+            if (top + boxH > h - 6) top = Math.max(6, h - boxH - 6);
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = "#000000";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.rect(left + 0.5, top + 0.5, boxW, boxH);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#000000";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            for (i = 0; i < lines.length; i++) ctx.fillText(lines[i], left + padX, top + 5 + lineH * i + lineH / 2);
+            ctx.restore();
+        }
+        function bindPointDrag(canvas, key, onX, hitTest, redraw) {
             var drag = null;
+            var touchTimer = null;
+            function localOf(event) {
+                var rect = canvas.getBoundingClientRect();
+                return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+            }
+            function show(on, point) {
+                pointPtr[key] = point;
+                pointHot[key] = on;
+                canvas.style.cursor = (drag && drag.on) ? "grabbing" : (on ? "grab" : "");
+                redraw();
+            }
             canvas.addEventListener("pointerdown", function (event) {
-                drag = { id: event.pointerId, x: event.clientX, y: event.clientY, on: false };
+                if (event.pointerType === "mouse" && event.button !== 0) return;
+                clearTimeout(touchTimer);
+                drag = { id: event.pointerId, x: event.clientX, y: event.clientY, on: false, type: event.pointerType || "mouse" };
             });
             canvas.addEventListener("pointermove", function (event) {
-                if (!drag || event.pointerId !== drag.id) return;
-                var dx = event.clientX - drag.x;
-                var dy = event.clientY - drag.y;
-                if (!drag.on) {
-                    if (Math.hypot(dx, dy) < 8) return;
-                    if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
-                    drag.on = true;
-                    canvas.setPointerCapture(event.pointerId);
+                var point = localOf(event);
+                if (drag && event.pointerId === drag.id) {
+                    var dx = event.clientX - drag.x;
+                    var dy = event.clientY - drag.y;
+                    if (!drag.on) {
+                        if (Math.hypot(dx, dy) < 8) return;
+                        if (Math.abs(dy) > Math.abs(dx)) {
+                            drag = null;
+                            pointDrag = "";
+                            show(hitTest(point), point);
+                            return;
+                        }
+                        drag.on = true;
+                        pointDrag = key;
+                        try { canvas.setPointerCapture(event.pointerId); } catch (err) { /* pointer already released */ }
+                    }
+                    pointHot[key] = true;
+                    pointPtr[key] = point;
+                    canvas.style.cursor = "grabbing";
+                    onX(event.clientX);
+                    return;
                 }
-                onX(event.clientX);
+                if (drag) return;
+                var on = hitTest(point);
+                if (!on && !pointHot[key]) return;
+                show(on, point);
             });
             canvas.addEventListener("pointerup", function (event) {
                 if (!drag || event.pointerId !== drag.id) return;
-                if (!drag.on) onX(event.clientX);
+                var type = drag.type;
+                var moved = drag.on;
                 drag = null;
+                pointDrag = "";
+                if (!moved) onX(event.clientX);
+                var point = localOf(event);
+                if (type === "touch") {
+                    pointHot[key] = true;
+                    pointPtr[key] = point;
+                    canvas.style.cursor = "";
+                    redraw();
+                    touchTimer = setTimeout(function () {
+                        if (pointDrag === key) return;
+                        pointHot[key] = false;
+                        canvas.style.cursor = "";
+                        redraw();
+                    }, 800);
+                    return;
+                }
+                show(hitTest(point), point);
             });
-            canvas.addEventListener("pointercancel", function () { drag = null; });
+            canvas.addEventListener("pointercancel", function () {
+                drag = null;
+                pointDrag = "";
+                pointHot[key] = false;
+                canvas.style.cursor = "";
+                redraw();
+            });
+            canvas.addEventListener("pointerleave", function () {
+                if (drag && drag.on) return;
+                if (!pointHot[key]) return;
+                pointHot[key] = false;
+                canvas.style.cursor = "";
+                redraw();
+            });
         }
 
         function drawRocPath(ctx, box, dPrime, sigmaS, stroke, width, shade) {
@@ -413,7 +538,7 @@
             var size = Math.max(80, Math.min(w - padL - padR, h - padT - padB));
             return {
                 ox: padL + (w - padL - padR - size) / 2,
-                oy: padT + (h - padT - padB - size) / 2,
+                oy: padT,
                 size: size
             };
         }
@@ -469,9 +594,12 @@
                 var h = gCanvas.clientHeight;
                 if (w < 10 || h < 10) return;
                 var pad = gPad(w);
+                var band = rocBox(w, h);
+                var plotTop = band.oy;
+                var plotBottom = band.oy + band.size;
                 var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * (w - pad.l - pad.r); };
-                var yPx = function (y) { return h - pad.b - (Math.min(y, Y1) / Y1) * (h - pad.t - pad.b); };
-                var base = yPx(0);
+                var yPx = function (y) { return plotBottom - (Math.min(y, Y1) / Y1) * (plotBottom - plotTop); };
+                var base = plotBottom;
                 var d = app.d;
                 var sigma = app.sigma;
                 var lam = app.lambda;
@@ -523,23 +651,37 @@
                 for (tick = -3; tick <= 6; tick += (w < 380 ? 2 : 1)) {
                     gCtx.fillText(String(tick), xPx(tick), base + 4);
                 }
-                gCtx.fillText("Evidence", (pad.l + w - pad.r) / 2, h - 14);
+                gCtx.fillText("Evidence", (pad.l + w - pad.r) / 2, Math.min(h - 14, base + 18));
                 var crit = Math.max(pad.l, Math.min(w - pad.r, xPx(lam)));
+                var geom = { x: crit, top: plotTop, base: base };
+                pointGeom.gauss = geom;
+                var hovering = pointDrag === "gauss" || (pointHot.gauss && nearGauss(pointPtr.gauss, geom));
+                if (pointDrag !== "gauss") pointHot.gauss = hovering;
+                if (!hovering) gCanvas.style.cursor = pointDrag ? gCanvas.style.cursor : "";
                 gCtx.strokeStyle = col("group-c");
-                gCtx.lineWidth = 2.4;
+                gCtx.lineWidth = hovering ? 3.6 : 2.4;
                 gCtx.beginPath();
-                gCtx.moveTo(crit, pad.t);
+                gCtx.moveTo(crit, plotTop);
                 gCtx.lineTo(crit, base);
                 gCtx.stroke();
                 gCtx.fillStyle = col("group-c");
                 gCtx.beginPath();
-                gCtx.arc(crit, pad.t, 5.5, 0, Math.PI * 2);
+                gCtx.arc(crit, plotTop, hovering ? 8 : 5.5, 0, Math.PI * 2);
                 gCtx.fill();
+                if (hovering) {
+                    gCtx.strokeStyle = ink();
+                    gCtx.lineWidth = 2.2;
+                    gCtx.stroke();
+                }
                 gCtx.fillStyle = ink();
                 gCtx.font = "bold 11px Arial, sans-serif";
                 gCtx.textAlign = crit > w - 80 ? "right" : "left";
                 gCtx.textBaseline = "top";
-                gCtx.fillText("λ = " + plain(lam), crit + (crit > w - 80 ? -8 : 8), pad.t + 4);
+                gCtx.fillText("λ = " + plain(lam), crit + (crit > w - 80 ? -8 : 8), plotTop + 4);
+                if (hovering) {
+                    var side = crit > w - 140 ? "left" : "right";
+                    drawValueTip(gCtx, ["Criterion λ " + plain(lam)], crit, plotTop + 52, w, h, side);
+                }
                 gCtx.font = "11px Arial, sans-serif";
                 gCtx.textAlign = "center";
                 gCtx.fillStyle = col("h0");
@@ -591,9 +733,14 @@
                 var cur = SDTMath.rocPoint(app.lambda, app.d, app.sigma);
                 var cpx = box.ox + cur.far * box.size;
                 var cpy = box.oy + (1 - cur.hr) * box.size;
+                var geom = { x: cpx, y: cpy };
+                pointGeom.roc = geom;
+                var hovering = pointDrag === "roc" || (pointHot.roc && pointPtr.roc && Math.hypot(pointPtr.roc.x - cpx, pointPtr.roc.y - cpy) <= 18);
+                if (pointDrag !== "roc") pointHot.roc = hovering;
                 rCtx.save();
                 rCtx.setLineDash([3, 3]);
                 rCtx.strokeStyle = col("group-c");
+                rCtx.lineWidth = hovering ? 2.4 : 1;
                 rCtx.beginPath();
                 rCtx.moveTo(cpx, box.oy + box.size);
                 rCtx.lineTo(cpx, cpy);
@@ -602,22 +749,29 @@
                 rCtx.restore();
                 rCtx.fillStyle = col("highlight");
                 rCtx.beginPath();
-                rCtx.arc(cpx, cpy, 6.5, 0, Math.PI * 2);
+                rCtx.arc(cpx, cpy, hovering ? 9 : 6.5, 0, Math.PI * 2);
                 rCtx.fill();
                 rCtx.strokeStyle = ink();
-                rCtx.lineWidth = 1.4;
+                rCtx.lineWidth = hovering ? 2.6 : 1.4;
                 rCtx.stroke();
+                if (hovering) {
+                    drawValueTip(rCtx, [
+                        "False-alarm rate " + pct(cur.far),
+                        "Hit rate " + pct(cur.hr),
+                        "Criterion λ " + plain(app.lambda)
+                    ], cpx, cpy, w, h);
+                }
             }
             function draw() { drawGauss(); drawRoc(); }
-            bindHorizontalDrag(gCanvas, function (clientX) {
+            bindPointDrag(gCanvas, "gauss", function (clientX) {
                 stopSweep();
                 var rect = gCanvas.getBoundingClientRect();
                 var pad = gPad(rect.width);
                 var x = X0 + ((clientX - rect.left - pad.l) / (rect.width - pad.l - pad.r)) * (X1 - X0);
                 app.lambda = Math.max(-3, Math.min(5.5, Math.round(x * 100) / 100));
                 syncRoc();
-            });
-            bindHorizontalDrag(rCanvas, function (clientX) {
+            }, hitGauss, draw);
+            bindPointDrag(rCanvas, "roc", function (clientX) {
                 stopSweep();
                 var rect = rCanvas.getBoundingClientRect();
                 var box = rocBox(rect.width, rect.height);
@@ -625,7 +779,7 @@
                 var lam = SDTMath.invNormalCDF(1 - far);
                 app.lambda = Math.max(-3, Math.min(5.5, Math.round(lam * 100) / 100));
                 syncRoc();
-            });
+            }, hitRoc, draw);
             return { resize: resize, draw: draw };
         })();
 
@@ -751,13 +905,16 @@
                 var gw = gCanvas.clientWidth;
                 var gh = gCanvas.clientHeight;
                 if (gw >= 10 && gh >= 10) {
-                    var pad = { l: 28, r: 12, t: 24, b: 32 };
+                    var band = rocBox(gw, gh);
+                    var pad = { l: 28, r: 12 };
+                    var plotTop = band.oy;
+                    var plotBottom = band.oy + band.size;
                     var X0 = -3.6;
                     var X1 = 6.2;
                     var Y1 = 0.48;
                     var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * (gw - pad.l - pad.r); };
-                    var yPx = function (y) { return gh - pad.b - (Math.min(y, Y1) / Y1) * (gh - pad.t - pad.b); };
-                    var base = yPx(0);
+                    var yPx = function (y) { return plotBottom - (Math.min(y, Y1) / Y1) * (plotBottom - plotTop); };
+                    var base = plotBottom;
                     gCtx.clearRect(0, 0, gw, gh);
                     function weighted(mu, weight, stroke, fill) {
                         var steps = 140;
@@ -797,7 +954,7 @@
                     gCtx.setLineDash([4, 4]);
                     gCtx.strokeStyle = col("reference");
                     gCtx.beginPath();
-                    gCtx.moveTo(xPx(d / 2), pad.t);
+                    gCtx.moveTo(xPx(d / 2), plotTop);
                     gCtx.lineTo(xPx(d / 2), base);
                     gCtx.stroke();
                     gCtx.restore();
@@ -805,21 +962,21 @@
                     gCtx.strokeStyle = col("density");
                     gCtx.lineWidth = 2.6;
                     gCtx.beginPath();
-                    gCtx.moveTo(optPx, pad.t);
+                    gCtx.moveTo(optPx, plotTop);
                     gCtx.lineTo(optPx, base);
                     gCtx.stroke();
                     gCtx.fillStyle = col("density");
                     gCtx.beginPath();
-                    gCtx.arc(optPx, pad.t, 5.5, 0, Math.PI * 2);
+                    gCtx.arc(optPx, plotTop, 5.5, 0, Math.PI * 2);
                     gCtx.fill();
                     gCtx.fillStyle = ink();
                     gCtx.font = "bold 11px Arial, sans-serif";
                     gCtx.textAlign = optPx > gw - 110 ? "right" : "left";
                     gCtx.textBaseline = "top";
-                    gCtx.fillText("copt " + plain(opt.cOpt), optPx + (optPx > gw - 110 ? -8 : 8), pad.t + 4);
+                    gCtx.fillText("copt " + plain(opt.cOpt), optPx + (optPx > gw - 110 ? -8 : 8), plotTop + 4);
                     gCtx.font = "11px Arial, sans-serif";
                     gCtx.textAlign = "center";
-                    gCtx.fillText("Evidence, height follows the base rate", (pad.l + gw - pad.r) / 2, gh - 12);
+                    gCtx.fillText("Evidence, height follows the base rate", (pad.l + gw - pad.r) / 2, Math.min(gh - 12, base + 16));
                 }
 
                 var rw = rCanvas.clientWidth;
@@ -913,12 +1070,17 @@
                 var d = app.afcD;
                 var c = app.afcC;
                 var pad = { l: 36, r: 14, t: 28, b: 36 };
+                var availW = Math.max(40, w - pad.l - pad.r);
+                var availH = Math.max(40, h - pad.t - pad.b);
+                var plotH = Math.min(availH, availW * 0.72);
+                var plotTop = pad.t;
+                var plotBottom = plotTop + plotH;
                 var X0 = -4.2;
                 var X1 = 6.2;
                 var Y1 = 0.48;
-                var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * (w - pad.l - pad.r); };
-                var yPx = function (y) { return h - pad.b - (y / Y1) * (h - pad.t - pad.b); };
-                var base = yPx(0);
+                var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * availW; };
+                var yPx = function (y) { return plotBottom - (y / Y1) * plotH; };
+                var base = plotBottom;
                 ctx.clearRect(0, 0, w, h);
                 function fill(x0, x1, mu, sigma, fillStyle) {
                     if (x1 <= x0) return;
@@ -959,16 +1121,16 @@
                     ctx.strokeStyle = col("group-c");
                     ctx.lineWidth = 2.4;
                     ctx.beginPath();
-                    ctx.moveTo(crit, pad.t);
+                    ctx.moveTo(crit, plotTop);
                     ctx.lineTo(crit, base);
                     ctx.stroke();
                     ctx.fillStyle = ink();
                     ctx.font = "bold 12px Arial, sans-serif";
                     ctx.textAlign = crit > w - 140 ? "right" : "left";
-                    ctx.fillText("c = " + plain(c), crit + (crit > w - 140 ? -8 : 8), pad.t + 8);
+                    ctx.fillText("c = " + plain(c), crit + (crit > w - 140 ? -8 : 8), plotTop + 8);
                     ctx.font = "11px Arial, sans-serif";
                     ctx.textAlign = "center";
-                    ctx.fillText("Evidence on one trial", (pad.l + w - pad.r) / 2, h - 12);
+                    ctx.fillText("Evidence on one trial", (pad.l + w - pad.r) / 2, Math.min(h - 12, base + 18));
                 } else {
                     var sigma = Math.SQRT2;
                     fill(0, X1, d, sigma, wash("significant", 0.28));
@@ -978,18 +1140,18 @@
                     ctx.strokeStyle = col("density");
                     ctx.lineWidth = 2.4;
                     ctx.beginPath();
-                    ctx.moveTo(zero, pad.t);
+                    ctx.moveTo(zero, plotTop);
                     ctx.lineTo(zero, base);
                     ctx.stroke();
                     ctx.fillStyle = ink();
                     ctx.font = "bold 12px Arial, sans-serif";
                     ctx.textAlign = "left";
-                    ctx.fillText("Pick the larger sample", zero + 8, pad.t + 8);
+                    ctx.fillText("Pick the larger sample", zero + 8, plotTop + 8);
                     ctx.textAlign = "center";
                     ctx.font = "12px Arial, sans-serif";
                     ctx.fillText("Difference ~ N(d′, √2)", xPx(d), yPx(SDTMath.normalPDF(d, d, sigma)) - 10);
                     ctx.font = "11px Arial, sans-serif";
-                    ctx.fillText("Signal sample minus noise sample", (pad.l + w - pad.r) / 2, h - 12);
+                    ctx.fillText("Signal sample minus noise sample", (pad.l + w - pad.r) / 2, Math.min(h - 12, base + 18));
                 }
                 ctx.strokeStyle = ink();
                 ctx.lineWidth = 1.2;
@@ -1179,8 +1341,12 @@
         katex.render("c_{\\mathrm{opt}}=\\ln(\\beta_{\\mathrm{opt}})/d^{\\prime}", $("eq-c-opt"), { throwOnError: false });
         loadWatches();
         paintLegend();
+        rocLab.resize();
         syncRoc();
         runSim();
+        window.requestAnimationFrame(function () {
+            if (app.section === "roc") rocLab.resize();
+        });
     </script>
 </body>
 </html>
