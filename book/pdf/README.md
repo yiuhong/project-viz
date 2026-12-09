@@ -16,11 +16,11 @@ node book/pdf/build.mjs
 
 That writes `book/visual-demonstrations.pdf`. The script loads KaTeX 0.19.1 through [`assets/vendor-loader.js`](../../assets/vendor-loader.js) and waits until the formulas are typeset and the KaTeX fonts are ready before it measures or prints. The script:
 
-1. Reads `book/index.html`, `book/chapter-1.html` through `book/chapter-4.html`, and `book/suggested-answers.html`.
+1. Reads `book/index.html`, `book/chapter-1.html` through `book/chapter-6.html`, and `book/suggested-answers.html`. A `p.book-part` in that HTML is a part heading. It is listed in the contents and opens a part page. Chapter 6 has no demonstrations, so the list of demonstrations does not name it.
 2. Uses the stills already in `book/stills/`. Each demonstration is one figure. A second view is panels (a) and (b) of that figure, read from the chapter HTML.
 3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface, acknowledgements, and about-the-author folios to match.
-5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, chapters, sections, and the back matter.
+5. Makes the printed web addresses, contents entries, demonstration list, and figure list into links, and adds an outline of the front matter, parts, chapters, sections, and the back matter.
 6. Adds a glossary, a notation and formula summary, and the suggested answers after the chapters. The glossary and the notation summary come from `book/pdf/back-matter.mjs`. Suggested answers is the Book view page `book/suggested-answers.html`, printed after Notation and formulas. In a main figure caption, the figure identifier (the word Figure and the number, not the period after the number) links to that demonstration’s live page and is underlined with a thin rule in the caption ink. The demonstration title and the subhead are not links. Lettered sub-figure captions are not links. The build checks those links, the back matter, the first-use italics, the acknowledgements page, and the about the author page.
 
 Self-tests are left out. The interactive pages are not screenshotted again unless you refresh the stills.

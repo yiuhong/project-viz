@@ -408,6 +408,15 @@ html, body {
 
 /* Close enough that the front-matter lines, Suggested answers, and the
    contents note stay on this page. */
+.toc .part {
+    margin-top: 0.22em;
+    font-weight: 600;
+}
+
+.toc .part + .chapter {
+    margin-top: 0.12em;
+}
+
 .toc .chapter {
     margin-top: 0.08em;
     font-weight: 600;
@@ -417,6 +426,12 @@ html, body {
 .toc .front {
     margin-top: 0;
     font-weight: 400;
+}
+
+/* A continued contents page can open on a chapter. That chapter
+   stays a chapter heading. */
+.contents-continued .toc .chapter:first-child {
+    font-weight: 600;
 }
 
 .toc .chapter + .section,

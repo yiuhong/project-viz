@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" class="viz-notebook">
+<head>
+    <script src="../assets/notebook.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book view · Chapter 6 – Cognitive models - Project Viz</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/book/chapter-6.html">
+    <meta name="description" content="Placeholder chapter for Cognitive models, in Psychostatistics. Learning goals, sections, and demonstrations have not been added.">
+    <meta property="og:title" content="Book view · Chapter 6 – Cognitive models - Project Viz">
+    <meta property="og:description" content="Placeholder chapter for Cognitive models, in Psychostatistics. Learning goals, sections, and demonstrations have not been added.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/book/chapter-6.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Book view · Chapter 6 – Cognitive models - Project Viz">
+    <meta name="twitter:description" content="Placeholder chapter for Cognitive models, in Psychostatistics. Learning goals, sections, and demonstrations have not been added.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/book/chapter-6.html">
+    <!-- /site-share -->
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/foundation.css">
+    <link rel="stylesheet" href="../assets/library-nav.css">
+    <link rel="stylesheet" href="../assets/shell.css">
+    <link rel="stylesheet" href="../assets/teach.css">
+    <link rel="stylesheet" href="../assets/connection-page.css">
+    <link rel="stylesheet" href="../assets/notebook.css">
+    <link rel="stylesheet" href="book.css">
+    <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+    <script>
+        (function () {
+            try {
+                var params = new URLSearchParams(window.location.search);
+                if (!params.has("teach") && !params.has("learn")) {
+                    params.set("teach", "1");
+                    history.replaceState(null, "", window.location.pathname + "?" + params.toString() + window.location.hash);
+                }
+            } catch (err) {}
+        })();
+    </script>
+    <script src="../assets/teach.js"></script>
+</head>
+<body class="book-page">
+    <header class="viz-topbar">
+        <nav aria-label="Library">
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../catalog.html">Catalog</a></li>
+                <li><a href="./">Book view</a></li>
+                <li><a class="about-yiu" rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">About Yiu Hong</a></li>
+            </ul>
+        </nav>
+    </header>
+    <div class="book-shell">
+<nav class="book-menu" aria-label="Table of contents">
+<button type="button" class="book-menu-toggle" id="book-menu-toggle" aria-expanded="true" aria-controls="book-menu-panel" aria-label="Hide table of contents"><span class="book-menu-label">Table of contents</span><span class="book-menu-arrow" aria-hidden="true"></span></button>
+<div id="book-menu-panel"></div>
+</nav>
+<script>
+    (function () {
+        var topbar = document.querySelector(".viz-topbar");
+        if (topbar) {
+            var topbarHeight = topbar.getBoundingClientRect().height;
+            if (topbarHeight > 0) document.documentElement.style.setProperty("--book-menu-top", topbarHeight + "px");
+        }
+        var menu = document.querySelector(".book-menu");
+        var button = document.getElementById("book-menu-toggle");
+        var open = window.matchMedia("(min-width: 960px)").matches;
+        if (!menu || !button) return;
+        menu.classList.toggle("is-collapsed", !open);
+        var shell = document.querySelector(".book-shell");
+        if (shell) shell.classList.toggle("is-menu-collapsed", !open);
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        button.setAttribute("aria-label", open ? "Hide table of contents" : "Show table of contents");
+    })();
+</script>
+<script src="book.js"></script>
+    <article class="book-doc" aria-label="Book view, Chapter 6, Cognitive models">
+<p class="book-part" id="part-psychostatistics">Part 2 – Psychostatistics</p>
+<header id="cognitive-models" data-book-section>
+<h1>Chapter 6 – Cognitive models</h1>
+<p>This chapter is a structural placeholder. Learning goals, sections, and demonstrations have not been added.</p>
+</header>
+    </article>
+    </div>
+
+    <footer id="footer" class="viz-section viz-section--alt">
+        <div class="inner">
+            <ul class="menu">
+                <li><a rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">Yiu Hong Ko</a> · <a href="mailto:yiuhong.ko@gmail.com">yiuhong.ko@gmail.com</a> · <a href="https://orcid.org/0000-0003-4436-0166" aria-label="ORCID iD 0000-0003-4436-0166">ORCID</a></li>
+                <li>Content <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="../LICENSE-CODE">MIT</a></li>
+                <li><a href="../cite.html">Cite & reuse</a></li>
+                <li><a class="book-pdf-link" href="visual-demonstrations.pdf">Download PDF</a></li>
+                <li><a href="../license.html">Licenses</a></li>
+                <li><a href="../CHANGELOG.md">Changelog</a></li>
+                <li><a href="../CONTRIBUTING.md">Contribute</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
+                <li>Version <span data-site-field="version">0.1.14</span> · Updated <time datetime="2026-12-09" data-site-field="updatedDisplay" data-site-datetime="updated">9 December 2026</time></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>

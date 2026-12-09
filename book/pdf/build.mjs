@@ -31,6 +31,7 @@ const CHAPTERS = [
     "book/chapter-3.html",
     "book/chapter-4.html",
     "book/chapter-5.html",
+    "book/chapter-6.html",
 ];
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
@@ -502,6 +503,22 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
                 navTitle: ctx.demo.title,
                 html: `<h3 id="${dest}">${esc(ctx.demo.number)} ${sliceInner(ctx.html, node)}</h3>`,
                 keep: true,
+            });
+            continue;
+        }
+        if (node.tag === "p" && cls.has("book-part")) {
+            const title = plain(node);
+            const id = node.attrs.id || "";
+            if (!/^part-[a-z0-9-]+$/.test(id)) throw new Error(`Part heading needs an id: ${title}`);
+            if (!/^Part \d+ – \S/.test(title)) throw new Error(`Part heading is “${title}”`);
+            push(blocks, {
+                kind: "part",
+                dest: `dest-${id}`,
+                navKind: "part",
+                navTitle: title,
+                html: `<h1 class="part-title" id="dest-${esc(id)}">${esc(title)}</h1>`,
+                keep: true,
+                breakBefore: true,
             });
             continue;
         }
@@ -1050,21 +1067,48 @@ function linkifyUrls(html) {
     });
 }
 
+/* A chapter with no demonstrations is not a row in the list of
+   demonstrations. Chapter 6 is that case. */
+function chaptersWithDemos(nav) {
+    const found = [];
+    let chapter = null;
+    let demos = 0;
+    function close() {
+        if (chapter && demos) found.push(chapter);
+    }
+    for (const item of nav) {
+        if (item.kind === "chapter") {
+            close();
+            chapter = item;
+            demos = 0;
+        } else if (item.kind === "demo") {
+            demos += 1;
+        }
+    }
+    close();
+    return found;
+}
+
 function wireFrontMatter(front, nav) {
+    const parts = nav.filter((item) => item.kind === "part");
     const chapters = nav.filter((item) => item.kind === "chapter").map((item) => item.dest);
     const sections = nav.filter((item) => item.kind === "section").map((item) => item.dest);
     const demos = nav.filter((item) => item.kind === "demo").map((item) => item.dest);
     const refs = nav.filter((item) => item.kind === "references").map((item) => item.dest);
     const backs = nav.filter((item) => item.kind === "back").map((item) => item.dest);
+    const demoChapters = chaptersWithDemos(nav);
     const intro = nav.find((item) => item.kind === "intro");
     if (!intro) throw new Error("Introduction heading was not found");
     const joined = front.join("\n");
+    assertSameLabels("contents parts", labels(joined, "part"), parts.map((item) => item.title));
     assertSameLabels("contents chapters", labels(joined, "chapter"), nav.filter((item) => item.kind === "chapter").map((item) => item.title));
     assertSameLabels("contents sections", labels(joined, "section"), nav.filter((item) => item.kind === "section").map((item) => item.title));
     assertSameLabels("contents back matter", labels(joined, "back"), nav.filter((item) => item.kind === "back").map((item) => item.title));
+    assertSameLabels("demonstration chapters", labels(joined, "chapter-name"), demoChapters.map((item) => item.title));
     assertSameLabels("demonstration titles", labels(joined, "demo"), nav.filter((item) => item.kind === "demo").map((item) => item.title));
     const used = {
         front: { i: 0 },
+        part: { i: 0 },
         chapter: { i: 0 },
         section: { i: 0 },
         refs: { i: 0 },
@@ -1085,13 +1129,14 @@ function wireFrontMatter(front, nav) {
         html = html.replace('aria-label="Title page">', 'aria-label="Title page"><span id="dest-title"></span>');
         if (html.includes('class="toc"')) {
             html = linkListItems(html, "front", ["dest-ai", "dest-preface", "dest-acknowledgements", "dest-about-author", intro.dest], used.front);
+            html = linkListItems(html, "part", parts.map((item) => item.dest), used.part);
             html = linkListItems(html, "chapter", chapters, used.chapter);
             html = linkListItems(html, "section", sections, used.section);
             html = linkListItems(html, "refs", refs, used.refs);
             html = linkListItems(html, "back", backs, used.back);
         }
         if (html.includes('class="demo-list"')) {
-            html = linkListItems(html, "chapter-name", chapters, used.demoChapter);
+            html = linkListItems(html, "chapter-name", demoChapters.map((item) => item.dest), used.demoChapter);
             html = linkListItems(html, "section-name", sections, used.demoSection);
             html = linkListItems(html, "demo", demos, used.demo);
         }
@@ -1099,11 +1144,12 @@ function wireFrontMatter(front, nav) {
     });
     const expect = [
         ["contents front matter", used.front.i, 5],
+        ["contents parts", used.part.i, parts.length],
         ["contents chapters", used.chapter.i, chapters.length],
         ["contents sections", used.section.i, sections.length],
         ["contents references", used.refs.i, refs.length],
         ["contents back matter", used.back.i, backs.length],
-        ["demonstration chapters", used.demoChapter.i, chapters.length],
+        ["demonstration chapters", used.demoChapter.i, demoChapters.length],
         ["demonstration sections", used.demoSection.i, sections.length],
         ["demonstrations", used.demo.i, demos.length],
     ];
@@ -1138,6 +1184,7 @@ function frontKind(html) {
 function continuationTitle(html) {
     if (html.includes("demo-list") || html.includes("List of demonstrations")) return "List of demonstrations";
     if (html.includes("figure-list") || html.includes("List of figures")) return "List of figures";
+    if (html.includes("contents-continued") || html.includes('class="toc"')) return "Contents";
     return BOOK_TITLE;
 }
 
@@ -1176,9 +1223,11 @@ function finalDocument(coverHtml, frontHtml, listPages, bodyPages, prefaceRoman,
     for (let index = 0; index < front.length; index++) {
         if (index === prefaceAt) {
             listPages.forEach((page, figureIndex) => {
-                const folio = roman(9 + figureIndex);
                 const opening = figureIndex === 0;
                 const pdfPage = articles.length + 1;
+                /* The cover is outside the roman sequence, so the folio
+                   is one less than the PDF page number. */
+                const folio = roman(pdfPage - 1);
                 const furniture = opening
                     ? `<div class="folio">${folio}</div>`
                     : runningHead(pdfPage, "List of figures", folio);
@@ -1205,12 +1254,15 @@ ${furniture}
             }
         }
         const pdfPage = articles.length + 1;
-        const opening = Boolean(page[0] && page[0].kind === "h1") && !pageBack;
+        const opening = Boolean(page[0] && (page[0].kind === "h1" || page[0].kind === "part")) && !pageBack;
+        const openClass = opening
+            ? (page[0].kind === "part" ? " part-open" : " chapter-open")
+            : " text-page";
         const folio = String(index + 1);
         const furniture = opening
             ? `<div class="folio">${folio}</div>`
             : runningHead(pdfPage, chapterTitle, folio);
-        articles.push(`<article class="page body-page${opening ? " chapter-open" : " text-page"}" aria-label="Page ${folio}">
+        articles.push(`<article class="page body-page${openClass}" aria-label="Page ${folio}">
 ${opening ? "" : furniture}
 <div class="body-inner">
 ${renderBody(page, em)}
@@ -1225,6 +1277,7 @@ ${articles.join("\n")}
 
 function outlineTree(nav, destPage) {
     const items = [];
+    let part = null;
     let chapter = null;
     for (const entry of nav) {
         if (entry.kind === "demo") continue;
@@ -1232,11 +1285,21 @@ function outlineTree(nav, destPage) {
         if (page == null) throw new Error(`No page for outline destination ${entry.dest}`);
         const item = { title: entry.title, page, children: [] };
         if (entry.kind === "back") {
+            part = null;
             chapter = null;
             items.push(item);
-        } else if (entry.kind === "intro" || entry.kind === "chapter") {
+        } else if (entry.kind === "part") {
+            chapter = null;
+            part = item;
+            items.push(item);
+        } else if (entry.kind === "intro") {
+            part = null;
             chapter = item;
             items.push(item);
+        } else if (entry.kind === "chapter") {
+            chapter = item;
+            if (part) part.children.push(item);
+            else items.push(item);
         } else if (chapter) {
             chapter.children.push({ title: entry.title, page });
         } else {

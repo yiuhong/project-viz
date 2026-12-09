@@ -8,8 +8,23 @@
  * while the page scrolls.
  * Introduction is the first entry. Suggested answers is the last.
  * A page expands only the open chapter, or the open back-matter page.
+ * Part titles match the part headings in the chapter HTML.
+ * Statistics is the working name for the existing chapters.
  */
 (function () {
+    var BOOK_PARTS = {
+        statistics: {
+            id: "part-statistics",
+            title: "Part 1 – Statistics",
+            file: "chapter-1.html"
+        },
+        psychostatistics: {
+            id: "part-psychostatistics",
+            title: "Part 2 – Psychostatistics",
+            file: "chapter-6.html"
+        }
+    };
+
     var BOOK_CONTENTS = [
         {
             file: "index.html",
@@ -21,6 +36,7 @@
             file: "chapter-1.html",
             id: "describing-data",
             title: "Chapter 1 – Describing data",
+            part: "statistics",
             sections: [
                 {
                     id: "center-and-spread",
@@ -60,6 +76,7 @@
             file: "chapter-2.html",
             id: "probability-and-sampling",
             title: "Chapter 2 – Probability & sampling",
+            part: "statistics",
             sections: [
                 {
                     id: "from-process-to-distribution",
@@ -112,6 +129,7 @@
             file: "chapter-3.html",
             id: "comparing-means",
             title: "Chapter 3 – Comparing means",
+            part: "statistics",
             sections: [
                 {
                     id: "t-test",
@@ -154,6 +172,7 @@
             file: "chapter-4.html",
             id: "association",
             title: "Chapter 4 – Association",
+            part: "statistics",
             sections: [
                 {
                     id: "association",
@@ -176,6 +195,7 @@
             file: "chapter-5.html",
             id: "assumption-tests",
             title: "Chapter 5 – Assumption tests",
+            part: "statistics",
             sections: [
                 {
                     id: "normality-and-fit",
@@ -201,6 +221,13 @@
                 }
             ],
             references: "references"
+        },
+        {
+            file: "chapter-6.html",
+            id: "cognitive-models",
+            title: "Chapter 6 – Cognitive models",
+            part: "psychostatistics",
+            sections: []
         }
     ];
 
@@ -303,8 +330,8 @@
         return itemNumber(chapter, chapterIndex, sectionIndex, itemIndex) + " " + item[2];
     }
 
-    /* A numbered chapter title breaks after the en dash, so the
-       title stays on the second line instead of hanging under the
+    /* A numbered chapter or part title breaks after the en dash, so
+       the title stays on the second line instead of hanging under the
        first words. Introduction and Suggested answers have no dash
        and stay one line. The space after the dash stays in the link,
        so the name is still the full title. */
@@ -312,7 +339,7 @@
         var dash = " – ";
         var at = title.indexOf(dash);
         var head = at < 0 ? "" : title.slice(0, at);
-        if (!/^Chapter \d+$/.test(head)) {
+        if (!/^(?:Chapter|Part) \d+$/.test(head)) {
             link.textContent = title;
             return;
         }
@@ -412,10 +439,26 @@
         });
     }
 
+    function partHeading(part, here) {
+        var onThisPage = part.file === here;
+        var block = document.createElement("p");
+        block.className = "book-menu-part";
+        var link = document.createElement("a");
+        link.href = itemHref(part.file, part.id, onThisPage);
+        appendChapterMenuTitle(link, part.title);
+        block.appendChild(link);
+        return block;
+    }
+
     function renderContents(panel) {
         var here = chapterFile();
         panel.textContent = "";
+        var seenPart = "";
         BOOK_CONTENTS.forEach(function (chapter, chapterIndex) {
+            if (chapter.part && chapter.part !== seenPart) {
+                seenPart = chapter.part;
+                panel.appendChild(partHeading(BOOK_PARTS[chapter.part], here));
+            }
             var onThisPage = chapter.file === here;
             var block = document.createElement("div");
             block.className = "book-toc-chapter" + (onThisPage ? " is-current" : "");

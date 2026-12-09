@@ -298,6 +298,20 @@ body.book-page #footer a.book-pdf-link .book-pdf-icon {
     border-top: 1px solid #000000;
 }
 
+/* A part groups the chapters under it. The rule sits on the part,
+   and the first chapter in that part does not add a second rule. */
+.book-menu-part {
+    margin: 0.85rem 0 0.15rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #000000;
+}
+
+.book-menu-part + .book-toc-chapter {
+    margin-top: 0.35rem;
+    padding-top: 0;
+    border-top: 0;
+}
+
 .book-doc {
     padding: 1.25rem 1.15rem 3rem;
 }
@@ -313,6 +327,15 @@ body.book-page #footer a.book-pdf-link .book-pdf-icon {
     font-size: 1.35rem;
     letter-spacing: -0.02em;
     line-height: 1.25;
+}
+
+.book-doc p.book-part {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: bold;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    scroll-margin-top: 1rem;
 }
 
 .book-doc [data-book-section] {
@@ -431,6 +454,7 @@ a.book-selftest {
    menu has to clear both, or the heading sits under the bar. */
 @media (max-width: 959px) {
     .book-doc [data-book-section],
+    .book-doc p.book-part,
     .book-doc h2,
     .book-doc h3,
     .book-doc h4,
