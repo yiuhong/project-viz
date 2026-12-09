@@ -79,7 +79,7 @@
 <h1>Chapter 2 – Probability &amp; sampling</h1>
 <h2 class="book-goals">Chapter learning goals</h2>
 <p class="book-goals">By the end of this chapter, you should be able to:</p>
-<ul class="book-goals"><li>Explain a statistical claim in levels from a parameter to inference, read probability as a bar, an area, or a cumulative curve, and place a normal curve, fixed by a center and a spread, among the distributions it connects to.</li><li>Read a binomial count of successes in a fixed number of trials, a Poisson count of arrivals in a stretch of time, and a Galton board that piles binomial sums into a bell.</li><li>Explain how repeated sample means settle toward a normal curve, how a chi-square is a sum of squared standard normals, and why a confidence interval’s percentage is long-run coverage for the procedure.</li><li>Read a chi-square as squared distance from a bullseye, follow a count from a z score to Pearson’s χ², and tell a goodness-of-fit test (expected counts from a known model) from a test of independence (expected counts from the sample margins).</li><li>Read a Kolmogorov–Smirnov test as the largest vertical gap between step curves, say why that gap’s null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, and compare that reading with Shapiro–Wilk and with a chi-square on bins.</li></ul>
+<ul class="book-goals"><li>Explain a statistical claim in levels from a parameter to inference, read probability as a bar, an area, or a cumulative curve, and place a normal curve, fixed by a center and a spread, among the distributions it connects to.</li><li>Read a binomial count of successes in a fixed number of trials, a Poisson count of arrivals in a stretch of time, and a Galton board that piles binomial sums into a bell.</li><li>Explain how repeated sample means settle toward a normal curve, how a chi-square is a sum of squared standard normals, and why a confidence interval’s percentage is long-run coverage for the procedure.</li><li>Read a chi-square as squared distance from a bullseye, follow a count from a z score to Pearson’s χ², and tell a goodness-of-fit test (expected counts from a known model) from a test of independence (expected counts from the sample margins).</li></ul>
 </header>
 <section class="book-section" id="from-process-to-distribution" data-book-section>
 <h2>From process to distribution</h2>
@@ -717,191 +717,12 @@
 <p class="book-check-title">Check 16</p>
 <ol class="book-check"><li>The sum has the same form in both readings. What changes?</li><li>For the same 2×2 table, why does a test of independence have fewer degrees of freedom than goodness-of-fit?</li></ol>
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-16">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-16">Suggested answers are at the end of the book.</a></span></p>
-<div class="book-bridge">
-<p class="book-label">What’s next?</p>
-<p>Those readings compare counts in bins, and the section has earned both sources of the expected counts: a known model, and the sample’s own margins. The question of fit is still open once you do not want to cut the scores into bins. The next section reads that question on whole curves, as the largest vertical gap between a step curve and the curve it is compared with.</p>
-</div>
 </section>
 <a class="book-selftest" id="self-test-from-chi-square-to-goodness-of-fit" href="../statistics/from_chi_square_to_goodness_of_fit_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: From chi-square to goodness-of-fit</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
-<section class="book-section" id="kolmogorov-smirnov" data-book-section>
-<h2>Kolmogorov–Smirnov</h2>
-<p>This section is for the <em class="key-term">Kolmogorov–Smirnov test</em>, which follows Pearson’s χ² when the question is still about fit but you do not want to cut the scores into bins. By the end you can use the test for one sample and for two, say why its null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, see why a small sample or a heavy tail can hide a difference, and set the test beside Shapiro–Wilk and a chi-square on bins.</p>
-<section class="book-demo" id="demo-kolmogorov-smirnov" data-book-section>
-<h3>Kolmogorov–Smirnov Test</h3>
-<p class="book-subhead">The largest vertical gap</p>
-<p class="book-label">Why</p>
-<p>After Pearson’s χ², the natural next question is how to test fit when you do not want to cut the scores into bins. You may want to know whether a group’s IQ scores came from a normal curve with a known mean of 100 and a known SD of 15, or whether two samples came from the same distribution. The Kolmogorov–Smirnov test is used for those questions. Instead of comparing bin counts, it compares whole curves: the sample’s step curve against a reference, or one sample’s step curve against the other’s. A mismatch anywhere along the range can then show up, not only in the bins you happened to choose.</p>
-<p class="book-label">How</p>
-<p>The Kolmogorov–Smirnov test takes D as the largest vertical gap between a sample’s step curve and the curve it is compared with. For one sample the step curve jumps at each score, once the scores are lined up from smallest to largest. At the i-th score the height before the jump is (i−1)/n, and the height after the jump is i/n. The two gaps are $|F(x_{(i)}) - (i-1)/n|$ and $|i/n - F(x_{(i)})|$. D is the single largest of those absolute gaps across every score, and the sign is dropped. On a uniform curve from 0 to 1, F(x) equals x. That equality is a property of that curve, not of F() in general.</p>
-<p>Take the IQ scores of a selected group and a normal curve with a known mean of 100 and a known SD of 15. That normal curve is a stated reference, not a curve fitted from the same scores. Once the scores are lined up from smallest to largest, each score has a height on the sample’s step curve and a height on that normal curve. If even one of those heights is far from the other — a sample percentile quite different from the theoretical value at that score — then D is large. The whole step curve then differs from the reference curve, which is a sign that the scores did not come from that distribution.</p>
-<p>For two samples, D is the largest vertical gap between the two step curves. $F_A(x)$ and $F_B(x)$ are the heights of those curves at x. At a score that belongs to only one sample, the gap is measured just before the jump and just after it, and D is the largest of those before and after gaps across every row. Because the curves are flat between unique scores, that largest gap matches a maximum taken only after the jumps. The figure marks both gaps. When the two samples share a score, the two measurements are the gap before both jumps and the gap after both jumps.</p>
-<p class="book-label">Key points</p>
-<ul class="connection-formulae">
-<li><span class="connection-formula-line">$$D = \max_i \left\{ \left| F(x_{(i)}) - \frac{i-1}{n} \right|, \left| \frac{i}{n} - F(x_{(i)}) \right| \right\}$$</span><span class="connection-gloss-line">the largest absolute gap, before a jump or after it, across every ordered score.</span><span class="connection-symbols-line">$F(x_{(i)})$ is the reference curve’s height at the i-th ordered score, (i−1)/n is the sample height before the jump, i/n is the height after it, and n is the number of scores.</span></li>
-<li><span class="connection-formula-line">on a uniform curve from 0 to 1, $F(x) = x$</span><span class="connection-gloss-line">a property of that curve, not of F() in general.</span><span class="connection-symbols-line">F(x) is the reference curve’s height at x.</span></li>
-<li><span class="connection-formula-line">$$D = \max_x \left| F_A(x) - F_B(x) \right|$$</span><span class="connection-gloss-line">the largest vertical gap between the two step curves.</span><span class="connection-symbols-line">$F_A(x)$ and $F_B(x)$ are the heights of the two step curves at x.</span></li>
-<li><span class="connection-formula-line">at a shared score, the gap before both jumps and the gap after both jumps</span><span class="connection-gloss-line">those are the two measurements when both samples include that score.</span><span class="connection-symbols-line">D is still the largest of the before and after gaps across every row.</span></li>
-</ul>
-<p class="book-label">Look</p>
-<p>In (a), a step curve sits against a uniform curve from 0 to 1, and two vertical marks rise at 0.85, just before and just after the step. In (b), two step curves are compared, and a vertical mark of 0.75 sits after the jump at 3. The marked gap is D, the largest vertical distance between the curves. Open the live demonstration from the figure and try a different reference, or a second sample, to see where that largest gap moves.</p>
-<div class="book-figure">
-<button type="button" class="book-still book-still-panels" data-demo="../statistics/kolmogorov_smirnov.html">
-<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
-<span class="book-panel" data-panel="a" data-panel-label="Both gaps at 0.85 against a uniform curve">
-<span class="book-panel-tag">(a)</span>
-<span class="book-still-media">
-<img src="stills/kolmogorov-smirnov-one.png" width="1282" height="776" alt="">
-</span>
-</span>
-<span class="book-panel" data-panel="b" data-panel-label="The gap of 0.75 after the jump at 3">
-<span class="book-panel-tag">(b)</span>
-<span class="book-still-media">
-<img src="stills/kolmogorov-smirnov-two.png" width="1282" height="776" alt="">
-</span>
-</span>
-<span class="book-still-title"><span class="book-still-name">Figure 2.5.1. Kolmogorov–Smirnov Test. (a) Both gaps at 0.85 against a uniform curve. (b) The gap of 0.75 after the jump at 3.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
-</button>
-</div>
-<p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 17</p>
-<ol class="book-check"><li>For one sample, what is the height of the step curve before a jump and after it, and what is D?</li><li>Two samples share a score. Which two gaps are measured at that tie?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-17">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-17">Suggested answers are at the end of the book.</a></span></p>
-<div class="book-bridge">
-<p class="book-label">What’s next?</p>
-<p>D is one number from one sample. The next step asks what that number does under the null. When the scores really come from a fully specified continuous curve, the distribution of D, and its critical value, depend only on the sample size and the significance level.</p>
-</div>
-</section>
-<section class="book-demo" id="demo-null-distribution-of-d" data-book-section>
-<h3>The Null Distribution of D</h3>
-<p class="book-subhead">A gap that does not notice the curve</p>
-<p class="book-label">Why</p>
-<p>Under the null, the scores come from the reference curve you specified, and D is the gap against that same curve. For a fully specified continuous curve, that distribution of D does not depend on which curve it was. The critical value is then fixed by the sample size and the significance level. The sampling distribution of that largest gap, and a table of its critical values, are in Massey (1951), The Kolmogorov-Smirnov test for goodness of fit.</p>
-<p class="book-label">How</p>
-<p>Change the shape or the spread and the scores slide sideways. Each score keeps its probability under the reference curve, so the vertical gap stays put. If u is a score’s probability, morphing the curve mixes two quantile functions, and u does not change. D is the largest of those vertical gaps. The reference is specified before the scores are drawn. It is not fitted from those scores.</p>
-<p>A fresh sample jitters, and the critical value does not. For one score the density of D is exactly 2 between 0.5 and 1. For a larger sample the smooth curve over the pile of D is an approximation, and the critical value is a table entry or an approximation in the sample size and the significance level α.</p>
-<p class="book-label">Key points</p>
-<ul class="connection-formulae">
-<li><span class="connection-formula-line">when $F$ is continuous and fully specified, the distribution of $D$ depends only on $n$ and $\alpha$</span><span class="connection-gloss-line">the critical value does not change with the curve.</span><span class="connection-symbols-line">F is the reference curve, n is the sample size, α is the significance level, and D is the largest vertical gap.</span></li>
-<li><span class="connection-formula-line">$$Q_\theta(u) = (1-\theta)\, Q_A(u) + \theta\, Q_B(u)$$</span><span class="connection-gloss-line">a morph of two quantile functions. The probability u does not change, so the vertical gap does not change.</span><span class="connection-symbols-line">u is a score’s probability under the reference, θ runs from 0 to 1, and Q_A and Q_B are the quantile functions of the start curve and the target curve.</span></li>
-<li><span class="connection-formula-line">for $n = 1$, the density of $D$ is $2$ between $0.5$ and $1$</span><span class="connection-gloss-line">the exact null density for one score.</span><span class="connection-symbols-line">n is the sample size, and D is the largest vertical gap.</span></li>
-</ul>
-<p class="book-label">Look</p>
-<p>The figure shows why the critical value can ignore which curve was named. (a) is one sample against a fully specified normal curve, and the mark is the largest vertical gap. (b) is the pile of D from many samples drawn under that null, with the critical value marked on the pile. The gap in (a) is one draw from the distribution in (b). Open the live demonstration from the figure and try Many Samples under the Null. Then try a different sample size, or an exponential reference, and watch whether the critical value moves.</p>
-<div class="book-figure">
-<button type="button" class="book-still book-still-panels" data-demo="../statistics/null_distribution_of_d.html">
-<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
-<span class="book-panel" data-panel="a" data-panel-label="One sample against a fully specified curve">
-<span class="book-panel-tag">(a)</span>
-<span class="book-still-media">
-<img src="stills/null-distribution-of-d-curve.png" width="2332" height="904" alt="">
-</span>
-</span>
-<span class="book-panel" data-panel="b" data-panel-label="The pile of D and its critical value">
-<span class="book-panel-tag">(b)</span>
-<span class="book-still-media">
-<img src="stills/null-distribution-of-d-hist.png" width="2332" height="652" alt="">
-</span>
-</span>
-<span class="book-still-title"><span class="book-still-name">Figure 2.5.2. The Null Distribution of D. (a) One sample against a fully specified curve. (b) The pile of D and its critical value.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
-</button>
-</div>
-<p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 18</p>
-<ol class="book-check"><li>For a fully specified continuous reference, what fixes the critical value of D?</li><li>The curve is morphed and each score keeps its probability. Why does D stay put?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-18">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-18">Suggested answers are at the end of the book.</a></span></p>
-<div class="book-bridge">
-<p class="book-label">What’s next?</p>
-<p>A critical value fixed by the sample size and the significance level is the case the usual table is built for. The next step is what happens when the sample is small, when the difference sits in a heavy tail, or when the reference is fitted from the same scores.</p>
-</div>
-</section>
-<section class="book-demo" id="demo-kolmogorov-smirnov-power-and-pitfalls" data-book-section>
-<h3>Kolmogorov–Smirnov: Power and Pitfalls</h3>
-<p class="book-subhead">A wide band, a pinned tail, a fitted curve</p>
-<p class="book-label">Why</p>
-<p>The test rejects when D leaves a band around a fully specified continuous reference. A small sample makes that band wide, so a sample from a different curve can still sit inside it. Failing to reject is not evidence that the scores follow the reference. A heavy tail barely moves D, because a cumulative curve is pinned at 0 and at 1. The usual critical value assumes the reference was fully specified before the sample was drawn.</p>
-<p class="book-label">How</p>
-<p>At a significance level of 0.05 and a sample of 8, the critical value is 0.454, so the step curve has to miss the reference by nearly half the probability scale. The standard deviation of the step curve is $\sqrt{F(x)(1-F(x))/n}$. That spread is largest near the middle and shrinks in the tails. A shift of the mean opens a gap near the middle. A heavy tail, or a few extreme scores, barely moves the step curve. D treats every vertical gap the same.</p>
-<p>If the mean and the spread are estimated from the same normal sample, the fitted curve chases the scores and D shrinks, so the usual p-value is miscalibrated. For normality, the Lilliefors test is the usual remedy. Lilliefors (1967), On the Kolmogorov-Smirnov test for normality with mean and variance unknown, gives the critical values for that case. For another distribution, a parametric bootstrap can recalibrate the test. Likert scores and Poisson counts pile up on a few integers. Against the true discrete curve, D stays smaller than the continuous critical value expects. Against a normal approximation, the flat steps miss the smooth curve at every integer, so D is inflated. For discrete counts, Pearson’s χ² goodness-of-fit is the check for counts.</p>
-<p class="book-label">Key points</p>
-<ul class="connection-formulae">
-<li><span class="connection-formula-line">at $\alpha = 0.05$ and $n = 8$, the critical value is $0.454$</span><span class="connection-gloss-line">the step curve has to miss the reference by nearly half the probability scale.</span><span class="connection-symbols-line">α is the significance level, and n is the sample size.</span></li>
-<li><span class="connection-formula-line">$$\sqrt{F(x)\,(1-F(x))/n}$$</span><span class="connection-gloss-line">the standard deviation of the step curve, largest near the middle and smaller in the tails.</span><span class="connection-symbols-line">F(x) is the reference height at x, and n is the sample size.</span></li>
-<li><span class="connection-formula-line">a reference fitted from the same sample shrinks $D$</span><span class="connection-gloss-line">the usual critical value no longer applies. For normality, the Lilliefors test is the usual remedy.</span><span class="connection-symbols-line">D is the largest vertical gap.</span></li>
-</ul>
-<p class="book-label">Look</p>
-<p>(a) is a center shift against a standard normal curve. The largest gap sits near the middle. (b) is a heavy-tailed sample against the same curve. An extreme score is marked on the axis, and the largest gap is still near the middle. Open the live demonstration from the figure and try Pinning and tails. Then try a larger sample, or outliers in place of the heavy tail, and watch whether the largest gap stays near the middle.</p>
-<div class="book-figure">
-<button type="button" class="book-still book-still-panels" data-demo="../statistics/kolmogorov_smirnov_power_and_pitfalls.html">
-<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
-<span class="book-panel" data-panel="a" data-panel-label="A center shift, gap near the middle">
-<span class="book-panel-tag">(a)</span>
-<span class="book-still-media">
-<img src="stills/kolmogorov-smirnov-power-shift.png" width="1176" height="726" alt="">
-</span>
-</span>
-<span class="book-panel" data-panel="b" data-panel-label="A heavy tail, with an extreme score">
-<span class="book-panel-tag">(b)</span>
-<span class="book-still-media">
-<img src="stills/kolmogorov-smirnov-power-tail.png" width="1176" height="726" alt="">
-</span>
-</span>
-<span class="book-still-title"><span class="book-still-name">Figure 2.5.3. Kolmogorov–Smirnov: Power and Pitfalls. (a) A center shift, gap near the middle. (b) A heavy tail, with an extreme score.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
-</button>
-</div>
-<p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 19</p>
-<ol class="book-check"><li>Why is failing to reject, at a small sample size, not evidence that the scores follow the reference?</li><li>Why does a heavy tail barely move D, while a shift of the mean opens a gap?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-19">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-19">Suggested answers are at the end of the book.</a></span></p>
-<div class="book-bridge">
-<p class="book-label">What’s next?</p>
-<p>The pitfalls earn a caution. A small sample, a heavy tail, or a fitted reference can leave D quiet, or can miscalibrate it. D, a check on the ordered scores, and a chi-square on bins can read the same sample and not agree. The next step sets those three readings beside one another, so the disagreement is visible rather than left as three separate answers.</p>
-</div>
-</section>
-<section class="book-demo" id="demo-kolmogorov-smirnov-vs-shapiro-wilk-and-chi-square" data-book-section>
-<h3>Kolmogorov–Smirnov vs Shapiro–Wilk and χ²</h3>
-<p class="book-subhead">One sample, three readings</p>
-<p class="book-label">Why</p>
-<p>A sample can look acceptable on one check of fit and not on another, so the choice of test is part of the claim. The same sample can be read by three tests at the same significance level. Kolmogorov–Smirnov uses the largest gap between the sample step curve and a normal curve, and it can be aimed at a fully specified curve. Shapiro–Wilk uses the ordered scores against normal quantiles, and it tests normality only. Chi-square uses the counts in k bins, so the result depends on the cuts. The ordered-score test is Shapiro and Wilk (1965), An analysis of variance test for normality (complete samples). You compare them because they answer different questions, and a mismatch is a reason to say which question you asked.</p>
-<p class="book-label">How</p>
-<p>Kolmogorov–Smirnov assumes the reference was fully specified. Estimating the mean and the standard deviation from the sample pulls that curve toward the scores, so D shrinks and the usual p-value is conservative. For a normality check, the Lilliefors test is the usual remedy. Shapiro–Wilk does not check an exponential, a uniform, or another named curve. W compares the ordered scores with normal weights.</p>
-<p>The bins run in equal width across the middle of the reference, and the outer bins take the tails. With the mean and the spread estimated from the sample, the degrees of freedom are k − 3. Against a fixed normal curve they are k − 1. Changing k changes the bins, so the chi-square p-value can jump on the same sample. An expected count under 5 makes that approximation unreliable. A p-value under 0.05 on a fresh draw is a Type I error when the sample really is normal, and it is power otherwise. About 5% is the Type I target. With a very small sample, failing to reject does not show that the sample is normal.</p>
-<p class="book-label">Key points</p>
-<ul class="connection-formulae">
-<li><span class="connection-formula-line">$$W = \frac{\left(\sum a_i x_{(i)}\right)^2}{\sum \left(x_{(i)} - \bar{x}\right)^2}$$</span><span class="connection-gloss-line">the ordered scores against normal weights.</span><span class="connection-symbols-line">aᵢ is a normal weight, $x_{(i)}$ is an ordered score, x̄ is the sample mean, and Σ adds the scores.</span></li>
-<li><span class="connection-formula-line">$$E_j = n\left[\Phi(z_j) - \Phi(z_{j-1})\right]$$</span><span class="connection-gloss-line">the count a bin expects under the normal curve.</span><span class="connection-symbols-line">n is the sample size, zⱼ is the standardized edge of bin j, and Φ is the normal curve’s cumulative probability.</span></li>
-<li><span class="connection-formula-line">$\mathrm{df} = k - 3$ when the mean and the spread are estimated, and $\mathrm{df} = k - 1$ against a fixed normal</span><span class="connection-gloss-line">the degrees of freedom follow from what the bins were allowed to estimate.</span><span class="connection-symbols-line">k is how many bins, and df is degrees of freedom.</span></li>
-</ul>
-<p class="book-label">Look</p>
-<p>The figure sets two readings of one sample side by side. (a) plots the ordered scores against normal quantiles, and scores in the tails are marked, which is the ordered-score check. (b) sets the observed counts beside the counts those bins expect, which is the chi-square on bins. The two panels need not agree, and that is why the tests are compared rather than treated as one answer. Open the live demonstration from the figure and try a heavy-tailed sample, or a true normal sample, and watch whether the ordered-score plot and the binned counts still disagree.</p>
-<div class="book-figure">
-<button type="button" class="book-still book-still-panels" data-demo="../statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html">
-<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
-<span class="book-panel" data-panel="a" data-panel-label="Ordered scores against normal quantiles">
-<span class="book-panel-tag">(a)</span>
-<span class="book-still-media">
-<img src="stills/kolmogorov-smirnov-vs-qq.png" width="791" height="552" alt="">
-</span>
-</span>
-<span class="book-panel" data-panel="b" data-panel-label="Observed counts and the counts the bins expect">
-<span class="book-panel-tag">(b)</span>
-<span class="book-still-media">
-<img src="stills/kolmogorov-smirnov-vs-bins.png" width="791" height="552" alt="">
-</span>
-</span>
-<span class="book-still-title"><span class="book-still-name">Figure 2.5.4. Kolmogorov–Smirnov vs Shapiro–Wilk and χ². (a) Ordered scores against normal quantiles. (b) Observed counts and the counts the bins expect.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
-</button>
-</div>
-<p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 20</p>
-<ol class="book-check"><li>Shapiro–Wilk reads the ordered scores. What claim does it test, and what does it not test?</li><li>Why can the chi-square p-value change when only the number of bins changes?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-20">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-20">Suggested answers are at the end of the book.</a></span></p>
-</section>
-<a class="book-selftest" id="self-test-kolmogorov-smirnov" href="../statistics/kolmogorov_smirnov_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Kolmogorov–Smirnov</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
-</section>
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
-<p>You can now build a claim in levels: a parameter you do not compute from the sample, a distribution of the numbers the process produces, and an inference that uses the sample to speak about the parameter. A discrete probability sits on a bar, a continuous probability is an area, and the cumulative curve is the running total of either. A normal curve is one model in that family, fixed by a center and a spread, and other counts meet it as a special case, a sum, or a limit. Repeated means settle toward that curve, a chi-square is a sum of squared standard normals, and a confidence interval’s percentage is the long-run coverage of the procedure. The same chi-square then reads a table two ways, and the difference is where the expected counts come from. A Kolmogorov–Smirnov test reads fit as the largest vertical gap between step curves. Under a fully specified continuous reference, the distribution of that gap, and its critical value, depend only on the sample size and the significance level. A small sample, a heavy tail, or a reference fitted from the same scores can change what the gap means. The same sample can also be read by Shapiro–Wilk, on the ordered scores, and by a chi-square on bins.</p>
+<p>You can now build a claim in levels: a parameter you do not compute from the sample, a distribution of the numbers the process produces, and an inference that uses the sample to speak about the parameter. A discrete probability sits on a bar, a continuous probability is an area, and the cumulative curve is the running total of either. A normal curve is one model in that family, fixed by a center and a spread, and other counts meet it as a special case, a sum, or a limit. Repeated means settle toward that curve, a chi-square is a sum of squared standard normals, and a confidence interval’s percentage is the long-run coverage of the procedure. The same chi-square then reads a table two ways, and the difference is where the expected counts come from.</p>
 <p>When you are ready, move toward Chapter 3 on comparing means: a heavier-tailed reference once the spread is estimated from the data, and the same question carried past two groups. The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
@@ -913,11 +734,8 @@
 <li>Horowitz, L. M. (1974). <em>Elements of statistics for psychology and education</em>. McGraw-Hill. (pp. 179–182)</li>
 <li>Laplace (1812). <em>Théorie analytique des probabilités</em>.</li>
 <li>de Moivre (1738). <em>The doctrine of chances</em> (2nd ed.).</li>
-<li>Lilliefors (1967). On the Kolmogorov-Smirnov test for normality with mean and variance unknown. <em>Journal of the American Statistical Association, 62</em>, 399–402.</li>
-<li>Massey (1951). The Kolmogorov-Smirnov test for goodness of fit. <em>Journal of the American Statistical Association, 46</em>, 68–78.</li>
 <li>Pearson (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. <em>Philosophical Magazine, Series 5, 50</em>, 157–175.</li>
 <li>Poisson (1837). <em>Recherches sur la probabilité des jugements en matière criminelle et en matière civile</em>.</li>
-<li>Shapiro and Wilk (1965). An analysis of variance test for normality (complete samples). <em>Biometrika, 52</em>, 591–611.</li>
 </ul>
 </section>
     </article>

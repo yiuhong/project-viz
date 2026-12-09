@@ -49,8 +49,6 @@
                     title: "Same summaries, different graphs",
                     items: [
                         ["demo", "demo-q-q-plot", "Q–Q Plot"],
-                        ["demo", "demo-shapiro-wilk-qq-regression", "Shapiro–Wilk on the Q–Q Plot"],
-                        ["demo", "demo-shapiro-wilk-extensions", "Shapiro–Wilk: Extensions and Limitations"],
                         ["demo", "demo-limitations-of-summary-statistics", "Limitations of summary statistics"],
                         ["selftest", "self-test-same-summaries-different-graphs", "Self-test: Same summaries, different graphs"]
                     ]
@@ -106,17 +104,6 @@
                         ["demo", "demo-chi-square-independence-2x2", "χ² Roulette: Goodness-of-Fit vs Independence"],
                         ["selftest", "self-test-from-chi-square-to-goodness-of-fit", "Self-test: From chi-square to goodness-of-fit"]
                     ]
-                },
-                {
-                    id: "kolmogorov-smirnov",
-                    title: "Kolmogorov–Smirnov",
-                    items: [
-                        ["demo", "demo-kolmogorov-smirnov", "Kolmogorov–Smirnov Test"],
-                        ["demo", "demo-null-distribution-of-d", "The Null Distribution of D"],
-                        ["demo", "demo-kolmogorov-smirnov-power-and-pitfalls", "Kolmogorov–Smirnov: Power and Pitfalls"],
-                        ["demo", "demo-kolmogorov-smirnov-vs-shapiro-wilk-and-chi-square", "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²"],
-                        ["selftest", "self-test-kolmogorov-smirnov", "Self-test: Kolmogorov–Smirnov"]
-                    ]
                 }
             ],
             references: "references"
@@ -157,8 +144,6 @@
                         ["demo", "demo-two-way-anova", "Two-Way ANOVA"],
                         ["demo", "demo-mixed-anova-2x2", "2×2 Mixed ANOVA"],
                         ["demo", "demo-geometric-anova-regression", "Geometric ANOVA Regression"],
-                        ["demo", "demo-anova-assumptions", "ANOVA Assumptions"],
-                        ["demo", "demo-levene-test", "Levene’s Test"],
                         ["selftest", "self-test-anova", "Self-test: ANOVA"]
                     ]
                 }
@@ -186,10 +171,39 @@
                 }
             ],
             references: "references"
+        },
+        {
+            file: "chapter-5.html",
+            id: "assumption-tests",
+            title: "Chapter 5 – Assumption tests",
+            sections: [
+                {
+                    id: "normality-and-fit",
+                    title: "Normality and fit",
+                    items: [
+                        ["demo", "demo-shapiro-wilk-qq-regression", "Shapiro–Wilk on the Q–Q Plot"],
+                        ["demo", "demo-shapiro-wilk-extensions", "Shapiro–Wilk: Extensions and Limitations"],
+                        ["demo", "demo-kolmogorov-smirnov", "Kolmogorov–Smirnov Test"],
+                        ["demo", "demo-null-distribution-of-d", "The Null Distribution of D"],
+                        ["demo", "demo-kolmogorov-smirnov-power-and-pitfalls", "Kolmogorov–Smirnov: Power and Pitfalls"],
+                        ["demo", "demo-kolmogorov-smirnov-vs-shapiro-wilk-and-chi-square", "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²"],
+                        ["selftest", "self-test-kolmogorov-smirnov", "Self-test: Kolmogorov–Smirnov"]
+                    ]
+                },
+                {
+                    id: "conditions-for-an-f",
+                    title: "Conditions for an F",
+                    items: [
+                        ["demo", "demo-anova-assumptions", "ANOVA Assumptions"],
+                        ["demo", "demo-levene-test", "Levene’s Test"]
+                    ]
+                }
+            ],
+            references: "references"
         }
     ];
 
-    /* Back matter is not a chapter, so it is not numbered 5.1.
+    /* Back matter is not a chapter, so it is not numbered with the chapters.
        A later chapter’s answers are another entry in chapters. */
     var BOOK_BACK = [
         {
@@ -213,8 +227,7 @@
                         ["answers-2-1", "2.1 From process to distribution"],
                         ["answers-2-2", "2.2 Counts, arrivals, and the board"],
                         ["answers-2-3", "2.3 Sampling distributions and intervals"],
-                        ["answers-2-4", "2.4 From chi-square to goodness-of-fit"],
-                        ["answers-2-5", "2.5 Kolmogorov–Smirnov"]
+                        ["answers-2-4", "2.4 From chi-square to goodness-of-fit"]
                     ]
                 },
                 {
@@ -231,6 +244,14 @@
                     title: "Chapter 4 – Association",
                     sections: [
                         ["answers-4-1", "4.1 Association"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-5",
+                    title: "Chapter 5 – Assumption tests",
+                    sections: [
+                        ["answers-5-1", "5.1 Normality and fit"],
+                        ["answers-5-2", "5.2 Conditions for an F"]
                     ]
                 }
             ]

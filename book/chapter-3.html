@@ -79,7 +79,7 @@
 <h1>Chapter 3 – Comparing means</h1>
 <h2 class="book-goals">Chapter learning goals</h2>
 <p class="book-goals">By the end of this chapter, you should be able to:</p>
-<ul class="book-goals"><li>Explain why an estimated spread gives a t curve heavier tails than a z curve, compare two means when the scores come from separate groups or from the same people, and compare two samples by their ranks when the claim is about pairwise order.</li><li>Explain power as the chance of detecting a real effect, and how a larger effect or a larger sample raises that chance.</li><li>Explain how a comparison of means extends past two groups, and how that variation is partitioned: two factors and their interaction, repeated measures that set individual differences aside, and a mixed design that tests a group between people and time within people.</li><li>Read a between-subjects, within-subjects, or mixed design as one linear model (a shared plane, a line for each person, or two cohorts), and state the usual conditions for an F test: residuals roughly normal, similar spreads, and independent observations, and turn a difference in spread into that F on the distances from a group center.</li></ul>
+<ul class="book-goals"><li>Explain why an estimated spread gives a t curve heavier tails than a z curve, compare two means when the scores come from separate groups or from the same people, and compare two samples by their ranks when the claim is about pairwise order.</li><li>Explain power as the chance of detecting a real effect, and how a larger effect or a larger sample raises that chance.</li><li>Explain how a comparison of means extends past two groups, and how that variation is partitioned: two factors and their interaction, repeated measures that set individual differences aside, and a mixed design that tests a group between people and time within people.</li><li>Read a between-subjects, within-subjects, or mixed design as one linear model (a shared plane, a line for each person, or two cohorts).</li></ul>
 </header>
 <section class="book-section" id="t-test" data-book-section>
 <h2>t-test</h2>
@@ -356,7 +356,7 @@
 </section>
 <section class="book-section" id="anova" data-book-section>
 <h2>ANOVA</h2>
-<p>This section is for comparing means, from separate groups to the same people and a split of variation, then that split drawn as a fitted line or plane. By the end you can say where the variation comes from, read the design as one linear model, say what the usual reading assumes, and turn a difference in spread into that F on the distances from a group center.</p>
+<p>This section is for comparing means, from separate groups to the same people and a split of variation, then that split drawn as a fitted line or plane. By the end you can say where the variation comes from, and read the design as one linear model.</p>
 <section class="book-demo" id="demo-t-test-to-anova" data-book-section>
 <h3>From t-Test to ANOVA</h3>
 <p class="book-subhead">The same question for more means</p>
@@ -547,7 +547,7 @@
 <p class="book-label">Why</p>
 <p>The sums of squares have located the variation. The splits so far can be read as one linear model: a score, a coded factor, and the part the fit does not explain. The geometric reading is used so separate groups, repeated measures, and a mixed design are not three unrelated procedures. They are one equation, with each person’s baseline either left in what the fit does not explain or set aside as a line of its own.</p>
 <p class="book-label">How</p>
-<p>A between-subjects design fits one plane across the factor. In the cross-section that plane is one line, and each person’s baseline stays in the residual, so those residual lines are long. A within-subjects design gives each person a line. The baseline is set aside, and the residuals are short. In a mixed design those lines sit in two cohorts, one for each group, and the two cohorts need not share a slope.</p>
+<p>A between-subjects design fits one plane across the factor. In the cross-section that plane is one line, and each person’s baseline stays in the residual, so those residual lines are long. A within-subjects design gives each person a line. The baseline is set aside, and the residuals are short. In a mixed design those lines sit in two cohorts, one for each group, and the two cohorts need not share a slope. Those lines and planes leave a residual, the part the fit does not explain. The <em class="key-term">Type I error</em> is the chance of declaring an effect when there is none.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">between-subjects: $$Z = b_0 + b_1(\text{Factor 1}) + e$$</span><span class="connection-gloss-line">one line for separate groups.</span><span class="connection-symbols-line">Z is the score, b₀ the intercept, b₁ the slope on the coded factor, and e the residual the line does not explain.</span></li>
@@ -578,102 +578,18 @@
 <p class="book-check-title">Check 13</p>
 <ol class="book-check"><li>In a between-subjects fit, why are the lines from the points to the fitted line long?</li><li>What does a line for each person set aside that the single line for the groups leaves behind?</li></ol>
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-13">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-13">Suggested answers are at the end of the book.</a></span></p>
-<div class="book-bridge">
-<p class="book-label">What’s next?</p>
-<p>Those lines and planes leave a residual, the part the fit does not explain, and the F ratios are read from what remains. That reading wants residuals roughly normal, groups of similar spread, and observations independent of one another. The <em class="key-term">Type I error</em> is the chance of declaring an effect when there is none. When one of those fails, that error, the power, or both, move.</p>
-</div>
-</section>
-<section class="book-demo" id="demo-anova-assumptions" data-book-section>
-<h3>ANOVA Assumptions</h3>
-<p class="book-subhead">Residuals, spread, and independence</p>
-<p class="book-label">Why</p>
-<p>The usual reading of an F test wants residuals that are roughly normal, groups with similar spread, and observations that are independent of each other. Those are the conditions for the standard interpretation — a check on whether the splits and F ratios can be read in the ordinary way. Breaking one of them moves the Type I error under the null, the power under the alternative, or both.</p>
-<p class="book-label">How</p>
-<p>The residuals, the part the fit does not explain, should pile up roughly like a normal curve. The groups should have similar spreads. The observations should be independent of one another: knowing one score does not change what you expect for another. A pile of residuals that bends away from a normal reference, or a group whose absolute residuals stand apart, is the check a plot can show. Independence is the condition that plot does not draw.</p>
-<p class="book-label">Key points</p>
-<ul class="connection-formulae">
-<li><span class="connection-formula-line">residuals $\approx$ normal</span></li>
-<li>group variances similar</li>
-<li>observations independent</li>
-</ul>
-<p class="book-label">Look</p>
-<p>In (a), the residuals sit against a normal reference line. A bend away from that line is a residual pile that is not roughly normal. In (b), the absolute residuals sit in three groups of similar spread, the check that the groups are not living on different scales. Independence is the third condition, and this figure does not draw it. The two panels are the conditions a plot can speak to. Open the live demonstration from the figure and try a right-skewed residual pile, or unequal group spreads, and watch the line bend or the groups sit on different scales.</p>
-<div class="book-figure">
-<button type="button" class="book-still book-still-panels" data-demo="../statistics/anova_assumptions.html">
-<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
-<span class="book-panel" data-panel="a" data-panel-label="Residuals against a normal line">
-<span class="book-panel-tag">(a)</span>
-<span class="book-still-media">
-<img src="stills/anova-normal.png" width="822" height="780" alt="">
-</span>
-</span>
-<span class="book-panel" data-panel="b" data-panel-label="Similar spread across groups">
-<span class="book-panel-tag">(b)</span>
-<span class="book-still-media">
-<img src="stills/anova-spread.png" width="822" height="780" alt="">
-</span>
-</span>
-<span class="book-still-title"><span class="book-still-name">Figure 3.3.7. ANOVA Assumptions. (a) Residuals against a normal line. (b) Similar spread across groups.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
-</button>
-</div>
-<p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 14</p>
-<ol class="book-check"><li>Name the three conditions the usual reading of an F test wants.</li><li>If one of those conditions fails, what can move?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-14">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-14">Suggested answers are at the end of the book.</a></span></p>
-
-<div class="book-bridge">
-<p class="book-label">What’s next?</p>
-<p>A picture can show a group on a different scale. The question left open is how to turn the distances from a group center into the F this section has been reading. Levene’s test runs that ANOVA on the distances.</p>
-</div>
-</section>
-<section class="book-demo" id="demo-levene-test" data-book-section>
-<h3>Levene’s Test</h3>
-<p class="book-subhead">An ANOVA on the distances</p>
-<p class="book-label">Why</p>
-<p>The usual reading of an F test wants the groups on a similar spread. A picture of the residuals can show a group standing apart, and it does not yet turn that difference into an F. Levene’s test does. It is used when the question is the spreads themselves, which is the check the assumptions page left as a picture.</p>
-<p class="book-label">How</p>
-<p>Replace each score by its distance from its group’s center, then run the ordinary one-way ANOVA on those distances. Gastwirth, Gel, and Miao (2009) describe the original form as the ANOVA F applied to the absolute deviations from the group means. A more robust center, such as the median, is the modification they review, and this page also uses a 10% trimmed mean. The ratio is the between-group mean square of the distances over the within-group mean square of the distances. A large ratio means the distances, not the original scores, differ by group. The degrees of freedom are one less than the number of groups, and the total number of scores minus the number of groups.</p>
-<p class="book-label">Key points</p>
-<ul class="connection-formulae">
-<li><span class="connection-formula-line">$$W = \frac{N-k}{k-1}\frac{\sum_i n_i(\bar{Z}_{i\cdot}-\bar{Z}_{\cdot\cdot})^2}{\sum_i\sum_j (Z_{ij}-\bar{Z}_{i\cdot})^2}$$</span><span class="connection-gloss-line">the ANOVA F on the distances from a group center.</span><span class="connection-symbols-line">Z_{ij} is the distance of score j in group i from that group’s center. n_i is the size of group i, k is how many groups, and N is how many scores in all. The bars on Z are the group mean of the distances and the grand mean of the distances.</span></li>
-</ul>
-<p class="book-label">Look</p>
-<p>In (a) each score has been folded into its distance from the group center, so the picture is of spread rather than of location. In (b) the F curve carries the ratio of those distances, with the observed value marked against the 5% cutoff. The original scores are not what the curve is testing. Open the live demonstration from the figure and try the median as the center, or a group whose spread stands apart, and watch the ratio move.</p>
-<div class="book-figure">
-<button type="button" class="book-still book-still-panels" data-demo="../statistics/levene_test.html">
-<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
-<span class="book-panel" data-panel="a" data-panel-label="Distances from the center">
-<span class="book-panel-tag">(a)</span>
-<span class="book-still-media">
-<img src="stills/levene-distances.png" width="1812" height="792" alt="">
-</span>
-</span>
-<span class="book-panel" data-panel="b" data-panel-label="The F on those distances">
-<span class="book-panel-tag">(b)</span>
-<span class="book-still-media">
-<img src="stills/levene-f.png" width="1812" height="590" alt="">
-</span>
-</span>
-<span class="book-still-title"><span class="book-still-name">Figure 3.3.8. Levene’s Test. (a) Distances from the center. (b) The F on those distances.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
-</button>
-</div>
-<p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 15</p>
-<ol class="book-check"><li>What does the ANOVA inside Levene’s test compare: the original scores, or something made from them?</li><li>Why might the median be used as the center instead of the mean?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-15">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-15">Suggested answers are at the end of the book.</a></span></p>
 </section>
 <a class="book-selftest" id="self-test-anova" href="../statistics/anova_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: ANOVA</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
-<p>You can now compare means with a reference that matches how the spread was obtained. A known spread uses a z curve. A spread estimated from the same data uses a t curve, for two groups that do not share people, or for one difference per person. Power is the chance of detecting an effect that is really there, and it is not a fixed number: it rises with a larger effect or a larger sample. A rank comparison asks about pairwise order when the means are the wrong summary. Past two groups the question is a split of the variation, with an error term that matches the design, read as one linear model under the usual conditions for an F test, including an F on the distances when the question is the spreads.</p>
+<p>You can now compare means with a reference that matches how the spread was obtained. A known spread uses a z curve. A spread estimated from the same data uses a t curve, for two groups that do not share people, or for one difference per person. Power is the chance of detecting an effect that is really there, and it is not a fixed number: it rises with a larger effect or a larger sample. A rank comparison asks about pairwise order when the means are the wrong summary. Past two groups the question is a split of the variation, with an error term that matches the design, read as one linear model.</p>
 <p>When you are ready, move toward Chapter 4 on association: shared movement, the line or the plane that accounts for a share of it, and what a positive association does to a sum and to a difference. The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
 <h2 id="references" data-book-section>References</h2>
 <ul class="book-ref-list">
 <li>Cohen (1988). <em>Statistical power analysis for the behavioral sciences</em> (2nd ed.).</li>
-<li>Gastwirth, J. L., Gel, Y. R., &amp; Miao, W. (2009). The impact of Levene’s test of equality of variances on statistical theory and practice. <em>Statistical Science, 24</em>(3), 343–360. https://doi.org/10.1214/09-STS301</li>
 <li>Cornfield, J., &amp; Tukey, J. W. (1956). Average values of mean squares in factorials. <em>JASA, 51</em>(274), 307–369.</li>
 <li>Keppel, G., &amp; Wickens, T. D. (2004). <em>Design and analysis: a researcher’s handbook</em> (4th ed.). Pearson.</li>
 <li>Kirk, R. E. (2012). <em>Experimental design: procedures for the behavioral sciences</em> (4th ed.). Sage.</li>

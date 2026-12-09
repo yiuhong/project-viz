@@ -16,8 +16,7 @@
         "from-process-to-distribution",
         "counts-arrivals-and-the-board",
         "sampling-distributions-and-intervals",
-        "from-chi-square-to-goodness-of-fit",
-        "kolmogorov-smirnov"
+        "from-chi-square-to-goodness-of-fit"
       ]
     },
     {
@@ -34,6 +33,14 @@
       "title": "Association",
       "tracks": [
         "association"
+      ]
+    },
+    {
+      "id": "assumption-tests",
+      "title": "Assumption tests",
+      "tracks": [
+        "normality-and-fit",
+        "conditions-for-an-f"
       ]
     }
   ],
@@ -201,26 +208,6 @@
           ],
           "image": "tracks/images/describing-data/08-qq-plot.png",
           "imageAlt": "Q–Q plot of one sample of 40 standard normal draws. Ordered sample quantiles are plotted against normal theoretical quantiles and lie close to a straight reference line."
-        },
-        {
-          "href": "statistics/shapiro_wilk_qq_regression.html",
-          "title": "Shapiro–Wilk on the Q–Q Plot",
-          "connectionTitle": "The straight line as a ratio",
-          "note": "A glance at the Q–Q line is not yet a number for how far the points have left it. Shapiro and Wilk (1965) divide a weighted combination of the ordered scores by the usual sum of squares. A shift or a stretch multiplies the numerator and the denominator by the same factor, so W is a test of shape.",
-          "demoDescription": "Compare a normal sample with a right-skewed sample on the normal Q–Q plot.",
-          "formulae": [
-            "W = (Σ aᵢ x₍ᵢ₎)² / Σ (x₍ᵢ₎ − x̄)² — the ordered scores against normal weights. aᵢ is a normal weight, x₍ᵢ₎ is an ordered score, x̄ is the sample mean, and Σ adds the scores."
-          ]
-        },
-        {
-          "href": "statistics/shapiro_wilk_extensions.html",
-          "title": "Shapiro–Wilk: Extensions and Limitations",
-          "connectionTitle": "When one line is not the whole family",
-          "note": "A family that is fixed once location and scale are chosen has one set of reference scores. A gamma or a t still has a shape. A sample can truly come from that family and still leave the line when the reference shape is wrong. The ratio on this page is not exact normal W.",
-          "demoDescription": "Match a reference, then try a gamma or a t against the wrong shape.",
-          "formulae": [
-            "One reference line for a location-scale family — a shift or a stretch leaves the ratio unchanged. A shape parameter, such as a gamma shape or the degrees of freedom of a t, does not."
-          ]
         },
         {
           "href": "statistics/limitations_of_summary_statistics.html",
@@ -560,10 +547,30 @@
       ]
     },
     {
-      "id": "kolmogorov-smirnov",
-      "title": "Kolmogorov–Smirnov",
-      "summary": "This section is for the largest vertical gap between a step curve and the curve it is compared with. By the end you can read that gap for one sample and for two, say why its null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, see why a small sample or a heavy tail can hide a difference, and compare that gap with Shapiro–Wilk and with a chi-square on bins. A short review then asks ten questions on that gap. The section ends after the review.",
+      "id": "normality-and-fit",
+      "title": "Normality and fit",
+      "summary": "This section is for two ways of asking whether a sample matches a named curve. By the end you can read a Q–Q line as a ratio, read the largest vertical gap between step curves for one sample and for two, say why that gap’s null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, and set that reading beside Shapiro–Wilk and a chi-square on bins. A short review then asks ten questions on that gap. The section ends after the review.",
       "steps": [
+        {
+          "href": "statistics/shapiro_wilk_qq_regression.html",
+          "title": "Shapiro–Wilk on the Q–Q Plot",
+          "connectionTitle": "The straight line as a ratio",
+          "note": "A glance at the Q–Q line is not yet a number for how far the points have left it. Shapiro and Wilk (1965) divide a weighted combination of the ordered scores by the usual sum of squares. A shift or a stretch multiplies the numerator and the denominator by the same factor, so W is a test of shape.",
+          "demoDescription": "Compare a normal sample with a right-skewed sample on the normal Q–Q plot.",
+          "formulae": [
+            "W = (Σ aᵢ x₍ᵢ₎)² / Σ (x₍ᵢ₎ − x̄)² — the ordered scores against normal weights. aᵢ is a normal weight, x₍ᵢ₎ is an ordered score, x̄ is the sample mean, and Σ adds the scores."
+          ]
+        },
+        {
+          "href": "statistics/shapiro_wilk_extensions.html",
+          "title": "Shapiro–Wilk: Extensions and Limitations",
+          "connectionTitle": "When one line is not the whole family",
+          "note": "A family that is fixed once location and scale are chosen has one set of reference scores. A gamma or a t still has a shape. A sample can truly come from that family and still leave the line when the reference shape is wrong. The ratio on this page is not exact normal W. The question left open is a gap between whole curves, without cutting the scores into bins. The Kolmogorov–Smirnov test reads that gap.",
+          "demoDescription": "Match a reference, then try a gamma or a t against the wrong shape.",
+          "formulae": [
+            "One reference line for a location-scale family — a shift or a stretch leaves the ratio unchanged. A shape parameter, such as a gamma shape or the degrees of freedom of a t, does not."
+          ]
+        },
         {
           "href": "statistics/kolmogorov_smirnov.html",
           "title": "Kolmogorov–Smirnov Test",
@@ -604,7 +611,7 @@
           "href": "statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html",
           "title": "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²",
           "connectionTitle": "One sample, three readings",
-          "note": "The same sample can be read by three tests at the same significance level. Kolmogorov–Smirnov uses the largest gap between the step curve and a normal curve. Shapiro–Wilk uses the ordered scores against normal quantiles, and it tests normality only (Shapiro and Wilk, 1965). Chi-square uses the counts in k bins. Estimating the mean and the spread from the sample pulls the normal curve toward the scores, so D shrinks. Changing k changes the bins, so the chi-square p-value can jump on the same sample. An expected count under 5 makes that approximation unreliable.",
+          "note": "The same sample can be read by three tests at the same significance level. Kolmogorov–Smirnov uses the largest gap between the step curve and a normal curve. Shapiro–Wilk uses the ordered scores against normal quantiles, and it tests normality only (Shapiro and Wilk, 1965). Chi-square uses the counts in k bins. Estimating the mean and the spread from the sample pulls the normal curve toward the scores, so D shrinks. Changing k changes the bins, so the chi-square p-value can jump on the same sample. An expected count under 5 makes that approximation unreliable. The question left open is whether an F test can be read in the ordinary way: residuals roughly normal, groups on a similar spread, and observations independent of one another.",
           "demoDescription": "Ordered scores against normal quantiles, and the observed counts beside the counts the bins expect.",
           "formulae": [
             "W = (Σ a_i x_(i))² / Σ (x_(i) − x̄)² — the ordered scores against normal weights. a_i is a normal weight, x_(i) an ordered score, x̄ the sample mean, and Σ adds the scores.",
@@ -761,7 +768,7 @@
     {
       "id": "anova",
       "title": "ANOVA",
-      "summary": "This path is for comparing means, from separate groups to the same people and a split of variation, then that split drawn as a fitted line or plane. By the end you can say where the variation comes from, read the design as one linear model, and say what the usual reading assumes. A short review then asks ten questions on that split. The track ends after the review.",
+      "summary": "This path is for comparing means, from separate groups to the same people and a split of variation, then that split drawn as a fitted line or plane. By the end you can say where the variation comes from, and read the design as one linear model. A short review then asks ten questions on that split. The track ends after the review.",
       "steps": [
         {
           "href": "statistics/t_test_to_anova.html",
@@ -838,7 +845,7 @@
           "href": "statistics/geometric_anova_regression.html",
           "title": "Geometric ANOVA Regression",
           "connectionTitle": "A plane, a line, or two cohorts",
-          "note": "The splits so far can be read as one linear model: a score, a coded factor, and the part the fit does not explain. A between-subjects design fits one plane across the factor. In the cross-section that plane is one line, and each person’s baseline stays in the residual, so those residual lines are long. A within-subjects design gives each person a line. The baseline is set aside, and the residuals are short. The mixed design nests those lines in two cohorts, and the cohorts need not share a slope. The usual reading of these fits still depends on conditions on the residuals.",
+          "note": "The splits so far can be read as one linear model: a score, a coded factor, and the part the fit does not explain. A between-subjects design fits one plane across the factor. In the cross-section that plane is one line, and each person’s baseline stays in the residual, so those residual lines are long. A within-subjects design gives each person a line. The baseline is set aside, and the residuals are short. The mixed design nests those lines in two cohorts, and the cohorts need not share a slope. The usual reading of these fits still depends on conditions on the residuals. Those conditions are taken up with the assumption tests.",
           "demoDescription": "Choose a design and see a plane for separate groups, a line for each person, or two cohorts whose slopes need not match.",
           "formulae": [
             "between-subjects: Z = b₀ + b₁(Factor 1) + e — one line for separate groups. Z is the score, b₀ the intercept, b₁ the slope on the coded factor, and e the residual the line does not explain.",
@@ -847,30 +854,6 @@
           ],
           "image": "tracks/images/anova/03c-geometric-anova.png",
           "imageAlt": "Three panels of score against a coded factor marked 0 and 1. Between: one line: a solid line rises from 36 to 54. At 0, filled points sit at 22, 36, and 50, and dotted residuals join the outer points to the line. At 1, filled points sit at 40, 54, and 68, with the same dotted residuals. Within: a line each: four parallel solid lines, each rising by 12, with an open point just off each end and a short dotted residual. Mixed: two slopes: two solid lines rise steeply, and two dashed lines rise only slightly."
-        },
-        {
-          "href": "statistics/anova_assumptions.html",
-          "title": "ANOVA Assumptions",
-          "connectionTitle": "Residuals, spread, and independence",
-          "note": "The usual reading of an F test wants residuals that are roughly normal, groups with similar spread, and observations that are independent of each other. Those are the conditions for the standard interpretation — a check on whether the splits and F ratios can be read in the ordinary way. Breaking one of them moves the Type I error under the null, the power under the alternative, or both.",
-          "demoDescription": "Step through normality, similar spread, and independence, and see the Type I error, the power, or both move when one breaks.",
-          "formulae": [
-            "residuals ≈ normal",
-            "group variances similar",
-            "observations independent"
-          ],
-          "image": "tracks/images/anova/04-assumptions.png",
-          "imageAlt": "Left: a Q–Q plot of standardized residuals from three groups, close to a straight reference line. Right: those groups as dot plots, with means near 20, 32, and 42 and similar vertical spread."
-        },
-        {
-          "href": "statistics/levene_test.html",
-          "title": "Levene’s Test",
-          "connectionTitle": "An ANOVA on the distances",
-          "note": "Levene’s test replaces each score by its distance from a group center and runs the ordinary ANOVA on those distances. Gastwirth, Gel, and Miao (2009) describe the original form, absolute deviations from the group means, and the modification that uses a more robust center such as the median.",
-          "demoDescription": "Fold the scores into distances, then read the F on those distances.",
-          "formulae": [
-            "W = ((N − k) / (k − 1)) × (between sum of squares of Z) / (within sum of squares of Z) — the ANOVA F on the distances. Z is the distance from a group center, N is how many scores, and k is how many groups."
-          ]
         },
         {
           "href": "statistics/anova_review.html",
@@ -1008,6 +991,37 @@
             "R² = r² — square the correlation and the result is a share of variance. r is the correlation, and R² is that share.",
             "Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y) — the variance of a sum. A positive covariance widens it. Var is a variance, and Cov is the covariance.",
             "Var(X − Y) = Var(X) + Var(Y) − 2 Cov(X, Y) — the variance of a difference. A positive covariance narrows it. Var is a variance, and Cov is the covariance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conditions-for-an-f",
+      "title": "Conditions for an F",
+      "summary": "This section is for the conditions an F test wants before the usual reading, and for a test of whether the groups share a spread. By the end you can state those conditions, and turn a difference in spread into an F on the distances from a group center. The section ends after that test.",
+      "steps": [
+        {
+          "href": "statistics/anova_assumptions.html",
+          "title": "ANOVA Assumptions",
+          "connectionTitle": "Residuals, spread, and independence",
+          "note": "The usual reading of an F test wants residuals that are roughly normal, groups with similar spread, and observations that are independent of each other. Those are the conditions for the standard interpretation — a check on whether the splits and F ratios can be read in the ordinary way. Breaking one of them moves the Type I error under the null, the power under the alternative, or both.",
+          "demoDescription": "Step through normality, similar spread, and independence, and see the Type I error, the power, or both move when one breaks.",
+          "formulae": [
+            "residuals ≈ normal",
+            "group variances similar",
+            "observations independent"
+          ],
+          "image": "tracks/images/anova/04-assumptions.png",
+          "imageAlt": "Left: a Q–Q plot of standardized residuals from three groups, close to a straight reference line. Right: those groups as dot plots, with means near 20, 32, and 42 and similar vertical spread."
+        },
+        {
+          "href": "statistics/levene_test.html",
+          "title": "Levene’s Test",
+          "connectionTitle": "An ANOVA on the distances",
+          "note": "Levene’s test replaces each score by its distance from a group center and runs the ordinary ANOVA on those distances. Gastwirth, Gel, and Miao (2009) describe the original form, absolute deviations from the group means, and the modification that uses a more robust center such as the median.",
+          "demoDescription": "Fold the scores into distances, then read the F on those distances.",
+          "formulae": [
+            "W = ((N − k) / (k − 1)) × (between sum of squares of Z) / (within sum of squares of Z) — the ANOVA F on the distances. Z is the distance from a group center, N is how many scores, and k is how many groups."
           ]
         }
       ]

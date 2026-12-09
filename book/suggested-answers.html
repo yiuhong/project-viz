@@ -102,12 +102,6 @@
 <p class="answer-item">(a) The sample’s right tail is longer than the normal reference, so the points bend upward there. Those high quantiles stretch farther than the reference shape.</p>
 <p class="answer-item">(b) A boxplot and its fences flag points far from the middle of this sample. A Q–Q plot asks whether the sample’s shape matches a reference curve. One does not replace the other: a sample can match the middle of a box and still bend away from the reference line.</p>
 <h3 class="book-check-title" id="check-10">Check 10</h3>
-<p class="answer-item">(a) The numerator and the denominator are both sums of squares about the scores. A shift or a stretch multiplies them by the same factor, so the ratio stays put. The test is of shape.</p>
-<p class="answer-item">(b) The points leave the line, so more of the distance from the mean sits off the fitted line. W, the share on the line, falls.</p>
-<h3 class="book-check-title" id="check-11">Check 11</h3>
-<p class="answer-item">(a) Those families are fixed once location and scale are set, so the reference scores do not have a further shape parameter. A shift or a stretch does not change the ratio.</p>
-<p class="answer-item">(b) The gamma shape is still free. The reference scores belong to one shape. A different shape bends the line even though the sample is gamma.</p>
-<h3 class="book-check-title" id="check-12">Check 12</h3>
 <p class="answer-item">(a) The summaries: the means, the standard deviations, and the correlation. Anscombe’s quartet keeps that set fixed across four graphs, and the Datasaurus dozen holds a set of those summaries fixed across further shapes. The scatter plots change.</p>
 <p class="answer-item">(b) The pictures can still differ. A noisy line, a curve, a line with one outlier, and a cloud with one distant point can share those summaries. When the averages match, the graph is still part of the description.</p>
 </section>
@@ -174,23 +168,7 @@
 <p class="answer-item">(a) Where each expected count comes from. Goodness-of-fit takes them from probabilities stated before the sample. A test of independence builds them from the sample’s own row and column totals.</p>
 <p class="answer-item">(b) Estimating the two margins spends 2 degrees of freedom, so the four cells are judged on 1. Nothing is estimated when the chances are known in advance, and the same table then has 3.</p>
 </section>
-<section class="book-section" id="answers-2-5" data-book-section>
-<h3 class="back-section">2.5 Kolmogorov–Smirnov</h3>
-<h3 class="book-check-title" id="check-2-17">Check 17</h3>
-<p class="answer-item">(a) Before the jump the height is (i−1)/n, and after the jump it is i/n. Each is compared with F at that score. D is the single largest of those absolute gaps across every score, and the sign is dropped.</p>
-<p class="answer-item">(b) The gap before both jumps and the gap after both jumps.</p>
-<h3 class="book-check-title" id="check-2-18">Check 18</h3>
-<p class="answer-item">(a) The sample size and the significance level. For a fully specified continuous reference, the distribution of D does not depend on which curve it was.</p>
-<p class="answer-item">(b) D is a vertical gap on the probability scale. The morph slides the scores sideways, and each score keeps its probability, so the gap stays put.</p>
-<h3 class="book-check-title" id="check-2-19">Check 19</h3>
-<p class="answer-item">(a) The rejection band is wide, so a sample from a different curve can still sit inside it. Failing to reject is not evidence that the scores follow the reference.</p>
-<p class="answer-item">(b) A cumulative curve is pinned at 0 and at 1, and the spread of the step curve is largest near the middle. A heavy tail barely moves the step curve. A shift of the mean opens a gap near the middle, where the curve is not pinned.</p>
-<h3 class="book-check-title" id="check-2-20">Check 20</h3>
-<p class="answer-item">(a) It tests normality, using the ordered scores against normal quantiles. It does not check an exponential, a uniform, or another named curve.</p>
-<p class="answer-item">(b) Changing the number of bins changes the counts the chi-square reads, so the p-value can jump on the same sample. An expected count under 5 makes that approximation unreliable.</p>
 </section>
-</section>
-
 <section class="book-section" id="answers-chapter-3" data-book-section>
 <h2>Chapter 3 – Comparing means</h2>
 <section class="book-section" id="answers-3-1" data-book-section>
@@ -240,13 +218,6 @@
 <h3 class="book-check-title" id="check-3-13">Check 13</h3>
 <p class="answer-item">(a) Each person’s baseline stays in the residual. The fit is one line for the groups, so that personal level is still in the distance from the point to the line.</p>
 <p class="answer-item">(b) The person’s own baseline. The residuals are then short, because they are what remains after that level is set aside. In a mixed design those lines sit in two cohorts, and the cohorts need not share a slope.</p>
-<h3 class="book-check-title" id="check-3-14">Check 14</h3>
-<p class="answer-item">(a) Residuals that are roughly normal, groups with similar spread, and observations that are independent of one another. Knowing one score should not change what you expect for another.</p>
-<p class="answer-item">(b) The Type I error under the null, the power under the alternative, or both. The Type I error is the chance of declaring an effect when there is none.</p>
-<h3 class="book-check-title" id="check-3-15">Check 15</h3>
-<p class="answer-item">(a) The distances from a group center. The F asks whether those distances differ across groups, which is a question about spread.</p>
-<p class="answer-item">(b) Gastwirth, Gel, and Miao describe the median as a more robust center than the mean Levene used. A long tail moves a mean, and the distances from that mean then mix the tail into the spread.</p>
-
 </section>
 </section>
 
@@ -277,7 +248,41 @@
 <p class="answer-item">(b) A positive covariance widens the variance of a sum and narrows the variance of a difference. Sums of squares follow the same relation, with a sum of products in place of the covariance.</p>
 </section>
 </section>
-    </article>
+    <section class="book-section" id="answers-chapter-5" data-book-section>
+<h2>Chapter 5 – Assumption tests</h2>
+<section class="book-section" id="answers-5-1" data-book-section>
+<h3 class="back-section">5.1 Normality and fit</h3>
+<h3 class="book-check-title" id="check-5-1">Check 1</h3>
+<p class="answer-item">(a) The numerator and the denominator are both sums of squares about the scores. A shift or a stretch multiplies them by the same factor, so the ratio stays put. The test is of shape.</p>
+<p class="answer-item">(b) The points leave the line, so more of the distance from the mean sits off the fitted line. W, the share on the line, falls.</p>
+<h3 class="book-check-title" id="check-5-2">Check 2</h3>
+<p class="answer-item">(a) Those families are fixed once location and scale are set, so the reference scores do not have a further shape parameter. A shift or a stretch does not change the ratio.</p>
+<p class="answer-item">(b) The gamma shape is still free. The reference scores belong to one shape. A different shape bends the line even though the sample is gamma.</p>
+<h3 class="book-check-title" id="check-5-3">Check 3</h3>
+<p class="answer-item">(a) Before the jump the height is (i−1)/n, and after the jump it is i/n. Each is compared with F at that score. D is the single largest of those absolute gaps across every score, and the sign is dropped.</p>
+<p class="answer-item">(b) The gap before both jumps and the gap after both jumps.</p>
+<h3 class="book-check-title" id="check-5-4">Check 4</h3>
+<p class="answer-item">(a) The sample size and the significance level. For a fully specified continuous reference, the distribution of D does not depend on which curve it was.</p>
+<p class="answer-item">(b) D is a vertical gap on the probability scale. The morph slides the scores sideways, and each score keeps its probability, so the gap stays put.</p>
+<h3 class="book-check-title" id="check-5-5">Check 5</h3>
+<p class="answer-item">(a) The rejection band is wide, so a sample from a different curve can still sit inside it. Failing to reject is not evidence that the scores follow the reference.</p>
+<p class="answer-item">(b) A cumulative curve is pinned at 0 and at 1, and the spread of the step curve is largest near the middle. A heavy tail barely moves the step curve. A shift of the mean opens a gap near the middle, where the curve is not pinned.</p>
+<h3 class="book-check-title" id="check-5-6">Check 6</h3>
+<p class="answer-item">(a) It tests normality, using the ordered scores against normal quantiles. It does not check an exponential, a uniform, or another named curve.</p>
+<p class="answer-item">(b) Changing the number of bins changes the counts the chi-square reads, so the p-value can jump on the same sample. An expected count under 5 makes that approximation unreliable.</p>
+</section>
+<section class="book-section" id="answers-5-2" data-book-section>
+<h3 class="back-section">5.2 Conditions for an F</h3>
+<h3 class="book-check-title" id="check-5-7">Check 7</h3>
+<p class="answer-item">(a) Residuals that are roughly normal, groups with similar spread, and observations that are independent of one another. Knowing one score should not change what you expect for another.</p>
+<p class="answer-item">(b) The Type I error under the null, the power under the alternative, or both. The Type I error is the chance of declaring an effect when there is none.</p>
+<h3 class="book-check-title" id="check-5-8">Check 8</h3>
+<p class="answer-item">(a) The distances from a group center. The F asks whether those distances differ across groups, which is a question about spread.</p>
+<p class="answer-item">(b) Gastwirth, Gel, and Miao describe the median as a more robust center than the mean Levene used. A long tail moves a mean, and the distances from that mean then mix the tail into the spread.</p>
+
+</section>
+</section>
+</article>
     </div>
 
     <footer id="footer" class="viz-section viz-section--alt">

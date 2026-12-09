@@ -789,6 +789,7 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
         "book/chapter-2.html",
         "book/chapter-3.html",
         "book/chapter-4.html",
+        "book/chapter-5.html",
         "book/suggested-answers.html",
     ):
         text = read_text(ROOT / name)
