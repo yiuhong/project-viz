@@ -186,6 +186,9 @@ def main():
 
     samples = {
         "dest-chapter-1": "Chapter 1",
+        "dest-part-statistics": "Statistics",
+        "dest-part-psychostatistics": "Psychostatistics",
+        "dest-chapter-6": "Cognitive models",
         "dest-section-1-1": "Center and spread",
         "dest-demo-1-1-1": "Mean, Median, and Mode",
         "fig-2-3-3": "Chi-Square Distribution",
@@ -216,6 +219,8 @@ def main():
               "List of demonstrations", "List of figures", "Preface", "Acknowledgements",
               "About the author", "Introduction",
               "Chapter 1 – Describing data", "1.1 Center and spread", "4.1 Association",
+              "Part 1 – Statistics", "Part 2 – Psychostatistics",
+              "Chapter 6 – Cognitive models",
               "Glossary", "Notation and formulas", "Suggested answers"]
     for title in needed:
         if title not in titles:
@@ -225,6 +230,10 @@ def main():
     pivot = titles.index("Preface")
     if titles[pivot:pivot + 4] != ["Preface", "Acknowledgements", "About the author", "Introduction"]:
         raise SystemExit(f"Outline order around the preface is {titles[pivot:pivot + 4]}")
+    if titles[pivot + 4] != "Part 1 – Statistics":
+        raise SystemExit(f"Outline does not open the chapters with Part 1 – Statistics ({titles[pivot + 4]!r})")
+    if "Part 2 – Psychostatistics" not in titles or "Chapter 6 – Cognitive models" not in titles:
+        raise SystemExit("Outline is missing Psychostatistics or Chapter 6")
     ack_index = page_index(check, named(check, "dest-acknowledgements"))
     ack_page = check.pages[ack_index]
     ack_text = page_prose(ack_page)

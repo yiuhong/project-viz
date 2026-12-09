@@ -3,7 +3,7 @@
 
 The public page list is not a hand-kept copy. It is:
 
-* the library pages (home, Catalog, Book view, the four chapters, Suggested answers, Cite & reuse, Licenses)
+* the library pages (home, Catalog, Book view, the book chapters, Suggested answers, Cite & reuse, Licenses)
 * each live demonstration in ``demos.json``, in curriculum order, skipping a draft badge
 * each other teaching page linked from ``tracks.json`` (the section self-tests), once
 
@@ -42,6 +42,7 @@ LIBRARY_PAGES = (
     "book/chapter-3.html",
     "book/chapter-4.html",
     "book/chapter-5.html",
+    "book/chapter-6.html",
     "book/suggested-answers.html",
     "cite.html",
     "license.html",
