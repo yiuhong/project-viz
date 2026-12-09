@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Signal Detection Theory as Logistic & Probit Regression (`statistics/sdt-as-regression.html`) is in the catalog under Statistical power, after Receiver Operating Characteristic (ROC) Curves and Decisions. Three section tabs show the yes/no model as a probit, the 1.702 logit scale beside a variance match, and a 200-trial two-shift watch fit in closed form. The citation version is unchanged.
+
 - Book view and the draft PDF group Chapters 1–5 under Part 1, Statistics, and add Part 2, Psychostatistics. Chapter 6, Cognitive models, is a placeholder in that second part: the chapter title, and a line that says learning goals, sections, and demonstrations have not been added. Chapters 1–5 keep their numbers and their text. The Statistics heading is the line above the Chapter 1 title, and each part also opens its own page in the draft PDF. Statistics is a working name. The citation version is unchanged.
 
 ### Changed
+
+- Signal Detection Theory as Logistic & Probit Regression puts the settings for The equivalence and Two-shift watch in a full-width row under the graphs. Probit and logit keeps its side column. The citation version is unchanged.
 
 - Signal Detection Theory (`statistics/signal_detection_theory.html`) is named Signal Detection Theory (SDT) in the catalog and on the page. The sibling link on the ROC page uses that name. Catalog search matches the name and the keyword SDT. The citation version is unchanged.
 
