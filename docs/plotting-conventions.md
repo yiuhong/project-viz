@@ -14,7 +14,7 @@ Use the tool that already fits the picture. Do not add a new one.
 
 **Chart.js** is for a line, bar, or mixed chart that the page already thinks of as datasets. The z-distribution against the t-distribution, the power curve, Bessel's correction, the conceptual hierarchy, and the fNIRS demonstration use it. Do not add Chart.js to a figure that is already D3.
 
-**A canvas or an SVG you draw yourself** is for a diagram, a board, a trace, or an illustration that is not a chart. The Galton board, the EEG traces, the noematachograph, the mixed-ANOVA cells, and the sum-of-squares partitions are this kind. Do not wrap those in a chart library.
+**A canvas or an SVG you draw yourself** is for a diagram, a board, a trace, or an illustration that is not a chart. The Galton board, Kapteyn’s skew machine (`statistics/kapteyn_skew_machine.html`), the EEG traces, the noematachograph, the mixed-ANOVA cells, and the sum-of-squares partitions are this kind. Do not wrap those in a chart library.
 
 **Three.js** is only for a 3D scene. The two multiple-regression planes use it. Do not use it for a flat plot.
 
@@ -196,6 +196,7 @@ The short list, also stored as `smoke` in the registry. Paths under `cognitive_p
 - `statistics/central_limit_theorem.html` — KaTeX, including `$...$`
 - `statistics/ols_simple_linear_regression.html` — KaTeX
 - `statistics/galton_board.html` — KaTeX on a canvas board
+- `statistics/kapteyn_skew_machine.html` — custom canvas board, no Chart.js or D3
 - `statistics/bessels_correction_simulation.html` — Chart.js and KaTeX. The sample card is typeset again after each draw.
 - `statistics/horowitz_1974_simulation_CLT.html` — D3 and KaTeX
 - `statistics/independent_t_test_simulation.html` — D3 and KaTeX. The explanation is typeset again when the test changes.
@@ -265,6 +266,7 @@ These pages load the sheet:
 - `statistics/galton_board.html`
 - `statistics/horowitz_1974_simulation_CLT.html`
 - `statistics/independent_t_test_simulation.html`
+- `statistics/kapteyn_skew_machine.html`
 - `statistics/kde_plots.html`
 - `statistics/limitations_of_summary_statistics.html`
 - `statistics/mean_mode_median_dot_plot.html`

@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script src="../assets/teach.js"></script>
+    <link rel="stylesheet" href="../assets/teach.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml" />
+    <title>Kapteyn’s Skew Machine</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/kapteyn_skew_machine.html">
+    <meta name="description" content="Pour sand through Kapteyn’s proportional wedges or Galton’s equal pins, and compare the pile on a linear axis and a log axis.">
+    <meta property="og:title" content="Kapteyn’s Skew Machine">
+    <meta property="og:description" content="Pour sand through Kapteyn’s proportional wedges or Galton’s equal pins, and compare the pile on a linear axis and a log axis.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/kapteyn_skew_machine.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Kapteyn’s Skew Machine">
+    <meta name="twitter:description" content="Pour sand through Kapteyn’s proportional wedges or Galton’s equal pins, and compare the pile on a linear axis and a log axis.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/kapteyn_skew_machine.html">
+    <!-- /site-share -->
+    <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+    <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+    <script src="../assets/stats-viz-theme.js"></script>
+    <style>
+        .page {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            padding: 12px 16px;
+        }
+        .control-bar .checks {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        .check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .demo-page .check-label input[type="checkbox"] {
+            accent-color: #000000;
+        }
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+        .workspace > * {
+            min-width: 0;
+        }
+        @media (min-width: 1024px) {
+            .workspace {
+                grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.9fr);
+                grid-template-areas:
+                    "figure moments"
+                    "figure sliders"
+                    "hero sliders";
+            }
+            .figure-card { grid-area: figure; }
+            .moments-card { grid-area: moments; }
+            .sliders-card { grid-area: sliders; align-self: start; }
+            .hero-card { grid-area: hero; }
+        }
+        .figure-card,
+        .moments-card,
+        .sliders-card,
+        .hero-card,
+        .note-card {
+            padding: 16px;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 14px;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #000000;
+            font-size: 0.75rem;
+        }
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .swatch {
+            width: 12px;
+            height: 12px;
+            display: inline-block;
+        }
+        .swatch-line {
+            width: 18px;
+            height: 3px;
+            display: inline-block;
+        }
+        .machine-stage {
+            position: relative;
+            width: 100%;
+            height: 520px;
+            background: #ffffff;
+            touch-action: pan-y;
+        }
+        @media (min-width: 640px) {
+            .machine-stage { height: 640px; }
+        }
+        .machine-stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            touch-action: pan-y;
+            cursor: default;
+        }
+        .tip {
+            position: absolute;
+            z-index: 2;
+            max-width: 260px;
+            padding: 8px 10px;
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #000000;
+            border-radius: 4px;
+            pointer-events: none;
+            font-size: 0.75rem;
+            line-height: 1.35;
+        }
+        .tip.is-hidden { display: none; }
+        .tip p { margin: 0; }
+        .tip-title { font-weight: bold; }
+        .moments-head,
+        .hero-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .card-title {
+            margin: 0;
+            font-size: 0.72rem;
+            font-weight: bold;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .moments-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .moment { padding: 10px; min-width: 0; }
+        .moment-label {
+            font-size: 0.68rem;
+            font-weight: bold;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .moment-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+        .moment-th { font-size: 0.72rem; margin-top: 2px; }
+        .callout {
+            margin-top: 12px;
+            padding: 8px 10px;
+            border: 1px solid #000000;
+            background: #ffffff;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+        .pair-key { margin: 12px 0 0; font-size: 0.72rem; }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 6px 0;
+            border-top: 1px solid #000000;
+            font-size: 0.8rem;
+        }
+        .slider-block { margin-top: 14px; }
+        .slider-top,
+        .slider-scale {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: center;
+        }
+        .slider-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .slider-scale { font-size: 0.68rem; margin-top: 2px; }
+        .bias-note {
+            margin: 6px 0 0;
+            font-size: 0.75rem;
+            line-height: 1.4;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+        }
+        @media (min-width: 720px) {
+            .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        }
+        .expr-box { padding: 10px; min-width: 0; }
+        .expr-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: baseline;
+        }
+        .expr {
+            margin: 6px 0 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+        .pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 8px;
+            align-items: center;
+        }
+        .step-pill {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #000000;
+            border-radius: 4px;
+            background: #ffffff;
+            padding: 0.05em 0.4em;
+            font-size: 0.72rem;
+            font-weight: bold;
+        }
+        .step-right { color: var(--viz-mean); }
+        .step-left { color: var(--viz-group-a); }
+        .hint {
+            margin: 8px 0 0;
+            font-size: 0.8rem;
+            line-height: 1.45;
+        }
+        .note-card h2 {
+            margin: 0 0 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+        .note-card p {
+            margin: 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .note-card p + p { margin-top: 8px; }
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/tailwind.css">
+</head>
+<body class="demo-page min-h-screen p-4 md:p-8">
+
+<div class="max-w-[90rem] mx-auto">
+    <div class="demo-topbar">
+        <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <div class="page">
+        <header class="demo-header">
+            <h1 class="text-3xl font-bold mb-2">Kapteyn’s Skew Machine</h1>
+            <p class="leading-relaxed" data-teach="detail">
+                Kapteyn’s skew-curve machine is built on the same lines as Galton’s board, with proportional deviators in place of equal pins. Pour the sand to see a skew pile, then compare Galton’s equal pins, or the same splits on a log axis.
+            </p>
+            <p class="leading-relaxed mt-2" data-teach="essential">
+                Choose Kapteyn or Galton, and Linear or Log. Pour sand, drop a burst, or follow one grain.
+            </p>
+            <p class="leading-relaxed text-sm mt-2" data-teach="detail">
+                <strong>Reference.</strong> The skew board is Kapteyn’s apparatus in Kapteyn (1916), <em>Skew frequency curves in biology and statistics</em> (popular account of his 1903 paper); proportional ‘deviators’ replace Galton’s pins.
+            </p>
+            <p class="note" data-teach="detail" style="margin:0.45rem 0 0"><a href="galton_board.html" style="color:inherit;text-decoration:underline">Galton Board</a> is the equal-pin board this machine starts from.</p>
+        </header>
+
+        <div class="demo-card control-bar" data-teach="essential">
+            <div class="demo-chip-group" role="group" aria-label="Board">
+                <button id="btnModeKapteyn" type="button" class="demo-chip is-active" aria-pressed="true">Kapteyn</button>
+                <button id="btnModeGalton" type="button" class="demo-chip" aria-pressed="false">Galton</button>
+            </div>
+            <div class="demo-chip-group" role="group" aria-label="Horizontal axis">
+                <button id="btnAxisLinear" type="button" class="demo-chip is-active" aria-pressed="true">Linear</button>
+                <button id="btnAxisLog" type="button" class="demo-chip" aria-pressed="false">Log</button>
+            </div>
+            <button id="btnPlayPause" class="demo-btn" type="button"><span id="playPauseText">Pause pour</span></button>
+            <button id="btnDropHero" class="demo-btn" type="button">One grain</button>
+            <button id="btnDrop100" class="demo-btn" type="button">Drop 100</button>
+            <button id="btnDrop5000" class="demo-btn" type="button">Drop 5,000</button>
+            <button id="btnReset" class="demo-btn demo-btn-primary" type="button">Reset</button>
+            <div class="checks">
+                <label class="check-label" for="chkShowCurve">
+                    <input id="chkShowCurve" type="checkbox" checked>
+                    <span>Theoretical curve</span>
+                </label>
+                <label class="check-label" for="chkShowCenters">
+                    <input id="chkShowCenters" type="checkbox" checked>
+                    <span>Mode, median, and mean</span>
+                </label>
+            </div>
+            <p id="actionStatus" class="visually-hidden" aria-live="polite"></p>
+        </div>
+
+        <div class="workspace">
+            <section class="demo-card figure-card" data-teach="essential">
+                <div class="legend">
+                    <span class="legend-item">
+                        <span class="swatch" style="background: var(--viz-sample)"></span>
+                        <span>Sand pile</span>
+                    </span>
+                    <span class="legend-item">
+                        <span class="swatch-line" style="background: var(--viz-density)"></span>
+                        <span id="curveLegendLabel">Log-normal curve</span>
+                    </span>
+                    <span class="legend-item">
+                        <span class="swatch" style="background: var(--viz-mode)"></span>
+                        <span>Mode</span>
+                    </span>
+                    <span class="legend-item">
+                        <span class="swatch" style="background: var(--viz-median)"></span>
+                        <span>Median</span>
+                    </span>
+                    <span class="legend-item">
+                        <span class="swatch" style="background: var(--viz-mean)"></span>
+                        <span>Mean</span>
+                    </span>
+                    <span class="demo-value">Grains <span id="statSampleCount">0</span></span>
+                </div>
+                <div id="canvasContainer" class="machine-stage">
+                    <canvas id="machineCanvas" aria-label="Kapteyn board with proportional wedges and the sand pile below."></canvas>
+                    <div id="canvasTooltip" class="tip is-hidden" role="tooltip"></div>
+                </div>
+            </section>
+
+            <section class="demo-card moments-card" data-teach="essential">
+                <div class="moments-head">
+                    <h2 class="card-title">Centers</h2>
+                    <span id="statsSpaceBadge" class="demo-value">Size (x)</span>
+                </div>
+                <div class="moments-grid">
+                    <div class="demo-panel moment">
+                        <div class="moment-label viz-ink-mode">Mode</div>
+                        <div id="statEmpMode" class="moment-value">—</div>
+                        <div class="moment-th">Curve <span id="statThMode">—</span></div>
+                    </div>
+                    <div class="demo-panel moment">
+                        <div class="moment-label viz-ink-median">Median</div>
+                        <div id="statEmpMedian" class="moment-value">—</div>
+                        <div class="moment-th">Curve <span id="statThMedian">—</span></div>
+                    </div>
+                    <div class="demo-panel moment">
+                        <div class="moment-label viz-ink-mean">Mean</div>
+                        <div id="statEmpMean" class="moment-value">—</div>
+                        <div class="moment-th">Curve <span id="statThMean">—</span></div>
+                    </div>
+                </div>
+                <p id="inequalityCallout" class="callout">The mode sits left of the median, and the mean sits farther right.</p>
+                <p class="pair-key">Pile / curve</p>
+                <div class="stat-row">
+                    <span>Skewness</span>
+                    <span><strong id="statEmpSkew">—</strong> / <span id="statThSkew">—</span></span>
+                </div>
+                <div class="stat-row">
+                    <span>Spread</span>
+                    <span><strong id="statEmpStd">—</strong> / <span id="statThStd">—</span></span>
+                </div>
+                <div class="stat-row">
+                    <span>Log mean, log spread</span>
+                    <span id="statLogParams">—</span>
+                </div>
+                <div class="stat-row">
+                    <span>Right tail (<span id="overflowBoundLabel">x &gt; —</span>)</span>
+                    <span id="statOverflow">0 (0%)</span>
+                </div>
+            </section>
+
+            <section class="demo-card sliders-card" data-teach="essential">
+                <h2 class="card-title">Board settings</h2>
+                <div class="slider-block">
+                    <div class="slider-top">
+                        <label for="sliderRows">Rows (N)</label>
+                        <span id="valRows" class="demo-value">9 rows</span>
+                    </div>
+                    <input id="sliderRows" type="range" min="4" max="14" step="1" value="9" class="w-full">
+                    <div class="slider-scale">
+                        <span>4</span>
+                        <span>9</span>
+                        <span>14</span>
+                    </div>
+                </div>
+                <div class="slider-block">
+                    <div class="slider-top">
+                        <label for="sliderFactor"><span id="labelFactor">Growth factor (r)</span></label>
+                        <span id="valFactor" class="demo-value">1.24×</span>
+                    </div>
+                    <input id="sliderFactor" type="range" min="1.08" max="1.45" step="0.01" value="1.24" class="w-full">
+                    <div class="slider-scale">
+                        <span id="subFactorLeft">Left −19.4%</span>
+                        <span id="subFactorLog">ln(r) = 0.215</span>
+                        <span id="subFactorRight">Right +24.0%</span>
+                    </div>
+                </div>
+                <div class="slider-block">
+                    <div class="slider-top">
+                        <label for="sliderBias">Chance of a right split (p)</label>
+                        <span class="slider-actions">
+                            <button id="btnResetBias" class="demo-btn" type="button">Fair split</button>
+                            <span id="valBias" class="demo-value">0.50</span>
+                        </span>
+                    </div>
+                    <input id="sliderBias" type="range" min="0.25" max="0.75" step="0.01" value="0.50" class="w-full">
+                    <div class="slider-scale">
+                        <span>0.25</span>
+                        <span>0.50</span>
+                        <span>0.75</span>
+                    </div>
+                    <p class="bias-note" data-teach="detail">A fair split is enough. Proportional wedges still skew the pile.</p>
+                </div>
+            </section>
+
+            <section class="demo-card hero-card">
+                <div data-teach="essential">
+                    <div class="hero-head">
+                        <h2 class="card-title">One grain</h2>
+                        <span id="heroStatusBadge" class="demo-value">Follow one grain, split by split.</span>
+                    </div>
+                    <div class="hero-grid">
+                        <div class="demo-panel expr-box">
+                            <div class="expr-top">
+                                <span id="heroLinearLabel">Size (product)</span>
+                                <strong id="heroLinearResult">x = 1.000</strong>
+                            </div>
+                            <p id="heroLinearExpr" class="expr">Waiting for one grain.</p>
+                        </div>
+                        <div class="demo-panel expr-box">
+                            <div class="expr-top">
+                                <span id="heroLogLabel">Log size (sum)</span>
+                                <strong id="heroLogResult">ln x = 0.000</strong>
+                            </div>
+                            <p id="heroLogExpr" class="expr">Waiting for one grain.</p>
+                        </div>
+                    </div>
+                    <div id="heroStepPills" class="pills"></div>
+                </div>
+                <p id="heroHint" class="hint" data-teach="detail">A right split multiplies the size by the growth factor, and a left split divides by it. On a log scale those are equal additions.</p>
+            </section>
+        </div>
+
+        <section class="demo-card note-card" data-teach="detail">
+            <h2>Why the pile skews</h2>
+            <p>Kapteyn’s deviators are wider farther from the left side of the frame, so each split changes the size in proportion to the size already reached. Sand in a narrow chute on the left piles up, and sand in a wider chute on the right spreads out. The pile is skew. Galton’s pins add the same amount either way, and that pile is symmetric.</p>
+            <p>On a log axis those multiplications become equal additions, and the skew pile straightens.</p>
+        </section>
+    </div>
+</div>
+
+<script>
+    (() => {
+      'use strict';
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const state = {
+        rows: 9,
+        factor: 1.24,
+        bias: 0.50,
+        speed: 1,
+        mode: 'kapteyn',
+        axis: 'linear',
+        modeMorph: 1,
+        axisMorph: 0,
+        xMaxSmooth: 3.8,
+        isPouring: true,
+        showCurve: true,
+        showCenters: true,
+        reducedMotion: prefersReducedMotion,
+        binCounts: new Float64Array(10),
+        totalSamples: 0,
+        maxObservedX: 0,
+        particles: [],
+        burstQueue: 0,
+        pourAccumulator: 0,
+        hero: null,
+        ripples: [],
+        hoverTarget: null,
+        pointer: { x: -999, y: -999, active: false }
+      };
+
+      const el = {
+        canvasContainer: document.getElementById('canvasContainer'),
+        canvas: document.getElementById('machineCanvas'),
+        tooltip: document.getElementById('canvasTooltip'),
+        actionStatus: document.getElementById('actionStatus'),
+        btnModeKapteyn: document.getElementById('btnModeKapteyn'),
+        btnModeGalton: document.getElementById('btnModeGalton'),
+        btnAxisLinear: document.getElementById('btnAxisLinear'),
+        btnAxisLog: document.getElementById('btnAxisLog'),
+        curveLegendLabel: document.getElementById('curveLegendLabel'),
+        statSampleCount: document.getElementById('statSampleCount'),
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        playPauseText: document.getElementById('playPauseText'),
+        btnDropHero: document.getElementById('btnDropHero'),
+        btnDrop100: document.getElementById('btnDrop100'),
+        btnDrop5000: document.getElementById('btnDrop5000'),
+        btnReset: document.getElementById('btnReset'),
+        chkShowCurve: document.getElementById('chkShowCurve'),
+        chkShowCenters: document.getElementById('chkShowCenters'),
+        heroStatusBadge: document.getElementById('heroStatusBadge'),
+        heroLinearLabel: document.getElementById('heroLinearLabel'),
+        heroLinearResult: document.getElementById('heroLinearResult'),
+        heroLinearExpr: document.getElementById('heroLinearExpr'),
+        heroLogLabel: document.getElementById('heroLogLabel'),
+        heroLogResult: document.getElementById('heroLogResult'),
+        heroLogExpr: document.getElementById('heroLogExpr'),
+        heroStepPills: document.getElementById('heroStepPills'),
+        heroHint: document.getElementById('heroHint'),
+        sliderRows: document.getElementById('sliderRows'),
+        valRows: document.getElementById('valRows'),
+        labelFactor: document.getElementById('labelFactor'),
+        sliderFactor: document.getElementById('sliderFactor'),
+        valFactor: document.getElementById('valFactor'),
+        subFactorLeft: document.getElementById('subFactorLeft'),
+        subFactorLog: document.getElementById('subFactorLog'),
+        subFactorRight: document.getElementById('subFactorRight'),
+        sliderBias: document.getElementById('sliderBias'),
+        valBias: document.getElementById('valBias'),
+        btnResetBias: document.getElementById('btnResetBias'),
+        statsSpaceBadge: document.getElementById('statsSpaceBadge'),
+        statEmpMode: document.getElementById('statEmpMode'),
+        statThMode: document.getElementById('statThMode'),
+        statEmpMedian: document.getElementById('statEmpMedian'),
+        statThMedian: document.getElementById('statThMedian'),
+        statEmpMean: document.getElementById('statEmpMean'),
+        statThMean: document.getElementById('statThMean'),
+        inequalityCallout: document.getElementById('inequalityCallout'),
+        statEmpSkew: document.getElementById('statEmpSkew'),
+        statThSkew: document.getElementById('statThSkew'),
+        statEmpStd: document.getElementById('statEmpStd'),
+        statThStd: document.getElementById('statThStd'),
+        statLogParams: document.getElementById('statLogParams'),
+        overflowBoundLabel: document.getElementById('overflowBoundLabel'),
+        statOverflow: document.getElementById('statOverflow')
+      };
+
+      const ctx = el.canvas.getContext('2d');
+      const C = { ink: '#000000', paper: '#ffffff' };
+
+      function initColors() {
+        C.sample = statsViz.color('sample');
+        C.density = statsViz.color('density');
+        C.densitySoft = statsViz.rgba('density', 0.08);
+        C.mode = statsViz.color('mode');
+        C.median = statsViz.color('median');
+        C.mean = statsViz.color('mean');
+        C.wedge = statsViz.color('total');
+        C.wedgeShade = statsViz.color('reference');
+        C.highlight = statsViz.color('highlight');
+        C.highlightSoft = statsViz.rgba('highlight', 0.18);
+        C.grain = statsViz.color('group-c');
+        C.grid = statsViz.rgba('reference', 0.35);
+      }
+
+      function showToast(msg) {
+        el.actionStatus.textContent = msg;
+      }
+
+
+      /** Log-factorial lookup cache for exact Binomial probabilities */
+      const logFactCache = [0];
+      function logFact(n) {
+        for (let i = logFactCache.length; i <= n; i++) {
+          logFactCache[i] = logFactCache[i - 1] + Math.log(i);
+        }
+        return logFactCache[n];
+      }
+
+      /** Exact binomial probability P(Bin(N, p) = j) */
+      function binomProb(N, j, p) {
+        if (j < 0 || j > N) return 0;
+        if (p <= 0) return j === 0 ? 1 : 0;
+        if (p >= 1) return j === N ? 1 : 0;
+        const logC = logFact(N) - logFact(j) - logFact(N - j);
+        return Math.exp(logC + j * Math.log(p) + (N - j) * Math.log(1 - p));
+      }
+
+      /**
+       * Additive step size for Galton mode.
+       * Keeps all Galton positions strictly positive (x > 0.18) around x0 = 1.0,
+       * while still responding smoothly to the growth factor slider r.
+       */
+      function getGaltonDelta() {
+        return (2.15 * Math.log(state.factor)) / state.rows;
+      }
+
+      /** Theoretical log-space mean & std for Kapteyn's multiplicative walk */
+      function getLogParams() {
+        const lnR = Math.log(state.factor);
+        const N = state.rows;
+        const p = state.bias;
+        const muU = N * (2 * p - 1) * lnR;
+        const varU = 4 * N * p * (1 - p) * lnR * lnR;
+        const sigmaU = Math.sqrt(Math.max(1e-8, varU));
+        return { lnR, muU, varU, sigmaU };
+      }
+
+      /** Target linear viewport upper bound xMax for Kapteyn mode */
+      function getTargetKapteynXMax() {
+        const { muU, sigmaU } = getLogParams();
+        const raw = Math.exp(muU + 1.98 * sigmaU);
+        const upperCap = Math.max(6.2, Math.exp(muU + 1.65 * sigmaU));
+        return Math.min(Math.max(2.6, raw), upperCap);
+      }
+
+      /** Linear viewport bounds for Galton mode (symmetric around x0 = 1.0) */
+      function getGaltonBounds() {
+        const dG = getGaltonDelta();
+        const halfSpan = (state.rows + 1.45) * dG;
+        const gMin = Math.max(0.06, 1.0 - halfSpan);
+        const gMax = 1.0 + halfSpan;
+        return { gMin, gMax, dG };
+      }
+
+      /** Log viewport bounds for Kapteyn mode (symmetric around u = 0) */
+      function getKapteynLogBounds() {
+        const lnR = Math.log(state.factor);
+        const span = (state.rows + 1.35) * lnR;
+        return { uMin: -span, uMax: span };
+      }
+
+      /**
+       * Coordinate values for signed step offset s = 2j - k.
+       * - Kapteyn: xK = r^s, uK = s * ln(r)
+       * - Galton:  xG = 1 + s * dG, uG = ln(xG)
+       */
+      function getCoordsForStep(s) {
+        const lnR = Math.log(state.factor);
+        const uK = s * lnR;
+        const xK = Math.exp(uK);
+        const dG = getGaltonDelta();
+        const xG = Math.max(0.05, 1.0 + s * dG);
+        const uG = Math.log(xG);
+        return { xK, uK, xG, uG };
+      }
+
+      /** Normal PDF */
+      function normalPDF(x, mu, sigma) {
+        const z = (x - mu) / sigma;
+        return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+      }
+
+      /** Log-Normal PDF for x > 0 */
+      function logNormalPDF(x, muU, sigmaU) {
+        if (x <= 1e-6) return 0;
+        const z = (Math.log(x) - muU) / sigmaU;
+        return Math.exp(-0.5 * z * z) / (x * sigmaU * Math.sqrt(2 * Math.PI));
+      }
+
+      /**
+       * Active theoretical summary statistics in the currently selected mode & axis.
+       */
+      function getTheoreticalStats() {
+        const { muU, varU, sigmaU } = getLogParams();
+        const { dG } = getGaltonBounds();
+        const N = state.rows;
+        const p = state.bias;
+
+        if (state.mode === 'kapteyn' && state.axis === 'linear') {
+          const mode = Math.exp(muU - varU);
+          const median = Math.exp(muU);
+          const mean = Math.exp(muU + 0.5 * varU);
+          const variance = (Math.exp(varU) - 1) * Math.exp(2 * muU + varU);
+          const std = Math.sqrt(Math.max(0, variance));
+          const skew = (Math.exp(varU) + 2) * Math.sqrt(Math.max(0, Math.exp(varU) - 1));
+          return { mode, median, mean, std, skew, muU, sigmaU };
+        }
+
+        if (state.mode === 'kapteyn' && state.axis === 'log') {
+          return {
+            mode: muU,
+            median: muU,
+            mean: muU,
+            std: sigmaU,
+            skew: 0,
+            muU,
+            sigmaU
+          };
+        }
+
+        // Galton mode (additive): Normal in linear x, slightly transformed in ln(x)
+        const muG = 1.0 + N * (2 * p - 1) * dG;
+        const varG = 4 * N * p * (1 - p) * dG * dG;
+        const sigmaG = Math.sqrt(Math.max(1e-8, varG));
+
+        if (state.axis === 'linear') {
+          return {
+            mode: muG,
+            median: muG,
+            mean: muG,
+            std: sigmaG,
+            skew: 0,
+            muU: Math.log(Math.max(0.05, muG)),
+            sigmaU: sigmaG / Math.max(0.05, muG)
+          };
+        } else {
+          // Exact discrete moments of ln(X_G) under Bin(N, p)
+          let mean = 0, m2 = 0, m3 = 0;
+          let maxD = -1, mode = Math.log(muG);
+          for (let j = 0; j <= N; j++) {
+            const prob = binomProb(N, j, p);
+            const s = 2 * j - N;
+            const val = Math.log(Math.max(0.05, 1 + s * dG));
+            mean += prob * val;
+          }
+          for (let j = 0; j <= N; j++) {
+            const prob = binomProb(N, j, p);
+            const s = 2 * j - N;
+            const val = Math.log(Math.max(0.05, 1 + s * dG));
+            const leftEdge = Math.log(Math.max(0.04, 1 + (s - 1) * dG));
+            const rightEdge = Math.log(Math.max(0.05, 1 + (s + 1) * dG));
+            const dens = prob / Math.max(1e-5, rightEdge - leftEdge);
+            if (dens > maxD) { maxD = dens; mode = val; }
+            const diff = val - mean;
+            m2 += prob * diff * diff;
+            m3 += prob * diff * diff * diff;
+          }
+          const std = Math.sqrt(Math.max(1e-8, m2));
+          const skew = std > 1e-6 ? m3 / (std * std * std) : 0;
+          return {
+            mode,
+            median: Math.log(Math.max(0.05, muG)),
+            mean,
+            std,
+            skew,
+            muU: mean,
+            sigmaU: std
+          };
+        }
+      }
+
+      /**
+       * Empirical moments computed directly from `state.binCounts` in the active space.
+       * Mode is computed as the peak of probability density (count / binWidth), matching
+       * the physical sand height in Kapteyn's variable-width chutes!
+       */
+      function getEmpiricalStats() {
+        const n = state.totalSamples;
+        if (n <= 0) return null;
+
+        const N = state.rows;
+        const vals = new Float64Array(N + 1);
+        const widths = new Float64Array(N + 1);
+        const densities = new Float64Array(N + 1);
+
+        for (let j = 0; j <= N; j++) {
+          const s = 2 * j - N;
+          const cCenter = getCoordsForStep(s);
+          const cLeft = getCoordsForStep(s - 1);
+          const cRight = getCoordsForStep(s + 1);
+
+          let v, w;
+          if (state.mode === 'kapteyn') {
+            if (state.axis === 'linear') {
+              v = cCenter.xK;
+              w = cRight.xK - cLeft.xK;
+            } else {
+              v = cCenter.uK;
+              w = cRight.uK - cLeft.uK;
+            }
+          } else {
+            if (state.axis === 'linear') {
+              v = cCenter.xG;
+              w = cRight.xG - cLeft.xG;
+            } else {
+              v = cCenter.uG;
+              w = cRight.uG - cLeft.uG;
+            }
+          }
+          vals[j] = v;
+          widths[j] = Math.max(1e-6, w);
+          densities[j] = (state.binCounts[j] / n) / widths[j];
+        }
+
+        // Mean
+        let mean = 0;
+        for (let j = 0; j <= N; j++) {
+          mean += (state.binCounts[j] / n) * vals[j];
+        }
+
+        // Variance, Std Dev, Skewness
+        let m2 = 0, m3 = 0;
+        for (let j = 0; j <= N; j++) {
+          const p = state.binCounts[j] / n;
+          const d = vals[j] - mean;
+          m2 += p * d * d;
+          m3 += p * d * d * d;
+        }
+        const std = Math.sqrt(Math.max(0, m2));
+        const skew = std > 1e-6 ? m3 / (std * std * std) : 0;
+
+        // Median (interpolated across cumulative bin edges for continuous feel)
+        let cum = 0;
+        let median = vals[Math.floor(N / 2)];
+        const half = n * 0.5;
+        for (let j = 0; j <= N; j++) {
+          const prevCum = cum;
+          cum += state.binCounts[j];
+          if (cum >= half && state.binCounts[j] > 0) {
+            const frac = (half - prevCum) / state.binCounts[j]; // 0..1 inside bin j
+            const s = 2 * j - N;
+            const cL = getCoordsForStep(s - 1);
+            const cR = getCoordsForStep(s + 1);
+            const lo = state.mode === 'kapteyn'
+              ? (state.axis === 'linear' ? cL.xK : cL.uK)
+              : (state.axis === 'linear' ? cL.xG : cL.uG);
+            const hi = state.mode === 'kapteyn'
+              ? (state.axis === 'linear' ? cR.xK : cR.uK)
+              : (state.axis === 'linear' ? cR.xG : cR.uG);
+            median = lo + frac * (hi - lo);
+            break;
+          }
+        }
+
+        // Empirical Mode: peak density bin (with gentle 3-point parabolic refinement when n >= 40)
+        let peakJ = 0;
+        for (let j = 1; j <= N; j++) {
+          if (densities[j] > densities[peakJ]) peakJ = j;
+        }
+        let mode = vals[peakJ];
+        if (n >= 40 && peakJ > 0 && peakJ < N) {
+          const dL = densities[peakJ - 1];
+          const dC = densities[peakJ];
+          const dR = densities[peakJ + 1];
+          const denom = (dL - 2 * dC + dR);
+          if (Math.abs(denom) > 1e-9) {
+            const shift = Math.max(-0.45, Math.min(0.45, 0.5 * (dL - dR) / denom));
+            const sPeak = (2 * peakJ - N) + 2 * shift;
+            const cMode = getCoordsForStep(sPeak);
+            mode = state.mode === 'kapteyn'
+              ? (state.axis === 'linear' ? cMode.xK : cMode.uK)
+              : (state.axis === 'linear' ? cMode.xG : cMode.uG);
+          }
+        }
+
+        return { mode, median, mean, std, skew };
+      }
+
+      let layout = {
+        width: 800,
+        height: 600,
+        plotLeft: 48,
+        plotRight: 740,
+        plotWidth: 692,
+        hopperTop: 14,
+        hopperBottom: 46,
+        wedgeTop: 60,
+        wedgeBottom: 345,
+        histTop: 374,
+        histBottom: 556,
+        overflowRect: null,
+        overflowActive: false
+      };
+
+      function updateLayout(width, height) {
+        const overflowWidth = (state.modeMorph > 0.05 && state.axisMorph < 0.95)
+          ? Math.round(54 * state.modeMorph * (1 - state.axisMorph))
+          : 0;
+
+        const padLeft = width < 480 ? 36 : 48;
+        const padRight = (width < 480 ? 14 : 22) + (overflowWidth > 4 ? overflowWidth + 10 : 0);
+
+        layout.width = width;
+        layout.height = height;
+        layout.plotLeft = padLeft;
+        layout.plotRight = Math.max(padLeft + 120, width - padRight);
+        layout.plotWidth = layout.plotRight - layout.plotLeft;
+
+        layout.hopperTop = 10;
+        layout.hopperBottom = 42;
+        layout.wedgeTop = 58;
+        layout.wedgeBottom = Math.round(height * 0.57);
+        layout.histTop = layout.wedgeBottom + 26;
+        layout.histBottom = height - 64;
+
+        layout.overflowActive = overflowWidth > 18;
+        layout.overflowRect = layout.overflowActive
+          ? {
+              x: layout.plotRight + 10,
+              y: layout.histTop,
+              w: overflowWidth,
+              h: layout.histBottom - layout.histTop
+            }
+          : null;
+      }
+
+      /**
+       * Maps a continuous signed step offset `s` (e.g. s = 2j - k, or bin wall s ± 1)
+       * directly to canvas pixel X using smooth morphing across Mode & Axis.
+       */
+      function mapStepToX(s) {
+        const { xK, uK, xG, uG } = getCoordsForStep(s);
+        const xMax = state.xMaxSmooth;
+        const { uMin, uMax } = getKapteynLogBounds();
+        const { gMin, gMax } = getGaltonBounds();
+
+        const tKLin = xK / xMax;
+        const tKLog = (uK - uMin) / (uMax - uMin);
+        const tK = (1 - state.axisMorph) * tKLin + state.axisMorph * tKLog;
+
+        const tGLin = (xG - gMin) / (gMax - gMin);
+        const tGLog = (uG - Math.log(gMin)) / (Math.log(gMax) - Math.log(gMin));
+        const tG = (1 - state.axisMorph) * tGLin + state.axisMorph * tGLog;
+
+        const t = (1 - state.modeMorph) * tG + state.modeMorph * tK;
+        return layout.plotLeft + t * layout.plotWidth;
+      }
+
+      /** Maps an active-space numeric value directly to pixel X (used for PDF curve & center lines) */
+      function mapDomainValueToX(val) {
+        const xMax = state.xMaxSmooth;
+        const { uMin, uMax } = getKapteynLogBounds();
+        const { gMin, gMax } = getGaltonBounds();
+
+        if (state.mode === 'kapteyn') {
+          if (state.axis === 'linear') {
+            return layout.plotLeft + (val / xMax) * layout.plotWidth;
+          } else {
+            return layout.plotLeft + ((val - uMin) / (uMax - uMin)) * layout.plotWidth;
+          }
+        } else {
+          if (state.axis === 'linear') {
+            return layout.plotLeft + ((val - gMin) / (gMax - gMin)) * layout.plotWidth;
+          } else {
+            const lo = Math.log(gMin);
+            const hi = Math.log(gMax);
+            return layout.plotLeft + ((val - lo) / (hi - lo)) * layout.plotWidth;
+          }
+        }
+      }
+
+      /** Y coordinate of row k apex (k = 0..N, where k = N is the chute entrance) */
+      function getRowY(k) {
+        const span = layout.wedgeBottom - layout.wedgeTop;
+        return layout.wedgeTop + (k / state.rows) * span;
+      }
+
+      /** Generates a full N-step path (array of 0=left, 1=right) */
+      function samplePath() {
+        const steps = new Uint8Array(state.rows);
+        let rightCount = 0;
+        for (let k = 0; k < state.rows; k++) {
+          const r = Math.random() < state.bias ? 1 : 0;
+          steps[k] = r;
+          rightCount += r;
+        }
+        return { steps, rightCount };
+      }
+
+      /** Record a landed grain into exact binCounts */
+      function recordLanding(rightCount) {
+        if (rightCount >= 0 && rightCount <= state.rows) {
+          state.binCounts[rightCount] += 1;
+          state.totalSamples += 1;
+          const xK = Math.exp((2 * rightCount - state.rows) * Math.log(state.factor));
+          if (xK > state.maxObservedX) state.maxObservedX = xK;
+        }
+      }
+
+      /** Spawn a regular falling sand grain */
+      function spawnParticle(jitter = true) {
+        const { steps, rightCount } = samplePath();
+        const speedFactor = 0.6 + state.speed * 0.24;
+        state.particles.push({
+          steps,
+          rightCount,
+          row: 0,
+          t: jitter ? -Math.random() * 0.25 : 0, // progress within current row (0..1)
+          speed: (2.8 + Math.random() * 0.7) * speedFactor,
+          hueJitter: (Math.random() - 0.5) * 14,
+          radius: 2.3 + Math.random() * 0.9
+        });
+      }
+
+      /** Spawn a spotlight Hero Grain that slides deliberately and updates the CLT formula bar */
+      function spawnHeroGrain() {
+        const { steps, rightCount } = samplePath();
+        state.hero = {
+          steps,
+          rightCount,
+          row: 0,
+          t: 0,
+          completedRows: 0,
+          finished: false,
+          trail: [{ k: 0, s: 0 }] // sequence of visited (row, signedStep) nodes
+        };
+        updateHeroFormulaUI();
+        showToast('One grain is on its way.');
+      }
+
+      /** Queue a fast batch burst of grains */
+      function triggerBurst(count) {
+        if (state.reducedMotion) {
+          // Instant accumulation in reduced motion mode
+          for (let i = 0; i < count; i++) {
+            let rCount = 0;
+            for (let k = 0; k < state.rows; k++) {
+              if (Math.random() < state.bias) rCount++;
+            }
+            recordLanding(rCount);
+          }
+          updateStatsUI();
+          showToast('Added ' + count.toLocaleString() + ' grains.');
+          return;
+        }
+        state.burstQueue += count;
+        // Also seed a visual flurry of live falling grains
+        const visualSpawns = Math.min(count, 42);
+        for (let i = 0; i < visualSpawns; i++) {
+          if (state.particles.length < 220) spawnParticle(true);
+        }
+      }
+
+      /** Reset all sand counts and active particles */
+      function resetSand(keepHero = false) {
+        state.binCounts = new Float64Array(state.rows + 1);
+        state.totalSamples = 0;
+        state.maxObservedX = 0;
+        state.particles = [];
+        state.burstQueue = 0;
+        state.ripples = [];
+        if (!keepHero) {
+          state.hero = null;
+          updateHeroFormulaUI();
+        }
+        updateStatsUI();
+      }
+
+      function resizeCanvas() {
+        const rect = el.canvasContainer.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(380, Math.floor(rect.height));
+
+        if (el.canvas.width !== Math.floor(w * dpr) || el.canvas.height !== Math.floor(h * dpr)) {
+          el.canvas.width = Math.floor(w * dpr);
+          el.canvas.height = Math.floor(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        updateLayout(w, h);
+      }
+
+      /** Format nice numeric tick labels */
+      function formatTick(v, isLog) {
+        if (Math.abs(v) < 1e-6) return '0';
+        if (isLog) return (v > 0 ? '+' : '') + v.toFixed(1);
+        if (v >= 10) return v.toFixed(0);
+        if (Number.isInteger(Math.round(v * 10) / 10) && Math.abs(v - Math.round(v)) < 0.04) {
+          return String(Math.round(v));
+        }
+        return v.toFixed(1);
+      }
+
+      /** Choose clean human-friendly axis ticks */
+      function getAxisTicks() {
+        const ticks = [];
+        const isLog = state.axisMorph > 0.5;
+        const isKapteyn = state.modeMorph > 0.5;
+
+        if (isKapteyn && !isLog) {
+          const xMax = state.xMaxSmooth;
+          const step = xMax <= 3.2 ? 0.5 : (xMax <= 6.5 ? 1.0 : 2.0);
+          for (let v = 0; v <= xMax + 0.001; v += step) {
+            const px = layout.plotLeft + (v / xMax) * layout.plotWidth;
+            ticks.push({ px, label: formatTick(v, false), sub: v === 1 ? 'start' : '' });
+          }
+        } else if (isKapteyn && isLog) {
+          const { uMin, uMax } = getKapteynLogBounds();
+          const range = uMax - uMin;
+          const step = range <= 3 ? 0.5 : (range <= 7 ? 1.0 : 2.0);
+          const start = Math.ceil(uMin / step) * step;
+          for (let v = start; v <= uMax + 0.001; v += step) {
+            const px = layout.plotLeft + ((v - uMin) / (uMax - uMin)) * layout.plotWidth;
+            const expVal = Math.exp(v);
+            ticks.push({
+              px,
+              label: formatTick(v, true),
+              sub: `x=${expVal < 10 ? expVal.toFixed(expVal < 1 ? 2 : 1) : expVal.toFixed(0)}`
+            });
+          }
+        } else if (!isKapteyn && !isLog) {
+          const { gMin, gMax } = getGaltonBounds();
+          const step = (gMax - gMin) <= 0.8 ? 0.2 : 0.4;
+          const start = Math.ceil(gMin / step) * step;
+          for (let v = start; v <= gMax + 0.001; v += step) {
+            const px = layout.plotLeft + ((v - gMin) / (gMax - gMin)) * layout.plotWidth;
+            ticks.push({ px, label: v.toFixed(1), sub: Math.abs(v - 1) < 0.02 ? 'start' : '' });
+          }
+        } else {
+          const { gMin, gMax } = getGaltonBounds();
+          const lo = Math.log(gMin);
+          const hi = Math.log(gMax);
+          const step = (hi - lo) <= 1.2 ? 0.25 : 0.5;
+          const start = Math.ceil(lo / step) * step;
+          for (let v = start; v <= hi + 0.001; v += step) {
+            const px = layout.plotLeft + ((v - lo) / (hi - lo)) * layout.plotWidth;
+            ticks.push({ px, label: formatTick(v, true), sub: '' });
+          }
+        }
+        return ticks;
+      }
+
+      /** Compute exact visual density scale so both histogram & PDF fit gracefully inside histHeight */
+      function computeHistogramMetrics() {
+        const N = state.rows;
+        const n = state.totalSamples;
+        const plotW = layout.plotWidth;
+        const bins = [];
+        let maxDensity = 0;
+
+        // Calculate each bin's visual span in normalized plot units (fraction of plotWidth)
+        // Keeping area conserved in normalized screen coordinates guarantees seamless Linear <-> Log morphing!
+        for (let j = 0; j <= N; j++) {
+          const s = 2 * j - N;
+          const xL = mapStepToX(s - 1);
+          const xR = mapStepToX(s + 1);
+          const xC = mapStepToX(s);
+          const normWidth = Math.max(0.004, (xR - xL) / plotW);
+          const count = state.binCounts[j];
+          const probEmp = n > 0 ? count / n : 0;
+          const probTh = binomProb(N, j, state.bias);
+
+          const empScreenDens = probEmp / normWidth;
+          const thScreenDens = probTh / normWidth;
+
+          // Also compute true mathematical domain density for tooltips
+          const cL = getCoordsForStep(s - 1);
+          const cR = getCoordsForStep(s + 1);
+          const cC = getCoordsForStep(s);
+          const domVal = state.mode === 'kapteyn'
+            ? (state.axis === 'linear' ? cC.xK : cC.uK)
+            : (state.axis === 'linear' ? cC.xG : cC.uG);
+          const domL = state.mode === 'kapteyn'
+            ? (state.axis === 'linear' ? cL.xK : cL.uK)
+            : (state.axis === 'linear' ? cL.xG : cL.uG);
+          const domR = state.mode === 'kapteyn'
+            ? (state.axis === 'linear' ? cR.xK : cR.uK)
+            : (state.axis === 'linear' ? cR.xG : cR.uG);
+
+          if (xL < layout.plotRight + 2) {
+            maxDensity = Math.max(maxDensity, thScreenDens * 1.16, n >= 20 ? empScreenDens * 1.05 : empScreenDens * 0.9);
+          }
+
+          bins.push({
+            j, s, xL, xR, xC, normWidth,
+            count, probEmp, probTh,
+            empScreenDens, thScreenDens,
+            domVal, domL, domR,
+            xK: cC.xK
+          });
+        }
+
+        // Prevent empty-state division by zero
+        maxDensity = Math.max(maxDensity, 0.8);
+        return { bins, maxDensity };
+      }
+
+      /** Count grains falling beyond visible xMax on Kapteyn Linear axis */
+      function getOverflowData() {
+        const N = state.rows;
+        const xMax = state.xMaxSmooth;
+        let count = 0;
+        for (let j = 0; j <= N; j++) {
+          const xK = Math.exp((2 * j - N) * Math.log(state.factor));
+          if (xK > xMax) count += state.binCounts[j];
+        }
+        const pct = state.totalSamples > 0 ? (count / state.totalSamples) * 100 : 0;
+        return { count, pct };
+      }
+
+
+      const FONT = 'Arial, Helvetica, sans-serif';
+
+      function draw() {
+        const w = layout.width;
+        const h = layout.height;
+
+        ctx.fillStyle = C.paper;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#f6f6f6';
+        ctx.fillRect(layout.plotLeft, layout.wedgeTop - 10, layout.plotWidth, layout.histBottom - (layout.wedgeTop - 10));
+
+        const ticks = getAxisTicks();
+        ctx.save();
+        ctx.lineWidth = 1;
+        ctx.font = '11px ' + FONT;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (const tk of ticks) {
+          if (tk.px < layout.plotLeft - 2 || tk.px > layout.plotRight + 2) continue;
+          ctx.strokeStyle = tk.sub === 'start' ? C.ink : C.grid;
+          ctx.beginPath();
+          ctx.moveTo(tk.px, layout.wedgeTop - 10);
+          ctx.lineTo(tk.px, layout.histBottom);
+          ctx.stroke();
+
+          ctx.strokeStyle = C.ink;
+          ctx.beginPath();
+          ctx.moveTo(tk.px, layout.histBottom);
+          ctx.lineTo(tk.px, layout.histBottom + 5);
+          ctx.stroke();
+
+          ctx.fillStyle = C.ink;
+          ctx.fillText(tk.label, tk.px, layout.histBottom + 8);
+          if (tk.sub) {
+            ctx.font = '10px ' + FONT;
+            ctx.fillText(tk.sub, tk.px, layout.histBottom + 21);
+            ctx.font = '11px ' + FONT;
+          }
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = C.ink;
+        ctx.font = '600 12px ' + FONT;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(state.axisMorph > 0.5 ? 'Log size (ln x)' : 'Size (x)', layout.plotLeft, h - 14);
+        ctx.restore();
+
+        drawBrassFunnel();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(layout.plotLeft, layout.wedgeTop - 12, layout.plotWidth, layout.wedgeBottom - layout.wedgeTop + 22);
+        ctx.clip();
+        drawWedgeArray();
+        ctx.restore();
+
+        const histMetrics = computeHistogramMetrics();
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(layout.plotLeft, layout.histTop - 22, layout.plotWidth, (layout.histBottom - layout.histTop) + 24);
+        ctx.clip();
+        drawSandHistogram(histMetrics);
+        if (state.showCurve) drawTheoreticalPDF(histMetrics);
+        if (state.showCenters) drawCenterMarkers();
+        ctx.restore();
+
+        if (layout.overflowActive && layout.overflowRect) drawOverflowCollector();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(layout.plotLeft, layout.hopperBottom - 4, layout.plotWidth, layout.histBottom - layout.hopperBottom + 6);
+        ctx.clip();
+        drawParticles();
+        drawHeroGrain();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(layout.plotLeft, layout.wedgeTop - 10, layout.plotWidth, layout.histBottom - (layout.wedgeTop - 10));
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(layout.plotLeft, layout.histTop);
+        ctx.lineTo(layout.plotRight, layout.histTop);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = C.ink;
+        ctx.font = '600 11px ' + FONT;
+        ctx.translate(13, (layout.wedgeTop + layout.wedgeBottom) * 0.5);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText(state.modeMorph > 0.5 ? 'Wedges' : 'Pins', 0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = C.ink;
+        ctx.font = '600 11px ' + FONT;
+        ctx.translate(13, (layout.histTop + layout.histBottom) * 0.5);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('Relative density', 0, 0);
+        ctx.restore();
+      }
+
+      function drawBrassFunnel() {
+        const cx = mapStepToX(0);
+        const topY = layout.hopperTop;
+        const botY = layout.hopperBottom;
+
+        ctx.save();
+        ctx.fillStyle = C.paper;
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, topY);
+        ctx.lineTo(cx + 22, topY);
+        ctx.lineTo(cx + 5, botY - 5);
+        ctx.lineTo(cx + 5, botY);
+        ctx.lineTo(cx - 5, botY);
+        ctx.lineTo(cx - 5, botY - 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (state.isPouring && !state.reducedMotion) {
+          ctx.strokeStyle = C.grain;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, botY);
+          ctx.lineTo(cx, layout.wedgeTop - 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = C.ink;
+        ctx.font = '600 11px ' + FONT;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = cx > layout.plotLeft + layout.plotWidth * 0.72 ? 'right' : 'left';
+        const labelX = cx > layout.plotLeft + layout.plotWidth * 0.72 ? cx - 28 : cx + 28;
+        ctx.fillText('Start x = 1', labelX, topY + 12);
+        ctx.restore();
+      }
+
+      function drawWedgeArray() {
+        const N = state.rows;
+        const rowH = (layout.wedgeBottom - layout.wedgeTop) / N;
+        const wedgeH = Math.min(rowH * 0.62, 24);
+        const mm = state.modeMorph;
+
+        for (let k = 0; k < N; k++) {
+          const yTop = getRowY(k);
+          const yBot = yTop + wedgeH;
+
+          for (let j = 0; j <= k; j++) {
+            const s = 2 * j - k;
+            const xApex = mapStepToX(s);
+            if (xApex > layout.plotRight + 50 || xApex < layout.plotLeft - 30) continue;
+
+            const xLeftFoot = mapStepToX(s - 0.76);
+            const xRightFoot = mapStepToX(s + 0.76);
+            const isHovered = state.hoverTarget &&
+              state.hoverTarget.type === 'wedge' &&
+              state.hoverTarget.k === k &&
+              state.hoverTarget.j === j;
+            const pinR = Math.max(2.6, Math.min(5.0, rowH * 0.16));
+
+            if (mm > 0.04) {
+              const lf = xApex + (xLeftFoot - xApex) * mm - pinR * (1 - mm);
+              const rf = xApex + (xRightFoot - xApex) * mm + pinR * (1 - mm);
+              const bot = yTop + pinR * 1.4 + (yBot - (yTop + pinR * 1.4)) * mm;
+
+              ctx.save();
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+              ctx.beginPath();
+              ctx.moveTo(xApex, yTop + 2);
+              ctx.lineTo(rf + 1, bot + 2);
+              ctx.lineTo(lf + 1, bot + 2);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.fillStyle = isHovered ? C.highlight : C.wedge;
+              ctx.beginPath();
+              ctx.moveTo(xApex, yTop);
+              ctx.lineTo(xApex, bot);
+              ctx.lineTo(lf, bot);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.fillStyle = isHovered ? C.highlight : C.wedgeShade;
+              ctx.beginPath();
+              ctx.moveTo(xApex, yTop);
+              ctx.lineTo(rf, bot);
+              ctx.lineTo(xApex, bot);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.strokeStyle = C.ink;
+              ctx.lineWidth = isHovered ? 1.6 : 1;
+              ctx.beginPath();
+              ctx.moveTo(xApex, yTop);
+              ctx.lineTo(rf, bot);
+              ctx.lineTo(lf, bot);
+              ctx.closePath();
+              ctx.stroke();
+
+              ctx.fillStyle = isHovered ? C.paper : C.ink;
+              ctx.beginPath();
+              ctx.arc(xApex, yTop, Math.max(1.2, Math.min(2.2, (rf - lf) * 0.08 + 1)), 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            } else {
+              ctx.save();
+              ctx.fillStyle = isHovered ? C.highlight : C.wedge;
+              ctx.strokeStyle = C.ink;
+              ctx.lineWidth = isHovered ? 1.6 : 1;
+              ctx.beginPath();
+              ctx.arc(xApex, yTop + pinR, pinR, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+              ctx.beginPath();
+              ctx.arc(xApex - pinR * 0.3, yTop + pinR * 0.7, pinR * 0.32, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      function drawSandHistogram(histMetrics) {
+        const { bins, maxDensity } = histMetrics;
+        const histH = layout.histBottom - layout.histTop;
+        const usableH = histH - 12;
+
+        ctx.save();
+        ctx.strokeStyle = C.grid;
+        ctx.lineWidth = 1;
+        for (const b of bins) {
+          if (b.xL >= layout.plotLeft && b.xL <= layout.plotRight) {
+            ctx.beginPath();
+            ctx.moveTo(b.xL, layout.histTop);
+            ctx.lineTo(b.xL, layout.histBottom);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        for (const b of bins) {
+          if (b.xR < layout.plotLeft || b.xL > layout.plotRight) continue;
+          const barLeft = Math.max(layout.plotLeft, b.xL);
+          const barRight = Math.min(layout.plotRight, b.xR);
+          const barW = Math.max(0.8, barRight - barLeft - 1);
+          const isHovered = state.hoverTarget &&
+            state.hoverTarget.type === 'bin' &&
+            state.hoverTarget.j === b.j;
+
+          if (isHovered) {
+            ctx.fillStyle = C.highlightSoft;
+            ctx.fillRect(barLeft, layout.histTop, barRight - barLeft, histH);
+          }
+          if (b.count <= 0) continue;
+
+          const barH = Math.min(usableH, (b.empScreenDens / maxDensity) * usableH);
+          const yTop = layout.histBottom - barH;
+          ctx.fillStyle = isHovered ? C.highlight : C.sample;
+          ctx.fillRect(barLeft + 0.5, yTop, barW, barH);
+          ctx.fillStyle = C.paper;
+          ctx.fillRect(barLeft + 0.5, yTop, barW, Math.min(2.2, barH));
+        }
+      }
+
+      function drawCenterMarkers() {
+        const th = getTheoreticalStats();
+        const emp = state.totalSamples >= 25 ? getEmpiricalStats() : null;
+        const src = emp || th;
+        const markers = [
+          { key: 'Mode', val: src.mode, color: C.mode },
+          { key: 'Median', val: src.median, color: C.median },
+          { key: 'Mean', val: src.mean, color: C.mean }
+        ];
+        const items = markers
+          .map(m => ({ ...m, px: mapDomainValueToX(m.val) }))
+          .filter(m => m.px >= layout.plotLeft - 2 && m.px <= layout.plotRight + 2)
+          .sort((a, b) => a.px - b.px);
+
+        ctx.save();
+        ctx.font = '700 11px ' + FONT;
+        for (let i = 0; i < items.length; i++) {
+          items[i].badgeW = Math.ceil(ctx.measureText(items[i].key).width + 14);
+        }
+        for (let i = 0; i < items.length; i++) {
+          let tier = 0;
+          for (let prev = 0; prev < i; prev++) {
+            const need = (items[i].badgeW + items[prev].badgeW) / 2 + 6;
+            if (Math.abs(items[i].px - items[prev].px) < need && items[prev].tier === tier) tier++;
+          }
+          items[i].tier = tier;
+        }
+
+        for (const m of items) {
+          ctx.strokeStyle = m.color;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(m.px, layout.histTop + m.tier * 18 + 16);
+          ctx.lineTo(m.px, layout.histBottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const badgeW = m.badgeW;
+          const bx = Math.max(layout.plotLeft + 2, Math.min(layout.plotRight - badgeW - 2, m.px - badgeW / 2));
+          const by = layout.histTop - 18 + m.tier * 18;
+          ctx.fillStyle = C.paper;
+          ctx.strokeStyle = m.color;
+          ctx.lineWidth = 1;
+          roundRect(ctx, bx, by, badgeW, 16, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = m.color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(m.key, bx + badgeW / 2, by + 8);
+        }
+        ctx.restore();
+      }
+
+      function drawOverflowCollector() {
+        const r = layout.overflowRect;
+        const { count, pct } = getOverflowData();
+        const isHovered = state.hoverTarget && state.hoverTarget.type === 'overflow';
+
+        ctx.save();
+        ctx.fillStyle = isHovered ? C.highlightSoft : C.paper;
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = isHovered ? 1.6 : 1;
+        roundRect(ctx, r.x, r.y, r.w, r.h, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        const fillRatio = Math.min(1, pct / 16);
+        const fillH = Math.max(count > 0 ? 5 : 0, fillRatio * (r.h - 26));
+        if (fillH > 0) {
+          ctx.fillStyle = C.highlight;
+          roundRect(ctx, r.x + 3, r.y + r.h - fillH - 3, r.w - 6, fillH, 3);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = C.ink;
+        ctx.font = '700 10px ' + FONT;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText('Tail', r.x + r.w / 2, r.y - 6);
+        ctx.font = '11px ' + FONT;
+        ctx.fillText('>' + state.xMaxSmooth.toFixed(1), r.x + r.w / 2, r.y + 14);
+        ctx.font = '700 11px ' + FONT;
+        ctx.fillText(pct.toFixed(1) + '%', r.x + r.w / 2, r.y + r.h + 14);
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        ctx.fillStyle = C.grain;
+        for (const p of state.particles) {
+          const pos = getParticlePos(p.steps, p.row, p.t);
+          if (pos.x < layout.plotLeft - 6 || pos.x > layout.plotRight + 6) continue;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawHeroGrain() {
+        for (const rp of state.ripples) {
+          const rx = mapStepToX(rp.s);
+          const ry = getRowY(rp.k);
+          ctx.save();
+          ctx.strokeStyle = statsViz.rgba('mean', Math.max(0, rp.alpha));
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rx, ry, rp.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const hero = state.hero;
+        if (!hero) return;
+
+        ctx.save();
+        ctx.strokeStyle = statsViz.rgba('mean', 0.8);
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < hero.trail.length; i++) {
+          const pt = hero.trail[i];
+          const px = mapStepToX(pt.s);
+          const py = getRowY(pt.k);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+
+        let curPos;
+        if (!hero.finished) {
+          curPos = getParticlePos(hero.steps, hero.row, hero.t);
+          ctx.lineTo(curPos.x, curPos.y);
+        } else {
+          const finalS = 2 * hero.rightCount - state.rows;
+          curPos = { x: mapStepToX(finalS), y: layout.histTop + 8 };
+          ctx.lineTo(curPos.x, curPos.y);
+        }
+        ctx.stroke();
+
+        for (const pt of hero.trail) {
+          const px = mapStepToX(pt.s);
+          const py = getRowY(pt.k);
+          ctx.fillStyle = C.paper;
+          ctx.strokeStyle = C.mean;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = statsViz.rgba('mean', 0.22);
+        ctx.beginPath();
+        ctx.arc(curPos.x, curPos.y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = C.mean;
+        ctx.strokeStyle = C.paper;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(curPos.x, curPos.y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      /** Draws the continuous Theoretical PDF curve directly scaled to match screen density */
+      function drawTheoreticalPDF(histMetrics) {
+        const { maxDensity } = histMetrics;
+        const usableH = (layout.histBottom - layout.histTop) - 12;
+        const { muU, sigmaU } = getLogParams();
+        const { gMin, gMax, dG } = getGaltonBounds();
+        const { uMin, uMax } = getKapteynLogBounds();
+        const xMax = state.xMaxSmooth;
+
+        const N = state.rows;
+        const p = state.bias;
+        const muG = 1.0 + N * (2 * p - 1) * dG;
+        const sigmaG = Math.sqrt(Math.max(1e-8, 4 * N * p * (1 - p) * dG * dG));
+
+        const samples = 220;
+        ctx.save();
+        ctx.beginPath();
+
+        let started = false;
+        let lastX = layout.plotLeft;
+
+        for (let i = 0; i <= samples; i++) {
+          const t = i / samples; // 0..1 normalized across plotWidth
+          const px = layout.plotLeft + t * layout.plotWidth;
+
+          // Evaluate screen-normalized PDF (pdf_domain * domainSpan) for both Kapteyn & Galton
+          // Kapteyn linear screen density: f_X(x) * xMax
+          const xK = Math.max(1e-4, t * xMax);
+          const dKLin = logNormalPDF(xK, muU, sigmaU) * xMax;
+
+          // Kapteyn log screen density: f_U(u) * (uMax - uMin)
+          const uK = uMin + t * (uMax - uMin);
+          const dKLog = normalPDF(uK, muU, sigmaU) * (uMax - uMin);
+
+          const dK = (1 - state.axisMorph) * dKLin + state.axisMorph * dKLog;
+
+          // Galton linear screen density: f_G(x) * (gMax - gMin)
+          const xG = gMin + t * (gMax - gMin);
+          const dGLin = normalPDF(xG, muG, sigmaG) * (gMax - gMin);
+
+          // Galton log screen density: Jacobian f_G(e^u) * e^u * (ln gMax - ln gMin)
+          const uLo = Math.log(gMin);
+          const uHi = Math.log(gMax);
+          const uG = uLo + t * (uHi - uLo);
+          const expUG = Math.exp(uG);
+          const dGLog = normalPDF(expUG, muG, sigmaG) * expUG * (uHi - uLo);
+
+          const dGVal = (1 - state.axisMorph) * dGLin + state.axisMorph * dGLog;
+
+          const screenDens = (1 - state.modeMorph) * dGVal + state.modeMorph * dK;
+          const py = layout.histBottom - Math.min(usableH + 6, (screenDens / maxDensity) * usableH);
+
+          if (!started) {
+            ctx.moveTo(px, py);
+            started = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+          lastX = px;
+        }
+
+        // Soft shaded ribbon underneath curve
+        ctx.save();
+        ctx.lineTo(lastX, layout.histBottom);
+        ctx.lineTo(layout.plotLeft, layout.histBottom);
+        ctx.closePath();
+        ctx.fillStyle = C.densitySoft;
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp dark ink PDF curve stroke
+        ctx.strokeStyle = C.density;
+        ctx.lineWidth = 2.2;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /** Compute smoothly sliding (x, y) position of a particle at row k, progress t in [0..1] */
+      function getParticlePos(steps, row, t) {
+        let rightsSoFar = 0;
+        for (let i = 0; i < row; i++) rightsSoFar += steps[i];
+
+        const sStart = 2 * rightsSoFar - row;
+        const dir = steps[row] === 1 ? 1 : -1;
+        const sEnd = sStart + dir;
+
+        const x0 = mapStepToX(sStart);
+        const x1 = mapStepToX(sEnd);
+        const y0 = getRowY(row);
+        const y1 = getRowY(row + 1);
+
+        if (t < 0) {
+          // Falling from funnel to top wedge
+          const prog = Math.max(0, 1 + t * 3);
+          return {
+            x: x0,
+            y: layout.hopperBottom + prog * (layout.wedgeTop - layout.hopperBottom)
+          };
+        }
+
+        // First 62% slides smoothly along angled wedge slope, final 38% drops into next apex
+        const slideFrac = 0.62;
+        if (t <= slideFrac) {
+          const u = t / slideFrac;
+          const ease = u * u * (3 - 2 * u); // smoothstep along brass slope
+          return {
+            x: x0 + (x1 - x0) * ease,
+            y: y0 + (y1 - y0) * (u * 0.68)
+          };
+        } else {
+          const u = (t - slideFrac) / (1 - slideFrac);
+          return {
+            x: x1,
+            y: y0 + (y1 - y0) * (0.68 + u * u * 0.32)
+          };
+        }
+      }
+
+      /** Rounded rectangle helper */
+      function roundRect(c, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
+      function hitTestCanvas(mx, my) {
+        // 1. Check Overflow Collector
+        if (layout.overflowActive && layout.overflowRect) {
+          const r = layout.overflowRect;
+          if (mx >= r.x && mx <= r.x + r.w && my >= r.y - 16 && my <= r.y + r.h + 18) {
+            return { type: 'overflow' };
+          }
+        }
+
+        // 2. Check Histogram Bins
+        if (mx >= layout.plotLeft && mx <= layout.plotRight && my >= layout.histTop && my <= layout.histBottom) {
+          const N = state.rows;
+          for (let j = 0; j <= N; j++) {
+            const s = 2 * j - N;
+            const xL = mapStepToX(s - 1);
+            const xR = mapStepToX(s + 1);
+            if (mx >= xL && mx <= xR) {
+              return { type: 'bin', j, s };
+            }
+          }
+        }
+
+        // 3. Check Wedges / Pins
+        if (mx >= layout.plotLeft && mx <= layout.plotRight && my >= layout.wedgeTop - 8 && my <= layout.wedgeBottom + 10) {
+          const N = state.rows;
+          const rowH = (layout.wedgeBottom - layout.wedgeTop) / N;
+          let best = null;
+          let bestDist = 20;
+
+          for (let k = 0; k < N; k++) {
+            const yCenter = getRowY(k) + Math.min(rowH * 0.3, 10);
+            if (Math.abs(my - yCenter) > rowH * 0.55) continue;
+            for (let j = 0; j <= k; j++) {
+              const s = 2 * j - k;
+              const xApex = mapStepToX(s);
+              const d = Math.hypot(mx - xApex, my - yCenter);
+              if (d < bestDist) {
+                bestDist = d;
+                best = { type: 'wedge', k, j, s };
+              }
+            }
+          }
+          if (best) return best;
+        }
+
+        return null;
+      }
+
+
+      function tipLines(hit) {
+        if (hit.type === 'wedge') {
+          const c = getCoordsForStep(hit.s);
+          const probReach = binomProb(hit.k, hit.j, state.bias) * 100;
+          if (state.mode === 'kapteyn') {
+            return [
+              'Wedge, row ' + (hit.k + 1),
+              'Size at the apex: x = ' + c.xK.toFixed(2) + ' (ln x = ' + (c.uK >= 0 ? '+' : '') + c.uK.toFixed(2) + ')',
+              'Left ' + (c.xK / state.factor).toFixed(2) + ', right ' + (c.xK * state.factor).toFixed(2),
+              'Chance of reaching here: ' + probReach.toFixed(1) + '%'
+            ];
+          }
+          const dG = getGaltonDelta();
+          return [
+            'Pin, row ' + (hit.k + 1),
+            'Size at the pin: x = ' + c.xG.toFixed(2),
+            'Equal step: ±' + dG.toFixed(3),
+            'Chance of reaching here: ' + probReach.toFixed(1) + '%'
+          ];
+        }
+        if (hit.type === 'bin') {
+          const count = state.binCounts[hit.j];
+          const pct = state.totalSamples > 0 ? (count / state.totalSamples) * 100 : 0;
+          const thPct = binomProb(state.rows, hit.j, state.bias) * 100;
+          const cL = getCoordsForStep(hit.s - 1);
+          const cR = getCoordsForStep(hit.s + 1);
+          const cC = getCoordsForStep(hit.s);
+          const isLin = state.axis === 'linear';
+          const lo = state.mode === 'kapteyn' ? (isLin ? cL.xK : cL.uK) : (isLin ? cL.xG : cL.uG);
+          const hi = state.mode === 'kapteyn' ? (isLin ? cR.xK : cR.uK) : (isLin ? cR.xG : cR.uG);
+          const mid = state.mode === 'kapteyn' ? (isLin ? cC.xK : cC.uK) : (isLin ? cC.xG : cC.uG);
+          const width = hi - lo;
+          const empDens = state.totalSamples > 0 ? (count / state.totalSamples) / width : 0;
+          const axisName = isLin ? 'x' : 'ln x';
+          return [
+            'Bin ' + (hit.j + 1) + ' (' + hit.j + ' right, ' + (state.rows - hit.j) + ' left)',
+            axisName + ' from ' + lo.toFixed(2) + ' to ' + hi.toFixed(2) + ' (width ' + width.toFixed(2) + ')',
+            count.toLocaleString() + ' grains (' + pct.toFixed(1) + '%, curve ' + thPct.toFixed(1) + '%)',
+            'Relative density ' + empDens.toFixed(3) + ', center ' + mid.toFixed(2)
+          ];
+        }
+        const ov = getOverflowData();
+        return [
+          'Right tail',
+          'Grains with x > ' + state.xMaxSmooth.toFixed(2),
+          ov.count.toLocaleString() + ' grains (' + ov.pct.toFixed(1) + '%)',
+          'Largest so far: x = ' + (state.maxObservedX > 0 ? state.maxObservedX.toFixed(2) : '—'),
+          'Switch to Log to see the whole tail.'
+        ];
+      }
+
+      function updateTooltipUI() {
+        const hit = state.hoverTarget;
+        const tip = el.tooltip;
+        if (!hit || !state.pointer.active) {
+          tip.classList.add('is-hidden');
+          return;
+        }
+        const lines = tipLines(hit);
+        tip.replaceChildren();
+        lines.forEach((line, i) => {
+          const p = document.createElement('p');
+          p.className = i === 0 ? 'tip-title' : 'tip-line';
+          p.textContent = line;
+          tip.appendChild(p);
+        });
+        tip.classList.remove('is-hidden');
+
+        const cw = layout.width;
+        const ch = layout.height;
+        const tipW = 250;
+        const tipH = 20 + lines.length * 16;
+        let tx = state.pointer.x + 14;
+        let ty = state.pointer.y - 12;
+        if (tx + tipW > cw - 8) tx = state.pointer.x - tipW - 14;
+        if (ty + tipH > ch - 8) ty = ch - tipH - 8;
+        if (ty < 8) ty = 8;
+        tip.style.left = Math.max(8, tx) + 'px';
+        tip.style.top = ty + 'px';
+      }
+
+      function fmtStat(v) {
+        if (v === null || v === undefined || Number.isNaN(v)) return '—';
+        if (Math.abs(v) >= 100) return v.toFixed(1);
+        return v.toFixed(2);
+      }
+
+      function updateStatsUI() {
+        el.statSampleCount.textContent = state.totalSamples.toLocaleString();
+        const th = getTheoreticalStats();
+        const emp = getEmpiricalStats();
+
+        el.statThMode.textContent = fmtStat(th.mode);
+        el.statThMedian.textContent = fmtStat(th.median);
+        el.statThMean.textContent = fmtStat(th.mean);
+        el.statThSkew.textContent = fmtStat(th.skew);
+        el.statThStd.textContent = fmtStat(th.std);
+
+        if (emp) {
+          el.statEmpMode.textContent = fmtStat(emp.mode);
+          el.statEmpMedian.textContent = fmtStat(emp.median);
+          el.statEmpMean.textContent = fmtStat(emp.mean);
+          el.statEmpSkew.textContent = fmtStat(emp.skew);
+          el.statEmpStd.textContent = fmtStat(emp.std);
+        } else {
+          el.statEmpMode.textContent = '—';
+          el.statEmpMedian.textContent = '—';
+          el.statEmpMean.textContent = '—';
+          el.statEmpSkew.textContent = '—';
+          el.statEmpStd.textContent = '—';
+        }
+
+        el.statLogParams.textContent = th.muU.toFixed(2) + ', ' + th.sigmaU.toFixed(2);
+
+        if (state.mode === 'kapteyn' && state.axis === 'linear') {
+          el.statsSpaceBadge.textContent = 'Size (x)';
+          el.curveLegendLabel.textContent = 'Log-normal curve';
+          el.inequalityCallout.textContent = 'The mode sits left of the median, and the mean sits farther right.';
+        } else if (state.mode === 'kapteyn' && state.axis === 'log') {
+          el.statsSpaceBadge.textContent = 'Log size (ln x)';
+          el.curveLegendLabel.textContent = 'Normal curve on a log scale';
+          el.inequalityCallout.textContent = 'On a log scale the mode, median, and mean meet.';
+        } else if (state.mode === 'galton' && state.axis === 'linear') {
+          el.statsSpaceBadge.textContent = 'Size (x)';
+          el.curveLegendLabel.textContent = 'Normal curve';
+          el.inequalityCallout.textContent = 'With equal pins the mode, median, and mean meet.';
+        } else {
+          el.statsSpaceBadge.textContent = 'Log size (ln x)';
+          el.curveLegendLabel.textContent = 'Logged normal curve';
+          el.inequalityCallout.textContent = 'Logging an additive pile bends it slightly.';
+        }
+
+        const showTail = state.mode === 'kapteyn' && state.axis === 'linear';
+        const ov = getOverflowData();
+        el.overflowBoundLabel.textContent = showTail
+          ? 'x > ' + state.xMaxSmooth.toFixed(1)
+          : 'in view';
+        el.statOverflow.textContent = showTail
+          ? ov.count.toLocaleString() + ' (' + ov.pct.toFixed(1) + '%)'
+          : '0 (0%)';
+
+        el.canvas.setAttribute('aria-label', state.mode === 'kapteyn'
+          ? 'Kapteyn board with proportional wedges and the sand pile below.'
+          : 'Galton board with equal pins and the sand pile below.');
+      }
+
+      function setChip(btn, on) {
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+
+      function updateModeAndAxisButtons() {
+        setChip(el.btnModeKapteyn, state.mode === 'kapteyn');
+        setChip(el.btnModeGalton, state.mode === 'galton');
+        setChip(el.btnAxisLinear, state.axis === 'linear');
+        setChip(el.btnAxisLog, state.axis === 'log');
+      }
+
+      function updateSliderReadouts() {
+        el.valRows.textContent = state.rows + ' rows';
+        const pctRight = (state.factor - 1) * 100;
+        const pctLeft = (1 - 1 / state.factor) * 100;
+        if (state.mode === 'kapteyn') {
+          el.labelFactor.textContent = 'Growth factor (r)';
+          el.valFactor.textContent = state.factor.toFixed(2) + '×';
+          el.subFactorLeft.textContent = 'Left −' + pctLeft.toFixed(1) + '%';
+          el.subFactorLog.textContent = 'ln(r) = ' + Math.log(state.factor).toFixed(3);
+          el.subFactorRight.textContent = 'Right +' + pctRight.toFixed(1) + '%';
+        } else {
+          const dG = getGaltonDelta();
+          el.labelFactor.textContent = 'Step size (r)';
+          el.valFactor.textContent = '±' + dG.toFixed(3);
+          el.subFactorLeft.textContent = 'Same step';
+          el.subFactorLog.textContent = 'either way';
+          el.subFactorRight.textContent = 'r = ' + state.factor.toFixed(2);
+        }
+        el.valBias.textContent = state.bias.toFixed(2);
+      }
+
+      function updatePlayPauseButton() {
+        el.playPauseText.textContent = state.isPouring ? 'Pause pour' : 'Pour';
+      }
+
+      function updateHeroFormulaUI() {
+        const hero = state.hero;
+        const isKapteyn = state.mode === 'kapteyn';
+        const r = state.factor;
+        const lnR = Math.log(r);
+        const dG = getGaltonDelta();
+
+        el.heroLinearLabel.textContent = isKapteyn ? 'Size (product)' : 'Size (equal steps)';
+        el.heroLogLabel.textContent = isKapteyn ? 'Log size (sum)' : 'Log of that size';
+        el.heroHint.textContent = isKapteyn
+          ? 'A right split multiplies the size by the growth factor, and a left split divides by it. On a log scale those are equal additions.'
+          : 'Each pin adds the same step to the left or the right.';
+
+        const box = el.heroStepPills;
+        box.replaceChildren();
+
+        if (!hero) {
+          el.heroStatusBadge.textContent = 'Follow one grain, split by split.';
+          el.heroLinearResult.textContent = 'x = 1.000';
+          el.heroLogResult.textContent = 'ln x = 0.000';
+          el.heroLinearExpr.textContent = 'Waiting for one grain.';
+          el.heroLogExpr.textContent = 'Waiting for one grain.';
+          return;
+        }
+
+        const kDone = hero.completedRows;
+        let rights = 0;
+        let lefts = 0;
+        const linParts = ['1.00'];
+        const logParts = ['0.00'];
+
+        for (let i = 0; i < kDone; i++) {
+          const isR = hero.steps[i] === 1;
+          if (isR) rights += 1;
+          else lefts += 1;
+          if (isKapteyn) {
+            linParts.push(isR ? '× ' + r.toFixed(2) : '÷ ' + r.toFixed(2));
+            logParts.push(isR ? '+ ' + lnR.toFixed(2) : '− ' + lnR.toFixed(2));
+          } else {
+            linParts.push(isR ? '+ ' + dG.toFixed(2) : '− ' + dG.toFixed(2));
+          }
+          const pill = document.createElement('span');
+          pill.className = 'step-pill ' + (isR ? 'step-right' : 'step-left');
+          pill.textContent = isR ? 'Right' : 'Left';
+          box.appendChild(pill);
+        }
+
+        const s = rights - lefts;
+        const currentX = isKapteyn ? Math.exp(s * lnR) : Math.max(0.05, 1 + s * dG);
+        const currentLn = Math.log(currentX);
+        el.heroStatusBadge.textContent = hero.finished
+          ? 'Landed after ' + state.rows + ' splits (' + rights + ' right, ' + lefts + ' left).'
+          : 'Row ' + kDone + ' of ' + state.rows + '.';
+        el.heroLinearResult.textContent = 'x = ' + currentX.toFixed(3);
+        el.heroLogResult.textContent = 'ln x = ' + (currentLn >= 0 ? '+' : '') + currentLn.toFixed(3);
+        el.heroLinearExpr.textContent = linParts.join(' ');
+        el.heroLogExpr.textContent = isKapteyn
+          ? logParts.join(' ')
+          : 'ln(' + currentX.toFixed(3) + ') = ' + (currentLn >= 0 ? '+' : '') + currentLn.toFixed(3);
+
+        if (hero.finished && isKapteyn) {
+          const done = document.createElement('span');
+          done.className = 'hint';
+          done.textContent = ' = r^' + (s >= 0 ? '+' + s : String(s));
+          box.appendChild(done);
+        }
+      }
+
+      function syncAllControls() {
+        el.sliderRows.value = String(state.rows);
+        el.sliderFactor.value = String(state.factor);
+        el.sliderBias.value = String(state.bias);
+        updateModeAndAxisButtons();
+        updateSliderReadouts();
+        updatePlayPauseButton();
+        updateHeroFormulaUI();
+        updateStatsUI();
+      }
+
+      function bindEvents() {
+        el.btnModeKapteyn.addEventListener('click', () => {
+          if (state.mode === 'kapteyn') return;
+          state.mode = 'kapteyn';
+          updateModeAndAxisButtons();
+          updateSliderReadouts();
+          updateHeroFormulaUI();
+          updateStatsUI();
+        });
+        el.btnModeGalton.addEventListener('click', () => {
+          if (state.mode === 'galton') return;
+          state.mode = 'galton';
+          updateModeAndAxisButtons();
+          updateSliderReadouts();
+          updateHeroFormulaUI();
+          updateStatsUI();
+        });
+        el.btnAxisLinear.addEventListener('click', () => {
+          if (state.axis === 'linear') return;
+          state.axis = 'linear';
+          updateModeAndAxisButtons();
+          updateStatsUI();
+        });
+        el.btnAxisLog.addEventListener('click', () => {
+          if (state.axis === 'log') return;
+          state.axis = 'log';
+          updateModeAndAxisButtons();
+          updateStatsUI();
+        });
+
+        el.btnPlayPause.addEventListener('click', () => {
+          state.isPouring = !state.isPouring;
+          updatePlayPauseButton();
+        });
+        el.btnDropHero.addEventListener('click', spawnHeroGrain);
+        el.btnDrop100.addEventListener('click', () => triggerBurst(100));
+        el.btnDrop5000.addEventListener('click', () => triggerBurst(5000));
+        el.btnReset.addEventListener('click', () => {
+          resetSand(false);
+          showToast('Sand cleared.');
+        });
+        el.chkShowCurve.addEventListener('change', () => { state.showCurve = el.chkShowCurve.checked; });
+        el.chkShowCenters.addEventListener('change', () => { state.showCenters = el.chkShowCenters.checked; });
+
+        el.sliderRows.addEventListener('input', () => {
+          const nextN = parseInt(el.sliderRows.value, 10);
+          if (nextN !== state.rows) {
+            state.rows = nextN;
+            resetSand(false);
+            updateSliderReadouts();
+            updateStatsUI();
+          }
+        });
+        el.sliderFactor.addEventListener('input', () => {
+          state.factor = parseFloat(el.sliderFactor.value);
+          updateSliderReadouts();
+          updateHeroFormulaUI();
+          updateStatsUI();
+        });
+        el.sliderBias.addEventListener('input', () => {
+          const nextP = parseFloat(el.sliderBias.value);
+          if (Math.abs(nextP - state.bias) > 0.0001) {
+            state.bias = nextP;
+            resetSand(false);
+            updateSliderReadouts();
+            updateStatsUI();
+          }
+        });
+        el.btnResetBias.addEventListener('click', () => {
+          state.bias = 0.50;
+          el.sliderBias.value = '0.50';
+          resetSand(false);
+          updateSliderReadouts();
+          updateStatsUI();
+        });
+
+        function handlePointer(evt) {
+          const rect = el.canvas.getBoundingClientRect();
+          state.pointer.x = evt.clientX - rect.left;
+          state.pointer.y = evt.clientY - rect.top;
+          state.pointer.active = true;
+          state.hoverTarget = hitTestCanvas(state.pointer.x, state.pointer.y);
+          updateTooltipUI();
+        }
+        el.canvas.addEventListener('pointermove', handlePointer);
+        el.canvas.addEventListener('pointerdown', handlePointer);
+        el.canvas.addEventListener('pointerleave', () => {
+          state.pointer.active = false;
+          state.hoverTarget = null;
+          updateTooltipUI();
+        });
+      }
+
+      function init() {
+        initColors();
+        state.xMaxSmooth = getTargetKapteynXMax();
+        syncAllControls();
+        bindEvents();
+        if (window.ResizeObserver) {
+          const ro = new ResizeObserver(() => {
+            resizeCanvas();
+            draw();
+          });
+          ro.observe(el.canvasContainer);
+        } else {
+          window.addEventListener('resize', () => {
+            resizeCanvas();
+            draw();
+          });
+        }
+        resizeCanvas();
+        triggerBurst(260);
+        requestAnimationFrame(animate);
+      }
+      let lastTime = performance.now();
+      let statsTickCounter = 0;
+
+      function stepSimulation(dt) {
+        // 1. Smoothly animate Mode, Axis, and linear xMax viewport morphs
+        const targetMode = state.mode === 'kapteyn' ? 1 : 0;
+        const targetAxis = state.axis === 'log' ? 1 : 0;
+        const targetXMax = getTargetKapteynXMax();
+
+        if (state.reducedMotion) {
+          state.modeMorph = targetMode;
+          state.axisMorph = targetAxis;
+          state.xMaxSmooth = targetXMax;
+        } else {
+          const lerpRate = 1 - Math.exp(-9.5 * dt);
+          state.modeMorph += (targetMode - state.modeMorph) * lerpRate;
+          state.axisMorph += (targetAxis - state.axisMorph) * lerpRate;
+          state.xMaxSmooth += (targetXMax - state.xMaxSmooth) * lerpRate;
+          if (Math.abs(state.modeMorph - targetMode) < 0.001) state.modeMorph = targetMode;
+          if (Math.abs(state.axisMorph - targetAxis) < 0.001) state.axisMorph = targetAxis;
+        }
+
+        // Update layout dynamically during morph so Overflow Catch-Basin slides cleanly in/out
+        updateLayout(layout.width, layout.height);
+
+        // 2. Continuous Sand Pour
+        if (state.isPouring) {
+          const grainsPerSec = state.reducedMotion
+            ? 8 + state.speed * 4
+            : 6 + state.speed * 5.5;
+          state.pourAccumulator += grainsPerSec * dt;
+
+          while (state.pourAccumulator >= 1) {
+            state.pourAccumulator -= 1;
+            if (state.reducedMotion || state.particles.length >= 210) {
+              // Direct fast accumulation if particle cap reached
+              const { rightCount } = samplePath();
+              recordLanding(rightCount);
+            } else {
+              spawnParticle(false);
+            }
+          }
+        }
+
+        // 3. Process Burst Queue smoothly across frames (~0.7s for +5,000)
+        if (state.burstQueue > 0) {
+          const batch = Math.min(state.burstQueue, Math.max(18, Math.ceil(state.burstQueue * 0.14)));
+          state.burstQueue -= batch;
+          for (let i = 0; i < batch; i++) {
+            let rCount = 0;
+            for (let k = 0; k < state.rows; k++) {
+              if (Math.random() < state.bias) rCount++;
+            }
+            recordLanding(rCount);
+          }
+          // Spawn a few extra visual falling grains during burst
+          if (state.particles.length < 180) {
+            for (let v = 0; v < 4; v++) spawnParticle(true);
+          }
+        }
+
+        // 4. Advance Falling Sand Particles
+        let landedThisFrame = false;
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.t += p.speed * dt;
+          if (p.t >= 1) {
+            p.t -= 1;
+            p.row += 1;
+            if (p.row >= state.rows) {
+              recordLanding(p.rightCount);
+              state.particles.splice(i, 1);
+              landedThisFrame = true;
+            }
+          }
+        }
+
+        // 5. Advance Hero Grain Spotlight
+        const hero = state.hero;
+        if (hero && !hero.finished) {
+          const heroRowRate = state.reducedMotion ? 5.0 : 2.35; // deliberate pedagogical pace
+          hero.t += heroRowRate * dt;
+          if (hero.t >= 1) {
+            hero.t -= 1;
+            hero.row += 1;
+            hero.completedRows = hero.row;
+
+            let rightsSoFar = 0;
+            for (let rIdx = 0; rIdx < hero.row; rIdx++) rightsSoFar += hero.steps[rIdx];
+            const sNew = 2 * rightsSoFar - hero.row;
+            hero.trail.push({ k: hero.row, s: sNew });
+
+            if (!state.reducedMotion) {
+              state.ripples.push({ k: hero.row, s: sNew, radius: 4, alpha: 0.9 });
+            }
+
+            if (hero.row >= state.rows) {
+              hero.finished = true;
+              recordLanding(hero.rightCount);
+              landedThisFrame = true;
+            }
+            updateHeroFormulaUI();
+          }
+        }
+
+        // 6. Advance Hero Ripples
+        for (let i = state.ripples.length - 1; i >= 0; i--) {
+          const rp = state.ripples[i];
+          rp.radius += 34 * dt;
+          rp.alpha -= 1.8 * dt;
+          if (rp.alpha <= 0) state.ripples.splice(i, 1);
+        }
+
+        // 7. Throttled Live Stats Refresh (~12 Hz when changing)
+        statsTickCounter += dt;
+        if (statsTickCounter >= 0.085 && (landedThisFrame || state.burstQueue > 0 || state.isPouring)) {
+          statsTickCounter = 0;
+          updateStatsUI();
+        }
+      }
+
+      function animate(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        stepSimulation(dt);
+        draw();
+
+        if (state.pointer.active && state.hoverTarget) {
+          updateTooltipUI();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+
+      init();
+    })();
+</script>
+<script src="../assets/site-meta.js"></script>
+<script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Kapteyn’s Skew Machine (`statistics/kapteyn_skew_machine.html`) pours at the slow rate, and the pour-speed slider is gone. The board settings are labeled Rows (N), Growth factor (r) (Step size (r) on the Galton board), and Chance of a right split (p). The note says sand in a narrow chute on the left piles up, and sand in a wider chute on the right spreads out. The page is not in the catalog. The citation version is unchanged.
+
 - PMF, PDF, and CDF (`statistics/pmf_pdf_cdf.html`): the Learn intro now reads “On a probability mass function (PMF) plot, each bar’s height represents the exact probability of that outcome. On a probability density function (PDF) plot, the curve’s height represents probability density (probability per unit length), meaning it can exceed 1 and probability is found from the area under the curve. Finally, the cumulative distribution function (CDF) shows the total probability of an outcome being less than or equal to x (the area to the left of x).” The catalog card and the share text use this wording: “Switch among a discrete bar plot, a continuous density, and a bridge from bars to a density.” The citation version is unchanged.
 
 - PMF, PDF, and CDF (`statistics/pmf_pdf_cdf.html`) switches Discrete (PMF), Continuous (PDF), and Bridge (Bin Morph) on the standard section tabs (`.demo-tablist` / `.demo-tab`). A tab change redraws on the next frame. The note is split by view, with the heading Bars and the step on Discrete (PMF), Area under the density on Continuous (PDF), and From bars to a density on Bridge (Bin Morph). Only that view’s note is shown. Each view has a References panel for the sources already used in that note. Those bibliographic parentheticals leave the teaching prose. The note and the References panel stay in Learn and hide in Teach. Hide CDF stays a chip. The citation version is unchanged.
@@ -60,6 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Kolmogorov–Smirnov symbols in the Chapter 2 Why, in the Key points symbol lines, and in the notation appendix now render as math in Book view and in the draft PDF, including `F(x_{(i)})`, `F_A(x)`, and `F_B(x)`. In Book view each inline gap formula stays on one line. The citation version is unchanged.
 
 ### Added
+
+- Kapteyn’s Skew Machine (`statistics/kapteyn_skew_machine.html`) pours sand through proportional wedges and through Galton’s equal pins, on a linear axis and on a log axis, and reads the live mode, median, and mean. The page is not in the catalog. The citation version is unchanged.
 
 - Book view shows a small 6×9 cover of *Visual Demonstrations of Statistical Concepts* under Download PDF in the table of contents, and About this library shows the same cover to the right of the Book citation. Each thumbnail opens the draft PDF. The image is a still of the official cover. The cover stays in the contents rail, which the PDF builder does not read, so the draft PDF does not gain a second cover or an in-text figure. The citation version is unchanged.
 
