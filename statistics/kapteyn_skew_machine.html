@@ -408,7 +408,7 @@
                 <h2 class="card-title">Board settings</h2>
                 <div class="slider-block">
                     <div class="slider-top">
-                        <label for="sliderRows">Rows</label>
+                        <label for="sliderRows">Rows (N)</label>
                         <span id="valRows" class="demo-value">9 rows</span>
                     </div>
                     <input id="sliderRows" type="range" min="4" max="14" step="1" value="9" class="w-full">
@@ -420,7 +420,7 @@
                 </div>
                 <div class="slider-block">
                     <div class="slider-top">
-                        <label for="sliderFactor"><span id="labelFactor">Growth factor</span></label>
+                        <label for="sliderFactor"><span id="labelFactor">Growth factor (r)</span></label>
                         <span id="valFactor" class="demo-value">1.24×</span>
                     </div>
                     <input id="sliderFactor" type="range" min="1.08" max="1.45" step="0.01" value="1.24" class="w-full">
@@ -432,7 +432,7 @@
                 </div>
                 <div class="slider-block">
                     <div class="slider-top">
-                        <label for="sliderBias">Chance of a right split</label>
+                        <label for="sliderBias">Chance of a right split (p)</label>
                         <span class="slider-actions">
                             <button id="btnResetBias" class="demo-btn" type="button">Fair split</button>
                             <span id="valBias" class="demo-value">0.50</span>
@@ -445,18 +445,6 @@
                         <span>0.75</span>
                     </div>
                     <p class="bias-note" data-teach="detail">A fair split is enough. Proportional wedges still skew the pile.</p>
-                </div>
-                <div class="slider-block">
-                    <div class="slider-top">
-                        <label for="sliderSpeed">Pour speed</label>
-                        <span id="valSpeed" class="demo-value">Medium</span>
-                    </div>
-                    <input id="sliderSpeed" type="range" min="1" max="10" step="1" value="5" class="w-full">
-                    <div class="slider-scale">
-                        <span>Slow</span>
-                        <span>Medium</span>
-                        <span>Fast</span>
-                    </div>
                 </div>
             </section>
 
@@ -490,7 +478,7 @@
 
         <section class="demo-card note-card" data-teach="detail">
             <h2>Why the pile skews</h2>
-            <p>Kapteyn’s deviators are wider farther from the left side of the frame, so each split changes the size in proportion to the size already reached. Sand that stays small collects in a narrow chute, and sand that grows spreads into a wider one. The pile is skew. Galton’s pins add the same amount either way, and that pile is symmetric.</p>
+            <p>Kapteyn’s deviators are wider farther from the left side of the frame, so each split changes the size in proportion to the size already reached. Sand in a narrow chute on the left piles up, and sand in a wider chute on the right spreads out. The pile is skew. Galton’s pins add the same amount either way, and that pile is symmetric.</p>
             <p>On a log axis those multiplications become equal additions, and the skew pile straightens.</p>
         </section>
     </div>
@@ -506,7 +494,7 @@
         rows: 9,
         factor: 1.24,
         bias: 0.50,
-        speed: 5,
+        speed: 1,
         mode: 'kapteyn',
         axis: 'linear',
         modeMorph: 1,
@@ -567,8 +555,6 @@
         sliderBias: document.getElementById('sliderBias'),
         valBias: document.getElementById('valBias'),
         btnResetBias: document.getElementById('btnResetBias'),
-        sliderSpeed: document.getElementById('sliderSpeed'),
-        valSpeed: document.getElementById('valSpeed'),
         statsSpaceBadge: document.getElementById('statsSpaceBadge'),
         statEmpMode: document.getElementById('statEmpMode'),
         statThMode: document.getElementById('statThMode'),
@@ -2004,21 +1990,20 @@
         const pctRight = (state.factor - 1) * 100;
         const pctLeft = (1 - 1 / state.factor) * 100;
         if (state.mode === 'kapteyn') {
-          el.labelFactor.textContent = 'Growth factor';
+          el.labelFactor.textContent = 'Growth factor (r)';
           el.valFactor.textContent = state.factor.toFixed(2) + '×';
           el.subFactorLeft.textContent = 'Left −' + pctLeft.toFixed(1) + '%';
           el.subFactorLog.textContent = 'ln(r) = ' + Math.log(state.factor).toFixed(3);
           el.subFactorRight.textContent = 'Right +' + pctRight.toFixed(1) + '%';
         } else {
           const dG = getGaltonDelta();
-          el.labelFactor.textContent = 'Step size';
+          el.labelFactor.textContent = 'Step size (r)';
           el.valFactor.textContent = '±' + dG.toFixed(3);
           el.subFactorLeft.textContent = 'Same step';
           el.subFactorLog.textContent = 'either way';
           el.subFactorRight.textContent = 'r = ' + state.factor.toFixed(2);
         }
         el.valBias.textContent = state.bias.toFixed(2);
-        el.valSpeed.textContent = state.speed <= 3 ? 'Slow' : (state.speed <= 7 ? 'Medium' : 'Fast');
       }
 
       function updatePlayPauseButton() {
@@ -2097,7 +2082,6 @@
         el.sliderRows.value = String(state.rows);
         el.sliderFactor.value = String(state.factor);
         el.sliderBias.value = String(state.bias);
-        el.sliderSpeed.value = String(state.speed);
         updateModeAndAxisButtons();
         updateSliderReadouts();
         updatePlayPauseButton();
@@ -2179,10 +2163,6 @@
           resetSand(false);
           updateSliderReadouts();
           updateStatsUI();
-        });
-        el.sliderSpeed.addEventListener('input', () => {
-          state.speed = parseInt(el.sliderSpeed.value, 10);
-          updateSliderReadouts();
         });
 
         function handlePointer(evt) {
