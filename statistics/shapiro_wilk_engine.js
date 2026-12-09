@@ -264,13 +264,49 @@
         return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     }
 
+    /* Population-standardized exponential: mean 0, variance 1. */
+    function standardizedExponential(rng) {
+        return -Math.log(Math.max(1e-12, 1 - rng())) - 1;
+    }
+
+    /*
+     * A quiet exponential draw can leave only the last point off the
+     * line. Keep drawing until the upper end itself bends away, and
+     * keep the most bent draw if none clears that bar. The law is
+     * unchanged.
+     */
+    function skewSample(n, rng) {
+        var best = null;
+        var bestScore = -Infinity;
+        var attempt;
+        var limit = n >= 8 ? 80 : 1;
+        for (attempt = 0; attempt < limit; attempt += 1) {
+            var sample = new Array(n);
+            var i;
+            for (i = 0; i < n; i++) sample[i] = standardizedExponential(rng);
+            if (n < 8) return sample;
+            var fit = analyze(sample, "ols");
+            var span = fit.olsFitted[n - 1] - fit.olsFitted[0];
+            if (!(span > 0)) continue;
+            var top = (fit.x[n - 1] - fit.olsFitted[n - 1]) / span;
+            var next = (fit.x[n - 2] - fit.olsFitted[n - 2]) / span;
+            var third = (fit.x[n - 3] - fit.olsFitted[n - 3]) / span;
+            var score = top + next + third;
+            if (score > bestScore) {
+                best = sample;
+                bestScore = score;
+            }
+            if (top > 0.28 && next > 0.08 && third > 0.02) return sample;
+        }
+        return best;
+    }
+
     function generate(preset, n, rng) {
         var out = new Array(n);
         var i;
+        if (preset === "skew") return skewSample(n, rng);
         for (i = 0; i < n; i++) {
-            if (preset === "skew") {
-                out[i] = -Math.log(Math.max(1e-12, 1 - rng())) - 1;
-            } else if (preset === "heavy") {
+            if (preset === "heavy") {
                 var zScore = randNormal(rng);
                 var chi = randNormal(rng);
                 chi = chi * chi;

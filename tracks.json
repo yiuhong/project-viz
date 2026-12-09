@@ -16,8 +16,7 @@
         "from-process-to-distribution",
         "counts-arrivals-and-the-board",
         "sampling-distributions-and-intervals",
-        "from-chi-square-to-goodness-of-fit",
-        "kolmogorov-smirnov"
+        "from-chi-square-to-goodness-of-fit"
       ]
     },
     {
@@ -34,6 +33,14 @@
       "title": "Association",
       "tracks": [
         "association"
+      ]
+    },
+    {
+      "id": "assumption-tests",
+      "title": "Assumption tests",
+      "tracks": [
+        "normality-and-fit",
+        "conditions-for-an-f"
       ]
     }
   ],
@@ -119,6 +126,17 @@
           "imageAlt": "A right-skewed density curve. A dotted line marks the mode at 0.49, a dashed line marks the median at 1.00, and a solid line marks the mean at 1.44, farther into the long tail."
         },
         {
+          "href": "statistics/kapteyn_skew_machine.html",
+          "title": "Kapteyn’s Skew Machine",
+          "connectionTitle": "A skew pile from proportional splits",
+          "note": "Equal steps pile up symmetrically. When each split changes the size in proportion to the size already reached, the narrow side stays crowded and the wide side spreads out. Kapteyn (1916) built the board for that case. On a log axis the same splits are additions, and the pile is symmetric.",
+          "demoDescription": "Pour on the proportional wedges, then on the equal pins, and compare the linear pile with the log pile.",
+          "formulae": [
+            "x = r^s — the size after s proportional splits. r is the growth factor, and s is how many right splits the grain took.",
+            "ln x = s ln r — the same splits, added on a log axis. The pile of those logs is symmetric when the linear pile is skew."
+          ]
+        },
+        {
           "href": "statistics/boxplot_histogram.html",
           "title": "Boxplot and Histogram",
           "connectionTitle": "The pile beside the box",
@@ -162,7 +180,7 @@
           "title": "Self-test: Shape and pictures",
           "connectionTitle": "Ten questions on these pictures",
           "closingHeading": "The review, then the track ends",
-          "note": "The four demonstrations are done. A long tail pulls the mean toward itself, so the mean, the median, and the mode sit in different places. A histogram shows how the values pile up, and a boxplot packs the center and the spread into a box and whiskers. A point past a Tukey fence (1.5 × IQR) is drawn apart from the whiskers. A kernel density estimate adds a kernel on each point, so the same pile is a smooth curve. That curve is the violin, and a half of it is the cloud in a raincloud plot. The page after this note asks ten questions on those pictures.",
+          "note": "The demonstrations of shape are done. Kapteyn’s machine pours a skew pile when each split is proportional to the size already reached. A long tail pulls the mean toward itself, so the mean, the median, and the mode sit in different places. A histogram shows how the values pile up, and a boxplot packs the center and the spread into a box and whiskers. A point past a Tukey fence (1.5 × IQR) is drawn apart from the whiskers. A kernel density estimate adds a kernel on each point, so the same pile is a smooth curve. That curve is the violin, and a half of it is the cloud in a raincloud plot. The page after this note asks ten questions on those pictures.",
           "demoDescription": "Ten questions from this track. The questions are in Learn.",
           "formulae": [
             "skew = (1/n) Σ ((xᵢ − x̄) / σ)³ — average cubed deviation, after scaling by the spread. Positive when the long tail is on the right. xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.",
@@ -236,6 +254,17 @@
           ],
           "image": "tracks/images/statistical-reasoning/00-conceptual-hierarchy.png",
           "imageAlt": "Four panels for a 50-step random walk before any trial. Level 0 sets an up-step probability of 0.50, mean 0, and variance 50, and level 2 reads the end position as X = 2K − N. Level 1 is an empty position plot with a dashed line at 0. Level 3 is a normal curve for the end position, with a dashed line at the mean and dotted lines one standard deviation out. Level 4 marks the true mean at 0 and shows sample size 0."
+        },
+        {
+          "href": "statistics/pmf_pdf_cdf.html",
+          "title": "PMF, PDF, and CDF",
+          "connectionTitle": "A bar, an area, and a running total",
+          "note": "A discrete outcome puts its probability on a bar. A continuous outcome puts probability in area, so the height of the curve can sit above 1. The cumulative curve is the chance of a value at or below a point. On a die the jump in that staircase matches the bar.",
+          "demoDescription": "Switch among the die, a density, and a histogram whose bins thin out.",
+          "formulae": [
+            "F(x) = P(X ≤ x) — the cumulative probability at x. X is the outcome as a number, and x is the place you read up to.",
+            "P(a ≤ X ≤ b) is the area under the density from a to b. f(x) is probability per unit length, so the height can exceed 1."
+          ]
         },
         {
           "href": "statistics/building_normal_distribution.html",
@@ -518,10 +547,30 @@
       ]
     },
     {
-      "id": "kolmogorov-smirnov",
-      "title": "Kolmogorov–Smirnov",
-      "summary": "This section is for the largest vertical gap between a step curve and the curve it is compared with. By the end you can read that gap for one sample and for two, say why its null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, see why a small sample or a heavy tail can hide a difference, and compare that gap with Shapiro–Wilk and with a chi-square on bins. A short review then asks ten questions on that gap. The section ends after the review.",
+      "id": "normality-and-fit",
+      "title": "Normality and fit",
+      "summary": "This section is for two ways of asking whether a sample matches a named curve. By the end you can read a Q–Q line as a ratio, read the largest vertical gap between step curves for one sample and for two, say why that gap’s null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, and set that reading beside Shapiro–Wilk and a chi-square on bins. A short review then asks ten questions on that gap. The section ends after the review.",
       "steps": [
+        {
+          "href": "statistics/shapiro_wilk_qq_regression.html",
+          "title": "Shapiro–Wilk on the Q–Q Plot",
+          "connectionTitle": "The straight line as a ratio",
+          "note": "A glance at the Q–Q line is not yet a number for how far the points have left it. Shapiro and Wilk (1965) divide a weighted combination of the ordered scores by the usual sum of squares. A shift or a stretch multiplies the numerator and the denominator by the same factor, so W is a test of shape.",
+          "demoDescription": "Compare a normal sample with a right-skewed sample on the normal Q–Q plot.",
+          "formulae": [
+            "W = (Σ aᵢ x₍ᵢ₎)² / Σ (x₍ᵢ₎ − x̄)² — the ordered scores against normal weights. aᵢ is a normal weight, x₍ᵢ₎ is an ordered score, x̄ is the sample mean, and Σ adds the scores."
+          ]
+        },
+        {
+          "href": "statistics/shapiro_wilk_extensions.html",
+          "title": "Shapiro–Wilk: Extensions and Limitations",
+          "connectionTitle": "When one line is not the whole family",
+          "note": "A family that is fixed once location and scale are chosen has one set of reference scores. A gamma or a t still has a shape. A sample can truly come from that family and still leave the line when the reference shape is wrong. The ratio on this page is not exact normal W. The question left open is a gap between whole curves, without cutting the scores into bins. The Kolmogorov–Smirnov test reads that gap.",
+          "demoDescription": "Match a reference, then try a gamma or a t against the wrong shape.",
+          "formulae": [
+            "One reference line for a location-scale family — a shift or a stretch leaves the ratio unchanged. A shape parameter, such as a gamma shape or the degrees of freedom of a t, does not."
+          ]
+        },
         {
           "href": "statistics/kolmogorov_smirnov.html",
           "title": "Kolmogorov–Smirnov Test",
@@ -562,7 +611,7 @@
           "href": "statistics/kolmogorov_smirnov_vs_shapiro_wilk_and_chi_square.html",
           "title": "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²",
           "connectionTitle": "One sample, three readings",
-          "note": "The same sample can be read by three tests at the same significance level. Kolmogorov–Smirnov uses the largest gap between the step curve and a normal curve. Shapiro–Wilk uses the ordered scores against normal quantiles, and it tests normality only (Shapiro and Wilk, 1965). Chi-square uses the counts in k bins. Estimating the mean and the spread from the sample pulls the normal curve toward the scores, so D shrinks. Changing k changes the bins, so the chi-square p-value can jump on the same sample. An expected count under 5 makes that approximation unreliable.",
+          "note": "The same sample can be read by three tests at the same significance level. Kolmogorov–Smirnov uses the largest gap between the step curve and a normal curve. Shapiro–Wilk uses the ordered scores against normal quantiles, and it tests normality only (Shapiro and Wilk, 1965). Chi-square uses the counts in k bins. Estimating the mean and the spread from the sample pulls the normal curve toward the scores, so D shrinks. Changing k changes the bins, so the chi-square p-value can jump on the same sample. An expected count under 5 makes that approximation unreliable. The question left open is whether an F test can be read in the ordinary way: residuals roughly normal, groups on a similar spread, and observations independent of one another.",
           "demoDescription": "Ordered scores against normal quantiles, and the observed counts beside the counts the bins expect.",
           "formulae": [
             "W = (Σ a_i x_(i))² / Σ (x_(i) − x̄)² — the ordered scores against normal weights. a_i is a normal weight, x_(i) an ordered score, x̄ the sample mean, and Σ adds the scores.",
@@ -617,6 +666,28 @@
           ],
           "image": "tracks/images/t-test/02-independent-t.png",
           "imageAlt": "Two groups of eight scores. Group 1 is centered at 50 and group 2 at 62, with an arrow marking a mean difference of 12. A bracket of length s = 4.9 sits beside each mean."
+        },
+        {
+          "href": "statistics/mann_whitney_u.html",
+          "title": "Wilcoxon–Mann–Whitney test",
+          "connectionTitle": "Pairwise order, not the two means",
+          "note": "Mann and Whitney (1947) test whether one sample is stochastically larger than the other. U counts how often a score in one group precedes a score in the other. The same count is the rank sum minus the triangular number of that group. Equal medians are not that count unless the shapes match.",
+          "demoDescription": "Compare a case where the medians match with a location shift.",
+          "formulae": [
+            "U_A = R_A − n_A(n_A + 1) / 2 — the pairwise count for A, from the rank sum. R_A is that rank sum, and n_A is how many scores are in A.",
+            "θ̂ = U_B / (n_A n_B) — U as a rate, the share of pairs B wins. The rate is not a p-value."
+          ]
+        },
+        {
+          "href": "statistics/mann_whitney_u_p_value.html",
+          "title": "Wilcoxon–Mann–Whitney test statistical inference",
+          "connectionTitle": "How unusual the win count is",
+          "note": "When the two continuous distributions are the same, every way of assigning the observed scores to the two groups is equally likely. The mean of U is half the number of pairs. With no ties the variance is n_A n_B (n_A + n_B + 1) / 12, and the distribution approaches a normal curve as both samples grow (Mann and Whitney, 1947).",
+          "demoDescription": "Deal the exact splits, then set the normal curve beside the bars.",
+          "formulae": [
+            "E(U) = n_A n_B / 2 — the mean of U when every interleaving is equally likely.",
+            "Var(U) = n_A n_B (n_A + n_B + 1) / 12 — the variance when ties have probability 0."
+          ]
         },
         {
           "href": "statistics/paired_t_test_simulation.html",
@@ -697,7 +768,7 @@
     {
       "id": "anova",
       "title": "ANOVA",
-      "summary": "This path is for comparing means, from separate groups to the same people and a split of variation, then that split drawn as a fitted line or plane. By the end you can say where the variation comes from, read the design as one linear model, and say what the usual reading assumes. A short review then asks ten questions on that split. The track ends after the review.",
+      "summary": "This path is for comparing means, from separate groups to the same people and a split of variation, then that split drawn as a fitted line or plane. By the end you can say where the variation comes from, and read the design as one linear model. A short review then asks ten questions on that split. The track ends after the review.",
       "steps": [
         {
           "href": "statistics/t_test_to_anova.html",
@@ -774,7 +845,7 @@
           "href": "statistics/geometric_anova_regression.html",
           "title": "Geometric ANOVA Regression",
           "connectionTitle": "A plane, a line, or two cohorts",
-          "note": "The splits so far can be read as one linear model: a score, a coded factor, and the part the fit does not explain. A between-subjects design fits one plane across the factor. In the cross-section that plane is one line, and each person’s baseline stays in the residual, so those residual lines are long. A within-subjects design gives each person a line. The baseline is set aside, and the residuals are short. The mixed design nests those lines in two cohorts, and the cohorts need not share a slope. The usual reading of these fits still depends on conditions on the residuals.",
+          "note": "The splits so far can be read as one linear model: a score, a coded factor, and the part the fit does not explain. A between-subjects design fits one plane across the factor. In the cross-section that plane is one line, and each person’s baseline stays in the residual, so those residual lines are long. A within-subjects design gives each person a line. The baseline is set aside, and the residuals are short. The mixed design nests those lines in two cohorts, and the cohorts need not share a slope. The usual reading of these fits still depends on conditions on the residuals. Those conditions are taken up with the assumption tests.",
           "demoDescription": "Choose a design and see a plane for separate groups, a line for each person, or two cohorts whose slopes need not match.",
           "formulae": [
             "between-subjects: Z = b₀ + b₁(Factor 1) + e — one line for separate groups. Z is the score, b₀ the intercept, b₁ the slope on the coded factor, and e the residual the line does not explain.",
@@ -785,33 +856,18 @@
           "imageAlt": "Three panels of score against a coded factor marked 0 and 1. Between: one line: a solid line rises from 36 to 54. At 0, filled points sit at 22, 36, and 50, and dotted residuals join the outer points to the line. At 1, filled points sit at 40, 54, and 68, with the same dotted residuals. Within: a line each: four parallel solid lines, each rising by 12, with an open point just off each end and a short dotted residual. Mixed: two slopes: two solid lines rise steeply, and two dashed lines rise only slightly."
         },
         {
-          "href": "statistics/anova_assumptions.html",
-          "title": "ANOVA Assumptions",
-          "connectionTitle": "Residuals, spread, and independence",
-          "note": "The usual reading of an F test wants residuals that are roughly normal, groups with similar spread, and observations that are independent of each other. Those are the conditions for the standard interpretation — a check on whether the splits and F ratios can be read in the ordinary way. Breaking one of them moves the Type I error under the null, the power under the alternative, or both.",
-          "demoDescription": "Step through normality, similar spread, and independence, and see the Type I error, the power, or both move when one breaks.",
-          "formulae": [
-            "residuals ≈ normal",
-            "group variances similar",
-            "observations independent"
-          ],
-          "image": "tracks/images/anova/04-assumptions.png",
-          "imageAlt": "Left: a Q–Q plot of standardized residuals from three groups, close to a straight reference line. Right: those groups as dot plots, with means near 20, 32, and 42 and similar vertical spread."
-        },
-        {
           "href": "statistics/anova_review.html",
           "title": "Self-test: ANOVA",
-          "connectionTitle": "Ten questions on where variation sits",
+          "connectionTitle": "Nine questions on where variation sits",
           "closingHeading": "The review, then the track ends",
-          "note": "The seven demonstrations are done. ANOVA asks whether variation among means is large relative to variation inside groups, and for two groups the squared t equals that F. When the same people are measured again, a positive association shrinks the difference-score spread and the residual, and it enlarges the subjects sum of squares. With more factors the total splits into main effects, interactions, and an error term that matches the stratum. A between-subjects design reads as one fitted line, a within-subjects design as a line for each person, and a mixed design as two cohorts. The usual reading wants residuals that are roughly normal, groups with similar spread, and independent observations. The page after this note asks ten questions on that split.",
+          "note": "The six demonstrations are done. ANOVA asks whether variation among means is large relative to variation inside groups, and for two groups the squared t equals that F. When the same people are measured again, a positive association shrinks the difference-score spread and the residual, and it enlarges the subjects sum of squares. With more factors the total splits into main effects, interactions, and an error term that matches the stratum. A between-subjects design reads as one fitted line, a within-subjects design as a line for each person, and a mixed design as two cohorts. The page after this note asks nine questions on that split.",
           "demoDescription": "Ten questions from this track. The questions are in Learn.",
           "formulae": [
             "F = MS_between / MS_within — variation among the means, relative to variation inside the groups. MS_between and MS_within are those mean squares: a sum of squares divided by its degrees of freedom.",
             "for two groups, t² = F — the squared two-group t equals this F. t is that t statistic, and F is the ratio of the mean squares.",
             "s_D² = s₁² + s₂² − 2 r s₁ s₂ — the variance of the person-by-person differences. s₁ and s₂ are the standard deviations at the two times, and r is their correlation.",
             "SS_total = SS_A + SS_B + SS_AB + SS_error — the total sum of squares splits into factor A, factor B, their interaction, and error. Each SS is a sum of squares.",
-            "F_group = MS_group / MS_error(between) — the group effect, tested against differences between people. Each MS is a mean square: a sum of squares divided by its degrees of freedom.",
-            "residuals ≈ normal"
+            "F_group = MS_group / MS_error(between) — the group effect, tested against differences between people. Each MS is a mean square: a sum of squares divided by its degrees of freedom."
           ]
         }
       ]
@@ -849,6 +905,16 @@
           ],
           "image": "tracks/images/association/02-ols.png",
           "imageAlt": "Scatter of 36 points with a solid least-squares line and dotted vertical residuals. A label reads SSE minimized, SST = SSR + SSE."
+        },
+        {
+          "href": "statistics/galton_regression_to_the_mean.html",
+          "title": "Galton’s Regression to the Mean",
+          "connectionTitle": "The child is closer to average than the parent",
+          "note": "Galton (1886) found that the height-deviate of the offspring is, on the average, two-thirds of the height-deviate of the mid-parent, toward a level of mediocrity of 68¼ inches. The points here are a teaching sample of fathers and sons with a slope near that fraction, not his mid-parent table. The scatter around the pull keeps the spread of the next generation in place.",
+          "demoDescription": "Move the father’s height, and compare a cloud that does not pull.",
+          "formulae": [
+            "offspring deviate ≈ (2/3) × mid-parent deviate — Galton’s ratio. A deviate is height minus 68¼ inches. The mid-parent is the average of the two parents."
+          ]
         },
         {
           "href": "statistics/multiple_regression_sst_ssm_sse.html",
@@ -924,6 +990,51 @@
             "R² = r² — square the correlation and the result is a share of variance. r is the correlation, and R² is that share.",
             "Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y) — the variance of a sum. A positive covariance widens it. Var is a variance, and Cov is the covariance.",
             "Var(X − Y) = Var(X) + Var(Y) − 2 Cov(X, Y) — the variance of a difference. A positive covariance narrows it. Var is a variance, and Cov is the covariance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conditions-for-an-f",
+      "title": "Conditions for an F",
+      "summary": "This section is for the conditions an F test wants before the usual reading, and for a test of whether the groups share a spread. By the end you can state those conditions, and turn a difference in spread into an F on the distances from a group center. A short review then asks ten questions on those conditions and that test. The section ends after the review.",
+      "steps": [
+        {
+          "href": "statistics/anova_assumptions.html",
+          "title": "ANOVA Assumptions",
+          "connectionTitle": "Residuals, spread, and independence",
+          "note": "The usual reading of an F test wants residuals that are roughly normal, groups with similar spread, and observations that are independent of each other. Those are the conditions for the standard interpretation — a check on whether the splits and F ratios can be read in the ordinary way. Breaking one of them moves the Type I error under the null, the power under the alternative, or both.",
+          "demoDescription": "Step through normality, similar spread, and independence, and see the Type I error, the power, or both move when one breaks.",
+          "formulae": [
+            "residuals ≈ normal",
+            "group variances similar",
+            "observations independent"
+          ],
+          "image": "tracks/images/anova/04-assumptions.png",
+          "imageAlt": "Left: a Q–Q plot of standardized residuals from three groups, close to a straight reference line. Right: those groups as dot plots, with means near 20, 32, and 42 and similar vertical spread."
+        },
+        {
+          "href": "statistics/levene_test.html",
+          "title": "Levene’s Test",
+          "connectionTitle": "An ANOVA on the distances",
+          "note": "Levene’s test replaces each score by its distance from a group center and runs the ordinary ANOVA on those distances. Gastwirth, Gel, and Miao (2009) describe the original form, absolute deviations from the group means, and the modification that uses a more robust center such as the median.",
+          "demoDescription": "Fold the scores into distances, then read the F on those distances.",
+          "formulae": [
+            "W = ((N − k) / (k − 1)) × (between sum of squares of Z) / (within sum of squares of Z) — the ANOVA F on the distances. Z is the distance from a group center, N is how many scores, and k is how many groups."
+          ]
+        },
+        {
+          "href": "statistics/conditions_for_an_f_review.html",
+          "title": "Self-test: Conditions for an F",
+          "connectionTitle": "Ten questions on the conditions for an F",
+          "closingHeading": "The review, then the track ends",
+          "note": "The two demonstrations are done. The usual reading of an F test wants residuals that are roughly normal, groups with similar spread, and observations that are independent of one another. Knowing one score should not change what you expect for another. Breaking one of those conditions moves the Type I error under the null, the power under the alternative, or both. The Type I error is the chance of declaring an effect when there is none. Levene’s test replaces each score by its distance from a group center and runs the ordinary ANOVA on those distances. A large ratio means the distances, not the original scores, differ by group. A long tail moves a mean, and the distances from that mean then mix the tail into the spread, which is why a median can be the center. The page after this note asks ten questions on those conditions and that test.",
+          "demoDescription": "Ten questions from this track. The questions are in Learn.",
+          "formulae": [
+            "residuals ≈ normal",
+            "group variances similar",
+            "observations independent",
+            "W = ((N − k) / (k − 1)) × (between sum of squares of Z) / (within sum of squares of Z) — the ANOVA F on the distances. Z is the distance from a group center, N is how many scores, and k is how many groups."
           ]
         }
       ]

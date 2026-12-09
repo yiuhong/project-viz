@@ -397,19 +397,19 @@ html, body {
     list-style: none;
     font-family: var(--font-text);
     font-size: 10.5pt;
-    line-height: 1.32;
+    line-height: 1.2;
     text-align: left;
     hyphens: manual;
 }
 
 .toc li {
-    margin: 0 0 0.08em 0;
+    margin: 0 0 0.02em 0;
 }
 
 /* Close enough that the front-matter lines, Suggested answers, and the
    contents note stay on this page. */
 .toc .chapter {
-    margin-top: 0.14em;
+    margin-top: 0.08em;
     font-weight: 600;
 }
 
@@ -431,7 +431,7 @@ html, body {
 }
 
 .toc .back {
-    margin-top: 0.55em;
+    margin-top: 0.32em;
     font-weight: 600;
 }
 
@@ -449,7 +449,7 @@ html, body {
     list-style: none;
     font-family: var(--font-text);
     font-size: 10pt;
-    line-height: 1.36;
+    line-height: 1.28;
     text-align: left;
     hyphens: manual;
 }
@@ -475,14 +475,22 @@ html, body {
     font-style: normal;
 }
 
-/* The continuation page carries section 2.5 as well as chapters 3 and 4.
-   Slightly closer chapter and section gaps keep that page inside the trim. */
+/* The continuation page carries chapters 3 through 5. Closer type and
+   gaps keep that page inside the trim. */
+.demos-continued .demo-list {
+    line-height: 1.12;
+}
+
 .demos-continued .demo-list .chapter-name {
-    margin-top: 0.45em;
+    margin-top: 0.16em;
 }
 
 .demos-continued .demo-list .section-name {
-    margin-top: 0.22em;
+    margin-top: 0.12em;
+}
+
+.demos-continued .demo-list .demo {
+    margin-bottom: 0;
 }
 
 .preface p,

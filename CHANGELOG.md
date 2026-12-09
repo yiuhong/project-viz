@@ -123,6 +123,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
 
+## [0.1.14] - 2026-12-09
+
+### Changed
+
+- The Right-skewed sample on Shapiro–Wilk on the Q–Q Plot stays a standardized exponential, and the draw is one whose upper end bends away from the fitted line. Figure 5.1.1 panel (b) uses that draw.
+- Section 5.2, Conditions for an F, has a ten-question self-test. The question on the usual conditions for an F leaves the Chapter 3 ANOVA self-test, which keeps its other nine. The Wilcoxon–Mann–Whitney How writes U as that group’s rank sum minus the triangular number of its size, matching the Key points formula. The shared citation stays 0.1.14.
+- Book view and the draft PDF move the assumption tests into Chapter 5, after Chapter 4. Section 5.1, Normality and fit, holds Shapiro–Wilk on the Q–Q Plot, Shapiro–Wilk: Extensions and Limitations, and the Kolmogorov–Smirnov demonstrations, including the section self-test. Section 5.2, Conditions for an F, holds ANOVA Assumptions and Levene’s Test. The Q–Q plot stays in Chapter 1, and Pearson’s χ² goodness-of-fit and χ² roulette stay in Chapter 2. The catalog grouping is unchanged. The shared citation stays 0.1.14, last updated 9 December 2026.
+
+### Added
+
+- Book view and the draft PDF fold the statistics demonstrations that were still outside the book. PMF, PDF, and CDF is in section 2.1, From process to distribution, after the hierarchy and before Building the Normal Distribution. Kapteyn’s Skew Machine is in section 1.2, Shape and pictures, after Skewed Distribution; it is in the book and not in the catalog. Wilcoxon–Mann–Whitney test and Wilcoxon–Mann–Whitney test statistical inference are in section 3.1, after the independent-samples t-test and before the paired t-test. Shapiro–Wilk on the Q–Q Plot, Shapiro–Wilk: Extensions and Limitations, the Kolmogorov–Smirnov demonstrations, ANOVA Assumptions, and Levene’s Test are in Chapter 5. Galton’s Regression to the Mean is in section 4.1, after Ordinary Least Squares and before Multiple Regression. Galton Board stays in section 2.2 and is not repeated. Each new demonstration has Why, How, Look, Key points, and Check your understanding, with suggested answers. The shared citation is 0.1.14, last updated 9 December 2026.
+
 ## [0.1.13] - 2026-12-03
 
 ### Changed

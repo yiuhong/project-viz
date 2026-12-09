@@ -1061,6 +1061,130 @@ async function captureChapters(cdp, origin, slug) {
         await shot(cdp, "#vis-container svg", path.join(STILLS, "additivity-diff.png"));
     });
 
+    /* New book figures only. `chapters fold` does not recapture the
+       stills already in the chapters. Each shot waits until CSS and
+       SVG animations have finished, then drops the resize listener
+       so the screenshot cannot start those transitions again. */
+    if (want("fold")) jobs.push(async () => {
+        async function stableShot(selector, file, label) {
+            await still(selector, file, label);
+        }
+
+        async function canvasShot(selector, file, label) {
+            await waitUntil(cdp, `(() => {
+                const el = document.querySelector(${JSON.stringify(selector)});
+                if (!el) return false;
+                const box = el.getBoundingClientRect();
+                return box.width > 80 && box.height > 80;
+            })()`, label, 20000);
+            await sleep(800);
+            await settle(cdp, label);
+            await cdp.evaluate(`window.__pvDropResize && window.__pvDropResize()`);
+            await settle(cdp, `${label} after resize guard`);
+            await shot(cdp, selector, file);
+        }
+
+        await go("/statistics/kapteyn_skew_machine.html?teach=1");
+        await waitUntil(cdp, `document.getElementById("machineCanvas") && document.getElementById("statSampleCount")`, "kapteyn canvas");
+        if ((await cdp.evaluate(`document.getElementById("playPauseText").textContent`)).trim() === "Pause pour") {
+            await click(cdp, "#btnPlayPause");
+        }
+        await click(cdp, "#btnReset");
+        await sleep(400);
+        await click(cdp, "#btnDrop5000");
+        await waitUntil(cdp, `(() => {
+            const n = Number(String(document.getElementById("statSampleCount").textContent).replace(/,/g, ""));
+            return n >= 5000;
+        })()`, "kapteyn grains", 60000);
+        await sleep(1600);
+        await canvasShot("#machineCanvas", path.join(STILLS, "kapteyn-wedges.png"), "kapteyn wedges");
+        await click(cdp, "#btnModeGalton");
+        await sleep(1600);
+        await click(cdp, "#btnReset");
+        await sleep(400);
+        await click(cdp, "#btnDrop5000");
+        await waitUntil(cdp, `Number(String(document.getElementById("statSampleCount").textContent).replace(/,/g, "")) >= 5000`, "kapteyn pins grains", 60000);
+        await sleep(1600);
+        await canvasShot("#machineCanvas", path.join(STILLS, "kapteyn-pins.png"), "kapteyn pins");
+
+        await go("/statistics/shapiro_wilk_qq_regression.html?teach=1");
+        await stableShot("#qq-plot", path.join(STILLS, "shapiro-qq-normal.png"), "shapiro normal");
+        await click(cdp, "[data-preset='skew']");
+        await sleep(400);
+        await stableShot("#qq-plot", path.join(STILLS, "shapiro-qq-skew.png"), "shapiro skew");
+
+        await go("/statistics/shapiro_wilk_extensions.html?teach=1");
+        await stableShot("#qq-plot", path.join(STILLS, "shapiro-ext-line.png"), "shapiro extension line");
+        await click(cdp, "#tab-breaks");
+        await sleep(500);
+        await stableShot("#qq-plot", path.join(STILLS, "shapiro-ext-bend.png"), "shapiro extension bend");
+
+        await go("/statistics/pmf_pdf_cdf.html?teach=1");
+        await stableShot("#plot", path.join(STILLS, "pmf-bars.png"), "pmf bars");
+        await click(cdp, "#tab-continuous");
+        await sleep(400);
+        await stableShot("#plot", path.join(STILLS, "pmf-density.png"), "pmf density");
+
+        await go("/statistics/mann_whitney_u.html?teach=1");
+        await stableShot("#plot", path.join(STILLS, "mann-whitney-median.png"), "mann whitney median");
+        await click(cdp, "[data-preset='shift']");
+        await sleep(400);
+        await stableShot("#plot", path.join(STILLS, "mann-whitney-shift.png"), "mann whitney shift");
+
+        await go("/statistics/mann_whitney_u_p_value.html?teach=1");
+        await click(cdp, "#btn-all");
+        await waitUntil(cdp, `(() => {
+            const cap = document.getElementById("deal-caption");
+            if (!cap) return false;
+            const found = /Deal (\\d+) of (\\d+)/.exec(cap.textContent);
+            return found && found[1] === found[2] && Number(found[1]) > 0;
+        })()`, "mann whitney deals", 30000);
+        await stableShot("#deals-plot", path.join(STILLS, "mann-whitney-exact.png"), "mann whitney exact");
+        await click(cdp, "[data-mode='normal']");
+        await sleep(500);
+        await stableShot("#bridge-plot", path.join(STILLS, "mann-whitney-normal.png"), "mann whitney normal");
+
+        await go("/statistics/levene_test.html?teach=1");
+        await setRange(cdp, "#slider-spread", "3");
+        await sleep(300);
+        await click(cdp, "[data-stage='2']");
+        await sleep(400);
+        await stableShot("#plot", path.join(STILLS, "levene-distances.png"), "levene distances");
+        await stableShot("#fplot", path.join(STILLS, "levene-f.png"), "levene f");
+
+        await go("/statistics/galton_regression_to_the_mean.html?teach=1");
+        await stableShot("#scatter-plot", path.join(STILLS, "galton-cloud.png"), "galton cloud");
+        await click(cdp, "#tab-spread");
+        await sleep(600);
+        for (let gen = 0; gen < 5; gen++) {
+            await click(cdp, "#next-gen");
+            await waitUntil(cdp, `document.getElementById("spread-sentence").textContent.indexOf("Generation ${gen + 2} of") === 0`, "galton generation", 15000);
+            await settle(cdp, "galton generation move");
+            await sleep(400);
+        }
+        await stableShot("#spread-plot", path.join(STILLS, "galton-spread.png"), "galton spread");
+    });
+
+    if (want("shapiro-skew")) jobs.push(async () => {
+        await go("/statistics/shapiro_wilk_qq_regression.html?teach=1");
+        await click(cdp, "[data-preset='skew']");
+        await sleep(500);
+        await still("#qq-plot", path.join(STILLS, "shapiro-qq-skew.png"), "shapiro skew");
+    });
+
+    if (want("galton-spread")) jobs.push(async () => {
+        await go("/statistics/galton_regression_to_the_mean.html?teach=1");
+        await click(cdp, "#tab-spread");
+        await sleep(600);
+        for (let gen = 0; gen < 5; gen++) {
+            await click(cdp, "#next-gen");
+            await waitUntil(cdp, `document.getElementById("spread-sentence").textContent.indexOf("Generation ${gen + 2} of") === 0`, "galton generation", 15000);
+            await settle(cdp, "galton generation move");
+            await sleep(500);
+        }
+        await still("#spread-plot", path.join(STILLS, "galton-spread.png"), "galton spread later");
+    });
+
     for (const job of jobs) {
         try {
             await job();

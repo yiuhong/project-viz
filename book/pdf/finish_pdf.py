@@ -189,7 +189,7 @@ def main():
         "dest-section-1-1": "Center and spread",
         "dest-demo-1-1-1": "Mean, Median, and Mode",
         "fig-2-3-3": "Chi-Square Distribution",
-        "fig-4-1-4": "One binary predictor",
+        "fig-4-1-5": "One binary predictor",
         "dest-introduction": "Introduction",
         "dest-answers": "Suggested answers",
         "check-1": "household income",

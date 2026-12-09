@@ -15,7 +15,7 @@ Android uses that id as the application id. iOS uses it as the bundle identifier
 
 The id is set in [`capacitor.config.json`](capacitor.config.json). `npx cap add` / `npx cap sync` copies it into the Android and iOS projects.
 
-The Android `versionName` and the iOS marketing version are both `1.0`. That is the shell's install version, not the syllabus citation version. The pages inside the bundle still show the citation version from `assets/site-meta.js` (0.1.13 today). Bump that in the usual files when a syllabus should record a change, then sync again. This shell does not bump it.
+The Android `versionName` and the iOS marketing version are both `1.0`. That is the shell's install version, not the syllabus citation version. The pages inside the bundle still show the citation version from `assets/site-meta.js` (0.1.14 today). Bump that in the usual files when a syllabus should record a change, then sync again. This shell does not bump it.
 
 ## Sync the site into the shell
 

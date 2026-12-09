@@ -37,6 +37,7 @@
                     title: "Shape and pictures",
                     items: [
                         ["demo", "demo-skewed-distribution", "Skewed Distribution"],
+                        ["demo", "demo-kapteyn-skew-machine", "Kapteyn’s Skew Machine"],
                         ["demo", "demo-boxplot-histogram", "Boxplot and Histogram"],
                         ["demo", "demo-boxplot-outliers", "Boxplot and Outliers"],
                         ["demo", "demo-kde-plots", "Kernel Density Estimate (KDE)"],
@@ -65,6 +66,7 @@
                     title: "From process to distribution",
                     items: [
                         ["demo", "demo-stats-conceptual-hierarchy", "The 5-Level Conceptual Hierarchy of Statistics"],
+                        ["demo", "demo-pmf-pdf-cdf", "PMF, PDF, and CDF"],
                         ["demo", "demo-building-normal-distribution", "Building the Normal Distribution"],
                         ["demo", "demo-probability-distributions-map", "Probability Distributions Map"],
                         ["selftest", "self-test-from-process-to-distribution", "Self-test: From process to distribution"]
@@ -102,17 +104,6 @@
                         ["demo", "demo-chi-square-independence-2x2", "χ² Roulette: Goodness-of-Fit vs Independence"],
                         ["selftest", "self-test-from-chi-square-to-goodness-of-fit", "Self-test: From chi-square to goodness-of-fit"]
                     ]
-                },
-                {
-                    id: "kolmogorov-smirnov",
-                    title: "Kolmogorov–Smirnov",
-                    items: [
-                        ["demo", "demo-kolmogorov-smirnov", "Kolmogorov–Smirnov Test"],
-                        ["demo", "demo-null-distribution-of-d", "The Null Distribution of D"],
-                        ["demo", "demo-kolmogorov-smirnov-power-and-pitfalls", "Kolmogorov–Smirnov: Power and Pitfalls"],
-                        ["demo", "demo-kolmogorov-smirnov-vs-shapiro-wilk-and-chi-square", "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²"],
-                        ["selftest", "self-test-kolmogorov-smirnov", "Self-test: Kolmogorov–Smirnov"]
-                    ]
                 }
             ],
             references: "references"
@@ -128,6 +119,8 @@
                     items: [
                         ["demo", "demo-z-distribution-vs-t-distribution", "z-Distribution vs t-Distribution"],
                         ["demo", "demo-independent-t-test-simulation", "Independent Samples t-Test"],
+                        ["demo", "demo-mann-whitney-u", "Wilcoxon–Mann–Whitney test"],
+                        ["demo", "demo-mann-whitney-u-p-value", "Wilcoxon–Mann–Whitney test statistical inference"],
                         ["demo", "demo-paired-t-test-simulation", "Paired Sample t-Test"],
                         ["selftest", "self-test-t-test", "Self-test: t-test"]
                     ]
@@ -151,7 +144,6 @@
                         ["demo", "demo-two-way-anova", "Two-Way ANOVA"],
                         ["demo", "demo-mixed-anova-2x2", "2×2 Mixed ANOVA"],
                         ["demo", "demo-geometric-anova-regression", "Geometric ANOVA Regression"],
-                        ["demo", "demo-anova-assumptions", "ANOVA Assumptions"],
                         ["selftest", "self-test-anova", "Self-test: ANOVA"]
                     ]
                 }
@@ -169,6 +161,7 @@
                     items: [
                         ["demo", "demo-covariance-and-correlation", "Covariance and Correlation"],
                         ["demo", "demo-ols-simple-linear-regression", "Ordinary Least Squares (OLS)"],
+                        ["demo", "demo-galton-regression-to-the-mean", "Galton’s Regression to the Mean"],
                         ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
                         ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"],
                         ["demo", "demo-variance-explained", "Variance Explained"],
@@ -178,10 +171,40 @@
                 }
             ],
             references: "references"
+        },
+        {
+            file: "chapter-5.html",
+            id: "assumption-tests",
+            title: "Chapter 5 – Assumption tests",
+            sections: [
+                {
+                    id: "normality-and-fit",
+                    title: "Normality and fit",
+                    items: [
+                        ["demo", "demo-shapiro-wilk-qq-regression", "Shapiro–Wilk on the Q–Q Plot"],
+                        ["demo", "demo-shapiro-wilk-extensions", "Shapiro–Wilk: Extensions and Limitations"],
+                        ["demo", "demo-kolmogorov-smirnov", "Kolmogorov–Smirnov Test"],
+                        ["demo", "demo-null-distribution-of-d", "The Null Distribution of D"],
+                        ["demo", "demo-kolmogorov-smirnov-power-and-pitfalls", "Kolmogorov–Smirnov: Power and Pitfalls"],
+                        ["demo", "demo-kolmogorov-smirnov-vs-shapiro-wilk-and-chi-square", "Kolmogorov–Smirnov vs Shapiro–Wilk and χ²"],
+                        ["selftest", "self-test-kolmogorov-smirnov", "Self-test: Kolmogorov–Smirnov"]
+                    ]
+                },
+                {
+                    id: "conditions-for-an-f",
+                    title: "Conditions for an F",
+                    items: [
+                        ["demo", "demo-anova-assumptions", "ANOVA Assumptions"],
+                        ["demo", "demo-levene-test", "Levene’s Test"],
+                        ["selftest", "self-test-conditions-for-an-f", "Self-test: Conditions for an F"]
+                    ]
+                }
+            ],
+            references: "references"
         }
     ];
 
-    /* Back matter is not a chapter, so it is not numbered 5.1.
+    /* Back matter is not a chapter, so it is not numbered with the chapters.
        A later chapter’s answers are another entry in chapters. */
     var BOOK_BACK = [
         {
@@ -205,8 +228,7 @@
                         ["answers-2-1", "2.1 From process to distribution"],
                         ["answers-2-2", "2.2 Counts, arrivals, and the board"],
                         ["answers-2-3", "2.3 Sampling distributions and intervals"],
-                        ["answers-2-4", "2.4 From chi-square to goodness-of-fit"],
-                        ["answers-2-5", "2.5 Kolmogorov–Smirnov"]
+                        ["answers-2-4", "2.4 From chi-square to goodness-of-fit"]
                     ]
                 },
                 {
@@ -223,6 +245,14 @@
                     title: "Chapter 4 – Association",
                     sections: [
                         ["answers-4-1", "4.1 Association"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-5",
+                    title: "Chapter 5 – Assumption tests",
+                    sections: [
+                        ["answers-5-1", "5.1 Normality and fit"],
+                        ["answers-5-2", "5.2 Conditions for an F"]
                     ]
                 }
             ]
