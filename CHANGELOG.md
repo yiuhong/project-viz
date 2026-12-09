@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Galton Board (`statistics/galton_board.html`) locks flow rate at 2/s and gravity at 0.5×, the slow end of each former slider, and removes those controls from the board settings. Number of beads stays. The citation version is unchanged.
+
 - Kapteyn’s Skew Machine (`statistics/kapteyn_skew_machine.html`) pours at the slow rate, and the pour-speed slider is gone. The board settings are labeled Rows (N), Growth factor (r) (Step size (r) on the Galton board), and Chance of a right split (p). The note says sand in a narrow chute on the left piles up, and sand in a wider chute on the right spreads out. The page is not in the catalog. The citation version is unchanged.
 
 - PMF, PDF, and CDF (`statistics/pmf_pdf_cdf.html`): the Learn intro now reads “On a probability mass function (PMF) plot, each bar’s height represents the exact probability of that outcome. On a probability density function (PDF) plot, the curve’s height represents probability density (probability per unit length), meaning it can exceed 1 and probability is found from the area under the curve. Finally, the cumulative distribution function (CDF) shows the total probability of an outcome being less than or equal to x (the area to the left of x).” The catalog card and the share text use this wording: “Switch among a discrete bar plot, a continuous density, and a bridge from bars to a density.” The citation version is unchanged.
