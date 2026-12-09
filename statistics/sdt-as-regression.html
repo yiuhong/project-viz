@@ -10,14 +10,14 @@
     <title>Signal Detection Theory as Probit Regression</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/sdt-as-regression.html">
-    <meta name="description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a second condition of the experiment separates a more liberal or more conservative criterion from a sensitivity change.">
+    <meta name="description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and the change from baseline separates a more liberal or more conservative criterion from a sensitivity change.">
     <meta property="og:title" content="Signal Detection Theory as Probit Regression">
-    <meta property="og:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a second condition of the experiment separates a more liberal or more conservative criterion from a sensitivity change.">
+    <meta property="og:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and the change from baseline separates a more liberal or more conservative criterion from a sensitivity change.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/sdt-as-regression.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Signal Detection Theory as Probit Regression">
-    <meta name="twitter:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a second condition of the experiment separates a more liberal or more conservative criterion from a sensitivity change.">
+    <meta name="twitter:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and the change from baseline separates a more liberal or more conservative criterion from a sensitivity change.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/sdt-as-regression.html">
     <!-- /site-share -->
     <link rel="stylesheet" href="../assets/stats-demo-theme.css">
@@ -76,12 +76,18 @@
         .t-name { font-weight: bold; }
         .cell-label { display: none; font-weight: bold; font-size: 0.72rem; margin-right: 6px; }
         .aside { font-size: 0.78rem; }
-        .trial-head, .trial { display: grid; grid-template-columns: 3rem minmax(0, 1.35fr) minmax(0, 1.05fr) minmax(0, 0.8fr) minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 4px 8px; align-items: baseline; }
+        .trial-head, .trial { display: grid; grid-template-columns: 3rem minmax(0, 1.4fr) minmax(0, 0.9fr) minmax(0, 1.2fr); gap: 4px 8px; align-items: baseline; }
         .trial-head { font-size: 0.72rem; font-weight: bold; }
         .trial { font-size: 0.88rem; padding: 6px 0; border-top: 1px solid #000000; min-width: 0; }
         .trial > div { min-width: 0; overflow-wrap: anywhere; }
         .phone-label { display: none; font-size: 0.72rem; font-weight: bold; }
-        #btn-replay { align-self: flex-start; }
+        .coef-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+        .coef-table th, .coef-table td { border: 1px solid #000000; padding: 8px 10px; text-align: left; vertical-align: top; }
+        .coef-table thead th { font-size: 0.78rem; }
+        .coef-table td { text-align: right; }
+        .coef-table tbody th { font-weight: bold; }
+        .coef-table .span-val { text-align: left; }
+        #condition-sliders[hidden] { display: none !important; }
         /* Equivalence and Performance across conditions: graphs full width, settings in a short row underneath. */
         .plot-wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); }
         .plot-wide canvas { height: 400px; }
@@ -99,7 +105,7 @@
             grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
         }
         #panel-watch .settings-controls {
-            grid-template-columns: minmax(16rem, 1fr) auto;
+            grid-template-columns: minmax(0, 1fr);
         }
         .settings-split,
         .settings-sliders,
@@ -127,6 +133,7 @@
             .metric-grid { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 720px) {
+            .coef-table th, .coef-table td { padding: 6px; font-size: 0.82rem; }
             .t-head { display: none; }
             .t-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
             .cell-label { display: inline; }
@@ -147,7 +154,7 @@
 
         <header class="page-head demo-header">
             <h1>Signal Detection Theory as Probit Regression</h1>
-            <p class="lede" data-teach="detail">A yes or no on two overlapping evidence curves is the same task as a probit regression that predicts the probability of saying yes. Code the stimulus, read d′ and c as the slope and intercept, and compare two conditions.</p>
+            <p class="lede" data-teach="detail">A yes or no on two overlapping evidence curves is the same task as a probit regression that predicts the probability of saying yes. Code the stimulus, read d′ and c as the slope and intercept, and compare conditions.</p>
             <p class="note" data-teach="detail"><a href="signal_detection_theory.html">Signal Detection Theory (SDT)</a> reads yes and no counts as hit rate, false-alarm rate, d′, and c. <a href="signal_detection_roc.html">ROC Curves and Decisions</a> plots hit rate against false-alarm rate for one sensitivity.</p>
         </header>
 
@@ -233,10 +240,10 @@
         </section>
 
         <section class="section-page" id="panel-watch" role="tabpanel" aria-labelledby="tab-watch" data-section="watch" hidden>
-            <p class="stage-note" data-teach="detail">β2 and β3 let one probit cover two conditions. Condition is 0 in the first condition and 1 in the second: Φ⁻¹(P(Yes)) = β0 + β1 Signal + β2 Condition + β3 (Signal × Condition). The first condition has intercept β0 = −c and slope β1 = d′. The second has β0 + β2 and β1 + β3, so β2 is the criterion change and β3 is the sensitivity change. If one person is tested in both conditions, that is what those two coefficients measure. The model has no person identifier; it only knows which condition a trial came from. A negative β2 is a more conservative criterion, and a positive β2 is a more liberal one. The plot moves from the first condition to the second. β2 slides the second condition along one ROC, and β3 moves it onto another. The curves follow the sliders. The coefficients are the fit to this experiment’s 200 trials.</p>
+            <p class="stage-note" data-teach="detail">The five buttons are separate conditions. β2 is the criterion change from Condition 1, and β3 is the sensitivity change from Condition 1. If one person is tested in different conditions, that is what those coefficients measure. The model has no person identifier; it only knows which condition a trial came from.</p>
             <figure class="plot-pair plot-wide demo-card" data-teach="essential">
-                <canvas id="shift-evidence" aria-label="Noise and signal densities. The signal mean and the criterion move from the first condition to the second condition."></canvas>
-                <canvas id="shift-roc" aria-label="One ROC curve. The curve and its operating point move from the first condition to the second condition."></canvas>
+                <canvas id="shift-evidence" aria-label="Noise and signal densities for the selected condition, with its criterion."></canvas>
+                <canvas id="shift-roc" aria-label="ROC curve for the selected condition, with its operating point."></canvas>
                 <ul class="legend span-2">
                     <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise</li>
                     <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise</li>
@@ -246,22 +253,20 @@
                 </ul>
             </figure>
             <div class="settings demo-card pad" data-teach="essential">
-                <p class="howto" data-teach="essential">Choose a scenario. Replay moves the plot from the first condition to the second. Move β2 to slide the second condition along its ROC, and β3 to change that curve. The fit adds 0.5 to every cell of this fixed experiment, then transforms the adjusted rates.</p>
+                <p class="howto" data-teach="essential">Choose a condition. Condition 5 shows the sliders, which set the change from Condition 1. Hit rate and false-alarm rate add 0.5 to every cell of the fixed experiment.</p>
                 <div class="settings-controls">
                     <div>
-                        <p class="control-label" id="scenario-label">Scenario</p>
+                        <p class="control-label" id="scenario-label">Condition</p>
                         <div class="demo-chip-group" role="group" aria-labelledby="scenario-label">
-                            <button type="button" class="demo-chip is-active" id="chip-baseline" data-scenario="baseline" aria-pressed="true">Baseline</button>
-                            <button type="button" class="demo-chip" id="chip-orders" data-scenario="orders" aria-pressed="false">Change in criterion</button>
-                            <button type="button" class="demo-chip" id="chip-upgrade" data-scenario="upgrade" aria-pressed="false">Change in sensitivity</button>
-                            <button type="button" class="demo-chip" id="chip-fatigue" data-scenario="fatigue" aria-pressed="false">Change in sensitivity and criterion</button>
+                            <button type="button" class="demo-chip is-active" id="chip-baseline" data-scenario="baseline" aria-pressed="true">Condition 1: Baseline</button>
+                            <button type="button" class="demo-chip" id="chip-orders" data-scenario="orders" aria-pressed="false">Condition 2: change in criterion</button>
+                            <button type="button" class="demo-chip" id="chip-upgrade" data-scenario="upgrade" aria-pressed="false">Condition 3: change in sensitivity</button>
+                            <button type="button" class="demo-chip" id="chip-fatigue" data-scenario="fatigue" aria-pressed="false">Condition 4: change in sensitivity and criterion</button>
+                            <button type="button" class="demo-chip" id="chip-custom" data-scenario="custom" aria-pressed="false">Condition 5: customize</button>
                         </div>
                     </div>
-                    <div class="settings-action">
-                        <button type="button" class="demo-btn" id="btn-replay">Replay</button>
-                    </div>
                 </div>
-                <div class="settings-sliders">
+                <div class="settings-sliders" id="condition-sliders" hidden>
                     <div class="slider-block">
                         <div class="slider-line">
                             <label class="control-label" for="slider-b2">Criterion change β2</label>
@@ -281,55 +286,42 @@
                 </div>
                 <div class="settings-notes">
                     <p class="plug" id="scenario-line"></p>
-                    <p class="plug" id="whatif-line" aria-live="polite"></p>
-                    <p class="plug" id="rate-line"></p>
                 </div>
-                <p class="note" data-teach="detail">The second condition uses the same probit link, the inverse of the standard normal CDF. Signal stays centered.</p>
+                <p class="note" data-teach="detail">The selected condition uses the same probit link, the inverse of the standard normal CDF. Signal stays centered.</p>
             </div>
 
             <div class="demo-card pad" data-teach="essential">
                 <h2 class="block-title">Fitted coefficients</h2>
-                <p class="eq"><span class="math" data-tex="g\!\left(P(\mathrm{Yes})\right)=\beta_0+\beta_1 \mathrm{Signal}+\beta_2 \mathrm{Condition}+\beta_3(\mathrm{Signal}\times\mathrm{Condition})"></span></p>
-                <p class="howto" data-teach="essential">Signal is −0.5 or +0.5. Condition is 0 in the first condition and 1 in the second condition. g is Φ⁻¹. Then β0 = −c in the first condition, β1 = d′ in the first condition, β2 = −(c₂ − c₁), and β3 = d′₂ − d′₁.</p>
-            </div>
-            <div class="coef-grid" data-teach="essential">
-                <article class="demo-card pad">
-                    <h3>Intercept β0</h3>
-                    <p class="big" id="c-b0"></p>
-                    <p class="plug" id="c-b0-cond"></p>
-                    <p class="plug" id="c-b0-read"></p>
-                    <p class="plug" id="c-b0-ops">Criterion in the first condition.</p>
-                </article>
-                <article class="demo-card pad">
-                    <h3>Signal β1</h3>
-                    <p class="big" id="c-b1"></p>
-                    <p class="plug" id="c-b1-cond"></p>
-                    <p class="plug" id="c-b1-read"></p>
-                    <p class="plug" id="c-b1-ops">Sensitivity in the first condition.</p>
-                </article>
-                <article class="demo-card pad">
-                    <h3>Criterion change β2</h3>
-                    <p class="big" id="c-b2"></p>
-                    <p class="plug" id="c-b2-cond"></p>
-                    <p class="plug" id="c-b2-read"></p>
-                    <p class="plug" id="c-b2-ops"></p>
-                </article>
-                <article class="demo-card pad">
-                    <h3>Signal × condition β3</h3>
-                    <p class="big" id="c-b3"></p>
-                    <p class="plug" id="c-b3-cond"></p>
-                    <p class="plug" id="c-b3-read"></p>
-                    <p class="plug" id="c-b3-ops"></p>
-                </article>
+                <p class="eq"><span class="math" data-tex="g\!\left(P(\mathrm{Yes})\right)=\beta_0+\beta_1 \mathrm{Signal}"></span></p>
+                <p class="howto" data-teach="essential">Signal is −0.5 or +0.5. g is Φ⁻¹. β0 = −c and β1 = d′. β2 and β3 are the changes from Condition 1.</p>
             </div>
             <div class="demo-card pad" data-teach="essential">
-                <h2 class="block-title">Four trials from this experiment</h2>
-                <p class="howto" data-teach="essential">One row from each cell, in this experiment’s order. The fit uses all 200 trials, 50 in each cell.</p>
+                <table class="coef-table">
+                    <thead>
+                        <tr>
+                            <th>Measure</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><th>Hit rate</th><td id="t-hr"></td></tr>
+                        <tr><th>False-alarm rate</th><td id="t-far"></td></tr>
+                        <tr><th>Sensitivity d′</th><td id="t-d"></td></tr>
+                        <tr><th>Criterion c</th><td id="t-c"></td></tr>
+                        <tr><th>Probit intercept</th><td id="t-b0"></td></tr>
+                        <tr><th>Probit slope</th><td id="t-b1"></td></tr>
+                        <tr><th>Criterion change β2 from Condition 1</th><td id="t-b2"></td></tr>
+                        <tr><th>Sensitivity change β3 from Condition 1</th><td id="t-b3"></td></tr>
+                    </tbody>
+                </table>
+                <p class="note">The probit intercept is minus the criterion, so those two values have opposite signs. A negative β2 is a more conservative criterion than Condition 1, and a positive β2 is a more liberal one.</p>
+            </div>
+            <div class="demo-card pad" data-teach="essential">
+                <h2 class="block-title">Two trials from this experiment</h2>
+                <p class="howto" data-teach="essential">One noise trial and one signal trial, in this experiment’s order. The rates use all 100 trials, 50 noise and 50 signal.</p>
                 <div class="trial-head">
                     <div>Trial</div>
                     <div>Signal</div>
-                    <div>Condition</div>
-                    <div>Interaction</div>
                     <div>Said yes</div>
                     <div>Outcome</div>
                 </div>
@@ -342,23 +334,31 @@
     <script src="../assets/site-oer-footer.js"></script>
     <script src="sdt_math.js"></script>
     <script>
-        /* Signal in {-0.5, +0.5} and Condition in {0, 1}.
-           Probit: β0 = -c1, β1 = d'1, β2 = -(c2-c1), β3 = d'2-d'1.
-           The stimulus codes stay one unit apart, so d' is the slope.
-           Hautus log-linear: add 0.5 to every cell, as on the SDT page.
-           FIXED digits are one offline draw per scenario (seeds 7, 20, 2, 1).
-           Digit = 4*condition + 2*signal + yes. */
+        /* One condition at a time. Signal in {-0.5, +0.5}.
+           β0 = -c and β1 = d'. β2 and β3 are changes from Condition 1.
+           Hautus log-linear: add 0.5 to every cell.
+           FIXED digits are one offline draw per preset (seeds 7, 20, 2, 1).
+           Digit = 2*signal + yes. Customize reuses the baseline draw. */
+        var BASE = { d: 1.6, c: -0.55 };
+        var NAMES = {
+            baseline: "Baseline",
+            orders: "Change in criterion",
+            upgrade: "Change in sensitivity",
+            fatigue: "Change in sensitivity and criterion",
+            custom: "Customize"
+        };
         var SCENARIOS = {
-            baseline: { id: "baseline", d1: 1.6, c1: -0.55, d2: 1.6, c2: -0.55 },
-            orders: { id: "orders", d1: 1.6, c1: -0.55, d2: 1.6, c2: 0.55 },
-            upgrade: { id: "upgrade", d1: 1.0, c1: 0, d2: 2.2, c2: 0 },
-            fatigue: { id: "fatigue", d1: 2.0, c1: -0.10, d2: 1.0, c2: 0.70 }
+            baseline: { id: "baseline", d: 1.6, c: -0.55, trials: "baseline" },
+            orders: { id: "orders", d: 1.6, c: 0.55, trials: "orders" },
+            upgrade: { id: "upgrade", d: 2.2, c: 0, trials: "upgrade" },
+            fatigue: { id: "fatigue", d: 1.0, c: 0.70, trials: "fatigue" },
+            custom: { id: "custom", d: 1.6, c: -0.55, trials: "baseline" }
         };
         var FIXED = {
-            baseline: "50377472375556417443503474420273717534374050373433707440777331770105146543077035727464400050033557744337557170377031735117314043007447070533046333140410711732535763713331734333143104037373743700153770",
-            orders: "73344740014303343246643034533414406464076616633300337460734003345644310370377341311415441363401476765107003374433376307124031707464207233636107400447433174643334370741774374403170746131400647067434341",
-            upgrade: "37022427470740231777424057332107034307447313070431744433403017342440127164172404746747145001045345755137706760403440071777774607731106270442304432047734477342427707031431133377042440373122333770134244",
-            fatigue: "60463104022450631632540644434634403646444070347067640073343303607033074710673667060160443647440340336565236447062700004733003630063335440340436443340173030404673344043421034460065713466332603650037277"
+            baseline: "3013301311311031303323302313301012031103333133030310033013033330031110333303033001003233003302030030",
+            orders: "3303333230000132301203002202002303023200202233300123013030032100300010300020010030330200303003333233",
+            upgrade: "3031300231330000333020033223003300003030030031003301303213330103231020323000030222303330200330003003",
+            fatigue: "0320033233032203023000032202320032022032023200102202002000020002300203333030010232020000201320000320"
         };
         var state = {
             section: "equivalence",
@@ -372,7 +372,7 @@
             counts: null
         };
         var drawnFar = { evidence: "", sigmoid: "" };
-        var morph = { t: 1, timer: 0, started: 0, running: false };
+        var morph = { running: false, timer: 0, started: 0, from: null, display: null };
 
         function $(id) { return document.getElementById(id); }
         function setText(id, value) { $(id).textContent = value; }
@@ -430,30 +430,20 @@
             };
         }
         function fitWatch(counts) {
-            var g = function (p) { return SDTMath.invNormalCDF(p); };
-            function part(bucket) {
-                var metrics = SDTMath.rates(bucket, true);
-                var gH = g(metrics.hr);
-                var gF = g(metrics.far);
-                return { metrics: metrics, b0: 0.5 * (gH + gF), b1: gH - gF };
-            }
-            var a = part(counts.shift1);
-            var b = part(counts.shift2);
-            return { b0: a.b0, b1: a.b1, b2: b.b0 - a.b0, b3: b.b1 - a.b1, shift1: a, shift2: b };
+            var metrics = SDTMath.rates(counts, true);
+            return { metrics: metrics };
         }
-        function populationBetas(spec) {
-            return { b2: -(spec.c2 - spec.c1), b3: spec.d2 - spec.d1 };
-        }
-        function whatIfParams() {
+        function conditionParams() {
             var spec = SCENARIOS[state.scenario];
-            return {
-                d1: spec.d1,
-                c1: spec.c1,
-                d2: spec.d1 + state.beta3,
-                c2: spec.c1 - state.beta2,
-                b2: state.beta2,
-                b3: state.beta3
-            };
+            var d = state.scenario === "custom" ? BASE.d + state.beta3 : spec.d;
+            var c = state.scenario === "custom" ? BASE.c - state.beta2 : spec.c;
+            return { d: d, c: c, b2: -(c - BASE.c), b3: d - BASE.d };
+        }
+        function populationBetas(id) {
+            var key = id || state.scenario;
+            if (key === "custom") return { b2: state.beta2, b3: state.beta3 };
+            var spec = SCENARIOS[key];
+            return { b2: -(spec.c - BASE.c), b3: spec.d - BASE.d };
         }
         function gaussianHR(far, d) {
             return SDTMath.normalCDF(SDTMath.invNormalCDF(far) + d);
@@ -469,48 +459,36 @@
         function loadFixed(id) {
             var digits = FIXED[id];
             var trials = [];
-            var counts = { shift1: emptyCounts(), shift2: emptyCounts() };
+            var counts = emptyCounts();
             var i;
             for (i = 0; i < digits.length; i++) {
                 var code = digits.charCodeAt(i) - 48;
-                var shift = code >> 2;
                 var signal = (code & 2) !== 0;
                 var yes = (code & 1) !== 0;
                 var x1 = signal ? 0.5 : -0.5;
-                var row = {
+                trials.push({
                     n: i + 1,
                     signal: signal,
-                    shift: shift,
                     x1: x1,
-                    x2: shift,
-                    x3: x1 * shift,
                     yes: yes,
                     outcome: outcomeName(signal, yes)
-                };
-                trials.push(row);
-                var bucket = shift === 0 ? counts.shift1 : counts.shift2;
-                if (signal && yes) bucket.hits += 1;
-                else if (signal) bucket.misses += 1;
-                else if (yes) bucket.fas += 1;
-                else bucket.crs += 1;
+                });
+                if (signal && yes) counts.hits += 1;
+                else if (signal) counts.misses += 1;
+                else if (yes) counts.fas += 1;
+                else counts.crs += 1;
             }
             state.trials = trials;
             state.counts = counts;
         }
         function previewRows() {
-            var keys = [
-                { signal: true, shift: 0 },
-                { signal: false, shift: 0 },
-                { signal: true, shift: 1 },
-                { signal: false, shift: 1 }
-            ];
+            var want = [false, true];
             var rows = [];
-            keys.forEach(function (key) {
+            want.forEach(function (signal) {
                 var i;
                 for (i = 0; i < state.trials.length; i++) {
-                    var row = state.trials[i];
-                    if (row.signal === key.signal && row.shift === key.shift) {
-                        rows.push(row);
+                    if (state.trials[i].signal === signal) {
+                        rows.push(state.trials[i]);
                         return;
                     }
                 }
@@ -835,72 +813,55 @@
         function motionReduced() {
             return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
         }
-        function conditionName(t) {
-            return t < 0.5 ? "First condition" : "Second condition";
+        function conditionPoint() {
+            var p = conditionParams();
+            return { d: p.d, c: p.c };
+        }
+        function copyPoint(p) { return { d: p.d, c: p.c }; }
+        function nearPoint(a, b) {
+            return !!a && !!b && Math.abs(a.d - b.d) < 0.01 && Math.abs(a.c - b.c) < 0.01;
         }
         function watchFrame() {
-            var w = whatIfParams();
-            var t = morph.t;
-            return {
-                d: w.d1 + (w.d2 - w.d1) * t,
-                c: w.c1 + (w.c2 - w.c1) * t,
-                t: t,
-                name: conditionName(t)
-            };
+            var live = conditionPoint();
+            var shown = morph.running && morph.display ? morph.display : live;
+            if (!morph.running) morph.display = live;
+            return { d: shown.d, c: shown.c, name: NAMES[state.scenario] };
         }
         function stopMorph() {
             if (morph.timer) cancelAnimationFrame(morph.timer);
             morph.timer = 0;
             morph.running = false;
         }
-        function updateReplayButton() {
-            var btn = $("btn-replay");
-            if (!btn) return;
-            btn.textContent = motionReduced()
-                ? (morph.t < 0.5 ? "Show second condition" : "Show first condition")
-                : "Replay";
-        }
         function stepMorph(now) {
-            var elapsed = now - morph.started;
-            if (elapsed < 800) morph.t = 0;
-            else if (elapsed < 2000) {
-                var u = (elapsed - 800) / 1200;
-                morph.t = u * u * (3 - 2 * u);
-            } else {
-                morph.t = 1;
+            var dest = conditionPoint();
+            var u = Math.min(1, (now - morph.started) / 1200);
+            var e = u * u * (3 - 2 * u);
+            morph.display = {
+                d: morph.from.d + (dest.d - morph.from.d) * e,
+                c: morph.from.c + (dest.c - morph.from.c) * e
+            };
+            if (u >= 1) {
+                morph.display = dest;
                 morph.running = false;
                 morph.timer = 0;
                 drawVisible();
-                updateReplayButton();
                 return;
             }
             drawVisible();
             morph.timer = requestAnimationFrame(stepMorph);
         }
-        function startMorph() {
+        function beginMorph(from) {
             stopMorph();
-            if (motionReduced()) {
-                morph.t = 1;
-                updateReplayButton();
-                drawVisible();
+            var dest = conditionPoint();
+            if (motionReduced() || !from || nearPoint(from, dest)) {
+                morph.display = dest;
                 return;
             }
-            morph.running = true;
+            morph.from = copyPoint(from);
+            morph.display = copyPoint(from);
             morph.started = performance.now();
-            morph.t = 0;
-            updateReplayButton();
-            drawVisible();
+            morph.running = true;
             morph.timer = requestAnimationFrame(stepMorph);
-        }
-        function onReplay() {
-            if (motionReduced()) {
-                morph.t = morph.t < 0.5 ? 1 : 0;
-                morph.running = false;
-                updateReplayButton();
-                drawVisible();
-                return;
-            }
-            startMorph();
         }
         function drawConditionChip(ctx, x, y, text) {
             ctx.font = "bold 12px Arial, sans-serif";
@@ -986,37 +947,18 @@
             $("slider-b2").setAttribute("aria-valuenow", String(state.beta2));
             $("slider-b3").setAttribute("aria-valuenow", String(state.beta3));
         }
-        function biasClause(b2) {
-            if (Math.abs(b2) < 0.08) return "almost no criterion change";
-            return b2 < 0 ? "a more conservative criterion in the second condition" : "a more liberal criterion in the second condition";
-        }
-        function sensClause(b3) {
-            if (Math.abs(b3) < 0.08) return "almost no sensitivity change";
-            return b3 > 0 ? "higher sensitivity in the second condition" : "lower sensitivity in the second condition";
-        }
-        function scenarioLine(spec) {
-            if (spec.id === "baseline") return "Both conditions are the same.";
-            if (spec.id === "orders") return "The criterion changes. Sensitivity stays the same.";
-            if (spec.id === "upgrade") return "Sensitivity changes. The criterion stays the same.";
-            return "Sensitivity and the criterion both change.";
-        }
-        function whatIfLine(w) {
-            var place;
-            if (w.d2 < 0) place = "The second condition is below the chance line.";
-            else if (Math.abs(w.d2 - w.d1) < 0.02) place = "That is the same ROC as the first condition.";
-            else place = w.d2 > w.d1 ? "That ROC is above the first condition." : "That ROC is below the first condition.";
-            if (Math.abs(w.c2 - w.c1) < 0.02 && Math.abs(w.d2 - w.d1) >= 0.02) {
-                place += " The criterion stays at the same c, and the line moves with d\u2032.";
+        function scenarioLine(p) {
+            if (state.scenario === "custom" && Math.abs(p.b2) < 0.02 && Math.abs(p.b3) < 0.02) {
+                return "Starts at Condition 1. The sliders change this condition.";
             }
-            return place;
-        }
-        function setCond(id, label, value) {
-            var el = $(id);
-            el.textContent = "";
-            el.appendChild(document.createTextNode(label + " "));
-            var strong = document.createElement("strong");
-            strong.textContent = value;
-            el.appendChild(strong);
+            if (Math.abs(p.b2) < 0.02 && Math.abs(p.b3) < 0.02) return "This is Condition 1.";
+            var sens = Math.abs(p.b3) < 0.02
+                ? "Sensitivity matches Condition 1."
+                : (p.b3 > 0 ? "Sensitivity is higher than Condition 1." : "Sensitivity is lower than Condition 1.");
+            var crit = Math.abs(p.b2) < 0.02
+                ? "The criterion matches Condition 1."
+                : (p.b2 < 0 ? "The criterion is more conservative than Condition 1." : "The criterion is more liberal than Condition 1.");
+            return sens + " " + crit;
         }
         function paintEquivalence(model) {
             var active = state.coding === "dummy" ? model.probit.dummy : model.probit.centered;
@@ -1035,34 +977,23 @@
             setChip($("chip-centered"), state.coding === "centered");
         }
         function paintWatch() {
-            var spec = SCENARIOS[state.scenario];
-            var w = whatIfParams();
-            var fit = fitWatch(state.counts);
-            setText("scenario-line", scenarioLine(spec));
-            setText("whatif-line", whatIfLine(w));
-            var a = fit.shift1.metrics;
-            var b = fit.shift2.metrics;
-            setText("rate-line", "First condition raw hit rate " + pct(a.rawHR) + " and false-alarm rate " + pct(a.rawFAR) + ", adjusted to " + pct(a.hr) + " and " + pct(a.far) + ". Second condition raw hit rate " + pct(b.rawHR) + " and false-alarm rate " + pct(b.rawFAR) + ", adjusted to " + pct(b.hr) + " and " + pct(b.far) + ".");
-            var rows = [
-                ["c-b0", fit.b0, "\u2212c in the first condition, from the adjusted rates."],
-                ["c-b1", fit.b1, "d\u2032 in the first condition, from the adjusted rates."],
-                ["c-b2", fit.b2, "\u2212(c\u2082 \u2212 c\u2081), from the adjusted rates."],
-                ["c-b3", fit.b3, "d\u2032\u2082 \u2212 d\u2032\u2081, from the adjusted rates."]
-            ];
-            rows.forEach(function (row) {
-                setText(row[0], fmtSigned(row[1]));
-                setText(row[0] + "-read", row[2]);
-            });
-            setCond("c-b0-cond", "First condition c", fmtSigned(spec.c1));
-            setCond("c-b1-cond", "First condition d\u2032", fmt(spec.d1));
-            setCond("c-b2-cond", "Second condition c", fmtSigned(w.c2));
-            setCond("c-b3-cond", "Second condition d\u2032", fmt(w.d2));
-            setText("c-b2-ops", biasClause(fit.b2).charAt(0).toUpperCase() + biasClause(fit.b2).slice(1) + ".");
-            setText("c-b3-ops", sensClause(fit.b3).charAt(0).toUpperCase() + sensClause(fit.b3).slice(1) + ".");
+            var p = conditionParams();
+            var metrics = fitWatch(state.counts).metrics;
+            setText("scenario-line", scenarioLine(p));
+            setText("t-hr", pct(metrics.hr));
+            setText("t-far", pct(metrics.far));
+            setText("t-d", fmt(p.d));
+            setText("t-c", fmtSigned(p.c));
+            setText("t-b0", fmtSigned(-p.c));
+            setText("t-b1", fmt(p.d));
+            setText("t-b2", fmtSigned(p.b2));
+            setText("t-b3", fmtSigned(p.b3));
+            $("condition-sliders").hidden = state.scenario !== "custom";
             setChip($("chip-baseline"), state.scenario === "baseline");
             setChip($("chip-orders"), state.scenario === "orders");
             setChip($("chip-upgrade"), state.scenario === "upgrade");
             setChip($("chip-fatigue"), state.scenario === "fatigue");
+            setChip($("chip-custom"), state.scenario === "custom");
             renderTrials();
         }
         function renderTrials() {
@@ -1074,8 +1005,6 @@
                 [
                     ["Trial", String(row.n).padStart(3, "0")],
                     ["Signal", row.signal ? "+0.50 (signal)" : "\u22120.50 (noise)"],
-                    ["Condition", row.shift === 0 ? "0 (first condition)" : "1 (second condition)"],
-                    ["Interaction", fmtSigned(row.x3)],
                     ["Said yes", row.yes ? "1 (Yes)" : "0 (No)"],
                     ["Outcome", row.outcome]
                 ].forEach(function (cell) {
@@ -1107,7 +1036,6 @@
             }
         }
         function showSection(name) {
-            var enter = name === "watch" && state.section !== "watch";
             var leave = name !== "watch" && state.section === "watch";
             state.section = name;
             document.querySelectorAll(".section-page").forEach(function (panel) {
@@ -1119,19 +1047,27 @@
                 tab.tabIndex = on ? 0 : -1;
             });
             if (history.replaceState) history.replaceState(null, "", "#" + name);
-            if (leave) stopMorph();
-            if (enter) window.requestAnimationFrame(startMorph);
-            else window.requestAnimationFrame(drawVisible);
+            if (leave) {
+                if (morph.running) morph.display = conditionPoint();
+                stopMorph();
+            }
+            window.requestAnimationFrame(drawVisible);
         }
         function applyScenario(id) {
-            var spec = SCENARIOS[id];
-            var pop = populationBetas(spec);
+            var onWatch = state.section === "watch";
+            var from = onWatch && morph.display ? copyPoint(morph.display) : null;
             state.scenario = id;
-            state.beta2 = Math.round(pop.b2 * 100) / 100;
-            state.beta3 = Math.round(pop.b3 * 100) / 100;
-            loadFixed(id);
+            if (id === "custom") {
+                state.beta2 = 0;
+                state.beta3 = 0;
+            }
+            loadFixed(SCENARIOS[id].trials);
+            if (onWatch) beginMorph(from);
+            else {
+                stopMorph();
+                morph.display = conditionPoint();
+            }
             syncAll();
-            if (state.section === "watch") startMorph();
         }
         function applyCriterion(clientX, canvas) {
             var box = canvas.__box;
@@ -1169,7 +1105,6 @@
         bindPair("slider-c", "c");
         bindPair("slider-b2", "beta2");
         bindPair("slider-b3", "beta3");
-        $("btn-replay").addEventListener("click", onReplay);
 
         (function bindCriterion() {
             var canvas = $("eq-evidence");
@@ -1236,15 +1171,17 @@
             setScenario: function (id) { applyScenario(id); },
             setBeta: function (b2, b3) { state.beta2 = b2; state.beta3 = b3; syncAll(); },
             fit: function () { return fitWatch(state.counts); },
-            fitCounts: function (shift1, shift2) { return fitWatch({ shift1: shift1, shift2: shift2 }); },
-            whatIf: whatIfParams,
-            population: function (id) { return populationBetas(SCENARIOS[id || state.scenario]); },
+            condition: conditionParams,
+            population: function (id) { return populationBetas(id); },
             show: showSection,
             frame: function () { return watchFrame(); },
-            setMorph: function (t) { stopMorph(); morph.t = t; updateReplayButton(); drawVisible(); },
-            replay: onReplay,
+            setMorph: function () {
+                stopMorph();
+                morph.display = conditionPoint();
+                drawVisible();
+            },
             farLabels: function () { return drawnFar; },
-            load: function () { loadFixed(state.scenario); syncAll(); }
+            load: function () { loadFixed(SCENARIOS[state.scenario].trials); syncAll(); }
         };
     </script>
 </body>
