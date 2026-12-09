@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) says, in Learn, that a probit fits a standard normal CDF, equivalently through the probit link. The two-shift note says Shift 2’s intercept is β0 + β2 and its slope is β1 + β3. Teach hides those notes. The citation version is unchanged.
+
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) drops logistic regression. The page title no longer says Logistic. The Probit and logit tab, the logit equation, the odds ratio, and the Probit/Logit switch are gone. Learn text says a yes/no decision is a probit regression of a binary outcome and maps each parameter. Teach hides that note. The citation version is unchanged.
 
 - Signal Detection Theory as Probit Regression puts the settings for The equivalence and Two-shift watch in a full-width row under the graphs. The citation version is unchanged.

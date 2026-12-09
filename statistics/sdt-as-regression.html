@@ -228,7 +228,7 @@
                         <p class="plug" id="coding-take" data-teach="detail"></p>
                     </div>
                 </div>
-                <p class="note" data-teach="detail">Saying yes is the binary outcome. Probit regression predicts that probability, Φ⁻¹(P(Yes | X)) = β0 + β1 X. Centered coding sets noise to −0.5 and signal to +0.5, so β1 is d′ and β0 is −c. Dummy coding sets noise to 0 and signal to +1, so β1 is still d′ and β0 is Z(false-alarm rate), which is −λ, the criterion measured from the noise mean.</p>
+                <p class="note" data-teach="detail">Saying yes is the binary outcome. Probit regression predicts that probability by fitting a standard normal cumulative distribution function (CDF). Equivalently, it uses the probit link, the inverse of that CDF: Φ⁻¹(P(Yes | X)) = β0 + β1 X. Centered coding sets noise to −0.5 and signal to +0.5, so β1 is d′ and β0 is −c. Dummy coding sets noise to 0 and signal to +1, so β1 is still d′ and β0 is Z(false-alarm rate), which is −λ, the criterion measured from the noise mean.</p>
             </div>
         </section>
 
@@ -287,7 +287,7 @@
                     <p class="plug" id="fit-line" aria-live="polite"></p>
                     <p class="plug" id="rate-line"></p>
                 </div>
-                <p class="note" data-teach="detail">This watch is the same probit, with Shift added. Signal stays centered, −0.5 or +0.5, and Shift is 0 or 1. Then β0 is −c on Shift 1, β1 is d′ on Shift 1, β2 is −(c2 − c1), the criterion change, and β3 is d′2 − d′1, the sensitivity change.</p>
+                <p class="note" data-teach="detail">The second shift uses the same probit link, the inverse of the standard normal CDF. Shift is 0 on Shift 1 and 1 on Shift 2, and Signal stays centered. On Shift 1, β0 = −c and β1 = d′. On Shift 2, β0 + β2 = −c2 and β1 + β3 = d′2. So β2 = −(c2 − c1) is the criterion change, and β3 = d′2 − d′1 is the sensitivity change.</p>
             </div>
 
             <div class="demo-card pad" data-teach="essential">
