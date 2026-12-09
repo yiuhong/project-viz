@@ -46,7 +46,17 @@
         .evidence canvas { height: 340px; }
         .ruler canvas { height: 148px; }
         .scope { height: min(68vw, 440px); min-height: 260px; }
-        .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; text-align: center; background: rgba(255, 255, 255, 0.82); pointer-events: none; }
+        body.demo-page figure.scope.demo-card {
+            background-color: #041108 !important;
+            background-image: none !important;
+        }
+        body.demo-page .scope canvas {
+            background-color: #041108;
+            background-image: none;
+        }
+        .overlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: min(18rem, 88%); padding: 12px 14px; text-align: center; background: rgba(4, 14, 8, 0.9); color: #e8ffe9; border: 1px solid rgba(51, 255, 102, 0.55); pointer-events: none; }
+        .scope .overlay strong,
+        .scope .overlay span { color: #e8ffe9; }
         .overlay[hidden] { display: none !important; }
         .overlay strong { font-size: 1.05rem; }
         .control-label { display: block; margin: 0 0 4px; font-size: 0.78rem; font-weight: bold; }
@@ -125,7 +135,7 @@
         <section class="section-page" id="panel-radar" role="tabpanel" aria-labelledby="tab-radar" data-section="radar">
             <div class="stage">
                 <figure class="plot scope demo-card" data-teach="essential">
-                    <canvas id="radar-canvas" aria-label="Plan-position radar. Scattered marks are noise. A tight brighter cluster is an aircraft."></canvas>
+                    <canvas id="radar-canvas" aria-label="Plan-position radar on a black scope. Noise is a small dim green dot. An aircraft is a larger, brighter green dot with a ring, in a tight cluster."></canvas>
                     <div class="overlay" id="radar-overlay">
                         <strong id="overlay-title">Scope ready</strong>
                         <span id="overlay-sub">Begin the high-alert watch. Ten trials, five with an aircraft.</span>
@@ -636,9 +646,13 @@
                 var cy = h / 2;
                 var R = Math.min(cx, cy) - 12;
                 ctx.clearRect(0, 0, w, h);
-                ctx.fillStyle = "#ffffff";
+                var ground = ctx.createRadialGradient(cx, cy, R * 0.04, cx, cy, R * 1.08);
+                ground.addColorStop(0, "#0c2816");
+                ground.addColorStop(0.72, "#06140c");
+                ground.addColorStop(1, "#020805");
+                ctx.fillStyle = ground;
                 ctx.fillRect(0, 0, w, h);
-                ctx.strokeStyle = col("reference");
+                ctx.strokeStyle = "rgba(51, 255, 102, 0.38)";
                 ctx.lineWidth = 1;
                 var ring;
                 for (ring = 1; ring <= 4; ring++) {
@@ -646,13 +660,14 @@
                     ctx.arc(cx, cy, (R * ring) / 4, 0, Math.PI * 2);
                     ctx.stroke();
                 }
+                ctx.strokeStyle = "rgba(51, 255, 102, 0.22)";
                 ctx.beginPath();
                 ctx.moveTo(cx - R, cy);
                 ctx.lineTo(cx + R, cy);
                 ctx.moveTo(cx, cy - R);
                 ctx.lineTo(cx, cy + R);
                 ctx.stroke();
-                ctx.fillStyle = ink();
+                ctx.fillStyle = "#d9ffe4";
                 ctx.font = "11px Arial, sans-serif";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
@@ -686,15 +701,15 @@
                 for (i = 0; i < steps; i++) {
                     var a0 = beam - (0.55 * i) / steps;
                     var a1 = beam - (0.55 * (i + 1)) / steps;
-                    var alpha = 0.28 * (1 - i / steps) * (1 - i / steps);
+                    var alpha = 0.26 * (1 - i / steps) * (1 - i / steps);
                     ctx.beginPath();
                     ctx.moveTo(cx, cy);
                     ctx.arc(cx, cy, R, a1, a0);
                     ctx.closePath();
-                    ctx.fillStyle = wash("group-a", alpha);
+                    ctx.fillStyle = "rgba(51, 255, 102, " + alpha.toFixed(3) + ")";
                     ctx.fill();
                 }
-                ctx.strokeStyle = col("group-a");
+                ctx.strokeStyle = "rgba(214, 255, 226, 0.95)";
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.moveTo(cx, cy);
@@ -710,10 +725,37 @@
                     var ang = b.angle - Math.PI / 2;
                     var bx = cx + Math.cos(ang) * (b.radius * R);
                     var by = cy + Math.sin(ang) * (b.radius * R);
-                    ctx.fillStyle = b.target ? wash("h1", b.peak * fade) : wash("total", 0.85 * fade);
-                    ctx.beginPath();
-                    ctx.arc(bx, by, b.target ? b.size * 1.35 : b.size, 0, Math.PI * 2);
-                    ctx.fill();
+                    if (b.target) {
+                        var radius = Math.max(4.2, b.size * 1.7);
+                        var bloom = ctx.createRadialGradient(bx, by, 0, bx, by, radius * 2.3);
+                        bloom.addColorStop(0, "rgba(236, 255, 242, " + (0.92 * fade).toFixed(3) + ")");
+                        bloom.addColorStop(0.42, "rgba(51, 255, 102, " + (0.5 * fade).toFixed(3) + ")");
+                        bloom.addColorStop(1, "rgba(51, 255, 102, 0)");
+                        ctx.fillStyle = bloom;
+                        ctx.beginPath();
+                        ctx.arc(bx, by, radius * 2.3, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = "rgba(244, 255, 247, " + (0.98 * fade).toFixed(3) + ")";
+                        ctx.beginPath();
+                        ctx.arc(bx, by, radius * 0.46, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = "rgba(244, 255, 247, " + (0.95 * fade).toFixed(3) + ")";
+                        ctx.lineWidth = 1.75;
+                        ctx.beginPath();
+                        ctx.arc(bx, by, radius, 0, Math.PI * 2);
+                        ctx.stroke();
+                    } else {
+                        var speck = Math.max(1.3, b.size * 0.72);
+                        var dim = (0.38 + b.peak * 0.22) * fade;
+                        var haze = ctx.createRadialGradient(bx, by, 0, bx, by, speck * 2.1);
+                        haze.addColorStop(0, "rgba(110, 255, 150, " + dim.toFixed(3) + ")");
+                        haze.addColorStop(0.55, "rgba(51, 255, 102, " + (dim * 0.4).toFixed(3) + ")");
+                        haze.addColorStop(1, "rgba(51, 255, 102, 0)");
+                        ctx.fillStyle = haze;
+                        ctx.beginPath();
+                        ctx.arc(bx, by, speck * 2.1, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
                 });
                 var targets = blips.filter(function (b) { return b.target && b.lit >= 0 && (now - b.lit) < 1450; });
                 if (targets.length) {
@@ -726,15 +768,15 @@
                     });
                     sx /= targets.length;
                     sy /= targets.length;
-                    ctx.strokeStyle = col("highlight");
+                    ctx.strokeStyle = "rgba(232, 255, 238, 0.95)";
                     ctx.lineWidth = 1.5;
                     ctx.setLineDash([4, 3]);
                     ctx.beginPath();
-                    ctx.arc(sx, sy, 16, 0, Math.PI * 2);
+                    ctx.arc(sx, sy, 18, 0, Math.PI * 2);
                     ctx.stroke();
                     ctx.setLineDash([]);
                 }
-                ctx.fillStyle = col("group-a");
+                ctx.fillStyle = "#33ff66";
                 ctx.beginPath();
                 ctx.arc(cx, cy, 3, 0, Math.PI * 2);
                 ctx.fill();
