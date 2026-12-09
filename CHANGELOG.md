@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Signal Detection Theory (`statistics/signal_detection_theory.html`) is named Signal Detection Theory (SDT) in the catalog, on the page, and in the sibling link on ROC Curves and Decisions. Catalog search matches that name and the keyword SDT. ROC Curves and Decisions keeps its title; its keywords also include SDT. The citation version is unchanged.
+
 - Galton Board (`statistics/galton_board.html`) locks flow rate at 2/s and gravity at 0.5×, the slow end of each former slider, and removes those controls from the board settings. Number of beads stays. The citation version is unchanged.
 
 - Kapteyn’s Skew Machine (`statistics/kapteyn_skew_machine.html`) pours at the slow rate, and the pour-speed slider is gone. The board settings are labeled Rows (N), Growth factor (r) (Step size (r) on the Galton board), and Chance of a right split (p). The note says sand in a narrow chute on the left piles up, and sand in a wider chute on the right spreads out. The page is not in the catalog. The citation version is unchanged.

@@ -389,9 +389,9 @@
             },
             {
               "href": "statistics/signal_detection_theory.html",
-              "title": "Signal Detection Theory",
+              "title": "Signal Detection Theory (SDT)",
               "description": "Two radar watches, a liberal cutoff and a conservative one, and the hit rate, false-alarm rate, d′, c, and β those counts imply.",
-              "keywords": "Signal detection theory d-prime criterion c beta hit rate false alarm rate Hautus log-linear yes no",
+              "keywords": "Signal detection theory SDT d-prime criterion c beta hit rate false alarm rate Hautus log-linear yes no",
               "tags": [
                 "Simulation"
               ]
@@ -400,7 +400,7 @@
               "href": "statistics/signal_detection_roc.html",
               "title": "ROC Curves and Decisions",
               "description": "One sensitivity as a curve of hit rate against false-alarm rate, with unequal signal spread, a payoff cutoff, and yes/no against two-alternative forced choice.",
-              "keywords": "ROC curve AUC unequal variance beta optimal payoff base rate yes no 2AFC forced choice d-prime",
+              "keywords": "ROC curve AUC SDT unequal variance beta optimal payoff base rate yes no 2AFC forced choice d-prime",
               "tags": [
                 "Explorer"
               ]
