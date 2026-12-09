@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script src="../assets/teach.js"></script>
+    <link rel="stylesheet" href="../assets/teach.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+    <title>Probit Regression</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/probit-regression.html">
+    <meta name="description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely. With no overlap, the slope does not settle.">
+    <meta property="og:title" content="Probit Regression">
+    <meta property="og:description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely. With no overlap, the slope does not settle.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/probit-regression.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Probit Regression">
+    <meta name="twitter:description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely. With no overlap, the slope does not settle.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/probit-regression.html">
+    <!-- /site-share -->
+    <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+    <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+    <script src="../assets/stats-viz-theme.js"></script>
+    <script src="../assets/vendor-loader.js" data-libs="katex"></script>
+    <style>
+        body.demo-page { margin: 0; overflow-x: clip; }
+        .page { box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 16px 16px 40px; }
+        .page *, .page *::before, .page *::after { box-sizing: border-box; }
+        .page .katex, .page .katex * { box-sizing: content-box; }
+        .flow { display: flex; flex-direction: column; gap: 16px; }
+        .page-head.demo-header { margin: 0; }
+        .page .demo-tablist { margin: 0; }
+        .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
+        .lede, .note, .howto, .stage-note, .plug { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+        .note { margin-top: 8px; }
+        .howto, .plug { font-size: 0.92rem; }
+        .stage-note { margin: 0; }
+        .page a { color: #000000; }
+        figure { margin: 0; }
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(17rem, 21.5rem);
+            grid-template-areas: "plot side" "table table";
+            gap: 16px;
+            align-items: start;
+        }
+        .plot-card { grid-area: plot; min-width: 0; padding: 8px 8px 10px; }
+        .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        .table-card { grid-area: table; min-width: 0; padding: 12px 14px 14px; }
+        .pad { padding: 12px 14px; }
+        .plot-card svg, .bell-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
+        .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 4px 0; padding: 0; list-style: none; font-size: 0.82rem; }
+        .legend li { display: inline-flex; align-items: center; gap: 6px; }
+        .key { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
+        .key-fail { background: var(--viz-null); }
+        .key-pass { background: var(--viz-significant); }
+        .key-line { height: 0; width: 18px; border-width: 2.5px 0 0; background: transparent; }
+        .key-score { border-top-color: var(--viz-group-c); }
+        .key-curve { border-top-color: var(--viz-explained); }
+        .key-bar { border-top-color: var(--viz-reference); border-top-style: dashed; }
+        .bell-card { padding: 10px 12px 8px; }
+        .bell-cap { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 4px; font-size: 0.82rem; font-weight: bold; }
+        .bell-cap span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+        .eq { margin: 0 0 6px; font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; }
+        .eq:last-child { margin-bottom: 0; }
+        .who { margin: 0 0 4px; font-size: 0.82rem; font-weight: bold; }
+        .controls { display: flex; flex-direction: column; gap: 12px; }
+        .block { display: flex; flex-direction: column; gap: 8px; }
+        .control-label { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 0.78rem; font-weight: bold; }
+        .control-label span:last-child { font-variant-numeric: tabular-nums; }
+        .ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: 0.75rem; }
+        .controls input[type="range"] { width: 100%; margin: 4px 0 0; }
+        .product { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
+        .meter { height: 12px; border: 1px solid #000000; background: #ffffff; }
+        .meter > span { display: block; height: 100%; width: 0; background: var(--viz-explained); }
+        .meter-read { margin: 0; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+        .guess-line { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+        .guess-line.is-selected,
+        .guess-line.is-selected:hover,
+        .guess-line.is-selected:focus {
+            background: #f6f6f6;
+            box-shadow: inset 3px 0 0 #000000;
+        }
+        .gain {
+            margin: 0;
+            padding: 6px 8px;
+            font-weight: bold;
+            background: var(--viz-significant-soft);
+        }
+        .fit-line { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.4; }
+        .wide { width: 100%; white-space: normal; text-align: center; }
+        .nav-row { display: flex; gap: 8px; }
+        .nav-row .demo-btn { flex: 1 1 auto; }
+        #btn-sep:disabled,
+        #btn-sep:disabled:hover,
+        #btn-sep:disabled:focus {
+            background: #ffffff !important;
+            color: #000000 !important;
+            opacity: 0.45;
+            cursor: default;
+        }
+        .warn {
+            margin: 0;
+            padding: 8px 10px;
+            border: 1px solid var(--viz-null);
+            background: var(--viz-null-soft);
+            font-weight: bold;
+            font-size: 0.92rem;
+            line-height: 1.35;
+        }
+        .fit-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        .fit-table[data-cols="xy"] .c-z,
+        .fit-table[data-cols="xy"] .c-p,
+        .fit-table[data-cols="xy"] .c-m,
+        .fit-table[data-cols="z"] .c-p,
+        .fit-table[data-cols="z"] .c-m,
+        .fit-table[data-cols="p"] .c-m { display: none; }
+        .fit-table th { font-size: 0.75rem; text-align: left; padding: 0 8px 6px 0; }
+        .fit-table td { padding: 7px 8px 7px 0; border-top: 1px solid #000000; font-size: 0.92rem; }
+        .fit-table tbody tr { cursor: pointer; }
+        .fit-table tbody tr.is-selected,
+        .fit-table tbody tr.is-selected:hover,
+        .fit-table tbody tr.is-selected:focus,
+        .fit-table tbody tr.is-selected:focus-visible {
+            background: #f6f6f6;
+            box-shadow: inset 4px 0 0 #000000;
+        }
+        .fit-table tbody tr:hover { background: #f3f3f3; }
+        .fit-table tbody tr.is-selected:hover { background: #f6f6f6; }
+        .fit-table tbody tr:focus-visible { outline: 2px solid #000000; outline-offset: -2px; }
+        .block-title { margin: 0 0 8px; font-size: 0.95rem; }
+        [hidden] { display: none !important; }
+        @media (max-width: 860px) {
+            .workspace {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas: "plot" "side" "table";
+            }
+            .side { grid-row: auto; grid-column: auto; }
+        }
+        @media (max-width: 720px) {
+            .fit-table thead {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                border: 0;
+            }
+            .fit-table, .fit-table tbody { display: block; }
+            .fit-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 8px 0; }
+            .fit-table td { display: block; border-top: 0; padding: 2px 0; }
+            .fit-table tbody tr { border-top: 1px solid #000000; }
+            .fit-table td::before { content: attr(data-label); display: block; font-size: 0.72rem; font-weight: bold; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .meter > span { transition: none; }
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+    <div class="page">
+        <div class="demo-topbar">
+            <a class="demo-back" href="../index.html">← Project Viz</a>
+        </div>
+        <div class="flow">
+            <header class="page-head demo-header">
+                <h1>Probit Regression</h1>
+                <p class="lede" data-teach="detail">A pass or a fail is not a straight line in study hours, because that line can fall below 0 or rise above 1. This page fits a probit to four students: a linear score, the standard normal curve that turns the score into a probability, and the weights that make the four results most likely.</p>
+                <p class="note" data-teach="detail"><a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> fits a probit to yes and no, with the slope fixed by sensitivity. Here the outcome is pass or fail, and both weights are estimated.</p>
+            </header>
+
+            <div class="demo-tablist" role="tablist" aria-label="Steps">
+                <button type="button" class="demo-tab" role="tab" id="tab-setup" data-step="0" aria-selected="true" aria-controls="stage">The setup</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-guess" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Initial guess</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-prob" data-step="2" aria-selected="false" aria-controls="stage" tabindex="-1">Probability</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-like" data-step="3" aria-selected="false" aria-controls="stage" tabindex="-1">Likelihood</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-opt" data-step="4" aria-selected="false" aria-controls="stage" tabindex="-1">Optimization</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-sep" data-step="5" aria-selected="false" aria-controls="stage" tabindex="-1">Separation</button>
+            </div>
+
+            <p class="stage-note" id="stage-note" data-teach="detail"></p>
+
+            <div class="workspace" id="stage" role="tabpanel" aria-labelledby="tab-setup">
+                <figure class="demo-card plot-card" data-teach="essential">
+                    <svg id="scatter-plot" viewBox="0 0 640 372" role="img" aria-labelledby="scatter-title scatter-desc">
+                        <title id="scatter-title">Study hours and pass or fail</title>
+                        <desc id="scatter-desc"></desc>
+                    </svg>
+                    <ul class="legend">
+                        <li><i class="key key-fail"></i> Fail</li>
+                        <li><i class="key key-pass"></i> Pass</li>
+                        <li id="leg-score"><i class="key key-line key-score"></i> Score</li>
+                        <li id="leg-curve" hidden><i class="key key-line key-curve"></i> Probit</li>
+                        <li id="leg-bar" hidden><i class="key key-line key-bar"></i> Match</li>
+                    </ul>
+                </figure>
+
+                <div class="side">
+                    <figure class="demo-card bell-card" id="bell-card" hidden data-teach="essential">
+                        <figcaption class="bell-cap">
+                            <span id="bell-who">Alex</span>
+                            <span id="bell-read"></span>
+                        </figcaption>
+                        <svg id="bell-plot" viewBox="0 0 300 176" role="img" aria-labelledby="bell-title bell-desc">
+                            <title id="bell-title">Standard normal curve</title>
+                            <desc id="bell-desc"></desc>
+                        </svg>
+                    </figure>
+
+                    <div class="demo-card pad" data-teach="essential">
+                        <p class="who" id="who" hidden></p>
+                        <p class="eq" id="eq-main"></p>
+                        <p class="eq" id="eq-plug" hidden></p>
+                        <p class="eq" id="eq-phi" hidden></p>
+                        <p class="eq" id="eq-match" hidden></p>
+                    </div>
+
+                    <div class="demo-card pad controls" data-teach="essential">
+                        <div class="block" id="like-block" hidden>
+                            <p class="product" id="product"></p>
+                            <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-label="Likelihood">
+                                <span id="meter-fill"></span>
+                            </div>
+                            <p class="meter-read" id="meter-read"></p>
+                        </div>
+
+                        <div class="block" id="slider-block" hidden>
+                            <div>
+                                <label class="control-label" for="b0">Intercept β<sub>0</sub> <span id="b0-read">−1.00</span></label>
+                                <input id="b0" type="range" min="-5" max="2" step="0.01" value="-1">
+                                <div class="ends"><span>−5</span><span>2</span></div>
+                            </div>
+                            <div>
+                                <label class="control-label" for="b1">Slope β<sub>1</sub> <span id="b1-read">0.40</span></label>
+                                <input id="b1" type="range" min="-1" max="3" step="0.01" value="0.4">
+                                <div class="ends"><span>−1</span><span>3</span></div>
+                            </div>
+                            <div class="block" id="opt-extra">
+                                <div class="demo-chip-group" role="group" aria-label="Guesses">
+                                    <button type="button" class="demo-chip is-active" id="guess-1" aria-pressed="true">Guess 1</button>
+                                    <button type="button" class="demo-chip" id="guess-2" aria-pressed="false">Guess 2</button>
+                                </div>
+                                <p class="guess-line is-selected" id="g1-line"><span>Guess 1</span> <span id="g1-l"></span></p>
+                                <p class="guess-line" id="g2-line"><span>Guess 2</span> <span id="g2-l"></span></p>
+                                <p class="gain" id="gain-line"></p>
+                                <p class="fit-line" id="fit-line" hidden></p>
+                                <button type="button" class="demo-btn wide" id="btn-mle">Run MLE</button>
+                            </div>
+                        </div>
+
+                        <div class="block" id="sep-block" hidden>
+                            <button type="button" class="demo-btn wide" id="btn-swap" aria-pressed="false">Swap Ben &amp; Chloe (Create Complete Separation)</button>
+                            <button type="button" class="demo-btn wide" id="btn-sep" disabled>Try Running MLE</button>
+                            <p class="warn" id="warn" hidden role="status"></p>
+                        </div>
+
+                        <p class="howto" id="howto" data-teach="essential"></p>
+                        <div class="nav-row">
+                            <button type="button" class="demo-btn" id="btn-back" hidden>Back</button>
+                            <button type="button" class="demo-btn demo-btn-primary" id="btn-next">Next</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-card table-card" data-teach="essential">
+                    <h2 class="block-title">Student results</h2>
+                    <table class="fit-table" id="fit-table" data-cols="xy">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Study hours</th>
+                                <th>Result</th>
+                                <th class="c-z">Score z</th>
+                                <th class="c-p">P(pass)</th>
+                                <th class="c-m">Match</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+    <script>
+        /* Four students. Overlap keeps a finite maximum:
+           β0 = −1.452, β1 = 0.545, likelihood ≈ 0.1126.
+           Overlap climbs by gradient ascent on the log-likelihood.
+           With no overlap the same uphill direction keeps increasing the slope. */
+        (function () {
+            var STUDENTS = [
+                { name: "Alex", x: 1 },
+                { name: "Ben", x: 2 },
+                { name: "Chloe", x: 3 },
+                { name: "Dana", x: 5 }
+            ];
+            var OVERLAP = [0, 1, 0, 1];
+            var SEPARATED = [0, 0, 1, 1];
+            var GUESS = [{ b0: -1, b1: 0.4 }, { b0: -1.5, b1: 0.6 }];
+            var NOTES = [
+                "Four students, with study hours and a pass or a fail. The straight line is a score, and it crosses below 0 and above 1, so it is not a probability.",
+                "The opening weights are β₀ = −1.0 and β₁ = 0.4. The score is those weights applied to each student's hours.",
+                "The standard normal CDF turns a score into a probability: the area under the bell to the left of the score. Against study hours, that probability is an S-curve between 0 and 1.",
+                "A pass contributes the probability of passing. A fail contributes one minus that probability. The likelihood is the product of the four contributions.",
+                "β₀ = −1.5 and β₁ = 0.6 make these four results a little more likely than the opening weights. Overlap in study hours keeps the best weights finite.",
+                "After the swap, both fails have fewer hours than both passes. A steeper slope keeps raising the likelihood, and the slope has no finite stopping point."
+            ];
+            var HOWTO = [
+                "Fail is at 0 and pass is at 1.",
+                "Select a student for the arithmetic.",
+                "Select a student to place the bell marker.",
+                "Dashed bars run from each result to its probability.",
+                "Move β₀ and β₁. Compare the two guesses, or run the fit.",
+                "Swap Ben and Chloe, then run the fit."
+            ];
+            var WARN = "Warning: Complete separation detected — slope does not converge!";
+            var SVG = "http://www.w3.org/2000/svg";
+            var VB = { w: 640, h: 372 };
+            var BOX = { l: 56, r: 18, t: 16, b: 42 };
+            var BELL = { w: 300, h: 176, l: 40, r: 12, t: 10, b: 32 };
+            var Z0 = -3.4;
+            var Z1 = 3.4;
+
+            function erf(x) {
+                var sign = x < 0 ? -1 : 1;
+                var ax = Math.abs(x);
+                var a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+                var a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+                var t = 1 / (1 + p * ax);
+                var y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-ax * ax);
+                return sign * y;
+            }
+            function Phi(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+            function phi(z) { return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); }
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+            function ease(t) { return 1 - Math.pow(1 - t, 3); }
+            function reduceMotion() {
+                return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            }
+            function fmt(v, d) {
+                var n = Math.abs(v).toFixed(d);
+                return (v < 0 ? "−" : "") + n;
+            }
+            function fmtL(L) {
+                if (L >= 0.9995) return "1.000";
+                return L.toFixed(3);
+            }
+            function texNum(v) {
+                var n = Math.abs(v).toFixed(2);
+                return (v < 0 ? "-" : "") + n;
+            }
+
+            function outcomes() { return state.separated ? SEPARATED : OVERLAP; }
+
+            function model(b0, b1, ys) {
+                var rows = [];
+                var L = 1;
+                for (var i = 0; i < STUDENTS.length; i++) {
+                    var z = b0 + b1 * STUDENTS[i].x;
+                    var p = Phi(z);
+                    var match = ys[i] ? p : 1 - p;
+                    L *= match;
+                    rows.push({
+                        name: STUDENTS[i].name,
+                        x: STUDENTS[i].x,
+                        y: ys[i],
+                        z: z,
+                        p: p,
+                        match: match
+                    });
+                }
+                return { rows: rows, L: L };
+            }
+
+            function scoreUnit(y, z) {
+                if (z > 8) return y === 1 ? 0 : -z;
+                if (z < -8) return y === 1 ? -z : 0;
+                var p = clamp(Phi(z), 1e-12, 1 - 1e-12);
+                var s = (y - p) * phi(z) / (p * (1 - p));
+                return isFinite(s) ? s : 0;
+            }
+
+            function gradient(b0, b1, ys) {
+                var g0 = 0;
+                var g1 = 0;
+                for (var i = 0; i < STUDENTS.length; i++) {
+                    var s = scoreUnit(ys[i], b0 + b1 * STUDENTS[i].x);
+                    g0 += s;
+                    g1 += s * STUDENTS[i].x;
+                }
+                return { g0: g0, g1: g1 };
+            }
+
+            var state = {
+                step: 0,
+                b0: -1,
+                b1: 0.4,
+                separated: false,
+                snapshot: null,
+                selected: 0,
+                hover: null,
+                sliding: false,
+                running: "",
+                warned: false,
+                fitted: false
+            };
+            var anim = { introAt: 0, rollAt: 0, curveAt: 0, barsAt: 0, scaleAt: 0, scaleFrom: "score", tween: null };
+            var rafId = 0;
+            var ink = {
+                pass: statsViz.color("--viz-significant"),
+                fail: statsViz.color("--viz-null"),
+                score: statsViz.color("--viz-group-c"),
+                curve: statsViz.color("--viz-explained"),
+                bar: statsViz.color("--viz-reference"),
+                bell: statsViz.color("--viz-density"),
+                shade: statsViz.rgba("--viz-explained", 0.28),
+                guide: statsViz.rgba("--viz-reference", 0.5),
+                ring: statsViz.color("--viz-highlight")
+            };
+
+            var scatter = document.getElementById("scatter-plot");
+            var bell = document.getElementById("bell-plot");
+            var scatterDesc = document.getElementById("scatter-desc");
+            var bellDesc = document.getElementById("bell-desc");
+            var stage = document.getElementById("stage");
+            var stageNote = document.getElementById("stage-note");
+            var howto = document.getElementById("howto");
+            var table = document.getElementById("fit-table");
+            var rowBody = document.getElementById("rows");
+            var who = document.getElementById("who");
+            var eqMain = document.getElementById("eq-main");
+            var eqPlug = document.getElementById("eq-plug");
+            var eqPhi = document.getElementById("eq-phi");
+            var eqMatch = document.getElementById("eq-match");
+            var bellCard = document.getElementById("bell-card");
+            var bellWho = document.getElementById("bell-who");
+            var bellRead = document.getElementById("bell-read");
+            var likeBlock = document.getElementById("like-block");
+            var sliderBlock = document.getElementById("slider-block");
+            var sepBlock = document.getElementById("sep-block");
+            var optExtra = document.getElementById("opt-extra");
+            var product = document.getElementById("product");
+            var meter = document.getElementById("meter");
+            var meterFill = document.getElementById("meter-fill");
+            var meterRead = document.getElementById("meter-read");
+            var b0Input = document.getElementById("b0");
+            var b1Input = document.getElementById("b1");
+            var b0Read = document.getElementById("b0-read");
+            var b1Read = document.getElementById("b1-read");
+            var g1Line = document.getElementById("g1-line");
+            var g2Line = document.getElementById("g2-line");
+            var g1L = document.getElementById("g1-l");
+            var g2L = document.getElementById("g2-l");
+            var gainLine = document.getElementById("gain-line");
+            var fitLine = document.getElementById("fit-line");
+            var btnMle = document.getElementById("btn-mle");
+            var btnSwap = document.getElementById("btn-swap");
+            var btnSep = document.getElementById("btn-sep");
+            var warn = document.getElementById("warn");
+            var btnBack = document.getElementById("btn-back");
+            var btnNext = document.getElementById("btn-next");
+            var legScore = document.getElementById("leg-score");
+            var legCurve = document.getElementById("leg-curve");
+            var legBar = document.getElementById("leg-bar");
+            var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-step]"));
+
+            function svgEl(name, attrs) {
+                var node = document.createElementNS(SVG, name);
+                Object.keys(attrs || {}).forEach(function (key) {
+                    node.setAttribute(key, attrs[key]);
+                });
+                return node;
+            }
+
+            var clip = svgEl("clipPath", { id: "plot-clip" });
+            var clipRect = svgEl("rect", {});
+            clip.appendChild(clipRect);
+            var defs = svgEl("defs", {});
+            defs.appendChild(clip);
+            scatter.appendChild(defs);
+            var guides = svgEl("g", {});
+            var guide0 = svgEl("line", {});
+            var guide1 = svgEl("line", {});
+            guides.appendChild(guide0);
+            guides.appendChild(guide1);
+            scatter.appendChild(guides);
+            var axis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1.5" });
+            scatter.appendChild(axis);
+            var xTicks = svgEl("g", {});
+            var yTicks = svgEl("g", {});
+            scatter.appendChild(xTicks);
+            scatter.appendChild(yTicks);
+            var xTitle = svgEl("text", { "text-anchor": "middle", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            var yTitle = svgEl("text", { "text-anchor": "middle", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            scatter.appendChild(xTitle);
+            scatter.appendChild(yTitle);
+            var plotG = svgEl("g", { "clip-path": "url(#plot-clip)" });
+            var scoreLine = svgEl("line", { "stroke-width": "2.5" });
+            var curve = svgEl("path", { fill: "none", "stroke-width": "2.5" });
+            var scoreTag = svgEl("text", { "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", "font-weight": "bold" });
+            scoreTag.textContent = "Score";
+            plotG.appendChild(scoreLine);
+            plotG.appendChild(curve);
+            plotG.appendChild(scoreTag);
+            var bars = [];
+            var marks = [];
+            var dots = [];
+            var rings = [];
+            var labels = [];
+            STUDENTS.forEach(function (student, i) {
+                var bar = svgEl("line", { "stroke-width": "1.75", "stroke-dasharray": "5 4" });
+                var mark = svgEl("circle", { r: "4.5" });
+                var ring = svgEl("circle", { r: "11", fill: "none", "stroke-width": "2.5" });
+                var dot = svgEl("circle", { r: "7", "stroke-width": "1.5", stroke: "#000000", "data-i": String(i) });
+                var label = svgEl("text", { "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", "font-weight": "bold", fill: "#000000" });
+                label.textContent = student.name;
+                bar.style.pointerEvents = "none";
+                mark.style.pointerEvents = "none";
+                ring.style.pointerEvents = "none";
+                label.style.pointerEvents = "none";
+                dot.style.cursor = "pointer";
+                plotG.appendChild(bar);
+                plotG.appendChild(mark);
+                plotG.appendChild(ring);
+                plotG.appendChild(dot);
+                plotG.appendChild(label);
+                bars.push(bar);
+                marks.push(mark);
+                rings.push(ring);
+                dots.push(dot);
+                labels.push(label);
+                dot.addEventListener("pointerenter", function () { state.hover = i; paint(); });
+                dot.addEventListener("pointerleave", function () {
+                    if (state.hover === i) state.hover = null;
+                    paint();
+                });
+                dot.addEventListener("click", function () { state.selected = i; paint(); });
+            });
+            scatter.appendChild(plotG);
+
+            var bellShade = svgEl("path", {});
+            var bellCurve = svgEl("path", { fill: "none", "stroke-width": "2.25" });
+            var bellAxis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1.25" });
+            var bellMarker = svgEl("line", { "stroke-width": "2" });
+            var bellTickG = svgEl("g", {});
+            var bellXTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            var bellYTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            bellXTitle.textContent = "z";
+            bellYTitle.textContent = "Density";
+            bell.appendChild(bellShade);
+            bell.appendChild(bellCurve);
+            bell.appendChild(bellAxis);
+            bell.appendChild(bellMarker);
+            bell.appendChild(bellTickG);
+            bell.appendChild(bellXTitle);
+            bell.appendChild(bellYTitle);
+
+            var trs = STUDENTS.map(function (student, i) {
+                var tr = document.createElement("tr");
+                tr.tabIndex = 0;
+                tr.setAttribute("aria-selected", i === 0 ? "true" : "false");
+                ["Student", "Study hours", "Result", "Score z", "P(pass)", "Match"].forEach(function (label, c) {
+                    var td = document.createElement("td");
+                    td.setAttribute("data-label", label);
+                    if (c === 3) td.className = "c-z";
+                    if (c === 4) td.className = "c-p";
+                    if (c === 5) td.className = "c-m";
+                    if (c === 2) {
+                        var span = document.createElement("span");
+                        span.className = "result";
+                        td.appendChild(span);
+                    }
+                    tr.appendChild(td);
+                });
+                tr.addEventListener("pointerenter", function () { state.hover = i; paint(); });
+                tr.addEventListener("pointerleave", function () {
+                    if (state.hover === i) state.hover = null;
+                    paint();
+                });
+                tr.addEventListener("click", function () { state.selected = i; paint(); });
+                tr.addEventListener("keydown", function (event) {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        state.selected = i;
+                        paint();
+                    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                        event.preventDefault();
+                        var next = event.key === "ArrowDown" ? Math.min(3, i + 1) : Math.max(0, i - 1);
+                        state.selected = next;
+                        trs[next].focus();
+                        paint();
+                    }
+                });
+                rowBody.appendChild(tr);
+                return tr;
+            });
+
+            function xPix(hours) {
+                return BOX.l + (hours / 6) * (VB.w - BOX.l - BOX.r);
+            }
+            function yPix(v, lim) {
+                var t = (v - lim.lo) / (lim.hi - lim.lo);
+                return BOX.t + (1 - t) * (VB.h - BOX.t - BOX.b);
+            }
+            function zx(z) {
+                var zz = clamp(z, Z0, Z1);
+                return BELL.l + (zz - Z0) / (Z1 - Z0) * (BELL.w - BELL.l - BELL.r);
+            }
+            function zy(d) {
+                return BELL.t + (1 - d / 0.45) * (BELL.h - BELL.t - BELL.b);
+            }
+            function modeOf(step) { return step < 2 ? "score" : "prob"; }
+            function axisOf(mode) {
+                return mode === "score" ? { lo: -1.25, hi: 1.6 } : { lo: -0.04, hi: 1.08 };
+            }
+            function limits(now) {
+                var to = modeOf(state.step);
+                var from = anim.scaleFrom || to;
+                var t = 1;
+                if (anim.scaleAt && !reduceMotion()) t = ease(clamp((now - anim.scaleAt) / 380, 0, 1));
+                var a = axisOf(from);
+                var b = axisOf(to);
+                return { lo: a.lo + (b.lo - a.lo) * t, hi: a.hi + (b.hi - a.hi) * t, show: t > 0.55 ? to : from };
+            }
+            function activeIndex() {
+                return state.hover == null ? state.selected : state.hover;
+            }
+            function setTex(node, tex) {
+                if (node.getAttribute("data-tex") === tex) return;
+                node.setAttribute("data-tex", tex);
+                if (window.katex) katex.render(tex, node, { throwOnError: false });
+                else node.textContent = tex;
+            }
+            function guessIndex() {
+                for (var i = 0; i < GUESS.length; i++) {
+                    if (Math.abs(state.b0 - GUESS[i].b0) < 0.006 && Math.abs(state.b1 - GUESS[i].b1) < 0.006) return i;
+                }
+                return -1;
+            }
+            function stopRuns() {
+                state.running = "";
+                btnMle.classList.remove("demo-btn-primary");
+                btnMle.textContent = "Run MLE";
+                btnSep.classList.remove("demo-btn-primary");
+                btnSep.textContent = "Try Running MLE";
+            }
+            function leaveSeparation() {
+                if (state.snapshot) {
+                    state.b0 = state.snapshot.b0;
+                    state.b1 = state.snapshot.b1;
+                    state.snapshot = null;
+                }
+                state.separated = false;
+                state.warned = false;
+                btnSwap.classList.remove("is-active");
+                btnSwap.setAttribute("aria-pressed", "false");
+                btnSep.disabled = true;
+            }
+
+            function setStep(n) {
+                n = clamp(n, 0, 5);
+                var prev = modeOf(state.step);
+                if (state.step === 5 && n !== 5) leaveSeparation();
+                stopRuns();
+                anim.tween = null;
+                state.step = n;
+                var next = modeOf(n);
+                if (next !== prev) {
+                    anim.scaleFrom = prev;
+                    anim.scaleAt = performance.now();
+                }
+                var now = performance.now();
+                if (n === 0) anim.introAt = now;
+                if (n === 1) anim.rollAt = now;
+                if (n === 2) anim.curveAt = now;
+                if (n === 3) anim.barsAt = now;
+                tabs.forEach(function (tab, i) {
+                    var on = i === n;
+                    tab.setAttribute("aria-selected", on ? "true" : "false");
+                    tab.tabIndex = on ? 0 : -1;
+                });
+                stage.setAttribute("aria-labelledby", tabs[n].id);
+                stageNote.textContent = NOTES[n];
+                howto.textContent = HOWTO[n];
+                bellCard.hidden = n < 2;
+                likeBlock.hidden = n < 3;
+                sliderBlock.hidden = n < 4;
+                optExtra.hidden = n !== 4;
+                sepBlock.hidden = n !== 5;
+                btnBack.hidden = n === 0;
+                btnNext.hidden = n === 5;
+                legScore.hidden = n >= 2;
+                legCurve.hidden = n < 2;
+                legBar.hidden = n < 3;
+                var cols = "xy";
+                if (n === 1) cols = "z";
+                else if (n === 2) cols = "p";
+                else if (n >= 3) cols = "m";
+                table.setAttribute("data-cols", cols);
+                poke();
+            }
+
+            function ascendOnce(cap) {
+                var ys = OVERLAP;
+                var g = gradient(state.b0, state.b1, ys);
+                var mag = Math.hypot(g.g0, g.g1);
+                if (mag < 1e-4) return true;
+                var s0 = 0.25 * g.g0;
+                var s1 = 0.25 * g.g1;
+                var sm = Math.hypot(s0, s1);
+                if (sm > cap) { s0 *= cap / sm; s1 *= cap / sm; }
+                var base = model(state.b0, state.b1, ys).L;
+                var step = 1;
+                for (var k = 0; k < 8; k++) {
+                    var n0 = state.b0 + s0 * step;
+                    var n1 = state.b1 + s1 * step;
+                    if (model(n0, n1, ys).L + 1e-15 >= base) {
+                        state.b0 = n0;
+                        state.b1 = n1;
+                        return false;
+                    }
+                    step *= 0.5;
+                }
+                return true;
+            }
+
+            function sepOnce() {
+                var ys = SEPARATED;
+                var g = gradient(state.b0, state.b1, ys);
+                var mag = Math.hypot(g.g0, g.g1);
+                if (!(mag > 1e-6)) return true;
+                var speed = 0.04;
+                state.b0 += speed * g.g0 / mag;
+                state.b1 += speed * g.g1 / mag;
+                return false;
+            }
+
+            function advance(now) {
+                var live = false;
+                if (anim.tween) {
+                    var t = clamp((now - anim.tween.at) / 420, 0, 1);
+                    var e = ease(t);
+                    state.b0 = anim.tween.a0 + (anim.tween.b0 - anim.tween.a0) * e;
+                    state.b1 = anim.tween.a1 + (anim.tween.b1 - anim.tween.a1) * e;
+                    if (t >= 1) anim.tween = null;
+                    live = true;
+                }
+                if (state.running === "mle") {
+                    var gmag = Math.hypot(gradient(state.b0, state.b1, OVERLAP).g0, gradient(state.b0, state.b1, OVERLAP).g1);
+                    var reps = gmag < 0.02 ? 12 : 1;
+                    var cap = gmag < 0.02 ? 0.08 : 0.018;
+                    var done = false;
+                    if (reduceMotion()) { reps = 80; cap = 0.2; }
+                    for (var s = 0; s < reps; s++) {
+                        done = ascendOnce(cap);
+                        if (done) break;
+                    }
+                    state.b0 = clamp(state.b0, -5, 2);
+                    state.b1 = clamp(state.b1, -1, 3);
+                    if (done) {
+                        state.running = "";
+                        state.fitted = true;
+                        btnMle.classList.remove("demo-btn-primary");
+                        btnMle.textContent = "Run MLE";
+                    } else live = true;
+                }
+                if (state.running === "sep") {
+                    var repsSep = reduceMotion() ? 400 : 4;
+                    var stop = false;
+                    for (var j = 0; j < repsSep; j++) {
+                        stop = sepOnce();
+                        var Lnow = model(state.b0, state.b1, SEPARATED).L;
+                        if (state.b1 > 3) state.warned = true;
+                        if (stop || Lnow >= 0.9995 || state.b1 > 12) {
+                            state.warned = true;
+                            state.running = "";
+                            btnSep.classList.remove("demo-btn-primary");
+                            btnSep.textContent = "Try Running MLE";
+                            stop = true;
+                            break;
+                        }
+                    }
+                    if (state.running === "sep") live = true;
+                }
+                if (state.step === 0 && anim.introAt && now < anim.introAt + 800) live = true;
+                if (state.step >= 1 && anim.rollAt && now < anim.rollAt + 700) live = true;
+                if (state.step >= 2 && anim.curveAt && now < anim.curveAt + 850) live = true;
+                if (state.step >= 3 && anim.barsAt && now < anim.barsAt + 650) live = true;
+                if (anim.scaleAt && now < anim.scaleAt + 400) live = true;
+                if (anim.scaleAt && now >= anim.scaleAt + 400) {
+                    anim.scaleFrom = modeOf(state.step);
+                    anim.scaleAt = 0;
+                }
+                return live;
+            }
+
+            function paint(now) {
+                now = now || performance.now();
+                var fit = model(state.b0, state.b1, outcomes());
+                var lim = limits(now);
+                var active = activeIndex();
+                var showZ = state.step >= 1;
+                var showP = state.step >= 2;
+                var showM = state.step >= 3;
+                var roll = 1;
+                if (showZ && anim.rollAt && !reduceMotion()) roll = ease(clamp((now - anim.rollAt) / 650, 0, 1));
+                var curveT = 1;
+                if (showP && anim.curveAt && !reduceMotion()) curveT = ease(clamp((now - anim.curveAt) / 800, 0, 1));
+                var barT = 0;
+                if (showM) {
+                    barT = (!anim.barsAt || reduceMotion()) ? 1 : ease(clamp((now - anim.barsAt) / 600, 0, 1));
+                }
+
+                var innerW = VB.w - BOX.l - BOX.r;
+                var innerH = VB.h - BOX.t - BOX.b;
+                clipRect.setAttribute("x", BOX.l);
+                clipRect.setAttribute("y", BOX.t);
+                clipRect.setAttribute("width", innerW);
+                clipRect.setAttribute("height", innerH);
+                var yBase = yPix(lim.lo, lim);
+                axis.setAttribute("d", "M" + BOX.l + " " + yBase + "H" + (VB.w - BOX.r) + "M" + BOX.l + " " + BOX.t + "V" + yBase);
+                [guide0, guide1].forEach(function (line, i) {
+                    var y = yPix(i, lim);
+                    line.setAttribute("x1", BOX.l);
+                    line.setAttribute("x2", VB.w - BOX.r);
+                    line.setAttribute("y1", y);
+                    line.setAttribute("y2", y);
+                    line.setAttribute("stroke", ink.guide);
+                });
+                xTitle.textContent = "Study hours";
+                xTitle.setAttribute("x", BOX.l + innerW / 2);
+                xTitle.setAttribute("y", VB.h - 8);
+                yTitle.textContent = lim.show === "score" ? "Outcome" : "P(pass)";
+                yTitle.setAttribute("x", "0");
+                yTitle.setAttribute("y", "0");
+                yTitle.setAttribute("transform", "translate(15," + (BOX.t + innerH / 2) + ") rotate(-90)");
+                fillTicks(xTicks, [0, 1, 2, 3, 4, 5, 6], function (v) {
+                    return { x: xPix(v), y: yBase, label: String(v), anchor: "middle", dx: 0, dy: 16, axis: "x" };
+                });
+                var yTickVals = lim.show === "score" ? [-1, 0, 1] : [0, 0.5, 1];
+                fillTicks(yTicks, yTickVals, function (v) {
+                    return { x: BOX.l, y: yPix(v, lim), label: fmt(v, v % 1 ? 1 : 0), anchor: "end", dx: -8, dy: 4, axis: "y" };
+                });
+
+                var onScore = state.step < 2;
+                scoreLine.setAttribute("stroke", ink.score);
+                scoreLine.setAttribute("x1", xPix(0));
+                scoreLine.setAttribute("x2", xPix(6));
+                scoreLine.setAttribute("y1", yPix(state.b0, lim));
+                scoreLine.setAttribute("y2", yPix(state.b0 + 6 * state.b1, lim));
+                scoreLine.style.display = onScore ? "" : "none";
+                scoreTag.setAttribute("fill", ink.score);
+                scoreTag.setAttribute("x", xPix(4.15));
+                scoreTag.setAttribute("y", yPix(state.b0 + state.b1 * 4.15, lim) - 8);
+                scoreTag.style.display = onScore ? "" : "none";
+
+                var d = "";
+                for (var k = 0; k <= 120; k++) {
+                    var hours = 6 * k / 120;
+                    var pz = Phi(state.b0 + state.b1 * hours);
+                    d += (k ? "L" : "M") + xPix(hours).toFixed(1) + " " + yPix(pz, lim).toFixed(1);
+                }
+                curve.setAttribute("d", d);
+                curve.setAttribute("stroke", ink.curve);
+                curve.style.display = showP ? "" : "none";
+                if (showP && curveT < 1) {
+                    var len = curve.getTotalLength();
+                    curve.style.strokeDasharray = String(len);
+                    curve.style.strokeDashoffset = String(len * (1 - curveT));
+                } else {
+                    curve.style.strokeDasharray = "";
+                    curve.style.strokeDashoffset = "";
+                }
+
+                fit.rows.forEach(function (row, i) {
+                    var e = 1;
+                    if (state.step === 0 && anim.introAt && !reduceMotion()) {
+                        e = ease(clamp((now - anim.introAt - i * 100) / 450, 0, 1));
+                    }
+                    var cx = xPix(row.x);
+                    var cy = yPix(row.y, lim);
+                    var x0 = xPix(0) - 24;
+                    var dotX = x0 + (cx - x0) * e;
+                    dots[i].setAttribute("cx", dotX);
+                    dots[i].setAttribute("cy", cy);
+                    dots[i].setAttribute("fill", row.y ? ink.pass : ink.fail);
+                    dots[i].setAttribute("opacity", String(0.2 + 0.8 * e));
+                    var on = i === active;
+                    rings[i].setAttribute("cx", dotX);
+                    rings[i].setAttribute("cy", cy);
+                    rings[i].setAttribute("stroke", ink.ring);
+                    rings[i].style.display = on && e > 0.8 ? "" : "none";
+                    labels[i].setAttribute("text-anchor", "middle");
+                    labels[i].setAttribute("x", cx);
+                    labels[i].setAttribute("y", row.y ? cy + 20 : cy - 16);
+                    labels[i].setAttribute("opacity", String(e));
+                    var showMark = showP && (curveT >= row.x / 6 || curveT === 1);
+                    marks[i].style.display = showMark ? "" : "none";
+                    marks[i].setAttribute("cx", cx);
+                    marks[i].setAttribute("cy", yPix(row.p, lim));
+                    marks[i].setAttribute("fill", ink.curve);
+                    marks[i].setAttribute("stroke", "#000000");
+                    var y0 = yPix(row.y, lim);
+                    var y1 = yPix(row.p, lim);
+                    bars[i].style.display = showM ? "" : "none";
+                    bars[i].setAttribute("stroke", ink.bar);
+                    bars[i].setAttribute("x1", cx);
+                    bars[i].setAttribute("x2", cx);
+                    bars[i].setAttribute("y1", y0);
+                    bars[i].setAttribute("y2", y0 + (y1 - y0) * barT);
+
+                    var cells = trs[i].children;
+                    cells[0].textContent = row.name;
+                    cells[1].textContent = String(row.x);
+                    var result = cells[2].querySelector(".result");
+                    result.textContent = row.y ? "Pass" : "Fail";
+                    result.className = "result " + (row.y ? "viz-ink-significant" : "viz-ink-null");
+                    cells[3].textContent = fmt(row.z * roll, 2);
+                    cells[4].textContent = fmt(row.p, 3);
+                    cells[5].textContent = fmt(row.match, 3);
+                    trs[i].classList.toggle("is-selected", i === state.selected);
+                    trs[i].setAttribute("aria-selected", i === state.selected ? "true" : "false");
+                });
+
+                scatterDesc.textContent = "Study hours against fail at 0 and pass at 1. " +
+                    (showP ? "The curve is P(pass)." : "The straight line is the score.");
+
+                var row = fit.rows[active];
+                who.hidden = state.step < 1;
+                who.textContent = row.name;
+                setTex(eqMain, "z = \\beta_0 + \\beta_1 X");
+                eqPlug.hidden = state.step < 1;
+                if (state.step >= 1) {
+                    var head = texNum(state.b0);
+                    var slope = (state.b1 < 0 ? "- " : "+ ") + texNum(Math.abs(state.b1));
+                    setTex(eqPlug, head + " " + slope + " \\times " + row.x + " = " + texNum(row.z));
+                }
+                eqPhi.hidden = state.step < 2;
+                eqMatch.hidden = state.step < 3 || !!row.y;
+                if (state.step >= 2) setTex(eqPhi, "P(\\mathrm{pass}) = \\Phi(z) = " + row.p.toFixed(3));
+                if (state.step >= 3 && !row.y) setTex(eqMatch, "1 - \\Phi(z) = " + row.match.toFixed(3));
+
+                if (state.step >= 2) {
+                    bellWho.textContent = row.name;
+                    bellRead.textContent = "z = " + fmt(row.z, 2) + ", P(pass) = " + fmt(row.p, 3);
+                    bellDesc.textContent = "Area to the left of z = " + fmt(row.z, 2) + " is P(pass) = " + fmt(row.p, 3) + ".";
+                    drawBell(row.z);
+                }
+
+                if (state.step >= 3) {
+                    var factors = fit.rows.map(function (item) { return fmt(item.match, 3); }).join(" × ");
+                    product.textContent = factors + " = " + fmtL(fit.L);
+                    var width = Math.max(0, Math.min(1, fit.L)) * 100;
+                    meterFill.style.width = width + "%";
+                    meter.setAttribute("aria-valuenow", fmtL(fit.L));
+                    meterRead.textContent = "Likelihood " + fmtL(fit.L);
+                }
+
+                b0Read.textContent = fmt(state.b0, 2);
+                b1Read.textContent = fmt(state.b1, 2);
+                if (!state.sliding) {
+                    b0Input.value = String(clamp(state.b0, -5, 2));
+                    b1Input.value = String(clamp(state.b1, -1, 3));
+                }
+                b0Input.setAttribute("aria-valuetext", fmt(state.b0, 2));
+                b1Input.setAttribute("aria-valuetext", fmt(state.b1, 2));
+
+                var fixed1 = model(GUESS[0].b0, GUESS[0].b1, OVERLAP);
+                var fixed2 = model(GUESS[1].b0, GUESS[1].b1, OVERLAP);
+                g1L.textContent = fmtL(fixed1.L);
+                g2L.textContent = fmtL(fixed2.L);
+                gainLine.textContent = "Guess 2 is higher by " + (fixed2.L - fixed1.L).toFixed(3) + ".";
+                var which = guessIndex();
+                document.getElementById("guess-1").classList.toggle("is-active", which === 0);
+                document.getElementById("guess-1").setAttribute("aria-pressed", which === 0 ? "true" : "false");
+                document.getElementById("guess-2").classList.toggle("is-active", which === 1);
+                document.getElementById("guess-2").setAttribute("aria-pressed", which === 1 ? "true" : "false");
+                g1Line.classList.toggle("is-selected", which === 0);
+                g2Line.classList.toggle("is-selected", which === 1);
+                if (state.fitted && state.step === 4 && !state.separated && state.running !== "mle") {
+                    fitLine.hidden = false;
+                    fitLine.textContent = "Highest for these four students: β₀ = " + fmt(state.b0, 3) +
+                        ", β₁ = " + fmt(state.b1, 3) + ", likelihood " + fmtL(fit.L) + ".";
+                } else {
+                    fitLine.hidden = true;
+                }
+
+                warn.hidden = !(state.step === 5 && state.warned);
+                warn.textContent = WARN;
+                btnSep.disabled = !state.separated && state.running !== "sep";
+            }
+
+            function fillTicks(group, values, place) {
+                while (group.firstChild) group.removeChild(group.firstChild);
+                values.forEach(function (v) {
+                    var at = place(v);
+                    var tick = svgEl("line", {
+                        x1: at.x, x2: at.x + (at.axis === "y" ? -6 : 0),
+                        y1: at.y, y2: at.y + (at.axis === "x" ? 6 : 0),
+                        stroke: "#000000", "stroke-width": "1.25"
+                    });
+                    var text = svgEl("text", {
+                        x: at.x + at.dx, y: at.y + at.dy,
+                        "text-anchor": at.anchor,
+                        "font-size": "12",
+                        "font-family": "Arial, Helvetica, sans-serif",
+                        fill: "#000000"
+                    });
+                    text.textContent = at.label;
+                    group.appendChild(tick);
+                    group.appendChild(text);
+                });
+            }
+
+            function drawBell(z) {
+                var zLo = -3.4;
+                var zHi = 3.4;
+                if (z < -3) zLo = Math.max(-6, Math.floor(z - 0.4));
+                if (z > 3) zHi = Math.min(6, Math.ceil(z + 0.4));
+                function zxLocal(zz) {
+                    return BELL.l + (clamp(zz, zLo, zHi) - zLo) / (zHi - zLo) * (BELL.w - BELL.l - BELL.r);
+                }
+                var base = zy(0);
+                var path = "";
+                for (var i = 0; i <= 80; i++) {
+                    var zz = zLo + (zHi - zLo) * i / 80;
+                    path += (i ? "L" : "M") + zxLocal(zz).toFixed(1) + " " + zy(phi(zz)).toFixed(1);
+                }
+                bellCurve.setAttribute("d", path);
+                bellCurve.setAttribute("stroke", ink.bell);
+                var zc = clamp(z, zLo, zHi);
+                var shade = "M" + zxLocal(zLo).toFixed(1) + " " + base.toFixed(1);
+                for (var t = 0; t <= 48; t++) {
+                    var zs = zLo + (zc - zLo) * t / 48;
+                    shade += "L" + zxLocal(zs).toFixed(1) + " " + zy(phi(zs)).toFixed(1);
+                }
+                shade += "L" + zxLocal(zc).toFixed(1) + " " + base.toFixed(1) + "Z";
+                bellShade.setAttribute("d", shade);
+                bellShade.setAttribute("fill", ink.shade);
+                var mx = zxLocal(zc);
+                var yCurve = zy(phi(zc));
+                bellMarker.setAttribute("x1", mx);
+                bellMarker.setAttribute("x2", mx);
+                bellMarker.setAttribute("y1", base);
+                bellMarker.setAttribute("y2", Math.min(yCurve, base - 28));
+                bellMarker.setAttribute("stroke", "#000000");
+                var left = BELL.l;
+                var right = BELL.w - BELL.r;
+                bellAxis.setAttribute("d", "M" + left + " " + base + "H" + right + "M" + left + " " + BELL.t + "V" + base);
+                while (bellTickG.firstChild) bellTickG.removeChild(bellTickG.firstChild);
+                var ticks = [];
+                var tickStep = (zHi - zLo) > 8 ? 2 : 1;
+                for (var tick = Math.ceil(zLo); tick <= Math.floor(zHi); tick += tickStep) ticks.push(tick);
+                ticks.forEach(function (tick) {
+                    var x = zxLocal(tick);
+                    bellTickG.appendChild(svgEl("line", { x1: x, x2: x, y1: base, y2: base + 5, stroke: "#000000" }));
+                    var label = svgEl("text", {
+                        x: x, y: base + 16, "text-anchor": "middle", "font-size": "11",
+                        "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
+                    });
+                    label.textContent = fmt(tick, 0);
+                    bellTickG.appendChild(label);
+                });
+                [0, 0.4].forEach(function (tick) {
+                    var y = zy(tick);
+                    bellTickG.appendChild(svgEl("line", { x1: left, x2: left - 5, y1: y, y2: y, stroke: "#000000" }));
+                    var label = svgEl("text", {
+                        x: left - 7, y: y + 4, "text-anchor": "end", "font-size": "11",
+                        "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
+                    });
+                    label.textContent = tick.toFixed(1);
+                    bellTickG.appendChild(label);
+                });
+                bellXTitle.setAttribute("x", (left + right) / 2);
+                bellXTitle.setAttribute("y", BELL.h - 4);
+                bellYTitle.setAttribute("x", "0");
+                bellYTitle.setAttribute("y", "0");
+                bellYTitle.setAttribute("transform", "translate(13," + (BELL.t + (base - BELL.t) / 2) + ") rotate(-90)");
+            }
+
+            function poke() {
+                if (!rafId) rafId = requestAnimationFrame(frame);
+            }
+            function frame(now) {
+                rafId = 0;
+                var live = false;
+                try {
+                    live = advance(now);
+                    paint(now);
+                } catch (err) {
+                    console.error(err);
+                }
+                if (live) rafId = requestAnimationFrame(frame);
+            }
+
+            function playGuess(index) {
+                stopRuns();
+                state.fitted = false;
+                var target = GUESS[index];
+                if (reduceMotion()) {
+                    state.b0 = target.b0;
+                    state.b1 = target.b1;
+                    anim.tween = null;
+                    paint();
+                    return;
+                }
+                anim.tween = { a0: state.b0, a1: state.b1, b0: target.b0, b1: target.b1, at: performance.now() };
+                poke();
+            }
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener("click", function () { setStep(Number(tab.getAttribute("data-step"))); });
+                tab.addEventListener("keydown", function (event) {
+                    var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+                    if (keys.indexOf(event.key) === -1) return;
+                    event.preventDefault();
+                    var index = tabs.indexOf(tab);
+                    if (event.key === "Home") index = 0;
+                    else if (event.key === "End") index = tabs.length - 1;
+                    else if (event.key === "ArrowRight") index = (index + 1) % tabs.length;
+                    else index = (index - 1 + tabs.length) % tabs.length;
+                    tabs[index].focus();
+                    setStep(index);
+                });
+            });
+            btnNext.addEventListener("click", function () { setStep(state.step + 1); });
+            btnBack.addEventListener("click", function () { setStep(state.step - 1); });
+            document.getElementById("guess-1").addEventListener("click", function () { playGuess(0); });
+            document.getElementById("guess-2").addEventListener("click", function () { playGuess(1); });
+
+            function onSlide() {
+                stopRuns();
+                anim.tween = null;
+                state.fitted = false;
+                state.b0 = Number(b0Input.value);
+                state.b1 = Number(b1Input.value);
+                paint();
+            }
+            [b0Input, b1Input].forEach(function (input) {
+                input.addEventListener("pointerdown", function () { state.sliding = true; stopRuns(); });
+                input.addEventListener("pointerup", function () { state.sliding = false; });
+                input.addEventListener("pointercancel", function () { state.sliding = false; });
+                input.addEventListener("input", onSlide);
+            });
+
+            btnMle.addEventListener("click", function () {
+                if (state.running === "mle") { stopRuns(); return; }
+                stopRuns();
+                anim.tween = null;
+                state.fitted = false;
+                state.running = "mle";
+                btnMle.classList.add("demo-btn-primary");
+                btnMle.textContent = "Stop";
+                poke();
+            });
+
+            btnSwap.addEventListener("click", function () {
+                stopRuns();
+                if (!state.separated) {
+                    state.snapshot = { b0: state.b0, b1: state.b1 };
+                    state.separated = true;
+                    btnSwap.classList.add("is-active");
+                    btnSwap.setAttribute("aria-pressed", "true");
+                    btnSep.disabled = false;
+                } else {
+                    leaveSeparation();
+                }
+                state.warned = false;
+                paint();
+            });
+
+            btnSep.addEventListener("click", function () {
+                if (state.running === "sep") { stopRuns(); paint(); return; }
+                if (!state.separated) return;
+                state.warned = false;
+                state.running = "sep";
+                btnSep.disabled = false;
+                btnSep.classList.add("demo-btn-primary");
+                btnSep.textContent = "Stop";
+                poke();
+            });
+
+            var g1 = model(-1, 0.4, OVERLAP);
+            var g2 = model(-1.5, 0.6, OVERLAP);
+            window.__probit = {
+                state: state,
+                model: model,
+                setStep: setStep,
+                Phi: Phi,
+                phi: phi,
+                guessLikelihood: [g1.L, g2.L]
+            };
+
+            anim.introAt = performance.now();
+            setStep(0);
+        })();
+    </script>
+</body>
+</html>

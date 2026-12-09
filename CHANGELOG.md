@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Probit Regression (`statistics/probit-regression.html`) is in the catalog under Statistical power, after Signal Detection Theory as Probit Regression. Six steps take four students from a linear score through the standard normal CDF and the likelihood to the maximum for the overlapping results, then show that complete separation sends the slope off without a finite maximum. The citation version is unchanged.
+
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) is in the catalog under Statistical power, after Receiver Operating Characteristic (ROC) Curves and Decisions. Two section tabs show the yes/no model as a probit and a 200-trial two-shift watch fit in closed form. The citation version is unchanged.
 
 - Book view and the draft PDF group Chapters 1–5 under Part 1, Statistics, and add Part 2, Psychostatistics. Chapter 6, Cognitive models, is a placeholder in that second part: the chapter title, and a line that says learning goals, sections, and demonstrations have not been added. Chapters 1–5 keep their numbers and their text. The Statistics heading is the line above the Chapter 1 title, and each part also opens its own page in the draft PDF. Statistics is a working name. The citation version is unchanged.
