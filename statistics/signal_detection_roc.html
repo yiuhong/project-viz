@@ -37,15 +37,20 @@
         .section-page { display: flex; flex-direction: column; gap: 16px; }
         .section-page[hidden] { display: none !important; }
         .pad { padding: 16px; min-width: 0; }
-        .stage { display: grid; gap: 16px; align-items: stretch; }
-        .stage-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(17rem, 22rem); }
-        .stage-pair > .figures { display: contents; }
-        .stage-single { grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 22rem); }
+        .stage { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
         .stage > *, .figures > *, .plot, .plot canvas, .controls { min-width: 0; max-width: 100%; }
-        .controls { display: flex; flex-direction: column; gap: 12px; }
+        .figures { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+        .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; align-items: start; }
+        .controls > .span-all { grid-column: 1 / -1; }
+        .controls > .span-2 { grid-column: span 2; }
+        .slider-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+        .slider-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .settings-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
+        .settings-split > div { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
         .plot { display: flex; flex-direction: column; position: relative; width: 100%; margin: 0; background: #ffffff; touch-action: pan-y; }
-        .plot canvas { display: block; width: 100%; flex: 1 1 auto; min-height: 260px; height: 260px; background: #ffffff; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-        .plot figcaption { flex: 0 0 auto; margin: 0; padding: 8px 10px 0; min-height: 2.6rem; font-size: 0.78rem; font-weight: bold; line-height: 1.3; }
+        .plot canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; background: #ffffff; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+        .stage-single .plot canvas { aspect-ratio: 2.2 / 1; }
+        .plot figcaption { flex: 0 0 auto; margin: 0; padding: 8px 10px 4px; min-height: 2.4rem; font-size: 0.78rem; font-weight: bold; line-height: 1.3; }
         .control-label { display: block; margin: 0 0 4px; font-size: 0.78rem; font-weight: bold; }
         .slider-line, .ends { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
         .ends { margin-top: 2px; font-size: 0.78rem; }
@@ -57,7 +62,7 @@
         .legend { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 0.82rem; }
         .legend li { display: flex; align-items: flex-start; gap: 6px; }
         .swatch { width: 12px; height: 12px; margin-top: 3px; border: 1px solid #000000; flex: 0 0 auto; }
-        .pay { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .pay { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
         .pay label { display: block; font-size: 0.75rem; font-weight: bold; }
         .pay-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
         .pay-row input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; }
@@ -74,10 +79,11 @@
         .refs p { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.45; }
         .refs p:last-child { margin-bottom: 0; }
         @media (max-width: 900px) {
-            .stage-pair, .stage-single { grid-template-columns: minmax(0, 1fr); }
-            .stage .controls { order: -1; }
-            .plot { height: auto; }
-            .plot canvas { flex: 0 0 auto; height: 240px; min-height: 0; }
+            .figures { grid-template-columns: minmax(0, 1fr); }
+            .stage .controls { order: -1; display: flex; flex-direction: column; }
+            .slider-grid, .slider-grid-2, .settings-split { grid-template-columns: minmax(0, 1fr); }
+            .pay { grid-template-columns: 1fr 1fr; }
+            .plot canvas, .stage-single .plot canvas { aspect-ratio: auto; height: 240px; }
             .readout { grid-template-columns: 1fr 1fr; }
         }
     </style>
@@ -113,17 +119,18 @@
                     </figure>
                 </div>
                 <div class="controls demo-card pad" data-teach="essential">
-                    <p class="howto" data-teach="essential">Drag either figure. One criterion is one point on the curve. The two watch points use the log-linear rates.</p>
-                    <div class="actions">
+                    <p class="howto span-all" data-teach="essential">Drag either figure. One criterion is one point on the curve. The two watch points use the log-linear rates.</p>
+                    <div class="actions span-all">
                         <button type="button" class="demo-btn" id="btn-sweep">Play sweep</button>
                         <button type="button" class="demo-btn" id="btn-fit">Fit curve to these watches</button>
                         <button type="button" class="demo-btn demo-btn-primary" id="btn-reset-roc">Reset</button>
                     </div>
-                    <dl class="readout">
+                    <dl class="readout span-all">
                         <div><dt>Hit rate</dt><dd class="viz-ink-significant" id="roc-hr">78.8%</dd></div>
                         <div><dt>False-alarm rate</dt><dd class="viz-ink-null" id="roc-far">21.2%</dd></div>
                         <div><dt>Area under the curve</dt><dd id="roc-auc">0.871</dd></div>
                     </dl>
+                    <div class="slider-grid span-all">
                     <div>
                         <div class="slider-line"><label class="control-label" for="slider-roc-d">Sensitivity d′</label><strong id="val-roc-d">1.60</strong></div>
                         <input id="slider-roc-d" type="range" min="0" max="3.8" step="0.05" value="1.6">
@@ -139,15 +146,20 @@
                         <input id="slider-sigma" type="range" min="0.5" max="2" step="0.05" value="1">
                         <div class="ends"><span>0.50</span><span>2.00</span></div>
                     </div>
+                    </div>
+                    <div class="settings-split span-all">
+                    <div>
                     <div class="chip-row" role="group" aria-label="Curves to show">
                         <button type="button" class="demo-chip is-active" id="chip-auc" aria-pressed="true">Shade area</button>
                         <button type="button" class="demo-chip is-active" id="chip-1942" aria-pressed="true">d′ = 0.8</button>
                         <button type="button" class="demo-chip is-active" id="chip-1954" aria-pressed="true">d′ = 2.2</button>
                         <button type="button" class="demo-chip is-active" id="chip-chance" aria-pressed="true">Chance</button>
                     </div>
-                    <ul class="legend" id="shift-legend"></ul>
                     <button type="button" class="demo-btn" id="btn-sample">Use sample watches</button>
-                    <p class="note" data-teach="detail">The slope of a z-score ROC is the noise spread divided by the signal spread, so unequal variance bends the curve in probability space. Area under the equal-variance curve is the two-alternative percent correct (Stanislaw &amp; Todorov, 1999).</p>
+                    </div>
+                    <ul class="legend" id="shift-legend"></ul>
+                    </div>
+                    <p class="note span-all" data-teach="detail">The slope of a z-score ROC is the noise spread divided by the signal spread, so unequal variance bends the curve in probability space. Area under the equal-variance curve is the two-alternative percent correct (Stanislaw &amp; Todorov, 1999).</p>
                 </div>
             </div>
         </section>
@@ -165,13 +177,14 @@
                     </figure>
                 </div>
                 <div class="controls demo-card pad" data-teach="essential">
-                    <p class="howto" data-teach="essential">The cutoff maximises expected value. A rarer signal, or a costlier false alarm, moves it toward no.</p>
-                    <div class="chip-row" role="group" aria-label="Payoff scenario">
+                    <p class="howto span-all" data-teach="essential">The cutoff maximises expected value. A rarer signal, or a costlier false alarm, moves it toward no.</p>
+                    <div class="chip-row span-all" role="group" aria-label="Payoff scenario">
                         <button type="button" class="demo-chip" data-scenario="balanced">Balanced</button>
                         <button type="button" class="demo-chip" data-scenario="raid">Air raid</button>
                         <button type="button" class="demo-chip" data-scenario="ration">Fuel rationing</button>
                         <button type="button" class="demo-chip" data-scenario="rare">Rare threat</button>
                     </div>
+                    <div class="slider-grid slider-grid-2 span-all">
                     <div>
                         <div class="slider-line"><label class="control-label" for="slider-base">Signal base rate</label><strong id="val-base">50%</strong></div>
                         <input id="slider-base" type="range" min="5" max="95" step="1" value="50">
@@ -181,7 +194,8 @@
                         <div class="slider-line"><label class="control-label" for="slider-opt-d">Sensitivity d′</label><strong id="val-opt-d">1.60</strong></div>
                         <input id="slider-opt-d" type="range" min="0.4" max="3.5" step="0.05" value="1.6">
                     </div>
-                    <div class="pay" aria-label="Payoff matrix">
+                    </div>
+                    <div class="pay span-all" aria-label="Payoff matrix">
                         <div>
                             <label for="num-hit">Value of a hit</label>
                             <div class="pay-row"><input id="rng-hit" type="range" min="0" max="500" step="10" value="100" aria-label="Hit value"><input id="num-hit" type="number" value="100" step="10"></div>
@@ -227,7 +241,7 @@
                     <canvas id="afc-canvas" aria-label="Yes/no densities or the 2AFC difference distribution."></canvas>
                 </figure>
                 <div class="controls demo-card pad" data-teach="essential">
-                    <p class="howto" data-teach="essential">Yes/no compares one sample with c. Two-alternative forced choice shows one signal and one noise sample and picks the larger. That comparison has no criterion.</p>
+                    <p class="howto span-all" data-teach="essential">Yes/no compares one sample with c. Two-alternative forced choice shows one signal and one noise sample and picks the larger. That comparison has no criterion.</p>
                     <div class="chip-row" role="group" aria-label="Task">
                         <button type="button" class="demo-chip is-active" data-afc="yesno" aria-pressed="true">Yes/no</button>
                         <button type="button" class="demo-chip" data-afc="2afc" aria-pressed="false">2AFC</button>
@@ -241,20 +255,20 @@
                         <input id="slider-afc-c" type="range" min="-1.8" max="1.8" step="0.05" value="0.6">
                         <div class="ends"><span>Moves yes/no only</span><span>2AFC stays put</span></div>
                     </div>
-                    <dl class="readout">
+                    <dl class="readout span-all">
                         <div><dt>Yes/no percent correct</dt><dd id="yn-acc">73.8%</dd></div>
                         <div><dt>Unbiased yes/no</dt><dd id="yn-max">75.8%</dd></div>
                         <div><dt>2AFC percent correct</dt><dd id="afc-acc">83.9%</dd></div>
                     </dl>
-                    <p class="plug" id="afc-eq"></p>
+                    <p class="plug span-2" id="afc-eq"></p>
                     <p class="howto" data-teach="essential">2AFC percent correct is Φ(d′ / √2), the area under the equal-variance ROC. Effective sensitivity is √2 · d′.</p>
                     <button type="button" class="demo-btn" id="btn-sim">Simulate 1,000 trials</button>
-                    <div class="bars" aria-label="Monte Carlo percent correct">
+                    <div class="bars span-2" aria-label="Monte Carlo percent correct">
                         <div class="bar-row"><span>Yes/no</span><div class="bar"><span class="viz-bg-group-c" id="sim-yn-bar"></span></div><span id="sim-yn">—</span></div>
                         <div class="bar-row"><span>2AFC</span><div class="bar"><span class="viz-bg-significant" id="sim-afc-bar"></span></div><span id="sim-afc">—</span></div>
                     </div>
-                    <p class="note" id="sim-note" data-teach="detail"></p>
-                    <p class="note" data-teach="detail">The difference of a signal draw and a noise draw is normal with mean d′ and standard deviation √2, because the variances add. The chance it is positive does not use the yes/no criterion, and it matches the area under the ROC (Stanislaw &amp; Todorov, 1999).</p>
+                    <p class="note span-all" id="sim-note" data-teach="detail"></p>
+                    <p class="note span-all" data-teach="detail">The difference of a signal draw and a noise draw is normal with mean d′ and standard deviation √2, because the variances add. The chance it is positive does not use the yes/no criterion, and it matches the area under the ROC (Stanislaw &amp; Todorov, 1999).</p>
                 </div>
             </div>
         </section>
