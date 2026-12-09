@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+<script src="../assets/teach.js"></script>
+<link rel="stylesheet" href="../assets/teach.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>From Raw Data to Matrices</title>
@@ -17,6 +20,8 @@
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/regression-data-to-matrices.html">
     <!-- /site-share -->
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/stats-demo-theme.css">
+<link rel="stylesheet" href="../assets/site-oer-footer.css">
 <style>
   :root {
     --bg: #f8fafc;
@@ -45,6 +50,10 @@
   button { font-family: inherit; }
 
   /* ---------- Header ---------- */
+  .demo-topbar {
+    max-width: 1320px; margin-left: auto; margin-right: auto;
+    padding: 16px 24px 0;
+  }
   .top {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
     max-width: 1320px; margin: 0 auto; padding: 22px 24px 6px;
@@ -345,6 +354,7 @@
     .table-card .tbl-side { grid-column: 1; grid-row: auto; border-left: none; border-top: 3px solid var(--x-mid); padding: 8px 0 0; }
   }
   @media (max-width: 560px) {
+    .demo-topbar { padding: 12px 14px 0; }
     .top { flex-direction: column; padding: 16px 14px 4px; }
     .top h1 { font-size: 22px; }
     .legend { padding: 0 14px; }
@@ -366,6 +376,10 @@
 </style>
 </head>
 <body>
+
+<div class="demo-topbar">
+  <a class="demo-back" href="../index.html">← Project Viz</a>
+</div>
 
 <header class="top">
   <div>
@@ -1302,5 +1316,7 @@
   };
 })();
 </script>
+<script src="../assets/site-meta.js"></script>
+<script src="../assets/site-oer-footer.js"></script>
 </body>
 </html>
