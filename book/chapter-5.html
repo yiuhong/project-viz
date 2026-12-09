@@ -169,7 +169,7 @@
 <h3>Kolmogorov–Smirnov Test</h3>
 <p class="book-subhead">The largest vertical gap</p>
 <p class="book-label">Why</p>
-<p>The ratio on the previous step can fail when the family still has a shape parameter, so one reference line is not a test of every curve you might name. You may want to know whether a group’s IQ scores came from a normal curve with a known mean of 100 and a known SD of 15, or whether two samples came from the same distribution. The Kolmogorov–Smirnov test is used for those questions. It compares the sample’s step curve with a reference, or one sample’s step curve with the other’s. A mismatch anywhere along the range can then show up.</p>
+<p>The gap between whole curves, without cutting the scores into bins, is still open. You may want to know whether a group’s IQ scores came from a normal curve with a known mean of 100 and a known SD of 15, or whether two samples came from the same distribution. The Kolmogorov–Smirnov test is used for those questions. It compares the sample’s step curve with a reference, or one sample’s step curve with the other’s. A mismatch anywhere along the range can then show up.</p>
 <p class="book-label">How</p>
 <p>The Kolmogorov–Smirnov test takes D as the largest vertical gap between a sample’s step curve and the curve it is compared with. For one sample the step curve jumps at each score, once the scores are lined up from smallest to largest. At the i-th score the height before the jump is (i−1)/n, and the height after the jump is i/n. The two gaps are $|F(x_{(i)}) - (i-1)/n|$ and $|i/n - F(x_{(i)})|$. D is the single largest of those absolute gaps across every score, and the sign is dropped. On a uniform curve from 0 to 1, F(x) equals x. That equality is a property of that curve, not of F() in general.</p>
 <p>Take the IQ scores of a selected group and a normal curve with a known mean of 100 and a known SD of 15. That normal curve is a stated reference, not a curve fitted from the same scores. Once the scores are lined up from smallest to largest, each score has a height on the sample’s step curve and a height on that normal curve. If even one of those heights is far from the other — a sample percentile quite different from the theoretical value at that score — then D is large. The whole step curve then differs from the reference curve, which is a sign that the scores did not come from that distribution.</p>
@@ -428,6 +428,7 @@
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
 <p>You can now treat a straight Q–Q line as a ratio, and you can say when that ratio is not a test of a whole family. You can read fit without bins, as the largest vertical gap between step curves, and you can say when a small sample, a heavy tail, or a reference fitted from the same scores changes what that gap means. The same sample can also be read by a chi-square on bins, and the three readings need not agree. An F test, in the ordinary reading, wants residuals roughly normal, groups of similar spread, and observations independent of one another. A difference in spread can itself be turned into an F, on the distances from a group center.</p>
+<p>The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
 <h2 id="references" data-book-section>References</h2>
