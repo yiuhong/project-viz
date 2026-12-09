@@ -127,6 +127,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Right-skewed sample on Shapiro–Wilk on the Q–Q Plot stays a standardized exponential, and the draw is one whose upper end bends away from the fitted line. Figure 5.1.1 panel (b) uses that draw.
 - Section 5.2, Conditions for an F, has a ten-question self-test. The question on the usual conditions for an F leaves the Chapter 3 ANOVA self-test, which keeps its other nine. The Wilcoxon–Mann–Whitney How writes U as that group’s rank sum minus the triangular number of its size, matching the Key points formula. The shared citation stays 0.1.14.
 - Book view and the draft PDF move the assumption tests into Chapter 5, after Chapter 4. Section 5.1, Normality and fit, holds Shapiro–Wilk on the Q–Q Plot, Shapiro–Wilk: Extensions and Limitations, and the Kolmogorov–Smirnov demonstrations, including the section self-test. Section 5.2, Conditions for an F, holds ANOVA Assumptions and Levene’s Test. The Q–Q plot stays in Chapter 1, and Pearson’s χ² goodness-of-fit and χ² roulette stay in Chapter 2. The catalog grouping is unchanged. The shared citation stays 0.1.14, last updated 9 December 2026.
 

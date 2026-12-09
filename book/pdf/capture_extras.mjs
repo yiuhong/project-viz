@@ -1165,6 +1165,13 @@ async function captureChapters(cdp, origin, slug) {
         await stableShot("#spread-plot", path.join(STILLS, "galton-spread.png"), "galton spread");
     });
 
+    if (want("shapiro-skew")) jobs.push(async () => {
+        await go("/statistics/shapiro_wilk_qq_regression.html?teach=1");
+        await click(cdp, "[data-preset='skew']");
+        await sleep(500);
+        await still("#qq-plot", path.join(STILLS, "shapiro-qq-skew.png"), "shapiro skew");
+    });
+
     if (want("galton-spread")) jobs.push(async () => {
         await go("/statistics/galton_regression_to_the_mean.html?teach=1");
         await click(cdp, "#tab-spread");
