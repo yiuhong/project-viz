@@ -449,7 +449,7 @@ html, body {
     list-style: none;
     font-family: var(--font-text);
     font-size: 10pt;
-    line-height: 1.36;
+    line-height: 1.28;
     text-align: left;
     hyphens: manual;
 }
@@ -475,14 +475,23 @@ html, body {
     font-style: normal;
 }
 
-/* The continuation page carries section 2.5 as well as chapters 3 and 4.
-   Slightly closer chapter and section gaps keep that page inside the trim. */
+/* The continuation page carries section 2.5 as well as chapters 3 and 4,
+   and the demonstrations folded into those chapters. Closer type and
+   gaps keep that page inside the trim. */
+.demos-continued .demo-list {
+    line-height: 1.2;
+}
+
 .demos-continued .demo-list .chapter-name {
-    margin-top: 0.45em;
+    margin-top: 0.3em;
 }
 
 .demos-continued .demo-list .section-name {
-    margin-top: 0.22em;
+    margin-top: 0.12em;
+}
+
+.demos-continued .demo-list .demo {
+    margin-bottom: 0;
 }
 
 .preface p,

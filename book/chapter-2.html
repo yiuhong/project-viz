@@ -79,11 +79,11 @@
 <h1>Chapter 2 – Probability &amp; sampling</h1>
 <h2 class="book-goals">Chapter learning goals</h2>
 <p class="book-goals">By the end of this chapter, you should be able to:</p>
-<ul class="book-goals"><li>Explain a statistical claim in levels from a parameter to inference, and place a normal curve, fixed by a center and a spread, among the distributions it connects to.</li><li>Read a binomial count of successes in a fixed number of trials, a Poisson count of arrivals in a stretch of time, and a Galton board that piles binomial sums into a bell.</li><li>Explain how repeated sample means settle toward a normal curve, how a chi-square is a sum of squared standard normals, and why a confidence interval’s percentage is long-run coverage for the procedure.</li><li>Read a chi-square as squared distance from a bullseye, follow a count from a z score to Pearson’s χ², and tell a goodness-of-fit test (expected counts from a known model) from a test of independence (expected counts from the sample margins).</li><li>Read a Kolmogorov–Smirnov test as the largest vertical gap between step curves, say why that gap’s null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, and compare that reading with Shapiro–Wilk and with a chi-square on bins.</li></ul>
+<ul class="book-goals"><li>Explain a statistical claim in levels from a parameter to inference, read probability as a bar, an area, or a cumulative curve, and place a normal curve, fixed by a center and a spread, among the distributions it connects to.</li><li>Read a binomial count of successes in a fixed number of trials, a Poisson count of arrivals in a stretch of time, and a Galton board that piles binomial sums into a bell.</li><li>Explain how repeated sample means settle toward a normal curve, how a chi-square is a sum of squared standard normals, and why a confidence interval’s percentage is long-run coverage for the procedure.</li><li>Read a chi-square as squared distance from a bullseye, follow a count from a z score to Pearson’s χ², and tell a goodness-of-fit test (expected counts from a known model) from a test of independence (expected counts from the sample margins).</li><li>Read a Kolmogorov–Smirnov test as the largest vertical gap between step curves, say why that gap’s null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, and compare that reading with Shapiro–Wilk and with a chi-square on bins.</li></ul>
 </header>
 <section class="book-section" id="from-process-to-distribution" data-book-section>
 <h2>From process to distribution</h2>
-<p>This section is for how a statistical claim is built, from a process to a curve. By the end you can name the levels from a <em class="key-term">parameter</em> to <em class="key-term">inference</em>, see what fixes a normal curve, and place that curve among the <em class="key-term">distributions</em> it connects to.</p>
+<p>This section is for how a statistical claim is built, from a process to a curve. By the end you can name the levels from a <em class="key-term">parameter</em> to <em class="key-term">inference</em>, read a bar, a density, and a cumulative curve, see what fixes a normal curve, and place that curve among the <em class="key-term">distributions</em> it connects to.</p>
 <section class="book-demo" id="demo-stats-conceptual-hierarchy" data-book-section>
 <h3>The 5-Level Conceptual Hierarchy of Statistics</h3>
 <p class="book-subhead">A claim built in levels</p>
@@ -124,7 +124,49 @@
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-1">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-1">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>The hierarchy treats a distribution as the pattern the numbers make, and the interval already uses a normal cutoff. That cutoff comes from one curve, fixed once a center and a spread are named. Those two numbers are what the curve is built from.</p>
+<p>The hierarchy treats a distribution as the pattern the numbers make, and the interval already uses a normal cutoff. Before that cutoff is a probability, the pattern has to say whether a height is a probability or an area. Bars, a density, and the cumulative curve are next.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-pmf-pdf-cdf" data-book-section>
+<h3>PMF, PDF, and CDF</h3>
+<p class="book-subhead">A bar, an area, and a running total</p>
+<p class="book-label">Why</p>
+<p>The hierarchy treats a distribution as the pattern the numbers make. That pattern is not yet a picture of probability. A discrete outcome puts its probability on a bar. A continuous outcome puts probability in area, so the height of the curve is not itself a probability and can sit above 1. The running total, the chance of a value at or below a point, is how those two pictures are read as one accumulation. You need that distinction before a smooth curve is treated as a probability model rather than only a shape.</p>
+<p class="book-label">How</p>
+<p>On a discrete plot each bar’s height is the probability of that one outcome. A fair die puts 1/6 on each face. For a count of successes the bar at k is the probability of that count. The cumulative curve is a staircase. The jump at a point has the same height as the bar, because the definition uses ≤, so the step is filled on the left and open on the right. On a continuous plot the probability of an interval is the area under the curve. The height is probability per unit length. A uniform stretch of width 0.5 and height 2 has area 1, which is why a density above 1 is still a probability model. A single point has no width, so its probability is 0. Narrowing the bins of a histogram of a normal curve keeps the areas adding to 1 while the outline meets the curve.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$F(x) = P(X \le x)$$</span><span class="connection-gloss-line">the cumulative probability at x.</span><span class="connection-symbols-line">X is the outcome as a number, and x is the place you read up to. For a discrete outcome the curve is a staircase, and the jump equals the probability at that point.</span></li>
+<li><span class="connection-formula-line">$$P(a \le X \le b) = \int_a^b f(x)\, dx$$</span><span class="connection-gloss-line">probability as area under the density.</span><span class="connection-symbols-line">f(x) is probability per unit length. a and b are the ends of the interval. The height can exceed 1. The area cannot.</span></li>
+<li><span class="connection-formula-line">$$p(k) = \binom{n}{k} p^{k} (1-p)^{n-k}$$</span><span class="connection-gloss-line">the probability of k successes in n trials.</span><span class="connection-symbols-line">n is how many trials, k is the count, p is the chance of success on one trial, and C(n, k) is the number of ways to place those successes.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) a fair die is six bars of equal height, with the staircase of the cumulative probability under them. The jump matches the bar. In (b) a continuous curve has a shaded interval, the area that is the probability, beside a height that is only density. A tall curve on a short interval can still enclose area 1. Open the live demonstration from the figure and try a count of successes, or squeeze a continuous interval toward a point, and watch a bar’s height stay a probability while a density’s height does not.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/pmf_pdf_cdf.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Bars and the step">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/pmf-bars.png" width="1812" height="1112" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="Area under the density">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/pmf-density.png" width="1812" height="944" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.1.2. PMF, PDF, and CDF. (a) Bars and the step. (b) Area under the density.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 2</p>
+<ol class="book-check"><li>Why can the height of a continuous curve exceed 1 without the probabilities exceeding 1?</li><li>On the die, why does the cumulative staircase jump by the same amount as the bar?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-2">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-2">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>A bar, a density, and a cumulative curve are three readings of one pattern. The normal curve is one continuous case, fixed once a center and a spread are named. Those two numbers are what the curve is built from.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-building-normal-distribution" data-book-section>
@@ -157,13 +199,13 @@
 <img src="stills/normal-bell.png" width="1772" height="1622" alt="">
 </span>
 </span>
-<span class="book-still-title"><span class="book-still-name">Figure 2.1.2. Building the Normal Distribution. (a) Exponential growth. (b) The finished bell.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.1.3. Building the Normal Distribution. (a) Exponential growth. (b) The finished bell.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 2</p>
+<p class="book-check-title">Check 3</p>
 <ol class="book-check"><li>A normal curve is fixed by a center and a spread. What else is held at 1, and why does that matter?</li><li>Why can two normal curves differ even though they belong to the same family?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-2">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-2">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-3">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>A center and a spread are enough to draw this one curve. They do not say which other models meet it: a special case that fixes a parameter, a sum or a transformation, or a limit in which a <em class="key-term">binomial</em> count approaches this same shape.</p>
@@ -194,9 +236,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 3</p>
+<p class="book-check-title">Check 4</p>
 <ol class="book-check"><li>Name one kind of link between distributions on this map, and what that link claims.</li><li>As the number of trials grows, a binomial count can approach more than one other model. What decides which one?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-3">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-4">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The map earns three kinds of link from the normal curve: a special case, a transformation or a sum, and a limit. What it does not yet show is a count you can follow by hand. The next section takes the binomial count, the Poisson count it approaches, and the board that piles those counts into a bell.</p>
@@ -233,9 +275,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 4</p>
+<p class="book-check-title">Check 5</p>
 <ol class="book-check"><li>What stays the same from one Bernoulli trial to the next, and what does the trial not remember?</li><li>A binomial count is a sum of those trials. What is being added?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-4">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-5">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>A binomial count starts from a fixed number of trials, each a Bernoulli toss. A Poisson count fixes a stretch of time instead, and the arrivals have no memory of one another. Short bins turn that stretch back into Bernoulli trials, so a fine binomial count approaches the Poisson probabilities.</p>
@@ -276,9 +318,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 5</p>
+<p class="book-check-title">Check 6</p>
 <ol class="book-check"><li>A binomial count fixes how many trials there are. What does a Poisson process fix instead?</li><li>Why does chopping the window into finer bins bring the count back toward a binomial count?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-5">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-6">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The fine bins showed a binomial count approaching Poisson probabilities. On the board each bounce is one of those Bernoulli trials, and the bin a bead reaches is the count of right bounces. More rows pile those counts into a bell, the binomial sum approaching a normal curve.</p>
@@ -309,9 +351,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 6</p>
+<p class="book-check-title">Check 7</p>
 <ol class="book-check"><li>The bin a bead reaches is a count of what?</li><li>What happens to the pile of those counts when the board has many rows?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-6">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-7">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-7">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The board earns the bell as a binomial sum of left and right steps, once there are many rows. A single pile of beads is still one run. The next section asks what happens when a summary is computed again and again, and sample means settle toward a normal curve whatever shape the raw scores had.</p>
@@ -355,9 +397,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 7</p>
+<p class="book-check-title">Check 8</p>
 <ol class="book-check"><li>The central limit theorem is a statement about which summary, rather than about each raw score?</li><li>What does a larger sample do to the spread of the repeated means?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-7">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-7">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-8">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-8">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Those means settle toward a normal curve, and the spread written on that curve is $\sigma/\sqrt{n}$, taken from the population. Horowitz’s classroom simulation draws samples of 10 again and again so the pile of means can be watched, and each sample estimates that spread with $s/\sqrt{n}$.</p>
@@ -386,9 +428,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 8</p>
+<p class="book-check-title">Check 9</p>
 <ol class="book-check"><li>What is accumulated in this simulation, and how large is each sample?</li><li>Each sample also forms s divided by the square root of n. What is that number standing in for?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-8">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-8">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-9">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-9">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Those sample means settle into a normal shape, and each sample’s $s/\sqrt{n}$ estimates the spread of the means. The spread has its own sampling story. Independent standard normals, squared and added, follow a chi-square curve, and the number of squares names that curve.</p>
@@ -428,9 +470,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 9</p>
+<p class="book-check-title">Check 10</p>
 <ol class="book-check"><li>A chi-square value is a sum of what, and what do the degrees of freedom count?</li><li>Why is this a sampling story about a variance, rather than about a mean?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-9">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-9">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-10">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-10">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The chi-square curve, like the curve of sample means, is what repeated draws produce. A confidence interval is computed from one draw, yet the percentage on it still refers to that repetition: the share of such intervals that cover a value held fixed. Each interval is one shot at that fixed target.</p>
@@ -460,9 +502,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 10</p>
+<p class="book-check-title">Check 11</p>
 <ol class="book-check"><li>In the target analogy, what stays fixed, and what is recomputed for each sample?</li><li>The stated percentage is not the chance that this one interval covers the value. What does it describe?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-10">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-10">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-11">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-11">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The interval earns a percentage for the procedure, the share of repeated shots that cover a value held fixed. That still leaves the chi-square curve as a sampling shape rather than a test. The next section returns to that curve and asks whether one sum of squared gaps sits far enough out to doubt the model behind the counts.</p>
@@ -498,9 +540,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 11</p>
+<p class="book-check-title">Check 12</p>
 <ol class="book-check"><li>On this return to the curve, what does the number of squares decide?</li><li>A mark on the curve is one draw. What question has that mark not yet answered?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-11">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-11">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-12">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-12">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Each square on that curve comes from a standard normal, so every axis has spread 1. An axis with its own spread turns the sum of squares into squared distance from a bullseye, longer along the wide axis. Dividing each axis by its spread brings the distance back to the standard chi-square.</p>
@@ -540,9 +582,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 12</p>
+<p class="book-check-title">Check 13</p>
 <ol class="book-check"><li>When the axes do not share a spread, what happens to squared distance from the centre?</li><li>What brings that distance back to a standard chi-square?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-12">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-12">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-13">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-13">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Squared distance started from normals. A count from a coin or a die is turned into one of those normals first: the gap between the observed count and np, divided by the binomial spread, is a z. Squaring that z, and adding across categories, builds the same χ² from counts.</p>
@@ -586,9 +628,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 13</p>
+<p class="book-check-title">Check 14</p>
 <ol class="book-check"><li>Before a count is squared into this statistic, how is it turned into a z?</li><li>With two categories, why is there one degree of freedom rather than two?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-13">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-13">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-14">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-14">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Repeated draws already drop $\sum \frac{(O - E)^2}{E}$ onto the chi-square curve. Goodness-of-fit keeps one of those sums and asks whether it sits past a critical value on the same curve. Past that value, the counts are surprising if the model behind the expected counts is true.</p>
@@ -629,9 +671,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 14</p>
+<p class="book-check-title">Check 15</p>
 <ol class="book-check"><li>In a goodness-of-fit test, where do the expected counts come from?</li><li>What are you entitled to say when the statistic falls past the critical value?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-14">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-14">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-15">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-15">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Pearson’s χ² compares counts in bins whose expected counts come from a known model. That reading is earned: a sum past the critical value is surprising if the model is true. The question left open is the other source of those expected counts. The next step keeps that sum and changes the source of the expected counts: the sample’s own margins.</p>
@@ -672,9 +714,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 15</p>
+<p class="book-check-title">Check 16</p>
 <ol class="book-check"><li>The sum has the same form in both readings. What changes?</li><li>For the same 2×2 table, why does a test of independence have fewer degrees of freedom than goodness-of-fit?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-15">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-15">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-16">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-16">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Those readings compare counts in bins, and the section has earned both sources of the expected counts: a known model, and the sample’s own margins. The question of fit is still open once you do not want to cut the scores into bins. The next section reads that question on whole curves, as the largest vertical gap between a step curve and the curve it is compared with.</p>
@@ -722,9 +764,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 16</p>
+<p class="book-check-title">Check 17</p>
 <ol class="book-check"><li>For one sample, what is the height of the step curve before a jump and after it, and what is D?</li><li>Two samples share a score. Which two gaps are measured at that tie?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-16">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-16">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-17">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-17">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>D is one number from one sample. The next step asks what that number does under the null. When the scores really come from a fully specified continuous curve, the distribution of D, and its critical value, depend only on the sample size and the significance level.</p>
@@ -765,9 +807,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 17</p>
+<p class="book-check-title">Check 18</p>
 <ol class="book-check"><li>For a fully specified continuous reference, what fixes the critical value of D?</li><li>The curve is morphed and each score keeps its probability. Why does D stay put?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-17">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-17">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-18">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-18">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>A critical value fixed by the sample size and the significance level is the case the usual table is built for. The next step is what happens when the sample is small, when the difference sits in a heavy tail, or when the reference is fitted from the same scores.</p>
@@ -808,9 +850,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 18</p>
+<p class="book-check-title">Check 19</p>
 <ol class="book-check"><li>Why is failing to reject, at a small sample size, not evidence that the scores follow the reference?</li><li>Why does a heavy tail barely move D, while a shift of the mean opens a gap?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-18">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-18">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-19">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-19">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The pitfalls earn a caution. A small sample, a heavy tail, or a fitted reference can leave D quiet, or can miscalibrate it. D, a check on the ordered scores, and a chi-square on bins can read the same sample and not agree. The next step sets those three readings beside one another, so the disagreement is visible rather than left as three separate answers.</p>
@@ -851,15 +893,15 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 19</p>
+<p class="book-check-title">Check 20</p>
 <ol class="book-check"><li>Shapiro–Wilk reads the ordered scores. What claim does it test, and what does it not test?</li><li>Why can the chi-square p-value change when only the number of bins changes?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-19">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-19">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-20">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-20">Suggested answers are at the end of the book.</a></span></p>
 </section>
 <a class="book-selftest" id="self-test-kolmogorov-smirnov" href="../statistics/kolmogorov_smirnov_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Kolmogorov–Smirnov</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
-<p>You can now build a claim in levels: a parameter you do not compute from the sample, a distribution of the numbers the process produces, and an inference that uses the sample to speak about the parameter. A normal curve is one model in that family, fixed by a center and a spread, and other counts meet it as a special case, a sum, or a limit. Repeated means settle toward that curve, a chi-square is a sum of squared standard normals, and a confidence interval’s percentage is the long-run coverage of the procedure. The same chi-square then reads a table two ways, and the difference is where the expected counts come from. A Kolmogorov–Smirnov test reads fit as the largest vertical gap between step curves. Under a fully specified continuous reference, the distribution of that gap, and its critical value, depend only on the sample size and the significance level. A small sample, a heavy tail, or a reference fitted from the same scores can change what the gap means. The same sample can also be read by Shapiro–Wilk, on the ordered scores, and by a chi-square on bins.</p>
+<p>You can now build a claim in levels: a parameter you do not compute from the sample, a distribution of the numbers the process produces, and an inference that uses the sample to speak about the parameter. A discrete probability sits on a bar, a continuous probability is an area, and the cumulative curve is the running total of either. A normal curve is one model in that family, fixed by a center and a spread, and other counts meet it as a special case, a sum, or a limit. Repeated means settle toward that curve, a chi-square is a sum of squared standard normals, and a confidence interval’s percentage is the long-run coverage of the procedure. The same chi-square then reads a table two ways, and the difference is where the expected counts come from. A Kolmogorov–Smirnov test reads fit as the largest vertical gap between step curves. Under a fully specified continuous reference, the distribution of that gap, and its critical value, depend only on the sample size and the significance level. A small sample, a heavy tail, or a reference fitted from the same scores can change what the gap means. The same sample can also be read by Shapiro–Wilk, on the ordered scores, and by a chi-square on bins.</p>
 <p>When you are ready, move toward Chapter 3 on comparing means: a heavier-tailed reference once the spread is estimated from the data, and the same question carried past two groups. The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
@@ -893,7 +935,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.13</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.14</span> · Updated <time datetime="2026-12-09" data-site-field="updatedDisplay" data-site-datetime="updated">9 December 2026</time></li>
             </ul>
         </div>
     </footer>

@@ -79,9 +79,9 @@
 <h1>Chapter 4 – Association</h1>
 <h2 class="book-goals">Chapter learning goals</h2>
 <p class="book-goals">By the end of this chapter, you should be able to:</p>
-<ul class="book-goals"><li>Explain covariance as shared movement in the units of both variables, and correlation as that movement on a scale from −1 to 1.</li><li>Explain how ordinary least squares chooses the line, and the plane on two predictors, that minimises the squared vertical gaps, and how that fit splits the total sum of squares into the part accounted for and the part left over.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA.</li><li>Explain how squaring a correlation turns it into a share of variance, and why sums of squares add as variances do, with a positive association widening a sum and narrowing a difference.</li></ul>
+<ul class="book-goals"><li>Explain covariance as shared movement in the units of both variables, and correlation as that movement on a scale from −1 to 1.</li><li>Explain how ordinary least squares chooses the line, and the plane on two predictors, that minimises the squared vertical gaps, how a height line pulls a child back toward the generation mean, and how that fit splits the total sum of squares into the part accounted for and the part left over.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA.</li><li>Explain how squaring a correlation turns it into a share of variance, and why sums of squares add as variances do, with a positive association widening a sum and narrowing a difference.</li></ul>
 <h2>Association</h2>
-<p>This section is for how variables move together, from shared movement to the straight line that minimises squared error, then to the plane that splits the same total into model and error. Coding a predictor as 0 or 1 turns that same linear model into an <em class="key-term">analysis of covariance</em>, a 2×2 ANOVA, or a one-way ANOVA. The section then turns a <em class="key-term">correlation</em> into a share of variance. By the end, <em class="key-term">sum of squares</em> is the same idea as variance, and positive correlation widens a sum and narrows a difference.</p>
+<p>This section is for how variables move together, from shared movement to the straight line that minimises squared error, including the pull of a child’s height back toward the generation mean, then to the plane that splits the same total into model and error. Coding a predictor as 0 or 1 turns that same linear model into an <em class="key-term">analysis of covariance</em>, a 2×2 ANOVA, or a one-way ANOVA. The section then turns a <em class="key-term">correlation</em> into a share of variance. By the end, <em class="key-term">sum of squares</em> is the same idea as variance, and positive correlation widens a sum and narrows a difference.</p>
 <section class="book-demo" id="demo-covariance-and-correlation" data-book-section>
 <h3>Covariance and Correlation</h3>
 <p class="book-subhead">Shared movement on a common scale</p>
@@ -155,7 +155,47 @@
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-2">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-2">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>One predictor draws a line, and the total sum of squares splits into the part that line accounts for and the part left over. Two predictors lift the same split onto a plane: the part the plane accounts for, and the vertical gaps it does not close.</p>
+<p>One predictor draws a line, and the total sum of squares splits into the part that line accounts for and the part left over. For heights that line is flatter than the line on which the child copies the parent. Galton’s regression to the mean is that pull. The plane, for two predictors, comes after it.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-galton-regression-to-the-mean" data-book-section>
+<h3>Galton’s Regression to the Mean</h3>
+<p class="book-subhead">The child is closer to average than the parent</p>
+<p class="book-label">Why</p>
+<p>Ordinary least squares has chosen the line that makes the squared vertical gaps as small as they can be. For heights, that line is not the line on which the child matches the parent. Galton (1886) found that the height-deviate of the offspring is, on the average, two-thirds of the height-deviate of the mid-parent, the average of the two parents, toward a level of mediocrity of 68¼ inches. Children of parents far from average height are closer to average than the parents were. A prediction that copied the parent’s deviation would overshoot the next generation. The offspring of one mid-parentage still scatter, and Galton treats that co-family scatter, together with the spread of the whole population and the two-thirds ratio, as what keeps the same spread of heights in place from one generation to the next.</p>
+<p class="book-label">How</p>
+<p>Put the parent’s height on the horizontal axis and the child’s on the vertical. The identity line is the child as tall as the parent. The least-squares line is flatter. The points on this page are a teaching sample of fathers and sons with a slope near the two-thirds Galton reported for mid-parents, not his 1886 table. A father 6 inches above the generation mean predicts a son only about two-thirds of that distance above it. Copying the father’s height, or a cloud that adds noise without pulling, keeps the deviation intact and is not the regression. Across generations the pulled prediction and the scatter around it are what leave the spread of heights about where it started. Without that scatter the two-thirds pull would shrink the deviations every generation.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$\text{offspring deviate} \approx \tfrac{2}{3} \times \text{mid-parent deviate}$$</span><span class="connection-gloss-line">Galton’s ratio for heights. The child is closer to mediocrity than the mid-parent.</span><span class="connection-symbols-line">A deviate is height minus the level of mediocrity, 68¼ inches in the population Galton measured. The mid-parent is the average of the two parents.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) fathers’ heights and sons’ heights form a cloud, with the identity line and a flatter line for the predicted son. A tall father predicts a son closer to the generation mean than he is. In (b) generation 1 and generation 6 sit under the same curve. The marked spread is unchanged, and the family colors that sit together in generation 1 are mixed by generation 6. The scatter around the pulled prediction is what keeps the generation from shrinking onto the mean. Open the live demonstration from the figure and move the father’s height, or switch to a cloud that does not pull, and watch the predicted son stay closer to average than the father.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/galton_regression_to_the_mean.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A flatter line than copying the father">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/galton-cloud.png" width="1388" height="988" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The spread across generations">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/galton-spread.png" width="1250" height="665" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.3. Galton’s Regression to the Mean. (a) A flatter line than copying the father. (b) The spread across generations.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 3</p>
+<ol class="book-check"><li>A father is far above average height. Why is the predicted son closer to average than the father is?</li><li>If every son were exactly two-thirds of the way back and there were no further scatter, what would happen to the spread of heights?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-3">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The pull toward the mean is a fact about one predictor. Two predictors lift the same least-squares split onto a plane: the part the plane accounts for, and the vertical gaps it does not close.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-multiple-regression-sst-ssm-sse" data-book-section>
@@ -186,9 +226,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 3</p>
+<p class="book-check-title">Check 4</p>
 <ol class="book-check"><li>What is the fitted surface once there are two predictors, and how is a fitted value read off it?</li><li>In the split of the total into SSM and SSE, which piece is the part the plane does not close?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-3">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-4">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The plane so far uses two continuous predictors. Coding a predictor as 0 or 1 keeps the same equation and changes the reading: a slope for each group, a 2×2 with an interaction, or group-mean codes whose fit is a one-way ANOVA.</p>
@@ -225,13 +265,13 @@
 <img src="stills/equivalence-dummy.png" width="2640" height="2208" alt="">
 </span>
 </span>
-<span class="book-still-title"><span class="book-still-name">Figure 4.1.4. Multiple Regression and ANOVA Equivalence. (a) One binary predictor. (b) Dummy codes for three groups.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.5. Multiple Regression and ANOVA Equivalence. (a) One binary predictor. (b) Dummy codes for three groups.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 4</p>
+<p class="book-check-title">Check 5</p>
 <ol class="book-check"><li>Coding one predictor as 0 or 1 keeps the same equation. What does the product term then mean?</li><li>Dummy codes for three groups use two 0/1 predictors and no product. What is the intercept?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-4">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-5">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Whether the predictors are continuous or coded 0 and 1, the fit still accounts for a share of the outcome. Squaring a correlation is that share for a straight line: the proportion of variance in one variable that the relationship with the other accounts for.</p>
@@ -261,9 +301,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 5</p>
+<p class="book-check-title">Check 6</p>
 <ol class="book-check"><li>Squaring a correlation turns its strength into what?</li><li>Why is that square the same kind of number a straight line calls R²?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-5">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-6">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Squaring a correlation turns shared movement into a share of variance. When two sources share nothing, that share is zero, the covariance drops out, and the variances add — and so do the sums of squares. A positive association puts the covariance back, widening a sum and narrowing a difference.</p>
@@ -300,25 +340,26 @@
 <img src="stills/additivity-diff.png" width="1320" height="1320" alt="">
 </span>
 </span>
-<span class="book-still-title"><span class="book-still-name">Figure 4.1.6. Additivity of Variance &amp; SS. (a) A positive correlation, the sum. (b) The same correlation, the difference.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.7. Additivity of Variance &amp; SS. (a) A positive correlation, the sum. (b) The same correlation, the difference.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 6</p>
+<p class="book-check-title">Check 7</p>
 <ol class="book-check"><li>Sum of squares and variance measure the same kind of deviation. Which one is kept as a total rather than an average?</li><li>When the association is positive, why does a sum of the two variables spread differently from their difference?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-6">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-7">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-7">Suggested answers are at the end of the book.</a></span></p>
 </section>
 <a class="book-selftest" id="self-test-association" href="../statistics/association_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Association</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
-<p>You can now say how two variables move together, in the units of both and on a scale from −1 to 1. Ordinary least squares chooses the line, then the plane, that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. Coding a predictor as 0 or 1 turns that same fit into a comparison of group means. A positive association widens a sum and narrows a difference, so the arithmetic of shared movement is not finished when the correlation has been named.</p>
+<p>You can now say how two variables move together, in the units of both and on a scale from −1 to 1. Ordinary least squares chooses the line, then the plane, that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. For heights that line pulls the child back toward the generation mean, and the scatter around the pull is what keeps the spread of the next generation in place. Coding a predictor as 0 or 1 turns that same fit into a comparison of group means. A positive association widens a sum and narrows a difference, so the arithmetic of shared movement is not finished when the correlation has been named.</p>
 <p>The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
 <h2 id="references" data-book-section>References</h2>
 <ul class="book-ref-list">
 <li>Anscombe, F. J. (1973). Graphs in statistical analysis. <em>The American Statistician, 27</em>(1), 17–21. https://doi.org/<wbr>10.1080/<wbr>00031305.1973.10478966</li>
+<li>Galton, F. (1886). Regression towards mediocrity in hereditary stature. <em>The Journal of the Anthropological Institute of Great Britain and Ireland, 15</em>, 246–263.</li>
 <li>Pearson (1896). Mathematical contributions to the theory of evolution. III. Regression, heredity, and panmixia. <em>Philosophical Transactions of the Royal Society of London, Series A, 187</em>, 253–318.</li>
 </ul>
 </section>
@@ -337,7 +378,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.13</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.14</span> · Updated <time datetime="2026-12-09" data-site-field="updatedDisplay" data-site-datetime="updated">9 December 2026</time></li>
             </ul>
         </div>
     </footer>

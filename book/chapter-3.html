@@ -79,11 +79,11 @@
 <h1>Chapter 3 – Comparing means</h1>
 <h2 class="book-goals">Chapter learning goals</h2>
 <p class="book-goals">By the end of this chapter, you should be able to:</p>
-<ul class="book-goals"><li>Explain why an estimated spread gives a t curve heavier tails than a z curve, and compare two means when the scores come from separate groups or from the same people.</li><li>Explain power as the chance of detecting a real effect, and how a larger effect or a larger sample raises that chance.</li><li>Explain how a comparison of means extends past two groups, and how that variation is partitioned: two factors and their interaction, repeated measures that set individual differences aside, and a mixed design that tests a group between people and time within people.</li><li>Read a between-subjects, within-subjects, or mixed design as one linear model (a shared plane, a line for each person, or two cohorts), and state the usual conditions for an F test: residuals roughly normal, similar spreads, and independent observations.</li></ul>
+<ul class="book-goals"><li>Explain why an estimated spread gives a t curve heavier tails than a z curve, compare two means when the scores come from separate groups or from the same people, and compare two samples by their ranks when the claim is about pairwise order.</li><li>Explain power as the chance of detecting a real effect, and how a larger effect or a larger sample raises that chance.</li><li>Explain how a comparison of means extends past two groups, and how that variation is partitioned: two factors and their interaction, repeated measures that set individual differences aside, and a mixed design that tests a group between people and time within people.</li><li>Read a between-subjects, within-subjects, or mixed design as one linear model (a shared plane, a line for each person, or two cohorts), and state the usual conditions for an F test: residuals roughly normal, similar spreads, and independent observations, and turn a difference in spread into that F on the distances from a group center.</li></ul>
 </header>
 <section class="book-section" id="t-test" data-book-section>
 <h2>t-test</h2>
-<p>This section is for comparing two means when the spread is estimated, so the reference curve has heavier tails. By the end you can say whether the scores come from two groups or the same people.</p>
+<p>This section is for comparing two means when the spread is estimated, so the reference curve has heavier tails, and for a rank comparison when the means are the wrong summary. By the end you can say whether the scores come from two groups or the same people, and what a pairwise win counts.</p>
 <section class="book-demo" id="demo-z-distribution-vs-t-distribution" data-book-section>
 <h3>z-Distribution vs t-Distribution</h3>
 <p class="book-subhead">Estimated spread, heavier tails</p>
@@ -156,7 +156,89 @@
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-2">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-2">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>An independent t compares two group means, so person-to-person differences stay inside the spreads that form the standard error. Paired scores give each person one difference. That difference sets the person’s own level aside before the mean change is set against a t curve.</p>
+<p>An independent t compares two group means, so the spreads inside the groups do the work. Two groups can share a middle and still not be interchangeable, and a long tail can make the mean the wrong summary. A comparison that uses the ranks, rather than the means, is next.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-mann-whitney-u" data-book-section>
+<h3>Wilcoxon–Mann–Whitney test</h3>
+<p class="book-subhead">Pairwise order, not the two means</p>
+<p class="book-label">Why</p>
+<p>An independent-samples comparison asks whether two means differ by more than the spreads inside the groups would suggest. That question uses the means. Two groups can share a median and still have one of them win most of the head-to-head pairs, and a long tail can make the mean the wrong summary. Mann and Whitney (1947) test a different claim: whether one sample is stochastically larger, a consistent tendency to score higher, read from the order of the scores rather than from the means.</p>
+<p class="book-label">How</p>
+<p>Line the two samples up together. U counts how often a score in one group precedes a score in the other. Mann and Whitney take the distributions to be continuous, so a tie has probability 0 and the order is unique. Their U equals the product of the two sample sizes, plus the triangular number of one size, minus that group’s rank sum, which is why the pairwise count and the rank sum are the same statistic. The rank-sum form is the comparison Wilcoxon had proposed; Mann and Whitney give the distribution of U. Written as a rate, U divided by the number of pairs estimates the probability that a score from one group exceeds a score from the other. When the two continuous distributions are the same, every interleaving is equally likely and that expected rate is 1/2. Equal medians are not the count. The middles can match while one group still wins most of the pairs, unless the two groups have the same shape.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$U_A = R_A - \frac{n_A(n_A+1)}{2}$$</span><span class="connection-gloss-line">the pairwise count for A, written from the rank sum.</span><span class="connection-symbols-line">R_A is the rank sum of group A, and n_A is how many scores are in A. The same relation writes U_B from the rank sum of B.</span></li>
+<li><span class="connection-formula-line">$$\hat{\theta} = \frac{U_B}{n_A n_B}$$</span><span class="connection-gloss-line">U as a rate: the share of pairs B wins.</span><span class="connection-symbols-line">U_B counts those wins, with a tie on the page counted as one half. n_A and n_B are the two sample sizes. The rate is not a p-value.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>Both panels are the two samples on one number line. In (a) the medians match, and the pairwise wins do not: one group still takes more of the head-to-head pairs. In (b) one group has shifted to the right, and it wins the pairs that the shift predicts. The means are not what either panel is counting. Open the live demonstration from the figure and try a separated pair of samples, or drag one score across the other, and watch the win rate move when the medians do not.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/mann_whitney_u.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Medians match, wins do not">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/mann-whitney-median.png" width="1256" height="583" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="A location shift">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/mann-whitney-shift.png" width="1256" height="583" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 3.1.3. Wilcoxon–Mann–Whitney test. (a) Medians match, wins do not. (b) A location shift.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 3</p>
+<ol class="book-check"><li>What does U count, and why is that not a comparison of the two means?</li><li>When can the medians match while U still says one group tends to score higher?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-3">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The count of pairwise wins is in hand. The question left open is how unusual that count is when every interleaving of these scores is equally likely.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-mann-whitney-u-p-value" data-book-section>
+<h3>Wilcoxon–Mann–Whitney test statistical inference</h3>
+<p class="book-subhead">How unusual the win count is</p>
+<p class="book-label">Why</p>
+<p>U is a count of pairwise order. A count is not yet a surprise. Mann and Whitney (1947) put a probability on it. When the two continuous distributions are the same, every way of assigning the observed scores to the two groups is equally likely, and the chance of a U as extreme as the one in hand is the test. For samples as small as eight and eight that distribution is already close to a normal curve, and it becomes normal as both samples grow.</p>
+<p class="book-label">How</p>
+<p>For a small sample the deals are the equally likely ways to split these scores into the two groups. One tail is the observed side. Two tails add the opposite side. The mean of U is half the number of pairs, n_A n_B / 2. The variance, when there are no ties, is n_A n_B (n_A + n_B + 1) / 12, the second moment Mann and Whitney derive from the recurrence. The normal approximation uses that mean and that spread. The paper assumes continuous scores, so a tie has probability 0. A tie, counted as half on the page, changes the second moment, and the no-tie variance is then not the exact spread of the curve.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$E(U) = \frac{n_A n_B}{2}$$</span><span class="connection-gloss-line">the mean of U when every interleaving is equally likely.</span><span class="connection-symbols-line">n_A and n_B are the two sample sizes. Half the pairs is the rate 1/2.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{Var}(U) = \frac{n_A n_B (n_A + n_B + 1)}{12}$$</span><span class="connection-gloss-line">the variance of U when ties have probability 0.</span><span class="connection-symbols-line">n_A and n_B are the two sample sizes. A tie changes this second moment, so the normal curve drawn from it is then not the exact reference.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) the bars are the exact deals: how often each U appears among the equally likely splits of one small sample. In (b) a normal curve is set beside those bars, using the mean and the no-tie variance. For a larger sample the curve tracks the bars. A tie pulls the exact bars off the no-tie curve. Open the live demonstration from the figure and try a larger sample, or a tied block, and watch the bars and the curve.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/mann_whitney_u_p_value.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="The exact deals">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/mann-whitney-exact.png" width="1036" height="567" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The normal approximation">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/mann-whitney-normal.png" width="2052" height="567" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 3.1.4. Wilcoxon–Mann–Whitney test statistical inference. (a) The exact deals. (b) The normal approximation.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 4</p>
+<ol class="book-check"><li>What is equally likely in the exact count, and what share is the p-value?</li><li>Why is the no-tie variance the wrong spread once scores are tied?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-4">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The count of pairwise wins now has a probability attached. Paired scores are a different design: each person gives one difference, and that difference sets the person’s own level aside before the mean change is set against a t curve.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-paired-t-test-simulation" data-book-section>
@@ -189,13 +271,13 @@
 <img src="stills/paired-t.png" width="775" height="784" alt="">
 </span>
 </span>
-<span class="book-still-title"><span class="book-still-name">Figure 3.1.3. Paired Sample t-Test. (a) One difference per person. (b) Means of the paired differences.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+<span class="book-still-title"><span class="book-still-name">Figure 3.1.5. Paired Sample t-Test. (a) One difference per person. (b) Means of the paired differences.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 3</p>
+<p class="book-check-title">Check 5</p>
 <ol class="book-check"><li>In a paired design, what does each person contribute, and what does that remove before the test?</li><li>Why are the degrees of freedom one less than the number of pairs?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-3">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-5">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The section has earned two ways to compare means once the spread is estimated: two groups that do not share people, and one difference per person. What is still open is the chance of detecting a real difference when one is there. The next section takes up that chance, and how it grows with the effect and with the sample.</p>
@@ -230,9 +312,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 4</p>
+<p class="book-check-title">Check 6</p>
 <ol class="book-check"><li>In one sentence, what is power?</li><li>The cutoff is set under the null. Which distribution supplies the share that counts as power?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-4">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-6">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Power, shaded for one effect and one sample, is the share of the shifted distribution that sits past the null cutoff. A larger effect moves that distribution farther past the cutoff. A larger sample shrinks the standard error as $\frac{1}{\sqrt{n}}$, so more of the alternative counts as a detection.</p>
@@ -262,9 +344,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 5</p>
+<p class="book-check-title">Check 7</p>
 <ol class="book-check"><li>Power is not a fixed number. Name two things that move it.</li><li>Why does a larger sample pull more of the alternative past the cutoff?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-5">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-7">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-7">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>A curve of detection against sample size earns the point that the chance is chosen, not fixed. The comparisons so far have been two means. The question left open is what to do when there may be more than two means, and whether the variation among those means is large relative to the variation left inside the groups.</p>
@@ -274,7 +356,7 @@
 </section>
 <section class="book-section" id="anova" data-book-section>
 <h2>ANOVA</h2>
-<p>This section is for comparing means, from separate groups to the same people and a split of variation, then that split drawn as a fitted line or plane. By the end you can say where the variation comes from, read the design as one linear model, and say what the usual reading assumes.</p>
+<p>This section is for comparing means, from separate groups to the same people and a split of variation, then that split drawn as a fitted line or plane. By the end you can say where the variation comes from, read the design as one linear model, say what the usual reading assumes, and turn a difference in spread into that F on the distances from a group center.</p>
 <section class="book-demo" id="demo-t-test-to-anova" data-book-section>
 <h3>From t-Test to ANOVA</h3>
 <p class="book-subhead">The same question for more means</p>
@@ -299,9 +381,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 6</p>
+<p class="book-check-title">Check 8</p>
 <ol class="book-check"><li>A two-group t-test already compares means with the scatter inside the groups. What further question does ANOVA take on?</li><li>With exactly two groups, how do the t-test and the ANOVA describe the same gap?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-6">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-8">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-8">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>An independent F treats the scatter inside the groups as one error term. When the same person is measured more than once, that scatter splits: a positive covariance shrinks the spread of the differences and enlarges the subject sum of squares. The paired t and the repeated-measures F both set those individual differences aside and test what remains.</p>
@@ -342,9 +424,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 7</p>
+<p class="book-check-title">Check 9</p>
 <ol class="book-check"><li>Why does a more positive covariance between the two times shrink the spread of the person-by-person differences?</li><li>What does an independent test leave in the residual that a repeated-measures test sets aside?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-7">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-7">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-9">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-9">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Two timepoints set individual differences aside as one split, subjects and residual, and the squared paired t matches the repeated-measures F. More factors, and designs that mix groups with repeated measures, break the same total into more bricks. A <em class="key-term">main effect</em> is one factor’s own contribution, apart from the <em class="key-term">interaction</em>. The bricks are each main effect, each interaction, and an error term that matches its stratum.</p>
@@ -376,9 +458,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 8</p>
+<p class="book-check-title">Check 10</p>
 <ol class="book-check"><li>With one factor, what two parts does the total split into?</li><li>In a between-subjects design, why can one error term test every effect?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-8">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-8">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-10">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-10">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>A between-subjects partition uses one error term for every effect, and two factors make more bricks than a single split into between and within. The smallest case has two main effects, plus the interaction that appears only when the factors are combined. All three are tested against that one error.</p>
@@ -417,9 +499,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 9</p>
+<p class="book-check-title">Check 11</p>
 <ol class="book-check"><li>What does a main effect name, and what does the interaction name that neither main effect names alone?</li><li>Both factors sit between people. What are the main effects and the interaction tested against?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-9">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-9">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-11">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-11">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Both factors sat between people, so one error tested the main effects and the interaction together. A mixed design keeps one of those factors between people and measures the other twice on the same people. The error then follows the stratum: between people for the group, and within people for time and the group-by-time interaction.</p>
@@ -451,9 +533,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 10</p>
+<p class="book-check-title">Check 12</p>
 <ol class="book-check"><li>Which effect is tested against differences between people, and which effects are tested against how people vary in their change?</li><li>Why is the error for the group not the error for time?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-10">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-10">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-12">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-12">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The sums of squares located the variation: between people, within people, and in the group-by-time interaction. The same split is a fitted line or plane. Separate groups share one plane, and each person’s baseline stays in the residual; repeated measures give each person a line; the mixed design nests those lines in two cohorts.</p>
@@ -493,9 +575,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 11</p>
+<p class="book-check-title">Check 13</p>
 <ol class="book-check"><li>In a between-subjects fit, why are the lines from the points to the fitted line long?</li><li>What does a line for each person set aside that the single line for the groups leaves behind?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-11">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-11">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-13">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-13">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Those lines and planes leave a residual, the part the fit does not explain, and the F ratios are read from what remains. That reading wants residuals roughly normal, groups of similar spread, and observations independent of one another. The <em class="key-term">Type I error</em> is the chance of declaring an effect when there is none. When one of those fails, that error, the power, or both, move.</p>
@@ -535,24 +617,67 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 12</p>
+<p class="book-check-title">Check 14</p>
 <ol class="book-check"><li>Name the three conditions the usual reading of an F test wants.</li><li>If one of those conditions fails, what can move?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-12">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-12">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-14">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-14">Suggested answers are at the end of the book.</a></span></p>
+
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>A picture can show a group on a different scale. The question left open is how to turn the distances from a group center into the F this section has been reading. Levene’s test runs that ANOVA on the distances.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-levene-test" data-book-section>
+<h3>Levene’s Test</h3>
+<p class="book-subhead">An ANOVA on the distances</p>
+<p class="book-label">Why</p>
+<p>The usual reading of an F test wants the groups on a similar spread. A picture of the residuals can show a group standing apart, and it does not yet turn that difference into an F. Levene’s test does. It is used when the question is the spreads themselves, which is the check the assumptions page left as a picture.</p>
+<p class="book-label">How</p>
+<p>Replace each score by its distance from its group’s center, then run the ordinary one-way ANOVA on those distances. Gastwirth, Gel, and Miao (2009) describe the original form as the ANOVA F applied to the absolute deviations from the group means. A more robust center, such as the median, is the modification they review, and this page also uses a 10% trimmed mean. The ratio is the between-group mean square of the distances over the within-group mean square of the distances. A large ratio means the distances, not the original scores, differ by group. The degrees of freedom are one less than the number of groups, and the total number of scores minus the number of groups.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$W = \frac{N-k}{k-1}\frac{\sum_i n_i(\bar{Z}_{i\cdot}-\bar{Z}_{\cdot\cdot})^2}{\sum_i\sum_j (Z_{ij}-\bar{Z}_{i\cdot})^2}$$</span><span class="connection-gloss-line">the ANOVA F on the distances from a group center.</span><span class="connection-symbols-line">Z_{ij} is the distance of score j in group i from that group’s center. n_i is the size of group i, k is how many groups, and N is how many scores in all. The bars on Z are the group mean of the distances and the grand mean of the distances.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) each score has been folded into its distance from the group center, so the picture is of spread rather than of location. In (b) the F curve carries the ratio of those distances, with the observed value marked against the 5% cutoff. The original scores are not what the curve is testing. Open the live demonstration from the figure and try the median as the center, or a group whose spread stands apart, and watch the ratio move.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/levene_test.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Distances from the center">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/levene-distances.png" width="1812" height="792" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The F on those distances">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/levene-f.png" width="1812" height="590" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 3.3.8. Levene’s Test. (a) Distances from the center. (b) The F on those distances.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 15</p>
+<ol class="book-check"><li>What does the ANOVA inside Levene’s test compare: the original scores, or something made from them?</li><li>Why might the median be used as the center instead of the mean?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-3-15">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-3-15">Suggested answers are at the end of the book.</a></span></p>
 </section>
 <a class="book-selftest" id="self-test-anova" href="../statistics/anova_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: ANOVA</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
-<p>You can now compare means with a reference that matches how the spread was obtained. A known spread uses a z curve. A spread estimated from the same data uses a t curve, for two groups that do not share people, or for one difference per person. Power is the chance of detecting an effect that is really there, and it is not a fixed number: it rises with a larger effect or a larger sample. Past two groups the question is a split of the variation, with an error term that matches the design, read as one linear model under the usual conditions for an F test.</p>
+<p>You can now compare means with a reference that matches how the spread was obtained. A known spread uses a z curve. A spread estimated from the same data uses a t curve, for two groups that do not share people, or for one difference per person. Power is the chance of detecting an effect that is really there, and it is not a fixed number: it rises with a larger effect or a larger sample. A rank comparison asks about pairwise order when the means are the wrong summary. Past two groups the question is a split of the variation, with an error term that matches the design, read as one linear model under the usual conditions for an F test, including an F on the distances when the question is the spreads.</p>
 <p>When you are ready, move toward Chapter 4 on association: shared movement, the line or the plane that accounts for a share of it, and what a positive association does to a sum and to a difference. The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
 <h2 id="references" data-book-section>References</h2>
 <ul class="book-ref-list">
 <li>Cohen (1988). <em>Statistical power analysis for the behavioral sciences</em> (2nd ed.).</li>
+<li>Gastwirth, J. L., Gel, Y. R., &amp; Miao, W. (2009). The impact of Levene’s test of equality of variances on statistical theory and practice. <em>Statistical Science, 24</em>(3), 343–360. https://doi.org/10.1214/09-STS301</li>
 <li>Cornfield, J., &amp; Tukey, J. W. (1956). Average values of mean squares in factorials. <em>JASA, 51</em>(274), 307–369.</li>
 <li>Keppel, G., &amp; Wickens, T. D. (2004). <em>Design and analysis: a researcher’s handbook</em> (4th ed.). Pearson.</li>
 <li>Kirk, R. E. (2012). <em>Experimental design: procedures for the behavioral sciences</em> (4th ed.). Sage.</li>
+<li>Mann, H. B., &amp; Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. <em>The Annals of Mathematical Statistics, 18</em>(1), 50–60. https://doi.org/10.1214/aoms/1177730491</li>
 <li>Kutner, M. H., Nachtsheim, C. J., Neter, J., &amp; Li, W. (2005). <em>Applied linear statistical models</em> (5th ed.). McGraw-Hill.</li>
 <li>Montgomery, D. C. (2012). <em>Design and analysis of experiments</em> (8th ed.). Wiley.</li>
 <li>Oehlert, G. W. (2010). <em>A first course in design and analysis of experiments</em>. W. H. Freeman.</li>
@@ -576,7 +701,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.13</span> · Updated <time datetime="2026-12-03" data-site-field="updatedDisplay" data-site-datetime="updated">3 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.14</span> · Updated <time datetime="2026-12-09" data-site-field="updatedDisplay" data-site-datetime="updated">9 December 2026</time></li>
             </ul>
         </div>
     </footer>

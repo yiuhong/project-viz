@@ -119,6 +119,17 @@
           "imageAlt": "A right-skewed density curve. A dotted line marks the mode at 0.49, a dashed line marks the median at 1.00, and a solid line marks the mean at 1.44, farther into the long tail."
         },
         {
+          "href": "statistics/kapteyn_skew_machine.html",
+          "title": "Kapteyn’s Skew Machine",
+          "connectionTitle": "A skew pile from proportional splits",
+          "note": "Equal steps pile up symmetrically. When each split changes the size in proportion to the size already reached, the narrow side stays crowded and the wide side spreads out. Kapteyn (1916) built the board for that case. On a log axis the same splits are additions, and the pile is symmetric.",
+          "demoDescription": "Pour on the proportional wedges, then on the equal pins, and compare the linear pile with the log pile.",
+          "formulae": [
+            "x = r^s — the size after s proportional splits. r is the growth factor, and s is how many right splits the grain took.",
+            "ln x = s ln r — the same splits, added on a log axis. The pile of those logs is symmetric when the linear pile is skew."
+          ]
+        },
+        {
           "href": "statistics/boxplot_histogram.html",
           "title": "Boxplot and Histogram",
           "connectionTitle": "The pile beside the box",
@@ -162,7 +173,7 @@
           "title": "Self-test: Shape and pictures",
           "connectionTitle": "Ten questions on these pictures",
           "closingHeading": "The review, then the track ends",
-          "note": "The four demonstrations are done. A long tail pulls the mean toward itself, so the mean, the median, and the mode sit in different places. A histogram shows how the values pile up, and a boxplot packs the center and the spread into a box and whiskers. A point past a Tukey fence (1.5 × IQR) is drawn apart from the whiskers. A kernel density estimate adds a kernel on each point, so the same pile is a smooth curve. That curve is the violin, and a half of it is the cloud in a raincloud plot. The page after this note asks ten questions on those pictures.",
+          "note": "The demonstrations of shape are done. Kapteyn’s machine pours a skew pile when each split is proportional to the size already reached. A long tail pulls the mean toward itself, so the mean, the median, and the mode sit in different places. A histogram shows how the values pile up, and a boxplot packs the center and the spread into a box and whiskers. A point past a Tukey fence (1.5 × IQR) is drawn apart from the whiskers. A kernel density estimate adds a kernel on each point, so the same pile is a smooth curve. That curve is the violin, and a half of it is the cloud in a raincloud plot. The page after this note asks ten questions on those pictures.",
           "demoDescription": "Ten questions from this track. The questions are in Learn.",
           "formulae": [
             "skew = (1/n) Σ ((xᵢ − x̄) / σ)³ — average cubed deviation, after scaling by the spread. Positive when the long tail is on the right. xᵢ is one score, x̄ the mean, σ the spread, n how many, and Σ adds them.",
@@ -190,6 +201,26 @@
           ],
           "image": "tracks/images/describing-data/08-qq-plot.png",
           "imageAlt": "Q–Q plot of one sample of 40 standard normal draws. Ordered sample quantiles are plotted against normal theoretical quantiles and lie close to a straight reference line."
+        },
+        {
+          "href": "statistics/shapiro_wilk_qq_regression.html",
+          "title": "Shapiro–Wilk on the Q–Q Plot",
+          "connectionTitle": "The straight line as a ratio",
+          "note": "A glance at the Q–Q line is not yet a number for how far the points have left it. Shapiro and Wilk (1965) divide a weighted combination of the ordered scores by the usual sum of squares. A shift or a stretch multiplies the numerator and the denominator by the same factor, so W is a test of shape.",
+          "demoDescription": "Compare a normal sample with a right-skewed sample on the normal Q–Q plot.",
+          "formulae": [
+            "W = (Σ aᵢ x₍ᵢ₎)² / Σ (x₍ᵢ₎ − x̄)² — the ordered scores against normal weights. aᵢ is a normal weight, x₍ᵢ₎ is an ordered score, x̄ is the sample mean, and Σ adds the scores."
+          ]
+        },
+        {
+          "href": "statistics/shapiro_wilk_extensions.html",
+          "title": "Shapiro–Wilk: Extensions and Limitations",
+          "connectionTitle": "When one line is not the whole family",
+          "note": "A family that is fixed once location and scale are chosen has one set of reference scores. A gamma or a t still has a shape. A sample can truly come from that family and still leave the line when the reference shape is wrong. The ratio on this page is not exact normal W.",
+          "demoDescription": "Match a reference, then try a gamma or a t against the wrong shape.",
+          "formulae": [
+            "One reference line for a location-scale family — a shift or a stretch leaves the ratio unchanged. A shape parameter, such as a gamma shape or the degrees of freedom of a t, does not."
+          ]
         },
         {
           "href": "statistics/limitations_of_summary_statistics.html",
@@ -236,6 +267,17 @@
           ],
           "image": "tracks/images/statistical-reasoning/00-conceptual-hierarchy.png",
           "imageAlt": "Four panels for a 50-step random walk before any trial. Level 0 sets an up-step probability of 0.50, mean 0, and variance 50, and level 2 reads the end position as X = 2K − N. Level 1 is an empty position plot with a dashed line at 0. Level 3 is a normal curve for the end position, with a dashed line at the mean and dotted lines one standard deviation out. Level 4 marks the true mean at 0 and shows sample size 0."
+        },
+        {
+          "href": "statistics/pmf_pdf_cdf.html",
+          "title": "PMF, PDF, and CDF",
+          "connectionTitle": "A bar, an area, and a running total",
+          "note": "A discrete outcome puts its probability on a bar. A continuous outcome puts probability in area, so the height of the curve can sit above 1. The cumulative curve is the chance of a value at or below a point. On a die the jump in that staircase matches the bar.",
+          "demoDescription": "Switch among the die, a density, and a histogram whose bins thin out.",
+          "formulae": [
+            "F(x) = P(X ≤ x) — the cumulative probability at x. X is the outcome as a number, and x is the place you read up to.",
+            "P(a ≤ X ≤ b) is the area under the density from a to b. f(x) is probability per unit length, so the height can exceed 1."
+          ]
         },
         {
           "href": "statistics/building_normal_distribution.html",
@@ -619,6 +661,28 @@
           "imageAlt": "Two groups of eight scores. Group 1 is centered at 50 and group 2 at 62, with an arrow marking a mean difference of 12. A bracket of length s = 4.9 sits beside each mean."
         },
         {
+          "href": "statistics/mann_whitney_u.html",
+          "title": "Wilcoxon–Mann–Whitney test",
+          "connectionTitle": "Pairwise order, not the two means",
+          "note": "Mann and Whitney (1947) test whether one sample is stochastically larger than the other. U counts how often a score in one group precedes a score in the other. The same count is the rank sum minus the triangular number of that group. Equal medians are not that count unless the shapes match.",
+          "demoDescription": "Compare a case where the medians match with a location shift.",
+          "formulae": [
+            "U_A = R_A − n_A(n_A + 1) / 2 — the pairwise count for A, from the rank sum. R_A is that rank sum, and n_A is how many scores are in A.",
+            "θ̂ = U_B / (n_A n_B) — U as a rate, the share of pairs B wins. The rate is not a p-value."
+          ]
+        },
+        {
+          "href": "statistics/mann_whitney_u_p_value.html",
+          "title": "Wilcoxon–Mann–Whitney test statistical inference",
+          "connectionTitle": "How unusual the win count is",
+          "note": "When the two continuous distributions are the same, every way of assigning the observed scores to the two groups is equally likely. The mean of U is half the number of pairs. With no ties the variance is n_A n_B (n_A + n_B + 1) / 12, and the distribution approaches a normal curve as both samples grow (Mann and Whitney, 1947).",
+          "demoDescription": "Deal the exact splits, then set the normal curve beside the bars.",
+          "formulae": [
+            "E(U) = n_A n_B / 2 — the mean of U when every interleaving is equally likely.",
+            "Var(U) = n_A n_B (n_A + n_B + 1) / 12 — the variance when ties have probability 0."
+          ]
+        },
+        {
           "href": "statistics/paired_t_test_simulation.html",
           "title": "Paired Sample t-Test",
           "connectionTitle": "One difference per person",
@@ -799,6 +863,16 @@
           "imageAlt": "Left: a Q–Q plot of standardized residuals from three groups, close to a straight reference line. Right: those groups as dot plots, with means near 20, 32, and 42 and similar vertical spread."
         },
         {
+          "href": "statistics/levene_test.html",
+          "title": "Levene’s Test",
+          "connectionTitle": "An ANOVA on the distances",
+          "note": "Levene’s test replaces each score by its distance from a group center and runs the ordinary ANOVA on those distances. Gastwirth, Gel, and Miao (2009) describe the original form, absolute deviations from the group means, and the modification that uses a more robust center such as the median.",
+          "demoDescription": "Fold the scores into distances, then read the F on those distances.",
+          "formulae": [
+            "W = ((N − k) / (k − 1)) × (between sum of squares of Z) / (within sum of squares of Z) — the ANOVA F on the distances. Z is the distance from a group center, N is how many scores, and k is how many groups."
+          ]
+        },
+        {
           "href": "statistics/anova_review.html",
           "title": "Self-test: ANOVA",
           "connectionTitle": "Ten questions on where variation sits",
@@ -849,6 +923,16 @@
           ],
           "image": "tracks/images/association/02-ols.png",
           "imageAlt": "Scatter of 36 points with a solid least-squares line and dotted vertical residuals. A label reads SSE minimized, SST = SSR + SSE."
+        },
+        {
+          "href": "statistics/galton_regression_to_the_mean.html",
+          "title": "Galton’s Regression to the Mean",
+          "connectionTitle": "The child is closer to average than the parent",
+          "note": "Galton (1886) found that the height-deviate of the offspring is, on the average, two-thirds of the height-deviate of the mid-parent, toward a level of mediocrity of 68¼ inches. The points here are a teaching sample of fathers and sons with a slope near that fraction, not his mid-parent table. The scatter around the pull keeps the spread of the next generation in place.",
+          "demoDescription": "Move the father’s height, and compare a cloud that does not pull.",
+          "formulae": [
+            "offspring deviate ≈ (2/3) × mid-parent deviate — Galton’s ratio. A deviate is height minus 68¼ inches. The mid-parent is the average of the two parents."
+          ]
         },
         {
           "href": "statistics/multiple_regression_sst_ssm_sse.html",

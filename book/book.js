@@ -37,6 +37,7 @@
                     title: "Shape and pictures",
                     items: [
                         ["demo", "demo-skewed-distribution", "Skewed Distribution"],
+                        ["demo", "demo-kapteyn-skew-machine", "Kapteyn’s Skew Machine"],
                         ["demo", "demo-boxplot-histogram", "Boxplot and Histogram"],
                         ["demo", "demo-boxplot-outliers", "Boxplot and Outliers"],
                         ["demo", "demo-kde-plots", "Kernel Density Estimate (KDE)"],
@@ -48,6 +49,8 @@
                     title: "Same summaries, different graphs",
                     items: [
                         ["demo", "demo-q-q-plot", "Q–Q Plot"],
+                        ["demo", "demo-shapiro-wilk-qq-regression", "Shapiro–Wilk on the Q–Q Plot"],
+                        ["demo", "demo-shapiro-wilk-extensions", "Shapiro–Wilk: Extensions and Limitations"],
                         ["demo", "demo-limitations-of-summary-statistics", "Limitations of summary statistics"],
                         ["selftest", "self-test-same-summaries-different-graphs", "Self-test: Same summaries, different graphs"]
                     ]
@@ -65,6 +68,7 @@
                     title: "From process to distribution",
                     items: [
                         ["demo", "demo-stats-conceptual-hierarchy", "The 5-Level Conceptual Hierarchy of Statistics"],
+                        ["demo", "demo-pmf-pdf-cdf", "PMF, PDF, and CDF"],
                         ["demo", "demo-building-normal-distribution", "Building the Normal Distribution"],
                         ["demo", "demo-probability-distributions-map", "Probability Distributions Map"],
                         ["selftest", "self-test-from-process-to-distribution", "Self-test: From process to distribution"]
@@ -128,6 +132,8 @@
                     items: [
                         ["demo", "demo-z-distribution-vs-t-distribution", "z-Distribution vs t-Distribution"],
                         ["demo", "demo-independent-t-test-simulation", "Independent Samples t-Test"],
+                        ["demo", "demo-mann-whitney-u", "Wilcoxon–Mann–Whitney test"],
+                        ["demo", "demo-mann-whitney-u-p-value", "Wilcoxon–Mann–Whitney test statistical inference"],
                         ["demo", "demo-paired-t-test-simulation", "Paired Sample t-Test"],
                         ["selftest", "self-test-t-test", "Self-test: t-test"]
                     ]
@@ -152,6 +158,7 @@
                         ["demo", "demo-mixed-anova-2x2", "2×2 Mixed ANOVA"],
                         ["demo", "demo-geometric-anova-regression", "Geometric ANOVA Regression"],
                         ["demo", "demo-anova-assumptions", "ANOVA Assumptions"],
+                        ["demo", "demo-levene-test", "Levene’s Test"],
                         ["selftest", "self-test-anova", "Self-test: ANOVA"]
                     ]
                 }
@@ -169,6 +176,7 @@
                     items: [
                         ["demo", "demo-covariance-and-correlation", "Covariance and Correlation"],
                         ["demo", "demo-ols-simple-linear-regression", "Ordinary Least Squares (OLS)"],
+                        ["demo", "demo-galton-regression-to-the-mean", "Galton’s Regression to the Mean"],
                         ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
                         ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"],
                         ["demo", "demo-variance-explained", "Variance Explained"],
