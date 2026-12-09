@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) names the three scenarios Change in criterion, Change in sensitivity, and Change in sensitivity and criterion. Visitor-facing copy no longer uses the radar story. The citation version is unchanged.
+
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) no longer says “shift”. The two blocks of trials are the first period and the later period. A negative β2 is a more conservative criterion, and a positive β2 is a more liberal one. The citation version is unchanged.
 
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) says, in Learn, that a probit fits a standard normal CDF, equivalently through the probit link. The later period’s intercept is β0 + β2 and its slope is β1 + β3. Teach hides those notes. The citation version is unchanged.

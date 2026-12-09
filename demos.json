@@ -409,7 +409,7 @@
               "href": "statistics/sdt-as-regression.html",
               "title": "Signal Detection Theory as Probit Regression",
               "description": "Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a later period of the watch separates a more liberal or more conservative criterion from a sensitivity change.",
-              "keywords": "Signal detection theory SDT probit regression d-prime criterion c Hautus centered coding dummy coding radar watch",
+              "keywords": "Signal detection theory SDT probit regression d-prime criterion c Hautus centered coding dummy coding",
               "tags": [
                 "Explorer"
               ]

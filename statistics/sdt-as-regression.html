@@ -147,8 +147,8 @@
 
         <header class="page-head demo-header">
             <h1>Signal Detection Theory as Probit Regression</h1>
-            <p class="lede" data-teach="detail">A yes or no on two overlapping evidence curves is the same task as a probit regression that predicts the probability of saying yes. Code the stimulus, read d′ and c as the slope and intercept, and fit a radar watch in two periods.</p>
-            <p class="note" data-teach="detail"><a href="signal_detection_theory.html">Signal Detection Theory (SDT)</a> runs the high-alert watch and the fuel-rationing watch trial by trial. <a href="signal_detection_roc.html">ROC Curves and Decisions</a> plots hit rate against false-alarm rate for one sensitivity.</p>
+            <p class="lede" data-teach="detail">A yes or no on two overlapping evidence curves is the same task as a probit regression that predicts the probability of saying yes. Code the stimulus, read d′ and c as the slope and intercept, and compare two periods.</p>
+            <p class="note" data-teach="detail"><a href="signal_detection_theory.html">Signal Detection Theory (SDT)</a> reads yes and no counts as hit rate, false-alarm rate, d′, and c. <a href="signal_detection_roc.html">ROC Curves and Decisions</a> plots hit rate against false-alarm rate for one sensitivity.</p>
         </header>
 
         <div class="demo-tablist" role="tablist" aria-label="Section">
@@ -233,7 +233,7 @@
         </section>
 
         <section class="section-page" id="panel-watch" role="tabpanel" aria-labelledby="tab-watch" data-section="watch" hidden>
-            <p class="stage-note" data-teach="detail">The watch has two periods, each a block of trials under the same conditions. The first period comes first. The later period comes after something changed: high alert, then fuel rationing; a 1942 scope, then a 1954 scope; or a rested watch, then a tired and more cautious one. The later period can move the criterion, the sensitivity, or both. A negative β2 makes that criterion more conservative, and a positive β2 makes it more liberal. β2 slides the later period along one ROC. β3 is the sensitivity change and moves the later period onto another ROC. The curves follow the sliders. The coefficients are the fit to this 200-trial watch.</p>
+            <p class="stage-note" data-teach="detail">The task has two periods, each a block of trials under the same conditions. The later period can change the criterion, the sensitivity, or both. A negative β2 makes that criterion more conservative, and a positive β2 makes it more liberal. β2 slides the later period along one ROC. β3 is the sensitivity change and moves the later period onto another ROC. The curves follow the sliders. The coefficients are the fit to these 200 trials.</p>
             <figure class="plot-pair plot-wide demo-card" data-teach="essential">
                 <canvas id="shift-evidence" aria-label="Noise and signal densities for the first period and the later period, with both criteria."></canvas>
                 <canvas id="shift-roc" aria-label="ROC curves for the first period and the later period, with both operating points."></canvas>
@@ -254,9 +254,9 @@
                     <div>
                         <p class="control-label" id="scenario-label">Scenario</p>
                         <div class="demo-chip-group" role="group" aria-labelledby="scenario-label">
-                            <button type="button" class="demo-chip is-active" id="chip-orders" data-scenario="orders" aria-pressed="true">Orders changed</button>
-                            <button type="button" class="demo-chip" id="chip-upgrade" data-scenario="upgrade" aria-pressed="false">Radar upgraded</button>
-                            <button type="button" class="demo-chip" id="chip-fatigue" data-scenario="fatigue" aria-pressed="false">Fatigue and caution</button>
+                            <button type="button" class="demo-chip is-active" id="chip-orders" data-scenario="orders" aria-pressed="true">Change in criterion</button>
+                            <button type="button" class="demo-chip" id="chip-upgrade" data-scenario="upgrade" aria-pressed="false">Change in sensitivity</button>
+                            <button type="button" class="demo-chip" id="chip-fatigue" data-scenario="fatigue" aria-pressed="false">Change in sensitivity and criterion</button>
                         </div>
                     </div>
                     <div class="settings-action">
@@ -810,10 +810,10 @@
         function scenarioLine(spec) {
             var pop = populationBetas(spec);
             var name = spec.id === "orders"
-                ? "High alert, then fuel rationing."
+                ? "The criterion changes. Sensitivity stays the same."
                 : (spec.id === "upgrade"
-                    ? "A 1942 scope, then a 1954 scope."
-                    : "A rested watch, then a tired and more cautious one.");
+                    ? "Sensitivity changes. The criterion stays the same."
+                    : "Sensitivity and the criterion both change.");
             return name + " Population \u03b22 = " + fmtSigned(pop.b2) + " and \u03b23 = " + fmtSigned(pop.b3) + ". The first period is d\u2032 = " + fmt(spec.d1) + ", c = " + fmtSigned(spec.c1) + ". The later period is d\u2032 = " + fmt(spec.d2) + ", c = " + fmtSigned(spec.c2) + ".";
         }
         function whatIfLine(w) {
@@ -876,7 +876,7 @@
                 line.className = "trial";
                 [
                     ["Trial", String(row.n).padStart(3, "0")],
-                    ["Signal", row.signal ? "+0.50 (Aircraft)" : "\u22120.50 (Static)"],
+                    ["Signal", row.signal ? "+0.50 (signal)" : "\u22120.50 (noise)"],
                     ["Later", row.shift === 0 ? "0 (first period)" : "1 (later period)"],
                     ["Interaction", fmtSigned(row.x3)],
                     ["Said yes", row.yes ? "1 (Yes)" : "0 (No)"],
