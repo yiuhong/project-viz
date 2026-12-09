@@ -233,7 +233,7 @@
         </section>
 
         <section class="section-page" id="panel-watch" role="tabpanel" aria-labelledby="tab-watch" data-section="watch" hidden>
-            <p class="stage-note" data-teach="detail">A second shift can move the criterion, the sensitivity, or both. β2 is the criterion change and slides Shift 2 along one ROC. β3 is the sensitivity change and moves Shift 2 onto another ROC. The curves follow the sliders. The coefficients are the fit to this 200-trial watch.</p>
+            <p class="stage-note" data-teach="detail">A shift is one period of the radar watch, one block of trials under the same conditions. Shift 1 is the first period. Shift 2 is the later period, after something changed: high alert, then fuel rationing; a 1942 scope, then a 1954 scope; or a rested watch, then a tired and more cautious one. The later period can move the criterion, the sensitivity, or both. β2, the Bias shift slider, is that criterion change, not the name of a period, and it slides Shift 2 along one ROC. β3 is the sensitivity change and moves Shift 2 onto another ROC. The curves follow the sliders. The coefficients are the fit to this 200-trial watch.</p>
             <figure class="plot-pair plot-wide demo-card" data-teach="essential">
                 <canvas id="shift-evidence" aria-label="Noise and signal densities for Shift 1 and Shift 2, with both criteria."></canvas>
                 <canvas id="shift-roc" aria-label="ROC curves for Shift 1 and Shift 2, with both operating points."></canvas>
@@ -287,7 +287,7 @@
                     <p class="plug" id="fit-line" aria-live="polite"></p>
                     <p class="plug" id="rate-line"></p>
                 </div>
-                <p class="note" data-teach="detail">The second shift uses the same probit link, the inverse of the standard normal CDF. Shift is 0 on Shift 1 and 1 on Shift 2, and Signal stays centered. On Shift 1, β0 = −c and β1 = d′. On Shift 2, β0 + β2 = −c2 and β1 + β3 = d′2. So β2 = −(c2 − c1) is the criterion change, and β3 = d′2 − d′1 is the sensitivity change.</p>
+                <p class="note" data-teach="detail">A shift is one period of the watch. The later period uses the same probit link, the inverse of the standard normal CDF. The predictor Shift is 0 for a trial in the first period and 1 for a trial in the later period, and Signal stays centered. On Shift 1, β0 = −c and β1 = d′. On Shift 2, β0 + β2 = −c2 and β1 + β3 = d′2. So β2 = −(c2 − c1) is the criterion change, and β3 = d′2 − d′1 is the sensitivity change. Bias shift β2 is that criterion change, not another watch period.</p>
             </div>
 
             <div class="demo-card pad" data-teach="essential">
