@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script src="../assets/teach.js"></script>
+    <link rel="stylesheet" href="../assets/teach.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+    <title>Signal Detection Theory</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/signal_detection_theory.html">
+    <meta name="description" content="Two radar watches, a liberal cutoff and a conservative one, and the hit rate, false-alarm rate, d′, c, and β those counts imply.">
+    <meta property="og:title" content="Signal Detection Theory">
+    <meta property="og:description" content="Two radar watches, a liberal cutoff and a conservative one, and the hit rate, false-alarm rate, d′, c, and β those counts imply.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/signal_detection_theory.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Signal Detection Theory">
+    <meta name="twitter:description" content="Two radar watches, a liberal cutoff and a conservative one, and the hit rate, false-alarm rate, d′, c, and β those counts imply.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/signal_detection_theory.html">
+    <!-- /site-share -->
+    <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+    <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+    <script src="../assets/stats-viz-theme.js"></script>
+    <script src="../assets/vendor-loader.js" data-libs="katex"></script>
+    <style>
+        body.demo-page { margin: 0; overflow-x: clip; }
+        .page { box-sizing: border-box; max-width: 1080px; margin: 0 auto; padding: 16px 16px 40px; }
+        .page *, .page *::before, .page *::after { box-sizing: border-box; }
+        .page .katex, .page .katex * { box-sizing: content-box; }
+        figure { margin: 0; }
+        .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
+        .lede, .note, .howto { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+        .note { margin-top: 8px; }
+        .page a { color: #000000; }
+        .section-page { display: flex; flex-direction: column; gap: 16px; }
+        .section-page[hidden] { display: none !important; }
+        .pad { padding: 16px; min-width: 0; }
+        .stage, .pair { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 22rem); gap: 16px; align-items: start; }
+        .stage > *, .pair > *, .plot, .plot canvas, .controls { min-width: 0; max-width: 100%; }
+        .controls { display: flex; flex-direction: column; gap: 12px; }
+        .plot { position: relative; width: 100%; background: #ffffff; touch-action: pan-y; }
+        .plot canvas { display: block; width: 100%; background: #ffffff; touch-action: pan-y; }
+        .scope canvas { height: 100%; }
+        .evidence canvas { height: 340px; }
+        .ruler canvas { height: 148px; }
+        .scope { height: min(68vw, 440px); min-height: 260px; }
+        .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; text-align: center; background: rgba(255, 255, 255, 0.82); pointer-events: none; }
+        .overlay[hidden] { display: none !important; }
+        .overlay strong { font-size: 1.05rem; }
+        .control-label { display: block; margin: 0 0 4px; font-size: 0.78rem; font-weight: bold; }
+        .slider-line, .ends { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+        .ends { margin-top: 2px; font-size: 0.78rem; }
+        .controls input[type="range"], .slider-block input[type="range"] { width: 100%; margin: 4px 0 0; }
+        .readout { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 0; }
+        .readout dt { margin: 0; font-size: 0.72rem; font-weight: bold; }
+        .readout dd { margin: 2px 0 0; font-size: 1.05rem; font-weight: bold; }
+        .brief { margin: 0; font-size: 0.92rem; line-height: 1.4; }
+        .actions, .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .actions .demo-btn, .actions .demo-btn-primary { flex: 1 1 9rem; }
+        .response { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .response .demo-btn { min-height: 52px; }
+        .demo-btn:disabled, .demo-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+        .track { height: 10px; border: 1px solid #000000; background: #ffffff; }
+        .track > span { display: block; height: 100%; background: #000000; width: 0; }
+        .banner { margin: 0; min-height: 1.4em; font-size: 0.92rem; font-weight: bold; }
+        .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.82rem; }
+        .legend li { display: inline-flex; align-items: center; gap: 6px; }
+        .swatch { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
+        .swatch.line { height: 0; border-width: 2px 0 0; width: 18px; background: transparent; }
+        .matrix { display: grid; grid-template-columns: minmax(5.5rem, auto) 1fr 1fr; gap: 8px; align-items: stretch; }
+        .matrix .corner, .matrix .head, .matrix .rowhead { font-size: 0.78rem; font-weight: bold; }
+        .cell { padding: 10px; min-width: 0; border: 1px solid #000000; }
+        .cell .name { font-size: 0.75rem; font-weight: bold; }
+        .cell .count { font-size: 1.55rem; font-weight: bold; line-height: 1.1; }
+        .cell .rate { font-size: 0.82rem; }
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+        .kpi { padding: 8px; border: 1px solid #000000; min-width: 0; }
+        .kpi span { display: block; font-size: 0.72rem; font-weight: bold; }
+        .kpi strong { font-size: 1.15rem; }
+        .compare { display: flex; flex-direction: column; gap: 10px; }
+        .op h3 { margin: 0 0 4px; font-size: 0.82rem; }
+        .bar-row { display: grid; grid-template-columns: 2.2rem 1fr 3rem; gap: 6px; align-items: center; font-size: 0.78rem; margin-top: 4px; }
+        .bar { height: 10px; border: 1px solid #000000; background: #ffffff; }
+        .bar > span { display: block; height: 100%; width: 0; }
+        .pair { grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 20rem); }
+        .eq-grid, .shift-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .shift-grid { grid-template-columns: 1fr 1fr; }
+        .eq-card h3, .shift-card h3 { margin: 0; font-size: 0.78rem; }
+        .eq-card .big, .shift-card .big { margin: 4px 0; font-size: 1.45rem; font-weight: bold; }
+        .eq-card .plug, .shift-card p { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
+        .refs { margin-top: 16px; }
+        .refs h2 { margin: 0 0 8px; font-size: 1.05rem; }
+        .refs p { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.45; }
+        .refs p:last-child { margin-bottom: 0; }
+        @media (max-width: 860px) {
+            .stage, .pair { grid-template-columns: minmax(0, 1fr); }
+            .stage .controls, .pair .controls { order: -1; }
+            .eq-grid, .kpis, .shift-grid { grid-template-columns: 1fr; }
+            .evidence canvas { height: 260px; }
+            .readout { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+    <div class="page">
+        <div class="demo-topbar">
+            <a class="demo-back" href="../index.html">← Project Viz</a>
+        </div>
+
+        <header class="page-head demo-header">
+            <h1>Signal Detection Theory</h1>
+            <p class="lede" data-teach="detail">A yes on a noisy display depends on how far apart signal and noise are, and on where the cutoff sits. Play a liberal 10-trial watch and a conservative one, then read the counts as hit rate, false-alarm rate, d′, c, and β.</p>
+            <p class="note" data-teach="detail"><a href="signal_detection_roc.html">ROC Curves and Decisions</a> plots these two watches on one curve, then sets a payoff cutoff and compares yes/no with two-alternative forced choice. Both pages share the watches saved in this browser.</p>
+        </header>
+
+        <div class="demo-tablist" role="tablist" aria-label="Section">
+            <button type="button" class="demo-tab" role="tab" id="tab-radar" data-section-tab="radar" aria-selected="true" aria-controls="panel-radar" tabindex="0">Radar watch</button>
+            <button type="button" class="demo-tab" role="tab" id="tab-matrix" data-section-tab="matrix" aria-selected="false" aria-controls="panel-matrix" tabindex="-1">2×2 matrix</button>
+            <button type="button" class="demo-tab" role="tab" id="tab-model" data-section-tab="model" aria-selected="false" aria-controls="panel-model" tabindex="-1">Curves and measures</button>
+        </div>
+
+        <section class="section-page" id="panel-radar" role="tabpanel" aria-labelledby="tab-radar" data-section="radar">
+            <div class="stage">
+                <figure class="plot scope demo-card" data-teach="essential">
+                    <canvas id="radar-canvas" aria-label="Plan-position radar. Scattered marks are noise. A tight brighter cluster is an aircraft."></canvas>
+                    <div class="overlay" id="radar-overlay">
+                        <strong id="overlay-title">Scope ready</strong>
+                        <span id="overlay-sub">Begin the high-alert watch. Ten trials, five with an aircraft.</span>
+                    </div>
+                </figure>
+                <div class="controls demo-card pad" data-teach="essential">
+                    <p class="howto" data-teach="essential">Watch one sweep, then press Yes or No. F is yes and J is no. Noise is scattered marks. An aircraft is a tight brighter cluster. Five of the ten trials contain an aircraft.</p>
+                    <dl class="readout">
+                        <div><dt>Watch</dt><dd id="tel-shift">High alert</dd></div>
+                        <div><dt>Trial</dt><dd id="tel-trial">0 / 10</dd></div>
+                        <div><dt>Scope</dt><dd id="tel-status">Ready</dd></div>
+                    </dl>
+                    <div class="track" aria-hidden="true"><span id="shift-progress"></span></div>
+                    <p class="brief" id="briefing"><strong>High alert.</strong> A miss is costly and a false alarm is forgiven. When unsure, say yes.</p>
+                    <button type="button" class="demo-btn demo-btn-primary" id="btn-start">Begin high-alert watch</button>
+                    <div class="response">
+                        <button type="button" class="demo-btn" id="btn-yes" disabled>Yes, aircraft</button>
+                        <button type="button" class="demo-btn" id="btn-no" disabled>No, noise only</button>
+                    </div>
+                    <p class="banner" id="feedback" aria-live="polite">Waiting for the first watch.</p>
+                    <div class="actions">
+                        <button type="button" class="demo-btn" id="btn-sample">Use sample counts</button>
+                        <button type="button" class="demo-btn demo-btn-primary" id="btn-reset">Reset radar watch</button>
+                    </div>
+                    <p class="howto" id="data-status" data-teach="essential">Sample watches loaded.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-page" id="panel-matrix" role="tabpanel" aria-labelledby="tab-matrix" data-section="matrix" hidden>
+            <div class="stage">
+                <div class="demo-card pad" data-teach="essential">
+                    <div class="chip-row demo-chip-group" role="group" aria-label="Which watch">
+                        <button type="button" class="demo-chip is-active" data-view="shift1" aria-pressed="true">High alert</button>
+                        <button type="button" class="demo-chip" data-view="shift2" aria-pressed="false">Rationing</button>
+                        <button type="button" class="demo-chip" data-view="combined" aria-pressed="false">Both watches</button>
+                    </div>
+                    <div class="matrix" aria-label="Decision counts">
+                        <div class="corner"></div>
+                        <div class="head">Signal present</div>
+                        <div class="head">Noise only</div>
+                        <div class="rowhead">Said yes</div>
+                        <div class="cell viz-soft-significant viz-border-significant">
+                            <div class="name">Hit</div>
+                            <div class="count viz-ink-significant" id="mat-hit">5</div>
+                            <div class="rate" id="mat-hit-rate">Hit rate 100.0%</div>
+                        </div>
+                        <div class="cell viz-soft-null viz-border-null">
+                            <div class="name">False alarm</div>
+                            <div class="count viz-ink-null" id="mat-fa">2</div>
+                            <div class="rate" id="mat-fa-rate">False-alarm rate 40.0%</div>
+                        </div>
+                        <div class="rowhead">Said no</div>
+                        <div class="cell viz-soft-group-c">
+                            <div class="name viz-ink-beta">Miss</div>
+                            <div class="count viz-ink-beta" id="mat-miss">0</div>
+                            <div class="rate" id="mat-miss-rate">Miss rate 0.0%</div>
+                        </div>
+                        <div class="cell viz-soft-h0">
+                            <div class="name">Correct rejection</div>
+                            <div class="count viz-ink-group-b" id="mat-cr">3</div>
+                            <div class="rate" id="mat-cr-rate">Correct-rejection rate 60.0%</div>
+                        </div>
+                    </div>
+                    <div class="kpis">
+                        <div class="kpi"><span>Hit rate</span><strong class="viz-ink-significant" id="kpi-hr">100.0%</strong></div>
+                        <div class="kpi"><span>False-alarm rate</span><strong class="viz-ink-null" id="kpi-far">40.0%</strong></div>
+                        <div class="kpi"><span>Percent correct</span><strong id="kpi-acc">80.0%</strong></div>
+                        <div class="kpi"><span>d′</span><strong id="kpi-d">1.59</strong></div>
+                    </div>
+                </div>
+                <aside class="demo-card pad compare" data-teach="essential">
+                    <h2 style="margin:0; font-size:1rem;">Same percent correct</h2>
+                    <p class="howto" data-teach="essential">Percent correct adds hits and correct rejections. These rows share that percent and do not share a hit rate.</p>
+                    <p class="note" data-teach="detail" id="compare-note">The two comparison rows are built from this watch’s percent correct: one says yes whenever there is any doubt, and one says yes only when sure.</p>
+                    <div class="op">
+                        <h3 id="op-you-label">This watch</h3>
+                        <div class="bar-row"><span>Hit</span><div class="bar"><span class="viz-bg-significant" id="you-hr-bar"></span></div><span id="you-hr-text">100%</span></div>
+                        <div class="bar-row"><span>FA</span><div class="bar"><span class="viz-bg-null" id="you-far-bar"></span></div><span id="you-far-text">40%</span></div>
+                    </div>
+                    <div class="op">
+                        <h3>Says yes readily <span id="sim1-acc"></span></h3>
+                        <div class="bar-row"><span>Hit</span><div class="bar"><span class="viz-bg-significant" id="sim1-hr-bar"></span></div><span id="sim1-hr-text"></span></div>
+                        <div class="bar-row"><span>FA</span><div class="bar"><span class="viz-bg-null" id="sim1-far-bar"></span></div><span id="sim1-far-text"></span></div>
+                    </div>
+                    <div class="op">
+                        <h3>Says yes rarely <span id="sim2-acc"></span></h3>
+                        <div class="bar-row"><span>Hit</span><div class="bar"><span class="viz-bg-significant" id="sim2-hr-bar"></span></div><span id="sim2-hr-text"></span></div>
+                        <div class="bar-row"><span>FA</span><div class="bar"><span class="viz-bg-null" id="sim2-far-bar"></span></div><span id="sim2-far-text"></span></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="section-page" id="panel-model" role="tabpanel" aria-labelledby="tab-model" data-section="model" hidden>
+            <div class="pair">
+                <figure class="plot evidence demo-card" data-teach="essential">
+                    <canvas id="gauss-canvas" aria-label="Noise density and signal-plus-noise density. Drag the criterion."></canvas>
+                    <ul class="legend">
+                        <li><span class="swatch line viz-border-h0" style="border-top-color:var(--viz-h0)"></span> Noise, mean 0</li>
+                        <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise, mean d′</li>
+                        <li><span class="swatch viz-bg-significant"></span> Hit</li>
+                        <li><span class="swatch viz-bg-null"></span> False alarm</li>
+                        <li><span class="swatch viz-bg-group-c"></span> Criterion</li>
+                    </ul>
+                </figure>
+                <div class="controls demo-card pad" data-teach="essential">
+                    <p class="howto" data-teach="essential">Drag the criterion, or move d′ and c. Hit rate is the signal curve to the right of the line. False-alarm rate is the noise curve to the right of the line.</p>
+                    <div class="actions">
+                        <button type="button" class="demo-btn" id="btn-shift1">Use high-alert d′ and c</button>
+                        <button type="button" class="demo-btn" id="btn-shift2">Use rationing d′ and c</button>
+                        <button type="button" class="demo-btn" id="btn-center">Center criterion, c = 0</button>
+                    </div>
+                    <div class="slider-block">
+                        <div class="slider-line">
+                            <label class="control-label" for="slider-d">Sensitivity d′</label>
+                            <strong id="val-d">1.50</strong>
+                        </div>
+                        <input id="slider-d" type="range" min="0" max="4" step="0.05" value="1.5" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1.5">
+                        <div class="ends"><span>0</span><span>4</span></div>
+                    </div>
+                    <div class="slider-block">
+                        <div class="slider-line">
+                            <label class="control-label" for="slider-c">Criterion c</label>
+                            <strong id="val-c">−0.40</strong>
+                        </div>
+                        <input id="slider-c" type="range" min="-2" max="4" step="0.05" value="-0.4" aria-valuemin="-2" aria-valuemax="4" aria-valuenow="-0.4">
+                        <div class="ends"><span>−2, liberal</span><span>+4, conservative</span></div>
+                    </div>
+                    <dl class="readout">
+                        <div><dt>Hit rate</dt><dd class="viz-ink-significant" id="curve-hr">86.4%</dd></div>
+                        <div><dt>False-alarm rate</dt><dd class="viz-ink-null" id="curve-far">36.3%</dd></div>
+                        <div><dt>β</dt><dd id="curve-beta">0.55</dd></div>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="eq-grid" data-teach="essential">
+                <article class="eq-card demo-card pad">
+                    <h3>Sensitivity d′</h3>
+                    <p class="big" id="big-d">1.50</p>
+                    <p class="eq" id="eq-d"></p>
+                    <p class="plug" id="plug-d"></p>
+                </article>
+                <article class="eq-card demo-card pad">
+                    <h3>Criterion c</h3>
+                    <p class="big" id="big-c">−0.40</p>
+                    <p class="eq" id="eq-c"></p>
+                    <p class="plug" id="plug-c"></p>
+                </article>
+                <article class="eq-card demo-card pad">
+                    <h3>Likelihood ratio β</h3>
+                    <p class="big" id="big-beta">0.55</p>
+                    <p class="eq" id="eq-beta"></p>
+                    <p class="plug" id="plug-beta"></p>
+                </article>
+            </div>
+
+            <figure class="plot ruler demo-card" data-teach="essential">
+                <canvas id="ruler-canvas" aria-label="Standard normal z axis with Z of the hit rate and Z of the false-alarm rate."></canvas>
+            </figure>
+
+            <div class="demo-card pad" data-teach="essential">
+                <div class="actions">
+                    <button type="button" class="demo-btn is-active" id="btn-hautus" aria-pressed="true">Log-linear correction</button>
+                </div>
+                <p class="howto" data-teach="essential">On: add 0.5 to every cell before Z. Off: use the raw rates. A raw rate of 0 or 1 makes d′ infinite.</p>
+                <div class="shift-grid" id="hautus-grid"></div>
+                <p class="note" data-teach="detail">d′ is Z(hit rate) minus Z(false-alarm rate) when both evidence curves are normal and have the same spread. c is minus half the sum of those two z scores, and β = exp(d′ · c) (Stanislaw &amp; Todorov, 1999). Adding 0.5 to every cell, whether or not a rate is 0 or 1, is the log-linear rule. It keeps Z finite and its estimates of d′ fall short of the population value (Hautus, 1995).</p>
+            </div>
+        </section>
+
+        <section class="demo-card pad refs" data-teach="detail">
+            <h2>References</h2>
+            <p>Hautus, M. J. (1995). Corrections for extreme proportions and their biasing effects on estimated values of d′. <em>Behavior Research Methods, Instruments, &amp; Computers, 27</em>(1), 46–51. https://doi.org/10.3758/BF03203619</p>
+            <p>Stanislaw, H., &amp; Todorov, N. (1999). Calculation of signal detection theory measures. <em>Behavior Research Methods, Instruments, &amp; Computers, 31</em>(1), 137–149. https://doi.org/10.3758/BF03207704</p>
+        </section>
+    </div>
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+    <script src="sdt_math.js"></script>
+    <script>
+        var STORAGE_KEY = "sdt_radar_data";
+        var SAMPLE = {
+            shift1: { hits: 5, misses: 0, fas: 2, crs: 3 },
+            shift2: { hits: 3, misses: 2, fas: 0, crs: 5 },
+            isSample: true
+        };
+        var state = {
+            data: JSON.parse(JSON.stringify(SAMPLE)),
+            view: "shift1",
+            section: "radar",
+            useHautus: true,
+            d: 1.5,
+            c: -0.4,
+            anim: null
+        };
+
+        function ink() { return "#000000"; }
+        function col(name) { return statsViz.color(name); }
+        function wash(name, alpha) { return statsViz.rgba(name, alpha); }
+        function pct(v) { return (v * 100).toFixed(1) + "%"; }
+        function signed(v) {
+            if (!Number.isFinite(v)) return v > 0 ? "+∞" : "−∞";
+            return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+        }
+        function plain(v) {
+            if (!Number.isFinite(v)) return v > 0 ? "+∞" : "−∞";
+            return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+        }
+        function $(id) { return document.getElementById(id); }
+        function setText(id, value) { $(id).textContent = value; }
+        function setChip(button, on) {
+            button.classList.toggle("is-active", on);
+            button.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        function fitCanvas(canvas, ctx) {
+            var rect = canvas.getBoundingClientRect();
+            if (rect.width < 10 || rect.height < 10) return false;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(rect.width * dpr);
+            canvas.height = Math.floor(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return true;
+        }
+        function countsFor(view) {
+            var a = state.data.shift1;
+            var b = state.data.shift2;
+            if (view === "shift1") return a;
+            if (view === "shift2") return b;
+            return {
+                hits: a.hits + b.hits,
+                misses: a.misses + b.misses,
+                fas: a.fas + b.fas,
+                crs: a.crs + b.crs
+            };
+        }
+        function saveData(isSample) {
+            state.data.isSample = isSample;
+            var payload = {
+                shift1: Object.assign({}, state.data.shift1),
+                shift2: Object.assign({}, state.data.shift2),
+                isSample: isSample
+            };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (err) { /* private mode */ }
+            setText("data-status", isSample ? "Sample watches loaded." : "Your watches are saved for ROC Curves and Decisions.");
+        }
+        function loadData() {
+            try {
+                var raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                var parsed = JSON.parse(raw);
+                if (!parsed || !parsed.shift1 || !parsed.shift2) return;
+                state.data = {
+                    shift1: {
+                        hits: Number(parsed.shift1.hits) || 0,
+                        misses: Number(parsed.shift1.misses) || 0,
+                        fas: Number(parsed.shift1.fas) || 0,
+                        crs: Number(parsed.shift1.crs) || 0
+                    },
+                    shift2: {
+                        hits: Number(parsed.shift2.hits) || 0,
+                        misses: Number(parsed.shift2.misses) || 0,
+                        fas: Number(parsed.shift2.fas) || 0,
+                        crs: Number(parsed.shift2.crs) || 0
+                    },
+                    isSample: Boolean(parsed.isSample)
+                };
+                setText("data-status", state.data.isSample ? "Sample watches loaded." : "Your watches are saved for ROC Curves and Decisions.");
+            } catch (err) { /* keep the sample */ }
+        }
+
+        var radar = (function () {
+            var canvas = $("radar-canvas");
+            var ctx = canvas.getContext("2d");
+            var TRIALS = 10;
+            var SWEEP_MS = 2000;
+            var phase = "idle";
+            var shift = 1;
+            var trialIndex = 0;
+            var schedule = [];
+            var sweepAngle = 0;
+            var sweepStart = 0;
+            var last = performance.now();
+            var canRespond = false;
+            var enableTimer = null;
+            var nextTimer = null;
+            var blips = [];
+            var live = {
+                shift1: { hits: 0, misses: 0, fas: 0, crs: 0 },
+                shift2: { hits: 0, misses: 0, fas: 0, crs: 0 }
+            };
+
+            function clearTimers() {
+                if (enableTimer) clearTimeout(enableTimer);
+                if (nextTimer) clearTimeout(nextTimer);
+                enableTimer = null;
+                nextTimer = null;
+            }
+            function shuffle(list) {
+                var a = list.slice();
+                for (var i = a.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var tmp = a[i];
+                    a[i] = a[j];
+                    a[j] = tmp;
+                }
+                return a;
+            }
+            function orders(which) {
+                if (which === 1) {
+                    setText("tel-shift", "High alert");
+                    $("briefing").innerHTML = "<strong>High alert.</strong> A miss is costly and a false alarm is forgiven. When unsure, say yes.";
+                } else {
+                    setText("tel-shift", "Rationing");
+                    $("briefing").innerHTML = "<strong>Fuel rationing.</strong> A false alarm spends fuel you do not have. Say yes only when the return is clear.";
+                }
+            }
+            function makeBlips(isSignal) {
+                var list = [];
+                var i;
+                for (i = 0; i < 52; i++) {
+                    list.push({
+                        angle: Math.random() * Math.PI * 2,
+                        radius: 0.14 + Math.sqrt(Math.random()) * 0.80,
+                        size: 1.5 + Math.random() * 1.9,
+                        peak: 0.45 + Math.random() * 0.35,
+                        lit: -1,
+                        target: false
+                    });
+                }
+                if (Math.random() < 0.45) {
+                    var ca = 0.6 + Math.random() * (Math.PI * 2 - 1.2);
+                    var cr = 0.28 + Math.random() * 0.55;
+                    for (i = 0; i < 2; i++) {
+                        list.push({
+                            angle: ca + (Math.random() - 0.5) * 0.06,
+                            radius: cr + (Math.random() - 0.5) * 0.035,
+                            size: 1.9 + Math.random(),
+                            peak: 0.55,
+                            lit: -1,
+                            target: false
+                        });
+                    }
+                }
+                if (isSignal) {
+                    var ta = 0.75 + Math.random() * (Math.PI * 2 - 1.35);
+                    var tr = 0.28 + Math.random() * 0.52;
+                    list.push({ angle: ta, radius: tr, size: 3.4, peak: 0.95, lit: -1, target: true });
+                    for (i = 0; i < 3; i++) {
+                        list.push({
+                            angle: ta + (Math.random() - 0.5) * 0.045,
+                            radius: tr + (Math.random() - 0.5) * 0.028,
+                            size: 2.2 + Math.random() * 0.8,
+                            peak: 0.8,
+                            lit: -1,
+                            target: true
+                        });
+                    }
+                }
+                return list;
+            }
+            function showOverlay(title, sub) {
+                setText("overlay-title", title);
+                setText("overlay-sub", sub);
+                $("radar-overlay").hidden = false;
+            }
+            function hideOverlay() { $("radar-overlay").hidden = true; }
+            function armButtons(on) {
+                $("btn-yes").disabled = !on;
+                $("btn-no").disabled = !on;
+            }
+            function startShift(which) {
+                clearTimers();
+                shift = which;
+                trialIndex = 0;
+                schedule = shuffle([true, true, true, true, true, false, false, false, false, false]);
+                live[which === 1 ? "shift1" : "shift2"] = { hits: 0, misses: 0, fas: 0, crs: 0 };
+                orders(which);
+                $("btn-start").hidden = true;
+                hideOverlay();
+                beginTrial();
+            }
+            function beginTrial() {
+                clearTimers();
+                if (trialIndex >= TRIALS) { finishShift(); return; }
+                phase = "sweeping";
+                canRespond = false;
+                sweepAngle = 0;
+                sweepStart = performance.now();
+                blips = makeBlips(schedule[trialIndex]);
+                setText("tel-trial", (trialIndex + 1) + " / " + TRIALS);
+                setText("tel-status", "Sweeping");
+                $("shift-progress").style.width = (100 * trialIndex / TRIALS) + "%";
+                armButtons(false);
+                setText("feedback", "Watch the sweep.");
+                enableTimer = setTimeout(function () {
+                    enableTimer = null;
+                    if (phase === "sweeping" || phase === "awaiting") {
+                        canRespond = true;
+                        armButtons(true);
+                    }
+                }, 450);
+            }
+            function answer(saidYes) {
+                if (!canRespond || (phase !== "sweeping" && phase !== "awaiting")) return;
+                clearTimers();
+                canRespond = false;
+                phase = "feedback";
+                armButtons(true);
+                armButtons(false);
+                var signal = schedule[trialIndex];
+                var bucket = live[shift === 1 ? "shift1" : "shift2"];
+                var word;
+                if (signal && saidYes) { bucket.hits += 1; word = "Hit. The aircraft was there."; }
+                else if (signal && !saidYes) { bucket.misses += 1; word = "Miss. The aircraft was there."; }
+                else if (!signal && saidYes) { bucket.fas += 1; word = "False alarm. That return was noise."; }
+                else { bucket.crs += 1; word = "Correct rejection. The sector was noise."; }
+                setText("feedback", word);
+                trialIndex += 1;
+                $("shift-progress").style.width = (100 * trialIndex / TRIALS) + "%";
+                nextTimer = setTimeout(function () {
+                    nextTimer = null;
+                    if (phase === "feedback") beginTrial();
+                }, 620);
+            }
+            function finishShift() {
+                clearTimers();
+                armButtons(false);
+                if (shift === 1) {
+                    phase = "shift1_done";
+                    state.data.shift1 = Object.assign({}, live.shift1);
+                    saveData(false);
+                    setText("tel-status", "Watch 1 logged");
+                    showOverlay("High alert complete", "Rationing orders are next. Ten more trials.");
+                    $("btn-start").hidden = false;
+                    $("btn-start").textContent = "Begin rationing watch";
+                    setText("feedback", "Watch 1 is saved. Read the new orders.");
+                    orders(2);
+                    syncAll(true);
+                } else {
+                    phase = "all_done";
+                    state.data.shift2 = Object.assign({}, live.shift2);
+                    saveData(false);
+                    setText("tel-status", "Both watches logged");
+                    showOverlay("Both watches logged", "Open the 2×2 matrix or the curves. ROC Curves and Decisions can plot these counts.");
+                    $("btn-start").hidden = false;
+                    $("btn-start").textContent = "Replay both watches";
+                    setText("feedback", "Twenty trials saved.");
+                    syncAll(true);
+                }
+            }
+            function useSample() {
+                clearTimers();
+                phase = "all_done";
+                canRespond = false;
+                blips = [];
+                state.data = JSON.parse(JSON.stringify(SAMPLE));
+                saveData(true);
+                setText("tel-shift", "Sample");
+                setText("tel-trial", "20 / 20");
+                setText("tel-status", "Sample");
+                $("shift-progress").style.width = "100%";
+                armButtons(false);
+                $("btn-start").hidden = false;
+                $("btn-start").textContent = "Begin high-alert watch";
+                showOverlay("Sample counts", "High alert is 5 hits and 2 false alarms. Rationing is 3 hits and 0 false alarms.");
+                setText("feedback", "Sample counts are on the matrix and the curves.");
+                orders(1);
+                syncAll(true);
+            }
+            function resetWatch() {
+                clearTimers();
+                phase = "idle";
+                canRespond = false;
+                shift = 1;
+                trialIndex = 0;
+                blips = [];
+                orders(1);
+                setText("tel-trial", "0 / 10");
+                setText("tel-status", "Ready");
+                $("shift-progress").style.width = "0%";
+                armButtons(false);
+                $("btn-start").hidden = false;
+                $("btn-start").textContent = "Begin high-alert watch";
+                showOverlay("Scope ready", "Begin the high-alert watch. Ten trials, five with an aircraft.");
+                setText("feedback", "Waiting for the first watch.");
+            }
+            var looping = false;
+            function resize() { fitCanvas(canvas, ctx); }
+            function ensureLoop() {
+                if (looping) return;
+                looping = true;
+                requestAnimationFrame(render);
+            }
+            function render(now) {
+                if (state.section !== "radar") {
+                    looping = false;
+                    return;
+                }
+                requestAnimationFrame(render);
+                var dt = Math.min(now - last, 100);
+                last = now;
+                var w = canvas.clientWidth;
+                var h = canvas.clientHeight;
+                if (w < 10 || h < 10) return;
+                var cx = w / 2;
+                var cy = h / 2;
+                var R = Math.min(cx, cy) - 12;
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = col("reference");
+                ctx.lineWidth = 1;
+                var ring;
+                for (ring = 1; ring <= 4; ring++) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, (R * ring) / 4, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.beginPath();
+                ctx.moveTo(cx - R, cy);
+                ctx.lineTo(cx + R, cy);
+                ctx.moveTo(cx, cy - R);
+                ctx.lineTo(cx, cy + R);
+                ctx.stroke();
+                ctx.fillStyle = ink();
+                ctx.font = "11px Arial, sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("0°", cx, cy - R + 12);
+                ctx.fillText("180°", cx, cy + R - 12);
+                ctx.fillText("90°", cx + R - 16, cy);
+                ctx.fillText("270°", cx - R + 16, cy);
+
+                if (phase === "sweeping") {
+                    var elapsed = now - sweepStart;
+                    var frac = Math.min(elapsed / SWEEP_MS, 1);
+                    var prev = sweepAngle;
+                    sweepAngle = frac * Math.PI * 2;
+                    blips.forEach(function (b) {
+                        if (b.lit < 0 && b.angle >= prev && b.angle <= sweepAngle) b.lit = now;
+                    });
+                    if (frac >= 1) {
+                        phase = "awaiting";
+                        canRespond = true;
+                        armButtons(true);
+                        setText("tel-status", "Answer");
+                        setText("feedback", "Sweep done. Yes or no.");
+                    }
+                } else if (phase === "idle" || phase === "shift1_done" || phase === "all_done") {
+                    sweepAngle = (sweepAngle + dt * 0.0011) % (Math.PI * 2);
+                }
+
+                var beam = sweepAngle - Math.PI / 2;
+                var steps = 18;
+                var i;
+                for (i = 0; i < steps; i++) {
+                    var a0 = beam - (0.55 * i) / steps;
+                    var a1 = beam - (0.55 * (i + 1)) / steps;
+                    var alpha = 0.28 * (1 - i / steps) * (1 - i / steps);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, R, a1, a0);
+                    ctx.closePath();
+                    ctx.fillStyle = wash("group-a", alpha);
+                    ctx.fill();
+                }
+                ctx.strokeStyle = col("group-a");
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + Math.cos(beam) * R, cy + Math.sin(beam) * R);
+                ctx.stroke();
+
+                blips.forEach(function (b) {
+                    if (b.lit < 0) return;
+                    var age = now - b.lit;
+                    var decay = b.target ? 1450 : 1200;
+                    if (age > decay) return;
+                    var fade = Math.pow(1 - age / decay, 1.45);
+                    var ang = b.angle - Math.PI / 2;
+                    var bx = cx + Math.cos(ang) * (b.radius * R);
+                    var by = cy + Math.sin(ang) * (b.radius * R);
+                    ctx.fillStyle = b.target ? wash("h1", b.peak * fade) : wash("total", 0.85 * fade);
+                    ctx.beginPath();
+                    ctx.arc(bx, by, b.target ? b.size * 1.35 : b.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                var targets = blips.filter(function (b) { return b.target && b.lit >= 0 && (now - b.lit) < 1450; });
+                if (targets.length) {
+                    var sx = 0;
+                    var sy = 0;
+                    targets.forEach(function (b) {
+                        var ang = b.angle - Math.PI / 2;
+                        sx += cx + Math.cos(ang) * (b.radius * R);
+                        sy += cy + Math.sin(ang) * (b.radius * R);
+                    });
+                    sx /= targets.length;
+                    sy /= targets.length;
+                    ctx.strokeStyle = col("highlight");
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 16, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                ctx.fillStyle = col("group-a");
+                ctx.beginPath();
+                ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            $("btn-start").addEventListener("click", function () {
+                if (phase === "shift1_done") startShift(2);
+                else startShift(1);
+            });
+            $("btn-yes").addEventListener("click", function () { answer(true); });
+            $("btn-no").addEventListener("click", function () { answer(false); });
+            $("btn-sample").addEventListener("click", useSample);
+            $("btn-reset").addEventListener("click", resetWatch);
+            window.addEventListener("keydown", function (event) {
+                if (state.section !== "radar") return;
+                var tag = event.target && event.target.tagName;
+                if (tag === "INPUT" || tag === "TEXTAREA") return;
+                var key = event.key.toLowerCase();
+                if (key === "f") answer(true);
+                else if (key === "j") answer(false);
+            });
+            resize();
+            ensureLoop();
+            return { resize: resize, ensureLoop: ensureLoop };
+        })();
+
+        function paintMatrix() {
+            var counts = countsFor(state.view);
+            var metrics = SDTMath.rates(counts, state.useHautus);
+            setText("mat-hit", String(counts.hits));
+            setText("mat-fa", String(counts.fas));
+            setText("mat-miss", String(counts.misses));
+            setText("mat-cr", String(counts.crs));
+            setText("mat-hit-rate", "Hit rate " + pct(metrics.rawHR));
+            setText("mat-fa-rate", "False-alarm rate " + pct(metrics.rawFAR));
+            setText("mat-miss-rate", "Miss rate " + pct(counts.hits + counts.misses ? counts.misses / (counts.hits + counts.misses) : 0));
+            setText("mat-cr-rate", "Correct-rejection rate " + pct(counts.fas + counts.crs ? counts.crs / (counts.fas + counts.crs) : 0));
+            setText("kpi-hr", pct(metrics.rawHR));
+            setText("kpi-far", pct(metrics.rawFAR));
+            setText("kpi-acc", pct(metrics.accuracy));
+            setText("kpi-d", Number.isFinite(metrics.dPrime) ? metrics.dPrime.toFixed(2) : "∞");
+            var label = state.view === "shift1" ? "High alert" : state.view === "shift2" ? "Rationing" : "Both watches";
+            setText("op-you-label", label + ", " + Math.round(metrics.accuracy * 100) + "% correct");
+            $("you-hr-bar").style.width = (metrics.rawHR * 100) + "%";
+            $("you-far-bar").style.width = (metrics.rawFAR * 100) + "%";
+            setText("you-hr-text", Math.round(metrics.rawHR * 100) + "%");
+            setText("you-far-text", Math.round(metrics.rawFAR * 100) + "%");
+            var target = metrics.accuracy;
+            if (target >= 0.99 || target <= 0.5) target = 0.8;
+            var diff = 2 * target - 1;
+            var sim1FAR = Math.max(0, Math.min(1, 1 - diff));
+            var sim2HR = Math.max(0, Math.min(1, diff));
+            var accLabel = Math.round(target * 100) + "% correct";
+            setText("sim1-acc", accLabel);
+            setText("sim2-acc", accLabel);
+            $("sim1-hr-bar").style.width = "100%";
+            $("sim1-far-bar").style.width = (sim1FAR * 100) + "%";
+            $("sim2-hr-bar").style.width = (sim2HR * 100) + "%";
+            $("sim2-far-bar").style.width = "0%";
+            setText("sim1-hr-text", "100%");
+            setText("sim1-far-text", Math.round(sim1FAR * 100) + "%");
+            setText("sim2-hr-text", Math.round(sim2HR * 100) + "%");
+            setText("sim2-far-text", "0%");
+        }
+
+        function paintHautus() {
+            var grid = $("hautus-grid");
+            grid.replaceChildren();
+            [
+                { name: "High alert", counts: state.data.shift1 },
+                { name: "Rationing", counts: state.data.shift2 }
+            ].forEach(function (row) {
+                var metrics = SDTMath.rates(row.counts, state.useHautus);
+                var card = document.createElement("article");
+                card.className = "shift-card";
+                var title = document.createElement("h3");
+                title.textContent = row.name;
+                var body = document.createElement("p");
+                var dText = Number.isFinite(metrics.dPrime) ? metrics.dPrime.toFixed(2) : "∞";
+                var cText = Number.isFinite(metrics.c) ? plain(metrics.c) : "∞";
+                body.textContent = "Hits " + row.counts.hits + " of " + metrics.sigTotal +
+                    ". False alarms " + row.counts.fas + " of " + metrics.noiseTotal +
+                    ". " + (state.useHautus ? "Adjusted" : "Raw") + " hit rate " + pct(metrics.hr) +
+                    ", false-alarm rate " + pct(metrics.far) +
+                    ". Z(hit rate) " + signed(metrics.zHR) +
+                    ", Z(false-alarm rate) " + signed(metrics.zFAR) +
+                    ". d′ " + dText + ", c " + cText + ".";
+                card.append(title, body);
+                grid.appendChild(card);
+            });
+        }
+
+        var curves = (function () {
+            var canvas = $("gauss-canvas");
+            var ctx = canvas.getContext("2d");
+            var X0 = -3.6;
+            var X1 = 6.6;
+            var Y1 = 0.48;
+            var drag = null;
+            function padFor(w) {
+                return w < 460
+                    ? { l: 36, r: 12, t: 28, b: 36 }
+                    : { l: 46, r: 16, t: 32, b: 40 };
+            }
+            function resize() {
+                if (!fitCanvas(canvas, ctx)) return;
+                draw();
+            }
+            function draw() {
+                var w = canvas.clientWidth;
+                var h = canvas.clientHeight;
+                if (w < 10 || h < 10) return;
+                var pad = padFor(w);
+                var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * (w - pad.l - pad.r); };
+                var yPx = function (y) { return h - pad.b - (y / Y1) * (h - pad.t - pad.b); };
+                var d = state.d;
+                var lambda = state.c + d / 2;
+                var base = yPx(0);
+                ctx.clearRect(0, 0, w, h);
+                function tail(mean, fill) {
+                    var start = Math.max(lambda, X0);
+                    if (start >= X1) return;
+                    ctx.beginPath();
+                    ctx.moveTo(xPx(start), base);
+                    var i;
+                    for (i = 0; i <= 80; i++) {
+                        var x = start + ((X1 - start) * i) / 80;
+                        ctx.lineTo(xPx(x), yPx(SDTMath.normalPDF(x, mean, 1)));
+                    }
+                    ctx.lineTo(xPx(X1), base);
+                    ctx.closePath();
+                    ctx.fillStyle = fill;
+                    ctx.fill();
+                }
+                tail(d, wash("significant", 0.28));
+                tail(0, wash("null", 0.28));
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = col("reference");
+                ctx.beginPath();
+                ctx.moveTo(xPx(d / 2), pad.t);
+                ctx.lineTo(xPx(d / 2), base);
+                ctx.stroke();
+                ctx.restore();
+                function curve(mean, stroke) {
+                    ctx.beginPath();
+                    var i;
+                    for (i = 0; i <= 180; i++) {
+                        var x = X0 + ((X1 - X0) * i) / 180;
+                        var px = xPx(x);
+                        var py = yPx(SDTMath.normalPDF(x, mean, 1));
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.strokeStyle = stroke;
+                    ctx.lineWidth = 2.4;
+                    ctx.stroke();
+                }
+                curve(0, col("h0"));
+                curve(d, col("h1"));
+                ctx.strokeStyle = ink();
+                ctx.lineWidth = 1.25;
+                ctx.beginPath();
+                ctx.moveTo(pad.l, base);
+                ctx.lineTo(w - pad.r, base);
+                ctx.moveTo(pad.l, pad.t);
+                ctx.lineTo(pad.l, base);
+                ctx.stroke();
+                ctx.fillStyle = ink();
+                ctx.font = "11px Arial, sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "top";
+                var tick;
+                for (tick = -3; tick <= 6; tick++) {
+                    var px = xPx(tick);
+                    ctx.beginPath();
+                    ctx.moveTo(px, base);
+                    ctx.lineTo(px, base + 5);
+                    ctx.stroke();
+                    if (w > 460 || tick % 2 === 0) ctx.fillText(String(tick), px, base + 7);
+                }
+                ctx.textAlign = "right";
+                ctx.textBaseline = "middle";
+                [0, 0.2, 0.4].forEach(function (gy) {
+                    var py = yPx(gy);
+                    ctx.beginPath();
+                    ctx.moveTo(pad.l - 4, py);
+                    ctx.lineTo(pad.l, py);
+                    ctx.stroke();
+                    ctx.fillText(gy.toFixed(1), pad.l - 6, py);
+                });
+                ctx.textAlign = "center";
+                ctx.textBaseline = "bottom";
+                ctx.fillText("Evidence (standard deviations)", (pad.l + w - pad.r) / 2, h - 2);
+                ctx.save();
+                ctx.translate(14, (pad.t + base) / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText("Density", 0, 0);
+                ctx.restore();
+                ctx.font = "bold 12px Arial, sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "bottom";
+                ctx.fillStyle = col("h0");
+                ctx.fillText("Noise", xPx(0), yPx(SDTMath.normalPDF(0, 0, 1)) - 6);
+                ctx.fillStyle = col("h1");
+                ctx.fillText("Signal + noise", xPx(d), yPx(SDTMath.normalPDF(d, d, 1)) - 6);
+                var crit = Math.max(pad.l, Math.min(w - pad.r, xPx(lambda)));
+                ctx.strokeStyle = col("group-c");
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(crit, pad.t - 4);
+                ctx.lineTo(crit, base);
+                ctx.stroke();
+                ctx.fillStyle = col("group-c");
+                ctx.beginPath();
+                ctx.arc(crit, pad.t - 4, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = ink();
+                ctx.font = "bold 12px Arial, sans-serif";
+                ctx.textBaseline = "top";
+                ctx.textAlign = crit > w - 120 ? "right" : "left";
+                ctx.fillText("c = " + plain(state.c), crit + (crit > w - 120 ? -8 : 8), pad.t + 6);
+                ctx.font = "11px Arial, sans-serif";
+                ctx.fillStyle = ink();
+                ctx.textBaseline = "bottom";
+                if (crit - pad.l > 70) {
+                    ctx.textAlign = "right";
+                    ctx.fillText("Say no", crit - 8, base - 6);
+                }
+                if (w - pad.r - crit > 70) {
+                    ctx.textAlign = "left";
+                    ctx.fillText("Say yes", crit + 8, base - 6);
+                }
+            }
+            function fromClient(clientX) {
+                var rect = canvas.getBoundingClientRect();
+                var pad = padFor(rect.width);
+                var x = X0 + ((clientX - rect.left - pad.l) / (rect.width - pad.l - pad.r)) * (X1 - X0);
+                var next = Math.max(-2, Math.min(4, x - state.d / 2));
+                cancelAnim();
+                state.c = Math.round(next * 100) / 100;
+                syncModel();
+            }
+            canvas.addEventListener("pointerdown", function (event) {
+                drag = { id: event.pointerId, x: event.clientX, y: event.clientY, on: false };
+            });
+            canvas.addEventListener("pointermove", function (event) {
+                if (!drag || event.pointerId !== drag.id) return;
+                var dx = event.clientX - drag.x;
+                var dy = event.clientY - drag.y;
+                if (!drag.on) {
+                    if (Math.hypot(dx, dy) < 8) return;
+                    if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+                    drag.on = true;
+                    canvas.setPointerCapture(event.pointerId);
+                }
+                fromClient(event.clientX);
+            });
+            canvas.addEventListener("pointerup", function (event) {
+                if (!drag || event.pointerId !== drag.id) return;
+                if (!drag.on) fromClient(event.clientX);
+                drag = null;
+            });
+            canvas.addEventListener("pointercancel", function () { drag = null; });
+            return { resize: resize, draw: draw };
+        })();
+
+        var ruler = (function () {
+            var canvas = $("ruler-canvas");
+            var ctx = canvas.getContext("2d");
+            function resize() {
+                if (!fitCanvas(canvas, ctx)) return;
+                draw();
+            }
+            function draw() {
+                var w = canvas.clientWidth;
+                var h = canvas.clientHeight;
+                if (w < 10 || h < 10) return;
+                var padL = 28;
+                var padR = 16;
+                var axisY = Math.min(78, h * 0.55);
+                var z0 = -3.2;
+                var z1 = 3.2;
+                var zPx = function (z) {
+                    var clamped = Math.max(z0, Math.min(z1, z));
+                    return padL + ((clamped - z0) / (z1 - z0)) * (w - padL - padR);
+                };
+                ctx.clearRect(0, 0, w, h);
+                ctx.strokeStyle = ink();
+                ctx.lineWidth = 1.25;
+                ctx.beginPath();
+                ctx.moveTo(padL, axisY);
+                ctx.lineTo(w - padR, axisY);
+                ctx.stroke();
+                ctx.fillStyle = ink();
+                ctx.font = "11px Arial, sans-serif";
+                ctx.textAlign = "center";
+                var ticks = [[-3, "0.1%"], [-2, "2.3%"], [-1, "15.9%"], [0, "50%"], [1, "84.1%"], [2, "97.7%"], [3, "99.9%"]];
+                ticks.forEach(function (tick) {
+                    if (w < 460 && tick[0] % 2 !== 0 && tick[0] !== 0) return;
+                    var px = zPx(tick[0]);
+                    ctx.beginPath();
+                    ctx.moveTo(px, axisY - 5);
+                    ctx.lineTo(px, axisY + 5);
+                    ctx.stroke();
+                    ctx.fillText((tick[0] > 0 ? "+" : "") + tick[0], px, axisY + 18);
+                    ctx.fillText(tick[1], px, axisY + 32);
+                });
+                ctx.textBaseline = "bottom";
+                ctx.fillText("Standard normal z", (padL + w - padR) / 2, h - 2);
+                var params = SDTMath.fromParams(state.d, state.c);
+                var xF = zPx(params.zFAR);
+                var xH = zPx(params.zHR);
+                ctx.strokeStyle = col("density");
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(xF, axisY);
+                ctx.lineTo(xH, axisY);
+                ctx.stroke();
+                ctx.fillStyle = ink();
+                ctx.font = "bold 12px Arial, sans-serif";
+                ctx.textBaseline = "bottom";
+                ctx.fillText("d′ = " + state.d.toFixed(2), (xF + xH) / 2, axisY - 14);
+                function dot(x, fill) {
+                    ctx.fillStyle = fill;
+                    ctx.beginPath();
+                    ctx.arc(x, axisY, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = ink();
+                    ctx.lineWidth = 1.25;
+                    ctx.stroke();
+                }
+                dot(xF, col("null"));
+                dot(xH, col("significant"));
+                ctx.font = "11px Arial, sans-serif";
+                ctx.textBaseline = "top";
+                ctx.fillStyle = ink();
+                ctx.fillText("Z(FAR) " + signed(params.zFAR), xF, 8);
+                ctx.fillText("Z(HR) " + signed(params.zHR), xH, 8);
+            }
+            return { resize: resize, draw: draw };
+        })();
+
+        function cancelAnim() {
+            if (state.anim) cancelAnimationFrame(state.anim);
+            state.anim = null;
+        }
+        function syncModel() {
+            var params = SDTMath.fromParams(state.d, state.c);
+            $("slider-d").value = state.d.toFixed(2);
+            $("slider-c").value = state.c.toFixed(2);
+            $("slider-d").setAttribute("aria-valuenow", state.d.toFixed(2));
+            $("slider-c").setAttribute("aria-valuenow", state.c.toFixed(2));
+            setText("val-d", state.d.toFixed(2));
+            setText("val-c", plain(state.c));
+            setText("curve-hr", pct(params.hr));
+            setText("curve-far", pct(params.far));
+            var betaText = !Number.isFinite(params.beta) ? "∞" : params.beta > 999 ? ">999" : params.beta < 0.001 ? "<0.001" : params.beta.toFixed(2);
+            setText("curve-beta", betaText);
+            setText("big-d", state.d.toFixed(2));
+            setText("big-c", plain(state.c));
+            setText("big-beta", betaText);
+            setText("plug-d", "= (" + signed(params.zHR) + ") − (" + signed(params.zFAR) + ") = " + state.d.toFixed(2));
+            setText("plug-c", "= −½[(" + signed(params.zHR) + ") + (" + signed(params.zFAR) + ")] = " + plain(state.c));
+            setText("plug-beta", "= exp(" + state.d.toFixed(2) + " × " + state.c.toFixed(2) + ") = " + betaText);
+            curves.draw();
+            ruler.draw();
+        }
+        function animateTo(targetD, targetC) {
+            cancelAnim();
+            var goalD = Math.max(0, Math.min(4, Number.isFinite(targetD) ? targetD : state.d));
+            var goalC = Math.max(-2, Math.min(4, Number.isFinite(targetC) ? targetC : state.c));
+            function step() {
+                var dd = goalD - state.d;
+                var dc = goalC - state.c;
+                if (Math.abs(dd) < 0.008 && Math.abs(dc) < 0.008) {
+                    state.d = goalD;
+                    state.c = goalC;
+                    state.anim = null;
+                    syncModel();
+                    return;
+                }
+                state.d += dd * 0.16;
+                state.c += dc * 0.16;
+                syncModel();
+                state.anim = requestAnimationFrame(step);
+            }
+            state.anim = requestAnimationFrame(step);
+        }
+        function syncAll(loadShift) {
+            paintMatrix();
+            paintHautus();
+            if (loadShift) {
+                var metrics = SDTMath.rates(state.data.shift1, true);
+                animateTo(metrics.dPrime, metrics.c);
+            } else {
+                syncModel();
+            }
+        }
+
+        function showSection(name) {
+            state.section = name;
+            document.querySelectorAll(".section-page").forEach(function (panel) {
+                panel.hidden = panel.getAttribute("data-section") !== name;
+            });
+            document.querySelectorAll("[data-section-tab]").forEach(function (tab) {
+                var on = tab.getAttribute("data-section-tab") === name;
+                tab.setAttribute("aria-selected", on ? "true" : "false");
+                tab.tabIndex = on ? 0 : -1;
+            });
+            window.requestAnimationFrame(function () {
+                if (name === "radar") {
+                    radar.resize();
+                    radar.ensureLoop();
+                }
+                if (name === "model") {
+                    curves.resize();
+                    ruler.resize();
+                    syncModel();
+                }
+            });
+        }
+        var sectionTabs = document.querySelectorAll("[data-section-tab]");
+        sectionTabs.forEach(function (tab) {
+            tab.addEventListener("click", function () { showSection(tab.getAttribute("data-section-tab")); });
+            tab.addEventListener("keydown", function (event) {
+                var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+                if (keys.indexOf(event.key) === -1) return;
+                event.preventDefault();
+                var list = Array.prototype.slice.call(sectionTabs);
+                var index = list.indexOf(tab);
+                if (event.key === "Home") index = 0;
+                else if (event.key === "End") index = list.length - 1;
+                else if (event.key === "ArrowRight") index = (index + 1) % list.length;
+                else index = (index - 1 + list.length) % list.length;
+                list[index].focus();
+                showSection(list[index].getAttribute("data-section-tab"));
+            });
+        });
+        document.querySelectorAll("[data-view]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                state.view = button.getAttribute("data-view");
+                document.querySelectorAll("[data-view]").forEach(function (other) {
+                    setChip(other, other === button);
+                });
+                paintMatrix();
+            });
+        });
+        $("slider-d").addEventListener("input", function (event) {
+            cancelAnim();
+            state.d = parseFloat(event.target.value);
+            syncModel();
+        });
+        $("slider-c").addEventListener("input", function (event) {
+            cancelAnim();
+            state.c = parseFloat(event.target.value);
+            syncModel();
+        });
+        $("btn-shift1").addEventListener("click", function () {
+            var metrics = SDTMath.rates(state.data.shift1, true);
+            animateTo(metrics.dPrime, metrics.c);
+        });
+        $("btn-shift2").addEventListener("click", function () {
+            var metrics = SDTMath.rates(state.data.shift2, true);
+            animateTo(metrics.dPrime, metrics.c);
+        });
+        $("btn-center").addEventListener("click", function () { animateTo(state.d, 0); });
+        $("btn-hautus").addEventListener("click", function () {
+            state.useHautus = !state.useHautus;
+            setChip($("btn-hautus"), state.useHautus);
+            paintMatrix();
+            paintHautus();
+        });
+        window.addEventListener("resize", function () {
+            if (state.section === "radar") radar.resize();
+            if (state.section === "model") {
+                curves.resize();
+                ruler.resize();
+            }
+        });
+
+        katex.render("d^{\\prime}=Z(\\mathrm{HR})-Z(\\mathrm{FAR})", $("eq-d"), { throwOnError: false });
+        katex.render("c=-\\frac{1}{2}\\left[Z(\\mathrm{HR})+Z(\\mathrm{FAR})\\right]", $("eq-c"), { throwOnError: false });
+        katex.render("\\beta=\\exp(d^{\\prime}\\cdot c)", $("eq-beta"), { throwOnError: false });
+        loadData();
+        syncAll(false);
+    </script>
+</body>
+</html>
