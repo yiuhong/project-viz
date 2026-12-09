@@ -10,14 +10,14 @@
     <title>Signal Detection Theory as Probit Regression</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/sdt-as-regression.html">
-    <meta name="description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a second shift separates a criterion change from a sensitivity change.">
+    <meta name="description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a later period of the watch separates a more liberal or more conservative criterion from a sensitivity change.">
     <meta property="og:title" content="Signal Detection Theory as Probit Regression">
-    <meta property="og:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a second shift separates a criterion change from a sensitivity change.">
+    <meta property="og:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a later period of the watch separates a more liberal or more conservative criterion from a sensitivity change.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/sdt-as-regression.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Signal Detection Theory as Probit Regression">
-    <meta name="twitter:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a second shift separates a criterion change from a sensitivity change.">
+    <meta name="twitter:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a later period of the watch separates a more liberal or more conservative criterion from a sensitivity change.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/sdt-as-regression.html">
     <!-- /site-share -->
     <link rel="stylesheet" href="../assets/stats-demo-theme.css">
@@ -82,7 +82,7 @@
         .trial > div { min-width: 0; overflow-wrap: anywhere; }
         .phone-label { display: none; font-size: 0.72rem; font-weight: bold; }
         #btn-simulate { align-self: flex-start; }
-        /* Equivalence and Two-shift watch: graphs full width, settings in a short row underneath. */
+        /* Equivalence and Two-period watch: graphs full width, settings in a short row underneath. */
         .plot-wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); }
         .plot-wide canvas { height: 400px; }
         .settings { display: flex; flex-direction: column; gap: 12px; }
@@ -147,13 +147,13 @@
 
         <header class="page-head demo-header">
             <h1>Signal Detection Theory as Probit Regression</h1>
-            <p class="lede" data-teach="detail">A yes or no on two overlapping evidence curves is the same task as a probit regression that predicts the probability of saying yes. Code the stimulus, read d′ and c as the slope and intercept, and fit a two-shift radar watch.</p>
+            <p class="lede" data-teach="detail">A yes or no on two overlapping evidence curves is the same task as a probit regression that predicts the probability of saying yes. Code the stimulus, read d′ and c as the slope and intercept, and fit a radar watch in two periods.</p>
             <p class="note" data-teach="detail"><a href="signal_detection_theory.html">Signal Detection Theory (SDT)</a> runs the high-alert watch and the fuel-rationing watch trial by trial. <a href="signal_detection_roc.html">ROC Curves and Decisions</a> plots hit rate against false-alarm rate for one sensitivity.</p>
         </header>
 
         <div class="demo-tablist" role="tablist" aria-label="Section">
             <button type="button" class="demo-tab" role="tab" id="tab-equivalence" data-section-tab="equivalence" aria-selected="true" aria-controls="panel-equivalence">The equivalence</button>
-            <button type="button" class="demo-tab" role="tab" id="tab-watch" data-section-tab="watch" aria-selected="false" aria-controls="panel-watch" tabindex="-1">Two-shift watch</button>
+            <button type="button" class="demo-tab" role="tab" id="tab-watch" data-section-tab="watch" aria-selected="false" aria-controls="panel-watch" tabindex="-1">Two-period watch</button>
         </div>
 
         <section class="section-page" id="panel-equivalence" role="tabpanel" aria-labelledby="tab-equivalence" data-section="equivalence">
@@ -233,23 +233,23 @@
         </section>
 
         <section class="section-page" id="panel-watch" role="tabpanel" aria-labelledby="tab-watch" data-section="watch" hidden>
-            <p class="stage-note" data-teach="detail">A shift is one period of the radar watch, one block of trials under the same conditions. Shift 1 is the first period. Shift 2 is the later period, after something changed: high alert, then fuel rationing; a 1942 scope, then a 1954 scope; or a rested watch, then a tired and more cautious one. The later period can move the criterion, the sensitivity, or both. β2, the Bias shift slider, is that criterion change, not the name of a period, and it slides Shift 2 along one ROC. β3 is the sensitivity change and moves Shift 2 onto another ROC. The curves follow the sliders. The coefficients are the fit to this 200-trial watch.</p>
+            <p class="stage-note" data-teach="detail">The watch has two periods, each a block of trials under the same conditions. The first period comes first. The later period comes after something changed: high alert, then fuel rationing; a 1942 scope, then a 1954 scope; or a rested watch, then a tired and more cautious one. The later period can move the criterion, the sensitivity, or both. A negative β2 makes that criterion more conservative, and a positive β2 makes it more liberal. β2 slides the later period along one ROC. β3 is the sensitivity change and moves the later period onto another ROC. The curves follow the sliders. The coefficients are the fit to this 200-trial watch.</p>
             <figure class="plot-pair plot-wide demo-card" data-teach="essential">
-                <canvas id="shift-evidence" aria-label="Noise and signal densities for Shift 1 and Shift 2, with both criteria."></canvas>
-                <canvas id="shift-roc" aria-label="ROC curves for Shift 1 and Shift 2, with both operating points."></canvas>
+                <canvas id="shift-evidence" aria-label="Noise and signal densities for the first period and the later period, with both criteria."></canvas>
+                <canvas id="shift-roc" aria-label="ROC curves for the first period and the later period, with both operating points."></canvas>
                 <ul class="legend span-2">
-                    <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise, Shift 1</li>
-                    <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise, Shift 1</li>
-                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-h0)"></span> Noise, Shift 2</li>
-                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-h1)"></span> Signal + noise, Shift 2</li>
-                    <li><span class="swatch line" style="border-top-color:var(--viz-density)"></span> Shift 1 ROC</li>
-                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-group-b)"></span> Shift 2 ROC</li>
-                    <li><span class="swatch line" style="border-top-color:var(--viz-group-c)"></span> Shift 1 criterion</li>
-                    <li><span class="swatch line" style="border-top-color:var(--viz-group-b)"></span> Shift 2 criterion</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise, first period</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise, first period</li>
+                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-h0)"></span> Noise, later period</li>
+                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-h1)"></span> Signal + noise, later period</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-density)"></span> First-period ROC</li>
+                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-group-b)"></span> Later-period ROC</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-group-c)"></span> First-period criterion</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-group-b)"></span> Later-period criterion</li>
                 </ul>
             </figure>
             <div class="settings demo-card pad" data-teach="essential">
-                <p class="howto" data-teach="essential">Choose a scenario, then simulate a 200-trial watch. Move β2 to slide Shift 2 along its ROC, and β3 to change that curve. The fit adds 0.5 to every cell, then transforms the adjusted rates.</p>
+                <p class="howto" data-teach="essential">Choose a scenario, then simulate a 200-trial watch. Move β2 to slide the later period along its ROC, and β3 to change that curve. The fit adds 0.5 to every cell, then transforms the adjusted rates.</p>
                 <div class="settings-controls">
                     <div>
                         <p class="control-label" id="scenario-label">Scenario</p>
@@ -266,11 +266,11 @@
                 <div class="settings-sliders">
                     <div class="slider-block">
                         <div class="slider-line">
-                            <label class="control-label" for="slider-b2">Bias shift β2</label>
+                            <label class="control-label" for="slider-b2">Criterion change β2</label>
                             <strong id="val-b2"></strong>
                         </div>
                         <input id="slider-b2" type="range" min="-1.5" max="1.5" step="0.01" value="-1.1" aria-valuemin="-1.5" aria-valuemax="1.5" aria-valuenow="-1.1">
-                        <div class="ends"><span>−1.5, stricter</span><span>+1.5, more liberal</span></div>
+                        <div class="ends"><span>−1.5, more conservative</span><span>+1.5, more liberal</span></div>
                     </div>
                     <div class="slider-block">
                         <div class="slider-line">
@@ -287,35 +287,35 @@
                     <p class="plug" id="fit-line" aria-live="polite"></p>
                     <p class="plug" id="rate-line"></p>
                 </div>
-                <p class="note" data-teach="detail">A shift is one period of the watch. The later period uses the same probit link, the inverse of the standard normal CDF. The predictor Shift is 0 for a trial in the first period and 1 for a trial in the later period, and Signal stays centered. On Shift 1, β0 = −c and β1 = d′. On Shift 2, β0 + β2 = −c2 and β1 + β3 = d′2. So β2 = −(c2 − c1) is the criterion change, and β3 = d′2 − d′1 is the sensitivity change. Bias shift β2 is that criterion change, not another watch period.</p>
+                <p class="note" data-teach="detail">The later period uses the same probit link, the inverse of the standard normal CDF. Later is 0 for a trial in the first period and 1 for a trial in the later period, and Signal stays centered. On the first period, β0 = −c and β1 = d′. On the later period, β0 + β2 = −c2 and β1 + β3 = d′2. A negative β2 is a more conservative criterion, and a positive β2 is a more liberal one. β3 = d′2 − d′1 is the sensitivity change.</p>
             </div>
 
             <div class="demo-card pad" data-teach="essential">
                 <h2 class="block-title">Fitted coefficients</h2>
-                <p class="eq"><span class="math" data-tex="g\!\left(P(\mathrm{Yes})\right)=\beta_0+\beta_1 \mathrm{Signal}+\beta_2 \mathrm{Shift}+\beta_3(\mathrm{Signal}\times\mathrm{Shift})"></span></p>
-                <p class="howto" data-teach="essential">Signal is −0.5 or +0.5. Shift is 0 or 1. g is Φ⁻¹. Then β0 = −c on Shift 1, β1 = d′ on Shift 1, β2 = −(c₂ − c₁), and β3 = d′₂ − d′₁.</p>
+                <p class="eq"><span class="math" data-tex="g\!\left(P(\mathrm{Yes})\right)=\beta_0+\beta_1 \mathrm{Signal}+\beta_2 \mathrm{Later}+\beta_3(\mathrm{Signal}\times\mathrm{Later})"></span></p>
+                <p class="howto" data-teach="essential">Signal is −0.5 or +0.5. Later is 0 in the first period and 1 in the later period. g is Φ⁻¹. Then β0 = −c on the first period, β1 = d′ on the first period, β2 = −(c₂ − c₁), and β3 = d′₂ − d′₁.</p>
             </div>
             <div class="coef-grid" data-teach="essential">
                 <article class="demo-card pad">
                     <h3>Intercept β0</h3>
                     <p class="big" id="c-b0"></p>
                     <p class="plug" id="c-b0-read"></p>
-                    <p class="plug" id="c-b0-ops">Baseline criterion during Shift 1.</p>
+                    <p class="plug" id="c-b0-ops">Baseline criterion during the first period.</p>
                 </article>
                 <article class="demo-card pad">
                     <h3>Signal β1</h3>
                     <p class="big" id="c-b1"></p>
                     <p class="plug" id="c-b1-read"></p>
-                    <p class="plug" id="c-b1-ops">Baseline sensitivity during Shift 1.</p>
+                    <p class="plug" id="c-b1-ops">Baseline sensitivity during the first period.</p>
                 </article>
                 <article class="demo-card pad">
-                    <h3>Shift β2</h3>
+                    <h3>Later period β2</h3>
                     <p class="big" id="c-b2"></p>
                     <p class="plug" id="c-b2-read"></p>
                     <p class="plug" id="c-b2-ops"></p>
                 </article>
                 <article class="demo-card pad">
-                    <h3>Signal × shift β3</h3>
+                    <h3>Signal × later β3</h3>
                     <p class="big" id="c-b3"></p>
                     <p class="plug" id="c-b3-read"></p>
                     <p class="plug" id="c-b3-ops"></p>
@@ -327,7 +327,7 @@
                 <div class="trial-head">
                     <div>Trial</div>
                     <div>Signal</div>
-                    <div>Shift</div>
+                    <div>Later</div>
                     <div>Interaction</div>
                     <div>Said yes</div>
                     <div>Outcome</div>
@@ -341,7 +341,7 @@
     <script src="../assets/site-oer-footer.js"></script>
     <script src="sdt_math.js"></script>
     <script>
-        /* Signal in {-0.5, +0.5} and Shift in {0, 1}.
+        /* Signal in {-0.5, +0.5} and Later in {0, 1}.
            Probit: β0 = -c1, β1 = d'1, β2 = -(c2-c1), β3 = d'2-d'1.
            The stimulus codes stay one unit apart, so d' is the slope.
            Hautus log-linear: add 0.5 to every cell, as on the SDT page. */
@@ -739,8 +739,8 @@
             drawNormal(ctx, box, 0, col("h0"), true);
             drawNormal(ctx, box, w.d2, col("h1"), true);
             drawAxes(ctx, box, [-3, -1, 0, 1, 3, 5], [0, 0.2, 0.4], "Evidence (standard deviations)", "Density");
-            drawCriterion(ctx, box, w.c1 + w.d1 / 2, col("group-c"), "Shift 1", "right");
-            drawCriterion(ctx, box, w.c2 + w.d2 / 2, col("group-b"), "Shift 2", "left");
+            drawCriterion(ctx, box, w.c1 + w.d1 / 2, col("group-c"), "First", "right");
+            drawCriterion(ctx, box, w.c2 + w.d2 / 2, col("group-b"), "Later", "left");
         }
         function drawShiftRoc() {
             var view = prep($("shift-roc"));
@@ -801,11 +801,11 @@
         }
         function biasClause(b2) {
             if (Math.abs(b2) < 0.08) return "almost no criterion change";
-            return b2 < 0 ? "a stricter criterion on Shift 2" : "a more liberal criterion on Shift 2";
+            return b2 < 0 ? "a more conservative criterion on the later period" : "a more liberal criterion on the later period";
         }
         function sensClause(b3) {
             if (Math.abs(b3) < 0.08) return "almost no sensitivity change";
-            return b3 > 0 ? "higher sensitivity on Shift 2" : "lower sensitivity on Shift 2";
+            return b3 > 0 ? "higher sensitivity on the later period" : "lower sensitivity on the later period";
         }
         function scenarioLine(spec) {
             var pop = populationBetas(spec);
@@ -814,17 +814,17 @@
                 : (spec.id === "upgrade"
                     ? "A 1942 scope, then a 1954 scope."
                     : "A rested watch, then a tired and more cautious one.");
-            return name + " Population \u03b22 = " + fmtSigned(pop.b2) + " and \u03b23 = " + fmtSigned(pop.b3) + ". Shift 1 is d\u2032 = " + fmt(spec.d1) + ", c = " + fmtSigned(spec.c1) + ". Shift 2 is d\u2032 = " + fmt(spec.d2) + ", c = " + fmtSigned(spec.c2) + ".";
+            return name + " Population \u03b22 = " + fmtSigned(pop.b2) + " and \u03b23 = " + fmtSigned(pop.b3) + ". The first period is d\u2032 = " + fmt(spec.d1) + ", c = " + fmtSigned(spec.c1) + ". The later period is d\u2032 = " + fmt(spec.d2) + ", c = " + fmtSigned(spec.c2) + ".";
         }
         function whatIfLine(w) {
             var place;
-            if (w.d2 < 0) place = "Shift 2 is below the chance line.";
-            else if (Math.abs(w.d2 - w.d1) < 0.02) place = "That is the same ROC as Shift 1.";
-            else place = w.d2 > w.d1 ? "That ROC is above Shift 1." : "That ROC is below Shift 1.";
+            if (w.d2 < 0) place = "The later period is below the chance line.";
+            else if (Math.abs(w.d2 - w.d1) < 0.02) place = "That is the same ROC as the first period.";
+            else place = w.d2 > w.d1 ? "That ROC is above the first period." : "That ROC is below the first period.";
             var sameC = Math.abs(w.c2 - w.c1) < 0.02 && Math.abs(w.d2 - w.d1) >= 0.02
-                ? " c is unchanged. Each criterion still sits d\u2032/2 to the right of the noise mean, so the Shift 2 line moves with d\u2032."
+                ? " c is unchanged. Each criterion still sits d\u2032/2 to the right of the noise mean, so the later-period line moves with d\u2032."
                 : "";
-            return "Shift 2 at these sliders: d\u2032 = " + fmt(w.d2) + ", c = " + fmtSigned(w.c2) + ". " + place + " Changing \u03b22 slides the point. Changing \u03b23 moves the curve." + sameC;
+            return "The later period at these sliders: d\u2032 = " + fmt(w.d2) + ", c = " + fmtSigned(w.c2) + ". " + place + " Changing \u03b22 slides the point. Changing \u03b23 moves the curve." + sameC;
         }
         function paintEquivalence(model) {
             var active = state.coding === "dummy" ? model.probit.dummy : model.probit.centered;
@@ -850,10 +850,10 @@
             setText("fit-line", "This watch\u2019s probit fit is \u03b22 = " + fmtSigned(fit.b2) + ", " + biasClause(fit.b2) + ", and \u03b23 = " + fmtSigned(fit.b3) + ", " + sensClause(fit.b3) + ".");
             var a = fit.shift1.metrics;
             var b = fit.shift2.metrics;
-            setText("rate-line", "Shift 1 raw hit rate " + pct(a.rawHR) + " and false-alarm rate " + pct(a.rawFAR) + ", adjusted to " + pct(a.hr) + " and " + pct(a.far) + ". Shift 2 raw " + pct(b.rawHR) + " and " + pct(b.rawFAR) + ", adjusted to " + pct(b.hr) + " and " + pct(b.far) + ".");
+            setText("rate-line", "First period raw hit rate " + pct(a.rawHR) + " and false-alarm rate " + pct(a.rawFAR) + ", adjusted to " + pct(a.hr) + " and " + pct(a.far) + ". Later period raw " + pct(b.rawHR) + " and " + pct(b.rawFAR) + ", adjusted to " + pct(b.hr) + " and " + pct(b.far) + ".");
             var rows = [
-                ["c-b0", fit.b0, "\u2212c on Shift 1, from the adjusted rates."],
-                ["c-b1", fit.b1, "d\u2032 on Shift 1, from the adjusted rates."],
+                ["c-b0", fit.b0, "\u2212c on the first period, from the adjusted rates."],
+                ["c-b1", fit.b1, "d\u2032 on the first period, from the adjusted rates."],
                 ["c-b2", fit.b2, "\u2212(c\u2082 \u2212 c\u2081), from the adjusted rates."],
                 ["c-b3", fit.b3, "d\u2032\u2082 \u2212 d\u2032\u2081, from the adjusted rates."]
             ];
@@ -877,7 +877,7 @@
                 [
                     ["Trial", String(row.n).padStart(3, "0")],
                     ["Signal", row.signal ? "+0.50 (Aircraft)" : "\u22120.50 (Static)"],
-                    ["Shift", row.shift === 0 ? "0 (Shift 1)" : "1 (Shift 2)"],
+                    ["Later", row.shift === 0 ? "0 (first period)" : "1 (later period)"],
                     ["Interaction", fmtSigned(row.x3)],
                     ["Said yes", row.yes ? "1 (Yes)" : "0 (No)"],
                     ["Outcome", row.outcome]
