@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Book view and the draft PDF retie Chapter 5’s connective sentences to the demonstration that now comes before each one. The Normality and fit opening follows the Q–Q line into the Shapiro–Wilk ratio, then the gap between step curves. The Shapiro–Wilk Why starts from that line. The Kolmogorov–Smirnov Why starts with the IQ example. The bridge above it still names the gap between whole curves. The Conditions for an F opening follows the fit checks, and names Chapter 3 as where that F was built. The Chapter 5 wrap ends on the same closing line as Chapter 4. The citation version is unchanged.
+
 - Q-Q Plot (`statistics/q_q_plot.html`) paints its shape controls as standard chips (`.demo-chip` in a `.demo-chip-group`), with `is-active` and `aria-pressed`. Those chips use the shared type: 0.82rem, bold, letter-spacing 0.01em, line-height 1.35, and padding 0.55em 1.1em. A selected chip stays black with white text on hover and focus. The citation version is unchanged.
 
 - Book view and the draft PDF keep KaTeX fraction bars on content-box, so a border-box reset does not swallow the hairline. The Shapiro–Wilk Key points gloss, and the matching note in Notation and formulas, typeset the ordered score as math. The citation version is unchanged.
