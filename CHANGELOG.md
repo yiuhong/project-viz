@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) keeps “Condition 1” on one line in the comparison, reserves the slider row when it is hidden, and groups the parameter table by signal detection theory and probit regression. The citation version is unchanged.
+
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) drops the Hautus note under the trial list. The rates still add 0.5 to every cell. The citation version is unchanged.
 
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) labels the false-alarm tail and the noise point on the probit curve with the same false-alarm rate. Five separate conditions replace a paired comparison. The plot morphs only when the selected condition changes. β2 and β3 are the changes from Condition 1. A table replaces the coefficient cards. Condition 5 shows the sliders. Each preset uses one fixed experiment. The citation version is unchanged.

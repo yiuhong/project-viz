@@ -86,8 +86,9 @@
         .coef-table thead th { font-size: 0.78rem; }
         .coef-table td { text-align: right; }
         .coef-table tbody th { font-weight: bold; }
-        .coef-table .span-val { text-align: left; }
-        #condition-sliders[hidden] { display: none !important; }
+        #condition-sliders.is-reserved { visibility: hidden; pointer-events: none; }
+        #panel-watch .settings-notes { grid-template-columns: minmax(0, 1fr); }
+        #scenario-line { min-height: calc(2 * 1.45em); }
         /* Equivalence and Performance across conditions: graphs full width, settings in a short row underneath. */
         .plot-wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); }
         .plot-wide canvas { height: 400px; }
@@ -266,7 +267,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="settings-sliders" id="condition-sliders" hidden>
+                <div class="settings-sliders is-reserved" id="condition-sliders" aria-hidden="true">
                     <div class="slider-block">
                         <div class="slider-line">
                             <label class="control-label" for="slider-b2">Criterion change β2</label>
@@ -299,22 +300,21 @@
                 <table class="coef-table">
                     <thead>
                         <tr>
-                            <th>Measure</th>
-                            <th>Value</th>
+                            <th>Concept</th>
+                            <th>Signal detection theory</th>
+                            <th>Probit regression</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><th>Hit rate</th><td id="t-hr"></td></tr>
-                        <tr><th>False-alarm rate</th><td id="t-far"></td></tr>
-                        <tr><th>Sensitivity d′</th><td id="t-d"></td></tr>
-                        <tr><th>Criterion c</th><td id="t-c"></td></tr>
-                        <tr><th>Probit intercept</th><td id="t-b0"></td></tr>
-                        <tr><th>Probit slope</th><td id="t-b1"></td></tr>
-                        <tr><th>Criterion change β2 from Condition 1</th><td id="t-b2"></td></tr>
-                        <tr><th>Sensitivity change β3 from Condition 1</th><td id="t-b3"></td></tr>
+                        <tr><th>Hit rate</th><td id="t-hr"></td><td>—</td></tr>
+                        <tr><th>False-alarm rate</th><td id="t-far"></td><td>—</td></tr>
+                        <tr><th>Sensitivity</th><td id="t-d"></td><td id="t-b1"></td></tr>
+                        <tr><th>Criterion</th><td id="t-c"></td><td id="t-b0"></td></tr>
+                        <tr><th>Criterion change from Condition&nbsp;1</th><td id="t-dc"></td><td id="t-b2"></td></tr>
+                        <tr><th>Sensitivity change from Condition&nbsp;1</th><td id="t-dd"></td><td id="t-b3"></td></tr>
                     </tbody>
                 </table>
-                <p class="note">The probit intercept is minus the criterion, so those two values have opposite signs. A negative β2 is a more conservative criterion than Condition 1, and a positive β2 is a more liberal one.</p>
+                <p class="note">The probit intercept is minus the criterion, so those two values have opposite signs. A negative β2 is a more conservative criterion than&nbsp;Condition&nbsp;1, and a positive β2 is a more liberal one.</p>
             </div>
             <div class="demo-card pad" data-teach="essential">
                 <h2 class="block-title">Two trials from this experiment</h2>
@@ -947,16 +947,17 @@
             $("slider-b3").setAttribute("aria-valuenow", String(state.beta3));
         }
         function scenarioLine(p) {
+            var c1 = "Condition\u00a01";
             if (state.scenario === "custom" && Math.abs(p.b2) < 0.02 && Math.abs(p.b3) < 0.02) {
-                return "Starts at Condition 1. The sliders change this condition.";
+                return "Starts at " + c1 + ". The sliders change this condition.";
             }
-            if (Math.abs(p.b2) < 0.02 && Math.abs(p.b3) < 0.02) return "This is Condition 1.";
+            if (Math.abs(p.b2) < 0.02 && Math.abs(p.b3) < 0.02) return "This is\u00a0" + c1 + ".";
             var sens = Math.abs(p.b3) < 0.02
-                ? "Sensitivity matches Condition 1."
-                : (p.b3 > 0 ? "Sensitivity is higher than Condition 1." : "Sensitivity is lower than Condition 1.");
+                ? "Sensitivity matches\u00a0" + c1 + "."
+                : (p.b3 > 0 ? "Sensitivity is higher than\u00a0" + c1 + "." : "Sensitivity is lower than\u00a0" + c1 + ".");
             var crit = Math.abs(p.b2) < 0.02
-                ? "The criterion matches Condition 1."
-                : (p.b2 < 0 ? "The criterion is more conservative than Condition 1." : "The criterion is more liberal than Condition 1.");
+                ? "The criterion matches\u00a0" + c1 + "."
+                : (p.b2 < 0 ? "The criterion is more conservative than\u00a0" + c1 + "." : "The criterion is more liberal than\u00a0" + c1 + ".");
             return sens + " " + crit;
         }
         function paintEquivalence(model) {
@@ -981,13 +982,18 @@
             setText("scenario-line", scenarioLine(p));
             setText("t-hr", pct(metrics.hr));
             setText("t-far", pct(metrics.far));
-            setText("t-d", fmt(p.d));
-            setText("t-c", fmtSigned(p.c));
-            setText("t-b0", fmtSigned(-p.c));
-            setText("t-b1", fmt(p.d));
-            setText("t-b2", fmtSigned(p.b2));
-            setText("t-b3", fmtSigned(p.b3));
-            $("condition-sliders").hidden = state.scenario !== "custom";
+            setText("t-d", "d\u2032 " + fmt(p.d));
+            setText("t-b1", "\u03b21 " + fmt(p.d));
+            setText("t-c", "c " + fmtSigned(p.c));
+            setText("t-b0", "\u03b20 " + fmtSigned(-p.c));
+            setText("t-dc", "c \u2212 c\u2081 " + fmtSigned(-p.b2));
+            setText("t-b2", "\u03b22 " + fmtSigned(p.b2));
+            setText("t-dd", "d\u2032 \u2212 d\u2032\u2081 " + fmtSigned(p.b3));
+            setText("t-b3", "\u03b23 " + fmtSigned(p.b3));
+            var sliders = $("condition-sliders");
+            var reserved = state.scenario !== "custom";
+            sliders.classList.toggle("is-reserved", reserved);
+            sliders.setAttribute("aria-hidden", reserved ? "true" : "false");
             setChip($("chip-baseline"), state.scenario === "baseline");
             setChip($("chip-orders"), state.scenario === "orders");
             setChip($("chip-upgrade"), state.scenario === "upgrade");
