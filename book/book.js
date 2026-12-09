@@ -195,7 +195,8 @@
                     title: "Conditions for an F",
                     items: [
                         ["demo", "demo-anova-assumptions", "ANOVA Assumptions"],
-                        ["demo", "demo-levene-test", "Levene’s Test"]
+                        ["demo", "demo-levene-test", "Levene’s Test"],
+                        ["selftest", "self-test-conditions-for-an-f", "Self-test: Conditions for an F"]
                     ]
                 }
             ],

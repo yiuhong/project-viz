@@ -858,17 +858,16 @@
         {
           "href": "statistics/anova_review.html",
           "title": "Self-test: ANOVA",
-          "connectionTitle": "Ten questions on where variation sits",
+          "connectionTitle": "Nine questions on where variation sits",
           "closingHeading": "The review, then the track ends",
-          "note": "The seven demonstrations are done. ANOVA asks whether variation among means is large relative to variation inside groups, and for two groups the squared t equals that F. When the same people are measured again, a positive association shrinks the difference-score spread and the residual, and it enlarges the subjects sum of squares. With more factors the total splits into main effects, interactions, and an error term that matches the stratum. A between-subjects design reads as one fitted line, a within-subjects design as a line for each person, and a mixed design as two cohorts. The usual reading wants residuals that are roughly normal, groups with similar spread, and independent observations. The page after this note asks ten questions on that split.",
+          "note": "The six demonstrations are done. ANOVA asks whether variation among means is large relative to variation inside groups, and for two groups the squared t equals that F. When the same people are measured again, a positive association shrinks the difference-score spread and the residual, and it enlarges the subjects sum of squares. With more factors the total splits into main effects, interactions, and an error term that matches the stratum. A between-subjects design reads as one fitted line, a within-subjects design as a line for each person, and a mixed design as two cohorts. The page after this note asks nine questions on that split.",
           "demoDescription": "Ten questions from this track. The questions are in Learn.",
           "formulae": [
             "F = MS_between / MS_within — variation among the means, relative to variation inside the groups. MS_between and MS_within are those mean squares: a sum of squares divided by its degrees of freedom.",
             "for two groups, t² = F — the squared two-group t equals this F. t is that t statistic, and F is the ratio of the mean squares.",
             "s_D² = s₁² + s₂² − 2 r s₁ s₂ — the variance of the person-by-person differences. s₁ and s₂ are the standard deviations at the two times, and r is their correlation.",
             "SS_total = SS_A + SS_B + SS_AB + SS_error — the total sum of squares splits into factor A, factor B, their interaction, and error. Each SS is a sum of squares.",
-            "F_group = MS_group / MS_error(between) — the group effect, tested against differences between people. Each MS is a mean square: a sum of squares divided by its degrees of freedom.",
-            "residuals ≈ normal"
+            "F_group = MS_group / MS_error(between) — the group effect, tested against differences between people. Each MS is a mean square: a sum of squares divided by its degrees of freedom."
           ]
         }
       ]
@@ -998,7 +997,7 @@
     {
       "id": "conditions-for-an-f",
       "title": "Conditions for an F",
-      "summary": "This section is for the conditions an F test wants before the usual reading, and for a test of whether the groups share a spread. By the end you can state those conditions, and turn a difference in spread into an F on the distances from a group center. The section ends after that test.",
+      "summary": "This section is for the conditions an F test wants before the usual reading, and for a test of whether the groups share a spread. By the end you can state those conditions, and turn a difference in spread into an F on the distances from a group center. A short review then asks ten questions on those conditions and that test. The section ends after the review.",
       "steps": [
         {
           "href": "statistics/anova_assumptions.html",
@@ -1021,6 +1020,20 @@
           "note": "Levene’s test replaces each score by its distance from a group center and runs the ordinary ANOVA on those distances. Gastwirth, Gel, and Miao (2009) describe the original form, absolute deviations from the group means, and the modification that uses a more robust center such as the median.",
           "demoDescription": "Fold the scores into distances, then read the F on those distances.",
           "formulae": [
+            "W = ((N − k) / (k − 1)) × (between sum of squares of Z) / (within sum of squares of Z) — the ANOVA F on the distances. Z is the distance from a group center, N is how many scores, and k is how many groups."
+          ]
+        },
+        {
+          "href": "statistics/conditions_for_an_f_review.html",
+          "title": "Self-test: Conditions for an F",
+          "connectionTitle": "Ten questions on the conditions for an F",
+          "closingHeading": "The review, then the track ends",
+          "note": "The two demonstrations are done. The usual reading of an F test wants residuals that are roughly normal, groups with similar spread, and observations that are independent of one another. Knowing one score should not change what you expect for another. Breaking one of those conditions moves the Type I error under the null, the power under the alternative, or both. The Type I error is the chance of declaring an effect when there is none. Levene’s test replaces each score by its distance from a group center and runs the ordinary ANOVA on those distances. A large ratio means the distances, not the original scores, differ by group. A long tail moves a mean, and the distances from that mean then mix the tail into the spread, which is why a median can be the center. The page after this note asks ten questions on those conditions and that test.",
+          "demoDescription": "Ten questions from this track. The questions are in Learn.",
+          "formulae": [
+            "residuals ≈ normal",
+            "group variances similar",
+            "observations independent",
             "W = ((N − k) / (k − 1)) × (between sum of squares of Z) / (within sum of squares of Z) — the ANOVA F on the distances. Z is the distance from a group center, N is how many scores, and k is how many groups."
           ]
         }
