@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Signal Detection Theory as Logistic & Probit Regression puts the settings for The equivalence and Two-shift watch in a full-width row under the graphs. Probit and logit keeps its side column. The citation version is unchanged.
+
 - Signal Detection Theory (`statistics/signal_detection_theory.html`) is named Signal Detection Theory (SDT) in the catalog and on the page. The sibling link on the ROC page uses that name. Catalog search matches the name and the keyword SDT. The citation version is unchanged.
 
 - Receiver Operating Characteristic (ROC) Curves and Decisions (`statistics/signal_detection_roc.html`) uses that full name in the catalog, the page title, and the heading. Searching the catalog for Receiver Operating Characteristic or ROC finds it. On ROC and variance, the criterion and the operating point grow under the pointer and show their values, including while dragged, as Covariance and Correlation does for a point. The two graphs sit side by side in one row, snug around the plots, and the settings panel is a full-width row underneath, with a 16px gap. Payoff cutoff uses that same arrangement. Yes/no and 2AFC puts its one graph above a full-width settings panel. On a phone the settings stay above the stacked figures. The citation version is unchanged.

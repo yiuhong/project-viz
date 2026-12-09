@@ -54,7 +54,8 @@
         .control-label { display: block; margin: 0 0 4px; font-size: 0.78rem; font-weight: bold; }
         .slider-line, .ends { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
         .ends { margin-top: 2px; font-size: 0.75rem; }
-        .controls input[type="range"] { width: 100%; margin: 4px 0 0; }
+        .controls input[type="range"],
+        .settings input[type="range"] { width: 100%; margin: 4px 0 0; }
         .readout { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
         .readout dt { margin: 0; font-size: 0.72rem; font-weight: bold; }
         .readout dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: bold; font-variant-numeric: tabular-nums; }
@@ -81,14 +82,48 @@
         .trial > div { min-width: 0; overflow-wrap: anywhere; }
         .phone-label { display: none; font-size: 0.72rem; font-weight: bold; }
         #btn-simulate { align-self: flex-start; }
+        /* Equivalence and Two-shift watch: graphs full width, settings in a short row underneath. */
+        .plot-wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); }
+        .plot-wide canvas { height: 400px; }
+        .settings { display: flex; flex-direction: column; gap: 12px; }
+        .settings-controls,
+        .settings-split,
+        .settings-sliders,
+        .settings-notes {
+            display: grid;
+            gap: 12px 16px;
+            align-items: start;
+        }
+        .settings-controls { align-items: end; }
+        #panel-equivalence .settings-controls {
+            grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+        }
+        #panel-watch .settings-controls {
+            grid-template-columns: minmax(16rem, 1.45fr) minmax(14rem, 1.05fr) auto;
+        }
+        .settings-split,
+        .settings-sliders,
+        .settings-notes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        .settings-action { display: flex; align-items: flex-end; justify-content: flex-start; }
+        .settings-split .readout { margin-bottom: 10px; }
+        .settings-split .plug,
+        .settings-notes .plug { margin-top: 0; }
+        .settings .eq:last-child { margin-bottom: 0; }
         @media (max-width: 980px) {
             .coef-grid { grid-template-columns: 1fr 1fr; }
         }
         @media (max-width: 860px) {
             .stage { grid-template-columns: minmax(0, 1fr); }
             .stage .controls { order: -1; }
-            .plot-pair { grid-template-columns: minmax(0, 1fr); }
-            .plot-pair canvas { height: 250px; }
+            .plot-pair,
+            .plot-wide { grid-template-columns: minmax(0, 1fr); }
+            .plot-pair canvas,
+            .plot-wide canvas { height: 260px; }
+            #panel-equivalence .settings-controls,
+            #panel-watch .settings-controls,
+            .settings-split,
+            .settings-sliders,
+            .settings-notes { grid-template-columns: minmax(0, 1fr); }
             .metric-grid { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 720px) {
@@ -124,22 +159,22 @@
 
         <section class="section-page" id="panel-equivalence" role="tabpanel" aria-labelledby="tab-equivalence" data-section="equivalence">
             <p class="stage-note" data-teach="detail">The two curves are one decision. The stimulus codes stay one unit apart, so d′ steepens the sigmoid instead of moving those codes. c slides both points along the curve and changes the intercept.</p>
-            <div class="stage">
-                <figure class="plot-pair demo-card" data-teach="essential">
-                    <canvas id="eq-evidence" aria-label="Noise and signal-plus-noise densities. Drag the criterion."></canvas>
-                    <canvas id="eq-sigmoid" aria-label="Probit curve of P(Yes) against the stimulus code. The noise and signal points sit on the curve."></canvas>
-                    <ul class="legend span-2">
-                        <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise</li>
-                        <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise</li>
-                        <li><span class="swatch line" style="border-top-color:var(--viz-group-c)"></span> Criterion</li>
-                        <li><span class="swatch dot" style="border-color:var(--viz-h0)"></span> Noise code</li>
-                        <li><span class="swatch dot" style="border-color:var(--viz-h1)"></span> Signal code</li>
-                        <li><span class="swatch" style="background:var(--viz-significant)"></span> Hit</li>
-                        <li><span class="swatch" style="background:var(--viz-null)"></span> False alarm</li>
-                    </ul>
-                </figure>
-                <div class="controls demo-card pad" data-teach="essential">
-                    <p class="howto" data-teach="essential">Drag the criterion, or move d′ and c. Switch the coding. The slope stays d′. The intercept changes.</p>
+            <figure class="plot-pair plot-wide demo-card" data-teach="essential">
+                <canvas id="eq-evidence" aria-label="Noise and signal-plus-noise densities. Drag the criterion."></canvas>
+                <canvas id="eq-sigmoid" aria-label="Probit curve of P(Yes) against the stimulus code. The noise and signal points sit on the curve."></canvas>
+                <ul class="legend span-2">
+                    <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-group-c)"></span> Criterion</li>
+                    <li><span class="swatch dot" style="border-color:var(--viz-h0)"></span> Noise code</li>
+                    <li><span class="swatch dot" style="border-color:var(--viz-h1)"></span> Signal code</li>
+                    <li><span class="swatch" style="background:var(--viz-significant)"></span> Hit</li>
+                    <li><span class="swatch" style="background:var(--viz-null)"></span> False alarm</li>
+                </ul>
+            </figure>
+            <div class="settings demo-card pad" data-teach="essential">
+                <p class="howto" data-teach="essential">Drag the criterion, or move d′ and c. Switch the coding. The slope stays d′. The intercept changes.</p>
+                <div class="settings-controls">
                     <div>
                         <p class="control-label" id="coding-label">Stimulus coding</p>
                         <div class="demo-chip-group" role="group" aria-labelledby="coding-label">
@@ -163,33 +198,37 @@
                         <input id="slider-c" type="range" min="-1.5" max="1.5" step="0.01" value="-0.4" aria-valuemin="-1.5" aria-valuemax="1.5" aria-valuenow="-0.4">
                         <div class="ends"><span>−1.5, liberal</span><span>+1.5, conservative</span></div>
                     </div>
-                    <dl class="readout">
-                        <div><dt>Hit rate</dt><dd class="viz-ink-significant" id="eq-hr"></dd></div>
-                        <div><dt>False-alarm rate</dt><dd class="viz-ink-null" id="eq-far"></dd></div>
-                    </dl>
+                </div>
+                <div class="settings-split">
                     <div>
+                        <dl class="readout">
+                            <div><dt>Hit rate</dt><dd class="viz-ink-significant" id="eq-hr"></dd></div>
+                            <div><dt>False-alarm rate</dt><dd class="viz-ink-null" id="eq-far"></dd></div>
+                        </dl>
                         <p class="eq"><span class="math" data-tex="\Phi^{-1}\!\left(P(\mathrm{Yes}\mid X)\right)=\beta_0+\beta_1 X"></span></p>
                         <p class="eq"><span class="math" data-tex="\mathrm{logit}\!\left(P(\mathrm{Yes}\mid X)\right)=\beta_0+\beta_1 X"></span></p>
                         <p class="plug" id="eq-plug"></p>
                     </div>
-                    <div class="coding-grid" id="coding-grid" data-coding="centered">
-                        <div></div>
-                        <div class="col-dummy">Dummy</div>
-                        <div class="col-centered">Centered</div>
-                        <div>Noise code</div>
-                        <div class="col-dummy">0</div>
-                        <div class="col-centered">−0.5</div>
-                        <div>Signal code</div>
-                        <div class="col-dummy">+1</div>
-                        <div class="col-centered">+0.5</div>
-                        <div>Intercept β0</div>
-                        <div class="col-dummy" id="b0-dummy"></div>
-                        <div class="col-centered" id="b0-centered"></div>
-                        <div>Slope β1</div>
-                        <div class="col-dummy" id="b1-dummy"></div>
-                        <div class="col-centered" id="b1-centered"></div>
+                    <div>
+                        <div class="coding-grid" id="coding-grid" data-coding="centered">
+                            <div></div>
+                            <div class="col-dummy">Dummy</div>
+                            <div class="col-centered">Centered</div>
+                            <div>Noise code</div>
+                            <div class="col-dummy">0</div>
+                            <div class="col-centered">−0.5</div>
+                            <div>Signal code</div>
+                            <div class="col-dummy">+1</div>
+                            <div class="col-centered">+0.5</div>
+                            <div>Intercept β0</div>
+                            <div class="col-dummy" id="b0-dummy"></div>
+                            <div class="col-centered" id="b0-centered"></div>
+                            <div>Slope β1</div>
+                            <div class="col-dummy" id="b1-dummy"></div>
+                            <div class="col-centered" id="b1-centered"></div>
+                        </div>
+                        <p class="plug" id="coding-take" data-teach="detail"></p>
                     </div>
-                    <p class="plug" id="coding-take" data-teach="detail"></p>
                 </div>
             </div>
         </section>
@@ -300,23 +339,23 @@
 
         <section class="section-page" id="panel-watch" role="tabpanel" aria-labelledby="tab-watch" data-section="watch" hidden>
             <p class="stage-note" data-teach="detail">A second shift can move the criterion, the sensitivity, or both. β2 is the criterion change and slides Shift 2 along one ROC. β3 is the sensitivity change and moves Shift 2 onto another ROC. The curves follow the sliders. The coefficients are the fit to this 200-trial watch.</p>
-            <div class="stage">
-                <figure class="plot-pair demo-card" data-teach="essential">
-                    <canvas id="shift-evidence" aria-label="Noise and signal densities for Shift 1 and Shift 2, with both criteria."></canvas>
-                    <canvas id="shift-roc" aria-label="ROC curves for Shift 1 and Shift 2, with both operating points."></canvas>
-                    <ul class="legend span-2">
-                        <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise, Shift 1</li>
-                        <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise, Shift 1</li>
-                        <li><span class="swatch line dashed" style="border-top-color:var(--viz-h0)"></span> Noise, Shift 2</li>
-                        <li><span class="swatch line dashed" style="border-top-color:var(--viz-h1)"></span> Signal + noise, Shift 2</li>
-                        <li><span class="swatch line" style="border-top-color:var(--viz-density)"></span> Shift 1 ROC</li>
-                        <li><span class="swatch line dashed" style="border-top-color:var(--viz-group-b)"></span> Shift 2 ROC</li>
-                        <li><span class="swatch line" style="border-top-color:var(--viz-group-c)"></span> Shift 1 criterion</li>
-                        <li><span class="swatch line" style="border-top-color:var(--viz-group-b)"></span> Shift 2 criterion</li>
-                    </ul>
-                </figure>
-                <div class="controls demo-card pad" data-teach="essential">
-                    <p class="howto" data-teach="essential">Choose a scenario, then simulate a 200-trial watch. Move β2 to slide Shift 2 along its ROC, and β3 to change that curve. The fit adds 0.5 to every cell, then transforms the adjusted rates.</p>
+            <figure class="plot-pair plot-wide demo-card" data-teach="essential">
+                <canvas id="shift-evidence" aria-label="Noise and signal densities for Shift 1 and Shift 2, with both criteria."></canvas>
+                <canvas id="shift-roc" aria-label="ROC curves for Shift 1 and Shift 2, with both operating points."></canvas>
+                <ul class="legend span-2">
+                    <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise, Shift 1</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise, Shift 1</li>
+                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-h0)"></span> Noise, Shift 2</li>
+                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-h1)"></span> Signal + noise, Shift 2</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-density)"></span> Shift 1 ROC</li>
+                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-group-b)"></span> Shift 2 ROC</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-group-c)"></span> Shift 1 criterion</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-group-b)"></span> Shift 2 criterion</li>
+                </ul>
+            </figure>
+            <div class="settings demo-card pad" data-teach="essential">
+                <p class="howto" data-teach="essential">Choose a scenario, then simulate a 200-trial watch. Move β2 to slide Shift 2 along its ROC, and β3 to change that curve. The fit adds 0.5 to every cell, then transforms the adjusted rates.</p>
+                <div class="settings-controls">
                     <div>
                         <p class="control-label" id="scenario-label">Scenario</p>
                         <div class="demo-chip-group" role="group" aria-labelledby="scenario-label">
@@ -325,8 +364,6 @@
                             <button type="button" class="demo-chip" id="chip-fatigue" data-scenario="fatigue" aria-pressed="false">Fatigue and caution</button>
                         </div>
                     </div>
-                    <p class="plug" id="scenario-line"></p>
-                    <button type="button" class="demo-btn" id="btn-simulate">Simulate 200-trial watch</button>
                     <div>
                         <p class="control-label" id="link-label">Link for the fitted coefficients</p>
                         <div class="demo-chip-group" role="group" aria-labelledby="link-label">
@@ -334,6 +371,11 @@
                             <button type="button" class="demo-chip" id="chip-logit" data-link="logit" aria-pressed="false">Logit</button>
                         </div>
                     </div>
+                    <div class="settings-action">
+                        <button type="button" class="demo-btn" id="btn-simulate">Simulate 200-trial watch</button>
+                    </div>
+                </div>
+                <div class="settings-sliders">
                     <div class="slider-block">
                         <div class="slider-line">
                             <label class="control-label" for="slider-b2">Bias shift β2</label>
@@ -350,6 +392,9 @@
                         <input id="slider-b3" type="range" min="-1.5" max="1.5" step="0.01" value="0" aria-valuemin="-1.5" aria-valuemax="1.5" aria-valuenow="0">
                         <div class="ends"><span>−1.5, less sensitive</span><span>+1.5, more sensitive</span></div>
                     </div>
+                </div>
+                <div class="settings-notes">
+                    <p class="plug" id="scenario-line"></p>
                     <p class="plug" id="whatif-line" aria-live="polite"></p>
                     <p class="plug" id="fit-line" aria-live="polite"></p>
                     <p class="plug" id="rate-line"></p>
