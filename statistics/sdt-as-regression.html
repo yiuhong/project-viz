@@ -7,17 +7,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
-    <title>Signal Detection Theory as Logistic &amp; Probit Regression</title>
+    <title>Signal Detection Theory as Probit Regression</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/sdt-as-regression.html">
-    <meta name="description" content="Yes/no signal detection is a binary regression. The stimulus code fixes the slope at d′, and a second shift separates a criterion change from a sensitivity change.">
-    <meta property="og:title" content="Signal Detection Theory as Logistic &amp; Probit Regression">
-    <meta property="og:description" content="Yes/no signal detection is a binary regression. The stimulus code fixes the slope at d′, and a second shift separates a criterion change from a sensitivity change.">
+    <meta name="description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and the change from baseline separates a more liberal or more conservative criterion from a sensitivity change.">
+    <meta property="og:title" content="Signal Detection Theory as Probit Regression">
+    <meta property="og:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and the change from baseline separates a more liberal or more conservative criterion from a sensitivity change.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/sdt-as-regression.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Signal Detection Theory as Logistic &amp; Probit Regression">
-    <meta name="twitter:description" content="Yes/no signal detection is a binary regression. The stimulus code fixes the slope at d′, and a second shift separates a criterion change from a sensitivity change.">
+    <meta name="twitter:title" content="Signal Detection Theory as Probit Regression">
+    <meta name="twitter:description" content="Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and the change from baseline separates a more liberal or more conservative criterion from a sensitivity change.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/sdt-as-regression.html">
     <!-- /site-share -->
     <link rel="stylesheet" href="../assets/stats-demo-theme.css">
@@ -76,13 +76,20 @@
         .t-name { font-weight: bold; }
         .cell-label { display: none; font-weight: bold; font-size: 0.72rem; margin-right: 6px; }
         .aside { font-size: 0.78rem; }
-        .trial-head, .trial { display: grid; grid-template-columns: 3rem minmax(0, 1.35fr) minmax(0, 1.05fr) minmax(0, 0.8fr) minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 4px 8px; align-items: baseline; }
+        .trial-head, .trial { display: grid; grid-template-columns: 3rem minmax(0, 1.4fr) minmax(0, 0.9fr) minmax(0, 1.2fr); gap: 4px 8px; align-items: baseline; }
         .trial-head { font-size: 0.72rem; font-weight: bold; }
         .trial { font-size: 0.88rem; padding: 6px 0; border-top: 1px solid #000000; min-width: 0; }
         .trial > div { min-width: 0; overflow-wrap: anywhere; }
         .phone-label { display: none; font-size: 0.72rem; font-weight: bold; }
-        #btn-simulate { align-self: flex-start; }
-        /* Equivalence and Two-shift watch: graphs full width, settings in a short row underneath. */
+        .coef-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+        .coef-table th, .coef-table td { border: 1px solid #000000; padding: 8px 10px; text-align: left; vertical-align: top; }
+        .coef-table thead th { font-size: 0.78rem; }
+        .coef-table td { text-align: right; }
+        .coef-table tbody th { font-weight: bold; }
+        #condition-sliders.is-reserved { visibility: hidden; pointer-events: none; }
+        #panel-watch .settings-notes { grid-template-columns: minmax(0, 1fr); }
+        #scenario-line { min-height: calc(2 * 1.45em); }
+        /* Equivalence and Performance across conditions: graphs full width, settings in a short row underneath. */
         .plot-wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); }
         .plot-wide canvas { height: 400px; }
         .settings { display: flex; flex-direction: column; gap: 12px; }
@@ -99,7 +106,7 @@
             grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
         }
         #panel-watch .settings-controls {
-            grid-template-columns: minmax(16rem, 1.45fr) minmax(14rem, 1.05fr) auto;
+            grid-template-columns: minmax(0, 1fr);
         }
         .settings-split,
         .settings-sliders,
@@ -127,6 +134,7 @@
             .metric-grid { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 720px) {
+            .coef-table th, .coef-table td { padding: 6px; font-size: 0.82rem; }
             .t-head { display: none; }
             .t-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
             .cell-label { display: inline; }
@@ -146,22 +154,21 @@
         </div>
 
         <header class="page-head demo-header">
-            <h1>Signal Detection Theory as Logistic &amp; Probit Regression</h1>
-            <p class="lede" data-teach="detail">A yes or no on two overlapping evidence curves is a regression of that answer on the stimulus. Code the stimulus, set a logit slope beside d′, and fit a two-shift radar watch.</p>
-            <p class="note" data-teach="detail"><a href="signal_detection_theory.html">Signal Detection Theory (SDT)</a> runs the high-alert watch and the fuel-rationing watch trial by trial. <a href="signal_detection_roc.html">ROC Curves and Decisions</a> plots hit rate against false-alarm rate for one sensitivity.</p>
+            <h1>Signal Detection Theory as Probit Regression</h1>
+            <p class="lede" data-teach="detail">A yes or no on two overlapping evidence curves is the same task as a probit regression that predicts the probability of saying yes. Code the stimulus, read d′ and c as the slope and intercept, and compare conditions.</p>
+            <p class="note" data-teach="detail"><a href="signal_detection_theory.html">Signal Detection Theory (SDT)</a> reads yes and no counts as hit rate, false-alarm rate, d′, and c. <a href="signal_detection_roc.html">ROC Curves and Decisions</a> plots hit rate against false-alarm rate for one sensitivity.</p>
         </header>
 
         <div class="demo-tablist" role="tablist" aria-label="Section">
             <button type="button" class="demo-tab" role="tab" id="tab-equivalence" data-section-tab="equivalence" aria-selected="true" aria-controls="panel-equivalence">The equivalence</button>
-            <button type="button" class="demo-tab" role="tab" id="tab-scale" data-section-tab="scale" aria-selected="false" aria-controls="panel-scale" tabindex="-1">Probit and logit</button>
-            <button type="button" class="demo-tab" role="tab" id="tab-watch" data-section-tab="watch" aria-selected="false" aria-controls="panel-watch" tabindex="-1">Two-shift watch</button>
+            <button type="button" class="demo-tab" role="tab" id="tab-watch" data-section-tab="watch" aria-selected="false" aria-controls="panel-watch" tabindex="-1">Performance across conditions</button>
         </div>
 
         <section class="section-page" id="panel-equivalence" role="tabpanel" aria-labelledby="tab-equivalence" data-section="equivalence">
             <p class="stage-note" data-teach="detail">The two curves are one decision. The stimulus codes stay one unit apart, so d′ steepens the sigmoid instead of moving those codes. c slides both points along the curve and changes the intercept.</p>
             <figure class="plot-pair plot-wide demo-card" data-teach="essential">
-                <canvas id="eq-evidence" aria-label="Noise and signal-plus-noise densities. Drag the criterion."></canvas>
-                <canvas id="eq-sigmoid" aria-label="Probit curve of P(Yes) against the stimulus code. The noise and signal points sit on the curve."></canvas>
+                <canvas id="eq-evidence" aria-label="Noise and signal-plus-noise densities. The shaded noise tail is labeled with the false-alarm rate. Drag the criterion."></canvas>
+                <canvas id="eq-sigmoid" aria-label="Probit curve of P(Yes) against the stimulus code. The noise point is labeled with the same false-alarm rate."></canvas>
                 <ul class="legend span-2">
                     <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise</li>
                     <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise</li>
@@ -206,7 +213,6 @@
                             <div><dt>False-alarm rate</dt><dd class="viz-ink-null" id="eq-far"></dd></div>
                         </dl>
                         <p class="eq"><span class="math" data-tex="\Phi^{-1}\!\left(P(\mathrm{Yes}\mid X)\right)=\beta_0+\beta_1 X"></span></p>
-                        <p class="eq"><span class="math" data-tex="\mathrm{logit}\!\left(P(\mathrm{Yes}\mid X)\right)=\beta_0+\beta_1 X"></span></p>
                         <p class="plug" id="eq-plug"></p>
                     </div>
                     <div>
@@ -230,159 +236,45 @@
                         <p class="plug" id="coding-take" data-teach="detail"></p>
                     </div>
                 </div>
+                <p class="note" data-teach="detail">Saying yes is the binary outcome. Probit regression predicts that probability by fitting a standard normal cumulative distribution function (CDF). Equivalently, it uses the probit link, the inverse of that CDF: Φ⁻¹(P(Yes | X)) = β0 + β1 X. The shaded tail of the normal noise is a tail probability, and at the noise code the height of the probit curve is that same false-alarm rate. The intercept is the probit at stimulus code X = 0, and the two codings put that zero in different places, so the intercept means different things while the slope stays d′. Centered coding sets noise to −0.5 and signal to +0.5, so β1 is d′ and β0 is −c. Dummy coding sets noise to 0 and signal to +1, so β1 is still d′ and β0 is Z(false-alarm rate), which is −λ, the criterion measured from the noise mean.</p>
             </div>
-        </section>
-
-        <section class="section-page" id="panel-scale" role="tabpanel" aria-labelledby="tab-scale" data-section="scale" hidden>
-            <p class="stage-note" data-teach="detail">The logistic curve is close to the normal curve. 1.702 is the usual scale for that match, and π/√3 matches the variances instead. The odds ratio read from the two rates is exact. Scaling d′ only approximates it.</p>
-            <div class="stage">
-                <figure class="plot-pair demo-card" data-teach="essential">
-                    <canvas id="scale-density" aria-label="Standard normal density and a scaled logistic density."></canvas>
-                    <canvas id="scale-roc" aria-label="Gaussian ROC and logistic ROC for this sensitivity, with the operating point."></canvas>
-                    <ul class="legend span-2">
-                        <li><span class="swatch line" style="border-top-color:var(--viz-density)"></span> Standard normal</li>
-                        <li><span class="swatch line" style="border-top-color:var(--viz-group-b)"></span> Logistic, <span id="legend-k">scaled by 1.702</span></li>
-                        <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Gaussian ROC</li>
-                        <li><span class="swatch line dashed" style="border-top-color:var(--viz-group-b)"></span> Logistic ROC</li>
-                        <li><span class="swatch dot" style="border-color:var(--viz-group-c)"></span> This criterion</li>
-                        <li><span class="swatch line dashed" style="border-top-color:var(--viz-reference)"></span> Chance</li>
-                    </ul>
-                </figure>
-                <div class="controls demo-card pad" data-teach="essential">
-                    <p class="howto" data-teach="essential">Move d′ and c. Switch the scale to compare the two factors on the densities, the ROC curves, and the logit coefficients.</p>
-                    <div>
-                        <p class="control-label" id="scale-label">Logistic scale</p>
-                        <div class="demo-chip-group" role="group" aria-labelledby="scale-label">
-                            <button type="button" class="demo-chip is-active" id="chip-match" data-scale="match" aria-pressed="true">Curve match, 1.702</button>
-                            <button type="button" class="demo-chip" id="chip-variance" data-scale="variance" aria-pressed="false">Variance match</button>
-                        </div>
-                    </div>
-                    <div class="slider-block">
-                        <div class="slider-line">
-                            <label class="control-label" for="slider-d2">Sensitivity d′</label>
-                            <strong id="val-d2">1.50</strong>
-                        </div>
-                        <input id="slider-d2" type="range" min="0" max="3.5" step="0.01" value="1.5" aria-valuemin="0" aria-valuemax="3.5" aria-valuenow="1.5">
-                        <div class="ends"><span>0</span><span>3.5</span></div>
-                    </div>
-                    <div class="slider-block">
-                        <div class="slider-line">
-                            <label class="control-label" for="slider-c2">Criterion c</label>
-                            <strong id="val-c2">−0.40</strong>
-                        </div>
-                        <input id="slider-c2" type="range" min="-1.5" max="1.5" step="0.01" value="-0.4" aria-valuemin="-1.5" aria-valuemax="1.5" aria-valuenow="-0.4">
-                        <div class="ends"><span>−1.5, liberal</span><span>+1.5, conservative</span></div>
-                    </div>
-                    <dl class="readout">
-                        <div><dt>Hit rate</dt><dd class="viz-ink-significant" id="sc-hr"></dd></div>
-                        <div><dt>False-alarm rate</dt><dd class="viz-ink-null" id="sc-far"></dd></div>
-                    </dl>
-                    <p class="plug" id="roc-gap"></p>
-                </div>
-            </div>
-            <div class="metric-grid" data-teach="essential">
-                <article class="demo-card pad">
-                    <h3>Probit, centered</h3>
-                    <p class="big" id="probit-b0"></p>
-                    <p class="big" id="probit-b1"></p>
-                    <p class="plug">β0 = −c and β1 = d′. Exact for these rates.</p>
-                </article>
-                <article class="demo-card pad">
-                    <h3>Logit, centered</h3>
-                    <p class="plug" id="logit-k"></p>
-                    <p class="big" id="logit-b0"></p>
-                    <p class="big" id="logit-b1"></p>
-                    <p class="plug" id="logit-exact"></p>
-                </article>
-                <article class="demo-card pad">
-                    <h3>Odds ratio</h3>
-                    <p class="big" id="or-exact"></p>
-                    <p class="plug" id="or-line"></p>
-                    <p class="plug" id="or-approx"></p>
-                </article>
-            </div>
-            <div class="demo-card pad" data-teach="essential">
-                <h2 class="block-title">From the rates to the coefficients</h2>
-                <div class="t-head">
-                    <div></div>
-                    <div>SDT</div>
-                    <div>Probit</div>
-                    <div>Logit</div>
-                </div>
-                <div class="t-row">
-                    <div class="t-name">Hit rate</div>
-                    <div><span class="cell-label">SDT. </span><span class="math" data-tex="P(\mathrm{Yes}\mid\mathrm{signal})"></span></div>
-                    <div><span class="cell-label">Probit. </span><span class="math" data-tex="\Phi(\beta_0+\beta_1 X_{\mathrm{signal}})"></span></div>
-                    <div><span class="cell-label">Logit. </span><span class="math" data-tex="\mathrm{logit}^{-1}(\beta_0+\beta_1 X_{\mathrm{signal}})"></span></div>
-                </div>
-                <div class="t-row">
-                    <div class="t-name">False-alarm rate</div>
-                    <div><span class="cell-label">SDT. </span><span class="math" data-tex="P(\mathrm{Yes}\mid\mathrm{noise})"></span></div>
-                    <div><span class="cell-label">Probit. </span><span class="math" data-tex="\Phi(\beta_0+\beta_1 X_{\mathrm{noise}})"></span></div>
-                    <div><span class="cell-label">Logit. </span><span class="math" data-tex="\mathrm{logit}^{-1}(\beta_0+\beta_1 X_{\mathrm{noise}})"></span></div>
-                </div>
-                <div class="t-row">
-                    <div class="t-name">Sensitivity d′</div>
-                    <div><span class="cell-label">SDT. </span><span class="math" data-tex="Z(\mathrm{HR})-Z(\mathrm{FAR})"></span></div>
-                    <div><span class="cell-label">Probit. </span><span class="math" data-tex="\beta_1"></span></div>
-                    <div><span class="cell-label">Logit. </span><span class="math" id="tex-d-logit"></span></div>
-                </div>
-                <div class="t-row">
-                    <div class="t-name">Criterion c</div>
-                    <div><span class="cell-label">SDT. </span><span class="math" data-tex="-\tfrac{1}{2}\!\left[Z(\mathrm{HR})+Z(\mathrm{FAR})\right]"></span></div>
-                    <div><span class="cell-label">Probit. </span><span class="math" data-tex="-\beta_0"></span> <span class="aside">centered</span></div>
-                    <div><span class="cell-label">Logit. </span><span class="math" id="tex-c-logit"></span> <span class="aside">centered</span></div>
-                </div>
-            </div>
-            <p class="note demo-card pad" data-teach="detail">d′ is Z(hit rate) minus Z(false-alarm rate), and c is minus half the sum of those two z scores, when both evidence curves are normal and have the same spread (Stanislaw &amp; Todorov, 1999).</p>
         </section>
 
         <section class="section-page" id="panel-watch" role="tabpanel" aria-labelledby="tab-watch" data-section="watch" hidden>
-            <p class="stage-note" data-teach="detail">A second shift can move the criterion, the sensitivity, or both. β2 is the criterion change and slides Shift 2 along one ROC. β3 is the sensitivity change and moves Shift 2 onto another ROC. The curves follow the sliders. The coefficients are the fit to this 200-trial watch.</p>
+            <p class="stage-note" data-teach="detail">The five buttons are separate conditions. β2 is the criterion change from Condition 1, and β3 is the sensitivity change from Condition 1. If one person is tested in different conditions, that is what those coefficients measure. The model has no person identifier; it only knows which condition a trial came from.</p>
             <figure class="plot-pair plot-wide demo-card" data-teach="essential">
-                <canvas id="shift-evidence" aria-label="Noise and signal densities for Shift 1 and Shift 2, with both criteria."></canvas>
-                <canvas id="shift-roc" aria-label="ROC curves for Shift 1 and Shift 2, with both operating points."></canvas>
+                <canvas id="shift-evidence" aria-label="Noise and signal densities for the selected condition, with its criterion."></canvas>
+                <canvas id="shift-roc" aria-label="ROC curve for the selected condition, with its operating point."></canvas>
                 <ul class="legend span-2">
-                    <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise, Shift 1</li>
-                    <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise, Shift 1</li>
-                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-h0)"></span> Noise, Shift 2</li>
-                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-h1)"></span> Signal + noise, Shift 2</li>
-                    <li><span class="swatch line" style="border-top-color:var(--viz-density)"></span> Shift 1 ROC</li>
-                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-group-b)"></span> Shift 2 ROC</li>
-                    <li><span class="swatch line" style="border-top-color:var(--viz-group-c)"></span> Shift 1 criterion</li>
-                    <li><span class="swatch line" style="border-top-color:var(--viz-group-b)"></span> Shift 2 criterion</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal + noise</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-density)"></span> ROC</li>
+                    <li><span class="swatch line" style="border-top-color:var(--viz-group-c)"></span> Criterion</li>
+                    <li><span class="swatch line dashed" style="border-top-color:var(--viz-reference)"></span> Chance</li>
                 </ul>
             </figure>
             <div class="settings demo-card pad" data-teach="essential">
-                <p class="howto" data-teach="essential">Choose a scenario, then simulate a 200-trial watch. Move β2 to slide Shift 2 along its ROC, and β3 to change that curve. The fit adds 0.5 to every cell, then transforms the adjusted rates.</p>
+                <p class="howto" data-teach="essential">Choose a condition. Condition 5 shows the sliders, which set the change from Condition 1. Hit rate and false-alarm rate add 0.5 to every cell of the fixed experiment.</p>
                 <div class="settings-controls">
                     <div>
-                        <p class="control-label" id="scenario-label">Scenario</p>
+                        <p class="control-label" id="scenario-label">Condition</p>
                         <div class="demo-chip-group" role="group" aria-labelledby="scenario-label">
-                            <button type="button" class="demo-chip is-active" id="chip-orders" data-scenario="orders" aria-pressed="true">Orders changed</button>
-                            <button type="button" class="demo-chip" id="chip-upgrade" data-scenario="upgrade" aria-pressed="false">Radar upgraded</button>
-                            <button type="button" class="demo-chip" id="chip-fatigue" data-scenario="fatigue" aria-pressed="false">Fatigue and caution</button>
+                            <button type="button" class="demo-chip is-active" id="chip-baseline" data-scenario="baseline" aria-pressed="true">Condition 1: Baseline</button>
+                            <button type="button" class="demo-chip" id="chip-orders" data-scenario="orders" aria-pressed="false">Condition 2: change in criterion</button>
+                            <button type="button" class="demo-chip" id="chip-upgrade" data-scenario="upgrade" aria-pressed="false">Condition 3: change in sensitivity</button>
+                            <button type="button" class="demo-chip" id="chip-fatigue" data-scenario="fatigue" aria-pressed="false">Condition 4: change in sensitivity and criterion</button>
+                            <button type="button" class="demo-chip" id="chip-custom" data-scenario="custom" aria-pressed="false">Condition 5: customize</button>
                         </div>
-                    </div>
-                    <div>
-                        <p class="control-label" id="link-label">Link for the fitted coefficients</p>
-                        <div class="demo-chip-group" role="group" aria-labelledby="link-label">
-                            <button type="button" class="demo-chip is-active" id="chip-probit" data-link="probit" aria-pressed="true">Probit</button>
-                            <button type="button" class="demo-chip" id="chip-logit" data-link="logit" aria-pressed="false">Logit</button>
-                        </div>
-                    </div>
-                    <div class="settings-action">
-                        <button type="button" class="demo-btn" id="btn-simulate">Simulate 200-trial watch</button>
                     </div>
                 </div>
-                <div class="settings-sliders">
+                <div class="settings-sliders is-reserved" id="condition-sliders" aria-hidden="true">
                     <div class="slider-block">
                         <div class="slider-line">
-                            <label class="control-label" for="slider-b2">Bias shift β2</label>
+                            <label class="control-label" for="slider-b2">Criterion change β2</label>
                             <strong id="val-b2"></strong>
                         </div>
-                        <input id="slider-b2" type="range" min="-1.5" max="1.5" step="0.01" value="-1.1" aria-valuemin="-1.5" aria-valuemax="1.5" aria-valuenow="-1.1">
-                        <div class="ends"><span>−1.5, stricter</span><span>+1.5, more liberal</span></div>
+                        <input id="slider-b2" type="range" min="-1.5" max="1.5" step="0.01" value="0" aria-valuemin="-1.5" aria-valuemax="1.5" aria-valuenow="0">
+                        <div class="ends"><span>−1.5, more conservative</span><span>+1.5, more liberal</span></div>
                     </div>
                     <div class="slider-block">
                         <div class="slider-line">
@@ -395,89 +287,91 @@
                 </div>
                 <div class="settings-notes">
                     <p class="plug" id="scenario-line"></p>
-                    <p class="plug" id="whatif-line" aria-live="polite"></p>
-                    <p class="plug" id="fit-line" aria-live="polite"></p>
-                    <p class="plug" id="rate-line"></p>
                 </div>
+                <p class="note" data-teach="detail">The selected condition uses the same probit link, the inverse of the standard normal CDF. Signal stays centered.</p>
             </div>
 
             <div class="demo-card pad" data-teach="essential">
                 <h2 class="block-title">Fitted coefficients</h2>
-                <p class="eq"><span class="math" data-tex="g\!\left(P(\mathrm{Yes})\right)=\beta_0+\beta_1 \mathrm{Signal}+\beta_2 \mathrm{Shift}+\beta_3(\mathrm{Signal}\times\mathrm{Shift})"></span></p>
-                <p class="howto" data-teach="essential">Signal is −0.5 or +0.5. Shift is 0 or 1. For probit, g is Φ⁻¹. For logit, g is the log odds. On the probit, β0 = −c on Shift 1, β1 = d′ on Shift 1, β2 = −(c₂ − c₁), and β3 = d′₂ − d′₁.</p>
-            </div>
-            <div class="coef-grid" data-teach="essential">
-                <article class="demo-card pad">
-                    <h3>Intercept β0</h3>
-                    <p class="big" id="c-b0"></p>
-                    <p class="plug" id="c-b0-read"></p>
-                    <p class="plug" id="c-b0-ops">Baseline criterion during Shift 1.</p>
-                </article>
-                <article class="demo-card pad">
-                    <h3>Signal β1</h3>
-                    <p class="big" id="c-b1"></p>
-                    <p class="plug" id="c-b1-read"></p>
-                    <p class="plug" id="c-b1-ops">Baseline sensitivity during Shift 1.</p>
-                </article>
-                <article class="demo-card pad">
-                    <h3>Shift β2</h3>
-                    <p class="big" id="c-b2"></p>
-                    <p class="plug" id="c-b2-read"></p>
-                    <p class="plug" id="c-b2-ops"></p>
-                </article>
-                <article class="demo-card pad">
-                    <h3>Signal × shift β3</h3>
-                    <p class="big" id="c-b3"></p>
-                    <p class="plug" id="c-b3-read"></p>
-                    <p class="plug" id="c-b3-ops"></p>
-                </article>
+                <p class="eq"><span class="math" data-tex="g\!\left(P(\mathrm{Yes})\right)=\beta_0+\beta_1 \mathrm{Signal}"></span></p>
+                <p class="howto" data-teach="essential">Signal is −0.5 or +0.5. g is Φ⁻¹. β0 = −c and β1 = d′. β2 and β3 are the changes from Condition 1.</p>
             </div>
             <div class="demo-card pad" data-teach="essential">
-                <h2 class="block-title">Four trials from this watch</h2>
-                <p class="howto" data-teach="essential">One row from each cell, in this watch’s order. The fit uses all 200 trials, 50 in each cell.</p>
+                <table class="coef-table">
+                    <thead>
+                        <tr>
+                            <th>Concept</th>
+                            <th>Signal detection theory</th>
+                            <th>Probit regression</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><th>Hit rate</th><td id="t-hr"></td><td>—</td></tr>
+                        <tr><th>False-alarm rate</th><td id="t-far"></td><td>—</td></tr>
+                        <tr><th>Sensitivity</th><td id="t-d"></td><td id="t-b1"></td></tr>
+                        <tr><th>Criterion</th><td id="t-c"></td><td id="t-b0"></td></tr>
+                        <tr><th>Criterion change from Condition&nbsp;1</th><td id="t-dc"></td><td id="t-b2"></td></tr>
+                        <tr><th>Sensitivity change from Condition&nbsp;1</th><td id="t-dd"></td><td id="t-b3"></td></tr>
+                    </tbody>
+                </table>
+                <p class="note">The probit intercept is minus the criterion, so those two values have opposite signs. A negative β2 is a more conservative criterion than&nbsp;Condition&nbsp;1, and a positive β2 is a more liberal one.</p>
+            </div>
+            <div class="demo-card pad" data-teach="essential">
+                <h2 class="block-title">Two trials from this experiment</h2>
+                <p class="howto" data-teach="essential">One noise trial and one signal trial, in this experiment’s order. The rates use all 100 trials, 50 noise and 50 signal.</p>
                 <div class="trial-head">
                     <div>Trial</div>
                     <div>Signal</div>
-                    <div>Shift</div>
-                    <div>Interaction</div>
                     <div>Said yes</div>
                     <div>Outcome</div>
                 </div>
                 <div id="trial-body"></div>
             </div>
-            <p class="note demo-card pad" data-teach="detail">The fit adds 0.5 to every cell before the probit or the logit, whether or not a cell is 0. That is the log-linear rule. It keeps the coefficient finite and pulls d′ a little toward zero (Hautus, 1995).</p>
         </section>
     </div>
     <script src="../assets/site-meta.js"></script>
     <script src="../assets/site-oer-footer.js"></script>
     <script src="sdt_math.js"></script>
     <script>
-        /* Signal in {-0.5, +0.5} and Shift in {0, 1}.
-           Probit: β0 = -c1, β1 = d'1, β2 = -(c2-c1), β3 = d'2-d'1.
-           The stimulus codes stay one unit apart, so d' is the slope.
-           Logit uses the same contrasts of logit(rate). k times the
-           probit coefficient approximates that contrast. It is not equal to it.
-           Hautus log-linear: add 0.5 to every cell, as on the SDT page. */
-        var SCALE_MATCH = 1.702;
-        var SCALE_VARIANCE = Math.PI / Math.sqrt(3);
+        /* One condition at a time. Signal in {-0.5, +0.5}.
+           β0 = -c and β1 = d'. β2 and β3 are changes from Condition 1.
+           Hautus log-linear: add 0.5 to every cell.
+           FIXED digits are one offline draw per preset (seeds 7, 20, 2, 1).
+           Digit = 2*signal + yes. Customize reuses the baseline draw. */
+        var BASE = { d: 1.6, c: -0.55 };
+        var NAMES = {
+            baseline: "Baseline",
+            orders: "Change in criterion",
+            upgrade: "Change in sensitivity",
+            fatigue: "Change in sensitivity and criterion",
+            custom: "Customize"
+        };
         var SCENARIOS = {
-            orders: { id: "orders", d1: 1.6, c1: -0.55, d2: 1.6, c2: 0.55 },
-            upgrade: { id: "upgrade", d1: 1.0, c1: 0, d2: 2.2, c2: 0 },
-            fatigue: { id: "fatigue", d1: 2.0, c1: -0.10, d2: 1.0, c2: 0.70 }
+            baseline: { id: "baseline", d: 1.6, c: -0.55, trials: "baseline" },
+            orders: { id: "orders", d: 1.6, c: 0.55, trials: "orders" },
+            upgrade: { id: "upgrade", d: 2.2, c: 0, trials: "upgrade" },
+            fatigue: { id: "fatigue", d: 1.0, c: 0.70, trials: "fatigue" },
+            custom: { id: "custom", d: 1.6, c: -0.55, trials: "baseline" }
+        };
+        var FIXED = {
+            baseline: "3013301311311031303323302313301012031103333133030310033013033330031110333303033001003233003302030030",
+            orders: "3303333230000132301203002202002303023200202233300123013030032100300010300020010030330200303003333233",
+            upgrade: "3031300231330000333020033223003300003030030031003301303213330103231020323000030222303330200330003003",
+            fatigue: "0320033233032203023000032202320032022032023200102202002000020002300203333030010232020000201320000320"
         };
         var state = {
             section: "equivalence",
             d: 1.5,
             c: -0.4,
             coding: "centered",
-            scale: "match",
-            scenario: "orders",
-            link: "probit",
-            beta2: -1.1,
+            scenario: "baseline",
+            beta2: 0,
             beta3: 0,
             trials: [],
             counts: null
         };
+        var drawnFar = { evidence: "", sigmoid: "" };
+        var morph = { running: false, timer: 0, started: 0, from: null, display: null };
 
         function $(id) { return document.getElementById(id); }
         function setText(id, value) { $(id).textContent = value; }
@@ -500,12 +394,6 @@
             if (!Number.isFinite(v)) return "\u2014";
             return (v * 100).toFixed(1) + "%";
         }
-        function fmtOR(v) {
-            if (!Number.isFinite(v)) return "\u2014";
-            if (v >= 100) return v.toFixed(0);
-            if (v >= 10) return v.toFixed(1);
-            return v.toFixed(2);
-        }
         function formatTick(v) {
             var n = Math.round(v * 100) / 100;
             var text;
@@ -513,28 +401,6 @@
             else if (Math.abs(n * 10 - Math.round(n * 10)) < 1e-6) text = n.toFixed(1);
             else text = n.toFixed(2);
             return text.replace("-", "\u2212");
-        }
-        function logit(p) { return Math.log(p / (1 - p)); }
-        function expit(x) {
-            if (x >= 0) {
-                var z = Math.exp(-x);
-                return 1 / (1 + z);
-            }
-            var z2 = Math.exp(x);
-            return z2 / (1 + z2);
-        }
-        function logisticPDF(x) {
-            if (x > 40) return 0;
-            if (x < -40) return 0;
-            var e = Math.exp(-x);
-            return e / ((1 + e) * (1 + e));
-        }
-        function oddsRatio(hr, far) {
-            if (!(hr > 0 && hr < 1 && far > 0 && far < 1)) return NaN;
-            return (hr / (1 - hr)) / (far / (1 - far));
-        }
-        function currentK() {
-            return state.scale === "variance" ? SCALE_VARIANCE : SCALE_MATCH;
         }
         function gaussianRates(d, c) {
             var zHR = d / 2 - c;
@@ -553,61 +419,33 @@
         function modelFromDC(d, c) {
             var rates = gaussianRates(d, c);
             var probit = coefPair(rates.zHR, rates.zFAR);
-            var lH = logit(rates.hr);
-            var lF = logit(rates.far);
-            var logistic = coefPair(lH, lF);
             return {
                 d: d,
                 c: c,
                 lambda: rates.lambda,
                 hr: rates.hr,
                 far: rates.far,
-                probit: { centered: probit, dummy: { b0: probit.b0Dummy, b1: probit.b1 } },
-                logit: { centered: logistic, dummy: { b0: logistic.b0Dummy, b1: logistic.b1 } },
-                odds: oddsRatio(rates.hr, rates.far)
+                probit: { centered: probit, dummy: { b0: probit.b0Dummy, b1: probit.b1 } }
             };
         }
-        function fitWatch(counts, linkName) {
-            var g = linkName === "logit" ? logit : function (p) { return SDTMath.invNormalCDF(p); };
-            function part(bucket) {
-                var metrics = SDTMath.rates(bucket, true);
-                var gH = g(metrics.hr);
-                var gF = g(metrics.far);
-                return { metrics: metrics, b0: 0.5 * (gH + gF), b1: gH - gF };
-            }
-            var a = part(counts.shift1);
-            var b = part(counts.shift2);
-            return { b0: a.b0, b1: a.b1, b2: b.b0 - a.b0, b3: b.b1 - a.b1, shift1: a, shift2: b };
+        function fitWatch(counts) {
+            var metrics = SDTMath.rates(counts, true);
+            return { metrics: metrics };
         }
-        function populationBetas(spec) {
-            return { b2: -(spec.c2 - spec.c1), b3: spec.d2 - spec.d1 };
-        }
-        function whatIfParams() {
+        function conditionParams() {
             var spec = SCENARIOS[state.scenario];
-            return {
-                d1: spec.d1,
-                c1: spec.c1,
-                d2: spec.d1 + state.beta3,
-                c2: spec.c1 - state.beta2,
-                b2: state.beta2,
-                b3: state.beta3
-            };
+            var d = state.scenario === "custom" ? BASE.d + state.beta3 : spec.d;
+            var c = state.scenario === "custom" ? BASE.c - state.beta2 : spec.c;
+            return { d: d, c: c, b2: -(c - BASE.c), b3: d - BASE.d };
+        }
+        function populationBetas(id) {
+            var key = id || state.scenario;
+            if (key === "custom") return { b2: state.beta2, b3: state.beta3 };
+            var spec = SCENARIOS[key];
+            return { b2: -(spec.c - BASE.c), b3: spec.d - BASE.d };
         }
         function gaussianHR(far, d) {
             return SDTMath.normalCDF(SDTMath.invNormalCDF(far) + d);
-        }
-        function logisticHR(far, delta) {
-            return expit(logit(far) + delta);
-        }
-        function rocGap(d, k) {
-            var max = 0;
-            var i;
-            for (i = 1; i < 250; i++) {
-                var far = i / 250;
-                var diff = Math.abs(gaussianHR(far, d) - logisticHR(far, k * d));
-                if (diff > max) max = diff;
-            }
-            return max;
         }
 
         function emptyCounts() { return { hits: 0, misses: 0, fas: 0, crs: 0 }; }
@@ -617,67 +455,39 @@
             if (yes) return "False alarm";
             return "Correct rejection";
         }
-        function simulate() {
-            var spec = SCENARIOS[state.scenario];
-            var cells = [
-                { shift: 0, signal: false },
-                { shift: 0, signal: true },
-                { shift: 1, signal: false },
-                { shift: 1, signal: true }
-            ];
+        function loadFixed(id) {
+            var digits = FIXED[id];
             var trials = [];
-            var counts = { shift1: emptyCounts(), shift2: emptyCounts() };
-            cells.forEach(function (cell) {
-                var d = cell.shift === 0 ? spec.d1 : spec.d2;
-                var c = cell.shift === 0 ? spec.c1 : spec.c2;
-                var lambda = c + d / 2;
-                var i;
-                for (i = 0; i < 50; i++) {
-                    var evidence = (cell.signal ? d : 0) + SDTMath.randn();
-                    var yes = evidence >= lambda;
-                    var x1 = cell.signal ? 0.5 : -0.5;
-                    var row = {
-                        signal: cell.signal,
-                        shift: cell.shift,
-                        x1: x1,
-                        x2: cell.shift,
-                        x3: x1 * cell.shift,
-                        yes: yes,
-                        outcome: outcomeName(cell.signal, yes)
-                    };
-                    trials.push(row);
-                    var bucket = cell.shift === 0 ? counts.shift1 : counts.shift2;
-                    if (cell.signal && yes) bucket.hits += 1;
-                    else if (cell.signal) bucket.misses += 1;
-                    else if (yes) bucket.fas += 1;
-                    else bucket.crs += 1;
-                }
-            });
-            var j;
-            for (j = trials.length - 1; j > 0; j--) {
-                var k = Math.floor(Math.random() * (j + 1));
-                var tmp = trials[j];
-                trials[j] = trials[k];
-                trials[k] = tmp;
+            var counts = emptyCounts();
+            var i;
+            for (i = 0; i < digits.length; i++) {
+                var code = digits.charCodeAt(i) - 48;
+                var signal = (code & 2) !== 0;
+                var yes = (code & 1) !== 0;
+                var x1 = signal ? 0.5 : -0.5;
+                trials.push({
+                    n: i + 1,
+                    signal: signal,
+                    x1: x1,
+                    yes: yes,
+                    outcome: outcomeName(signal, yes)
+                });
+                if (signal && yes) counts.hits += 1;
+                else if (signal) counts.misses += 1;
+                else if (yes) counts.fas += 1;
+                else counts.crs += 1;
             }
-            trials.forEach(function (row, index) { row.n = index + 1; });
             state.trials = trials;
             state.counts = counts;
         }
         function previewRows() {
-            var keys = [
-                { signal: true, shift: 0 },
-                { signal: false, shift: 0 },
-                { signal: true, shift: 1 },
-                { signal: false, shift: 1 }
-            ];
+            var want = [false, true];
             var rows = [];
-            keys.forEach(function (key) {
+            want.forEach(function (signal) {
                 var i;
                 for (i = 0; i < state.trials.length; i++) {
-                    var row = state.trials[i];
-                    if (row.signal === key.signal && row.shift === key.shift) {
-                        rows.push(row);
+                    if (state.trials[i].signal === signal) {
+                        rows.push(state.trials[i]);
                         return;
                     }
                 }
@@ -706,8 +516,9 @@
             function xOf(px) { return xMin + ((px - pad.l) / (w - pad.l - pad.r)) * (xMax - xMin); }
             return { w: w, h: h, pad: pad, xMin: xMin, xMax: xMax, yMin: yMin, yMax: yMax, xPx: xPx, yPx: yPx, xOf: xOf };
         }
-        function makeSquareBox(w, h) {
+        function makeSquareBox(w, h, topPad) {
             var pad = w < 420 ? { l: 46, r: 10, t: 12, b: 36 } : { l: 54, r: 14, t: 14, b: 40 };
+            if (topPad) pad.t = topPad;
             var availW = w - pad.l - pad.r;
             var availH = h - pad.t - pad.b;
             var side = Math.max(10, Math.min(availW, availH));
@@ -833,6 +644,7 @@
             drawNormal(view.ctx, box, state.d, col("h1"), false);
             drawAxes(view.ctx, box, [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6], [0, 0.2, 0.4], "Evidence (standard deviations)", "Density");
             drawCriterion(view.ctx, box, rates.lambda, col("group-c"), "c = " + fmtSigned(state.c));
+            drawEvidenceFarTag(view.ctx, box, rates.lambda, rates.far);
         }
         function drawSigmoid() {
             var view = prep($("eq-sigmoid"));
@@ -882,102 +694,214 @@
             var ys = box.yPx(model.hr);
             drawDot(ctx, pn, yn, col("h0"));
             drawDot(ctx, ps, ys, col("h1"));
+            var tag = drawSigmoidFarTag(ctx, box, pn, yn, ps, ys, model.far);
+            placePointWord(ctx, box, "Noise", pn, yn, col("h0"), [tag]);
+            placePointWord(ctx, box, "Signal", ps, ys, col("h1"), [tag]);
+        }
+        function farLines(far) {
+            return ["False-alarm rate", pct(far)];
+        }
+        function tagSize(ctx, lines) {
             ctx.font = "bold 12px Arial, sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillStyle = col("h0");
-            ctx.textBaseline = yn < box.pad.t + 18 ? "top" : "bottom";
-            ctx.fillText("Noise", pn, yn + (ctx.textBaseline === "top" ? 8 : -8));
-            ctx.fillStyle = col("h1");
-            ctx.textBaseline = ys < box.pad.t + 18 ? "top" : "bottom";
-            ctx.fillText("Signal", ps, ys + (ctx.textBaseline === "top" ? 8 : -8));
-        }
-        function drawDensity() {
-            var view = prep($("scale-density"));
-            if (!view) return;
-            var box = makeBox(view.w, view.h, -4, 4, 0, 0.58);
-            var k = currentK();
-            var ctx = view.ctx;
-            ctx.beginPath();
+            var w = 0;
             var i;
-            for (i = 0; i <= 180; i++) {
-                var x = -4 + (8 * i) / 180;
-                var y = SDTMath.normalPDF(x, 0, 1);
-                if (i === 0) ctx.moveTo(box.xPx(x), box.yPx(y));
-                else ctx.lineTo(box.xPx(x), box.yPx(y));
-            }
-            ctx.strokeStyle = col("density");
-            ctx.lineWidth = 2.4;
-            ctx.stroke();
-            ctx.beginPath();
-            for (i = 0; i <= 180; i++) {
-                var x2 = -4 + (8 * i) / 180;
-                var y2 = k * logisticPDF(k * x2);
-                if (i === 0) ctx.moveTo(box.xPx(x2), box.yPx(y2));
-                else ctx.lineTo(box.xPx(x2), box.yPx(y2));
-            }
-            ctx.strokeStyle = col("group-b");
-            ctx.lineWidth = 2.4;
-            ctx.stroke();
-            drawAxes(ctx, box, [-4, -2, 0, 2, 4], [0, 0.2, 0.4], "Evidence (standard deviations)", "Density");
+            for (i = 0; i < lines.length; i++) w = Math.max(w, ctx.measureText(lines[i]).width);
+            return { w: Math.ceil(w + 10), h: 16 * lines.length + 6 };
         }
-        function drawScaleRoc() {
-            var view = prep($("scale-roc"));
-            if (!view) return;
-            var box = makeSquareBox(view.w, view.h);
-            var ctx = view.ctx;
-            var k = currentK();
-            var model = modelFromDC(state.d, state.c);
-            ctx.save();
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = col("reference");
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(box.xPx(0), box.yPx(0));
-            ctx.lineTo(box.xPx(1), box.yPx(1));
-            ctx.stroke();
-            ctx.restore();
-            function trace(fn, color, dash) {
-                ctx.beginPath();
-                var i;
-                for (i = 1; i < 200; i++) {
-                    var far = i / 200;
-                    var hr = fn(far);
-                    if (i === 1) ctx.moveTo(box.xPx(far), box.yPx(hr));
-                    else ctx.lineTo(box.xPx(far), box.yPx(hr));
-                }
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 2.4;
-                ctx.setLineDash(dash ? [5, 4] : []);
-                ctx.stroke();
-                ctx.setLineDash([]);
+        function paintTag(ctx, lines, x, y) {
+            var size = tagSize(ctx, lines);
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = col("null");
+            ctx.lineWidth = 1;
+            ctx.fillRect(x, y, size.w, size.h);
+            ctx.strokeRect(x + 0.5, y + 0.5, size.w - 1, size.h - 1);
+            ctx.fillStyle = col("null");
+            ctx.font = "bold 12px Arial, sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            var i;
+            for (i = 0; i < lines.length; i++) ctx.fillText(lines[i], x + 5, y + 11 + 16 * i);
+            return { x: x, y: y, w: size.w, h: size.h };
+        }
+        function drawEvidenceFarTag(ctx, box, lambda, far) {
+            var lines = farLines(far);
+            var size = tagSize(ctx, lines);
+            var xAt = Math.min(box.xMax - 0.2, Math.max(lambda + 0.35, lambda));
+            var pdf = SDTMath.normalPDF(xAt, 0, 1);
+            var shadeTop = box.yPx(pdf);
+            var base = box.yPx(0);
+            var top = (shadeTop + base) / 2 - size.h / 2;
+            if (base - shadeTop < size.h + 8) top = base - size.h - 4;
+            var minTop = box.pad.t + 26;
+            var maxTop = Math.max(minTop, base - size.h - 2);
+            top = Math.max(minTop, Math.min(top, maxTop));
+            var left = box.xPx(lambda) + 10;
+            var maxLeft = box.w - box.pad.r - size.w - 2;
+            var minLeft = box.pad.l + 2;
+            if (left > maxLeft) left = maxLeft;
+            if (left < minLeft) left = minLeft;
+            paintTag(ctx, lines, left, top);
+            drawnFar.evidence = lines.join(" ");
+        }
+        function drawSigmoidFarTag(ctx, box, pn, yn, ps, ys, far) {
+            var lines = farLines(far);
+            var size = tagSize(ctx, lines);
+            var plotL = box.pad.l + 2;
+            var plotR = box.w - box.pad.r - 2;
+            var plotT = box.pad.t + 2;
+            var plotB = box.yPx(0) - 2;
+            function clamp(x, y) {
+                return {
+                    x: Math.max(plotL, Math.min(x, plotR - size.w)),
+                    y: Math.max(plotT, Math.min(y, plotB - size.h))
+                };
             }
-            trace(function (far) { return gaussianHR(far, state.d); }, col("h1"), false);
-            trace(function (far) { return logisticHR(far, k * state.d); }, col("group-b"), true);
-            drawAxes(ctx, box, [0, 0.5, 1], [0, 0.5, 1], "False-alarm rate", "Hit rate");
-            drawDot(ctx, box.xPx(model.far), box.yPx(model.hr), col("group-c"));
+            function hits(pos, x, y, pad) {
+                return Math.abs(pos.x + size.w / 2 - x) < size.w / 2 + pad && Math.abs(pos.y + size.h / 2 - y) < size.h / 2 + pad;
+            }
+            var candidates = [
+                clamp(pn + 14, yn - size.h / 2),
+                clamp(pn - size.w - 14, yn - size.h / 2),
+                clamp(pn - size.w / 2, yn - size.h - 14),
+                clamp(pn - size.w / 2, yn + 14)
+            ];
+            var pos = candidates[0];
+            var i;
+            for (i = 0; i < candidates.length; i++) {
+                if (!hits(candidates[i], ps, ys, 22) && !hits(candidates[i], pn, yn, 10)) {
+                    pos = candidates[i];
+                    break;
+                }
+            }
+            var painted = paintTag(ctx, lines, pos.x, pos.y);
+            drawnFar.sigmoid = lines.join(" ");
+            return painted;
+        }
+        function placePointWord(ctx, box, text, anchorX, anchorY, color, avoid) {
+            ctx.font = "bold 12px Arial, sans-serif";
+            var w = ctx.measureText(text).width;
+            var h = 14;
+            var spots = [
+                { ax: anchorX, ay: anchorY - 10, align: "center", base: "bottom", x: anchorX - w / 2, y: anchorY - 10 - h },
+                { ax: anchorX, ay: anchorY + 10, align: "center", base: "top", x: anchorX - w / 2, y: anchorY + 10 },
+                { ax: anchorX - 12, ay: anchorY, align: "right", base: "middle", x: anchorX - 12 - w, y: anchorY - h / 2 },
+                { ax: anchorX + 12, ay: anchorY, align: "left", base: "middle", x: anchorX + 12, y: anchorY - h / 2 }
+            ];
+            function hits(spot) {
+                var i;
+                for (i = 0; i < avoid.length; i++) {
+                    var r = avoid[i];
+                    if (spot.x < r.x + r.w && spot.x + w > r.x && spot.y < r.y + r.h && spot.y + h > r.y) return true;
+                }
+                return false;
+            }
+            var spot = spots[0];
+            var i;
+            for (i = 0; i < spots.length; i++) {
+                var candidate = spots[i];
+                if (candidate.x < box.pad.l + 2 || candidate.x + w > box.w - box.pad.r - 2) continue;
+                if (candidate.y < box.pad.t + 2 || candidate.y + h > box.yPx(0) - 2) continue;
+                if (!hits(candidate)) { spot = candidate; break; }
+            }
+            ctx.fillStyle = color;
+            ctx.textAlign = spot.align;
+            ctx.textBaseline = spot.base;
+            ctx.fillText(text, spot.ax, spot.ay);
+            avoid.push({ x: spot.x, y: spot.y, w: w, h: h });
+        }
+        function motionReduced() {
+            return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        }
+        function conditionPoint() {
+            var p = conditionParams();
+            return { d: p.d, c: p.c };
+        }
+        function copyPoint(p) { return { d: p.d, c: p.c }; }
+        function nearPoint(a, b) {
+            return !!a && !!b && Math.abs(a.d - b.d) < 0.01 && Math.abs(a.c - b.c) < 0.01;
+        }
+        function watchFrame() {
+            var live = conditionPoint();
+            var shown = morph.running && morph.display ? morph.display : live;
+            if (!morph.running) morph.display = live;
+            return { d: shown.d, c: shown.c, name: NAMES[state.scenario] };
+        }
+        function stopMorph() {
+            if (morph.timer) cancelAnimationFrame(morph.timer);
+            morph.timer = 0;
+            morph.running = false;
+        }
+        function stepMorph(now) {
+            var dest = conditionPoint();
+            var u = Math.min(1, (now - morph.started) / 1200);
+            var e = u * u * (3 - 2 * u);
+            morph.display = {
+                d: morph.from.d + (dest.d - morph.from.d) * e,
+                c: morph.from.c + (dest.c - morph.from.c) * e
+            };
+            if (u >= 1) {
+                morph.display = dest;
+                morph.running = false;
+                morph.timer = 0;
+                drawVisible();
+                return;
+            }
+            drawVisible();
+            morph.timer = requestAnimationFrame(stepMorph);
+        }
+        function beginMorph(from) {
+            stopMorph();
+            var dest = conditionPoint();
+            if (motionReduced() || !from || nearPoint(from, dest)) {
+                morph.display = dest;
+                return;
+            }
+            morph.from = copyPoint(from);
+            morph.display = copyPoint(from);
+            morph.started = performance.now();
+            morph.running = true;
+            morph.timer = requestAnimationFrame(stepMorph);
+        }
+        function drawConditionChip(ctx, x, y, text) {
+            ctx.font = "bold 12px Arial, sans-serif";
+            var w = ctx.measureText(text).width + 10;
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = ink();
+            ctx.lineWidth = 1;
+            ctx.fillRect(x, y, w, 18);
+            ctx.strokeRect(x + 0.5, y + 0.5, w - 1, 17);
+            ctx.fillStyle = ink();
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(text, x + 5, y + 9);
+            return w;
         }
         function drawShiftEvidence() {
             var view = prep($("shift-evidence"));
             if (!view) return;
             var box = makeBox(view.w, view.h, -3.4, 6.8, 0, 0.5);
-            var w = whatIfParams();
+            var frame = watchFrame();
             var ctx = view.ctx;
             drawNormal(ctx, box, 0, col("h0"), false);
-            drawNormal(ctx, box, w.d1, col("h1"), false);
-            drawNormal(ctx, box, 0, col("h0"), true);
-            drawNormal(ctx, box, w.d2, col("h1"), true);
+            drawNormal(ctx, box, frame.d, col("h1"), false);
             drawAxes(ctx, box, [-3, -1, 0, 1, 3, 5], [0, 0.2, 0.4], "Evidence (standard deviations)", "Density");
-            drawCriterion(ctx, box, w.c1 + w.d1 / 2, col("group-c"), "Shift 1", "right");
-            drawCriterion(ctx, box, w.c2 + w.d2 / 2, col("group-b"), "Shift 2", "left");
+            var lambda = frame.c + frame.d / 2;
+            drawCriterion(ctx, box, lambda, col("group-c"), "c = " + fmtSigned(frame.c));
+            var label = frame.name;
+            ctx.font = "bold 12px Arial, sans-serif";
+            var chipW = ctx.measureText(label).width + 10;
+            var rightX = box.w - 8 - chipW;
+            var critX = box.xPx(lambda);
+            var x = Math.abs(critX - (rightX + chipW / 2)) < chipW / 2 + 28 ? 8 : rightX;
+            drawConditionChip(ctx, x, 2, label);
         }
         function drawShiftRoc() {
             var view = prep($("shift-roc"));
             if (!view) return;
-            var box = makeSquareBox(view.w, view.h);
-            var w = whatIfParams();
+            var box = makeSquareBox(view.w, view.h, view.w < 420 ? 28 : 32);
+            var frame = watchFrame();
             var ctx = view.ctx;
-            var p1 = gaussianRates(w.d1, w.c1);
-            var p2 = gaussianRates(w.d2, w.c2);
+            var point = gaussianRates(frame.d, frame.c);
             ctx.save();
             ctx.setLineDash([4, 4]);
             ctx.strokeStyle = col("reference");
@@ -987,26 +911,21 @@
             ctx.lineTo(box.xPx(1), box.yPx(1));
             ctx.stroke();
             ctx.restore();
-            function trace(d, color, dash) {
-                ctx.beginPath();
-                var i;
-                for (i = 1; i < 200; i++) {
-                    var far = i / 200;
-                    var hr = gaussianHR(far, d);
-                    if (i === 1) ctx.moveTo(box.xPx(far), box.yPx(hr));
-                    else ctx.lineTo(box.xPx(far), box.yPx(hr));
-                }
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 2.4;
-                ctx.setLineDash(dash ? [6, 4] : []);
-                ctx.stroke();
-                ctx.setLineDash([]);
+            ctx.beginPath();
+            var i;
+            for (i = 1; i < 200; i++) {
+                var far = i / 200;
+                var hr = gaussianHR(far, frame.d);
+                if (i === 1) ctx.moveTo(box.xPx(far), box.yPx(hr));
+                else ctx.lineTo(box.xPx(far), box.yPx(hr));
             }
-            trace(w.d1, col("density"), false);
-            trace(w.d2, col("group-b"), true);
+            ctx.strokeStyle = col("density");
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([]);
+            ctx.stroke();
             drawAxes(ctx, box, [0, 0.5, 1], [0, 0.5, 1], "False-alarm rate", "Hit rate");
-            drawDot(ctx, box.xPx(p1.far), box.yPx(p1.hr), col("group-c"));
-            drawDot(ctx, box.xPx(p2.far), box.yPx(p2.hr), col("group-b"));
+            drawDot(ctx, box.xPx(point.far), box.yPx(point.hr), col("group-c"));
+            drawConditionChip(ctx, box.ox, 4, frame.name);
         }
 
         function setChip(button, on) {
@@ -1015,48 +934,31 @@
         }
         function syncSliders() {
             $("slider-d").value = String(state.d);
-            $("slider-d2").value = String(state.d);
             $("slider-c").value = String(state.c);
-            $("slider-c2").value = String(state.c);
             $("slider-b2").value = String(state.beta2);
             $("slider-b3").value = String(state.beta3);
             setText("val-d", fmt(state.d));
-            setText("val-d2", fmt(state.d));
             setText("val-c", fmtSigned(state.c));
-            setText("val-c2", fmtSigned(state.c));
             setText("val-b2", fmtSigned(state.beta2));
             setText("val-b3", fmtSigned(state.beta3));
-            ["slider-d", "slider-d2"].forEach(function (id) { $(id).setAttribute("aria-valuenow", String(state.d)); });
-            ["slider-c", "slider-c2"].forEach(function (id) { $(id).setAttribute("aria-valuenow", String(state.c)); });
+            $("slider-d").setAttribute("aria-valuenow", String(state.d));
+            $("slider-c").setAttribute("aria-valuenow", String(state.c));
             $("slider-b2").setAttribute("aria-valuenow", String(state.beta2));
             $("slider-b3").setAttribute("aria-valuenow", String(state.beta3));
         }
-        function biasClause(b2) {
-            if (Math.abs(b2) < 0.08) return "almost no criterion change";
-            return b2 < 0 ? "a stricter criterion on Shift 2" : "a more liberal criterion on Shift 2";
-        }
-        function sensClause(b3) {
-            if (Math.abs(b3) < 0.08) return "almost no sensitivity change";
-            return b3 > 0 ? "higher sensitivity on Shift 2" : "lower sensitivity on Shift 2";
-        }
-        function scenarioLine(spec) {
-            var pop = populationBetas(spec);
-            var name = spec.id === "orders"
-                ? "High alert, then fuel rationing."
-                : (spec.id === "upgrade"
-                    ? "A 1942 scope, then a 1954 scope."
-                    : "A rested watch, then a tired and more cautious one.");
-            return name + " Population \u03b22 = " + fmtSigned(pop.b2) + " and \u03b23 = " + fmtSigned(pop.b3) + ". Shift 1 is d\u2032 = " + fmt(spec.d1) + ", c = " + fmtSigned(spec.c1) + ". Shift 2 is d\u2032 = " + fmt(spec.d2) + ", c = " + fmtSigned(spec.c2) + ".";
-        }
-        function whatIfLine(w) {
-            var place;
-            if (w.d2 < 0) place = "Shift 2 is below the chance line.";
-            else if (Math.abs(w.d2 - w.d1) < 0.02) place = "That is the same ROC as Shift 1.";
-            else place = w.d2 > w.d1 ? "That ROC is above Shift 1." : "That ROC is below Shift 1.";
-            var sameC = Math.abs(w.c2 - w.c1) < 0.02 && Math.abs(w.d2 - w.d1) >= 0.02
-                ? " c is unchanged. Each criterion still sits d\u2032/2 to the right of the noise mean, so the Shift 2 line moves with d\u2032."
-                : "";
-            return "Shift 2 at these sliders: d\u2032 = " + fmt(w.d2) + ", c = " + fmtSigned(w.c2) + ". " + place + " Changing \u03b22 slides the point. Changing \u03b23 moves the curve." + sameC;
+        function scenarioLine(p) {
+            var c1 = "Condition\u00a01";
+            if (state.scenario === "custom" && Math.abs(p.b2) < 0.02 && Math.abs(p.b3) < 0.02) {
+                return "Starts at " + c1 + ". The sliders change this condition.";
+            }
+            if (Math.abs(p.b2) < 0.02 && Math.abs(p.b3) < 0.02) return "This is\u00a0" + c1 + ".";
+            var sens = Math.abs(p.b3) < 0.02
+                ? "Sensitivity matches\u00a0" + c1 + "."
+                : (p.b3 > 0 ? "Sensitivity is higher than\u00a0" + c1 + "." : "Sensitivity is lower than\u00a0" + c1 + ".");
+            var crit = Math.abs(p.b2) < 0.02
+                ? "The criterion matches\u00a0" + c1 + "."
+                : (p.b2 < 0 ? "The criterion is more conservative than\u00a0" + c1 + "." : "The criterion is more liberal than\u00a0" + c1 + ".");
+            return sens + " " + crit;
         }
         function paintEquivalence(model) {
             var active = state.coding === "dummy" ? model.probit.dummy : model.probit.centered;
@@ -1074,64 +976,29 @@
             setChip($("chip-dummy"), state.coding === "dummy");
             setChip($("chip-centered"), state.coding === "centered");
         }
-        function paintScale(model) {
-            var k = currentK();
-            var kText = k.toFixed(3);
-            var approx0 = -k * state.c;
-            var approx1 = k * state.d;
-            var exact = model.logit.centered;
-            setText("sc-hr", pct(model.hr));
-            setText("sc-far", pct(model.far));
-            setText("legend-k", "scaled by " + kText);
-            setText("roc-gap", "Largest gap is " + rocGap(state.d, k).toFixed(3) + " in hit rate, near the corners. Through the middle the curves nearly overlap.");
-            setText("probit-b0", "\u03b20 = " + fmtSigned(model.probit.centered.b0));
-            setText("probit-b1", "\u03b21 = " + fmtSigned(model.probit.centered.b1));
-            setText("logit-k", "Scale rule, k = " + kText + ".");
-            setText("logit-b0", "\u03b20 \u2248 " + fmtSigned(approx0));
-            setText("logit-b1", "\u03b21 \u2248 " + fmtSigned(approx1));
-            setText("logit-exact", "From these rates: \u03b20 = " + fmtSigned(exact.b0) + ", \u03b21 = " + fmtSigned(exact.b1) + ".");
-            setText("or-exact", fmtOR(model.odds));
-            setText("or-line", "From these rates, the odds of saying yes are " + fmtOR(model.odds) + " times as high when an aircraft is present as when the scope is noise alone.");
-            setText("or-approx", "The scale rule gives exp(" + kText + " d\u2032) = " + fmtOR(Math.exp(k * state.d)) + ".");
-            setChip($("chip-match"), state.scale === "match");
-            setChip($("chip-variance"), state.scale === "variance");
-        }
         function paintWatch() {
-            var spec = SCENARIOS[state.scenario];
-            var fit = fitWatch(state.counts, state.link);
-            var kText = currentK().toFixed(3);
-            var k = currentK();
-            setText("scenario-line", scenarioLine(spec));
-            setText("whatif-line", whatIfLine(whatIfParams()));
-            setText("fit-line", "This watch\u2019s " + (state.link === "logit" ? "logit" : "probit") + " fit is \u03b22 = " + fmtSigned(fit.b2) + ", " + biasClause(fit.b2) + ", and \u03b23 = " + fmtSigned(fit.b3) + ", " + sensClause(fit.b3) + ".");
-            var a = fit.shift1.metrics;
-            var b = fit.shift2.metrics;
-            setText("rate-line", "Shift 1 raw hit rate " + pct(a.rawHR) + " and false-alarm rate " + pct(a.rawFAR) + ", adjusted to " + pct(a.hr) + " and " + pct(a.far) + ". Shift 2 raw " + pct(b.rawHR) + " and " + pct(b.rawFAR) + ", adjusted to " + pct(b.hr) + " and " + pct(b.far) + ".");
-            var rows = [
-                ["c-b0", fit.b0, state.link === "probit"
-                    ? "\u2212c on Shift 1, from the adjusted rates."
-                    : "Logit intercept for Shift 1. \u00f7 " + kText + " \u2248 " + fmtSigned(fit.b0 / k) + " in probit units."],
-                ["c-b1", fit.b1, state.link === "probit"
-                    ? "d\u2032 on Shift 1, from the adjusted rates."
-                    : "Logit slope for Shift 1. \u00f7 " + kText + " \u2248 " + fmt(fit.b1 / k) + " in probit units."],
-                ["c-b2", fit.b2, state.link === "probit"
-                    ? "\u2212(c\u2082 \u2212 c\u2081), from the adjusted rates."
-                    : "Logit criterion change. \u00f7 " + kText + " \u2248 " + fmtSigned(fit.b2 / k) + ", near \u2212(c\u2082 \u2212 c\u2081)."],
-                ["c-b3", fit.b3, state.link === "probit"
-                    ? "d\u2032\u2082 \u2212 d\u2032\u2081, from the adjusted rates."
-                    : "Logit sensitivity change. \u00f7 " + kText + " \u2248 " + fmtSigned(fit.b3 / k) + ", near d\u2032\u2082 \u2212 d\u2032\u2081."]
-            ];
-            rows.forEach(function (row) {
-                setText(row[0], fmtSigned(row[1]));
-                setText(row[0] + "-read", row[2]);
-            });
-            setText("c-b2-ops", biasClause(fit.b2).charAt(0).toUpperCase() + biasClause(fit.b2).slice(1) + ".");
-            setText("c-b3-ops", sensClause(fit.b3).charAt(0).toUpperCase() + sensClause(fit.b3).slice(1) + ".");
+            var p = conditionParams();
+            var metrics = fitWatch(state.counts).metrics;
+            setText("scenario-line", scenarioLine(p));
+            setText("t-hr", pct(metrics.hr));
+            setText("t-far", pct(metrics.far));
+            setText("t-d", "d\u2032 " + fmt(p.d));
+            setText("t-b1", "\u03b21 " + fmt(p.d));
+            setText("t-c", "c " + fmtSigned(p.c));
+            setText("t-b0", "\u03b20 " + fmtSigned(-p.c));
+            setText("t-dc", "c \u2212 c\u2081 " + fmtSigned(-p.b2));
+            setText("t-b2", "\u03b22 " + fmtSigned(p.b2));
+            setText("t-dd", "d\u2032 \u2212 d\u2032\u2081 " + fmtSigned(p.b3));
+            setText("t-b3", "\u03b23 " + fmtSigned(p.b3));
+            var sliders = $("condition-sliders");
+            var reserved = state.scenario !== "custom";
+            sliders.classList.toggle("is-reserved", reserved);
+            sliders.setAttribute("aria-hidden", reserved ? "true" : "false");
+            setChip($("chip-baseline"), state.scenario === "baseline");
             setChip($("chip-orders"), state.scenario === "orders");
             setChip($("chip-upgrade"), state.scenario === "upgrade");
             setChip($("chip-fatigue"), state.scenario === "fatigue");
-            setChip($("chip-probit"), state.link === "probit");
-            setChip($("chip-logit"), state.link === "logit");
+            setChip($("chip-custom"), state.scenario === "custom");
             renderTrials();
         }
         function renderTrials() {
@@ -1142,9 +1009,7 @@
                 line.className = "trial";
                 [
                     ["Trial", String(row.n).padStart(3, "0")],
-                    ["Signal", row.signal ? "+0.50 (Aircraft)" : "\u22120.50 (Static)"],
-                    ["Shift", row.shift === 0 ? "0 (Shift 1)" : "1 (Shift 2)"],
-                    ["Interaction", fmtSigned(row.x3)],
+                    ["Signal", row.signal ? "+0.50 (signal)" : "\u22120.50 (noise)"],
                     ["Said yes", row.yes ? "1 (Yes)" : "0 (No)"],
                     ["Outcome", row.outcome]
                 ].forEach(function (cell) {
@@ -1159,16 +1024,10 @@
                 body.appendChild(line);
             });
         }
-        function renderScaleFormulas() {
-            var text = currentK().toFixed(3);
-            katex.render("\\approx \\beta_1 / " + text, $("tex-d-logit"), { throwOnError: false });
-            katex.render("\\approx -\\beta_0 / " + text, $("tex-c-logit"), { throwOnError: false });
-        }
         function syncAll() {
             var model = modelFromDC(state.d, state.c);
             syncSliders();
             paintEquivalence(model);
-            paintScale(model);
             if (state.counts) paintWatch();
             drawVisible();
         }
@@ -1176,15 +1035,13 @@
             if (state.section === "equivalence") {
                 drawEvidence();
                 drawSigmoid();
-            } else if (state.section === "scale") {
-                drawDensity();
-                drawScaleRoc();
             } else {
                 drawShiftEvidence();
                 drawShiftRoc();
             }
         }
         function showSection(name) {
+            var leave = name !== "watch" && state.section === "watch";
             state.section = name;
             document.querySelectorAll(".section-page").forEach(function (panel) {
                 panel.hidden = panel.getAttribute("data-section") !== name;
@@ -1195,15 +1052,26 @@
                 tab.tabIndex = on ? 0 : -1;
             });
             if (history.replaceState) history.replaceState(null, "", "#" + name);
+            if (leave) {
+                if (morph.running) morph.display = conditionPoint();
+                stopMorph();
+            }
             window.requestAnimationFrame(drawVisible);
         }
         function applyScenario(id) {
-            var spec = SCENARIOS[id];
-            var pop = populationBetas(spec);
+            var onWatch = state.section === "watch";
+            var from = onWatch && morph.display ? copyPoint(morph.display) : null;
             state.scenario = id;
-            state.beta2 = Math.round(pop.b2 * 100) / 100;
-            state.beta3 = Math.round(pop.b3 * 100) / 100;
-            simulate();
+            if (id === "custom") {
+                state.beta2 = 0;
+                state.beta3 = 0;
+            }
+            loadFixed(SCENARIOS[id].trials);
+            if (onWatch) beginMorph(from);
+            else {
+                stopMorph();
+                morph.display = conditionPoint();
+            }
             syncAll();
         }
         function applyCriterion(clientX, canvas) {
@@ -1219,7 +1087,6 @@
         document.querySelectorAll("[data-tex]").forEach(function (el) {
             katex.render(el.getAttribute("data-tex"), el, { throwOnError: false });
         });
-        renderScaleFormulas();
 
         document.querySelectorAll("[data-coding]").forEach(function (button) {
             if (!button.getAttribute("data-coding") || button.id.indexOf("chip-") !== 0) return;
@@ -1228,22 +1095,9 @@
                 syncAll();
             });
         });
-        document.querySelectorAll("[data-scale]").forEach(function (button) {
-            button.addEventListener("click", function () {
-                state.scale = button.getAttribute("data-scale");
-                renderScaleFormulas();
-                syncAll();
-            });
-        });
         document.querySelectorAll("[data-scenario]").forEach(function (button) {
             button.addEventListener("click", function () {
                 applyScenario(button.getAttribute("data-scenario"));
-            });
-        });
-        document.querySelectorAll("[data-link]").forEach(function (button) {
-            button.addEventListener("click", function () {
-                state.link = button.getAttribute("data-link");
-                syncAll();
             });
         });
         function bindPair(id, key) {
@@ -1253,15 +1107,9 @@
             });
         }
         bindPair("slider-d", "d");
-        bindPair("slider-d2", "d");
         bindPair("slider-c", "c");
-        bindPair("slider-c2", "c");
         bindPair("slider-b2", "beta2");
         bindPair("slider-b3", "beta3");
-        $("btn-simulate").addEventListener("click", function () {
-            simulate();
-            syncAll();
-        });
 
         (function bindCriterion() {
             var canvas = $("eq-evidence");
@@ -1314,10 +1162,10 @@
 
         function sectionFromHash() {
             var name = (location.hash || "").replace("#", "");
-            if (name === "scale" || name === "watch" || name === "equivalence") return name;
+            if (name === "watch" || name === "equivalence") return name;
             return "equivalence";
         }
-        applyScenario("orders");
+        applyScenario("baseline");
         showSection(sectionFromHash());
 
         window.__sdtReg = {
@@ -1325,17 +1173,20 @@
             model: function () { return modelFromDC(state.d, state.c); },
             setDC: function (d, c) { state.d = d; state.c = c; syncAll(); },
             setCoding: function (coding) { state.coding = coding; syncAll(); },
-            setScale: function (scale) { state.scale = scale; renderScaleFormulas(); syncAll(); },
             setScenario: function (id) { applyScenario(id); },
-            setLink: function (link) { state.link = link; syncAll(); },
             setBeta: function (b2, b3) { state.beta2 = b2; state.beta3 = b3; syncAll(); },
-            fit: function (link) { return fitWatch(state.counts, link || state.link); },
-            fitCounts: function (shift1, shift2, link) { return fitWatch({ shift1: shift1, shift2: shift2 }, link || "probit"); },
-            whatIf: whatIfParams,
-            population: function (id) { return populationBetas(SCENARIOS[id || state.scenario]); },
-            k: currentK,
+            fit: function () { return fitWatch(state.counts); },
+            condition: conditionParams,
+            population: function (id) { return populationBetas(id); },
             show: showSection,
-            simulate: function () { simulate(); syncAll(); }
+            frame: function () { return watchFrame(); },
+            setMorph: function () {
+                stopMorph();
+                morph.display = conditionPoint();
+                drawVisible();
+            },
+            farLabels: function () { return drawnFar; },
+            load: function () { loadFixed(SCENARIOS[state.scenario].trials); syncAll(); }
         };
     </script>
 </body>

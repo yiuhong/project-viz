@@ -9,13 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Signal Detection Theory as Logistic & Probit Regression (`statistics/sdt-as-regression.html`) is in the catalog under Statistical power, after Receiver Operating Characteristic (ROC) Curves and Decisions. Three section tabs show the yes/no model as a probit, the 1.702 logit scale beside a variance match, and a 200-trial two-shift watch fit in closed form. The citation version is unchanged.
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) is in the catalog under Statistical power, after Receiver Operating Characteristic (ROC) Curves and Decisions. Two section tabs show the yes/no model as a probit and a 200-trial two-shift watch fit in closed form. The citation version is unchanged.
 
 - Book view and the draft PDF group Chapters 1–5 under Part 1, Statistics, and add Part 2, Psychostatistics. Chapter 6, Cognitive models, is a placeholder in that second part: the chapter title, and a line that says learning goals, sections, and demonstrations have not been added. Chapters 1–5 keep their numbers and their text. The Statistics heading is the line above the Chapter 1 title, and each part also opens its own page in the draft PDF. Statistics is a working name. The citation version is unchanged.
 
 ### Changed
 
-- Signal Detection Theory as Logistic & Probit Regression puts the settings for The equivalence and Two-shift watch in a full-width row under the graphs. Probit and logit keeps its side column. The citation version is unchanged.
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) keeps “Condition 1” on one line in the comparison, reserves the slider row when it is hidden, and groups the parameter table by signal detection theory and probit regression. The citation version is unchanged.
+
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) drops the Hautus note under the trial list. The rates still add 0.5 to every cell. The citation version is unchanged.
+
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) labels the false-alarm tail and the noise point on the probit curve with the same false-alarm rate. Five separate conditions replace a paired comparison. The plot morphs only when the selected condition changes. β2 and β3 are the changes from Condition 1. A table replaces the coefficient cards. Condition 5 shows the sliders. Each preset uses one fixed experiment. The citation version is unchanged.
+
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) names the second section tab Performance across conditions. The citation version is unchanged.
+
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) says, in Learn, that the intercept is the probit at stimulus code X = 0, so dummy and centered coding give that intercept different meanings. The β2 card heading matches the slider, Criterion change β2. The citation version is unchanged.
+
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) names the three scenarios Change in criterion, Change in sensitivity, and Change in sensitivity and criterion. Visitor-facing copy no longer uses the radar story. The citation version is unchanged.
+
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) no longer says “shift”. The two blocks of trials are the first period and the later period. A negative β2 is a more conservative criterion, and a positive β2 is a more liberal one. The citation version is unchanged.
+
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) says, in Learn, that a probit fits a standard normal CDF, equivalently through the probit link. The later period’s intercept is β0 + β2 and its slope is β1 + β3. Teach hides those notes. The citation version is unchanged.
+
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) drops logistic regression. The page title no longer says Logistic. The Probit and logit tab, the logit equation, the odds ratio, and the Probit/Logit switch are gone. Learn text says a yes/no decision is a probit regression of a binary outcome and maps each parameter. Teach hides that note. The citation version is unchanged.
+
+- Signal Detection Theory as Probit Regression puts the settings for The equivalence and Two-shift watch in a full-width row under the graphs. The citation version is unchanged.
 
 - Signal Detection Theory (`statistics/signal_detection_theory.html`) is named Signal Detection Theory (SDT) in the catalog and on the page. The sibling link on the ROC page uses that name. Catalog search matches the name and the keyword SDT. The citation version is unchanged.
 
