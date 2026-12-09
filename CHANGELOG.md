@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) labels the false-alarm tail and the noise point on the probit curve with the same false-alarm rate. Learn says β2 and β3 let one probit cover two conditions. The second tab morphs one pair of curves from the first condition to the second. Visitor-facing copy says condition and experiment. Baseline is a fourth scenario in which both conditions match, and each scenario uses one fixed 200-trial experiment. Scenario text stays qualitative. The coefficient cards also show first-condition c and d′ and second-condition c and d′. The citation version is unchanged.
+
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) names the second section tab Performance across conditions. The citation version is unchanged.
 
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) says, in Learn, that the intercept is the probit at stimulus code X = 0, so dummy and centered coding give that intercept different meanings. The β2 card heading matches the slider, Criterion change β2. The citation version is unchanged.
