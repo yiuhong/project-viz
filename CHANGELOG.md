@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Signal Detection Theory (`statistics/signal_detection_theory.html`) is named Signal Detection Theory (SDT) in the catalog, on the page, and in the sibling link on ROC Curves and Decisions. Catalog search matches that name and the keyword SDT. ROC Curves and Decisions keeps its title; its keywords also include SDT. The citation version is unchanged.
+- Signal Detection Theory (`statistics/signal_detection_theory.html`) is named Signal Detection Theory (SDT) in the catalog and on the page. The sibling link on the ROC page uses that name. Catalog search matches the name and the keyword SDT. The citation version is unchanged.
+
+- Receiver Operating Characteristic (ROC) Curves and Decisions (`statistics/signal_detection_roc.html`) uses that full name in the catalog, the page title, and the heading. Searching the catalog for Receiver Operating Characteristic or ROC finds it. On ROC and variance, the criterion and the operating point grow under the pointer and show their values, including while dragged, as Covariance and Correlation does for a point. The Evidence and ROC cards match in size and share their top and bottom edges with the controls, with a 16px gap. Payoff cutoff uses the same row. Yes/no and 2AFC lines its figure up with the controls. The citation version is unchanged.
 
 - Galton Board (`statistics/galton_board.html`) locks flow rate at 2/s and gravity at 0.5×, the slow end of each former slider, and removes those controls from the board settings. Number of beads stays. The citation version is unchanged.
 

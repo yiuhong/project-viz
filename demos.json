@@ -398,9 +398,9 @@
             },
             {
               "href": "statistics/signal_detection_roc.html",
-              "title": "ROC Curves and Decisions",
+              "title": "Receiver Operating Characteristic (ROC) Curves and Decisions",
               "description": "One sensitivity as a curve of hit rate against false-alarm rate, with unequal signal spread, a payoff cutoff, and yes/no against two-alternative forced choice.",
-              "keywords": "ROC curve AUC SDT unequal variance beta optimal payoff base rate yes no 2AFC forced choice d-prime",
+              "keywords": "Receiver Operating Characteristic ROC curve AUC SDT unequal variance beta optimal payoff base rate yes no 2AFC forced choice d-prime",
               "tags": [
                 "Explorer"
               ]

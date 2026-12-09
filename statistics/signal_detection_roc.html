@@ -7,16 +7,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
-    <title>ROC Curves and Decisions</title>
+    <title>Receiver Operating Characteristic (ROC) Curves and Decisions</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/signal_detection_roc.html">
     <meta name="description" content="One sensitivity as a curve of hit rate against false-alarm rate, with unequal signal spread, a payoff cutoff, and yes/no against two-alternative forced choice.">
-    <meta property="og:title" content="ROC Curves and Decisions">
+    <meta property="og:title" content="Receiver Operating Characteristic (ROC) Curves and Decisions">
     <meta property="og:description" content="One sensitivity as a curve of hit rate against false-alarm rate, with unequal signal spread, a payoff cutoff, and yes/no against two-alternative forced choice.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/signal_detection_roc.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="ROC Curves and Decisions">
+    <meta name="twitter:title" content="Receiver Operating Characteristic (ROC) Curves and Decisions">
     <meta name="twitter:description" content="One sensitivity as a curve of hit rate against false-alarm rate, with unequal signal spread, a payoff cutoff, and yes/no against two-alternative forced choice.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/signal_detection_roc.html">
     <!-- /site-share -->
@@ -37,14 +37,15 @@
         .section-page { display: flex; flex-direction: column; gap: 16px; }
         .section-page[hidden] { display: none !important; }
         .pad { padding: 16px; min-width: 0; }
-        .stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 22rem); gap: 16px; align-items: start; }
+        .stage { display: grid; gap: 16px; align-items: stretch; }
+        .stage-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(17rem, 22rem); }
+        .stage-pair > .figures { display: contents; }
+        .stage-single { grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 22rem); }
         .stage > *, .figures > *, .plot, .plot canvas, .controls { min-width: 0; max-width: 100%; }
-        .figures { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-width: 0; }
         .controls { display: flex; flex-direction: column; gap: 12px; }
-        .plot { position: relative; width: 100%; background: #ffffff; touch-action: pan-y; }
-        .plot canvas { display: block; width: 100%; height: 300px; background: #ffffff; touch-action: pan-y; }
-        #afc-canvas { height: 360px; }
-        .plot figcaption { margin: 0; padding: 8px 10px 0; font-size: 0.78rem; font-weight: bold; }
+        .plot { display: flex; flex-direction: column; position: relative; width: 100%; margin: 0; background: #ffffff; touch-action: pan-y; }
+        .plot canvas { display: block; width: 100%; flex: 1 1 auto; min-height: 260px; height: 260px; background: #ffffff; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+        .plot figcaption { flex: 0 0 auto; margin: 0; padding: 8px 10px 0; min-height: 2.6rem; font-size: 0.78rem; font-weight: bold; line-height: 1.3; }
         .control-label { display: block; margin: 0 0 4px; font-size: 0.78rem; font-weight: bold; }
         .slider-line, .ends { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
         .ends { margin-top: 2px; font-size: 0.78rem; }
@@ -73,9 +74,10 @@
         .refs p { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.45; }
         .refs p:last-child { margin-bottom: 0; }
         @media (max-width: 900px) {
-            .stage, .figures { grid-template-columns: minmax(0, 1fr); }
+            .stage-pair, .stage-single { grid-template-columns: minmax(0, 1fr); }
             .stage .controls { order: -1; }
-            .plot canvas, #afc-canvas { height: 240px; }
+            .plot { height: auto; }
+            .plot canvas { flex: 0 0 auto; height: 240px; min-height: 0; }
             .readout { grid-template-columns: 1fr 1fr; }
         }
     </style>
@@ -87,7 +89,7 @@
             <a class="demo-back" href="../index.html">← Project Viz</a>
         </div>
         <header class="page-head demo-header">
-            <h1>ROC Curves and Decisions</h1>
+            <h1>Receiver Operating Characteristic (ROC) Curves and Decisions</h1>
             <p class="lede" data-teach="detail">Moving the cutoff traces a curve of hit rate against false-alarm rate. Set that curve’s spread, place a payoff cutoff, and compare yes/no with a two-alternative forced choice.</p>
             <p class="note" data-teach="detail"><a href="signal_detection_theory.html">Signal Detection Theory (SDT)</a> is the two watches these points come from. A watch saved in this browser replaces the sample.</p>
         </header>
@@ -99,7 +101,7 @@
         </div>
 
         <section class="section-page" id="panel-roc" role="tabpanel" aria-labelledby="tab-roc" data-section="roc">
-            <div class="stage">
+            <div class="stage stage-pair">
                 <div class="figures">
                     <figure class="plot demo-card" data-teach="essential">
                         <figcaption>Evidence</figcaption>
@@ -151,7 +153,7 @@
         </section>
 
         <section class="section-page" id="panel-optimal" role="tabpanel" aria-labelledby="tab-optimal" data-section="optimal" hidden>
-            <div class="stage">
+            <div class="stage stage-pair">
                 <div class="figures">
                     <figure class="plot demo-card" data-teach="essential">
                         <figcaption>Prior-weighted evidence</figcaption>
@@ -219,7 +221,7 @@
         </section>
 
         <section class="section-page" id="panel-afc" role="tabpanel" aria-labelledby="tab-afc" data-section="afc" hidden>
-            <div class="stage">
+            <div class="stage stage-single">
                 <figure class="plot demo-card" data-teach="essential">
                     <figcaption id="afc-caption">Yes/no: one sample against a criterion</figcaption>
                     <canvas id="afc-canvas" aria-label="Yes/no densities or the 2AFC difference distribution."></canvas>
@@ -349,29 +351,138 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(app.watches)); } catch (err) { /* private mode */ }
         }
 
-        function bindHorizontalDrag(canvas, onX) {
+        var pointHot = { gauss: false, roc: false };
+        var pointPtr = { gauss: null, roc: null };
+        var pointDrag = "";
+        var pointGeom = { gauss: null, roc: null };
+
+        function nearGauss(point, geom) {
+            if (!point || !geom) return false;
+            var nearHandle = Math.hypot(point.x - geom.x, point.y - geom.top) <= 18;
+            var nearLine = Math.abs(point.x - geom.x) <= 14 && point.y >= geom.top - 8 && point.y <= geom.base + 6;
+            return nearHandle || nearLine;
+        }
+        function hitGauss(point) { return nearGauss(point, pointGeom.gauss); }
+        function hitRoc(point) {
+            var geom = pointGeom.roc;
+            if (!point || !geom) return false;
+            return Math.hypot(point.x - geom.x, point.y - geom.y) <= 18;
+        }
+        function drawValueTip(ctx, lines, ax, ay, w, h, side) {
+            if (!lines.length) return;
+            ctx.save();
+            ctx.font = "bold 12px Arial, sans-serif";
+            var padX = 8;
+            var lineH = 16;
+            var boxW = 0;
+            var i;
+            for (i = 0; i < lines.length; i++) boxW = Math.max(boxW, ctx.measureText(lines[i]).width);
+            boxW = Math.ceil(boxW) + padX * 2;
+            var boxH = lineH * lines.length + 10;
+            var left = side === "left" ? ax - boxW - 14 : ax + 14;
+            var top = side ? ay - boxH / 2 : ay - boxH - 12;
+            if (left + boxW > w - 6) left = ax - boxW - 14;
+            if (left < 6) left = ax + 14;
+            if (left < 6) left = 6;
+            if (left + boxW > w - 6) left = Math.max(6, w - boxW - 6);
+            if (top < 6) top = ay + 14;
+            if (top + boxH > h - 6) top = Math.max(6, h - boxH - 6);
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = "#000000";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.rect(left + 0.5, top + 0.5, boxW, boxH);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#000000";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            for (i = 0; i < lines.length; i++) ctx.fillText(lines[i], left + padX, top + 5 + lineH * i + lineH / 2);
+            ctx.restore();
+        }
+        function bindPointDrag(canvas, key, onX, hitTest, redraw) {
             var drag = null;
+            var touchTimer = null;
+            function localOf(event) {
+                var rect = canvas.getBoundingClientRect();
+                return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+            }
+            function show(on, point) {
+                pointPtr[key] = point;
+                pointHot[key] = on;
+                canvas.style.cursor = (drag && drag.on) ? "grabbing" : (on ? "grab" : "");
+                redraw();
+            }
             canvas.addEventListener("pointerdown", function (event) {
-                drag = { id: event.pointerId, x: event.clientX, y: event.clientY, on: false };
+                if (event.pointerType === "mouse" && event.button !== 0) return;
+                clearTimeout(touchTimer);
+                drag = { id: event.pointerId, x: event.clientX, y: event.clientY, on: false, type: event.pointerType || "mouse" };
             });
             canvas.addEventListener("pointermove", function (event) {
-                if (!drag || event.pointerId !== drag.id) return;
-                var dx = event.clientX - drag.x;
-                var dy = event.clientY - drag.y;
-                if (!drag.on) {
-                    if (Math.hypot(dx, dy) < 8) return;
-                    if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
-                    drag.on = true;
-                    canvas.setPointerCapture(event.pointerId);
+                var point = localOf(event);
+                if (drag && event.pointerId === drag.id) {
+                    var dx = event.clientX - drag.x;
+                    var dy = event.clientY - drag.y;
+                    if (!drag.on) {
+                        if (Math.hypot(dx, dy) < 8) return;
+                        if (Math.abs(dy) > Math.abs(dx)) {
+                            drag = null;
+                            pointDrag = "";
+                            show(hitTest(point), point);
+                            return;
+                        }
+                        drag.on = true;
+                        pointDrag = key;
+                        try { canvas.setPointerCapture(event.pointerId); } catch (err) { /* pointer already released */ }
+                    }
+                    pointHot[key] = true;
+                    pointPtr[key] = point;
+                    canvas.style.cursor = "grabbing";
+                    onX(event.clientX);
+                    return;
                 }
-                onX(event.clientX);
+                if (drag) return;
+                var on = hitTest(point);
+                if (!on && !pointHot[key]) return;
+                show(on, point);
             });
             canvas.addEventListener("pointerup", function (event) {
                 if (!drag || event.pointerId !== drag.id) return;
-                if (!drag.on) onX(event.clientX);
+                var type = drag.type;
+                var moved = drag.on;
                 drag = null;
+                pointDrag = "";
+                if (!moved) onX(event.clientX);
+                var point = localOf(event);
+                if (type === "touch") {
+                    pointHot[key] = true;
+                    pointPtr[key] = point;
+                    canvas.style.cursor = "";
+                    redraw();
+                    touchTimer = setTimeout(function () {
+                        if (pointDrag === key) return;
+                        pointHot[key] = false;
+                        canvas.style.cursor = "";
+                        redraw();
+                    }, 800);
+                    return;
+                }
+                show(hitTest(point), point);
             });
-            canvas.addEventListener("pointercancel", function () { drag = null; });
+            canvas.addEventListener("pointercancel", function () {
+                drag = null;
+                pointDrag = "";
+                pointHot[key] = false;
+                canvas.style.cursor = "";
+                redraw();
+            });
+            canvas.addEventListener("pointerleave", function () {
+                if (drag && drag.on) return;
+                if (!pointHot[key]) return;
+                pointHot[key] = false;
+                canvas.style.cursor = "";
+                redraw();
+            });
         }
 
         function drawRocPath(ctx, box, dPrime, sigmaS, stroke, width, shade) {
@@ -413,7 +524,7 @@
             var size = Math.max(80, Math.min(w - padL - padR, h - padT - padB));
             return {
                 ox: padL + (w - padL - padR - size) / 2,
-                oy: padT + (h - padT - padB - size) / 2,
+                oy: padT,
                 size: size
             };
         }
@@ -469,9 +580,12 @@
                 var h = gCanvas.clientHeight;
                 if (w < 10 || h < 10) return;
                 var pad = gPad(w);
+                var band = rocBox(w, h);
+                var plotTop = band.oy;
+                var plotBottom = band.oy + band.size;
                 var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * (w - pad.l - pad.r); };
-                var yPx = function (y) { return h - pad.b - (Math.min(y, Y1) / Y1) * (h - pad.t - pad.b); };
-                var base = yPx(0);
+                var yPx = function (y) { return plotBottom - (Math.min(y, Y1) / Y1) * (plotBottom - plotTop); };
+                var base = plotBottom;
                 var d = app.d;
                 var sigma = app.sigma;
                 var lam = app.lambda;
@@ -523,23 +637,37 @@
                 for (tick = -3; tick <= 6; tick += (w < 380 ? 2 : 1)) {
                     gCtx.fillText(String(tick), xPx(tick), base + 4);
                 }
-                gCtx.fillText("Evidence", (pad.l + w - pad.r) / 2, h - 14);
+                gCtx.fillText("Evidence", (pad.l + w - pad.r) / 2, Math.min(h - 14, base + 18));
                 var crit = Math.max(pad.l, Math.min(w - pad.r, xPx(lam)));
+                var geom = { x: crit, top: plotTop, base: base };
+                pointGeom.gauss = geom;
+                var hovering = pointDrag === "gauss" || (pointHot.gauss && nearGauss(pointPtr.gauss, geom));
+                if (pointDrag !== "gauss") pointHot.gauss = hovering;
+                if (!hovering) gCanvas.style.cursor = pointDrag ? gCanvas.style.cursor : "";
                 gCtx.strokeStyle = col("group-c");
-                gCtx.lineWidth = 2.4;
+                gCtx.lineWidth = hovering ? 3.6 : 2.4;
                 gCtx.beginPath();
-                gCtx.moveTo(crit, pad.t);
+                gCtx.moveTo(crit, plotTop);
                 gCtx.lineTo(crit, base);
                 gCtx.stroke();
                 gCtx.fillStyle = col("group-c");
                 gCtx.beginPath();
-                gCtx.arc(crit, pad.t, 5.5, 0, Math.PI * 2);
+                gCtx.arc(crit, plotTop, hovering ? 8 : 5.5, 0, Math.PI * 2);
                 gCtx.fill();
+                if (hovering) {
+                    gCtx.strokeStyle = ink();
+                    gCtx.lineWidth = 2.2;
+                    gCtx.stroke();
+                }
                 gCtx.fillStyle = ink();
                 gCtx.font = "bold 11px Arial, sans-serif";
                 gCtx.textAlign = crit > w - 80 ? "right" : "left";
                 gCtx.textBaseline = "top";
-                gCtx.fillText("λ = " + plain(lam), crit + (crit > w - 80 ? -8 : 8), pad.t + 4);
+                gCtx.fillText("λ = " + plain(lam), crit + (crit > w - 80 ? -8 : 8), plotTop + 4);
+                if (hovering) {
+                    var side = crit > w - 140 ? "left" : "right";
+                    drawValueTip(gCtx, ["Criterion λ " + plain(lam)], crit, plotTop + 52, w, h, side);
+                }
                 gCtx.font = "11px Arial, sans-serif";
                 gCtx.textAlign = "center";
                 gCtx.fillStyle = col("h0");
@@ -591,9 +719,14 @@
                 var cur = SDTMath.rocPoint(app.lambda, app.d, app.sigma);
                 var cpx = box.ox + cur.far * box.size;
                 var cpy = box.oy + (1 - cur.hr) * box.size;
+                var geom = { x: cpx, y: cpy };
+                pointGeom.roc = geom;
+                var hovering = pointDrag === "roc" || (pointHot.roc && pointPtr.roc && Math.hypot(pointPtr.roc.x - cpx, pointPtr.roc.y - cpy) <= 18);
+                if (pointDrag !== "roc") pointHot.roc = hovering;
                 rCtx.save();
                 rCtx.setLineDash([3, 3]);
                 rCtx.strokeStyle = col("group-c");
+                rCtx.lineWidth = hovering ? 2.4 : 1;
                 rCtx.beginPath();
                 rCtx.moveTo(cpx, box.oy + box.size);
                 rCtx.lineTo(cpx, cpy);
@@ -602,22 +735,29 @@
                 rCtx.restore();
                 rCtx.fillStyle = col("highlight");
                 rCtx.beginPath();
-                rCtx.arc(cpx, cpy, 6.5, 0, Math.PI * 2);
+                rCtx.arc(cpx, cpy, hovering ? 9 : 6.5, 0, Math.PI * 2);
                 rCtx.fill();
                 rCtx.strokeStyle = ink();
-                rCtx.lineWidth = 1.4;
+                rCtx.lineWidth = hovering ? 2.6 : 1.4;
                 rCtx.stroke();
+                if (hovering) {
+                    drawValueTip(rCtx, [
+                        "False-alarm rate " + pct(cur.far),
+                        "Hit rate " + pct(cur.hr),
+                        "Criterion λ " + plain(app.lambda)
+                    ], cpx, cpy, w, h);
+                }
             }
             function draw() { drawGauss(); drawRoc(); }
-            bindHorizontalDrag(gCanvas, function (clientX) {
+            bindPointDrag(gCanvas, "gauss", function (clientX) {
                 stopSweep();
                 var rect = gCanvas.getBoundingClientRect();
                 var pad = gPad(rect.width);
                 var x = X0 + ((clientX - rect.left - pad.l) / (rect.width - pad.l - pad.r)) * (X1 - X0);
                 app.lambda = Math.max(-3, Math.min(5.5, Math.round(x * 100) / 100));
                 syncRoc();
-            });
-            bindHorizontalDrag(rCanvas, function (clientX) {
+            }, hitGauss, draw);
+            bindPointDrag(rCanvas, "roc", function (clientX) {
                 stopSweep();
                 var rect = rCanvas.getBoundingClientRect();
                 var box = rocBox(rect.width, rect.height);
@@ -625,7 +765,7 @@
                 var lam = SDTMath.invNormalCDF(1 - far);
                 app.lambda = Math.max(-3, Math.min(5.5, Math.round(lam * 100) / 100));
                 syncRoc();
-            });
+            }, hitRoc, draw);
             return { resize: resize, draw: draw };
         })();
 
@@ -751,13 +891,16 @@
                 var gw = gCanvas.clientWidth;
                 var gh = gCanvas.clientHeight;
                 if (gw >= 10 && gh >= 10) {
-                    var pad = { l: 28, r: 12, t: 24, b: 32 };
+                    var band = rocBox(gw, gh);
+                    var pad = { l: 28, r: 12 };
+                    var plotTop = band.oy;
+                    var plotBottom = band.oy + band.size;
                     var X0 = -3.6;
                     var X1 = 6.2;
                     var Y1 = 0.48;
                     var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * (gw - pad.l - pad.r); };
-                    var yPx = function (y) { return gh - pad.b - (Math.min(y, Y1) / Y1) * (gh - pad.t - pad.b); };
-                    var base = yPx(0);
+                    var yPx = function (y) { return plotBottom - (Math.min(y, Y1) / Y1) * (plotBottom - plotTop); };
+                    var base = plotBottom;
                     gCtx.clearRect(0, 0, gw, gh);
                     function weighted(mu, weight, stroke, fill) {
                         var steps = 140;
@@ -797,7 +940,7 @@
                     gCtx.setLineDash([4, 4]);
                     gCtx.strokeStyle = col("reference");
                     gCtx.beginPath();
-                    gCtx.moveTo(xPx(d / 2), pad.t);
+                    gCtx.moveTo(xPx(d / 2), plotTop);
                     gCtx.lineTo(xPx(d / 2), base);
                     gCtx.stroke();
                     gCtx.restore();
@@ -805,21 +948,21 @@
                     gCtx.strokeStyle = col("density");
                     gCtx.lineWidth = 2.6;
                     gCtx.beginPath();
-                    gCtx.moveTo(optPx, pad.t);
+                    gCtx.moveTo(optPx, plotTop);
                     gCtx.lineTo(optPx, base);
                     gCtx.stroke();
                     gCtx.fillStyle = col("density");
                     gCtx.beginPath();
-                    gCtx.arc(optPx, pad.t, 5.5, 0, Math.PI * 2);
+                    gCtx.arc(optPx, plotTop, 5.5, 0, Math.PI * 2);
                     gCtx.fill();
                     gCtx.fillStyle = ink();
                     gCtx.font = "bold 11px Arial, sans-serif";
                     gCtx.textAlign = optPx > gw - 110 ? "right" : "left";
                     gCtx.textBaseline = "top";
-                    gCtx.fillText("copt " + plain(opt.cOpt), optPx + (optPx > gw - 110 ? -8 : 8), pad.t + 4);
+                    gCtx.fillText("copt " + plain(opt.cOpt), optPx + (optPx > gw - 110 ? -8 : 8), plotTop + 4);
                     gCtx.font = "11px Arial, sans-serif";
                     gCtx.textAlign = "center";
-                    gCtx.fillText("Evidence, height follows the base rate", (pad.l + gw - pad.r) / 2, gh - 12);
+                    gCtx.fillText("Evidence, height follows the base rate", (pad.l + gw - pad.r) / 2, Math.min(gh - 12, base + 16));
                 }
 
                 var rw = rCanvas.clientWidth;
@@ -913,12 +1056,17 @@
                 var d = app.afcD;
                 var c = app.afcC;
                 var pad = { l: 36, r: 14, t: 28, b: 36 };
+                var availW = Math.max(40, w - pad.l - pad.r);
+                var availH = Math.max(40, h - pad.t - pad.b);
+                var plotH = Math.min(availH, availW * 0.72);
+                var plotTop = pad.t;
+                var plotBottom = plotTop + plotH;
                 var X0 = -4.2;
                 var X1 = 6.2;
                 var Y1 = 0.48;
-                var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * (w - pad.l - pad.r); };
-                var yPx = function (y) { return h - pad.b - (y / Y1) * (h - pad.t - pad.b); };
-                var base = yPx(0);
+                var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * availW; };
+                var yPx = function (y) { return plotBottom - (y / Y1) * plotH; };
+                var base = plotBottom;
                 ctx.clearRect(0, 0, w, h);
                 function fill(x0, x1, mu, sigma, fillStyle) {
                     if (x1 <= x0) return;
@@ -959,16 +1107,16 @@
                     ctx.strokeStyle = col("group-c");
                     ctx.lineWidth = 2.4;
                     ctx.beginPath();
-                    ctx.moveTo(crit, pad.t);
+                    ctx.moveTo(crit, plotTop);
                     ctx.lineTo(crit, base);
                     ctx.stroke();
                     ctx.fillStyle = ink();
                     ctx.font = "bold 12px Arial, sans-serif";
                     ctx.textAlign = crit > w - 140 ? "right" : "left";
-                    ctx.fillText("c = " + plain(c), crit + (crit > w - 140 ? -8 : 8), pad.t + 8);
+                    ctx.fillText("c = " + plain(c), crit + (crit > w - 140 ? -8 : 8), plotTop + 8);
                     ctx.font = "11px Arial, sans-serif";
                     ctx.textAlign = "center";
-                    ctx.fillText("Evidence on one trial", (pad.l + w - pad.r) / 2, h - 12);
+                    ctx.fillText("Evidence on one trial", (pad.l + w - pad.r) / 2, Math.min(h - 12, base + 18));
                 } else {
                     var sigma = Math.SQRT2;
                     fill(0, X1, d, sigma, wash("significant", 0.28));
@@ -978,18 +1126,18 @@
                     ctx.strokeStyle = col("density");
                     ctx.lineWidth = 2.4;
                     ctx.beginPath();
-                    ctx.moveTo(zero, pad.t);
+                    ctx.moveTo(zero, plotTop);
                     ctx.lineTo(zero, base);
                     ctx.stroke();
                     ctx.fillStyle = ink();
                     ctx.font = "bold 12px Arial, sans-serif";
                     ctx.textAlign = "left";
-                    ctx.fillText("Pick the larger sample", zero + 8, pad.t + 8);
+                    ctx.fillText("Pick the larger sample", zero + 8, plotTop + 8);
                     ctx.textAlign = "center";
                     ctx.font = "12px Arial, sans-serif";
                     ctx.fillText("Difference ~ N(d′, √2)", xPx(d), yPx(SDTMath.normalPDF(d, d, sigma)) - 10);
                     ctx.font = "11px Arial, sans-serif";
-                    ctx.fillText("Signal sample minus noise sample", (pad.l + w - pad.r) / 2, h - 12);
+                    ctx.fillText("Signal sample minus noise sample", (pad.l + w - pad.r) / 2, Math.min(h - 12, base + 18));
                 }
                 ctx.strokeStyle = ink();
                 ctx.lineWidth = 1.2;
@@ -1179,8 +1327,12 @@
         katex.render("c_{\\mathrm{opt}}=\\ln(\\beta_{\\mathrm{opt}})/d^{\\prime}", $("eq-c-opt"), { throwOnError: false });
         loadWatches();
         paintLegend();
+        rocLab.resize();
         syncRoc();
         runSim();
+        window.requestAnimationFrame(function () {
+            if (app.section === "roc") rocLab.resize();
+        });
     </script>
 </body>
 </html>
