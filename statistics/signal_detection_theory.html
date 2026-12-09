@@ -58,6 +58,8 @@
         .scope .overlay strong,
         .scope .overlay span { color: #e8ffe9; }
         .overlay[hidden] { display: none !important; }
+        /* .demo-btn sets display, which beats the hidden attribute. */
+        #btn-start[hidden] { display: none !important; }
         .overlay strong { font-size: 1.05rem; }
         .control-label { display: block; margin: 0 0 4px; font-size: 0.78rem; font-weight: bold; }
         .slider-line, .ends { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
@@ -158,7 +160,7 @@
                     <p class="banner" id="feedback" aria-live="polite">Waiting for the first watch.</p>
                     <div class="actions">
                         <button type="button" class="demo-btn" id="btn-sample">Use sample counts</button>
-                        <button type="button" class="demo-btn demo-btn-primary" id="btn-reset">Reset radar watch</button>
+                        <button type="button" class="demo-btn" id="btn-reset">Reset radar watch</button>
                     </div>
                     <p class="howto" id="data-status" data-teach="essential">Sample watches loaded.</p>
                 </div>
@@ -583,7 +585,7 @@
                     setText("tel-status", "Both watches logged");
                     showOverlay("Both watches logged", "Open the 2×2 matrix or the curves. ROC Curves and Decisions can plot these counts.");
                     $("btn-start").hidden = false;
-                    $("btn-start").textContent = "Replay both watches";
+                    $("btn-start").textContent = "Begin high-alert watch";
                     setText("feedback", "Twenty trials saved.");
                     syncAll(true);
                 }
@@ -757,25 +759,6 @@
                         ctx.fill();
                     }
                 });
-                var targets = blips.filter(function (b) { return b.target && b.lit >= 0 && (now - b.lit) < 1450; });
-                if (targets.length) {
-                    var sx = 0;
-                    var sy = 0;
-                    targets.forEach(function (b) {
-                        var ang = b.angle - Math.PI / 2;
-                        sx += cx + Math.cos(ang) * (b.radius * R);
-                        sy += cy + Math.sin(ang) * (b.radius * R);
-                    });
-                    sx /= targets.length;
-                    sy /= targets.length;
-                    ctx.strokeStyle = "rgba(232, 255, 238, 0.95)";
-                    ctx.lineWidth = 1.5;
-                    ctx.setLineDash([4, 3]);
-                    ctx.beginPath();
-                    ctx.arc(sx, sy, 18, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-                }
                 ctx.fillStyle = "#33ff66";
                 ctx.beginPath();
                 ctx.arc(cx, cy, 3, 0, Math.PI * 2);
