@@ -407,9 +407,9 @@
             },
             {
               "href": "statistics/sdt-as-regression.html",
-              "title": "Signal Detection Theory as Logistic & Probit Regression",
-              "description": "Yes/no signal detection is a binary regression. The stimulus code fixes the slope at d′, and a second shift separates a criterion change from a sensitivity change.",
-              "keywords": "Signal detection theory SDT logistic regression probit regression d-prime criterion c odds ratio 1.702 Hautus centered coding radar watch",
+              "title": "Signal Detection Theory as Probit Regression",
+              "description": "Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and a second shift separates a criterion change from a sensitivity change.",
+              "keywords": "Signal detection theory SDT probit regression d-prime criterion c Hautus centered coding dummy coding radar watch",
               "tags": [
                 "Explorer"
               ]
