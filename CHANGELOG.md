@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) names the second section tab Performance across conditions. The citation version is unchanged.
+
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) says, in Learn, that the intercept is the probit at stimulus code X = 0, so dummy and centered coding give that intercept different meanings. The β2 card heading matches the slider, Criterion change β2. The citation version is unchanged.
 
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) names the three scenarios Change in criterion, Change in sensitivity, and Change in sensitivity and criterion. Visitor-facing copy no longer uses the radar story. The citation version is unchanged.

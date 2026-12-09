@@ -82,7 +82,7 @@
         .trial > div { min-width: 0; overflow-wrap: anywhere; }
         .phone-label { display: none; font-size: 0.72rem; font-weight: bold; }
         #btn-simulate { align-self: flex-start; }
-        /* Equivalence and Two-period watch: graphs full width, settings in a short row underneath. */
+        /* Equivalence and Performance across conditions: graphs full width, settings in a short row underneath. */
         .plot-wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); }
         .plot-wide canvas { height: 400px; }
         .settings { display: flex; flex-direction: column; gap: 12px; }
@@ -153,7 +153,7 @@
 
         <div class="demo-tablist" role="tablist" aria-label="Section">
             <button type="button" class="demo-tab" role="tab" id="tab-equivalence" data-section-tab="equivalence" aria-selected="true" aria-controls="panel-equivalence">The equivalence</button>
-            <button type="button" class="demo-tab" role="tab" id="tab-watch" data-section-tab="watch" aria-selected="false" aria-controls="panel-watch" tabindex="-1">Two-period watch</button>
+            <button type="button" class="demo-tab" role="tab" id="tab-watch" data-section-tab="watch" aria-selected="false" aria-controls="panel-watch" tabindex="-1">Performance across conditions</button>
         </div>
 
         <section class="section-page" id="panel-equivalence" role="tabpanel" aria-labelledby="tab-equivalence" data-section="equivalence">
