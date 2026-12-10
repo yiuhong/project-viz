@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Probit Regression (`statistics/probit-regression.html`) keeps Individual prediction the same size on all four tabs, with the formula at the top and the bell under it. The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) puts the formula above the bell in Individual prediction. On Linear regression the bell is not held open above the formula. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) links the Learn intro’s cumulative distribution function (CDF) to PMF, PDF, and CDF. The citation version is unchanged.
