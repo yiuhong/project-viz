@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Probit Regression (`statistics/probit-regression.html`) highlights the matching student row when the pointer is on that student’s point or predicted-value dot. The setup text above the graph is one paragraph. The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) left-aligns the left-hand side of the score, so z starts at the left edge and the equals signs stay in one line. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) puts z on the left of the plugged-in score, and lines that equals sign up under the symbolic score. The citation version is unchanged.

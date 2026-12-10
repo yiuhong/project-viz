@@ -157,8 +157,10 @@
             background: #f6f6f6;
             box-shadow: inset 4px 0 0 #000000;
         }
-        .fit-table tbody tr:hover { background: #f3f3f3; }
-        .fit-table tbody tr.is-selected:hover { background: #f6f6f6; }
+        .fit-table tbody tr:hover,
+        .fit-table tbody tr.is-hover:not(.is-selected) { background: #e6e6e6; }
+        .fit-table tbody tr.is-selected:hover,
+        .fit-table tbody tr.is-selected.is-hover { background: #f6f6f6; }
         .fit-table tbody tr:focus-visible { outline: 2px solid #000000; outline-offset: -2px; }
         .block-title { margin: 0 0 8px; font-size: 0.95rem; }
         [hidden] { display: none !important; }
@@ -349,7 +351,7 @@
             var SEPARATED = [0, 0, 1, 1];
             var GUESS = [{ b0: -1, b1: 0.4 }, { b0: -1.5, b1: 0.6 }];
             var NOTES = [
-                "Four students, with study hours and a pass or a fail. The straight line is a score, and it crosses below 0 and above 1, so it is not a probability.",
+                "This sample is the study hours of four students and their course outcome, a pass or a fail, coded as 1 or 0. A linear regression would fit a straight line, with predicted values crossing below 0 and above 1, not a probability.",
                 "The opening weights are β₀ = −1.0 and β₁ = 0.4. The score is those weights applied to each student's hours.",
                 "The standard normal CDF turns a score into a probability: the area under the bell to the left of the score. Against study hours, that probability is an S-curve between 0 and 1.",
                 "A pass contributes the probability of passing. A fail contributes one minus that probability. The likelihood is the product of the four contributions.",
@@ -357,7 +359,7 @@
                 "After the swap, both fails have fewer hours than both passes. A steeper slope keeps raising the likelihood, and the slope has no finite stopping point."
             ];
             var HOWTO = [
-                "Fail is at 0 and pass is at 1.",
+                "",
                 "Select a student for the arithmetic.",
                 "Select a student to place the bell marker.",
                 "Dashed bars run from each result to its probability.",
@@ -553,16 +555,32 @@
             plotG.appendChild(scoreLine);
             plotG.appendChild(curve);
             plotG.appendChild(scoreTag);
+            function trackHover(i, event) {
+                if (event.pointerType && event.pointerType !== "mouse") return;
+                state.hover = i;
+                paint();
+            }
+            function clearHover(i, event) {
+                if (event.pointerType && event.pointerType !== "mouse") {
+                    if (state.hover === i) state.hover = null;
+                    paint();
+                    return;
+                }
+                if (state.hover === i) state.hover = null;
+                paint();
+            }
             var bars = [];
             var marks = [];
+            var markHits = [];
             var dots = [];
             var rings = [];
             var labels = [];
             STUDENTS.forEach(function (student, i) {
                 var bar = svgEl("line", { "stroke-width": "1.75", "stroke-dasharray": "5 4" });
                 var mark = svgEl("circle", { r: "4.5" });
+                var markHit = svgEl("circle", { r: "12", fill: "transparent", "data-i": String(i), "data-kind": "mark" });
                 var ring = svgEl("circle", { r: "11", fill: "none", "stroke-width": "2.5" });
-                var dot = svgEl("circle", { r: "7", "stroke-width": "1.5", stroke: "#000000", "data-i": String(i) });
+                var dot = svgEl("circle", { r: "7", "stroke-width": "1.5", stroke: "#000000", "data-i": String(i), "data-kind": "dot" });
                 var label = svgEl("text", { "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", "font-weight": "bold", fill: "#000000" });
                 label.textContent = student.name;
                 bar.style.pointerEvents = "none";
@@ -570,22 +588,27 @@
                 ring.style.pointerEvents = "none";
                 label.style.pointerEvents = "none";
                 dot.style.cursor = "pointer";
+                markHit.style.cursor = "pointer";
                 plotG.appendChild(bar);
                 plotG.appendChild(mark);
+                plotG.appendChild(markHit);
                 plotG.appendChild(ring);
                 plotG.appendChild(dot);
                 plotG.appendChild(label);
                 bars.push(bar);
                 marks.push(mark);
+                markHits.push(markHit);
                 rings.push(ring);
                 dots.push(dot);
                 labels.push(label);
-                dot.addEventListener("pointerenter", function () { state.hover = i; paint(); });
-                dot.addEventListener("pointerleave", function () {
-                    if (state.hover === i) state.hover = null;
-                    paint();
-                });
+                dot.addEventListener("pointerenter", function (event) { trackHover(i, event); });
+                dot.addEventListener("pointerleave", function (event) { clearHover(i, event); });
+                dot.addEventListener("pointercancel", function (event) { clearHover(i, event); });
+                markHit.addEventListener("pointerenter", function (event) { trackHover(i, event); });
+                markHit.addEventListener("pointerleave", function (event) { clearHover(i, event); });
+                markHit.addEventListener("pointercancel", function (event) { clearHover(i, event); });
                 dot.addEventListener("click", function () { state.selected = i; paint(); });
+                markHit.addEventListener("click", function () { state.selected = i; paint(); });
             });
             scatter.appendChild(plotG);
 
@@ -623,11 +646,9 @@
                     }
                     tr.appendChild(td);
                 });
-                tr.addEventListener("pointerenter", function () { state.hover = i; paint(); });
-                tr.addEventListener("pointerleave", function () {
-                    if (state.hover === i) state.hover = null;
-                    paint();
-                });
+                tr.addEventListener("pointerenter", function (event) { trackHover(i, event); });
+                tr.addEventListener("pointerleave", function (event) { clearHover(i, event); });
+                tr.addEventListener("pointercancel", function (event) { clearHover(i, event); });
                 tr.addEventListener("click", function () { state.selected = i; paint(); });
                 tr.addEventListener("keydown", function (event) {
                     if (event.key === "Enter" || event.key === " ") {
@@ -733,6 +754,7 @@
                 stage.setAttribute("aria-labelledby", tabs[n].id);
                 stageNote.textContent = NOTES[n];
                 howto.textContent = HOWTO[n];
+                howto.hidden = !HOWTO[n];
                 bellCard.hidden = n < 2;
                 likeBlock.hidden = n < 3;
                 sliderBlock.hidden = n < 4;
@@ -950,8 +972,11 @@
                     labels[i].setAttribute("opacity", String(e));
                     var showMark = showP && (curveT >= row.x / 6 || curveT === 1);
                     marks[i].style.display = showMark ? "" : "none";
+                    markHits[i].style.display = showMark ? "" : "none";
                     marks[i].setAttribute("cx", cx);
                     marks[i].setAttribute("cy", yPix(row.p, lim));
+                    markHits[i].setAttribute("cx", cx);
+                    markHits[i].setAttribute("cy", yPix(row.p, lim));
                     marks[i].setAttribute("fill", ink.curve);
                     marks[i].setAttribute("stroke", "#000000");
                     var y0 = yPix(row.y, lim);
@@ -973,6 +998,7 @@
                     cells[4].textContent = fmt(row.p, 3);
                     cells[5].textContent = fmt(row.match, 3);
                     trs[i].classList.toggle("is-selected", i === state.selected);
+                    trs[i].classList.toggle("is-hover", state.hover === i);
                     trs[i].setAttribute("aria-selected", i === state.selected ? "true" : "false");
                 });
 
