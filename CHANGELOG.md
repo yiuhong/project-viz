@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- From Raw Data to Matrices (`statistics/regression-data-to-matrices.html`) uses the shared colour-blind palette. Input x is the sample blue, outcome y and the student dots are explained green, the best-fit line is highlight amber, and the residuals are the residual rose. Partitioning Variation uses those same roles. The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) keeps Individual prediction the same size on all four tabs, with the formula at the top and the bell under it. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) puts the formula above the bell in Individual prediction. On Linear regression the bell is not held open above the formula. The citation version is unchanged.

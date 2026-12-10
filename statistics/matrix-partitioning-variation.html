@@ -897,6 +897,7 @@
       'font-size': 13, 'font-weight': 700
     });
     xTitle.textContent = 'Hours studied (x)';
+    xTitle.setAttribute('fill', ink('--viz-sample'));
     axis.appendChild(xTitle);
     var yTitle = el('text', {
       x: 16, y: box.t + plotH / 2, 'text-anchor': 'middle',
@@ -904,6 +905,7 @@
       transform: 'rotate(-90 16 ' + (box.t + plotH / 2) + ')'
     });
     yTitle.textContent = 'Exam score (y)';
+    yTitle.setAttribute('fill', ink('--viz-explained'));
     axis.appendChild(yTitle);
     svg.appendChild(axis);
     fitLine = el('line', {
@@ -940,11 +942,11 @@
       }));
       ptsG.appendChild(el('circle', {
         cx: xp(x), cy: yp(y), r: 5.5,
-        fill: ink('--viz-sample'), stroke: '#ffffff', 'stroke-width': 1.5
+        fill: ink('--viz-explained'), stroke: '#ffffff', 'stroke-width': 1.5
       }));
       var tag = el('text', {
         x: xp(x) + 8, y: yp(y) - 8,
-        fill: ink('--viz-sample'), 'font-size': 12, 'font-weight': 700
+        fill: ink('--viz-explained'), 'font-size': 12, 'font-weight': 700
       });
       tag.textContent = 'S' + (i + 1);
       ptsG.appendChild(tag);
