@@ -542,6 +542,15 @@
               ]
             },
             {
+              "href": "statistics/regression-without-raw-data.html",
+              "title": "Regression Without Raw Data: Power and Pitfalls",
+              "description": "A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. Three datasets can share that line: a linear fit, a curve, and a single outlier.",
+              "keywords": "regression without raw data summary statistics correlation slope intercept confidence band sample size p-value Anscombe outlier curve R-squared",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/galton_regression_to_the_mean.html",
               "title": "Galton’s Regression to the Mean",
               "description": "A teaching sample of father and son heights. Sons of extreme fathers land closer to the generation mean, and the spread stays put only when that pull balances a fresh error.",

@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+<script src="../assets/teach.js"></script>
+<link rel="stylesheet" href="../assets/teach.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regression Without Raw Data: Power and Pitfalls</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/regression-without-raw-data.html">
+    <meta name="description" content="A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. Three datasets can share that line: a linear fit, a curve, and a single outlier.">
+    <meta property="og:title" content="Regression Without Raw Data: Power and Pitfalls">
+    <meta property="og:description" content="A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. Three datasets can share that line: a linear fit, a curve, and a single outlier.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/regression-without-raw-data.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Regression Without Raw Data: Power and Pitfalls">
+    <meta name="twitter:description" content="A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. Three datasets can share that line: a linear fit, a curve, and a single outlier.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/regression-without-raw-data.html">
+    <!-- /site-share -->
+<link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/stats-demo-theme.css">
+<link rel="stylesheet" href="../assets/stats-viz-theme.css">
+<script src="../assets/stats-viz-theme.js"></script>
+<link rel="stylesheet" href="../assets/site-oer-footer.css">
+<style>
+  .page {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 16px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .page > .demo-topbar {
+    margin: 0;
+    padding-top: 16px;
+  }
+
+  .demo-header {
+    margin: 0;
+  }
+
+  .demo-header h1 {
+    font-size: 1.55rem;
+    line-height: 1.25;
+  }
+
+  .demo-header p {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .demo-header a {
+    text-decoration: underline;
+  }
+
+  .demo-card {
+    padding: 14px 16px;
+  }
+
+  .plot-head,
+  .controls-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 8px;
+  }
+
+  .plot-head h2,
+  .controls-head h2 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .vault {
+    margin: 0;
+    padding: 0.15rem 0.7rem;
+    border: 1px solid #000000;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #000000;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .plot-wrap {
+    width: 100%;
+  }
+
+  #plot {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: hidden;
+    font-family: inherit;
+    color: #000000;
+    background: #ffffff;
+  }
+
+  #band {
+    fill: var(--viz-group-a-soft);
+    stroke: var(--viz-group-a-line);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+
+  #fitLine {
+    fill: none;
+    stroke: var(--viz-highlight);
+    stroke-width: 2.75;
+    stroke-linecap: round;
+  }
+
+  #pivot {
+    fill: var(--viz-sample);
+    stroke: #ffffff;
+    stroke-width: 2;
+  }
+
+  #points path {
+    stroke: #ffffff;
+    stroke-linejoin: round;
+  }
+
+  #points.kind-a { fill: var(--viz-explained); }
+  #points.kind-b { fill: var(--viz-group-b); }
+  #points.kind-c { fill: var(--viz-residual); }
+
+  .eq {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.8rem;
+    margin: 10px 0 0;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .eq .coef {
+    color: var(--viz-group-c);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .eq .band-num {
+    color: var(--viz-sample);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .eq .sep {
+    color: var(--viz-total);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend li[hidden] {
+    display: none;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 0.85rem;
+    height: 0.85rem;
+    flex: 0 0 auto;
+  }
+
+  .swatch-line {
+    width: 1.15rem;
+    height: 0.28rem;
+    background: var(--viz-highlight);
+    border-radius: 1px;
+  }
+
+  .swatch-pivot {
+    background: var(--viz-sample);
+    border-radius: 50%;
+  }
+
+  .swatch-band {
+    background: var(--viz-group-a-soft);
+    border: 1px solid var(--viz-group-a-line);
+    box-sizing: border-box;
+  }
+
+  .swatch-a {
+    background: var(--viz-explained);
+    border-radius: 50%;
+  }
+
+  .swatch-b {
+    background: var(--viz-group-b);
+    transform: rotate(45deg) scale(0.82);
+  }
+
+  .swatch-c {
+    background: var(--viz-residual);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .callout,
+  .source-note,
+  .howto {
+    margin: 10px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .source-note {
+    margin-top: 6px;
+  }
+
+  .source-note a,
+  .callout a {
+    color: inherit;
+  }
+
+  .band {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 20px;
+    align-items: end;
+  }
+
+  .band h3 {
+    margin: 8px 0 0;
+    font-size: 0.92rem;
+    line-height: 1.3;
+  }
+
+  .span3 { grid-column: 1 / -1; }
+  .span2 { grid-column: span 2; }
+
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 2px;
+  }
+
+  .slider-top label {
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+
+  .slider output {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .page input[type="range"] {
+    width: 100%;
+    margin: 0;
+  }
+
+  @media (max-width: 720px) {
+    .band { grid-template-columns: 1fr; }
+    .span3, .span2 { grid-column: auto; }
+    .plot-head, .controls-head { align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #points { transition: none; }
+  }
+</style>
+</head>
+<body class="demo-page">
+<div class="page">
+  <div class="demo-topbar">
+    <a class="demo-back" href="../index.html">← Project Viz</a>
+  </div>
+
+  <header class="demo-header">
+    <h1>Regression Without Raw Data: Power and Pitfalls</h1>
+    <p data-teach="detail">A slope, an intercept, and R² are fixed by the correlation, the two spreads, and the two averages. Sample size leaves that line where it is and changes how tightly the 95% band sits around the mean score. Those same summaries still fit more than one cloud of points.</p>
+    <p class="note" data-teach="detail"><a href="regression-data-to-matrices.html">From Raw Data to Matrices</a> is the three students these opening summaries come from. <a href="matrix-partitioning-variation.html">Partitioning Variation and Why n − 1 Cancels Out</a> shows n − 1 cancelling in this slope and this R².</p>
+  </header>
+
+  <section class="demo-card" data-teach="essential" aria-labelledby="plotTitle">
+    <div class="plot-head">
+      <h2 id="plotTitle">The line from the summaries</h2>
+      <p class="vault" id="vault">No raw data</p>
+    </div>
+    <div class="plot-wrap">
+      <svg id="plot" viewBox="0 0 800 440" role="img" aria-labelledby="plotTitle plotDesc">
+        <desc id="plotDesc">Exam score against hours studied, with the regression line, the average, and the 95% band for the mean score. The rows are hidden.</desc>
+        <defs>
+          <clipPath id="plotClip"><rect id="clipRect" x="0" y="0" width="1" height="1"></rect></clipPath>
+        </defs>
+        <g id="grid"></g>
+        <g id="axis"></g>
+        <g clip-path="url(#plotClip)">
+          <path id="band"></path>
+          <path id="fitLine"></path>
+          <g id="points"></g>
+          <circle id="pivot" r="6.5"></circle>
+        </g>
+      </svg>
+    </div>
+    <p class="eq">
+      <span>β<sub>1</sub> = r (s<sub>y</sub> / s<sub>x</sub>) = <span class="coef" id="b1Val">7.50</span></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>β<sub>0</sub> = ȳ − β<sub>1</sub> x̄ = <span class="coef" id="b0Val">48.33</span></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>R<sup>2</sup> = <span class="coef" id="r2Val">96.4%</span></span>
+    </p>
+    <p class="eq">
+      <span>95% band for the mean score, at x̄: <span class="band-num" id="bandVal">±30</span></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span id="testVal">t(1) = 5.20, two-sided p = 0.121</span>
+    </p>
+    <ul class="legend">
+      <li><span class="swatch swatch-line" aria-hidden="true"></span>Regression line</li>
+      <li><span class="swatch swatch-pivot" aria-hidden="true"></span>Average (x̄, ȳ)</li>
+      <li><span class="swatch swatch-band" aria-hidden="true"></span>95% band for the mean score</li>
+      <li id="legendPts" hidden><span class="swatch" id="legendSwatch" aria-hidden="true"></span><span id="legendPtsLabel">Dataset A</span></li>
+    </ul>
+    <div class="chips" role="group" aria-label="Raw data">
+      <button type="button" class="demo-chip is-active" id="viewHide" data-view="hide" aria-pressed="true">Hide Raw Data (Matrix View)</button>
+      <button type="button" class="demo-chip" id="viewA" data-view="A" aria-pressed="false">Dataset A: Linear Fit</button>
+      <button type="button" class="demo-chip" id="viewB" data-view="B" aria-pressed="false">Dataset B: Hidden Curve</button>
+      <button type="button" class="demo-chip" id="viewC" data-view="C" aria-pressed="false">Dataset C: Single Outlier</button>
+    </div>
+    <p class="callout" id="callout" data-teach="detail">The rows stay off the plot. The line, the average, and the band use only the summaries.</p>
+    <p class="source-note" data-teach="detail">Anscombe (1973) published four datasets that share one regression line. <a href="limitations_of_summary_statistics.html">Limitations of summary statistics</a> plots that quartet and the Datasaurus Dozen.</p>
+  </section>
+
+  <section class="demo-card" data-teach="essential" aria-labelledby="sumTitle">
+    <div class="controls-head">
+      <h2 id="sumTitle">Summaries that fix the line</h2>
+      <button type="button" class="demo-btn" id="resetBtn">Reset</button>
+    </div>
+    <div class="band">
+      <h3 class="span3">Slope from correlation and spread</h3>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="rIn">Correlation, r</label>
+          <output id="rOut" for="rIn">0.982</output>
+        </div>
+        <input id="rIn" type="range" min="-0.99" max="0.99" step="any" value="0.982" aria-label="Correlation, r">
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="sxIn">Spread of hours, s<sub>x</sub></label>
+          <output id="sxOut" for="sxIn">2.00</output>
+        </div>
+        <input id="sxIn" type="range" min="0.5" max="8" step="any" value="2" aria-label="Spread of hours, s x">
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="syIn">Spread of scores, s<sub>y</sub></label>
+          <output id="syOut" for="syIn">15.28</output>
+        </div>
+        <input id="syIn" type="range" min="1" max="40" step="any" value="15.28" aria-label="Spread of scores, s y">
+      </div>
+      <h3 class="span2">Averages, the pivot</h3>
+      <h3>Sample size</h3>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="mxIn">Average hours, x̄</label>
+          <output id="mxOut" for="mxIn">4.00</output>
+        </div>
+        <input id="mxIn" type="range" min="0" max="12" step="any" value="4" aria-label="Average hours, x bar">
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="myIn">Average score, ȳ</label>
+          <output id="myOut" for="myIn">78.33</output>
+        </div>
+        <input id="myIn" type="range" min="40" max="110" step="any" value="78.33" aria-label="Average score, y bar">
+      </div>
+      <div class="slider">
+        <div class="slider-top">
+          <label for="nIn">Sample size, n</label>
+          <output id="nOut" for="nIn">3</output>
+        </div>
+        <input id="nIn" type="range" min="3" max="500" step="1" value="3" aria-label="Sample size, n">
+      </div>
+    </div>
+    <p class="howto" data-teach="essential">Slide a summary, or reveal a dataset that matches it.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* @math-start */
+  // Opening summaries from the sibling lessons' three students,
+  // (2, 65), (4, 75), (6, 95). Sample sd uses n − 1, so s_x = 2 and
+  // β₁ = r (s_y / s_x) = 7.5 exactly. R² = 27/28.
+  var OPEN = {
+    r: Math.sqrt(27 / 28),
+    sx: 2,
+    sy: Math.sqrt(700 / 3),
+    mx: 4,
+    my: 235 / 3,
+    n: 3
+  };
+
+  function dot(a, b) {
+    var s = 0;
+    for (var i = 0; i < a.length; i++) s += a[i] * b[i];
+    return s;
+  }
+
+  function center(a) {
+    var m = 0;
+    var i;
+    for (i = 0; i < a.length; i++) m += a[i];
+    m /= a.length;
+    var out = new Array(a.length);
+    for (i = 0; i < a.length; i++) out[i] = a[i] - m;
+    return out;
+  }
+
+  function scaleSS(a, target) {
+    var ss = dot(a, a);
+    var out = new Array(a.length);
+    var i;
+    if (target <= 1e-18 || ss <= 1e-18) {
+      for (i = 0; i < a.length; i++) out[i] = 0;
+      return out;
+    }
+    var k = Math.sqrt(target / ss);
+    for (i = 0; i < a.length; i++) out[i] = a[i] * k;
+    return out;
+  }
+
+  function projectOut(raw, u) {
+    var e = center(raw);
+    var uu = dot(u, u);
+    if (uu > 1e-18) {
+      var c = dot(e, u) / uu;
+      for (var i = 0; i < e.length; i++) e[i] -= c * u[i];
+    }
+    return e;
+  }
+
+  function centeredIndex(n) {
+    var t = new Array(n);
+    for (var i = 0; i < n; i++) t[i] = i - (n - 1) / 2;
+    return t;
+  }
+
+  function alternating(n) {
+    var a = new Array(n);
+    for (var i = 0; i < n; i++) a[i] = (i % 2 === 0) ? 1 : -1;
+    return a;
+  }
+
+  function patternUV(kind, n, r) {
+    var t = centeredIndex(n);
+    var u = scaleSS(center(t), n - 1);
+    var quad = t.map(function (v) { return v * v; });
+    var e = projectOut(kind === 'A' ? alternating(n) : quad, u);
+    if (kind === 'B') {
+      var eA = projectOut(alternating(n), u);
+      var denom = Math.sqrt(Math.max(0, dot(e, e) * dot(eA, eA)));
+      if (denom > 0 && dot(e, eA) / denom > 0.999) {
+        for (var i = 0; i < e.length; i++) e[i] = -e[i];
+      }
+    }
+    e = scaleSS(e, (n - 1) * (1 - r * r));
+    var v = new Array(n);
+    for (var j = 0; j < n; j++) v[j] = r * u[j] + e[j];
+    return { u: u, v: v };
+  }
+
+  // Anscombe IV pattern: n − 1 points share one x, and one point lies
+  // on the regression line. The within-stack spread absorbs 1 − r²,
+  // so the covariance matches for every n ≥ 3 and every |r| < 1.
+  function outlierUV(n, r) {
+    var u = new Array(n);
+    var v = new Array(n);
+    var uc = 1 / Math.sqrt(n);
+    var uo = -(n - 1) / Math.sqrt(n);
+    var i;
+    for (i = 0; i < n - 1; i++) u[i] = uc;
+    u[n - 1] = uo;
+    var sStack = r * (n - 1) / Math.sqrt(n);
+    var vMean = sStack / (n - 1);
+    var excess = (n - 1) * (1 - r * r);
+    var d = new Array(n - 1);
+    var dss = 0;
+    for (i = 0; i < n - 1; i++) {
+      d[i] = i - (n - 2) / 2;
+      dss += d[i] * d[i];
+    }
+    var scale = dss > 0 ? Math.sqrt(excess / dss) : 0;
+    for (i = 0; i < n - 1; i++) v[i] = vMean + d[i] * scale;
+    v[n - 1] = -sStack;
+    return { u: u, v: v };
+  }
+
+  function buildPoints(kind, s) {
+    var uv = kind === 'C' ? outlierUV(s.n, s.r) : patternUV(kind, s.n, s.r);
+    var pts = new Array(s.n);
+    for (var i = 0; i < s.n; i++) {
+      pts[i] = {
+        x: s.mx + s.sx * uv.u[i],
+        y: s.my + s.sy * uv.v[i]
+      };
+    }
+    return pts;
+  }
+
+  function momentsOf(pts) {
+    var n = pts.length;
+    var mx = 0;
+    var my = 0;
+    var i;
+    for (i = 0; i < n; i++) {
+      mx += pts[i].x;
+      my += pts[i].y;
+    }
+    mx /= n;
+    my /= n;
+    var sxx = 0;
+    var syy = 0;
+    var sxy = 0;
+    for (i = 0; i < n; i++) {
+      var dx = pts[i].x - mx;
+      var dy = pts[i].y - my;
+      sxx += dx * dx;
+      syy += dy * dy;
+      sxy += dx * dy;
+    }
+    var sx = Math.sqrt(sxx / (n - 1));
+    var sy = Math.sqrt(syy / (n - 1));
+    var r = sxy / Math.sqrt(sxx * syy);
+    var b1 = sxy / sxx;
+    return {
+      n: n,
+      mx: mx,
+      my: my,
+      sx: sx,
+      sy: sy,
+      r: r,
+      b1: b1,
+      b0: my - b1 * mx,
+      r2: r * r
+    };
+  }
+
+  function logGamma(z) {
+    var g = 7;
+    var c = [
+      0.99999999999980993,
+      676.5203681218851,
+      -1259.1392167224028,
+      771.32342877765313,
+      -176.61502916214059,
+      12.507343278686905,
+      -0.13857109526572012,
+      9.9843696540789e-6,
+      1.5056327351493116e-7
+    ];
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+    z -= 1;
+    var x = c[0];
+    var i;
+    for (i = 1; i < g + 2; i++) x += c[i] / (z + i);
+    var t = z + g + 0.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+
+  function betacf(a, b, x) {
+    var MAXIT = 200;
+    var EPS = 3e-14;
+    var FPMIN = 1e-30;
+    var qab = a + b;
+    var qap = a + 1;
+    var qam = a - 1;
+    var c = 1;
+    var d = 1 - qab * x / qap;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    d = 1 / d;
+    var h = d;
+    var m;
+    for (m = 1; m <= MAXIT; m++) {
+      var m2 = 2 * m;
+      var aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d;
+      if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c;
+      if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d;
+      h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d;
+      if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c;
+      if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d;
+      var del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < EPS) break;
+    }
+    return h;
+  }
+
+  function regularizedBeta(x, a, b) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    var lnB = logGamma(a) + logGamma(b) - logGamma(a + b);
+    var front = Math.exp(a * Math.log(x) + b * Math.log(1 - x) - lnB);
+    if (x < (a + 1) / (a + b + 2)) return front * betacf(a, b, x) / a;
+    return 1 - front * betacf(b, a, 1 - x) / b;
+  }
+
+  // Two-sided p for the t test of the slope. t = r √((n−2)/(1−r²)), df = n−2.
+  function studentTPvalue(tAbs, df) {
+    var tt = tAbs * tAbs;
+    if (tt < 1e-18) return 1;
+    return regularizedBeta(df / (df + tt), df / 2, 0.5);
+  }
+
+  function studentTCdf(t, df) {
+    if (t === 0) return 0.5;
+    var upper = 0.5 * studentTPvalue(Math.abs(t), df);
+    return t > 0 ? 1 - upper : upper;
+  }
+
+  var tCritCache = { df: -1, t: 0 };
+
+  function studentTQuantile(p, df) {
+    if (tCritCache.df === df && Math.abs(p - 0.975) < 1e-12) return tCritCache.t;
+    var lo = 0;
+    var hi = 1;
+    while (studentTCdf(hi, df) < p && hi < 1e6) hi *= 2;
+    var k;
+    for (k = 0; k < 70; k++) {
+      var mid = (lo + hi) / 2;
+      if (studentTCdf(mid, df) < p) lo = mid;
+      else hi = mid;
+    }
+    var t = (lo + hi) / 2;
+    if (Math.abs(p - 0.975) < 1e-12) tCritCache = { df: df, t: t };
+    return t;
+  }
+
+  function halfWidthAt(x, s) {
+    var df = s.n - 2;
+    var t = studentTQuantile(0.975, df);
+    var se = s.sy * Math.sqrt((1 - s.r * s.r) * (s.n - 1) / df);
+    var sxx = (s.n - 1) * s.sx * s.sx;
+    var z = x - s.mx;
+    return t * se * Math.sqrt(1 / s.n + (z * z) / sxx);
+  }
+
+  function fitOf(s) {
+    var b1 = s.r * s.sy / s.sx;
+    return { b1: b1, b0: s.my - b1 * s.mx, r2: s.r * s.r };
+  }
+  /* @math-end */
+
+  var VB = { w: 800, h: 440 };
+  var BOX = { l: 68, r: 18, t: 14, b: 52 };
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var state = {
+    r: OPEN.r,
+    sx: OPEN.sx,
+    sy: OPEN.sy,
+    mx: OPEN.mx,
+    my: OPEN.my,
+    n: OPEN.n,
+    view: 'hide'
+  };
+  var displayPts = [];
+  var opacity = 1;
+  var anim = null;
+  var pointNodes = [];
+
+  var rIn = document.getElementById('rIn');
+  var sxIn = document.getElementById('sxIn');
+  var syIn = document.getElementById('syIn');
+  var mxIn = document.getElementById('mxIn');
+  var myIn = document.getElementById('myIn');
+  var nIn = document.getElementById('nIn');
+  var resetBtn = document.getElementById('resetBtn');
+  var svg = document.getElementById('plot');
+  var pointsG = document.getElementById('points');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chips .demo-chip'));
+
+  function clamp(v, lo, hi) {
+    if (v < lo) return lo;
+    if (v > hi) return hi;
+    return v;
+  }
+
+  function fmt(v, digits) {
+    var n = Number(v);
+    if (!isFinite(n)) return '—';
+    var s = n.toFixed(digits);
+    if (s === '-0.00' || s === '-0.000' || s === '-0') return s.replace('-', '');
+    return s.replace('-', '\u2212');
+  }
+
+  function fmtP(p) {
+    if (!isFinite(p)) return '—';
+    if (p < 0.0005) return '< 0.001';
+    if (p >= 0.9995) return '1';
+    return fmt(p, 3);
+  }
+
+  function fmtBand(w) {
+    if (w >= 10) return fmt(w, 1);
+    if (w >= 1) return fmt(w, 2);
+    return fmt(w, 3);
+  }
+
+  function isOpening(s) {
+    return s.n === OPEN.n &&
+      Math.abs(s.mx - OPEN.mx) < 1e-9 &&
+      Math.abs(s.my - OPEN.my) < 1e-9 &&
+      Math.abs(s.sx - OPEN.sx) < 1e-9 &&
+      Math.abs(s.sy - OPEN.sy) < 1e-9 &&
+      Math.abs(s.r - OPEN.r) < 1e-9;
+  }
+
+  function readSliders() {
+    state.r = clamp(Number(rIn.value), -0.99, 0.99);
+    state.sx = clamp(Number(sxIn.value), 0.5, 8);
+    state.sy = clamp(Number(syIn.value), 1, 40);
+    state.mx = clamp(Number(mxIn.value), 0, 12);
+    state.my = clamp(Number(myIn.value), 40, 110);
+    state.n = clamp(Math.round(Number(nIn.value)), 3, 500);
+  }
+
+  function writeSliders() {
+    rIn.value = String(state.r);
+    sxIn.value = String(state.sx);
+    syIn.value = String(state.sy);
+    mxIn.value = String(state.mx);
+    myIn.value = String(state.my);
+    nIn.value = String(state.n);
+  }
+
+  function copyFor(view, s) {
+    if (view === 'hide') {
+      return 'The rows stay off the plot. The line, the average, and the band use only the summaries.';
+    }
+    if (view === 'A') {
+      if (isOpening(s)) {
+        return 'These points are the three students at 2, 4, and 6 hours. The summaries match.';
+      }
+      return 'Evenly spaced x values. The leftover after the line alternates from point to point, and the summaries match.';
+    }
+    if (view === 'B') {
+      if (s.n <= 3) {
+        return 'Three points only have room for one bow. This is the mirror of the linear fit, and the summaries match.';
+      }
+      if (Math.abs(s.r) >= 0.9) {
+        return 'The points follow a curve around the line. This close to a correlation of 1, the bend is small. The summaries match.';
+      }
+      return 'The points follow a curve around the line. The summaries match.';
+    }
+    return 'One point lies on the line, apart from the others, which share a single x value. The summaries match.';
+  }
+
+  function viewName(view) {
+    if (view === 'A') return 'Dataset A: Linear Fit';
+    if (view === 'B') return 'Dataset B: Hidden Curve';
+    if (view === 'C') return 'Dataset C: Single Outlier';
+    return 'Hide Raw Data (Matrix View)';
+  }
+
+  function paintCopy() {
+    var hidden = state.view === 'hide';
+    document.getElementById('vault').textContent = hidden ? 'No raw data' : 'Rows shown';
+    var call = copyFor(state.view, state);
+    document.getElementById('callout').textContent = call;
+    document.getElementById('plotDesc').textContent =
+      'Exam score against hours studied. ' + viewName(state.view) + '. ' + call;
+    var legendPts = document.getElementById('legendPts');
+    var swatch = document.getElementById('legendSwatch');
+    if (hidden) {
+      legendPts.hidden = true;
+    } else {
+      legendPts.hidden = false;
+      swatch.className = 'swatch swatch-' + state.view.toLowerCase();
+      document.getElementById('legendPtsLabel').textContent = viewName(state.view);
+    }
+    chips.forEach(function (btn) {
+      var on = btn.getAttribute('data-view') === state.view;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function paintReadout() {
+    var fit = fitOf(state);
+    var df = state.n - 2;
+    var tStat = state.r * Math.sqrt(df / (1 - state.r * state.r));
+    var p = studentTPvalue(Math.abs(tStat), df);
+    var band = halfWidthAt(state.mx, state);
+    document.getElementById('b1Val').textContent = fmt(fit.b1, 2);
+    document.getElementById('b0Val').textContent = fmt(fit.b0, 2);
+    document.getElementById('r2Val').textContent = fmt(Math.round(fit.r2 * 1000) / 10, 1) + '%';
+    document.getElementById('bandVal').textContent = '\u00b1' + fmtBand(band);
+    var pText = p < 0.0005 ? 'two-sided p < 0.001' : 'two-sided p = ' + fmtP(p);
+    document.getElementById('testVal').textContent =
+      't(' + df + ') = ' + fmt(tStat, 2) + ', ' + pText;
+    document.getElementById('rOut').textContent = fmt(state.r, 3);
+    document.getElementById('sxOut').textContent = fmt(state.sx, 2);
+    document.getElementById('syOut').textContent = fmt(state.sy, 2);
+    document.getElementById('mxOut').textContent = fmt(state.mx, 2);
+    document.getElementById('myOut').textContent = fmt(state.my, 2);
+    document.getElementById('nOut').textContent = String(state.n);
+    rIn.setAttribute('aria-valuetext', document.getElementById('rOut').textContent);
+    sxIn.setAttribute('aria-valuetext', document.getElementById('sxOut').textContent);
+    syIn.setAttribute('aria-valuetext', document.getElementById('syOut').textContent);
+    mxIn.setAttribute('aria-valuetext', document.getElementById('mxOut').textContent);
+    myIn.setAttribute('aria-valuetext', document.getElementById('myOut').textContent);
+    nIn.setAttribute('aria-valuetext', document.getElementById('nOut').textContent);
+  }
+
+  function el(name, attrs) {
+    var node = document.createElementNS(NS, name);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (key) {
+        node.setAttribute(key, String(attrs[key]));
+      });
+    }
+    return node;
+  }
+
+  function niceStep(span, target) {
+    var rough = span / Math.max(1, target);
+    var pow = Math.pow(10, Math.floor(Math.log10(rough)));
+    var err = rough / pow;
+    if (err >= 7.5) return 10 * pow;
+    if (err >= 3.5) return 5 * pow;
+    if (err >= 1.5) return 2 * pow;
+    return pow;
+  }
+
+  function ticks(a, b, target) {
+    var span = b - a;
+    if (!(span > 0)) return [a];
+    var step = niceStep(span, target);
+    var k0 = Math.ceil(a / step - 1e-8);
+    var k1 = Math.floor(b / step + 1e-8);
+    var out = [];
+    var k;
+    for (k = k0; k <= k1 && out.length < 8; k++) out.push(k * step);
+    return out;
+  }
+
+  function fmtTick(v) {
+    var a = Math.abs(v);
+    if (a >= 100 || Math.abs(v - Math.round(v)) < 1e-6) return String(Math.round(v)).replace('-', '\u2212');
+    if (a >= 10) return v.toFixed(1).replace('-', '\u2212');
+    return v.toFixed(2).replace('-', '\u2212');
+  }
+
+  function domainOf(pts) {
+    var x0 = state.mx - 2.8 * state.sx;
+    var x1 = state.mx + 2.8 * state.sx;
+    var i;
+    for (i = 0; i < pts.length; i++) {
+      if (pts[i].x < x0) x0 = pts[i].x;
+      if (pts[i].x > x1) x1 = pts[i].x;
+    }
+    var padX = (x1 - x0) * 0.08;
+    if (!(padX > 0)) padX = state.sx * 0.4;
+    x0 -= padX;
+    x1 += padX;
+    var yLo = state.b0 + state.b1 * x0;
+    var yHi = state.b0 + state.b1 * x1;
+    var y0 = Math.min(yLo, yHi, state.my);
+    var y1 = Math.max(yLo, yHi, state.my);
+    for (i = 0; i < pts.length; i++) {
+      if (pts[i].y < y0) y0 = pts[i].y;
+      if (pts[i].y > y1) y1 = pts[i].y;
+    }
+    var padY = Math.max((y1 - y0) * 0.12, state.sy * 0.45);
+    y0 -= padY;
+    y1 += padY;
+    return { x0: x0, x1: x1, y0: y0, y1: y1 };
+  }
+
+  function xp(x, dom) {
+    return BOX.l + (x - dom.x0) / (dom.x1 - dom.x0) * (VB.w - BOX.l - BOX.r);
+  }
+
+  function yp(y, dom) {
+    return BOX.t + (dom.y1 - y) / (dom.y1 - dom.y0) * (VB.h - BOX.t - BOX.b);
+  }
+
+  function clear(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function pointRadius(n) {
+    if (n <= 12) return 6.2;
+    if (n <= 40) return 4.6;
+    if (n <= 120) return 3.2;
+    return 2.3;
+  }
+
+  function shapePath(kind, cx, cy, r) {
+    if (kind === 'B') {
+      return 'M ' + cx + ' ' + (cy - r) +
+        ' L ' + (cx + r) + ' ' + cy +
+        ' L ' + cx + ' ' + (cy + r) +
+        ' L ' + (cx - r) + ' ' + cy + ' Z';
+    }
+    if (kind === 'C') {
+      var h = r * 1.05;
+      return 'M ' + cx + ' ' + (cy - h) +
+        ' L ' + (cx + r) + ' ' + (cy + h * 0.72) +
+        ' L ' + (cx - r) + ' ' + (cy + h * 0.72) + ' Z';
+    }
+    return 'M ' + (cx - r) + ' ' + cy +
+      ' a ' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0' +
+      ' a ' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0';
+  }
+
+  function drawKind() {
+    if (anim && anim.drawKind) return anim.drawKind;
+    return state.view;
+  }
+
+  function draw() {
+    var fit = fitOf(state);
+    state.b0 = fit.b0;
+    state.b1 = fit.b1;
+    var domPts = (anim && anim.domain) ? anim.domain : displayPts;
+    var dom = domainOf(domPts);
+    var plotW = VB.w - BOX.l - BOX.r;
+    var plotH = VB.h - BOX.t - BOX.b;
+    document.getElementById('clipRect').setAttribute('x', BOX.l);
+    document.getElementById('clipRect').setAttribute('y', BOX.t);
+    document.getElementById('clipRect').setAttribute('width', plotW);
+    document.getElementById('clipRect').setAttribute('height', plotH);
+
+    var grid = document.getElementById('grid');
+    var axis = document.getElementById('axis');
+    clear(grid);
+    clear(axis);
+    grid.appendChild(el('rect', {
+      x: BOX.l, y: BOX.t, width: plotW, height: plotH, fill: '#ffffff'
+    }));
+    var yTicks = ticks(dom.y0, dom.y1, 5);
+    var xTicks = ticks(dom.x0, dom.x1, 6);
+    yTicks.forEach(function (tick) {
+      var y = yp(tick, dom);
+      grid.appendChild(el('line', {
+        x1: BOX.l, x2: VB.w - BOX.r, y1: y, y2: y,
+        stroke: '#e2e8f0', 'stroke-width': 1
+      }));
+    });
+    axis.appendChild(el('line', {
+      x1: BOX.l, x2: BOX.l, y1: BOX.t, y2: VB.h - BOX.b,
+      stroke: '#000000', 'stroke-width': 1.25
+    }));
+    axis.appendChild(el('line', {
+      x1: BOX.l, x2: VB.w - BOX.r, y1: VB.h - BOX.b, y2: VB.h - BOX.b,
+      stroke: '#000000', 'stroke-width': 1.25
+    }));
+    xTicks.forEach(function (tick) {
+      var x = xp(tick, dom);
+      axis.appendChild(el('line', {
+        x1: x, x2: x, y1: VB.h - BOX.b, y2: VB.h - BOX.b + 5,
+        stroke: '#000000', 'stroke-width': 1.25
+      }));
+      var label = el('text', {
+        x: x, y: VB.h - BOX.b + 20, 'text-anchor': 'middle', 'font-size': 12
+      });
+      label.textContent = fmtTick(tick);
+      axis.appendChild(label);
+    });
+    yTicks.forEach(function (tick) {
+      var y = yp(tick, dom);
+      axis.appendChild(el('line', {
+        x1: BOX.l - 5, x2: BOX.l, y1: y, y2: y,
+        stroke: '#000000', 'stroke-width': 1.25
+      }));
+      var label = el('text', {
+        x: BOX.l - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 12
+      });
+      label.textContent = fmtTick(tick);
+      axis.appendChild(label);
+    });
+    var xTitle = el('text', {
+      x: BOX.l + plotW / 2, y: VB.h - 6, 'text-anchor': 'middle',
+      'font-size': 13, 'font-weight': 700
+    });
+    xTitle.textContent = 'Hours studied';
+    axis.appendChild(xTitle);
+    var yMid = BOX.t + plotH / 2;
+    var yTitle = el('text', {
+      x: 16, y: yMid, 'text-anchor': 'middle',
+      'font-size': 13, 'font-weight': 700,
+      transform: 'rotate(-90 16 ' + yMid + ')'
+    });
+    yTitle.textContent = 'Exam score';
+    axis.appendChild(yTitle);
+
+    var steps = 48;
+    var upper = [];
+    var lower = [];
+    var i;
+    for (i = 0; i <= steps; i++) {
+      var x = dom.x0 + (dom.x1 - dom.x0) * i / steps;
+      var yhat = state.b0 + state.b1 * x;
+      var half = halfWidthAt(x, state);
+      upper.push(xp(x, dom) + ',' + yp(yhat + half, dom));
+      lower.push(xp(x, dom) + ',' + yp(yhat - half, dom));
+    }
+    lower.reverse();
+    document.getElementById('band').setAttribute('d',
+      'M ' + upper.join(' L ') + ' L ' + lower.join(' L ') + ' Z');
+
+    var line = document.getElementById('fitLine');
+    var xL = dom.x0;
+    var xR = dom.x1;
+    line.setAttribute('d',
+      'M ' + xp(xL, dom) + ' ' + yp(state.b0 + state.b1 * xL, dom) +
+      ' L ' + xp(xR, dom) + ' ' + yp(state.b0 + state.b1 * xR, dom));
+
+    var kind = drawKind();
+    var showPts = displayPts.length > 0 && kind !== 'hide';
+    pointsG.setAttribute('class', showPts ? 'kind-' + kind.toLowerCase() : '');
+    pointsG.setAttribute('opacity', String(showPts ? opacity : 0));
+    var radius = pointRadius(displayPts.length || state.n);
+    var stroke = displayPts.length > 120 ? 0.7 : 1.25;
+    while (pointNodes.length > displayPts.length) {
+      pointsG.removeChild(pointNodes.pop());
+    }
+    while (pointNodes.length < displayPts.length) {
+      var node = el('path', { 'stroke-width': stroke });
+      pointsG.appendChild(node);
+      pointNodes.push(node);
+    }
+    for (i = 0; i < displayPts.length; i++) {
+      var r = radius;
+      if (kind === 'C' && i === displayPts.length - 1) r *= 1.45;
+      var px = xp(displayPts[i].x, dom);
+      var py = yp(displayPts[i].y, dom);
+      pointNodes[i].setAttribute('d', shapePath(kind, px, py, r));
+      pointNodes[i].setAttribute('stroke-width', stroke);
+    }
+
+    var pivot = document.getElementById('pivot');
+    pivot.setAttribute('cx', xp(state.mx, dom));
+    pivot.setAttribute('cy', yp(state.my, dom));
+  }
+
+  function ease(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function cancelAnim() {
+    if (!anim) return;
+    if (anim.raf) cancelAnimationFrame(anim.raf);
+    anim = null;
+  }
+
+  function frame(now) {
+    if (!anim) return;
+    var t = Math.min(1, (now - anim.t0) / anim.dur);
+    var e = ease(t);
+    var i;
+    if (anim.mode === 'move') {
+      for (i = 0; i < displayPts.length; i++) {
+        displayPts[i].x = anim.from[i].x + (anim.to[i].x - anim.from[i].x) * e;
+        displayPts[i].y = anim.from[i].y + (anim.to[i].y - anim.from[i].y) * e;
+      }
+      opacity = 1;
+    } else if (anim.mode === 'in') {
+      opacity = e;
+    } else {
+      opacity = 1 - e;
+    }
+    draw();
+    if (t < 1) anim.raf = requestAnimationFrame(frame);
+    else {
+      if (anim.mode === 'out') displayPts = [];
+      opacity = 1;
+      anim = null;
+      draw();
+    }
+  }
+
+  function beginView(next) {
+    if (next === state.view && !anim) return;
+    var nextPts = next === 'hide' ? [] : buildPoints(next, state);
+    var from = displayPts.map(function (p) { return { x: p.x, y: p.y }; });
+    var prevKind = (anim && anim.drawKind) ? anim.drawKind : state.view;
+    cancelAnim();
+    state.view = next;
+    paintCopy();
+    if (reduceMotion || (from.length !== nextPts.length && !(from.length === 0 || nextPts.length === 0))) {
+      displayPts = nextPts.map(function (p) { return { x: p.x, y: p.y }; });
+      opacity = 1;
+      draw();
+      return;
+    }
+    var mode = 'move';
+    var drawAs = next === 'hide' ? prevKind : next;
+    if (from.length === 0) mode = 'in';
+    else if (nextPts.length === 0) mode = 'out';
+    if (mode === 'in') {
+      displayPts = nextPts.map(function (p) { return { x: p.x, y: p.y }; });
+    } else if (mode === 'move') {
+      displayPts = from.map(function (p) { return { x: p.x, y: p.y }; });
+    }
+    anim = {
+      t0: performance.now(),
+      dur: 480,
+      mode: mode,
+      from: from,
+      to: nextPts,
+      domain: nextPts.length ? nextPts : from,
+      drawKind: drawAs,
+      raf: 0
+    };
+    frame(anim.t0);
+  }
+
+  function syncFromSliders() {
+    cancelAnim();
+    readSliders();
+    displayPts = state.view === 'hide' ? [] : buildPoints(state.view, state);
+    opacity = 1;
+    paintReadout();
+    paintCopy();
+    draw();
+  }
+
+  function reset() {
+    cancelAnim();
+    state.r = OPEN.r;
+    state.sx = OPEN.sx;
+    state.sy = OPEN.sy;
+    state.mx = OPEN.mx;
+    state.my = OPEN.my;
+    state.n = OPEN.n;
+    state.view = 'hide';
+    displayPts = [];
+    opacity = 1;
+    writeSliders();
+    paintReadout();
+    paintCopy();
+    draw();
+    resetBtn.blur();
+  }
+
+  [rIn, sxIn, syIn, mxIn, myIn, nIn].forEach(function (input) {
+    input.addEventListener('input', syncFromSliders);
+  });
+  chips.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      beginView(btn.getAttribute('data-view'));
+    });
+  });
+  resetBtn.addEventListener('click', reset);
+
+  writeSliders();
+  paintReadout();
+  paintCopy();
+  draw();
+})();
+</script>
+<script src="../assets/site-meta.js"></script>
+<script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
