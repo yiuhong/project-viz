@@ -9,20 +9,21 @@
 <title>Regression Without Raw Data: Power and Pitfalls</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/regression-without-raw-data.html">
-    <meta name="description" content="A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. Three datasets can share that line: a linear fit, a curve, and a single outlier.">
+    <meta name="description" content="A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. The variance-covariance matrix updates with those summaries, and a second tab fits a plane from two predictors. Three datasets can share that fit: a linear cloud, a curve, and a single outlier.">
     <meta property="og:title" content="Regression Without Raw Data: Power and Pitfalls">
-    <meta property="og:description" content="A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. Three datasets can share that line: a linear fit, a curve, and a single outlier.">
+    <meta property="og:description" content="A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. The variance-covariance matrix updates with those summaries, and a second tab fits a plane from two predictors. Three datasets can share that fit: a linear cloud, a curve, and a single outlier.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/regression-without-raw-data.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Regression Without Raw Data: Power and Pitfalls">
-    <meta name="twitter:description" content="A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. Three datasets can share that line: a linear fit, a curve, and a single outlier.">
+    <meta name="twitter:description" content="A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. The variance-covariance matrix updates with those summaries, and a second tab fits a plane from two predictors. Three datasets can share that fit: a linear cloud, a curve, and a single outlier.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/regression-without-raw-data.html">
     <!-- /site-share -->
 <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/stats-demo-theme.css">
 <link rel="stylesheet" href="../assets/stats-viz-theme.css">
 <script src="../assets/stats-viz-theme.js"></script>
+<script src="../assets/vendor-loader.js" data-libs="three,orbit-controls"></script>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
 <style>
   .page {
@@ -262,6 +263,14 @@
   .span3 { grid-column: 1 / -1; }
   .span2 { grid-column: span 2; }
 
+  .quad {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+    align-items: end;
+  }
+
   .slider-top {
     display: flex;
     justify-content: space-between;
@@ -288,12 +297,231 @@
 
   @media (max-width: 720px) {
     .band { grid-template-columns: 1fr; }
-    .span3, .span2 { grid-column: auto; }
+    .span3, .span2, .quad { grid-column: auto; }
+    .quad { grid-template-columns: 1fr; }
     .plot-head, .controls-head { align-items: flex-start; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     #points { transition: none; }
+  }
+
+  .page > .demo-tablist {
+    margin: 0;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tab-panel[hidden] {
+    display: none;
+  }
+
+  .summary-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 20px;
+    align-items: start;
+  }
+
+  .summary-split .band {
+    min-width: 0;
+  }
+
+  .vcov {
+    margin: 0;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .vcov figcaption {
+    margin: 0 0 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .matrix {
+    display: grid;
+    gap: 5px;
+    align-items: stretch;
+  }
+
+  .matrix.m2 {
+    grid-template-columns: auto repeat(2, 5.15rem);
+  }
+
+  .matrix.m3 {
+    grid-template-columns: auto repeat(3, 5.45rem);
+  }
+
+  .matrix .mh,
+  .matrix .mr {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1;
+  }
+
+  .mh-x, .mr-x,
+  .mh-x1, .mr-x1 { color: var(--viz-sample); }
+  .mh-x2, .mr-x2 { color: var(--viz-group-b); }
+  .mh-y, .mr-y { color: var(--viz-total); }
+
+  .matrix .cell {
+    border-radius: 10px;
+    min-height: 3.45rem;
+    padding: 0.32rem 0.28rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 1px solid transparent;
+  }
+
+  .matrix .cell .k {
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .matrix .cell .n {
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .matrix .cell.x {
+    background: var(--viz-group-a-soft);
+    color: var(--viz-sample);
+    border-color: var(--viz-group-a-line);
+  }
+
+  .matrix .cell.x2 {
+    background: var(--viz-group-b-soft);
+    color: var(--viz-group-b);
+    border-color: var(--viz-group-b-line);
+  }
+
+  .matrix .cell.xy {
+    background: var(--viz-group-c-soft);
+    color: var(--viz-group-c);
+    border-color: var(--viz-group-c-line);
+  }
+
+  .matrix .cell.y {
+    background: var(--viz-total-soft);
+    color: var(--viz-total);
+    border-color: var(--viz-total-line);
+  }
+
+  .matrix-note {
+    margin: 6px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .scene-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 800 / 440;
+    background: #ffffff;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .scene-wrap:active {
+    cursor: grabbing;
+  }
+
+  #planeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .scene-labels {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .scene-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff, 0 0 3px #ffffff;
+  }
+
+  .scene-label.title {
+    font-size: 14px;
+  }
+
+  .scene-label.tick {
+    font-size: 12px;
+    color: #000000;
+  }
+
+  .axis-hours { color: var(--viz-group-a); }
+  .axis-practice { color: var(--viz-group-b); }
+  .axis-score { color: #000000; }
+
+  .scene-fallback {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 28px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    background: #ffffff;
+  }
+
+  .scene-fallback[hidden] {
+    display: none;
+  }
+
+  .swatch-plane {
+    width: 0.85rem;
+    height: 0.85rem;
+    background: var(--viz-highlight);
+  }
+
+  @media (max-width: 720px) {
+    .summary-split {
+      grid-template-columns: 1fr;
+    }
+
+    .vcov {
+      order: -1;
+    }
   }
 </style>
 </head>
@@ -305,10 +533,16 @@
 
   <header class="demo-header">
     <h1>Regression Without Raw Data: Power and Pitfalls</h1>
-    <p data-teach="detail">A slope, an intercept, and R² are fixed by the correlation, the two spreads, and the two averages. Sample size leaves that line where it is and changes how tightly the 95% band sits around the mean score. Those same summaries still fit more than one cloud of points.</p>
+    <p data-teach="detail">A slope, an intercept, and R² are fixed by the correlation, the two spreads, and the two averages. Sample size leaves that line where it is and changes how tightly the 95% band sits around the mean score. Those same summaries still fit more than one cloud of points. The variance–covariance matrix is those summaries in one table. With practice problems as a second study measure, the same idea fits a plane.</p>
     <p class="note" data-teach="detail"><a href="regression-data-to-matrices.html">Linear Regression in Matrix Form</a> is the three students these opening summaries come from. <a href="matrix-partitioning-variation.html">Partitioning variation with variance-covariance matrix</a> shows n − 1 cancelling in this slope and this R².</p>
   </header>
 
+  <div class="demo-tablist" role="tablist" aria-label="Regression">
+    <button type="button" class="demo-tab" role="tab" id="tab-simple" data-section-tab="simple" aria-selected="true" aria-controls="panel-simple" tabindex="0">Simple linear regression</button>
+    <button type="button" class="demo-tab" role="tab" id="tab-multi" data-section-tab="multiple" aria-selected="false" aria-controls="panel-multi" tabindex="-1">Multiple regression (two predictors)</button>
+  </div>
+
+  <section class="tab-panel" id="panel-simple" role="tabpanel" aria-labelledby="tab-simple" data-section="simple">
   <section class="demo-card" data-teach="essential" aria-labelledby="plotTitle">
     <div class="plot-head">
       <h2 id="plotTitle">The line from the summaries</h2>
@@ -363,6 +597,7 @@
       <h2 id="sumTitle">Summaries that fix the line</h2>
       <button type="button" class="demo-btn" id="resetBtn">Reset</button>
     </div>
+    <div class="summary-split">
     <div class="band">
       <h3 class="span3">Slope from correlation and spread</h3>
       <div class="slider">
@@ -410,7 +645,176 @@
         <input id="nIn" type="range" min="3" max="500" step="1" value="3" aria-label="Sample size, n">
       </div>
     </div>
+    <figure class="vcov">
+      <figcaption id="vcovTitle">Variance–covariance</figcaption>
+      <div class="matrix m2" aria-labelledby="vcovTitle">
+        <span></span>
+        <span class="mh mh-x">x</span>
+        <span class="mh mh-y">y</span>
+        <span class="mr mr-x">x</span>
+        <div class="cell x"><span class="k">Var(x)</span><span class="n" id="numSxx">4</span></div>
+        <div class="cell xy"><span class="k">Cov(x, y)</span><span class="n" id="numSxy">30</span></div>
+        <span class="mr mr-y">y</span>
+        <div class="cell xy"><span class="k">Cov(x, y)</span><span class="n" id="numSyx">30</span></div>
+        <div class="cell y"><span class="k">Var(y)</span><span class="n" id="numSyy">233.33</span></div>
+      </div>
+      <p class="matrix-note">Divisor n − 1</p>
+    </figure>
+    </div>
     <p class="howto" data-teach="essential">Slide a summary, or reveal a dataset that matches it.</p>
+  </section>
+  </section>
+
+  <section class="tab-panel" id="panel-multi" role="tabpanel" aria-labelledby="tab-multi" data-section="multiple" hidden>
+  <section class="demo-card" data-teach="essential" aria-labelledby="planeTitle">
+    <div class="plot-head">
+      <h2 id="planeTitle">The plane from the summaries</h2>
+      <p class="vault" id="mVault">No raw data</p>
+    </div>
+    <div class="scene-wrap" id="sceneWrap">
+      <canvas id="planeCanvas" role="img" aria-labelledby="planeTitle planeDesc"></canvas>
+      <p id="planeDesc" class="sr">Exam score against hours studied and practice problems, with the regression plane, the average, and the 95% band for the mean score. The rows are hidden. Drag to rotate.</p>
+      <div class="scene-labels" id="sceneLabels" aria-hidden="true"></div>
+      <p class="scene-fallback" id="sceneFallback" hidden>This browser could not open a 3D view. The coefficients and the matrix below still update.</p>
+    </div>
+    <p class="eq">
+      <span>β<sub>1</sub> = <span class="coef" id="mB1">3.90</span></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>β<sub>2</sub> = <span class="coef" id="mB2">1.51</span></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>β<sub>0</sub> = ȳ − β<sub>1</sub> x̄<sub>1</sub> − β<sub>2</sub> x̄<sub>2</sub> = <span class="coef" id="mB0">50.64</span></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>R<sup>2</sup> = <span class="coef" id="mR2">44.0%</span></span>
+    </p>
+    <p class="eq">
+      <span>95% band for the mean score, at the averages: <span class="band-num" id="mBand">±4.4</span></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span id="mTest">F(2, 27) = …</span>
+    </p>
+    <ul class="legend">
+      <li><span class="swatch swatch-plane" aria-hidden="true"></span>Regression plane</li>
+      <li><span class="swatch swatch-pivot" aria-hidden="true"></span>Average (x̄<sub>1</sub>, x̄<sub>2</sub>, ȳ)</li>
+      <li><span class="swatch swatch-band" aria-hidden="true"></span>95% band for the mean score</li>
+      <li id="mLegendPts" hidden><span class="swatch" id="mLegendSwatch" aria-hidden="true"></span><span id="mLegendPtsLabel">Dataset A</span></li>
+    </ul>
+    <div class="chips" role="group" aria-label="Raw data">
+      <button type="button" class="demo-chip is-active" id="mViewHide" data-view="hide" aria-pressed="true">Hide Raw Data (Matrix View)</button>
+      <button type="button" class="demo-chip" id="mViewA" data-view="A" aria-pressed="false">Dataset A: Linear Fit</button>
+      <button type="button" class="demo-chip" id="mViewB" data-view="B" aria-pressed="false">Dataset B: Hidden Curve</button>
+      <button type="button" class="demo-chip" id="mViewC" data-view="C" aria-pressed="false">Dataset C: Single Outlier</button>
+    </div>
+    <p class="callout" id="mCallout" data-teach="detail">The rows stay off the plot. The plane, the average, and the band use only the summaries.</p>
+    <p class="source-note" data-teach="detail">Anscombe (1973) published four datasets that share one regression line. These clouds share one plane in the same way. <a href="limitations_of_summary_statistics.html">Limitations of summary statistics</a> plots that quartet and the Datasaurus Dozen.</p>
+  </section>
+
+  <section class="demo-card" data-teach="essential" aria-labelledby="mSumTitle">
+    <div class="controls-head">
+      <h2 id="mSumTitle">Summaries that fix the plane</h2>
+      <button type="button" class="demo-btn" id="mResetBtn">Reset</button>
+    </div>
+    <div class="summary-split">
+      <div class="band">
+        <h3 class="span3">Slopes from correlation and spread</h3>
+        <div class="slider">
+          <div class="slider-top">
+            <label for="r12In">r of hours and practice</label>
+            <output id="r12Out" for="r12In">0.300</output>
+          </div>
+          <input id="r12In" type="range" min="-0.99" max="0.99" step="any" value="0.3" aria-label="Correlation of hours studied and practice problems">
+        </div>
+        <div class="slider">
+          <div class="slider-top">
+            <label for="r1yIn">r of hours and score</label>
+            <output id="r1yOut" for="r1yIn">0.600</output>
+          </div>
+          <input id="r1yIn" type="range" min="-0.99" max="0.99" step="any" value="0.6" aria-label="Correlation of hours studied and exam score">
+        </div>
+        <div class="slider">
+          <div class="slider-top">
+            <label for="r2yIn">r of practice and score</label>
+            <output id="r2yOut" for="r2yIn">0.450</output>
+          </div>
+          <input id="r2yIn" type="range" min="-0.99" max="0.99" step="any" value="0.45" aria-label="Correlation of practice problems and exam score">
+        </div>
+        <div class="slider">
+          <div class="slider-top">
+            <label for="s1In">Spread of hours, s<sub>1</sub></label>
+            <output id="s1Out" for="s1In">2.00</output>
+          </div>
+          <input id="s1In" type="range" min="0.5" max="8" step="any" value="2" aria-label="Spread of hours, s 1">
+        </div>
+        <div class="slider">
+          <div class="slider-top">
+            <label for="s2In">Spread of practice problems, s<sub>2</sub></label>
+            <output id="s2Out" for="s2In">3.00</output>
+          </div>
+          <input id="s2In" type="range" min="0.5" max="12" step="any" value="3" aria-label="Spread of practice problems, s 2">
+        </div>
+        <div class="slider">
+          <div class="slider-top">
+            <label for="sy2In">Spread of scores, s<sub>y</sub></label>
+            <output id="sy2Out" for="sy2In">15.28</output>
+          </div>
+          <input id="sy2In" type="range" min="1" max="40" step="any" value="15.28" aria-label="Spread of scores, s y">
+        </div>
+        <h3 class="span3">Averages, the pivot, and sample size</h3>
+        <div class="quad">
+          <div class="slider">
+            <div class="slider-top">
+              <label for="m1In">Average hours, x̄<sub>1</sub></label>
+              <output id="m1Out" for="m1In">4.00</output>
+            </div>
+            <input id="m1In" type="range" min="0" max="12" step="any" value="4" aria-label="Average hours, x bar 1">
+          </div>
+          <div class="slider">
+            <div class="slider-top">
+              <label for="m2In">Average practice problems, x̄<sub>2</sub></label>
+              <output id="m2Out" for="m2In">8.00</output>
+            </div>
+            <input id="m2In" type="range" min="0" max="24" step="any" value="8" aria-label="Average practice problems, x bar 2">
+          </div>
+          <div class="slider">
+            <div class="slider-top">
+              <label for="my2In">Average score, ȳ</label>
+              <output id="my2Out" for="my2In">78.33</output>
+            </div>
+            <input id="my2In" type="range" min="40" max="110" step="any" value="78.33" aria-label="Average score, y bar">
+          </div>
+          <div class="slider">
+            <div class="slider-top">
+              <label for="n2In">Sample size, n</label>
+              <output id="n2Out" for="n2In">30</output>
+            </div>
+            <input id="n2In" type="range" min="4" max="500" step="1" value="30" aria-label="Sample size, n">
+          </div>
+        </div>
+      </div>
+      <figure class="vcov">
+        <figcaption id="mVcovTitle">Variance–covariance</figcaption>
+        <div class="matrix m3" aria-labelledby="mVcovTitle">
+          <span></span>
+          <span class="mh mh-x1">x<sub>1</sub></span>
+          <span class="mh mh-x2">x<sub>2</sub></span>
+          <span class="mh mh-y">y</span>
+          <span class="mr mr-x1">x<sub>1</sub></span>
+          <div class="cell x"><span class="k">Var(x<sub>1</sub>)</span><span class="n" id="numV11">4</span></div>
+          <div class="cell xy"><span class="k">Cov(x<sub>1</sub>, x<sub>2</sub>)</span><span class="n" id="numV12">1.8</span></div>
+          <div class="cell xy"><span class="k">Cov(x<sub>1</sub>, y)</span><span class="n" id="numV1y">18.33</span></div>
+          <span class="mr mr-x2">x<sub>2</sub></span>
+          <div class="cell xy"><span class="k">Cov(x<sub>1</sub>, x<sub>2</sub>)</span><span class="n" id="numV21">1.8</span></div>
+          <div class="cell x2"><span class="k">Var(x<sub>2</sub>)</span><span class="n" id="numV22">9</span></div>
+          <div class="cell xy"><span class="k">Cov(x<sub>2</sub>, y)</span><span class="n" id="numV2y">20.62</span></div>
+          <span class="mr mr-y">y</span>
+          <div class="cell xy"><span class="k">Cov(x<sub>1</sub>, y)</span><span class="n" id="numVy1">18.33</span></div>
+          <div class="cell xy"><span class="k">Cov(x<sub>2</sub>, y)</span><span class="n" id="numVy2">20.62</span></div>
+          <div class="cell y"><span class="k">Var(y)</span><span class="n" id="numVyy">233.33</span></div>
+        </div>
+        <p class="matrix-note">Divisor n − 1. x<sub>1</sub> hours, x<sub>2</sub> practice problems, y exam score.</p>
+      </figure>
+    </div>
+    <p class="howto" data-teach="essential">Drag the view to rotate it. Slide a summary, or reveal a dataset that matches it.</p>
+    <p class="howto" data-teach="detail">x<sub>1</sub> is hours studied. x<sub>2</sub> is practice problems completed, a second study measure. The slopes are the predictor block of this matrix times the covariances with the score, and the plane passes through the average point. Sample size changes the 95% band, not the plane. A correlation slider stops where the three correlations would no longer form a valid correlation matrix.</p>
+  </section>
   </section>
 </div>
 
@@ -716,7 +1120,7 @@
   var resetBtn = document.getElementById('resetBtn');
   var svg = document.getElementById('plot');
   var pointsG = document.getElementById('points');
-  var chips = Array.prototype.slice.call(document.querySelectorAll('.chips .demo-chip'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('#panel-simple .chips .demo-chip'));
 
   function clamp(v, lo, hi) {
     if (v < lo) return lo;
@@ -743,6 +1147,25 @@
     if (w >= 10) return fmt(w, 1);
     if (w >= 1) return fmt(w, 2);
     return fmt(w, 3);
+  }
+
+  function fmtMat(v) {
+    if (!isFinite(v)) return '—';
+    var x = Math.round(v * 100) / 100;
+    if (Math.abs(x) < 0.005) x = 0;
+    var ax = Math.abs(x);
+    var digits = 2;
+    if (Math.abs(ax - Math.round(ax)) < 1e-8) digits = 0;
+    else if (Math.abs(ax * 10 - Math.round(ax * 10)) < 1e-6) digits = 1;
+    return fmt(x, digits);
+  }
+
+  function simpleCov(s) {
+    return {
+      xx: s.sx * s.sx,
+      yy: s.sy * s.sy,
+      xy: s.r * s.sx * s.sy
+    };
   }
 
   function isOpening(s) {
@@ -849,6 +1272,11 @@
     mxIn.setAttribute('aria-valuetext', document.getElementById('mxOut').textContent);
     myIn.setAttribute('aria-valuetext', document.getElementById('myOut').textContent);
     nIn.setAttribute('aria-valuetext', document.getElementById('nOut').textContent);
+    var cov = simpleCov(state);
+    document.getElementById('numSxx').textContent = fmtMat(cov.xx);
+    document.getElementById('numSxy').textContent = fmtMat(cov.xy);
+    document.getElementById('numSyx').textContent = fmtMat(cov.xy);
+    document.getElementById('numSyy').textContent = fmtMat(cov.yy);
   }
 
   function el(name, attrs) {
@@ -1193,6 +1621,1084 @@
     });
   });
   resetBtn.addEventListener('click', reset);
+
+
+  /* Multiple regression from summaries. Minimum n is 4 so the residual
+     df (n − 3) is at least 1 and the 95% band stays defined. Opening n
+     is 30. Correlations stay inside the positive-definite bound. */
+  var CORR_CAP = 0.99;
+  var CORR_EPS = 0.004;
+  var SEG = 18;
+  var OPEN_M = {
+    r12: 0.3,
+    r1y: 0.6,
+    r2y: 0.45,
+    s1: 2,
+    s2: 3,
+    sy: Math.sqrt(700 / 3),
+    m1: 4,
+    m2: 8,
+    my: 235 / 3,
+    n: 30,
+    view: 'hide',
+    b0: 0,
+    b1: 0,
+    b2: 0
+  };
+
+  var multi = {
+    r12: OPEN_M.r12,
+    r1y: OPEN_M.r1y,
+    r2y: OPEN_M.r2y,
+    s1: OPEN_M.s1,
+    s2: OPEN_M.s2,
+    sy: OPEN_M.sy,
+    m1: OPEN_M.m1,
+    m2: OPEN_M.m2,
+    my: OPEN_M.my,
+    n: OPEN_M.n,
+    view: 'hide',
+    b0: 0,
+    b1: 0,
+    b2: 0
+  };
+  var displayPtsM = [];
+  var opacityM = 1;
+  var multiAnim = null;
+  var frameMemo = { n: -1 };
+  var sceneReady = false;
+  var sceneFailed = false;
+  var dirtyScene = true;
+  var loopOn = false;
+  var sectionName = 'simple';
+  var renderer = null;
+  var scene3 = null;
+  var camera = null;
+  var controls = null;
+  var planeMesh = null;
+  var bandHi = null;
+  var bandLo = null;
+  var wireMesh = null;
+  var pointMeshes = {};
+  var meanMesh = null;
+  var meanHalo = null;
+  var dummy = null;
+  var proj = null;
+  var labelRoot = null;
+  var titleHours = null;
+  var titlePractice = null;
+  var titleScore = null;
+  var tickSlots = [];
+  var tickAnchors = [];
+
+  var r12In = document.getElementById('r12In');
+  var r1yIn = document.getElementById('r1yIn');
+  var r2yIn = document.getElementById('r2yIn');
+  var s1In = document.getElementById('s1In');
+  var s2In = document.getElementById('s2In');
+  var sy2In = document.getElementById('sy2In');
+  var m1In = document.getElementById('m1In');
+  var m2In = document.getElementById('m2In');
+  var my2In = document.getElementById('my2In');
+  var n2In = document.getElementById('n2In');
+  var mResetBtn = document.getElementById('mResetBtn');
+  var mChips = Array.prototype.slice.call(document.querySelectorAll('#panel-multi .chips .demo-chip'));
+
+  function corrInterval(a, b) {
+    var rad = Math.sqrt(Math.max(0, (1 - a * a) * (1 - b * b)));
+    var mid = a * b;
+    var lo = Math.max(-CORR_CAP, mid - rad + CORR_EPS);
+    var hi = Math.min(CORR_CAP, mid + rad - CORR_EPS);
+    if (!(lo < hi)) {
+      var stuck = clamp(mid, -CORR_CAP, CORR_CAP);
+      return { lo: stuck, hi: stuck };
+    }
+    return { lo: lo, hi: hi };
+  }
+
+  function applyCorrRange(input, lo, hi) {
+    var value = clamp(Number(input.value), lo, hi);
+    input.min = String(-CORR_CAP);
+    input.max = String(CORR_CAP);
+    if (Math.abs(Number(input.value) - value) > 1e-12) input.value = String(value);
+    input.min = String(lo);
+    input.max = String(hi);
+  }
+
+  function writeCorrRanges() {
+    applyCorrRange(r12In, corrInterval(multi.r1y, multi.r2y).lo, corrInterval(multi.r1y, multi.r2y).hi);
+    applyCorrRange(r1yIn, corrInterval(multi.r12, multi.r2y).lo, corrInterval(multi.r12, multi.r2y).hi);
+    applyCorrRange(r2yIn, corrInterval(multi.r12, multi.r1y).lo, corrInterval(multi.r12, multi.r1y).hi);
+  }
+
+  function readMulti() {
+    multi.s1 = clamp(Number(s1In.value), 0.5, 8);
+    multi.s2 = clamp(Number(s2In.value), 0.5, 12);
+    multi.sy = clamp(Number(sy2In.value), 1, 40);
+    multi.m1 = clamp(Number(m1In.value), 0, 12);
+    multi.m2 = clamp(Number(m2In.value), 0, 24);
+    multi.my = clamp(Number(my2In.value), 40, 110);
+    multi.n = clamp(Math.round(Number(n2In.value)), 4, 500);
+    var r12 = clamp(Number(r12In.value), -CORR_CAP, CORR_CAP);
+    var r1y = clamp(Number(r1yIn.value), -CORR_CAP, CORR_CAP);
+    var r2y = clamp(Number(r2yIn.value), -CORR_CAP, CORR_CAP);
+    var i12 = corrInterval(r1y, r2y);
+    multi.r12 = clamp(r12, i12.lo, i12.hi);
+    var i1y = corrInterval(multi.r12, r2y);
+    multi.r1y = clamp(r1y, i1y.lo, i1y.hi);
+    var i2y = corrInterval(multi.r12, multi.r1y);
+    multi.r2y = clamp(r2y, i2y.lo, i2y.hi);
+    r12In.value = String(multi.r12);
+    r1yIn.value = String(multi.r1y);
+    r2yIn.value = String(multi.r2y);
+    writeCorrRanges();
+  }
+
+  function writeMultiSliders() {
+    r12In.value = String(multi.r12);
+    r1yIn.value = String(multi.r1y);
+    r2yIn.value = String(multi.r2y);
+    s1In.value = String(multi.s1);
+    s2In.value = String(multi.s2);
+    sy2In.value = String(multi.sy);
+    m1In.value = String(multi.m1);
+    m2In.value = String(multi.m2);
+    my2In.value = String(multi.my);
+    n2In.value = String(multi.n);
+    writeCorrRanges();
+  }
+
+  function multiModel(s) {
+    var den = 1 - s.r12 * s.r12;
+    if (den < 1e-10) den = 1e-10;
+    var b1s = (s.r1y - s.r12 * s.r2y) / den;
+    var b2s = (s.r2y - s.r12 * s.r1y) / den;
+    var r2 = b1s * s.r1y + b2s * s.r2y;
+    if (r2 < 0) r2 = 0;
+    if (r2 > 1) r2 = 1;
+    var b1 = b1s * s.sy / s.s1;
+    var b2 = b2s * s.sy / s.s2;
+    var b0 = s.my - b1 * s.m1 - b2 * s.m2;
+    var v1 = s.s1 * s.s1;
+    var v2 = s.s2 * s.s2;
+    var vy = s.sy * s.sy;
+    var c12 = s.r12 * s.s1 * s.s2;
+    var c1y = s.r1y * s.s1 * s.sy;
+    var c2y = s.r2y * s.s2 * s.sy;
+    var df = s.n - 3;
+    var sigma = 0;
+    if (df >= 1) sigma = s.sy * Math.sqrt(Math.max(0, (s.n - 1) * (1 - r2) / df));
+    var sdet = v1 * v2 - c12 * c12;
+    if (sdet < 1e-12) sdet = 1e-12;
+    return {
+      b0: b0,
+      b1: b1,
+      b2: b2,
+      r2: r2,
+      sigma: sigma,
+      df: df,
+      v1: v1,
+      v2: v2,
+      vy: vy,
+      c12: c12,
+      c1y: c1y,
+      c2y: c2y,
+      S: [[v1, c12, c1y], [c12, v2, c2y], [c1y, c2y, vy]],
+      quad: function (z1, z2) {
+        return (v2 * z1 * z1 - 2 * c12 * z1 * z2 + v1 * z2 * z2) / sdet;
+      }
+    };
+  }
+
+  function halfWidthM(x1, x2, s, model) {
+    if (model.df < 1 || !isFinite(model.sigma)) return 0;
+    var tcrit = studentTQuantile(0.975, model.df);
+    var z1 = x1 - s.m1;
+    var z2 = x2 - s.m2;
+    var lev = 1 / s.n + model.quad(z1, z2) / (s.n - 1);
+    if (lev < 0) lev = 0;
+    return tcrit * model.sigma * Math.sqrt(lev);
+  }
+
+  function fPValue(F, df1, df2) {
+    if (!(df2 >= 1)) return NaN;
+    if (!isFinite(F)) return 0;
+    if (F <= 0) return 1;
+    var x = df2 / (df2 + df1 * F);
+    return regularizedBeta(x, df2 / 2, df1 / 2);
+  }
+
+  function cholesky3(S) {
+    var l00 = Math.sqrt(Math.max(S[0][0], 0));
+    if (l00 < 1e-12) l00 = 1e-12;
+    var l10 = S[1][0] / l00;
+    var l20 = S[2][0] / l00;
+    var l11 = Math.sqrt(Math.max(0, S[1][1] - l10 * l10));
+    if (l11 < 1e-12) l11 = 1e-12;
+    var l21 = (S[2][1] - l20 * l10) / l11;
+    var l22 = Math.sqrt(Math.max(0, S[2][2] - l20 * l20 - l21 * l21));
+    return [[l00, 0, 0], [l10, l11, 0], [l20, l21, l22]];
+  }
+
+  function polishFrame(frame, n) {
+    var cols = [frame.u.slice(), frame.v.slice(), frame.w.slice()];
+    var out = [];
+    var k, e, j, i, uu, c;
+    for (k = 0; k < 3; k++) {
+      e = center(cols[k]);
+      for (j = 0; j < out.length; j++) {
+        uu = dot(out[j], out[j]);
+        if (uu > 1e-14) {
+          c = dot(e, out[j]) / uu;
+          for (i = 0; i < n; i++) e[i] -= c * out[j][i];
+        }
+      }
+      e = center(e);
+      out.push(scaleSS(e, n - 1));
+    }
+    return { u: out[0], v: out[1], w: out[2] };
+  }
+
+  function frameLinear(n) {
+    var cols = Math.max(2, Math.ceil(Math.sqrt(n)));
+    var gx = new Array(n);
+    var gy = new Array(n);
+    var alt = alternating(n);
+    var wave = new Array(n);
+    var i;
+    for (i = 0; i < n; i++) {
+      gx[i] = i % cols;
+      gy[i] = Math.floor(i / cols);
+      wave[i] = Math.sin(2 * Math.PI * i / n + 0.4);
+    }
+    var u = scaleSS(center(gx), n - 1);
+    var vRaw = projectOut(gy, u);
+    if (dot(vRaw, vRaw) < 1e-8) vRaw = projectOut(wave, u);
+    var v = scaleSS(vRaw, n - 1);
+    var wRaw = projectOut(projectOut(alt, u), v);
+    if (dot(wRaw, wRaw) < 1e-8) wRaw = projectOut(projectOut(wave, u), v);
+    return polishFrame({ u: u, v: v, w: scaleSS(wRaw, n - 1) }, n);
+  }
+
+  function frameCurve(n) {
+    var t = centeredIndex(n);
+    var quad = new Array(n);
+    var sine = new Array(n);
+    var i;
+    for (i = 0; i < n; i++) {
+      quad[i] = t[i] * t[i];
+      sine[i] = Math.sin(2 * Math.PI * (i + 0.37) / n);
+    }
+    var u = scaleSS(center(t), n - 1);
+    var wRaw = projectOut(quad, u);
+    if (dot(wRaw, wRaw) < 1e-8) wRaw = projectOut(sine, u);
+    var w = scaleSS(wRaw, n - 1);
+    var vRaw = projectOut(projectOut(alternating(n), u), w);
+    if (dot(vRaw, vRaw) < 1e-8) vRaw = projectOut(projectOut(sine, u), w);
+    return polishFrame({ u: u, v: scaleSS(vRaw, n - 1), w: w }, n);
+  }
+
+  function frameOutlier(n) {
+    var u = new Array(n);
+    var uc = 1 / Math.sqrt(n);
+    var uo = -(n - 1) / Math.sqrt(n);
+    var i;
+    for (i = 0; i < n - 1; i++) u[i] = uc;
+    u[n - 1] = uo;
+    var m = n - 1;
+    var t = new Array(m);
+    var alt = new Array(m);
+    for (i = 0; i < m; i++) {
+      t[i] = i - (m - 1) / 2;
+      alt[i] = (i % 2 === 0) ? 1 : -1;
+    }
+    var vC = scaleSS(center(t), n - 1);
+    var wC = projectOut(alt, t);
+    if (dot(wC, wC) < 1e-8) {
+      var quad = new Array(m);
+      for (i = 0; i < m; i++) quad[i] = t[i] * t[i];
+      wC = projectOut(quad, t);
+    }
+    wC = scaleSS(wC, n - 1);
+    var v = new Array(n);
+    var w = new Array(n);
+    for (i = 0; i < m; i++) {
+      v[i] = vC[i];
+      w[i] = wC[i];
+    }
+    v[m] = 0;
+    w[m] = 0;
+    return polishFrame({ u: u, v: v, w: w }, n);
+  }
+
+  function frameFor(kind, n) {
+    if (frameMemo.n !== n) {
+      frameMemo = {
+        n: n,
+        A: frameLinear(n),
+        B: frameCurve(n),
+        C: frameOutlier(n)
+      };
+    }
+    return frameMemo[kind] || frameMemo.A;
+  }
+
+  function buildPointsM(kind, s) {
+    var frame = frameFor(kind, s.n);
+    var model = multiModel(s);
+    var L = cholesky3(model.S);
+    var pts = new Array(s.n);
+    var i, u, v, w;
+    for (i = 0; i < s.n; i++) {
+      u = frame.u[i];
+      v = frame.v[i];
+      w = frame.w[i];
+      pts[i] = {
+        x1: s.m1 + L[0][0] * u,
+        x2: s.m2 + L[1][0] * u + L[1][1] * v,
+        y: s.my + L[2][0] * u + L[2][1] * v + L[2][2] * w
+      };
+    }
+    return pts;
+  }
+
+  function auditCloud(kind, s) {
+    var pts = buildPointsM(kind, s);
+    var n = pts.length;
+    var m1 = 0;
+    var m2 = 0;
+    var my = 0;
+    var i;
+    for (i = 0; i < n; i++) {
+      m1 += pts[i].x1;
+      m2 += pts[i].x2;
+      my += pts[i].y;
+    }
+    m1 /= n;
+    m2 /= n;
+    my /= n;
+    var c11 = 0;
+    var c22 = 0;
+    var cyy = 0;
+    var c12 = 0;
+    var c1y = 0;
+    var c2y = 0;
+    for (i = 0; i < n; i++) {
+      var a = pts[i].x1 - m1;
+      var b = pts[i].x2 - m2;
+      var c = pts[i].y - my;
+      c11 += a * a;
+      c22 += b * b;
+      cyy += c * c;
+      c12 += a * b;
+      c1y += a * c;
+      c2y += b * c;
+    }
+    var df = n - 1;
+    var model = multiModel(s);
+    var worst = Math.max(
+      Math.abs(c11 / df - model.v1),
+      Math.abs(c22 / df - model.v2),
+      Math.abs(cyy / df - model.vy),
+      Math.abs(c12 / df - model.c12),
+      Math.abs(c1y / df - model.c1y),
+      Math.abs(c2y / df - model.c2y),
+      Math.abs(m1 - s.m1),
+      Math.abs(m2 - s.m2),
+      Math.abs(my - s.my)
+    );
+    if (kind === 'C') {
+      var last = pts[n - 1];
+      var yhat = model.b0 + model.b1 * last.x1 + model.b2 * last.x2;
+      worst = Math.max(worst, Math.abs(last.y - yhat));
+    }
+    if (worst > 1e-6) {
+      document.documentElement.setAttribute('data-cloud-error', kind + ':' + worst);
+    }
+  }
+
+  function copyMulti(view, model) {
+    if (view === 'hide') {
+      return 'The rows stay off the plot. The plane, the average, and the band use only the summaries.';
+    }
+    if (view === 'A') {
+      return 'The points sit in a flat cloud around the plane. The summaries match.';
+    }
+    if (view === 'B') {
+      if (model.r2 >= 0.9) {
+        return 'The points bend off the plane. This close to a perfect fit, the bend is small. The summaries match.';
+      }
+      return 'The points bend off the plane. The summaries, and the plane, match.';
+    }
+    return 'One point lies on the plane, apart from the others, which cluster together. The summaries match.';
+  }
+
+  function paintMulti() {
+    var model = multiModel(multi);
+    multi.b0 = model.b0;
+    multi.b1 = model.b1;
+    multi.b2 = model.b2;
+    var df = model.df;
+    var F = (model.r2 >= 1 - 1e-12) ? Infinity : (model.r2 * df) / (2 * Math.max(1e-15, 1 - model.r2));
+    var p = fPValue(F, 2, df);
+    var band = halfWidthM(multi.m1, multi.m2, multi, model);
+    document.getElementById('mB1').textContent = fmt(model.b1, 2);
+    document.getElementById('mB2').textContent = fmt(model.b2, 2);
+    document.getElementById('mB0').textContent = fmt(model.b0, 2);
+    document.getElementById('mR2').textContent = fmt(Math.round(model.r2 * 1000) / 10, 1) + '%';
+    document.getElementById('mBand').textContent = '\u00b1' + fmtBand(band);
+    var fText = !isFinite(F) ? 'F(2, ' + df + ') > 1000' : 'F(2, ' + df + ') = ' + (F >= 100 ? fmt(F, 1) : fmt(F, 2));
+    var pText = p < 0.0005 ? 'p < 0.001' : 'p = ' + fmtP(p);
+    document.getElementById('mTest').textContent = fText + ', ' + pText;
+    document.getElementById('numV11').textContent = fmtMat(model.v1);
+    document.getElementById('numV22').textContent = fmtMat(model.v2);
+    document.getElementById('numVyy').textContent = fmtMat(model.vy);
+    document.getElementById('numV12').textContent = fmtMat(model.c12);
+    document.getElementById('numV21').textContent = fmtMat(model.c12);
+    document.getElementById('numV1y').textContent = fmtMat(model.c1y);
+    document.getElementById('numVy1').textContent = fmtMat(model.c1y);
+    document.getElementById('numV2y').textContent = fmtMat(model.c2y);
+    document.getElementById('numVy2').textContent = fmtMat(model.c2y);
+    document.getElementById('r12Out').textContent = fmt(multi.r12, 3);
+    document.getElementById('r1yOut').textContent = fmt(multi.r1y, 3);
+    document.getElementById('r2yOut').textContent = fmt(multi.r2y, 3);
+    document.getElementById('s1Out').textContent = fmt(multi.s1, 2);
+    document.getElementById('s2Out').textContent = fmt(multi.s2, 2);
+    document.getElementById('sy2Out').textContent = fmt(multi.sy, 2);
+    document.getElementById('m1Out').textContent = fmt(multi.m1, 2);
+    document.getElementById('m2Out').textContent = fmt(multi.m2, 2);
+    document.getElementById('my2Out').textContent = fmt(multi.my, 2);
+    document.getElementById('n2Out').textContent = String(multi.n);
+    r12In.setAttribute('aria-valuetext', document.getElementById('r12Out').textContent);
+    r1yIn.setAttribute('aria-valuetext', document.getElementById('r1yOut').textContent);
+    r2yIn.setAttribute('aria-valuetext', document.getElementById('r2yOut').textContent);
+    s1In.setAttribute('aria-valuetext', document.getElementById('s1Out').textContent);
+    s2In.setAttribute('aria-valuetext', document.getElementById('s2Out').textContent);
+    sy2In.setAttribute('aria-valuetext', document.getElementById('sy2Out').textContent);
+    m1In.setAttribute('aria-valuetext', document.getElementById('m1Out').textContent);
+    m2In.setAttribute('aria-valuetext', document.getElementById('m2Out').textContent);
+    my2In.setAttribute('aria-valuetext', document.getElementById('my2Out').textContent);
+    n2In.setAttribute('aria-valuetext', document.getElementById('n2Out').textContent);
+    var hidden = multi.view === 'hide';
+    document.getElementById('mVault').textContent = hidden ? 'No raw data' : 'Rows shown';
+    var call = copyMulti(multi.view, model);
+    document.getElementById('mCallout').textContent = call;
+    var viewLabel = multi.view === 'A' ? 'Dataset A: Linear Fit' :
+      multi.view === 'B' ? 'Dataset B: Hidden Curve' :
+      multi.view === 'C' ? 'Dataset C: Single Outlier' : 'Hide Raw Data (Matrix View)';
+    document.getElementById('planeDesc').textContent =
+      'Exam score against hours studied and practice problems. ' + viewLabel + '. ' + call + ' Drag to rotate.';
+    var legendPts = document.getElementById('mLegendPts');
+    if (hidden) {
+      legendPts.hidden = true;
+    } else {
+      legendPts.hidden = false;
+      document.getElementById('mLegendSwatch').className = 'swatch swatch-' + multi.view.toLowerCase();
+      document.getElementById('mLegendPtsLabel').textContent = viewLabel;
+    }
+    mChips.forEach(function (btn) {
+      var on = btn.getAttribute('data-view') === multi.view;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function dataBox(s, pts) {
+    var x1a = s.m1 - 1.85 * s.s1;
+    var x1b = s.m1 + 1.85 * s.s1;
+    var x2a = s.m2 - 1.85 * s.s2;
+    var x2b = s.m2 + 1.85 * s.s2;
+    var i;
+    for (i = 0; i < pts.length; i++) {
+      if (pts[i].x1 < x1a) x1a = pts[i].x1;
+      if (pts[i].x1 > x1b) x1b = pts[i].x1;
+      if (pts[i].x2 < x2a) x2a = pts[i].x2;
+      if (pts[i].x2 > x2b) x2b = pts[i].x2;
+    }
+    var pad1 = Math.max((x1b - x1a) * 0.08, s.s1 * 0.12);
+    var pad2 = Math.max((x2b - x2a) * 0.08, s.s2 * 0.12);
+    x1a -= pad1;
+    x1b += pad1;
+    x2a -= pad2;
+    x2b += pad2;
+    var ya = s.my;
+    var yb = s.my;
+    var corners = [[x1a, x2a], [x1a, x2b], [x1b, x2a], [x1b, x2b]];
+    var model = multiModel(s);
+    for (i = 0; i < corners.length; i++) {
+      var yhat = model.b0 + model.b1 * corners[i][0] + model.b2 * corners[i][1];
+      var half = halfWidthM(corners[i][0], corners[i][1], s, model);
+      if (yhat - half < ya) ya = yhat - half;
+      if (yhat + half > yb) yb = yhat + half;
+    }
+    for (i = 0; i < pts.length; i++) {
+      if (pts[i].y < ya) ya = pts[i].y;
+      if (pts[i].y > yb) yb = pts[i].y;
+    }
+    var margin = Math.max((yb - ya) * 0.04, 1);
+    ya -= margin;
+    yb += margin;
+    if (!(x1b > x1a)) { x1a -= 1; x1b += 1; }
+    if (!(x2b > x2a)) { x2a -= 1; x2b += 1; }
+    if (!(yb > ya)) { ya -= 1; yb += 1; }
+    return { x1a: x1a, x1b: x1b, x2a: x2a, x2b: x2b, ya: ya, yb: yb };
+  }
+
+  function boxPoints() {
+    if (multiAnim && multiAnim.domain) return multiAnim.domain;
+    return displayPtsM;
+  }
+
+  function vizHex(token) {
+    var value = statsViz.color(token).replace(/\s+/g, '');
+    var hex = value.match(/^#([0-9a-f]{6})$/i);
+    if (hex) return parseInt(hex[1], 16);
+    var rgb = value.match(/^rgba?\((\d+),(\d+),(\d+)/i);
+    if (rgb) return (Number(rgb[1]) << 16) + (Number(rgb[2]) << 8) + Number(rgb[3]);
+    return 0x334155;
+  }
+
+  function makeGridGeometry(seg) {
+    var n = seg + 1;
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * n * 3), 3));
+    var indices = [];
+    var y, x, a, b;
+    for (y = 0; y < seg; y++) {
+      for (x = 0; x < seg; x++) {
+        a = y * n + x;
+        b = a + n;
+        indices.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    geo.setIndex(indices);
+    return geo;
+  }
+
+  function fillSurface(mesh, box, yAt) {
+    var arr = mesh.geometry.attributes.position.array;
+    var n = SEG + 1;
+    var j, i, x1, x2, y, k;
+    for (j = 0; j < n; j++) {
+      for (i = 0; i < n; i++) {
+        x1 = box.x1a + (box.x1b - box.x1a) * i / SEG;
+        x2 = box.x2a + (box.x2b - box.x2a) * j / SEG;
+        y = yAt(x1, x2);
+        if (!isFinite(y)) y = multi.b0 + multi.b1 * x1 + multi.b2 * x2;
+        k = (j * n + i) * 3;
+        arr[k] = (x1 - box.x1a) / (box.x1b - box.x1a) * 10;
+        arr[k + 1] = (y - box.ya) / (box.yb - box.ya) * 10;
+        arr[k + 2] = (x2 - box.x2a) / (box.x2b - box.x2a) * 10;
+      }
+    }
+    mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.computeBoundingSphere();
+  }
+
+  function fillWire(box, model) {
+    var arr = wireMesh.geometry.attributes.position.array;
+    var step = 2;
+    var p = 0;
+    function push(x1, x2) {
+      var y = model.b0 + model.b1 * x1 + model.b2 * x2;
+      arr[p++] = (x1 - box.x1a) / (box.x1b - box.x1a) * 10;
+      arr[p++] = (y - box.ya) / (box.yb - box.ya) * 10 + 0.035;
+      arr[p++] = (x2 - box.x2a) / (box.x2b - box.x2a) * 10;
+    }
+    var t, x1, x2;
+    for (t = 0; t <= SEG; t += step) {
+      x1 = box.x1a + (box.x1b - box.x1a) * t / SEG;
+      push(x1, box.x2a);
+      push(x1, box.x2b);
+    }
+    for (t = 0; t <= SEG; t += step) {
+      x2 = box.x2a + (box.x2b - box.x2a) * t / SEG;
+      push(box.x1a, x2);
+      push(box.x1b, x2);
+    }
+    wireMesh.geometry.attributes.position.needsUpdate = true;
+    wireMesh.geometry.computeBoundingSphere();
+  }
+
+  function mapXYZ(x1, x2, y, box) {
+    return {
+      x: (x1 - box.x1a) / (box.x1b - box.x1a) * 10,
+      y: (y - box.ya) / (box.yb - box.ya) * 10,
+      z: (x2 - box.x2a) / (box.x2b - box.x2a) * 10
+    };
+  }
+
+  function pointScale(n) {
+    if (n <= 12) return 0.16;
+    if (n <= 40) return 0.11;
+    if (n <= 120) return 0.072;
+    return 0.046;
+  }
+
+  function updatePoints(box, kind) {
+    var keys = ['A', 'B', 'C'];
+    var show = kind === 'A' || kind === 'B' || kind === 'C';
+    keys.forEach(function (key) {
+      var mesh = pointMeshes[key];
+      var on = show && key === kind && displayPtsM.length > 0;
+      mesh.visible = on;
+      if (!on) return;
+      mesh.count = displayPtsM.length;
+      mesh.material.transparent = opacityM < 0.999;
+      mesh.material.opacity = opacityM;
+      mesh.material.depthWrite = opacityM > 0.9;
+      mesh.material.needsUpdate = true;
+      var radius = pointScale(displayPtsM.length);
+      var i, p, s;
+      for (i = 0; i < displayPtsM.length; i++) {
+        p = mapXYZ(displayPtsM[i].x1, displayPtsM[i].x2, displayPtsM[i].y, box);
+        s = radius;
+        if (kind === 'C' && i === displayPtsM.length - 1) s *= 1.7;
+        dummy.position.set(p.x, p.y, p.z);
+        dummy.scale.set(s, s, s);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+  }
+
+  function makeSceneLabel(cls, text) {
+    var node = document.createElement('div');
+    node.className = 'scene-label ' + cls;
+    node.textContent = text;
+    labelRoot.appendChild(node);
+    return node;
+  }
+
+  function refreshTicks(box) {
+    var specs = [];
+    ticks(box.x1a, box.x1b, 4).forEach(function (value) {
+      var p = mapXYZ(value, box.x2a, box.ya, box);
+      specs.push({ x: p.x, y: p.y - 0.55, z: p.z - 0.2, text: fmtTick(value) });
+    });
+    ticks(box.x2a, box.x2b, 4).forEach(function (value) {
+      var p = mapXYZ(box.x1a, value, box.ya, box);
+      specs.push({ x: p.x - 0.35, y: p.y - 0.55, z: p.z, text: fmtTick(value) });
+    });
+    ticks(box.ya, box.yb, 4).forEach(function (value) {
+      var p = mapXYZ(box.x1a, box.x2a, value, box);
+      specs.push({ x: p.x - 0.7, y: p.y, z: p.z, text: fmtTick(value) });
+    });
+    var i;
+    for (i = 0; i < tickSlots.length; i++) {
+      if (i < specs.length) {
+        tickSlots[i].textContent = specs[i].text;
+        tickAnchors[i] = specs[i];
+      } else {
+        tickAnchors[i] = null;
+        tickSlots[i].hidden = true;
+      }
+    }
+  }
+
+  function placeLabel(node, x, y, z) {
+    proj.set(x, y, z);
+    proj.project(camera);
+    var w = renderer.domElement.clientWidth;
+    var h = renderer.domElement.clientHeight;
+    if (proj.z < -1 || proj.z > 1) {
+      node.hidden = true;
+      return;
+    }
+    var px = (proj.x * 0.5 + 0.5) * w;
+    var py = (-proj.y * 0.5 + 0.5) * h;
+    if (px < -60 || py < -24 || px > w + 60 || py > h + 24) {
+      node.hidden = true;
+      return;
+    }
+    node.hidden = false;
+    node.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) translate(-50%, -50%)';
+  }
+
+  function placeLabels() {
+    if (!sceneReady) return;
+    placeLabel(titleHours, 8.6, 0.95, 0.15);
+    placeLabel(titlePractice, 0.15, 1.75, 8.5);
+    placeLabel(titleScore, 1.35, 8.35, 0.45);
+    var i;
+    for (i = 0; i < tickAnchors.length; i++) {
+      if (!tickAnchors[i]) continue;
+      placeLabel(tickSlots[i], tickAnchors[i].x, tickAnchors[i].y, tickAnchors[i].z);
+    }
+  }
+
+  function drawKindM() {
+    if (multiAnim && multiAnim.drawKind) return multiAnim.drawKind;
+    return multi.view;
+  }
+
+  function rebuildScene() {
+    if (!sceneReady) return;
+    var model = multiModel(multi);
+    var box = dataBox(multi, boxPoints());
+    fillSurface(planeMesh, box, function (x1, x2) {
+      return model.b0 + model.b1 * x1 + model.b2 * x2;
+    });
+    fillSurface(bandHi, box, function (x1, x2) {
+      return model.b0 + model.b1 * x1 + model.b2 * x2 + halfWidthM(x1, x2, multi, model);
+    });
+    fillSurface(bandLo, box, function (x1, x2) {
+      return model.b0 + model.b1 * x1 + model.b2 * x2 - halfWidthM(x1, x2, multi, model);
+    });
+    fillWire(box, model);
+    updatePoints(box, drawKindM());
+    var mean = mapXYZ(multi.m1, multi.m2, multi.my, box);
+    meanMesh.position.set(mean.x, mean.y, mean.z);
+    meanHalo.position.set(mean.x, mean.y, mean.z);
+    refreshTicks(box);
+  }
+
+  function addAxis(dir, color) {
+    var shaft = new THREE.Mesh(
+      new THREE.BoxGeometry(dir.x ? 10 : 0.05, dir.y ? 10 : 0.05, dir.z ? 10 : 0.05),
+      new THREE.MeshBasicMaterial({ color: color, toneMapped: false })
+    );
+    shaft.position.copy(dir).multiplyScalar(5);
+    scene3.add(shaft);
+    var cone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.12, 0.3, 12),
+      new THREE.MeshBasicMaterial({ color: color, toneMapped: false })
+    );
+    cone.position.copy(dir).multiplyScalar(10.14);
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    scene3.add(cone);
+  }
+
+  function makePoints(geo, color) {
+    var mat = new THREE.MeshBasicMaterial({ color: color, toneMapped: false });
+    var mesh = new THREE.InstancedMesh(geo, mat, 500);
+    mesh.count = 0;
+    mesh.visible = false;
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 3;
+    scene3.add(mesh);
+    return mesh;
+  }
+
+  function basicMat(color, opacity) {
+    return new THREE.MeshBasicMaterial({
+      color: color,
+      transparent: opacity < 1,
+      opacity: opacity,
+      side: THREE.DoubleSide,
+      depthWrite: opacity >= 0.85,
+      toneMapped: false
+    });
+  }
+
+  function failScene() {
+    sceneFailed = true;
+    document.getElementById('sceneFallback').hidden = false;
+    document.getElementById('planeCanvas').hidden = true;
+  }
+
+  function initScene() {
+    var canvas = document.getElementById('planeCanvas');
+    THREE.ColorManagement.enabled = false;
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    renderer.setClearColor(0xffffff, 1);
+    scene3 = new THREE.Scene();
+    scene3.background = new THREE.Color(0xffffff);
+    camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+    camera.position.set(17.6, 13.4, 15.2);
+    controls = new THREE.OrbitControls(camera, canvas);
+    controls.target.set(5, 4.6, 5);
+    controls.enableDamping = !reduceMotion;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = false;
+    controls.minDistance = 12;
+    controls.maxDistance = 40;
+    controls.minPolarAngle = 0.08;
+    controls.maxPolarAngle = Math.PI - 0.08;
+    controls.update();
+    dummy = new THREE.Object3D();
+    proj = new THREE.Vector3();
+
+    planeMesh = new THREE.Mesh(makeGridGeometry(SEG), basicMat(vizHex('--viz-highlight'), 0.9));
+    planeMesh.frustumCulled = false;
+    planeMesh.renderOrder = 2;
+    scene3.add(planeMesh);
+
+    var bandMat = basicMat(vizHex('--viz-group-a'), 0.3);
+    bandMat.depthWrite = false;
+    bandLo = new THREE.Mesh(makeGridGeometry(SEG), bandMat);
+    bandHi = new THREE.Mesh(makeGridGeometry(SEG), bandMat.clone());
+    bandHi.material.depthWrite = false;
+    bandLo.frustumCulled = false;
+    bandHi.frustumCulled = false;
+    bandLo.renderOrder = 1;
+    bandHi.renderOrder = 3;
+    scene3.add(bandLo);
+    scene3.add(bandHi);
+
+    var wireVerts = ((SEG / 2) + 1) * 2 * 2;
+    wireMesh = new THREE.LineSegments(
+      new THREE.BufferGeometry(),
+      new THREE.LineBasicMaterial({ color: vizHex('--viz-group-c'), toneMapped: false })
+    );
+    wireMesh.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(wireVerts * 3), 3));
+    wireMesh.frustumCulled = false;
+    wireMesh.renderOrder = 4;
+    scene3.add(wireMesh);
+
+    addAxis(new THREE.Vector3(1, 0, 0), vizHex('--viz-group-a'));
+    addAxis(new THREE.Vector3(0, 1, 0), 0x000000);
+    addAxis(new THREE.Vector3(0, 0, 1), vizHex('--viz-group-b'));
+
+    pointMeshes.A = makePoints(new THREE.SphereGeometry(1, 12, 8), vizHex('--viz-explained'));
+    pointMeshes.B = makePoints(new THREE.OctahedronGeometry(1, 0), vizHex('--viz-group-b'));
+    pointMeshes.C = makePoints(new THREE.ConeGeometry(0.62, 1.25, 5), vizHex('--viz-residual'));
+
+    meanHalo = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), basicMat(0xffffff, 1));
+    meanMesh = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), basicMat(vizHex('--viz-sample'), 1));
+    meanHalo.material.depthTest = false;
+    meanMesh.material.depthTest = false;
+    meanHalo.renderOrder = 5;
+    meanMesh.renderOrder = 6;
+    meanHalo.frustumCulled = false;
+    meanMesh.frustumCulled = false;
+    scene3.add(meanHalo);
+    scene3.add(meanMesh);
+
+    labelRoot = document.getElementById('sceneLabels');
+    titleHours = makeSceneLabel('title axis-hours', 'Hours studied');
+    titlePractice = makeSceneLabel('title axis-practice', 'Practice problems');
+    titleScore = makeSceneLabel('title axis-score', 'Exam score');
+    var i;
+    for (i = 0; i < 15; i++) tickSlots.push(makeSceneLabel('tick', ''));
+    sceneReady = true;
+  }
+
+  function ensureScene() {
+    if (sceneReady || sceneFailed) return;
+    if (typeof THREE === 'undefined' || !THREE.WebGLRenderer || !THREE.OrbitControls) {
+      failScene();
+      return;
+    }
+    try {
+      initScene();
+    } catch (err) {
+      failScene();
+    }
+  }
+
+  function resizeScene() {
+    if (!renderer || !camera) return;
+    var wrap = document.getElementById('sceneWrap');
+    var w = wrap.clientWidth;
+    var h = wrap.clientHeight;
+    if (w < 2 || h < 2) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  function startLoop() {
+    if (loopOn || !sceneReady) return;
+    loopOn = true;
+    requestAnimationFrame(tickScene);
+  }
+
+  function stopLoop() {
+    loopOn = false;
+  }
+
+  function tickScene(now) {
+    if (!loopOn) return;
+    var moving = stepMultiAnim(now);
+    if (dirtyScene || moving) {
+      rebuildScene();
+      dirtyScene = false;
+    }
+    if (controls) controls.update();
+    renderer.render(scene3, camera);
+    placeLabels();
+    requestAnimationFrame(tickScene);
+  }
+
+  function cancelMultiAnim() {
+    multiAnim = null;
+  }
+
+  function stepMultiAnim(now) {
+    if (!multiAnim) return false;
+    var t = Math.min(1, (now - multiAnim.t0) / multiAnim.dur);
+    var e = ease(t);
+    var i;
+    if (multiAnim.mode === 'move') {
+      for (i = 0; i < displayPtsM.length; i++) {
+        displayPtsM[i].x1 = multiAnim.from[i].x1 + (multiAnim.to[i].x1 - multiAnim.from[i].x1) * e;
+        displayPtsM[i].x2 = multiAnim.from[i].x2 + (multiAnim.to[i].x2 - multiAnim.from[i].x2) * e;
+        displayPtsM[i].y = multiAnim.from[i].y + (multiAnim.to[i].y - multiAnim.from[i].y) * e;
+      }
+      opacityM = 1;
+    } else if (multiAnim.mode === 'in') {
+      opacityM = e;
+    } else {
+      opacityM = 1 - e;
+    }
+    if (t >= 1) {
+      if (multiAnim.mode === 'out') displayPtsM = [];
+      opacityM = 1;
+      multiAnim = null;
+    }
+    return true;
+  }
+
+  function beginMultiView(next) {
+    if (next === multi.view && !multiAnim) return;
+    var nextPts = next === 'hide' ? [] : buildPointsM(next, multi);
+    var from = displayPtsM.map(function (p) { return { x1: p.x1, x2: p.x2, y: p.y }; });
+    var prevKind = drawKindM();
+    cancelMultiAnim();
+    multi.view = next;
+    paintMulti();
+    dirtyScene = true;
+    if (reduceMotion || (from.length !== nextPts.length && !(from.length === 0 || nextPts.length === 0))) {
+      displayPtsM = nextPts.map(function (p) { return { x1: p.x1, x2: p.x2, y: p.y }; });
+      opacityM = 1;
+      return;
+    }
+    var mode = 'move';
+    var drawAs = next === 'hide' ? prevKind : next;
+    if (from.length === 0) mode = 'in';
+    else if (nextPts.length === 0) mode = 'out';
+    if (mode === 'in') {
+      displayPtsM = nextPts.map(function (p) { return { x1: p.x1, x2: p.x2, y: p.y }; });
+    } else if (mode === 'move') {
+      displayPtsM = from.map(function (p) { return { x1: p.x1, x2: p.x2, y: p.y }; });
+    }
+    multiAnim = {
+      t0: performance.now(),
+      dur: 480,
+      mode: mode,
+      from: from,
+      to: nextPts,
+      domain: nextPts.length ? nextPts : from,
+      drawKind: drawAs
+    };
+    stepMultiAnim(multiAnim.t0);
+  }
+
+  function syncMulti() {
+    cancelMultiAnim();
+    readMulti();
+    displayPtsM = multi.view === 'hide' ? [] : buildPointsM(multi.view, multi);
+    opacityM = 1;
+    paintMulti();
+    dirtyScene = true;
+  }
+
+  function resetMulti() {
+    cancelMultiAnim();
+    multi.r12 = OPEN_M.r12;
+    multi.r1y = OPEN_M.r1y;
+    multi.r2y = OPEN_M.r2y;
+    multi.s1 = OPEN_M.s1;
+    multi.s2 = OPEN_M.s2;
+    multi.sy = OPEN_M.sy;
+    multi.m1 = OPEN_M.m1;
+    multi.m2 = OPEN_M.m2;
+    multi.my = OPEN_M.my;
+    multi.n = OPEN_M.n;
+    multi.view = 'hide';
+    displayPtsM = [];
+    opacityM = 1;
+    writeMultiSliders();
+    paintMulti();
+    dirtyScene = true;
+    mResetBtn.blur();
+  }
+
+  function showSection(name) {
+    sectionName = name;
+    document.querySelectorAll('.tab-panel').forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-section') !== name;
+    });
+    document.querySelectorAll('[data-section-tab]').forEach(function (tab) {
+      var on = tab.getAttribute('data-section-tab') === name;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+    });
+    if (name === 'multiple') {
+      window.requestAnimationFrame(function () {
+        ensureScene();
+        resizeScene();
+        dirtyScene = true;
+        startLoop();
+      });
+    } else {
+      stopLoop();
+    }
+  }
+
+  [r12In, r1yIn, r2yIn, s1In, s2In, sy2In, m1In, m2In, my2In, n2In].forEach(function (input) {
+    input.addEventListener('input', syncMulti);
+  });
+  mChips.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      beginMultiView(btn.getAttribute('data-view'));
+    });
+  });
+  mResetBtn.addEventListener('click', resetMulti);
+
+  var sectionTabs = document.querySelectorAll('[data-section-tab]');
+  sectionTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      showSection(tab.getAttribute('data-section-tab'));
+    });
+    tab.addEventListener('keydown', function (event) {
+      var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+      if (keys.indexOf(event.key) === -1) return;
+      event.preventDefault();
+      var list = Array.prototype.slice.call(sectionTabs);
+      var index = list.indexOf(tab);
+      if (event.key === 'Home') index = 0;
+      else if (event.key === 'End') index = list.length - 1;
+      else if (event.key === 'ArrowRight') index = (index + 1) % list.length;
+      else index = (index - 1 + list.length) % list.length;
+      list[index].focus();
+      showSection(list[index].getAttribute('data-section-tab'));
+    });
+  });
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      if (sectionName === 'multiple') {
+        resizeScene();
+        dirtyScene = true;
+      }
+    }).observe(document.getElementById('sceneWrap'));
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopLoop();
+    else if (sectionName === 'multiple') startLoop();
+  });
+
+  writeMultiSliders();
+  paintMulti();
+  auditCloud('A', OPEN_M);
+  auditCloud('B', OPEN_M);
+  auditCloud('C', OPEN_M);
+  auditCloud('A', {
+    r12: OPEN_M.r12, r1y: OPEN_M.r1y, r2y: OPEN_M.r2y,
+    s1: OPEN_M.s1, s2: OPEN_M.s2, sy: OPEN_M.sy,
+    m1: OPEN_M.m1, m2: OPEN_M.m2, my: OPEN_M.my, n: 4
+  });
+  auditCloud('C', {
+    r12: OPEN_M.r12, r1y: OPEN_M.r1y, r2y: OPEN_M.r2y,
+    s1: OPEN_M.s1, s2: OPEN_M.s2, sy: OPEN_M.sy,
+    m1: OPEN_M.m1, m2: OPEN_M.m2, my: OPEN_M.my, n: 4
+  });
 
   writeSliders();
   paintReadout();

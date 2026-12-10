@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Regression Without Raw Data: Power and Pitfalls (`statistics/regression-without-raw-data.html`) adds section tabs. Simple linear regression keeps the line and shows the 2×2 variance–covariance matrix. Multiple regression (two predictors) fits a plane from the same kind of summaries, with a 3×3 matrix and a draggable 3D view. The citation version is unchanged.
+
 - Partitioning Variation and Why n − 1 Cancels Out (`statistics/matrix-partitioning-variation.html`) is renamed Partitioning variation with variance-covariance matrix. The citation version is unchanged.
 
 - Linear Regression in Matrix Form (`statistics/regression-data-to-matrices.html`) writes one student’s equation above the stacked matrix equation, and writes out each matrix in the normal equation. The page title matches that name. The address is unchanged. The citation version is unchanged.
