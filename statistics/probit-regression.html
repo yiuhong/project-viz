@@ -1005,7 +1005,7 @@
 
                 if (state.step >= 2) {
                     var factors = fit.rows.map(function (item) { return fmt(item.match, 3); }).join(" × ");
-                    product.textContent = factors + " = " + fmtL(fit.L);
+                    product.textContent = "Likelihood = " + factors + " = " + fmtL(fit.L);
                     var width = Math.max(0, Math.min(1, fit.L)) * 100;
                     meterFill.style.width = width + "%";
                     meter.setAttribute("aria-valuenow", fmtL(fit.L));
