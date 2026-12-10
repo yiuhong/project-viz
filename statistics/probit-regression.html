@@ -93,6 +93,8 @@
         .bell-cap { margin: 0 0 4px; font-size: 0.82rem; font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
         .controls.is-compact { padding: 8px 10px; }
         .eq { margin: 0 0 6px; font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; }
+        .formula-card .eq { text-align: left; }
+        .formula-card .katex-display { margin: 0; text-align: left; }
         .eq:last-child { margin-bottom: 0; }
         .controls { display: flex; flex-direction: column; gap: 12px; }
         .block { display: flex; flex-direction: column; gap: 8px; }
@@ -979,17 +981,18 @@
 
                 var row = fit.rows[active];
                 predictTitle.textContent = "Individual prediction · " + row.name;
-                setTex(eqMain, "z = \\beta_0 + \\beta_1 X");
-                eqPlug.hidden = state.step < 1;
+                var lines = ["z &= \\beta_0 + \\beta_1 X"];
                 if (state.step >= 1) {
                     var head = texNum(state.b0);
                     var slope = (state.b1 < 0 ? "- " : "+ ") + texNum(Math.abs(state.b1));
-                    setTex(eqPlug, head + " " + slope + " \\times " + row.x + " = " + texNum(row.z));
+                    lines.push("z &= " + head + " " + slope + " \\times " + row.x);
                 }
-                eqPhi.hidden = state.step < 2;
-                eqMatch.hidden = state.step < 3 || !!row.y;
-                if (state.step >= 2) setTex(eqPhi, "P(\\mathrm{pass}) = \\Phi(z) = " + row.p.toFixed(3));
-                if (state.step >= 3 && !row.y) setTex(eqMatch, "1 - \\Phi(z) = " + row.match.toFixed(3));
+                if (state.step >= 2) lines.push("P(\\mathrm{pass}) &= \\Phi(z) = " + row.p.toFixed(3));
+                if (state.step >= 3 && !row.y) lines.push("1 - \\Phi(z) &= " + row.match.toFixed(3));
+                setTex(eqMain, "\\begin{aligned} " + lines.join(" \\\\ ") + " \\end{aligned}");
+                eqPlug.hidden = true;
+                eqPhi.hidden = true;
+                eqMatch.hidden = true;
 
                 if (state.step >= 2) {
                     bellRead.textContent = "z = " + fmt(row.z, 2) + ", P(pass) = " + fmt(row.p, 3);
