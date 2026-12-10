@@ -534,7 +534,7 @@
             },
             {
               "href": "statistics/matrix-partitioning-variation.html",
-              "title": "Partitioning Variation and Why n − 1 Cancels Out",
+              "title": "Partitioning variation with variance-covariance matrix",
               "description": "A fitted line splits total variation into explained variation and error. For the same three students, n − 1 cancels, so the covariance matrix and the sum-of-squares matrix give the same slope and the same R².",
               "keywords": "partitioning variation sum of squares SS total SS regression SS error covariance matrix SSCP n-1 R-squared slope residuals",
               "tags": [

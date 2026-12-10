@@ -534,7 +534,7 @@
   <header class="demo-header">
     <h1>Regression Without Raw Data: Power and Pitfalls</h1>
     <p data-teach="detail">A slope, an intercept, and R² are fixed by the correlation, the two spreads, and the two averages. Sample size leaves that line where it is and changes how tightly the 95% band sits around the mean score. Those same summaries still fit more than one cloud of points. The variance–covariance matrix is those summaries in one table. With practice problems as a second study measure, the same idea fits a plane.</p>
-    <p class="note" data-teach="detail"><a href="regression-data-to-matrices.html">Linear Regression in Matrix Form</a> is the three students these opening summaries come from. <a href="matrix-partitioning-variation.html">Partitioning Variation and Why n − 1 Cancels Out</a> shows n − 1 cancelling in this slope and this R².</p>
+    <p class="note" data-teach="detail"><a href="regression-data-to-matrices.html">Linear Regression in Matrix Form</a> is the three students these opening summaries come from. <a href="matrix-partitioning-variation.html">Partitioning variation with variance-covariance matrix</a> shows n − 1 cancelling in this slope and this R².</p>
   </header>
 
   <div class="demo-tablist" role="tablist" aria-label="Regression">
@@ -2124,18 +2124,20 @@
     var ya = s.my;
     var yb = s.my;
     var corners = [[x1a, x2a], [x1a, x2b], [x1b, x2a], [x1b, x2b]];
+    var model = multiModel(s);
     for (i = 0; i < corners.length; i++) {
-      var yhat = s.b0 + s.b1 * corners[i][0] + s.b2 * corners[i][1];
-      if (yhat < ya) ya = yhat;
-      if (yhat > yb) yb = yhat;
+      var yhat = model.b0 + model.b1 * corners[i][0] + model.b2 * corners[i][1];
+      var half = halfWidthM(corners[i][0], corners[i][1], s, model);
+      if (yhat - half < ya) ya = yhat - half;
+      if (yhat + half > yb) yb = yhat + half;
     }
     for (i = 0; i < pts.length; i++) {
       if (pts[i].y < ya) ya = pts[i].y;
       if (pts[i].y > yb) yb = pts[i].y;
     }
-    var padY = Math.max((yb - ya) * 0.08, s.sy * 0.42);
-    ya -= padY;
-    yb += padY;
+    var margin = Math.max((yb - ya) * 0.04, 1);
+    ya -= margin;
+    yb += margin;
     if (!(x1b > x1a)) { x1a -= 1; x1b += 1; }
     if (!(x2b > x2a)) { x2a -= 1; x2b += 1; }
     if (!(yb > ya)) { ya -= 1; yb += 1; }
@@ -2173,21 +2175,19 @@
     return geo;
   }
 
-  function fillSurface(mesh, box, yAt, clampY) {
+  function fillSurface(mesh, box, yAt) {
     var arr = mesh.geometry.attributes.position.array;
     var n = SEG + 1;
-    var j, i, x1, x2, y, k, sceneY;
+    var j, i, x1, x2, y, k;
     for (j = 0; j < n; j++) {
       for (i = 0; i < n; i++) {
         x1 = box.x1a + (box.x1b - box.x1a) * i / SEG;
         x2 = box.x2a + (box.x2b - box.x2a) * j / SEG;
         y = yAt(x1, x2);
         if (!isFinite(y)) y = multi.b0 + multi.b1 * x1 + multi.b2 * x2;
-        sceneY = (y - box.ya) / (box.yb - box.ya) * 10;
-        if (clampY) sceneY = Math.max(-0.04, Math.min(10.04, sceneY));
         k = (j * n + i) * 3;
         arr[k] = (x1 - box.x1a) / (box.x1b - box.x1a) * 10;
-        arr[k + 1] = sceneY;
+        arr[k + 1] = (y - box.ya) / (box.yb - box.ya) * 10;
         arr[k + 2] = (x2 - box.x2a) / (box.x2b - box.x2a) * 10;
       }
     }
@@ -2343,10 +2343,10 @@
     });
     fillSurface(bandHi, box, function (x1, x2) {
       return model.b0 + model.b1 * x1 + model.b2 * x2 + halfWidthM(x1, x2, multi, model);
-    }, true);
+    });
     fillSurface(bandLo, box, function (x1, x2) {
       return model.b0 + model.b1 * x1 + model.b2 * x2 - halfWidthM(x1, x2, multi, model);
-    }, true);
+    });
     fillWire(box, model);
     updatePoints(box, drawKindM());
     var mean = mapXYZ(multi.m1, multi.m2, multi.my, box);
@@ -2406,7 +2406,6 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setClearColor(0xffffff, 1);
-    renderer.localClippingEnabled = true;
     scene3 = new THREE.Scene();
     scene3.background = new THREE.Color(0xffffff);
     camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
@@ -2424,15 +2423,6 @@
     dummy = new THREE.Object3D();
     proj = new THREE.Vector3();
 
-    var clips = [
-      new THREE.Plane(new THREE.Vector3(1, 0, 0), 0.2),
-      new THREE.Plane(new THREE.Vector3(-1, 0, 0), 10.4),
-      new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.2),
-      new THREE.Plane(new THREE.Vector3(0, -1, 0), 10.4),
-      new THREE.Plane(new THREE.Vector3(0, 0, 1), 0.2),
-      new THREE.Plane(new THREE.Vector3(0, 0, -1), 10.4)
-    ];
-
     planeMesh = new THREE.Mesh(makeGridGeometry(SEG), basicMat(vizHex('--viz-highlight'), 0.9));
     planeMesh.frustumCulled = false;
     planeMesh.renderOrder = 2;
@@ -2440,10 +2430,8 @@
 
     var bandMat = basicMat(vizHex('--viz-group-a'), 0.3);
     bandMat.depthWrite = false;
-    bandMat.clippingPlanes = clips;
     bandLo = new THREE.Mesh(makeGridGeometry(SEG), bandMat);
     bandHi = new THREE.Mesh(makeGridGeometry(SEG), bandMat.clone());
-    bandHi.material.clippingPlanes = clips;
     bandHi.material.depthWrite = false;
     bandLo.frustumCulled = false;
     bandHi.frustumCulled = false;
