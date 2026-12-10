@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Partitioning Variation and Why n − 1 Cancels Out (`statistics/matrix-partitioning-variation.html`) is in the catalog under Correlation and regression, after From Raw Data to Matrices. The same three students show total variation splitting into explained variation and error, and n − 1 cancelling in the slope and in R². The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) is in the catalog under Statistical power, after Signal Detection Theory as Probit Regression. Four steps take four students from a linear score through the standard normal CDF and the likelihood to the maximum for the overlapping results. The citation version is unchanged.
 
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) is in the catalog under Statistical power, after Receiver Operating Characteristic (ROC) Curves and Decisions. Two section tabs show the yes/no model as a probit and a 200-trial two-shift watch fit in closed form. The citation version is unchanged.
