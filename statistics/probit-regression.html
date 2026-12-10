@@ -101,7 +101,8 @@
         }
         .workspace.is-landscape.is-opt #opt-extra { grid-area: mle; }
         .workspace.is-landscape.is-opt #fit-line { grid-column: 1 / -1; }
-        .workspace.is-landscape.is-opt .product { white-space: nowrap; }
+        .workspace.is-landscape.is-opt .product { white-space: normal; overflow-wrap: anywhere; }
+        #like-block { gap: 4px; }
         .workspace.is-landscape .nav-card {
             flex: 0 0 auto;
             align-self: end;
@@ -109,7 +110,6 @@
             align-items: center;
         }
         .workspace.is-landscape .nav-row .demo-btn { flex: 0 0 auto; min-width: 6.5rem; }
-        .like-note h2,
         .like-note p,
         .like-note li {
             margin: 0;
@@ -250,7 +250,6 @@
 
             <div class="lead-band">
                 <div class="like-note" id="like-note" data-teach="detail" hidden>
-                    <h2>Likelihood and Estimation in Probit Regression</h2>
                     <p>Likelihood is the probability of observing the actual outcome given the model (its coefficients <span class="ktex" data-tex="\beta"></span>) and the predictor values (<span class="ktex" data-tex="x_{i}"></span>). For a single data point, the calculation of individual likelihood depends on what was observed:</p>
                     <ul>
                         <li>When the predicted event occurs (<span class="ktex" data-tex="y_i = 1"></span>, e.g., pass): The individual likelihood equals the predicted probability, <span class="ktex" data-tex="p_i = \Phi(x_i^{\top} \beta)"></span>.</li>
@@ -317,6 +316,7 @@
                     <div class="demo-card pad controls" id="controls-card" data-teach="essential">
                         <div class="block" id="like-block" hidden>
                             <p class="product" id="product"></p>
+                            <p class="product" id="nll"></p>
                         </div>
 
                         <div class="block" id="slider-block" hidden>
@@ -384,7 +384,7 @@
                 "This sample is the study hours of four students and their course outcome, a pass or a fail, coded as 1 or 0. A linear regression would fit a straight line, with predicted values crossing below 0 and above 1, not a probability. The opening weights are β₀ = −1.0 and β₁ = 0.4. The score is those weights applied to each student's hours.",
                 "The standard normal CDF turns a score into a probability: the area under the bell to the left of the score. Against study hours, that probability is an S-curve between 0 and 1.",
                 "A pass contributes the probability of passing. A fail contributes one minus that probability. The likelihood is the product of the four contributions.",
-                "After converting it into the negative log-likelihood, this metric serves as the loss function that Maximum Likelihood Estimation (MLE) minimizes to find the optimal parameters."
+                "The negative log-likelihood is −ln(joint likelihood). After converting it into the negative log-likelihood, this metric serves as the loss function that Maximum Likelihood Estimation (MLE) minimizes to find the optimal parameters."
             ];
             var HOWTO = [
                 "Select a student for the arithmetic.",
@@ -519,6 +519,7 @@
             var sliderBlock = document.getElementById("slider-block");
             var optExtra = document.getElementById("opt-extra");
             var product = document.getElementById("product");
+            var nllLine = document.getElementById("nll");
             var b0Input = document.getElementById("b0");
             var b1Input = document.getElementById("b1");
             var b0Read = document.getElementById("b0-read");
@@ -573,6 +574,15 @@
             var curve = svgEl("path", { fill: "none", "stroke-width": "2.5" });
             plotG.appendChild(scoreLine);
             plotG.appendChild(curve);
+            var mainHalfV = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var mainHalfH = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var mainDot = svgEl("circle", { r: "5", fill: "#ffffff", "stroke-width": "2.5" });
+            mainHalfV.style.pointerEvents = "none";
+            mainHalfH.style.pointerEvents = "none";
+            mainDot.style.pointerEvents = "none";
+            plotG.appendChild(mainHalfV);
+            plotG.appendChild(mainHalfH);
+            plotG.appendChild(mainDot);
             var insetClip = svgEl("clipPath", { id: "inset-clip" });
             var insetClipRect = svgEl("rect", {
                 x: ISVG.l, y: ISVG.t,
@@ -587,13 +597,16 @@
             var insetAxis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1" });
             var insetCurve = svgEl("path", { fill: "none", "stroke-width": "2", "clip-path": "url(#inset-clip)" });
             var insetHalf = svgEl("line", { "stroke-width": "1.25", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var insetHalfH = svgEl("line", { "stroke-width": "1.25", "stroke-dasharray": "3 2", stroke: "#000000" });
             var insetDot = svgEl("circle", { r: "3.5", fill: "#ffffff", "stroke-width": "2" });
             insetHalf.style.pointerEvents = "none";
+            insetHalfH.style.pointerEvents = "none";
             insetDot.style.pointerEvents = "none";
             insetPlot.appendChild(insetBand);
             insetPlot.appendChild(insetAxis);
             insetPlot.appendChild(insetCurve);
             insetPlot.appendChild(insetHalf);
+            insetPlot.appendChild(insetHalfH);
             insetPlot.appendChild(insetDot);
             var insetTicks = svgEl("g", {});
             insetPlot.appendChild(insetTicks);
@@ -903,18 +916,24 @@
                     if (xh >= IN_LO && xh <= IN_HI) halfX = xh;
                 }
                 insetHalf.style.display = halfX == null ? "none" : "";
+                insetHalfH.style.display = halfX == null ? "none" : "";
                 insetDot.style.display = halfX == null ? "none" : "";
                 if (halfX != null) {
                     var hx = ix(halfX);
+                    var hy = iy(0.5);
                     insetHalf.setAttribute("x1", hx);
                     insetHalf.setAttribute("x2", hx);
-                    insetHalf.setAttribute("y1", iy(0.5));
+                    insetHalf.setAttribute("y1", hy);
                     insetHalf.setAttribute("y2", y0);
+                    insetHalfH.setAttribute("x1", ISVG.l);
+                    insetHalfH.setAttribute("x2", hx);
+                    insetHalfH.setAttribute("y1", hy);
+                    insetHalfH.setAttribute("y2", hy);
                     insetDot.setAttribute("cx", hx);
-                    insetDot.setAttribute("cy", iy(0.5));
+                    insetDot.setAttribute("cy", hy);
                     insetDot.setAttribute("stroke", ink.curve);
                 }
-                insetDesc.textContent = "Full S-curve of P(pass) from −10 to 18 study hours. The shaded band is 0 to 6 hours. A marker shows where the curve crosses 0.5.";
+                insetDesc.textContent = "Full S-curve of P(pass) from −10 to 18 study hours. The shaded band is 0 to 6 hours. Dotted lines run from the 0.5 point to both axes.";
             }
 
             function paint(now) {
@@ -998,6 +1017,32 @@
                     curve.style.strokeDashoffset = "";
                 }
                 drawInset(graphProb);
+                var mainX = null;
+                if (graphProb && Math.abs(state.b1) > 0.02) {
+                    var cross = -state.b0 / state.b1;
+                    if (cross >= 0 && cross <= 6) mainX = cross;
+                }
+                mainHalfV.style.display = mainX == null ? "none" : "";
+                mainHalfH.style.display = mainX == null ? "none" : "";
+                mainDot.style.display = mainX == null ? "none" : "";
+                if (mainX != null) {
+                    var mx = xPix(mainX);
+                    var my = yPix(0.5, lim);
+                    mainHalfV.setAttribute("x1", mx);
+                    mainHalfV.setAttribute("x2", mx);
+                    mainHalfV.setAttribute("y1", my);
+                    mainHalfV.setAttribute("y2", yBase);
+                    mainHalfH.setAttribute("x1", BOX.l);
+                    mainHalfH.setAttribute("x2", mx);
+                    mainHalfH.setAttribute("y1", my);
+                    mainHalfH.setAttribute("y2", my);
+                    mainDot.setAttribute("cx", mx);
+                    mainDot.setAttribute("cy", my);
+                    mainDot.setAttribute("stroke", ink.curve);
+                    plotG.appendChild(mainHalfV);
+                    plotG.appendChild(mainHalfH);
+                    plotG.appendChild(mainDot);
+                }
 
                 fit.rows.forEach(function (row, i) {
                     var e = 1;
@@ -1082,7 +1127,10 @@
 
                 if (state.step >= 2) {
                     var factors = fit.rows.map(function (item) { return fmt(item.match, 3); }).join(" × ");
-                    product.textContent = "Joint likelihood = " + factors + " = " + fmtL(fit.L);
+                    var shownL = fmtL(fit.L);
+                    product.textContent = "Joint likelihood = " + factors + " = " + shownL;
+                    var nll = fit.L > 0 ? (-Math.log(fit.L)).toFixed(3) : "—";
+                    nllLine.textContent = "Negative log-likelihood = −ln(" + shownL + ") = " + nll;
                 }
 
                 b0Read.textContent = fmt(state.b0, 2);
