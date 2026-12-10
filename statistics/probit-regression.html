@@ -124,10 +124,14 @@
         #eq-indiv { overflow-wrap: normal; font-size: 0.9rem; white-space: nowrap; }
         .pad { padding: 12px 14px; }
         .plot-card svg, .bell-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
-        .plot-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 12px; margin: 8px 4px 0; }
-        .plot-foot .legend { margin: 0; flex: 0 1 auto; }
+        .plot-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin: 8px 4px 0; }
+        .plot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 16rem; min-width: 0; }
+        .plot-foot .legend { margin: 0; }
         .scale-toggle { margin: 0; flex: 0 0 auto; }
         .scale-toggle .demo-chip { flex: 0 0 auto; }
+        .inset-card { flex: 0 0 auto; width: 200px; }
+        .inset-label { margin: 0 0 2px; font-size: 0.72rem; font-weight: bold; line-height: 1.2; }
+        .inset-card svg { width: 200px; height: auto; border: 1px solid #000000; background: #ffffff; }
         .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 4px 0; padding: 0; list-style: none; font-size: 0.82rem; }
         .legend li { display: inline-flex; align-items: center; gap: 6px; }
         .key { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
@@ -265,6 +269,7 @@
                         <desc id="scatter-desc"></desc>
                     </svg>
                     <div class="plot-foot">
+                    <div class="plot-meta">
                     <ul class="legend">
                         <li><i class="key key-fail"></i> Fail</li>
                         <li><i class="key key-pass"></i> Pass</li>
@@ -275,6 +280,14 @@
                     <div class="demo-chip-group scale-toggle" id="scale-toggle" role="group" aria-label="Graph scale" hidden>
                         <button type="button" class="demo-chip" id="scale-z" aria-pressed="false">z scale</button>
                         <button type="button" class="demo-chip is-active" id="scale-p" aria-pressed="true">Probability scale</button>
+                    </div>
+                    </div>
+                    <div class="inset-card" id="inset-card" hidden>
+                        <p class="inset-label" id="inset-label">Full S-curve</p>
+                        <svg id="inset-plot" viewBox="0 0 200 108" role="img" aria-labelledby="inset-title inset-desc">
+                            <title id="inset-title">Full S-curve</title>
+                            <desc id="inset-desc"></desc>
+                        </svg>
                     </div>
                     </div>
                 </figure>
@@ -382,8 +395,9 @@
             var SVG = "http://www.w3.org/2000/svg";
             var VB = { w: 640, h: 372 };
             var BOX = { l: 56, r: 18, t: 16, b: 42 };
-            var X_LO = -4;
-            var X_HI = 10;
+            var IN_LO = -10;
+            var IN_HI = 18;
+            var ISVG = { w: 200, h: 108, l: 22, r: 8, t: 6, b: 18 };
             var BELL = { w: 300, h: 176, l: 40, r: 12, t: 10, b: 32 };
             var Z0 = -3.4;
             var Z1 = 3.4;
@@ -519,6 +533,9 @@
             var scaleToggle = document.getElementById("scale-toggle");
             var scaleZ = document.getElementById("scale-z");
             var scaleP = document.getElementById("scale-p");
+            var insetCard = document.getElementById("inset-card");
+            var insetPlot = document.getElementById("inset-plot");
+            var insetDesc = document.getElementById("inset-desc");
             var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-step]"));
 
             function svgEl(name, attrs) {
@@ -554,14 +571,54 @@
             var plotG = svgEl("g", { "clip-path": "url(#plot-clip)" });
             var scoreLine = svgEl("line", { "stroke-width": "2.5" });
             var curve = svgEl("path", { fill: "none", "stroke-width": "2.5" });
-            var halfLine = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "4 3", stroke: "#000000" });
-            var halfDot = svgEl("circle", { r: "5", fill: "#ffffff", "stroke-width": "2.5" });
-            halfLine.style.pointerEvents = "none";
-            halfDot.style.pointerEvents = "none";
             plotG.appendChild(scoreLine);
             plotG.appendChild(curve);
-            plotG.appendChild(halfLine);
-            plotG.appendChild(halfDot);
+            var insetClip = svgEl("clipPath", { id: "inset-clip" });
+            var insetClipRect = svgEl("rect", {
+                x: ISVG.l, y: ISVG.t,
+                width: ISVG.w - ISVG.l - ISVG.r,
+                height: ISVG.h - ISVG.t - ISVG.b
+            });
+            insetClip.appendChild(insetClipRect);
+            var insetDefs = svgEl("defs", {});
+            insetDefs.appendChild(insetClip);
+            insetPlot.appendChild(insetDefs);
+            var insetBand = svgEl("rect", { fill: "#e6e6e6" });
+            var insetAxis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1" });
+            var insetCurve = svgEl("path", { fill: "none", "stroke-width": "2", "clip-path": "url(#inset-clip)" });
+            var insetHalf = svgEl("line", { "stroke-width": "1.25", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var insetDot = svgEl("circle", { r: "3.5", fill: "#ffffff", "stroke-width": "2" });
+            insetHalf.style.pointerEvents = "none";
+            insetDot.style.pointerEvents = "none";
+            insetPlot.appendChild(insetBand);
+            insetPlot.appendChild(insetAxis);
+            insetPlot.appendChild(insetCurve);
+            insetPlot.appendChild(insetHalf);
+            insetPlot.appendChild(insetDot);
+            var insetTicks = svgEl("g", {});
+            insetPlot.appendChild(insetTicks);
+            [-10, 0, 6, 18].forEach(function (v) {
+                var tx = svgEl("text", {
+                    x: ix(v), y: ISVG.h - 4,
+                    "text-anchor": "middle",
+                    "font-size": "8",
+                    "font-family": "Arial, Helvetica, sans-serif",
+                    fill: "#000000"
+                });
+                tx.textContent = fmt(v, 0);
+                insetTicks.appendChild(tx);
+            });
+            [0, 1].forEach(function (v) {
+                var ty = svgEl("text", {
+                    x: ISVG.l - 3, y: iy(v) + 3,
+                    "text-anchor": "end",
+                    "font-size": "8",
+                    "font-family": "Arial, Helvetica, sans-serif",
+                    fill: "#000000"
+                });
+                ty.textContent = String(v);
+                insetTicks.appendChild(ty);
+            });
             function trackHover(i, event) {
                 if (event.pointerType && event.pointerType !== "mouse") return;
                 state.hover = i;
@@ -675,7 +732,13 @@
             });
 
             function xPix(hours) {
-                return BOX.l + (hours - X_LO) / (X_HI - X_LO) * (VB.w - BOX.l - BOX.r);
+                return BOX.l + (hours / 6) * (VB.w - BOX.l - BOX.r);
+            }
+            function ix(hours) {
+                return ISVG.l + (hours - IN_LO) / (IN_HI - IN_LO) * (ISVG.w - ISVG.l - ISVG.r);
+            }
+            function iy(p) {
+                return ISVG.t + (1 - p) * (ISVG.h - ISVG.t - ISVG.b);
             }
             function yPix(v, lim) {
                 var t = (v - lim.lo) / (lim.hi - lim.lo);
@@ -816,6 +879,44 @@
                 return live;
             }
 
+            function drawInset(show) {
+                insetCard.hidden = !show;
+                if (!show) return;
+                var y0 = iy(0);
+                var y1 = iy(1);
+                insetBand.setAttribute("x", ix(0));
+                insetBand.setAttribute("y", y1);
+                insetBand.setAttribute("width", Math.max(0, ix(6) - ix(0)));
+                insetBand.setAttribute("height", Math.max(0, y0 - y1));
+                insetAxis.setAttribute("d", "M" + ISVG.l + " " + y0 + "H" + (ISVG.w - ISVG.r) + "M" + ISVG.l + " " + y1 + "V" + y0);
+                var path = "";
+                for (var k = 0; k <= 96; k++) {
+                    var hours = IN_LO + (IN_HI - IN_LO) * k / 96;
+                    var pz = Phi(state.b0 + state.b1 * hours);
+                    path += (k ? "L" : "M") + ix(hours).toFixed(1) + " " + iy(pz).toFixed(1);
+                }
+                insetCurve.setAttribute("d", path);
+                insetCurve.setAttribute("stroke", ink.curve);
+                var halfX = null;
+                if (Math.abs(state.b1) > 0.02) {
+                    var xh = -state.b0 / state.b1;
+                    if (xh >= IN_LO && xh <= IN_HI) halfX = xh;
+                }
+                insetHalf.style.display = halfX == null ? "none" : "";
+                insetDot.style.display = halfX == null ? "none" : "";
+                if (halfX != null) {
+                    var hx = ix(halfX);
+                    insetHalf.setAttribute("x1", hx);
+                    insetHalf.setAttribute("x2", hx);
+                    insetHalf.setAttribute("y1", iy(0.5));
+                    insetHalf.setAttribute("y2", y0);
+                    insetDot.setAttribute("cx", hx);
+                    insetDot.setAttribute("cy", iy(0.5));
+                    insetDot.setAttribute("stroke", ink.curve);
+                }
+                insetDesc.textContent = "Full S-curve of P(pass) from −10 to 18 study hours. The shaded band is 0 to 6 hours. A marker shows where the curve crosses 0.5.";
+            }
+
             function paint(now) {
                 now = now || performance.now();
                 var fit = model(state.b0, state.b1, OVERLAP);
@@ -864,8 +965,8 @@
                 yTitle.setAttribute("x", "0");
                 yTitle.setAttribute("y", "0");
                 yTitle.setAttribute("transform", "translate(15," + (BOX.t + innerH / 2) + ") rotate(-90)");
-                fillTicks(xTicks, [-4, -2, 0, 2, 4, 6, 8, 10], function (v) {
-                    return { x: xPix(v), y: yBase, label: fmt(v, 0), anchor: "middle", dx: 0, dy: 16, axis: "x" };
+                fillTicks(xTicks, [0, 1, 2, 3, 4, 5, 6], function (v) {
+                    return { x: xPix(v), y: yBase, label: String(v), anchor: "middle", dx: 0, dy: 16, axis: "x" };
                 });
                 var yTickVals = lim.show === "score" ? [-1, 0, 1] : [0, 0.5, 1];
                 fillTicks(yTicks, yTickVals, function (v) {
@@ -873,15 +974,15 @@
                 });
 
                 scoreLine.setAttribute("stroke", ink.score);
-                scoreLine.setAttribute("x1", xPix(X_LO));
-                scoreLine.setAttribute("x2", xPix(X_HI));
-                scoreLine.setAttribute("y1", yPix(state.b0 + state.b1 * X_LO, lim));
-                scoreLine.setAttribute("y2", yPix(state.b0 + state.b1 * X_HI, lim));
+                scoreLine.setAttribute("x1", xPix(0));
+                scoreLine.setAttribute("x2", xPix(6));
+                scoreLine.setAttribute("y1", yPix(state.b0, lim));
+                scoreLine.setAttribute("y2", yPix(state.b0 + 6 * state.b1, lim));
                 scoreLine.style.display = onScore ? "" : "none";
 
                 var d = "";
-                for (var k = 0; k <= 160; k++) {
-                    var hours = X_LO + (X_HI - X_LO) * k / 160;
+                for (var k = 0; k <= 120; k++) {
+                    var hours = 6 * k / 120;
                     var pz = Phi(state.b0 + state.b1 * hours);
                     d += (k ? "L" : "M") + xPix(hours).toFixed(1) + " " + yPix(pz, lim).toFixed(1);
                 }
@@ -896,23 +997,7 @@
                     curve.style.strokeDasharray = "";
                     curve.style.strokeDashoffset = "";
                 }
-                var halfX = null;
-                if (graphProb && Math.abs(state.b1) > 0.02) {
-                    var xh = -state.b0 / state.b1;
-                    if (xh >= X_LO && xh <= X_HI) halfX = xh;
-                }
-                halfLine.style.display = halfX == null ? "none" : "";
-                halfDot.style.display = halfX == null ? "none" : "";
-                if (halfX != null) {
-                    var hx = xPix(halfX);
-                    halfLine.setAttribute("x1", hx);
-                    halfLine.setAttribute("x2", hx);
-                    halfLine.setAttribute("y1", yPix(0.5, lim));
-                    halfLine.setAttribute("y2", yBase);
-                    halfDot.setAttribute("cx", hx);
-                    halfDot.setAttribute("cy", yPix(0.5, lim));
-                    halfDot.setAttribute("stroke", ink.curve);
-                }
+                drawInset(graphProb);
 
                 fit.rows.forEach(function (row, i) {
                     var e = 1;
@@ -933,7 +1018,7 @@
                     labels[i].setAttribute("x", cx);
                     labels[i].setAttribute("y", row.y ? cy + 20 : cy - 16);
                     labels[i].setAttribute("opacity", String(e));
-                    var showMark = graphProb && (curveT >= (row.x - X_LO) / (X_HI - X_LO) || curveT === 1);
+                    var showMark = graphProb && (curveT >= row.x / 6 || curveT === 1);
                     marks[i].style.display = showMark ? "" : "none";
                     markHits[i].style.display = showMark ? "" : "none";
                     marks[i].setAttribute("cx", cx);
@@ -966,7 +1051,7 @@
                 });
 
                 scatterDesc.textContent = "Study hours against fail at 0 and pass at 1. " +
-                    (graphProb ? "The curve is P(pass). A marker shows where the curve crosses 0.5." : "The straight line is the score.");
+                    (graphProb ? "The curve is P(pass)." : "The straight line is the score.");
 
                 var row = fit.rows[active];
                 predictTitle.textContent = "Individual prediction · " + row.name;
