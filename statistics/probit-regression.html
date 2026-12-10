@@ -230,7 +230,7 @@
         <div class="flow">
             <header class="page-head demo-header">
                 <h1>Probit Regression</h1>
-                <p class="lede" data-teach="detail">A pass or a fail is not a straight line in study hours, because that line can fall below 0 or rise above 1. Probit means probability unit. The probit function is the inverse of the standard normal CDF, so it turns a probability into a z-score, and that inverse is the link function in probit regression. This page fits a probit to four students: a linear score, the standard normal curve that turns the score into a probability, and the weights that make the four results most likely.</p>
+                <p class="lede" data-teach="detail">When the outcome variable is binary, standard linear regression is unsuitable because its predicted values can fall outside the valid probability range of 0 to 1. Probit (probability unit) regression extends linear regression to model the probability of an event by applying a link function—specifically, the inverse of the standard normal cumulative distribution function (CDF)—which maps the bounded probability to a continuous, unbounded linear scale.</p>
                 <p class="note" data-teach="detail"><a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> fits a probit to yes and no, with the slope fixed by sensitivity. Here the outcome is pass or fail, and both weights are estimated.</p>
             </header>
 
