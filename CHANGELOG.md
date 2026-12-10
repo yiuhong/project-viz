@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Probit Regression (`statistics/probit-regression.html`) says in the Learn intro that probit means probability unit, that the probit function is the inverse of the standard normal CDF, and that this inverse is the link function. On Optimization and Separation, the weights panel is a wide row under the graph and the formula. The citation version is unchanged.
+- Probit Regression (`statistics/probit-regression.html`) says in the Learn intro that probit means probability unit, that the probit function is the inverse of the standard normal CDF, and that this inverse is the link function. The bell and the formula share one Individual prediction panel. The how-to sits above the graph. Likelihood, Optimization, and Separation put their controls in a wide row under that panel. The citation version is unchanged.
 
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) keeps “Condition 1” on one line in the comparison, reserves the slider row when it is hidden, and groups the parameter table by signal detection theory and probit regression. The citation version is unchanged.
 

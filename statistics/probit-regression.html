@@ -44,15 +44,16 @@
             grid-template-columns: minmax(0, 1fr) minmax(17rem, 21.5rem);
             grid-template-areas: "plot side" "table table";
             gap: 16px;
-            align-items: start;
+            align-items: stretch;
         }
         .plot-card { grid-area: plot; min-width: 0; padding: 8px 8px 10px; }
         .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
         .side-figures { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
         .table-card { grid-area: table; min-width: 0; padding: 12px 14px 14px; }
+        .lead-band { display: flex; flex-direction: column; gap: 4px; }
+        .lead-band .howto { font-size: 0.98rem; }
         .workspace.is-landscape {
             grid-template-areas: "plot side" "controls controls" "table table";
-            align-items: stretch;
         }
         .workspace.is-landscape .side { display: contents; }
         .workspace.is-landscape .side-figures {
@@ -60,7 +61,7 @@
             align-self: stretch;
             height: 100%;
         }
-        .workspace.is-landscape .formula-card { flex: 1 1 auto; }
+        .workspace.is-landscape .predict-card { flex: 1 1 auto; }
         .workspace.is-landscape .controls {
             grid-area: controls;
             display: grid;
@@ -68,6 +69,13 @@
             gap: 12px 20px;
             align-items: start;
         }
+        .workspace.is-landscape #nav-block { align-self: end; }
+        .workspace.is-landscape.is-like .controls {
+            grid-template-columns: minmax(0, 36rem) auto;
+            align-items: center;
+        }
+        .workspace.is-like #nav-block { justify-self: end; align-self: center; }
+        .workspace.is-like .nav-row .demo-btn { flex: 0 0 auto; min-width: 6.5rem; }
         .pad { padding: 12px 14px; }
         .plot-card svg, .bell-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
         .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 4px 0; padding: 0; list-style: none; font-size: 0.82rem; }
@@ -79,12 +87,13 @@
         .key-score { border-top-color: var(--viz-group-c); }
         .key-curve { border-top-color: var(--viz-explained); }
         .key-bar { border-top-color: var(--viz-reference); border-top-style: dashed; }
-        .bell-card { padding: 10px 12px 8px; }
-        .bell-cap { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 4px; font-size: 0.82rem; font-weight: bold; }
-        .bell-cap span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+        .predict-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; min-width: 0; }
+        .predict-card .block-title { margin: 0; }
+        .bell-card { margin: 0; }
+        .bell-cap { margin: 0 0 4px; font-size: 0.82rem; font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
+        .controls.is-compact { padding: 8px 10px; }
         .eq { margin: 0 0 6px; font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; }
         .eq:last-child { margin-bottom: 0; }
-        .who { margin: 0 0 4px; font-size: 0.82rem; font-weight: bold; }
         .controls { display: flex; flex-direction: column; gap: 12px; }
         .block { display: flex; flex-direction: column; gap: 8px; }
         .control-label { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 0.78rem; font-weight: bold; }
@@ -160,7 +169,8 @@
             }
             .workspace.is-landscape .side { display: flex; }
             .workspace.is-landscape .side-figures { height: auto; }
-            .workspace.is-landscape .formula-card { flex: 0 1 auto; }
+            .workspace.is-landscape .predict-card { flex: 0 1 auto; }
+            .side { height: auto; }
             .workspace.is-landscape .controls {
                 display: flex;
                 flex-direction: column;
@@ -211,7 +221,10 @@
                 <button type="button" class="demo-tab" role="tab" id="tab-sep" data-step="5" aria-selected="false" aria-controls="stage" tabindex="-1">Separation</button>
             </div>
 
-            <p class="stage-note" id="stage-note" data-teach="detail"></p>
+            <div class="lead-band">
+                <p class="stage-note" id="stage-note" data-teach="detail"></p>
+                <p class="howto" id="howto" data-teach="essential"></p>
+            </div>
 
             <div class="workspace" id="stage" role="tabpanel" aria-labelledby="tab-setup">
                 <figure class="demo-card plot-card" data-teach="essential">
@@ -230,24 +243,22 @@
 
                 <div class="side">
                     <div class="side-figures">
-                    <figure class="demo-card bell-card" id="bell-card" hidden data-teach="essential">
-                        <figcaption class="bell-cap">
-                            <span id="bell-who">Alex</span>
-                            <span id="bell-read"></span>
-                        </figcaption>
-                        <svg id="bell-plot" viewBox="0 0 300 176" role="img" aria-labelledby="bell-title bell-desc">
-                            <title id="bell-title">Standard normal curve</title>
-                            <desc id="bell-desc"></desc>
-                        </svg>
-                    </figure>
-
-                    <div class="demo-card pad formula-card" data-teach="essential">
-                        <p class="who" id="who" hidden></p>
-                        <p class="eq" id="eq-main"></p>
-                        <p class="eq" id="eq-plug" hidden></p>
-                        <p class="eq" id="eq-phi" hidden></p>
-                        <p class="eq" id="eq-match" hidden></p>
-                    </div>
+                    <section class="demo-card predict-card" id="predict-card" data-teach="essential" aria-labelledby="predict-title">
+                        <h2 class="block-title" id="predict-title">Individual prediction · Alex</h2>
+                        <figure class="bell-card" id="bell-card" hidden>
+                            <figcaption class="bell-cap" id="bell-read"></figcaption>
+                            <svg id="bell-plot" viewBox="0 0 300 176" role="img" aria-labelledby="bell-title bell-desc">
+                                <title id="bell-title">Standard normal curve</title>
+                                <desc id="bell-desc"></desc>
+                            </svg>
+                        </figure>
+                        <div class="formula-card">
+                            <p class="eq" id="eq-main"></p>
+                            <p class="eq" id="eq-plug" hidden></p>
+                            <p class="eq" id="eq-phi" hidden></p>
+                            <p class="eq" id="eq-match" hidden></p>
+                        </div>
+                    </section>
                     </div>
 
                     <div class="demo-card pad controls" id="controls-card" data-teach="essential">
@@ -291,7 +302,6 @@
                         </div>
 
                         <div class="block" id="nav-block">
-                            <p class="howto" id="howto" data-teach="essential"></p>
                             <div class="nav-row">
                                 <button type="button" class="demo-btn" id="btn-back" hidden>Back</button>
                                 <button type="button" class="demo-btn demo-btn-primary" id="btn-next">Next</button>
@@ -466,13 +476,13 @@
             var howto = document.getElementById("howto");
             var table = document.getElementById("fit-table");
             var rowBody = document.getElementById("rows");
-            var who = document.getElementById("who");
+            var predictTitle = document.getElementById("predict-title");
+            var controlsCard = document.getElementById("controls-card");
             var eqMain = document.getElementById("eq-main");
             var eqPlug = document.getElementById("eq-plug");
             var eqPhi = document.getElementById("eq-phi");
             var eqMatch = document.getElementById("eq-match");
             var bellCard = document.getElementById("bell-card");
-            var bellWho = document.getElementById("bell-who");
             var bellRead = document.getElementById("bell-read");
             var likeBlock = document.getElementById("like-block");
             var sliderBlock = document.getElementById("slider-block");
@@ -736,7 +746,9 @@
                 else if (n === 2) cols = "p";
                 else if (n >= 3) cols = "m";
                 table.setAttribute("data-cols", cols);
-                stage.classList.toggle("is-landscape", n >= 4);
+                stage.classList.toggle("is-landscape", n >= 3);
+                stage.classList.toggle("is-like", n === 3);
+                controlsCard.classList.toggle("is-compact", n < 3);
                 poke();
             }
 
@@ -966,8 +978,7 @@
                     (showP ? "The curve is P(pass)." : "The straight line is the score.");
 
                 var row = fit.rows[active];
-                who.hidden = state.step < 1;
-                who.textContent = row.name;
+                predictTitle.textContent = "Individual prediction · " + row.name;
                 setTex(eqMain, "z = \\beta_0 + \\beta_1 X");
                 eqPlug.hidden = state.step < 1;
                 if (state.step >= 1) {
@@ -981,7 +992,6 @@
                 if (state.step >= 3 && !row.y) setTex(eqMatch, "1 - \\Phi(z) = " + row.match.toFixed(3));
 
                 if (state.step >= 2) {
-                    bellWho.textContent = row.name;
                     bellRead.textContent = "z = " + fmt(row.z, 2) + ", P(pass) = " + fmt(row.p, 3);
                     bellDesc.textContent = "Area to the left of z = " + fmt(row.z, 2) + " is P(pass) = " + fmt(row.p, 3) + ".";
                     drawBell(row.z);
