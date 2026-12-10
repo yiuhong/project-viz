@@ -525,9 +525,9 @@
             },
             {
               "href": "statistics/regression-data-to-matrices.html",
-              "title": "From Raw Data to Matrices",
+              "title": "Linear Regression in Matrix Form",
               "description": "Three students' hours and scores, stacked into the vector y and the design matrix X. The normal equation gives the best-fit coefficients, and the covariance and correlation matrices give the same slope.",
-              "keywords": "From raw data to matrices OLS design matrix X target vector y normal equation beta hat covariance correlation slope intercept residuals hours studied exam scores",
+              "keywords": "Linear regression in matrix form OLS design matrix X target vector y normal equation beta hat covariance correlation slope intercept residuals hours studied exam scores",
               "tags": [
                 "Explorer"
               ]

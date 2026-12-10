@@ -6,16 +6,16 @@
 <link rel="stylesheet" href="../assets/teach.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>From Raw Data to Matrices</title>
+<title>Linear Regression in Matrix Form</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/regression-data-to-matrices.html">
     <meta name="description" content="Three students’ hours and scores, stacked into the vector y and the design matrix X. The normal equation gives the best-fit coefficients, and the covariance and correlation matrices give the same slope.">
-    <meta property="og:title" content="From Raw Data to Matrices">
+    <meta property="og:title" content="Linear Regression in Matrix Form">
     <meta property="og:description" content="Three students’ hours and scores, stacked into the vector y and the design matrix X. The normal equation gives the best-fit coefficients, and the covariance and correlation matrices give the same slope.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/regression-data-to-matrices.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="From Raw Data to Matrices">
+    <meta name="twitter:title" content="Linear Regression in Matrix Form">
     <meta name="twitter:description" content="Three students’ hours and scores, stacked into the vector y and the design matrix X. The normal equation gives the best-fit coefficients, and the covariance and correlation matrices give the same slope.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/regression-data-to-matrices.html">
     <!-- /site-share -->
@@ -25,623 +25,940 @@
 <script src="../assets/stats-viz-theme.js"></script>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
 <style>
-  :root {
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --ink: #0f172a;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --line-strong: #cbd5e1;
-    /* Teaching colours from assets/stats-viz-theme.css.
-       x is the sample. Outcome y and the student dots are explained,
-       the same green as the partitioning page’s dots. The line is the
-       highlight amber; its text uses the text-safe group-C amber.
-       Residuals use the residual rose. */
-    --x: var(--viz-sample);
-    --x-soft: var(--viz-group-a-soft);
-    --x-mid: var(--viz-group-a-line);
-    --y: var(--viz-explained);
-    --y-soft: var(--viz-explained-soft);
-    --y-mid: var(--viz-explained-line);
-    --b: var(--viz-highlight);
-    --b-ink: var(--viz-group-c);
-    --b-soft: var(--viz-group-c-soft);
-    --b-mid: var(--viz-group-c-line);
-    --e: var(--viz-residual);
-    --e-soft: var(--viz-residual-soft);
-    --e-mid: var(--viz-residual-line);
-    --t: 0.25s ease;
-    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  body.demo-page {
+    margin: 0;
+    line-height: 1.45;
+    overflow-x: clip;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font);
-    font-size: 15px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-  button { font-family: inherit; }
 
-  /* ---------- Header ---------- */
-  .demo-topbar {
-    max-width: 1320px; margin-left: auto; margin-right: auto;
-    padding: 16px 24px 0;
+  .page {
+    box-sizing: border-box;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 16px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
-  .top {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
-    max-width: 1320px; margin: 0 auto; padding: 22px 24px 6px;
-  }
-  .top h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; line-height: 1.2; }
-  .top .subtitle { margin: 6px 0 0; color: #475569; max-width: 760px; }
-  .btn {
-    border: 1px solid var(--line-strong); background: #fff; color: var(--ink);
-    border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600;
-    cursor: pointer; transition: background var(--t), border-color var(--t), color var(--t), transform var(--t);
-    white-space: nowrap;
-  }
-  .btn:hover { background: #0f172a; border-color: #0f172a; color: #fff; }
-  .btn:active { transform: translateY(1px); }
-  .btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-  .btn.primary { background: var(--x); border-color: var(--x); color: #fff; }
-  .btn.primary:hover { background: color-mix(in srgb, var(--viz-sample) 82%, #000000); border-color: color-mix(in srgb, var(--viz-sample) 82%, #000000); }
 
-  .legend { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1320px; margin: 8px auto 0; padding: 0 24px; }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;
-    border-radius: 999px; padding: 3px 10px 3px 8px; border: 1px solid transparent;
-  }
-  .badge .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-  .badge.cx { color: var(--x); background: var(--x-soft); border-color: var(--x-mid); }
-  .badge.cy { color: var(--y); background: var(--y-soft); border-color: var(--y-mid); }
-  .badge.cb { color: var(--b-ink); background: var(--b-soft); border-color: var(--b-mid); }
-  .badge.cb .dot { background: var(--b); }
-  .badge.ce { color: var(--e); background: var(--e-soft); border-color: var(--e-mid); }
+  .page *,
+  .page *::before,
+  .page *::after { box-sizing: border-box; }
 
-  /* ---------- Layout ---------- */
-  .layout {
-    max-width: 1320px; margin: 0 auto; padding: 16px 24px 32px;
-    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start;
-  }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  }
-  .left { padding: 16px 16px 18px; position: sticky; top: 16px; }
-  .right { padding: 14px 18px 18px; min-width: 0; }
-  .panel-title { margin: 0 0 2px; font-size: 16px; font-weight: 700; }
-  .panel-note { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+  .page > .demo-topbar { margin: 0; }
 
-  /* ---------- Scatter plot ---------- */
-  .plot-wrap { position: relative; }
-  svg.plot { display: block; width: 100%; height: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  svg.plot text { font-family: var(--font); }
-  .pt-hit { cursor: ns-resize; touch-action: none; }
-  .pt { cursor: ns-resize; touch-action: none; transition: r var(--t); }
-  .pt-group.dragging .pt, .pt-group:hover .pt { r: 9px; }
-  .pt-group:focus { outline: none; }
-  .pt-group:focus-visible .focus-ring { opacity: 1; }
-  .focus-ring { opacity: 0; }
+  .page .demo-tablist { margin: 0; }
 
-  .pill-row { display: flex; justify-content: center; margin: 10px 0 4px; }
-  .eq-pill {
-    display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
-    border: 1.5px solid var(--b-mid); background: var(--b-soft); color: var(--b-ink);
-    border-radius: 999px; padding: 6px 18px; font-size: 18px; font-weight: 600;
+  .demo-header h1 {
+    font-size: 1.55rem;
+    line-height: 1.25;
   }
-  .eq-pill .tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--b-ink); }
 
-  /* ---------- Sliders ---------- */
-  .sliders { margin-top: 10px; display: grid; gap: 8px; }
-  .srow { display: grid; grid-template-columns: 150px 1fr 62px; align-items: center; gap: 10px; }
-  .srow label { font-size: 14px; font-weight: 600; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
-  .srow label .sy { font-weight: 600; font-size: 13px; }
-  .srow label .xh { color: var(--x); font-weight: 600; font-size: 12.5px; }
-  .srow output {
-    text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--y);
-    background: var(--y-soft); border: 1px solid var(--y-mid); border-radius: 8px; padding: 2px 8px;
+  .demo-header p {
+    font-size: 0.98rem;
+    line-height: 1.45;
   }
-  input[type=range] {
-    -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0; cursor: pointer;
-  }
-  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: #e2e8f0; }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
-    background: #fff; border: 3px solid var(--y); margin-top: -8px; box-shadow: 0 1px 3px rgba(15,23,42,.2);
-    transition: transform var(--t), box-shadow var(--t);
-  }
-  input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.08); }
-  input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: #e2e8f0; }
-  input[type=range]::-moz-range-thumb {
-    width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--y);
-  }
-  input[type=range]:focus-visible { outline: 3px solid var(--y-mid); outline-offset: 2px; border-radius: 8px; }
-  .drag-hint { margin: 10px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
 
-  /* ---------- Tabs ---------- */
-  .tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
-    background: #f1f5f9; border: 1px solid var(--line); border-radius: 12px;
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 36rem) minmax(20rem, 1fr);
+    gap: 16px;
+    align-items: start;
   }
-  .tab {
-    border: 1px solid transparent; background: transparent; border-radius: 9px; padding: 9px 10px;
-    font-size: 14.5px; font-weight: 600; color: #475569; cursor: pointer;
-    transition: background var(--t), color var(--t), border-color var(--t), box-shadow var(--t);
+
+  .plot-card,
+  .controls { margin: 0; padding: 12px 14px 14px; min-width: 0; }
+
+  .plot-card svg.plot {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: pan-y;
+    user-select: none;
+    background: #ffffff;
   }
-  .tab:hover { background: #fff; color: var(--ink); }
-  .tab[aria-selected="true"], .tab[aria-selected="true"]:hover {
-    background: #0f172a; color: #fff; border-color: #0f172a; box-shadow: 0 1px 2px rgba(15,23,42,.15);
+
+  .plot-card h2,
+  .controls h2,
+  .demo-card h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    line-height: 1.3;
   }
-  .tab:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-  .tabpanel { padding-top: 14px; animation: fadeIn .25s ease; }
-  .tabpanel[hidden] { display: none; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
-  .lead { margin: 0 0 12px; color: #334155; }
+  .howto { margin: 0; font-size: 0.95rem; }
 
-  /* ---------- Section cards inside right ---------- */
-  .sub {
-    border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 14px; background: #fff;
+  .fit-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.35rem 0.45rem;
+    margin: 8px 0 0;
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
   }
-  .sub h3 { margin: 0 0 4px; font-size: 15px; }
-  .sub .note { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
-  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
-  /* ---------- Tables ---------- */
-  table.data { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
-  table.data th, table.data td { padding: 7px 10px; text-align: center; border-bottom: 1px solid var(--line); }
-  table.data th { font-size: 13px; color: #475569; font-weight: 600; background: #f8fafc; }
-  table.data th:first-child { border-top-left-radius: 8px; }
-  table.data th:last-child { border-top-right-radius: 8px; }
-  table.data td.stu { text-align: left; font-weight: 600; color: #334155; }
-  table.data td.num { font-weight: 700; }
-  .cx { color: var(--x); }
-  .cy { color: var(--y); }
-  .cb { color: var(--b-ink); }
-  .ce { color: var(--e); }
-  td.bg-x, th.bg-x { background: var(--x-soft) !important; }
-  td.bg-y, th.bg-y { background: var(--y-soft) !important; }
+  .fit-tag {
+    font-size: 0.72rem;
+    font-weight: bold;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
 
-  .stack-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  .table-card { display: grid; grid-template-columns: minmax(240px, 380px) minmax(0, 1fr); gap: 6px 18px; align-items: center; }
-  .table-card .tbl-head { grid-column: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-  .table-card table { grid-column: 1; }
-  .table-card .tbl-side { grid-column: 2; grid-row: 1 / span 2; font-size: 13.5px; color: #475569; border-left: 3px solid var(--x-mid); padding-left: 12px; }
-  .table-card { position: relative; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.82rem;
+  }
 
-  /* ---------- Math typography ---------- */
-  .math { font-family: "Cambria Math", Cambria, "STIX Two Math", "Times New Roman", Times, serif; font-style: italic; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+
+  .swatch {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .swatch.line {
+    width: 18px;
+    height: 0;
+    border-radius: 0;
+    border-top: 3px solid var(--viz-highlight);
+    background: transparent;
+  }
+
+  .swatch.x { background: var(--viz-sample); }
+  .swatch.y { background: var(--viz-explained); }
+  .swatch.e { background: var(--viz-residual); }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sliders { display: flex; flex-direction: column; gap: 8px; }
+
+  .srow {
+    display: grid;
+    grid-template-columns: minmax(7.2rem, 9.4rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .srow label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.92rem;
+    font-weight: bold;
+    line-height: 1.25;
+  }
+
+  .srow label .xh { font-weight: 600; font-size: 0.78rem; }
+
+  .srow input[type="range"] { width: 100%; margin: 0; }
+
+  .score {
+    min-width: 3.1rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .table-block { display: flex; flex-direction: column; gap: 8px; }
+
+  .table-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .table-head h2 { margin: 0; }
+
+  table.data {
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.data th,
+  table.data td {
+    padding: 6px 8px;
+    text-align: center;
+    border-bottom: 1px solid #000000;
+  }
+
+  table.data th {
+    font-size: 0.78rem;
+    font-weight: bold;
+    background: #f6f6f6;
+  }
+
+  table.data td.stu { text-align: left; font-weight: bold; }
+  table.data td.num { font-weight: bold; }
+
+  .tabpanel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tabpanel[hidden] { display: none !important; }
+
+  .eq-card,
+  .normal-card,
+  .cov-card,
+  .same-card {
+    margin: 0;
+    padding: 12px 14px 14px;
+    min-width: 0;
+  }
+
+  .eq-kicker {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: bold;
+  }
+
+  .stack-kicker { margin-top: 16px; }
+
+  .scalar-symbol {
+    margin: 4px 0 0;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .scalar-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.05rem;
+  }
+
+  .scalar-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+    margin: 0;
+  }
+
+  .who { font-weight: bold; }
+
+  .ones-note {
+    margin: 10px 0 0;
+    font-size: 0.92rem;
+  }
+
+  .math {
+    font-family: "Cambria Math", Cambria, "STIX Two Math", "Times New Roman", Times, serif;
+    font-style: italic;
+  }
+
   .up { font-style: normal; }
-  sub, sup { font-size: 0.72em; line-height: 0; }
-  .acc { position: relative; display: inline-block; padding: 0 0.03em; }
-  .acc > .mk { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% - 0.06em); width: 0.56em; height: 0.22em; pointer-events: none; }
-  .acc > .mk.hat { background: currentColor; clip-path: polygon(0 100%, 42% 0, 58% 0, 100% 100%, 80% 100%, 50% 32%, 20% 100%); }
-  .acc > .mk.bar { border-top: 1.6px solid currentColor; height: 0; bottom: calc(100% + 0.02em); width: 0.8em; }
-  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.2em; line-height: 1.2; }
-  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 0.3em 1px; }
-  .frac .den { padding: 1px 0.3em 0; }
 
-  /* ---------- Matrices ---------- */
-  .mateq-scroll { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
-  .stack-grid > *, .table-card > * { min-width: 0; }
+  sub, sup { font-size: 0.72em; line-height: 0; }
+
+  .acc { position: relative; display: inline-block; padding: 0 0.03em; }
+  .acc > .mk {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(100% - 0.06em);
+    width: 0.56em;
+    height: 0.22em;
+    pointer-events: none;
+  }
+  .acc > .mk.hat {
+    background: currentColor;
+    clip-path: polygon(0 100%, 42% 0, 58% 0, 100% 100%, 80% 100%, 50% 32%, 20% 100%);
+  }
+  .acc > .mk.bar {
+    border-top: 1.6px solid currentColor;
+    height: 0;
+    bottom: calc(100% + 0.02em);
+    width: 0.8em;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 0.15em;
+    line-height: 1.15;
+  }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 0.28em 1px; }
+  .frac .den { padding: 1px 0.28em 0; }
+
+  .cx { color: var(--viz-sample); }
+  .cy { color: var(--viz-explained); }
+  .cb { color: var(--viz-group-c); }
+  .ce { color: var(--viz-residual); }
+
+  td.bg-x, th.bg-x { background: var(--viz-group-a-soft); }
+  td.bg-y, th.bg-y { background: var(--viz-explained-soft); }
+
+  .formula {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem 0.4rem;
+    margin: 0 0 12px;
+    font-size: 1.35rem;
+  }
+
+  .normal-stack { display: flex; flex-direction: column; gap: 14px; }
+
+  .chain-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 10px;
+  }
+
+  .row-kicker {
+    flex: 0 0 100%;
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .mateq-scroll { overflow: hidden; max-width: 100%; }
   .mateq-fit { width: max-content; margin: 0 auto; transform-origin: top left; }
-  .mateq { display: flex; align-items: flex-start; justify-content: center; gap: 12px; flex-wrap: nowrap; padding: 10px 0 2px; }
-  .mateq > .op { align-self: flex-start; margin-top: 50px; }
+  .mateq {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    padding: 4px 0 2px;
+  }
+  .mateq > .mop { align-self: center; margin-top: 0; }
+
   .mwrap { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
   .mat { display: inline-flex; align-items: stretch; }
-  .brk { width: 9px; border: 2.2px solid #334155; flex: 0 0 auto; }
-  .brk.l { border-right: none; border-radius: 5px 0 0 5px; margin-right: 5px; }
-  .brk.r { border-left: none; border-radius: 0 5px 5px 0; margin-left: 5px; }
-  .mgrid { display: grid; gap: 5px; padding: 4px 0; }
-  .mgrid.c1 { grid-template-columns: minmax(64px, auto); }
-  .mgrid.c2 { grid-template-columns: repeat(2, minmax(62px, auto)); }
+  .brk { width: 8px; border: 2px solid #000000; flex: 0 0 auto; }
+  .brk.l { border-right: none; border-radius: 4px 0 0 4px; margin-right: 4px; }
+  .brk.r { border-left: none; border-radius: 0 4px 4px 0; margin-left: 4px; }
+  .mgrid { display: grid; gap: 4px; padding: 2px 0; }
+  .mgrid.c1 { grid-template-columns: minmax(3.4rem, auto); }
+  .mgrid.c2 { grid-template-columns: repeat(2, minmax(3.1rem, auto)); }
+  .mgrid.c3 { grid-template-columns: repeat(3, minmax(2.2rem, auto)); }
   .mcell {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 36px; padding: 3px 8px; border-radius: 8px; border: 1.5px solid transparent;
-    font-variant-numeric: tabular-nums; transition: background var(--t), border-color var(--t), box-shadow var(--t), opacity var(--t);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.98rem;
   }
-  .mcell .v { font-size: 17px; font-weight: 700; line-height: 1.2; }
-  .mcell .lbl { font-size: 12.5px; line-height: 1.2; margin-bottom: 1px; }
-  .mcell.x { background: var(--x-soft); border-color: var(--x-mid); color: var(--x); }
-  .mcell.y { background: var(--y-soft); border-color: var(--y-mid); color: var(--y); }
-  .mcell.b { background: var(--b-soft); border-color: var(--b-mid); color: var(--b-ink); }
-  .mcell.e { background: var(--e-soft); border-color: var(--e-mid); color: var(--e); }
-  .mcell.mix { background: #f8fafc; border-color: var(--line-strong); color: #334155; }
-  .mcell.sym { font-size: 18px; }
-  .op { font-size: 24px; font-weight: 500; color: #334155; padding: 0 2px; font-family: "Cambria Math", Cambria, "Times New Roman", serif; }
-  .mlabel { font-size: 14px; color: #334155; display: inline-flex; align-items: center; gap: 6px; }
-  .mlabel .dim { font-size: 11.5px; color: var(--muted); font-family: var(--font); font-style: normal; }
-  .mlabel .sym-name { font-size: 18px; font-weight: 700; }
+  .mcell .v { font-size: 1em; font-weight: 700; line-height: 1.2; }
+  .mcell .lbl { font-size: 0.72rem; font-weight: 700; line-height: 1.2; }
+  .mcell.x { background: var(--viz-group-a-soft); border-color: var(--viz-group-a-line); color: var(--viz-sample); }
+  .mcell.y { background: var(--viz-explained-soft); border-color: var(--viz-explained-line); color: var(--viz-explained); }
+  .mcell.b { background: var(--viz-group-c-soft); border-color: var(--viz-group-c-line); color: var(--viz-group-c); }
+  .mcell.e { background: var(--viz-residual-soft); border-color: var(--viz-residual-line); color: var(--viz-residual); }
+  .mcell.mix { background: #f6f6f6; border-color: #000000; color: #000000; }
 
-  .col-hi .mcell.ones { box-shadow: 0 0 0 3px color-mix(in srgb, var(--viz-sample) 28%, transparent); border-color: var(--x); }
+  .mop {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    font-size: 1.2rem;
+    line-height: 1.05;
+    text-align: center;
+  }
+  .mop small {
+    font-family: Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-size: 0.68rem;
+    font-weight: bold;
+  }
+
+  .mlabel {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.92rem;
+  }
+  .mlabel .dim {
+    font-family: Arial, Helvetica, sans-serif;
+    font-style: normal;
+    font-size: 0.72rem;
+    color: #000000;
+  }
+  .mlabel .sym-name { font-size: 1.05rem; font-weight: bold; }
+
+  .scaled { display: inline-flex; align-items: center; gap: 6px; }
+  .scale-factor { font-size: 1.05rem; }
+
+  .prod {
+    margin: 2px 0 0;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.02rem;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .round-note { margin: 8px 0 0; font-size: 0.92rem; text-align: center; }
+
+  .col-hi .mcell.ones { box-shadow: 0 0 0 3px color-mix(in srgb, var(--viz-sample) 28%, transparent); }
   .mcell.ones.pulse { animation: pulse 0.9s ease 2; }
   @keyframes pulse {
     0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--viz-sample) 0%, transparent); }
     50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--viz-sample) 25%, transparent); }
   }
 
-  .annot {
-    display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding: 9px 12px;
-    border-radius: 10px; background: var(--x-soft); border: 1px solid var(--x-mid); color: var(--viz-density); font-size: 13.5px;
-    transition: opacity var(--t);
+  .means {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 0 0 12px;
+    font-variant-numeric: tabular-nums;
   }
-  .annot .k { font-weight: 700; white-space: nowrap; }
 
-  /* ---------- Normal equation ---------- */
-  .normal { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
-  .normal .formula { font-size: 20px; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .result-tag { font-size: 13px; color: var(--muted); }
-  .sym-inline { font-weight: 700; font-size: 19px; }
+  .cov-card .demo-chip-group { width: min(100%, 36rem); }
 
-  /* ---------- Tab B ---------- */
-  .tb-grid { display: grid; grid-template-columns: minmax(220px, 1fr) auto minmax(250px, 1.1fr); gap: 14px; align-items: center; }
-  .flow-arrow { font-size: 26px; color: #94a3b8; text-align: center; }
-  .flow-arrow small { display: block; font-size: 11.5px; color: var(--muted); }
-  .means { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
-  .chip {
-    display: inline-flex; align-items: baseline; gap: 6px; border-radius: 999px; padding: 3px 12px; font-size: 14px;
-    border: 1px solid var(--line-strong); background: #f8fafc; font-variant-numeric: tabular-nums;
+  .tb-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    justify-items: center;
+    margin-top: 12px;
   }
-  .chip.x { border-color: var(--x-mid); background: var(--x-soft); }
-  .chip.y { border-color: var(--y-mid); background: var(--y-soft); }
-  .chip b { font-weight: 700; }
 
-  .seg {
-    position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; margin: 0 auto 14px;
-    width: min(100%, 460px); background: #f1f5f9; border: 1px solid var(--line); border-radius: 999px;
-  }
-  .seg .thumb {
-    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
-    background: #0f172a; transition: transform var(--t);
-  }
-  .seg[data-mode="R"] .thumb { transform: translateX(100%); }
-  .seg button {
-    position: relative; z-index: 1; border: none; background: transparent; border-radius: 999px; padding: 7px 10px;
-    font-size: 14px; font-weight: 600; color: #475569; cursor: pointer; transition: color var(--t);
-  }
-  .seg button.on { color: #fff; }
-  .seg button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
-  .divisor-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+  .flow-arrow { text-align: center; font-size: 1.4rem; }
+  .flow-arrow small { display: block; font-size: 0.72rem; font-weight: bold; }
 
-  .callout {
-    margin-top: 14px; border: 1.5px solid var(--b-mid); background: var(--b-soft); border-radius: 14px; padding: 14px 16px;
+  .divisor-note { margin: 10px 0 0; font-size: 0.92rem; }
+
+  .proof {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 12px;
   }
-  .callout h3 { margin: 0 0 8px; font-size: 15px; color: var(--b-ink); }
-  .proof { display: flex; align-items: stretch; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
   .proof-box {
-    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; text-align: center;
-    display: flex; flex-direction: column; justify-content: center; min-width: 170px;
+    flex: 1 1 16rem;
+    max-width: 100%;
+    border: 1px solid #000000;
+    border-radius: 4px;
+    background: #ffffff;
+    padding: 10px 12px;
+    text-align: center;
   }
-  .proof-box .src { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
-  .proof-box .calc { font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
-  .proof-eq { display: flex; align-items: center; font-size: 26px; color: var(--viz-significant); font-weight: 700; }
-  .same { margin: 10px 0 0; text-align: center; font-size: 14px; color: #334155; }
-  .same .ok { color: var(--viz-significant); font-weight: 700; }
 
-  /* ---------- Tooltips ---------- */
-  .tip {
-    border-bottom: 1.5px dotted currentColor; cursor: help; border-radius: 3px;
-    transition: background var(--t);
+  .proof-box .src {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.72rem;
+    font-weight: bold;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
-  .tip:hover, .tip:focus-visible, .tip.open { background: rgba(15, 23, 42, 0.07); }
-  .tip:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+  .proof-box .calc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 1.05rem;
+  }
+
+  .proof-eq {
+    display: flex;
+    align-items: center;
+    font-size: 1.4rem;
+    font-weight: bold;
+  }
+
+  .same { margin: 10px 0 0; text-align: center; }
+  .same .ok { color: var(--viz-significant); font-weight: bold; }
+
+  .pt-hit { cursor: ns-resize; touch-action: none; }
+  .pt { cursor: ns-resize; touch-action: none; }
+  .pt-group:hover .pt,
+  .pt-group.dragging .pt { r: 9px; }
+  .pt-group:focus { outline: none; }
+  .pt-group:focus-visible .focus-ring { opacity: 1; }
+  .focus-ring { opacity: 0; }
+
+  .tip { border-bottom: 1px dotted currentColor; cursor: help; }
+  .tip:focus-visible { outline: 2px solid #000000; outline-offset: 2px; }
+
   #tooltip {
-    position: fixed; z-index: 50; max-width: 290px; background: #0f172a; color: #f8fafc; font-size: 13px; line-height: 1.45;
-    padding: 8px 11px; border-radius: 9px; box-shadow: 0 6px 18px rgba(15,23,42,.25);
-    opacity: 0; visibility: hidden; transform: translateY(3px); transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
+    position: fixed;
+    z-index: 50;
+    max-width: 280px;
+    background: #000000;
+    color: #ffffff;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    padding: 8px 10px;
+    border-radius: 4px;
+    opacity: 0;
+    visibility: hidden;
     pointer-events: none;
   }
-  #tooltip.show { opacity: 1; visibility: visible; transform: none; transition: opacity .15s ease, transform .15s ease; }
-  #tooltip::after {
-    content: ""; position: absolute; left: var(--ax, 50%); transform: translateX(-50%);
-    border: 6px solid transparent;
-  }
-  #tooltip.below::after { bottom: 100%; border-bottom-color: #0f172a; }
-  #tooltip.above::after { top: 100%; border-top-color: #0f172a; }
-  #tooltip strong { color: #fff; }
+  #tooltip.show { opacity: 1; visibility: visible; }
+  #tooltip strong { color: #ffffff; }
 
-  /* ---------- Flying clones for stacking animation ---------- */
   .fly {
-    position: fixed; z-index: 40; pointer-events: none; display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-variant-numeric: tabular-nums; border-radius: 8px; border: 2px solid;
-    background: #fff; box-shadow: 0 6px 16px rgba(15,23,42,.18); font-size: 17px;
+    position: fixed;
+    z-index: 40;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    border-radius: 4px;
+    border: 2px solid;
+    background: #ffffff;
+    font-size: 1rem;
   }
-  .fly.x { color: var(--x); border-color: var(--x); }
-  .fly.y { color: var(--y); border-color: var(--y); }
-  tr.row-active td { transition: background var(--t); }
-  tr.row-active td { background: #f1f5f9; }
-  .mcell.land { animation: land .45s ease; }
-  @keyframes land { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
-
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
-
-  /* ---------- Responsive ---------- */
-  @media (max-width: 980px) {
-    .layout { grid-template-columns: 1fr; }
-    .left { position: static; }
+  .fly.x { color: var(--viz-sample); border-color: var(--viz-sample); }
+  .fly.y { color: var(--viz-explained); border-color: var(--viz-explained); }
+  tr.row-active td { background: #f6f6f6; }
+  .mcell.land { animation: land 0.45s ease; }
+  @keyframes land {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.12); }
+    100% { transform: scale(1); }
   }
-  @media (max-width: 760px) {
-    .stack-grid { grid-template-columns: 1fr; }
-    .tb-grid { grid-template-columns: 1fr; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  @media (max-width: 860px) {
+    .stage { grid-template-columns: minmax(0, 1fr); }
+    .tb-grid { grid-template-columns: minmax(0, 1fr); }
     .flow-arrow .arr { display: inline-block; transform: rotate(90deg); }
-    .table-card { grid-template-columns: 1fr; }
-    .table-card .tbl-side { grid-column: 1; grid-row: auto; border-left: none; border-top: 3px solid var(--x-mid); padding: 8px 0 0; }
-  }
-  @media (max-width: 560px) {
-    .demo-topbar { padding: 12px 14px 0; }
-    .top { flex-direction: column; padding: 16px 14px 4px; }
-    .top h1 { font-size: 22px; }
-    .legend { padding: 0 14px; }
-    .layout { padding: 12px 12px 24px; gap: 14px; }
-    .right { padding: 12px; }
-    .left { padding: 12px; }
-    .srow { grid-template-columns: 118px 1fr 56px; gap: 8px; }
-    .tab { font-size: 13px; padding: 8px 6px; }
-    .mateq { gap: 7px; }
-    .mcell .v { font-size: 15.5px; }
-    .mgrid.c1 { grid-template-columns: minmax(54px, auto); }
-    .mgrid.c2 { grid-template-columns: repeat(2, minmax(52px, auto)); }
-    .op { font-size: 20px; }
-    .eq-pill { font-size: 16px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
   }
 
-  /* demo-page is what mounts the shared Embed button. Put back only the
-     surfaces that class would repaint: paper, type, and the page's own sliders. */
-  body.demo-page:not(.connection-page) {
-    background: var(--bg) !important;
-    background-image: none !important;
-    box-shadow: none !important;
-    color: var(--ink) !important;
-    font-family: var(--font) !important;
-  }
-  @media (max-width: 768px), (pointer: coarse) {
-    body.demo-page input[type="range"] { height: 28px; margin: 0; }
-    body.demo-page input[type="range"]::-webkit-slider-runnable-track { height: 6px; }
-    body.demo-page input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; }
-    body.demo-page input[type="range"]::-moz-range-track { height: 6px; }
-    body.demo-page input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
   }
 </style>
 </head>
 <body class="demo-page">
-
-<div class="demo-topbar">
-  <a class="demo-back" href="../index.html">← Project Viz</a>
-</div>
-
-<header class="top">
-  <div>
-    <h1>From Raw Data to Matrices</h1>
-    <p class="subtitle">Three students, their hours studied and exam scores. See how the same best-fit line is found two ways: by stacking the data into matrices, and by compressing it into covariance.</p>
+<div class="page">
+  <div class="demo-topbar">
+    <a class="demo-back" href="../index.html">← Project Viz</a>
   </div>
-  <button class="btn" id="resetBtn" type="button">Reset Data</button>
-</header>
 
-<div class="legend" aria-label="Colour key">
-  <span class="badge cx"><span class="dot"></span>Input <span class="math">x</span> · design matrix <span class="math">X</span></span>
-  <span class="badge cy"><span class="dot"></span>Outcome <span class="math">y</span> · target vector <span class="math">y</span></span>
-  <span class="badge cb"><span class="dot"></span>Coefficients <span class="math">β</span> · best-fit line</span>
-  <span class="badge ce"><span class="dot"></span>Residuals <span class="math">ε</span></span>
-</div>
+  <header class="demo-header">
+    <h1>Linear Regression in Matrix Form</h1>
+    <p data-teach="detail">A straight line for exam score on hours studied is one equation per student. This page stacks three students into one matrix equation, writes out each matrix in the normal equation, and shows the same slope from the covariance and the correlation.</p>
+  </header>
 
-<main class="layout">
-  <!-- ================= LEFT: scatter + controls ================= -->
-  <section class="card left" aria-labelledby="leftTitle">
-    <h2 class="panel-title" id="leftTitle">The data and the best-fit line</h2>
-    <p class="panel-note">Each dot is one student. The amber line is the least-squares best-fit line. Rose dashed lines are the residuals: the vertical gap from each dot to the line.</p>
+  <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+    <button type="button" class="demo-tab" role="tab" id="tabA" aria-controls="panelA" aria-selected="true">1. Stack the Equations</button>
+    <button type="button" class="demo-tab" role="tab" id="tabB" aria-controls="panelB" aria-selected="false" tabindex="-1">2. Compress to Covariance &amp; Correlation</button>
+  </div>
 
-    <div class="plot-wrap">
-      <svg class="plot" id="plot" viewBox="0 0 560 430" role="img" aria-label="Scatter plot of exam score against hours studied for three students, with the best-fit line and residuals.">
-        <defs>
-          <clipPath id="plotClip"><rect id="clipRect" x="0" y="0" width="10" height="10"/></clipPath>
-        </defs>
-        <g id="grid"></g>
-        <g id="axes"></g>
-        <g clip-path="url(#plotClip)">
-          <g id="crosshair"></g>
-          <line id="fitLine" stroke="var(--viz-highlight)" stroke-width="3" stroke-linecap="round"/>
-        </g>
-        <g id="meanMark"></g>
-        <g id="points"></g>
-        <g id="residuals" clip-path="url(#plotClip)" pointer-events="none"></g>
-        <g id="fitLabel"></g>
-      </svg>
-    </div>
-
-    <div class="pill-row">
-      <div class="eq-pill" aria-live="off">
-        <span class="tag">Best-fit line</span>
-        <span><span class="math"><span class="acc">y<span class="mk hat"></span></span></span> = <span id="pillB0">48.333</span> + <span id="pillB1">7.500</span><span class="math">x</span></span>
+  <div class="stage">
+    <figure class="plot-card demo-card" data-teach="essential">
+      <h2 id="plotTitle">Score against hours studied</h2>
+      <div class="plot-wrap">
+        <svg class="plot" id="plot" viewBox="0 0 560 340" role="img" aria-labelledby="plotTitle" aria-describedby="plotDesc">
+          <desc id="plotDesc">Three students, the least-squares line, and the residual from each score to that line.</desc>
+          <defs>
+            <clipPath id="plotClip"><rect id="clipRect" x="0" y="0" width="10" height="10"></rect></clipPath>
+          </defs>
+          <g id="grid"></g>
+          <g id="axes"></g>
+          <g clip-path="url(#plotClip)">
+            <g id="crosshair"></g>
+            <line id="fitLine" stroke="var(--viz-highlight)" stroke-width="3" stroke-linecap="round"></line>
+          </g>
+          <g id="meanMark"></g>
+          <g id="points"></g>
+          <g id="residuals" clip-path="url(#plotClip)" pointer-events="none"></g>
+          <g id="fitLabel"></g>
+        </svg>
       </div>
-    </div>
+      <p class="fit-line" aria-live="polite">
+        <span class="fit-tag">Best-fit line</span>
+        <span><span class="math"><span class="acc">y<span class="mk hat"></span></span></span> = <span id="pillB0" class="cb">48.333</span><span id="pillOp"> + </span><span id="pillB1" class="cb">7.500</span><span class="math">x</span></span>
+      </p>
+      <ul class="legend" aria-label="Colour key">
+        <li><span class="swatch x" aria-hidden="true"></span>Hours <span class="math">x</span> and design matrix <span class="math">X</span></li>
+        <li><span class="swatch y" aria-hidden="true"></span>Scores <span class="math">y</span></li>
+        <li><span class="swatch line" aria-hidden="true"></span>Best-fit line and coefficients</li>
+        <li><span class="swatch e" aria-hidden="true"></span>Residuals <span class="math">ε</span></li>
+      </ul>
+    </figure>
 
-    <div class="sliders" id="sliders">
-      <div class="srow">
-        <label for="s0"><span class="sn">Student 1</span><span class="sy"><span class="math cy">y</span><sub>1</sub> <span class="xh">· <span class="math">x</span> = 2 h</span></span></label>
-        <input type="range" id="s0" min="40" max="105" step="0.1" value="65" aria-label="Exam score of student 1">
-        <output id="o0" for="s0">65.0</output>
-      </div>
-      <div class="srow">
-        <label for="s1"><span class="sn">Student 2</span><span class="sy"><span class="math cy">y</span><sub>2</sub> <span class="xh">· <span class="math">x</span> = 4 h</span></span></label>
-        <input type="range" id="s1" min="40" max="105" step="0.1" value="75" aria-label="Exam score of student 2">
-        <output id="o1" for="s1">75.0</output>
-      </div>
-      <div class="srow">
-        <label for="s2"><span class="sn">Student 3</span><span class="sy"><span class="math cy">y</span><sub>3</sub> <span class="xh">· <span class="math">x</span> = 6 h</span></span></label>
-        <input type="range" id="s2" min="40" max="105" step="0.1" value="95" aria-label="Exam score of student 3">
-        <output id="o2" for="s2">95.0</output>
-      </div>
-    </div>
-    <p class="drag-hint">Drag a dot up or down on the plot, or move its slider. Hours studied stay fixed.</p>
-  </section>
-
-  <!-- ================= RIGHT: tabs ================= -->
-  <section class="card right" aria-label="Matrix view">
-    <div class="tabs" role="tablist" aria-label="Matrix view tabs">
-      <button class="tab" role="tab" id="tabA" aria-controls="panelA" aria-selected="true" type="button">1. Stack the Equations (<span class="math">y</span> = <span class="math">Xβ</span> + <span class="math">ε</span>)</button>
-      <button class="tab" role="tab" id="tabB" aria-controls="panelB" aria-selected="false" tabindex="-1" type="button">2. Compress to Covariance &amp; Correlation</button>
-    </div>
-
-    <!-- ---------- TAB A ---------- -->
-    <div class="tabpanel" role="tabpanel" id="panelA" aria-labelledby="tabA">
-      <p class="lead">Each student gives one equation: score = intercept + slope × hours + leftover. Stacking the three rows turns those equations into one matrix equation.</p>
-
-      <div class="stack-grid">
-        <div class="table-card">
-          <div class="tbl-head">
-            <strong style="font-size:14px;">Student table</strong>
-            <button class="btn primary" id="playBtn" type="button">Play Stacking Animation</button>
-          </div>
-          <table class="data" id="studentTable">
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th class="bg-x"><span class="math">x</span> (hours)</th>
-                <th class="bg-y"><span class="math">y</span> (score)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr data-row="0"><td class="stu">1</td><td class="num cx" id="tx0">2</td><td class="num cy" id="ty0">65</td></tr>
-              <tr data-row="1"><td class="stu">2</td><td class="num cx" id="tx1">4</td><td class="num cy" id="ty1">75</td></tr>
-              <tr data-row="2"><td class="stu">3</td><td class="num cx" id="tx2">6</td><td class="num cy" id="ty2">95</td></tr>
-            </tbody>
-          </table>
-          <div class="tbl-side">Press <b>Play Stacking Animation</b> to watch each row slide down: the score goes into <span class="math cy">y</span>, and the hours go into the second column of <span class="math cx">X</span>.</div>
+    <div class="controls demo-card" data-teach="essential">
+      <p class="howto" data-teach="essential">Drag a dot up or down, or move its score. Hours stay at 2, 4, and 6.</p>
+      <div class="sliders" id="sliders">
+        <div class="srow">
+          <label for="s0"><span>Student 1</span><span class="xh cx"><span class="math">x</span> = 2 h</span></label>
+          <input type="range" id="s0" min="40" max="105" step="0.1" value="65" aria-label="Exam score of student 1">
+          <strong class="score cy" id="o0">65.0</strong>
         </div>
-
-        <div class="sub" style="margin-top:0;">
-          <h3>Matrix equation</h3>
-          <p class="note">The scores go into <span class="math">y</span>. The inputs go into <span class="math">X</span>, with a column of 1s added for the intercept.</p>
-          <div class="mateq-scroll"><div class="mateq-fit" id="mateqFit"><div class="mateq" id="mateq">
-            <!-- y -->
-            <div class="mwrap">
-              <div class="mat" aria-label="Target vector y">
-                <span class="brk l"></span>
-                <div class="mgrid c1">
-                  <div class="mcell y" id="vy0"><span class="v">65</span></div>
-                  <div class="mcell y" id="vy1"><span class="v">75</span></div>
-                  <div class="mcell y" id="vy2"><span class="v">95</span></div>
-                </div>
-                <span class="brk r"></span>
-              </div>
-              <span class="mlabel"><span class="sym-name math cy tip" tabindex="0" data-tip-title="y — target vector" data-tip="The three exam scores, stacked into one column. This is what the line tries to predict.">y</span> <span class="dim">3 × 1</span></span>
-            </div>
-
-            <span class="op">=</span>
-
-            <!-- X -->
-            <div class="mwrap">
-              <div class="mat" aria-label="Design matrix X" id="matX">
-                <span class="brk l"></span>
-                <div class="mgrid c2">
-                  <div class="mcell x ones" id="one0"><span class="v tip" tabindex="0" data-tip-title="The column of 1s" data-tip="Why 1s? They hold a place for the intercept β₀. In every row, 1 × β₀ adds the same starting value, so the line can start above zero.">1</span></div>
-                  <div class="mcell x" id="vx0"><span class="v">2</span></div>
-                  <div class="mcell x ones" id="one1"><span class="v tip" tabindex="0" data-tip-title="The column of 1s" data-tip="Why 1s? They hold a place for the intercept β₀. In every row, 1 × β₀ adds the same starting value, so the line can start above zero.">1</span></div>
-                  <div class="mcell x" id="vx1"><span class="v">4</span></div>
-                  <div class="mcell x ones" id="one2"><span class="v tip" tabindex="0" data-tip-title="The column of 1s" data-tip="Why 1s? They hold a place for the intercept β₀. In every row, 1 × β₀ adds the same starting value, so the line can start above zero.">1</span></div>
-                  <div class="mcell x" id="vx2"><span class="v">6</span></div>
-                </div>
-                <span class="brk r"></span>
-              </div>
-              <span class="mlabel"><span class="sym-name math cx tip" tabindex="0" data-tip-title="X — design matrix" data-tip="The inputs for all three students in one table. Column 1 is all 1s (for the intercept). Column 2 is hours studied (for the slope).">X</span> <span class="dim">3 × 2</span></span>
-            </div>
-
-            <!-- beta -->
-            <div class="mwrap">
-              <div class="mat" aria-label="Coefficient vector beta-hat">
-                <span class="brk l"></span>
-                <div class="mgrid c1">
-                  <div class="mcell b"><span class="v" id="vb0">48.333</span></div>
-                  <div class="mcell b"><span class="v" id="vb1">7.500</span></div>
-                </div>
-                <span class="brk r"></span>
-              </div>
-              <span class="mlabel"><span class="sym-name math cb tip" tabindex="0" data-tip-title="β̂ — fitted coefficients" data-tip="The intercept β₀ and slope β₁ of the best-fit line, stacked in a column. The hat means “estimated from the data”. The first entry multiplies the column of 1s; the second multiplies the hours."><span class="acc">β<span class="mk hat"></span></span></span> <span class="dim">2 × 1</span></span>
-            </div>
-
-            <span class="op">+</span>
-
-            <!-- epsilon -->
-            <div class="mwrap">
-              <div class="mat" aria-label="Residual vector epsilon">
-                <span class="brk l"></span>
-                <div class="mgrid c1">
-                  <div class="mcell e"><span class="v" id="ve0">+1.667</span></div>
-                  <div class="mcell e"><span class="v" id="ve1">−3.333</span></div>
-                  <div class="mcell e"><span class="v" id="ve2">+1.667</span></div>
-                </div>
-                <span class="brk r"></span>
-              </div>
-              <span class="mlabel"><span class="sym-name math ce tip" tabindex="0" data-tip-title="ε — residuals" data-tip="The leftovers after fitting the best line: each score minus the line’s prediction, εᵢ = yᵢ − ŷᵢ. These are the rose dashed gaps on the plot. Least squares makes the sum of their squares as small as possible.">ε</span> <span class="dim">3 × 1</span></span>
-            </div>
-          </div></div></div>
-
-          <div class="annot" id="onesNote">
-            <span class="k">Column of 1s:</span>
-            <span>These 1s hold the place for the intercept <span class="math">β</span><sub>0</sub>. Each row computes 1 × <span class="math">β</span><sub>0</sub> + hours × <span class="math">β</span><sub>1</sub>, so every student shares the same starting value.</span>
-          </div>
+        <div class="srow">
+          <label for="s1"><span>Student 2</span><span class="xh cx"><span class="math">x</span> = 4 h</span></label>
+          <input type="range" id="s1" min="40" max="105" step="0.1" value="75" aria-label="Exam score of student 2">
+          <strong class="score cy" id="o1">75.0</strong>
+        </div>
+        <div class="srow">
+          <label for="s2"><span>Student 3</span><span class="xh cx"><span class="math">x</span> = 6 h</span></label>
+          <input type="range" id="s2" min="40" max="105" step="0.1" value="95" aria-label="Exam score of student 3">
+          <strong class="score cy" id="o2">95.0</strong>
         </div>
       </div>
+      <div class="action-row">
+        <button type="button" class="demo-btn" id="resetBtn">Reset Data</button>
+      </div>
+      <div class="table-block">
+        <div class="table-head">
+          <h2>Student table</h2>
+          <button type="button" class="demo-btn" id="playBtn">Play Stacking Animation</button>
+        </div>
+        <table class="data" id="studentTable">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th class="bg-x"><span class="math">x</span> (hours)</th>
+              <th class="bg-y"><span class="math">y</span> (score)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-row="0"><td class="stu">1</td><td class="num cx" id="tx0">2</td><td class="num cy" id="ty0">65</td></tr>
+            <tr data-row="1"><td class="stu">2</td><td class="num cx" id="tx1">4</td><td class="num cy" id="ty1">75</td></tr>
+            <tr data-row="2"><td class="stu">3</td><td class="num cx" id="tx2">6</td><td class="num cy" id="ty2">95</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-      <!-- Normal equation -->
-      <div class="sub">
-        <h3>Normal equation</h3>
-        <p class="note">A direct formula for the intercept and slope that minimise the squared residuals.</p>
-        <div class="normal">
-          <div class="formula">
-            <span class="sym-inline math cb tip" tabindex="0" data-tip-title="β̂ — fitted coefficients" data-tip="The best-fit intercept and slope, found by the formula on the right."><span class="acc">β<span class="mk hat"></span></span></span>
-            <span class="op">=</span>
-            <span>(</span>
-            <span class="sym-inline math cx tip" tabindex="0" data-tip-title="XᵀX" data-tip="X turned on its side (Xᵀ, the transpose) multiplied by X. It squeezes the design matrix into a small 2 × 2 summary of the inputs.">X<sup>T</sup>X</span>
-            <span>)<sup class="tip" tabindex="0" data-tip-title="( )⁻¹ — inverse" data-tip="The inverse “undoes” XᵀX, like dividing by it. This lets us solve for the coefficients.">−1</sup></span>
-            <span class="sym-inline math cx tip" tabindex="0" data-tip-title="Xᵀ" data-tip="The transpose of X: rows and columns swapped, so the 3 × 2 matrix becomes 2 × 3.">X<sup>T</sup></span>
-            <span class="sym-inline math cy tip" tabindex="0" data-tip-title="y — target vector" data-tip="The column of exam scores.">y</span>
+  <div class="tabpanel" role="tabpanel" id="panelA" aria-labelledby="tabA">
+    <section class="eq-card demo-card" data-teach="essential" aria-labelledby="stackTitle">
+      <h2 id="stackTitle">Stack the equations</h2>
+      <p class="eq-kicker">One student</p>
+      <p class="scalar-symbol" aria-label="Equation for one student">
+        <span class="math">y</span><sub>i</sub> = <span class="math">β</span><sub>0</sub> + <span class="math">β</span><sub>1</sub><span class="math">x</span><sub>i</sub> + <span class="math">ε</span><sub>i</sub>
+      </p>
+      <ul class="scalar-list">
+        <li><span class="who">Student 1</span><span id="scalar0">65 = 48.333 + 7.500 × 2 + 1.667</span></li>
+        <li><span class="who">Student 2</span><span id="scalar1">75 = 48.333 + 7.500 × 4 − 3.333</span></li>
+        <li><span class="who">Student 3</span><span id="scalar2">95 = 48.333 + 7.500 × 6 + 1.667</span></li>
+      </ul>
+
+      <p class="eq-kicker stack-kicker">Three students, stacked</p>
+      <div class="mateq-scroll"><div class="mateq-fit" id="mateqFit"><div class="mateq" id="mateq">
+        <div class="mwrap">
+          <div class="mat" aria-label="Target vector y, 3 by 1">
+            <span class="brk l" aria-hidden="true"></span>
+            <div class="mgrid c1">
+              <div class="mcell y" id="vy0"><span class="v">65</span></div>
+              <div class="mcell y" id="vy1"><span class="v">75</span></div>
+              <div class="mcell y" id="vy2"><span class="v">95</span></div>
+            </div>
+            <span class="brk r" aria-hidden="true"></span>
           </div>
-          <span class="op">⟹</span>
+          <span class="mlabel"><span class="sym-name math cy tip" tabindex="0" data-tip-title="y — target vector" data-tip="The three exam scores, stacked into one column.">y</span> <span class="dim">3 × 1</span></span>
+        </div>
+        <span class="mop" aria-hidden="true">=</span>
+        <div class="mwrap">
+          <div class="mat" aria-label="Design matrix X, 3 by 2" id="matX">
+            <span class="brk l" aria-hidden="true"></span>
+            <div class="mgrid c2">
+              <div class="mcell x ones" id="one0"><span class="v tip" tabindex="0" data-tip-title="The column of 1s" data-tip="The 1s hold a place for the intercept. Each row adds 1 × β₀.">1</span></div>
+              <div class="mcell x" id="vx0"><span class="v">2</span></div>
+              <div class="mcell x ones" id="one1"><span class="v tip" tabindex="0" data-tip-title="The column of 1s" data-tip="The 1s hold a place for the intercept. Each row adds 1 × β₀.">1</span></div>
+              <div class="mcell x" id="vx1"><span class="v">4</span></div>
+              <div class="mcell x ones" id="one2"><span class="v tip" tabindex="0" data-tip-title="The column of 1s" data-tip="The 1s hold a place for the intercept. Each row adds 1 × β₀.">1</span></div>
+              <div class="mcell x" id="vx2"><span class="v">6</span></div>
+            </div>
+            <span class="brk r" aria-hidden="true"></span>
+          </div>
+          <span class="mlabel"><span class="sym-name math cx tip" tabindex="0" data-tip-title="X — design matrix" data-tip="Column 1 is 1s, for the intercept. Column 2 is hours studied, for the slope.">X</span> <span class="dim">3 × 2</span></span>
+        </div>
+        <div class="mwrap">
+          <div class="mat" aria-label="Coefficient vector beta-hat, 2 by 1">
+            <span class="brk l" aria-hidden="true"></span>
+            <div class="mgrid c1">
+              <div class="mcell b"><span class="v" id="vb0">48.333</span></div>
+              <div class="mcell b"><span class="v" id="vb1">7.500</span></div>
+            </div>
+            <span class="brk r" aria-hidden="true"></span>
+          </div>
+          <span class="mlabel"><span class="sym-name math cb tip" tabindex="0" data-tip-title="β̂ — fitted coefficients" data-tip="Intercept on top, slope underneath. The hat means estimated from these scores."><span class="acc">β<span class="mk hat"></span></span></span> <span class="dim">2 × 1</span></span>
+        </div>
+        <span class="mop" aria-hidden="true">+</span>
+        <div class="mwrap">
+          <div class="mat" aria-label="Residual vector epsilon, 3 by 1">
+            <span class="brk l" aria-hidden="true"></span>
+            <div class="mgrid c1">
+              <div class="mcell e"><span class="v" id="ve0">+1.667</span></div>
+              <div class="mcell e"><span class="v" id="ve1">−3.333</span></div>
+              <div class="mcell e"><span class="v" id="ve2">+1.667</span></div>
+            </div>
+            <span class="brk r" aria-hidden="true"></span>
+          </div>
+          <span class="mlabel"><span class="sym-name math ce tip" tabindex="0" data-tip-title="ε — residuals" data-tip="Each score minus the line’s prediction. These are the dashed gaps on the plot.">ε</span> <span class="dim">3 × 1</span></span>
+        </div>
+      </div></div></div>
+      <p class="ones-note" data-teach="detail">The column of 1s holds the intercept, so each row is 1 × β<sub>0</sub> + hours × β<sub>1</sub>.</p>
+    </section>
+
+    <section class="normal-card demo-card" data-teach="essential" aria-labelledby="normalTitle">
+      <h2 id="normalTitle">Normal equation</h2>
+      <p class="formula">
+        <span class="math cb tip" tabindex="0" data-tip-title="β̂ — fitted coefficients" data-tip="The best-fit intercept and slope."><span class="acc">β<span class="mk hat"></span></span></span>
+        <span>=</span>
+        <span>(<span class="math cx tip" tabindex="0" data-tip-title="XᵀX" data-tip="X transpose times X. A 2 × 2 summary of the hours.">X<sup>T</sup>X</span>)<sup class="tip" tabindex="0" data-tip-title="Inverse" data-tip="The inverse undoes XᵀX, the way division undoes multiplication.">−1</sup></span>
+        <span class="math cx tip" tabindex="0" data-tip-title="Xᵀ" data-tip="X with rows and columns swapped, so 3 × 2 becomes 2 × 3.">X<sup>T</sup></span>
+        <span class="math cy tip" tabindex="0" data-tip-title="y" data-tip="The column of exam scores.">y</span>
+      </p>
+
+      <div class="normal-stack">
+        <div class="chain-row">
+          <p class="row-kicker">X, its transpose, and X<sup>T</sup>X</p>
           <div class="mwrap">
-            <div class="mat" aria-label="Resulting coefficient vector">
-              <span class="brk l"></span>
-              <div class="mgrid c1">
+            <div class="mat" aria-label="X, 3 by 2">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c2" data-fill="X">
+                <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">2</span></div>
+                <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">4</span></div>
+                <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">6</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name math cx">X</span> <span class="dim">3 × 2</span></span>
+          </div>
+          <span class="mop"><small>transpose</small></span>
+          <div class="mwrap">
+            <div class="mat" aria-label="X transpose, 2 by 3">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c3" data-fill="XT">
+                <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">1</span></div>
+                <div class="mcell x"><span class="v">2</span></div><div class="mcell x"><span class="v">4</span></div><div class="mcell x"><span class="v">6</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name math cx">X<sup>T</sup></span> <span class="dim">2 × 3</span></span>
+          </div>
+          <span class="mop" aria-hidden="true">×</span>
+          <div class="mwrap">
+            <div class="mat" aria-label="X again, 3 by 2">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c2" data-fill="X">
+                <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">2</span></div>
+                <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">4</span></div>
+                <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">6</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name math cx">X</span> <span class="dim">3 × 2</span></span>
+          </div>
+          <span class="mop" aria-hidden="true">=</span>
+          <div class="mwrap">
+            <div class="mat" aria-label="X transpose X, 2 by 2">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c2" data-fill="XTX">
+                <div class="mcell x"><span class="v">3</span></div><div class="mcell x"><span class="v">12</span></div>
+                <div class="mcell x"><span class="v">12</span></div><div class="mcell x"><span class="v">56</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name math cx">X<sup>T</sup>X</span> <span class="dim">2 × 2</span></span>
+          </div>
+        </div>
+
+        <div class="chain-row">
+          <p class="row-kicker">Inverse of X<sup>T</sup>X</p>
+          <div class="mwrap">
+            <div class="scaled">
+              <span class="scale-factor" id="scaleFactor"><span class="frac"><span class="num">1</span><span class="den">24</span></span></span>
+              <div class="mat" aria-label="Adjugate of X transpose X">
+                <span class="brk l" aria-hidden="true"></span>
+                <div class="mgrid c2" data-fill="ADJ">
+                  <div class="mcell x"><span class="v">56</span></div><div class="mcell x"><span class="v">−12</span></div>
+                  <div class="mcell x"><span class="v">−12</span></div><div class="mcell x"><span class="v">3</span></div>
+                </div>
+                <span class="brk r" aria-hidden="true"></span>
+              </div>
+            </div>
+            <span class="mlabel"><span class="sym-name math cx">(X<sup>T</sup>X)<sup>−1</sup></span> <span class="dim">2 × 2</span></span>
+          </div>
+          <span class="mop" aria-hidden="true">=</span>
+          <div class="mwrap">
+            <div class="mat" aria-label="Inverse in lowest terms">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c2" data-fill="FRAC">
+                <div class="mcell x"><span class="v">7/3</span></div><div class="mcell x"><span class="v">−1/2</span></div>
+                <div class="mcell x"><span class="v">−1/2</span></div><div class="mcell x"><span class="v">1/8</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name">exact</span></span>
+          </div>
+          <span class="mop" aria-hidden="true">=</span>
+          <div class="mwrap">
+            <div class="mat" aria-label="Inverse to three decimal places">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c2" data-fill="INV">
+                <div class="mcell x"><span class="v">2.333</span></div><div class="mcell x"><span class="v">−0.500</span></div>
+                <div class="mcell x"><span class="v">−0.500</span></div><div class="mcell x"><span class="v">0.125</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name">numerically</span></span>
+          </div>
+        </div>
+
+        <div class="chain-row">
+          <p class="row-kicker">X<sup>T</sup> times the scores</p>
+          <div class="mwrap">
+            <div class="mat" aria-label="X transpose, 2 by 3">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c3" data-fill="XT">
+                <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">1</span></div>
+                <div class="mcell x"><span class="v">2</span></div><div class="mcell x"><span class="v">4</span></div><div class="mcell x"><span class="v">6</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name math cx">X<sup>T</sup></span> <span class="dim">2 × 3</span></span>
+          </div>
+          <span class="mop" aria-hidden="true">×</span>
+          <div class="mwrap">
+            <div class="mat" aria-label="Score vector y, 3 by 1">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c1" data-fill="Y">
+                <div class="mcell y"><span class="v">65</span></div>
+                <div class="mcell y"><span class="v">75</span></div>
+                <div class="mcell y"><span class="v">95</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name math cy">y</span> <span class="dim">3 × 1</span></span>
+          </div>
+          <span class="mop" aria-hidden="true">=</span>
+          <div class="mwrap">
+            <div class="mat" aria-label="X transpose y, 2 by 1">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c1" data-fill="XTY">
+                <div class="mcell mix"><span class="v">235</span></div>
+                <div class="mcell mix"><span class="v">1000</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name">X<sup>T</sup>y</span> <span class="dim">2 × 1</span></span>
+          </div>
+        </div>
+
+        <div class="chain-row">
+          <p class="row-kicker">(X<sup>T</sup>X)<sup>−1</sup> times X<sup>T</sup>y</p>
+          <div class="mwrap">
+            <div class="mat" aria-label="Exact inverse, 2 by 2">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c2" data-fill="FRAC">
+                <div class="mcell x"><span class="v">7/3</span></div><div class="mcell x"><span class="v">−1/2</span></div>
+                <div class="mcell x"><span class="v">−1/2</span></div><div class="mcell x"><span class="v">1/8</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name math cx">(X<sup>T</sup>X)<sup>−1</sup></span> <span class="dim">2 × 2</span></span>
+          </div>
+          <span class="mop" aria-hidden="true">×</span>
+          <div class="mwrap">
+            <div class="mat" aria-label="X transpose y, 2 by 1">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c1" data-fill="XTY">
+                <div class="mcell mix"><span class="v">235</span></div>
+                <div class="mcell mix"><span class="v">1000</span></div>
+              </div>
+              <span class="brk r" aria-hidden="true"></span>
+            </div>
+            <span class="mlabel"><span class="sym-name">X<sup>T</sup>y</span> <span class="dim">2 × 1</span></span>
+          </div>
+          <span class="mop" aria-hidden="true">=</span>
+          <div class="mwrap">
+            <div class="mat" aria-label="Fitted coefficients, 2 by 1">
+              <span class="brk l" aria-hidden="true"></span>
+              <div class="mgrid c1" data-fill="BETA">
                 <div class="mcell b"><span class="lbl math"><span class="acc">β<span class="mk hat"></span></span><sub>0</sub></span><span class="v" id="nb0">48.333</span></div>
                 <div class="mcell b"><span class="lbl math"><span class="acc">β<span class="mk hat"></span></span><sub>1</sub></span><span class="v" id="nb1">7.500</span></div>
               </div>
-              <span class="brk r"></span>
+              <span class="brk r" aria-hidden="true"></span>
             </div>
-            <span class="mlabel"><span class="sym-name math cb tip" tabindex="0" data-tip-title="β̂ — result" data-tip="Top entry: the intercept β₀, where the line meets 0 hours. Bottom entry: the slope β₁, the score change per extra hour studied."><span class="acc">β<span class="mk hat"></span></span></span> <span class="dim">2 × 1</span></span>
+            <span class="mlabel"><span class="sym-name math cb"><span class="acc">β<span class="mk hat"></span></span></span> <span class="dim">2 × 1</span></span>
           </div>
         </div>
       </div>
-    </div>
+      <p class="prod" id="prodLines">7/3 × 235 − 1/2 × 1000 = 48.333<br>−1/2 × 235 + 1/8 × 1000 = 7.500</p>
+      <p class="round-note" data-teach="detail">The three-decimal inverse is rounded. The fractions are exact, and β̂ matches the line.</p>
+    </section>
+  </div>
 
-    <!-- ---------- TAB B ---------- -->
-    <div class="tabpanel" role="tabpanel" id="panelB" aria-labelledby="tabB" hidden>
-      <p class="lead">Instead of keeping every row, measure how far each student is from the averages. Those distances compress into one small 2 × 2 matrix, which still gives the slope.</p>
-
-      <div class="means">
-        <span class="chip x"><span>Mean hours</span> <span class="math cx"><span class="acc">x<span class="mk bar"></span></span></span> = <b class="cx" id="mx">4.000</b></span>
-        <span class="chip y"><span>Mean score</span> <span class="math cy"><span class="acc">y<span class="mk bar"></span></span></span> = <b class="cy" id="my">78.333</b></span>
+  <div class="tabpanel" role="tabpanel" id="panelB" aria-labelledby="tabB" hidden>
+    <section class="cov-card demo-card" data-teach="essential" aria-labelledby="covTitle">
+      <h2 id="covTitle">Covariance and correlation</h2>
+      <p data-teach="detail">Distances from the two means compress into one 2 × 2 matrix. That matrix still gives the slope.</p>
+      <p class="means">
+        <span>Mean hours <span class="math cx"><span class="acc">x<span class="mk bar"></span></span></span> = <strong class="cx" id="mx">4.000</strong></span>
+        <span>Mean score <span class="math cy"><span class="acc">y<span class="mk bar"></span></span></span> = <strong class="cy" id="my">78.333</strong></span>
+      </p>
+      <div class="demo-chip-group" role="group" aria-label="Choose covariance matrix S or correlation matrix R">
+        <button type="button" class="demo-chip is-active" id="lblS" aria-pressed="true">Covariance matrix S</button>
+        <button type="button" class="demo-chip" id="lblR" aria-pressed="false">Correlation matrix R</button>
       </div>
-
-      <div class="seg" id="srSeg" data-mode="S" role="group" aria-label="Choose covariance matrix S or correlation matrix R">
-        <span class="thumb" aria-hidden="true"></span>
-        <button type="button" class="on" id="lblS" aria-pressed="true">Covariance matrix <span class="math">S</span></button>
-        <button type="button" id="lblR" aria-pressed="false">Correlation matrix <span class="math">R</span></button>
-      </div>
-
       <div class="tb-grid">
         <div>
-          <strong style="font-size:14px; display:block; margin-bottom:6px;">Distances from the means</strong>
+          <strong>Distances from the means</strong>
           <table class="data" id="devTable">
             <thead>
               <tr>
                 <th>Student</th>
-                <th class="bg-x"><span class="math tip cx" tabindex="0" data-tip-title="xᵢ − x̄" data-tip="How far this student’s hours are from the average hours (4). Negative = fewer hours than average."><span class="up">x</span><sub>i</sub> − <span class="acc">x<span class="mk bar"></span></span></span></th>
-                <th class="bg-y"><span class="math tip cy" tabindex="0" data-tip-title="yᵢ − ȳ" data-tip="How far this student’s score is from the average score. Negative = below the average score."><span class="up">y</span><sub>i</sub> − <span class="acc">y<span class="mk bar"></span></span></span></th>
+                <th class="bg-x"><span class="math tip cx" tabindex="0" data-tip-title="xᵢ − x̄" data-tip="Hours minus the mean hours."><span class="up">x</span><sub>i</sub> − <span class="acc">x<span class="mk bar"></span></span></span></th>
+                <th class="bg-y"><span class="math tip cy" tabindex="0" data-tip-title="yᵢ − ȳ" data-tip="Score minus the mean score."><span class="up">y</span><sub>i</sub> − <span class="acc">y<span class="mk bar"></span></span></span></th>
               </tr>
             </thead>
             <tbody>
@@ -651,58 +968,58 @@
             </tbody>
           </table>
         </div>
-
-        <div class="flow-arrow" aria-hidden="true"><span class="arr">➜</span><small>multiply<br>&amp; average</small></div>
-
-        <div style="text-align:center;">
+        <div class="flow-arrow" aria-hidden="true"><span class="arr">➜</span><small>multiply<br>and average</small></div>
+        <div>
           <div class="mwrap">
             <div class="mat" aria-label="Summary matrix">
-              <span class="brk l"></span>
+              <span class="brk l" aria-hidden="true"></span>
               <div class="mgrid c2">
                 <div class="mcell x" id="c00"><span class="lbl" id="l00"></span><span class="v" id="m00">4.000</span></div>
                 <div class="mcell mix" id="c01"><span class="lbl" id="l01"></span><span class="v" id="m01">30.000</span></div>
                 <div class="mcell mix" id="c10"><span class="lbl" id="l10"></span><span class="v" id="m10">30.000</span></div>
                 <div class="mcell y" id="c11"><span class="lbl" id="l11"></span><span class="v" id="m11">233.333</span></div>
               </div>
-              <span class="brk r"></span>
+              <span class="brk r" aria-hidden="true"></span>
             </div>
-            <span class="mlabel"><span class="sym-name math tip" tabindex="0" id="matName" data-tip-title="S — covariance matrix" data-tip="A 2 × 2 summary. The diagonal holds the variances of x and of y (how spread out each is). The off-diagonal holds the covariance (whether x and y move together). It is symmetric: the two off-diagonal cells are equal.">S</span> <span class="dim">2 × 2</span></span>
+            <span class="mlabel"><span class="sym-name math tip" tabindex="0" id="matName" data-tip-title="S — covariance matrix" data-tip="Variances on the diagonal, covariance off the diagonal. The two off-diagonal cells match.">S</span> <span class="dim">2 × 2</span></span>
           </div>
-          <p class="divisor-note" id="divisorNote">Variances and covariance divide the summed products by <span class="math">n</span> − 1 = 2. The same divisor is used on top and bottom of Cov / Var, so it cancels.</p>
         </div>
       </div>
+      <p class="divisor-note" id="divisorNote">Variances and covariance divide the summed products by <span class="math">n</span> − 1 = 2. That divisor is on the top and the bottom of the slope, so it cancels.</p>
+    </section>
 
-      <div class="callout">
-        <h3>Same slope, without the individual rows</h3>
-        <div class="proof">
-          <div class="proof-box">
-            <span class="src">From covariance (this tab)</span>
-            <span class="calc">
-              <span class="math cb"><span class="acc">β<span class="mk hat"></span></span><sub>1</sub></span> =
-              <span class="frac">
-                <span class="num tip" tabindex="0" data-tip-title="Cov(x, y)" data-tip="The off-diagonal cell of S. Positive means students with more hours tend to have higher scores.">Cov(<span class="math">x</span>, <span class="math">y</span>)</span>
-                <span class="den tip" tabindex="0" data-tip-title="Var(x)" data-tip="The top-left cell of S: how spread out the hours studied are.">Var(<span class="math">x</span>)</span>
-              </span>
-              = <span class="frac"><span class="num" id="pCov">30.000</span><span class="den" id="pVar">4.000</span></span>
-              = <b class="cb" id="pSlopeCov">7.500</b>
+    <section class="same-card demo-card" data-teach="essential" aria-labelledby="sameTitle">
+      <h2 id="sameTitle">Same slope, without the individual rows</h2>
+      <div class="proof">
+        <div class="proof-box">
+          <span class="src">From covariance</span>
+          <span class="calc">
+            <span class="math cb"><span class="acc">β<span class="mk hat"></span></span><sub>1</sub></span>
+            =
+            <span class="frac">
+              <span class="num tip" tabindex="0" data-tip-title="Cov(x, y)" data-tip="The off-diagonal cell of S.">Cov(<span class="math">x</span>, <span class="math">y</span>)</span>
+              <span class="den tip" tabindex="0" data-tip-title="Var(x)" data-tip="The top-left cell of S.">Var(<span class="math">x</span>)</span>
             </span>
-          </div>
-          <div class="proof-eq" aria-label="equals">=</div>
-          <div class="proof-box">
-            <span class="src">From the normal equation (Tab 1)</span>
-            <span class="calc">
-              <span class="math cb tip" tabindex="0" data-tip-title="β̂₁ from (XᵀX)⁻¹Xᵀy" data-tip="The slope found by the normal equation in Tab 1, using every row of X and y."><span class="acc">β<span class="mk hat"></span></span><sub>1</sub></span>
-              = <b class="cb" id="pSlopeNE">7.500</b>
-            </span>
-          </div>
+            = <span class="frac"><span class="num" id="pCov">30.000</span><span class="den" id="pVar">4.000</span></span>
+            = <b class="cb" id="pSlopeCov">7.500</b>
+          </span>
         </div>
-        <p class="same" id="sameMsg"><span class="ok">✓ Equal.</span> Dividing the covariance by the variance of <span class="math">x</span> gives the same slope as the full matrix formula.</p>
+        <div class="proof-eq" aria-hidden="true">=</div>
+        <div class="proof-box">
+          <span class="src">From the normal equation</span>
+          <span class="calc">
+            <span class="math cb"><span class="acc">β<span class="mk hat"></span></span><sub>1</sub></span>
+            = <b class="cb" id="pSlopeNE">7.500</b>
+          </span>
+        </div>
       </div>
-    </div>
-  </section>
-</main>
+      <p class="same" id="sameMsg"><span class="ok">✓ Equal.</span> Dividing the covariance by the variance of <span class="math">x</span> gives the same slope as the matrix formula.</p>
+    </section>
+  </div>
+</div>
 
 <div id="tooltip" role="tooltip"></div>
+
 
 <script>
 (function () {
@@ -740,7 +1057,13 @@
 
     const yhat = x.map(xi => b0n + b1n * xi);
     const resid = y.map((yi, i) => yi - yhat[i]);
-    return { xb, yb, dx, dy, varx, vary, cov, b0: b0n, b1: b1n, slopeCov, r, yhat, resid };
+    const adj = [sxx, -sx, -sx, n];
+    const inv = adj.map(v => v / det);
+    const xty = [sy, sxyRaw];
+    const fracs = adj.map(v => fmtFrac(v, det));
+    const b0chk = inv[0] * xty[0] + inv[1] * xty[1];
+    const b1chk = inv[2] * xty[0] + inv[3] * xty[1];
+    return { xb, yb, dx, dy, varx, vary, cov, b0: b0n, b1: b1n, slopeCov, r, yhat, resid, n, sx, sxx, sy, sxyRaw, det, adj, inv, xty, fracs, b0chk, b1chk };
   }
 
   // ---------------- Formatting ----------------
@@ -763,12 +1086,106 @@
   }
 
   const $ = id => document.getElementById(id);
-  const setText = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { const t = a % b; a = b; b = t; }
+    return a || 1;
+  }
+  function fmtFrac(n, d) {
+    n = Math.round(n); d = Math.round(d);
+    if (d < 0) { n = -n; d = -d; }
+    const g = gcd(n, d);
+    n /= g; d /= g;
+    const sign = n < 0 ? MINUS : '';
+    if (d === 1) return sign + String(Math.abs(n));
+    return sign + Math.abs(n) + '/' + d;
+  }
+  function fmtScore(v) {
+    const t = Math.round(Number(v) * 10) / 10;
+    if (Math.abs(t - Math.round(t)) < 1e-9) return String(Math.round(t)).replace('-', MINUS);
+    return t.toFixed(1).replace('-', MINUS);
+  }
+  function fmtFlex(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-6) {
+      const n = Math.round(v);
+      return (n < 0 ? MINUS : '') + String(Math.abs(n));
+    }
+    let s = fmt(v, 3);
+    if (s.indexOf('.') !== -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+  function setText(id, t) {
+    const el = $(id);
+    if (!el) return;
+    const inner = el.querySelector(':scope > .v');
+    const node = inner || el;
+    if (node.textContent !== t) node.textContent = t;
+  }
+  function scaleHTML(det) {
+    const d = Math.round(det);
+    const sign = d < 0 ? MINUS : '';
+    const den = Math.abs(d);
+    if (den === 1) return sign + '1';
+    return sign + '<span class="frac"><span class="num">1</span><span class="den">' + den + '</span></span>';
+  }
+  function fillGrids(m) {
+    const map = {
+      X: { vals: [1, XS[0], 1, XS[1], 1, XS[2]], fmt: fmtFlex },
+      XT: { vals: [1, 1, 1, XS[0], XS[1], XS[2]], fmt: fmtFlex },
+      XTX: { vals: [m.n, m.sx, m.sx, m.sxx], fmt: fmtFlex },
+      ADJ: { vals: m.adj, fmt: fmtFlex },
+      FRAC: { vals: m.fracs, fmt: v => v },
+      INV: { vals: m.inv, fmt: v => fmt(v, 3) },
+      Y: { vals: state.y, fmt: fmtScore },
+      XTY: { vals: m.xty, fmt: fmtFlex },
+      BETA: { vals: [m.b0, m.b1], fmt: v => fmt(v, 3) }
+    };
+    document.querySelectorAll('[data-fill]').forEach(grid => {
+      const spec = map[grid.getAttribute('data-fill')];
+      if (!spec) return;
+      const cells = grid.querySelectorAll(':scope > .mcell > .v');
+      spec.vals.forEach((v, i) => {
+        if (!cells[i]) return;
+        const t = spec.fmt(v);
+        if (cells[i].textContent !== t) cells[i].textContent = t;
+      });
+    });
+    const scale = $('scaleFactor');
+    if (scale) {
+      const html = scaleHTML(m.det);
+      if (scale.innerHTML !== html) scale.innerHTML = html;
+    }
+  }
+  function scalarHTML(i, m) {
+    const y = fmtScore(state.y[i]);
+    const b0 = fmt(m.b0);
+    const b1 = fmt(Math.abs(m.b1));
+    const b1op = m.b1 < 0 ? ' − ' : ' + ';
+    const eAbs = fmt(Math.abs(m.resid[i]));
+    const eZero = Number(Math.abs(m.resid[i]).toFixed(3)) === 0;
+    const eop = eZero ? ' + ' : (m.resid[i] < 0 ? ' − ' : ' + ');
+    const eTxt = eZero ? '0.000' : eAbs;
+    return '<span class="cy">' + y + '</span> = <span class="cb">' + b0 + '</span>' + b1op
+      + '<span class="cb">' + b1 + '</span> × <span class="cx">' + XS[i] + '</span>'
+      + eop + '<span class="ce">' + eTxt + '</span>';
+  }
+  function signedTerm(frac, value, leading) {
+    const neg = frac.charAt(0) === MINUS;
+    const abs = neg ? frac.slice(1) : frac;
+    const val = fmtFlex(value);
+    if (leading) return (neg ? MINUS : '') + abs + ' × ' + val;
+    return (neg ? ' − ' : ' + ') + abs + ' × ' + val;
+  }
+  function prodHTML(m) {
+    const f = m.fracs;
+    const line = (a, b, result) => signedTerm(f[a], m.xty[0], true) + signedTerm(f[b], m.xty[1], false) + ' = <span class="cb">' + fmt(result) + '</span>';
+    return line(0, 1, m.b0) + '<br>' + line(2, 3, m.b1);
+  }
 
   // ---------------- Scatter plot ----------------
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const svg = $('plot');
-  const P = { l: 58, r: 24, t: 20, b: 54, W: 560, H: 430 };
+  const P = { l: 54, r: 18, t: 16, b: 46, W: 560, H: 340 };
   P.w = P.W - P.l - P.r; P.h = P.H - P.t - P.b;
   const XMIN = 0, XMAX = 8, PYMIN = 35, PYMAX = 110;
   const xToPx = x => P.l + (x - XMIN) / (XMAX - XMIN) * P.w;
@@ -1042,11 +1459,10 @@
     nm.textContent = mode;
     nm.setAttribute('data-tip-title', NAME_TIP[mode][0]);
     nm.setAttribute('data-tip', NAME_TIP[mode][1]);
-    $('lblS').classList.toggle('on', mode === 'S');
-    $('lblR').classList.toggle('on', mode === 'R');
+    $('lblS').classList.toggle('is-active', mode === 'S');
+    $('lblR').classList.toggle('is-active', mode === 'R');
     $('lblS').setAttribute('aria-pressed', mode === 'S' ? 'true' : 'false');
     $('lblR').setAttribute('aria-pressed', mode === 'R' ? 'true' : 'false');
-    $('srSeg').setAttribute('data-mode', mode);
   }
 
   function renderMatrixCells(m, now) {
@@ -1068,25 +1484,35 @@
     lastM = m;
     renderPlot(m);
 
-    // pill
-    const sign = m.b1 < 0 ? ' ' + MINUS + ' ' : ' + ';
+    // line, one-student equations, and the written-out normal equation
+    const sign = m.b1 < 0 ? ' − ' : ' + ';
     setText('pillB0', fmt(m.b0));
-    const pill = $('pillB1');
     setText('pillB1', fmt(Math.abs(m.b1)));
-    const pillOp = pill.previousSibling; // text node " + "
-    if (pillOp && pillOp.nodeType === 3 && pillOp.nodeValue !== sign) pillOp.nodeValue = sign;
+    setText('pillOp', sign);
+    for (let i = 0; i < N; i++) {
+      const row = $('scalar' + i);
+      if (row) {
+        const html = scalarHTML(i, m);
+        if (row.innerHTML !== html) row.innerHTML = html;
+      }
+    }
+    fillGrids(m);
+    const prod = $('prodLines');
+    if (prod) {
+      const html = prodHTML(m);
+      if (prod.innerHTML !== html) prod.innerHTML = html;
+    }
 
-    // sliders & outputs & table
+    // sliders, table, and the stacked matrix equation
     for (let i = 0; i < N; i++) {
       const s = $('s' + i);
       if (Number(s.value) !== state.y[i]) s.value = state.y[i];
       setText('o' + i, fmtShort(state.y[i]));
-      setText('ty' + i, fmt(state.y[i], Number.isInteger(state.y[i]) ? 0 : 1));
-      setText('vy' + i, fmt(state.y[i], Number.isInteger(state.y[i]) ? 0 : 1));
+      setText('ty' + i, fmtScore(state.y[i]));
+      setText('vy' + i, fmtScore(state.y[i]));
       setText('ve' + i, fmtSigned(m.resid[i]));
     }
     setText('vb0', fmt(m.b0)); setText('vb1', fmt(m.b1));
-    setText('nb0', fmt(m.b0)); setText('nb1', fmt(m.b1));
 
     // tab B
     setText('mx', fmt(m.xb)); setText('my', fmt(m.yb));
@@ -1098,7 +1524,7 @@
     const eq = Math.abs(m.slopeCov - m.b1) < 1e-9;
     const msg = $('sameMsg');
     const html = eq
-      ? '<span class="ok">✓ Equal.</span> Dividing the covariance by the variance of <span class="math">x</span> gives the same slope as the full matrix formula.'
+      ? '<span class="ok">✓ Equal.</span> Dividing the covariance by the variance of <span class="math">x</span> gives the same slope as the matrix formula.'
       : 'The two slopes differ.';
     if (msg.innerHTML !== html) msg.innerHTML = html;
   }
@@ -1342,7 +1768,7 @@
 
   // Debug / verification hook (no UI)
   window.__dtm = {
-    get: () => { const m = compute(state.y); return { y: state.y.slice(), b0: m.b0, b1: m.b1, slopeCov: m.slopeCov, cov: m.cov, varx: m.varx, vary: m.vary, r: m.r, resid: m.resid, xb: m.xb, yb: m.yb, dx: m.dx, dy: m.dy, mode: state.mode }; },
+    get: () => { const m = compute(state.y); return { y: state.y.slice(), b0: m.b0, b1: m.b1, slopeCov: m.slopeCov, cov: m.cov, varx: m.varx, vary: m.vary, r: m.r, resid: m.resid, xb: m.xb, yb: m.yb, dx: m.dx, dy: m.dy, mode: state.mode, det: m.det, adj: m.adj.slice(), inv: m.inv.slice(), xty: m.xty.slice(), fracs: m.fracs.slice(), b0chk: m.b0chk, b1chk: m.b1chk, xtx: [m.n, m.sx, m.sx, m.sxx] }; },
     setY: (i, v) => setY(i, v),
     setMode,
     selectTab

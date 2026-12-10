@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Regression Without Raw Data: Power and Pitfalls (`statistics/regression-without-raw-data.html`) is in the catalog under Correlation and regression, after Partitioning Variation and Why n − 1 Cancels Out. The opening summaries are the same three students. The line and the 95% band are drawn from those summaries, and three datasets that share the line can be revealed. The citation version is unchanged.
 
-- Partitioning Variation and Why n − 1 Cancels Out (`statistics/matrix-partitioning-variation.html`) is in the catalog under Correlation and regression, after From Raw Data to Matrices. The same three students show total variation splitting into explained variation and error, and n − 1 cancelling in the slope and in R². The citation version is unchanged.
+- Partitioning Variation and Why n − 1 Cancels Out (`statistics/matrix-partitioning-variation.html`) is in the catalog under Correlation and regression, after Linear Regression in Matrix Form. The same three students show total variation splitting into explained variation and error, and n − 1 cancelling in the slope and in R². The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) is in the catalog under Statistical power, after Signal Detection Theory as Probit Regression. Four steps take four students from a linear score through the standard normal CDF and the likelihood to the maximum for the overlapping results. The citation version is unchanged.
 
@@ -21,7 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- From Raw Data to Matrices (`statistics/regression-data-to-matrices.html`) uses the shared colour-blind palette. Input x is the sample blue, outcome y and the student dots are explained green, the best-fit line is highlight amber, and the residuals are the residual rose. Partitioning Variation uses those same roles. The citation version is unchanged.
+- Linear Regression in Matrix Form (`statistics/regression-data-to-matrices.html`) writes one student’s equation above the stacked matrix equation, and writes out each matrix in the normal equation. The page title matches that name. The address is unchanged. The citation version is unchanged.
+
+- Linear Regression in Matrix Form (`statistics/regression-data-to-matrices.html`) uses the shared colour-blind palette. Input x is the sample blue, outcome y and the student dots are explained green, the best-fit line is highlight amber, and the residuals are the residual rose. Partitioning Variation uses those same roles. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) keeps Individual prediction the same size on all four tabs, with the formula at the top and the bell under it. The citation version is unchanged.
 
