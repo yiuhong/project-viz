@@ -544,8 +544,8 @@
             {
               "href": "statistics/regression-without-raw-data.html",
               "title": "Regression Without Raw Data: Power and Pitfalls",
-              "description": "A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. Three datasets can share that line: a linear fit, a curve, and a single outlier.",
-              "keywords": "regression without raw data summary statistics correlation slope intercept confidence band sample size p-value Anscombe outlier curve R-squared",
+              "description": "A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. The variance-covariance matrix updates with those summaries, and a second tab fits a plane from two predictors. Three datasets can share that fit: a linear cloud, a curve, and a single outlier.",
+              "keywords": "regression without raw data summary statistics correlation slope intercept confidence band sample size p-value Anscombe outlier curve R-squared variance-covariance matrix two predictors plane practice problems",
               "tags": [
                 "Explorer"
               ]
