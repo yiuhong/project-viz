@@ -105,7 +105,6 @@
         .product { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
         .meter { height: 12px; border: 1px solid #000000; background: #ffffff; }
         .meter > span { display: block; height: 100%; width: 0; background: var(--viz-explained); }
-        .meter-read { margin: 0; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
         .guess-line { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 4px 8px; font-variant-numeric: tabular-nums; }
         .guess-line.is-selected,
         .guess-line.is-selected:hover,
@@ -269,7 +268,6 @@
                             <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-label="Likelihood">
                                 <span id="meter-fill"></span>
                             </div>
-                            <p class="meter-read" id="meter-read"></p>
                         </div>
 
                         <div class="block" id="slider-block" hidden>
@@ -491,7 +489,6 @@
             var product = document.getElementById("product");
             var meter = document.getElementById("meter");
             var meterFill = document.getElementById("meter-fill");
-            var meterRead = document.getElementById("meter-read");
             var b0Input = document.getElementById("b0");
             var b1Input = document.getElementById("b1");
             var b0Read = document.getElementById("b0-read");
@@ -1009,7 +1006,6 @@
                     var width = Math.max(0, Math.min(1, fit.L)) * 100;
                     meterFill.style.width = width + "%";
                     meter.setAttribute("aria-valuenow", fmtL(fit.L));
-                    meterRead.textContent = "Likelihood " + fmtL(fit.L);
                 }
 
                 b0Read.textContent = fmt(state.b0, 2);

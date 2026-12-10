@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Probit Regression (`statistics/probit-regression.html`) drops the smaller likelihood readout under the bar. The product line above the bar stays. The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) labels the product of the four contributions as Likelihood. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) keeps the gray row highlight on the selected student after a click, adds the computed score on its own line, and shows the Linear regression points and z at once. The z column is headed z. The citation version is unchanged.
