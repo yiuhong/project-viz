@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Probit Regression (`statistics/probit-regression.html`) left-aligns the left-hand side of the score, so z starts at the left edge and the equals signs stay in one line. The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) puts z on the left of the plugged-in score, and lines that equals sign up under the symbolic score. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) says in the Learn intro that probit means probability unit, that the probit function is the inverse of the standard normal CDF, and that this inverse is the link function. The bell and the formula share one Individual prediction panel. The how-to sits above the graph. Likelihood, Optimization, and Separation put their controls in a wide row under that panel. The citation version is unchanged.

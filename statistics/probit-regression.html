@@ -981,15 +981,15 @@
 
                 var row = fit.rows[active];
                 predictTitle.textContent = "Individual prediction · " + row.name;
-                var lines = ["z &= \\beta_0 + \\beta_1 X"];
+                var lines = ["z & = & \\beta_0 + \\beta_1 X"];
                 if (state.step >= 1) {
                     var head = texNum(state.b0);
                     var slope = (state.b1 < 0 ? "- " : "+ ") + texNum(Math.abs(state.b1));
-                    lines.push("z &= " + head + " " + slope + " \\times " + row.x);
+                    lines.push("z & = & " + head + " " + slope + " \\times " + row.x);
                 }
-                if (state.step >= 2) lines.push("P(\\mathrm{pass}) &= \\Phi(z) = " + row.p.toFixed(3));
-                if (state.step >= 3 && !row.y) lines.push("1 - \\Phi(z) &= " + row.match.toFixed(3));
-                setTex(eqMain, "\\begin{aligned} " + lines.join(" \\\\ ") + " \\end{aligned}");
+                if (state.step >= 2) lines.push("P(\\mathrm{pass}) & = & \\Phi(z) = " + row.p.toFixed(3));
+                if (state.step >= 3 && !row.y) lines.push("1 - \\Phi(z) & = & " + row.match.toFixed(3));
+                setTex(eqMain, "\\begin{array}{lcl} " + lines.join(" \\\\[0.25em] ") + " \\end{array}");
                 eqPlug.hidden = true;
                 eqPhi.hidden = true;
                 eqMatch.hidden = true;
