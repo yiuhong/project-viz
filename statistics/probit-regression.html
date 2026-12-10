@@ -381,7 +381,7 @@
             ];
             var OVERLAP = [0, 1, 0, 1];
             var NOTES = [
-                "This sample is the study hours of four students and their course outcome, a pass or a fail, coded as 1 or 0. A linear regression would fit a straight line, with predicted values crossing below 0 and above 1, not a probability. The opening weights are β₀ = −1.0 and β₁ = 0.4. The score is those weights applied to each student's hours.",
+                "This sample is the study hours of four students and their course outcome, a pass or a fail, coded as 1 or 0. A linear regression would fit a straight line, with predicted values crossing below 0 and above 1, not a probability. The score is the intercept plus the slope times each student's hours.",
                 "The standard normal CDF turns a score into a probability: the area under the bell to the left of the score. Against study hours, that probability is an S-curve between 0 and 1.",
                 "A pass contributes the probability of passing. A fail contributes one minus that probability. The likelihood is the product of the four contributions.",
                 "The negative log-likelihood is −ln(joint likelihood). After converting it into the negative log-likelihood, this metric serves as the loss function that Maximum Likelihood Estimation (MLE) minimizes to find the optimal parameters."
@@ -574,6 +574,20 @@
             var curve = svgEl("path", { fill: "none", "stroke-width": "2.5" });
             plotG.appendChild(scoreLine);
             plotG.appendChild(curve);
+            var scoreLabel = svgEl("text", {
+                "font-size": "12",
+                "font-family": "Arial, Helvetica, sans-serif",
+                "text-anchor": "middle"
+            });
+            var curveLabel = svgEl("text", {
+                "font-size": "12",
+                "font-family": "Arial, Helvetica, sans-serif",
+                "text-anchor": "middle"
+            });
+            scoreLabel.style.pointerEvents = "none";
+            curveLabel.style.pointerEvents = "none";
+            plotG.appendChild(scoreLabel);
+            plotG.appendChild(curveLabel);
             var mainHalfV = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: "#000000" });
             var mainHalfH = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: "#000000" });
             var mainDot = svgEl("circle", { r: "5", fill: "#ffffff", "stroke-width": "2.5" });
@@ -936,6 +950,57 @@
                 insetDesc.textContent = "Full S-curve of P(pass) from −10 to 18 study hours. The shaded band is 0 to 6 hours. Dotted lines run from the 0.5 point to both axes.";
             }
 
+            function term(v) {
+                return (v < 0 ? " − " : " + ") + Math.abs(v).toFixed(2);
+            }
+            function lineFormula() {
+                return "z = " + fmt(state.b0, 2) + term(state.b1) + "X";
+            }
+            function curveFormula() {
+                return "P(pass) = Φ(" + fmt(state.b0, 2) + term(state.b1) + "X)";
+            }
+            function placeFormula(node, show, text, valueAt, lim, avoidX) {
+                node.style.display = show ? "" : "none";
+                if (!show) return;
+                node.textContent = text;
+                node.setAttribute("fill", node === scoreLabel ? ink.score : ink.curve);
+                var hours = [0.45, 1.55, 2.55, 3.6, 4.35, 5.55];
+                var obstacles = [
+                    { x: xPix(1), y: yPix(0, lim) },
+                    { x: xPix(2), y: yPix(1, lim) },
+                    { x: xPix(3), y: yPix(0, lim) },
+                    { x: xPix(5), y: yPix(1, lim) }
+                ];
+                if (avoidX != null) obstacles.push({ x: xPix(avoidX), y: yPix(0.5, lim) });
+                var best = null;
+                hours.forEach(function (h) {
+                    if (avoidX != null && Math.abs(h - avoidX) < 0.55) return;
+                    var yVal = valueAt(h);
+                    [-22, 22, -36, 36].forEach(function (dy) {
+                        var x = xPix(h);
+                        var y = yPix(yVal, lim) + dy;
+                        if (y < BOX.t + 14 || y > yPix(lim.lo, lim) - 16) return;
+                        if (x < BOX.l + 70 || x > VB.w - BOX.r - 70) return;
+                        var gap = 1e9;
+                        obstacles.forEach(function (ob) {
+                            var dx = x - ob.x;
+                            var ddy = y - ob.y;
+                            gap = Math.min(gap, Math.sqrt(dx * dx + ddy * ddy));
+                        });
+                        if (avoidX != null) {
+                            var guideY = yPix(0.5, lim);
+                            var guideX = xPix(avoidX);
+                            if (x <= guideX + 12 && Math.abs(y - guideY) < 14) gap = Math.min(gap, 10);
+                            if (Math.abs(x - guideX) < 14 && y >= guideY) gap = Math.min(gap, 10);
+                        }
+                        if (!best || gap > best.gap) best = { x: x, y: y, gap: gap };
+                    });
+                });
+                if (!best) best = { x: xPix(4), y: BOX.t + 28 };
+                node.setAttribute("x", best.x);
+                node.setAttribute("y", best.y);
+            }
+
             function paint(now) {
                 now = now || performance.now();
                 var fit = model(state.b0, state.b1, OVERLAP);
@@ -1043,6 +1108,12 @@
                     plotG.appendChild(mainHalfH);
                     plotG.appendChild(mainDot);
                 }
+                placeFormula(scoreLabel, onScore, lineFormula(), function (hours) {
+                    return state.b0 + state.b1 * hours;
+                }, lim, null);
+                placeFormula(curveLabel, graphProb, curveFormula(), function (hours) {
+                    return Phi(state.b0 + state.b1 * hours);
+                }, lim, mainX);
 
                 fit.rows.forEach(function (row, i) {
                     var e = 1;
