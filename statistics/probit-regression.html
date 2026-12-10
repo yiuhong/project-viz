@@ -62,20 +62,42 @@
             height: 100%;
         }
         .workspace.is-landscape .predict-card { flex: 1 1 auto; }
-        .workspace.is-landscape .controls {
+        .landscape-row { display: contents; }
+        .workspace.is-landscape .landscape-row {
             grid-area: controls;
+            display: flex;
+            gap: 16px;
+            align-items: end;
+            min-width: 0;
+        }
+        .workspace.is-landscape .controls {
+            flex: 1 1 auto;
             display: grid;
-            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(11rem, 0.8fr);
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.15fr);
             gap: 12px 20px;
             align-items: start;
+            min-width: 0;
         }
-        .workspace.is-landscape #nav-block { align-self: end; }
         .workspace.is-landscape.is-like .controls {
-            grid-template-columns: minmax(0, 36rem) auto;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .workspace.is-landscape .nav-card {
+            flex: 0 0 auto;
+            align-self: end;
+            display: flex;
             align-items: center;
         }
-        .workspace.is-like #nav-block { justify-self: end; align-self: center; }
-        .workspace.is-like .nav-row .demo-btn { flex: 0 0 auto; min-width: 6.5rem; }
+        .workspace.is-landscape .nav-row .demo-btn { flex: 0 0 auto; min-width: 6.5rem; }
+        .like-note h2 { margin: 0 0 6px; font-size: 1.05rem; line-height: 1.3; }
+        .like-note p { margin: 0 0 6px; }
+        .like-note ul { margin: 0 0 6px; padding-left: 1.25rem; }
+        .like-note li { margin: 0 0 4px; }
+        .like-note > :last-child { margin-bottom: 0; }
+        .like-note .katex { font-size: 1.02em; }
+        #eq-indiv { overflow-wrap: normal; font-size: 0.9rem; white-space: nowrap; }
         .pad { padding: 12px 14px; }
         .plot-card svg, .bell-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
         .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 4px 0; padding: 0; list-style: none; font-size: 0.82rem; }
@@ -103,8 +125,6 @@
         .ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: 0.75rem; }
         .controls input[type="range"] { width: 100%; margin: 4px 0 0; }
         .product { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
-        .meter { height: 12px; border: 1px solid #000000; background: #ffffff; }
-        .meter > span { display: block; height: 100%; width: 0; background: var(--viz-explained); }
         .guess-line { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 4px 8px; font-variant-numeric: tabular-nums; }
         .guess-line.is-selected,
         .guess-line.is-selected:hover,
@@ -173,11 +193,17 @@
             .workspace.is-landscape .side-figures { height: auto; }
             .workspace.is-landscape .predict-card { flex: 0 1 auto; }
             .side { height: auto; }
-            .workspace.is-landscape .controls {
+            .workspace.is-landscape .landscape-row {
                 display: flex;
                 flex-direction: column;
                 grid-area: auto;
             }
+            .workspace.is-landscape .controls {
+                display: flex;
+                flex-direction: column;
+            }
+            .workspace.is-landscape .nav-card { align-self: stretch; }
+            .workspace.is-landscape .nav-row .demo-btn { flex: 1 1 auto; }
         }
         @media (max-width: 720px) {
             .fit-table thead {
@@ -195,9 +221,6 @@
             .fit-table td { display: block; border-top: 0; padding: 2px 0; }
             .fit-table tbody tr { border-top: 1px solid #000000; }
             .fit-table td::before { content: attr(data-label); display: block; font-size: 0.72rem; font-weight: bold; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .meter > span { transition: none; }
         }
     </style>
     <link rel="stylesheet" href="../assets/site-oer-footer.css">
@@ -223,6 +246,15 @@
             </div>
 
             <div class="lead-band">
+                <div class="like-note" id="like-note" data-teach="detail" hidden>
+                    <h2>Likelihood and Estimation in Probit Regression</h2>
+                    <p>Likelihood is the probability of observing the actual outcome given the model (its coefficients <span class="ktex" data-tex="\beta"></span>) and the predictor values (<span class="ktex" data-tex="x_{i}"></span>). For a single data point, the calculation of individual likelihood depends on what was observed:</p>
+                    <ul>
+                        <li>When the predicted event occurs (<span class="ktex" data-tex="y_i = 1"></span>, e.g., pass): The individual likelihood equals the predicted probability, <span class="ktex" data-tex="p_i = \Phi(x_i^{\top} \beta)"></span>.</li>
+                        <li>When the predicted event does not occur (<span class="ktex" data-tex="y_i = 0"></span>, e.g., fail): The individual likelihood equals the complement, <span class="ktex" data-tex="1 - p_i = 1 - \Phi(x_i^{\top} \beta)"></span>, which answers “what is the probability of the event not happening?”</li>
+                    </ul>
+                    <p>To evaluate the model across all independent data points, we calculate the joint likelihood, which is the product of all individual likelihoods.</p>
+                </div>
                 <p class="stage-note" id="stage-note" data-teach="detail"></p>
                 <p class="howto" id="howto" data-teach="essential"></p>
             </div>
@@ -258,16 +290,15 @@
                             <p class="eq" id="eq-plug" hidden></p>
                             <p class="eq" id="eq-phi" hidden></p>
                             <p class="eq" id="eq-match" hidden></p>
+                            <p class="eq" id="eq-indiv" hidden></p>
                         </div>
                     </section>
                     </div>
 
+                    <div class="landscape-row" id="landscape-row">
                     <div class="demo-card pad controls" id="controls-card" data-teach="essential">
                         <div class="block" id="like-block" hidden>
                             <p class="product" id="product"></p>
-                            <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-label="Likelihood">
-                                <span id="meter-fill"></span>
-                            </div>
                         </div>
 
                         <div class="block" id="slider-block" hidden>
@@ -301,12 +332,13 @@
                             <p class="warn" id="warn" hidden role="status"></p>
                         </div>
 
-                        <div class="block" id="nav-block">
-                            <div class="nav-row">
-                                <button type="button" class="demo-btn" id="btn-back" hidden>Back</button>
-                                <button type="button" class="demo-btn demo-btn-primary" id="btn-next">Next</button>
-                            </div>
+                    </div>
+                    <div class="demo-card pad nav-card" id="nav-card" data-teach="essential">
+                        <div class="nav-row">
+                            <button type="button" class="demo-btn" id="btn-back" hidden>Back</button>
+                            <button type="button" class="demo-btn demo-btn-primary" id="btn-next">Next</button>
                         </div>
+                    </div>
                     </div>
                 </div>
 
@@ -480,6 +512,8 @@
             var eqPlug = document.getElementById("eq-plug");
             var eqPhi = document.getElementById("eq-phi");
             var eqMatch = document.getElementById("eq-match");
+            var eqIndiv = document.getElementById("eq-indiv");
+            var likeNote = document.getElementById("like-note");
             var bellCard = document.getElementById("bell-card");
             var bellRead = document.getElementById("bell-read");
             var likeBlock = document.getElementById("like-block");
@@ -487,8 +521,6 @@
             var sepBlock = document.getElementById("sep-block");
             var optExtra = document.getElementById("opt-extra");
             var product = document.getElementById("product");
-            var meter = document.getElementById("meter");
-            var meterFill = document.getElementById("meter-fill");
             var b0Input = document.getElementById("b0");
             var b1Input = document.getElementById("b1");
             var b0Read = document.getElementById("b0-read");
@@ -740,6 +772,8 @@
                     tab.tabIndex = on ? 0 : -1;
                 });
                 stage.setAttribute("aria-labelledby", tabs[n].id);
+                stageNote.hidden = n === 2;
+                likeNote.hidden = n !== 2;
                 stageNote.textContent = NOTES[n];
                 howto.textContent = HOWTO[n];
                 howto.hidden = !HOWTO[n];
@@ -760,6 +794,7 @@
                 stage.classList.toggle("is-landscape", n >= 2);
                 stage.classList.toggle("is-like", n === 2);
                 controlsCard.classList.toggle("is-compact", n < 2);
+                controlsCard.hidden = n < 2;
                 poke();
             }
 
@@ -990,6 +1025,13 @@
                 if (state.step >= 1) lines.push("P(\\mathrm{pass}) & = & \\Phi(z) = " + row.p.toFixed(3));
                 if (state.step >= 2 && !row.y) lines.push("1 - \\Phi(z) & = & " + row.match.toFixed(3));
                 setTex(eqMain, "\\begin{array}{lcl} " + lines.join(" \\\\[0.25em] ") + " \\end{array}");
+                eqIndiv.hidden = state.step < 2;
+                if (state.step >= 2) {
+                    var indiv = row.y
+                        ? "\\text{Individual likelihood} = \\Phi(z) = " + row.p.toFixed(3)
+                        : "\\text{Individual likelihood} = 1 - \\Phi(z) = " + row.match.toFixed(3);
+                    setTex(eqIndiv, indiv);
+                }
                 eqPlug.hidden = true;
                 eqPhi.hidden = true;
                 eqMatch.hidden = true;
@@ -1002,10 +1044,7 @@
 
                 if (state.step >= 2) {
                     var factors = fit.rows.map(function (item) { return fmt(item.match, 3); }).join(" × ");
-                    product.textContent = "Likelihood = " + factors + " = " + fmtL(fit.L);
-                    var width = Math.max(0, Math.min(1, fit.L)) * 100;
-                    meterFill.style.width = width + "%";
-                    meter.setAttribute("aria-valuenow", fmtL(fit.L));
+                    product.textContent = "Joint likelihood = " + factors + " = " + fmtL(fit.L);
                 }
 
                 b0Read.textContent = fmt(state.b0, 2);
@@ -1243,6 +1282,9 @@
                 guessLikelihood: [g1.L, g2.L]
             };
 
+            document.querySelectorAll(".ktex").forEach(function (el) {
+                if (window.katex) katex.render(el.getAttribute("data-tex"), el, { throwOnError: false });
+            });
             setStep(0);
         })();
     </script>
