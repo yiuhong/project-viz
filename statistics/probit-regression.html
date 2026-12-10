@@ -153,14 +153,13 @@
         .fit-table tbody tr.is-selected,
         .fit-table tbody tr.is-selected:hover,
         .fit-table tbody tr.is-selected:focus,
-        .fit-table tbody tr.is-selected:focus-visible {
-            background: #f6f6f6;
+        .fit-table tbody tr.is-selected:focus-visible,
+        .fit-table tbody tr.is-selected.is-hover {
+            background: #e6e6e6;
             box-shadow: inset 4px 0 0 #000000;
         }
         .fit-table tbody tr:hover,
         .fit-table tbody tr.is-hover:not(.is-selected) { background: #e6e6e6; }
-        .fit-table tbody tr.is-selected:hover,
-        .fit-table tbody tr.is-selected.is-hover { background: #f6f6f6; }
         .fit-table tbody tr:focus-visible { outline: 2px solid #000000; outline-offset: -2px; }
         .block-title { margin: 0 0 8px; font-size: 0.95rem; }
         [hidden] { display: none !important; }
@@ -321,7 +320,7 @@
                                 <th>Student</th>
                                 <th>Study hours</th>
                                 <th>Result</th>
-                                <th class="c-z">Score z</th>
+                                <th class="c-z">z</th>
                                 <th class="c-p">P(pass)</th>
                                 <th class="c-m">Match</th>
                             </tr>
@@ -454,7 +453,7 @@
                 warned: false,
                 fitted: false
             };
-            var anim = { introAt: 0, rollAt: 0, curveAt: 0, barsAt: 0, scaleAt: 0, scaleFrom: "score", tween: null };
+            var anim = { curveAt: 0, barsAt: 0, scaleAt: 0, scaleFrom: "score", tween: null };
             var rafId = 0;
             var ink = {
                 pass: statsViz.color("--viz-significant"),
@@ -627,7 +626,7 @@
                 var tr = document.createElement("tr");
                 tr.tabIndex = 0;
                 tr.setAttribute("aria-selected", i === 0 ? "true" : "false");
-                ["Student", "Study hours", "Result", "Score z", "P(pass)", "Match"].forEach(function (label, c) {
+                ["Student", "Study hours", "Result", "z", "P(pass)", "Match"].forEach(function (label, c) {
                     var td = document.createElement("td");
                     td.setAttribute("data-label", label);
                     if (c === 3) td.className = "c-z";
@@ -736,10 +735,6 @@
                     anim.scaleAt = performance.now();
                 }
                 var now = performance.now();
-                if (n === 0) {
-                    anim.introAt = now;
-                    anim.rollAt = now;
-                }
                 if (n === 1) anim.curveAt = now;
                 if (n === 2) anim.barsAt = now;
                 tabs.forEach(function (tab, i) {
@@ -853,8 +848,6 @@
                     }
                     if (state.running === "sep") live = true;
                 }
-                if (state.step === 0 && anim.introAt && now < anim.introAt + 800) live = true;
-                if (state.step === 0 && anim.rollAt && now < anim.rollAt + 700) live = true;
                 if (state.step >= 1 && anim.curveAt && now < anim.curveAt + 850) live = true;
                 if (state.step >= 2 && anim.barsAt && now < anim.barsAt + 650) live = true;
                 if (anim.scaleAt && now < anim.scaleAt + 400) live = true;
@@ -870,11 +863,8 @@
                 var fit = model(state.b0, state.b1, outcomes());
                 var lim = limits(now);
                 var active = activeIndex();
-                var showZ = true;
                 var showP = state.step >= 1;
                 var showM = state.step >= 2;
-                var roll = 1;
-                if (showZ && anim.rollAt && !reduceMotion()) roll = ease(clamp((now - anim.rollAt) / 650, 0, 1));
                 var curveT = 1;
                 if (showP && anim.curveAt && !reduceMotion()) curveT = ease(clamp((now - anim.curveAt) / 800, 0, 1));
                 var barT = 0;
@@ -941,9 +931,6 @@
 
                 fit.rows.forEach(function (row, i) {
                     var e = 1;
-                    if (state.step === 0 && anim.introAt && !reduceMotion()) {
-                        e = ease(clamp((now - anim.introAt - i * 100) / 450, 0, 1));
-                    }
                     var cx = xPix(row.x);
                     var cy = yPix(row.y, lim);
                     var x0 = xPix(0) - 24;
@@ -985,7 +972,7 @@
                     var result = cells[2].querySelector(".result");
                     result.textContent = row.y ? "Pass" : "Fail";
                     result.className = "result " + (row.y ? "viz-ink-significant" : "viz-ink-null");
-                    cells[3].textContent = fmt(row.z * roll, 2);
+                    cells[3].textContent = fmt(row.z, 2);
                     cells[4].textContent = fmt(row.p, 3);
                     cells[5].textContent = fmt(row.match, 3);
                     trs[i].classList.toggle("is-selected", i === state.selected);
@@ -1002,6 +989,7 @@
                 var head = texNum(state.b0);
                 var slope = (state.b1 < 0 ? "- " : "+ ") + texNum(Math.abs(state.b1));
                 lines.push("z & = & " + head + " " + slope + " \\times " + row.x);
+                lines.push("z & = & " + texNum(row.z));
                 if (state.step >= 1) lines.push("P(\\mathrm{pass}) & = & \\Phi(z) = " + row.p.toFixed(3));
                 if (state.step >= 2 && !row.y) lines.push("1 - \\Phi(z) & = & " + row.match.toFixed(3));
                 setTex(eqMain, "\\begin{array}{lcl} " + lines.join(" \\\\[0.25em] ") + " \\end{array}");
@@ -1259,7 +1247,6 @@
                 guessLikelihood: [g1.L, g2.L]
             };
 
-            anim.introAt = performance.now();
             setStep(0);
         })();
     </script>

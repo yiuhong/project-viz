@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Probit Regression (`statistics/probit-regression.html`) keeps the gray row highlight on the selected student after a click, adds the computed score on its own line, and shows the Linear regression points and z at once. The z column is headed z. The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) drops the label on the straight line, opens on a Linear regression tab that carries the former setup sentence and the opening weights, and spells out Maximum Likelihood Estimation on the two fit buttons. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) highlights the matching student row when the pointer is on that student’s point or predicted-value dot. The setup text above the graph is one paragraph. The citation version is unchanged.
