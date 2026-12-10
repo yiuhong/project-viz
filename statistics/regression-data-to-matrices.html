@@ -21,6 +21,8 @@
     <!-- /site-share -->
 <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+<link rel="stylesheet" href="../assets/stats-viz-theme.css">
+<script src="../assets/stats-viz-theme.js"></script>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
 <style>
   :root {
@@ -30,10 +32,24 @@
     --muted: #64748b;
     --line: #e2e8f0;
     --line-strong: #cbd5e1;
-    --x: #2563eb;   --x-soft: #eff6ff;   --x-mid: #bfdbfe;
-    --y: #059669;   --y-soft: #ecfdf5;   --y-mid: #a7f3d0;
-    --b: #d97706;   --b-soft: #fffbeb;   --b-mid: #fde68a;
-    --e: #e11d48;   --e-soft: #fff1f2;   --e-mid: #fecdd3;
+    /* Teaching colours from assets/stats-viz-theme.css.
+       x is the sample. Outcome y and the student dots are explained,
+       the same green as the partitioning page’s dots. The line is the
+       highlight amber; its text uses the text-safe group-C amber.
+       Residuals use the residual rose. */
+    --x: var(--viz-sample);
+    --x-soft: var(--viz-group-a-soft);
+    --x-mid: var(--viz-group-a-line);
+    --y: var(--viz-explained);
+    --y-soft: var(--viz-explained-soft);
+    --y-mid: var(--viz-explained-line);
+    --b: var(--viz-highlight);
+    --b-ink: var(--viz-group-c);
+    --b-soft: var(--viz-group-c-soft);
+    --b-mid: var(--viz-group-c-line);
+    --e: var(--viz-residual);
+    --e-soft: var(--viz-residual-soft);
+    --e-mid: var(--viz-residual-line);
     --t: 0.25s ease;
     --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   }
@@ -70,7 +86,7 @@
   .btn:active { transform: translateY(1px); }
   .btn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
   .btn.primary { background: var(--x); border-color: var(--x); color: #fff; }
-  .btn.primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+  .btn.primary:hover { background: color-mix(in srgb, var(--viz-sample) 82%, #000000); border-color: color-mix(in srgb, var(--viz-sample) 82%, #000000); }
 
   .legend { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1320px; margin: 8px auto 0; padding: 0 24px; }
   .badge {
@@ -80,7 +96,7 @@
   .badge .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
   .badge.cx { color: var(--x); background: var(--x-soft); border-color: var(--x-mid); }
   .badge.cy { color: var(--y); background: var(--y-soft); border-color: var(--y-mid); }
-  .badge.cb { color: #b45309; background: var(--b-soft); border-color: var(--b-mid); }
+  .badge.cb { color: var(--b-ink); background: var(--b-soft); border-color: var(--b-mid); }
   .badge.cb .dot { background: var(--b); }
   .badge.ce { color: var(--e); background: var(--e-soft); border-color: var(--e-mid); }
 
@@ -112,10 +128,10 @@
   .pill-row { display: flex; justify-content: center; margin: 10px 0 4px; }
   .eq-pill {
     display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
-    border: 1.5px solid var(--b-mid); background: var(--b-soft); color: #92400e;
+    border: 1.5px solid var(--b-mid); background: var(--b-soft); color: var(--b-ink);
     border-radius: 999px; padding: 6px 18px; font-size: 18px; font-weight: 600;
   }
-  .eq-pill .tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #b45309; }
+  .eq-pill .tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--b-ink); }
 
   /* ---------- Sliders ---------- */
   .sliders { margin-top: 10px; display: grid; gap: 8px; }
@@ -141,7 +157,7 @@
   input[type=range]::-moz-range-thumb {
     width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--y);
   }
-  input[type=range]:focus-visible { outline: 3px solid #a7f3d0; outline-offset: 2px; border-radius: 8px; }
+  input[type=range]:focus-visible { outline: 3px solid var(--y-mid); outline-offset: 2px; border-radius: 8px; }
   .drag-hint { margin: 10px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
 
   /* ---------- Tabs ---------- */
@@ -183,7 +199,7 @@
   table.data td.num { font-weight: 700; }
   .cx { color: var(--x); }
   .cy { color: var(--y); }
-  .cb { color: #b45309; }
+  .cb { color: var(--b-ink); }
   .ce { color: var(--e); }
   td.bg-x, th.bg-x { background: var(--x-soft) !important; }
   td.bg-y, th.bg-y { background: var(--y-soft) !important; }
@@ -230,7 +246,7 @@
   .mcell .lbl { font-size: 12.5px; line-height: 1.2; margin-bottom: 1px; }
   .mcell.x { background: var(--x-soft); border-color: var(--x-mid); color: var(--x); }
   .mcell.y { background: var(--y-soft); border-color: var(--y-mid); color: var(--y); }
-  .mcell.b { background: var(--b-soft); border-color: var(--b-mid); color: #b45309; }
+  .mcell.b { background: var(--b-soft); border-color: var(--b-mid); color: var(--b-ink); }
   .mcell.e { background: var(--e-soft); border-color: var(--e-mid); color: var(--e); }
   .mcell.mix { background: #f8fafc; border-color: var(--line-strong); color: #334155; }
   .mcell.sym { font-size: 18px; }
@@ -239,16 +255,16 @@
   .mlabel .dim { font-size: 11.5px; color: var(--muted); font-family: var(--font); font-style: normal; }
   .mlabel .sym-name { font-size: 18px; font-weight: 700; }
 
-  .col-hi .mcell.ones { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28); border-color: var(--x); }
+  .col-hi .mcell.ones { box-shadow: 0 0 0 3px color-mix(in srgb, var(--viz-sample) 28%, transparent); border-color: var(--x); }
   .mcell.ones.pulse { animation: pulse 0.9s ease 2; }
   @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.0); }
-    50% { box-shadow: 0 0 0 7px rgba(37, 99, 235, 0.25); }
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--viz-sample) 0%, transparent); }
+    50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--viz-sample) 25%, transparent); }
   }
 
   .annot {
     display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding: 9px 12px;
-    border-radius: 10px; background: var(--x-soft); border: 1px solid var(--x-mid); color: #1e3a8a; font-size: 13.5px;
+    border-radius: 10px; background: var(--x-soft); border: 1px solid var(--x-mid); color: var(--viz-density); font-size: 13.5px;
     transition: opacity var(--t);
   }
   .annot .k { font-weight: 700; white-space: nowrap; }
@@ -292,7 +308,7 @@
   .callout {
     margin-top: 14px; border: 1.5px solid var(--b-mid); background: var(--b-soft); border-radius: 14px; padding: 14px 16px;
   }
-  .callout h3 { margin: 0 0 8px; font-size: 15px; color: #92400e; }
+  .callout h3 { margin: 0 0 8px; font-size: 15px; color: var(--b-ink); }
   .proof { display: flex; align-items: stretch; justify-content: center; gap: 12px; flex-wrap: wrap; }
   .proof-box {
     background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; text-align: center;
@@ -300,9 +316,9 @@
   }
   .proof-box .src { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
   .proof-box .calc { font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
-  .proof-eq { display: flex; align-items: center; font-size: 26px; color: #16a34a; font-weight: 700; }
+  .proof-eq { display: flex; align-items: center; font-size: 26px; color: var(--viz-significant); font-weight: 700; }
   .same { margin: 10px 0 0; text-align: center; font-size: 14px; color: #334155; }
-  .same .ok { color: #15803d; font-weight: 700; }
+  .same .ok { color: var(--viz-significant); font-weight: 700; }
 
   /* ---------- Tooltips ---------- */
   .tip {
@@ -428,7 +444,7 @@
         <g id="axes"></g>
         <g clip-path="url(#plotClip)">
           <g id="crosshair"></g>
-          <line id="fitLine" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+          <line id="fitLine" stroke="var(--viz-highlight)" stroke-width="3" stroke-linecap="round"/>
         </g>
         <g id="meanMark"></g>
         <g id="points"></g>
@@ -782,9 +798,9 @@
     }
     el('line', { x1: P.l, x2: P.l + P.w, y1: P.t + P.h, y2: P.t + P.h, stroke: '#94a3b8', 'stroke-width': 1.5 }, axes);
     el('line', { x1: P.l, x2: P.l, y1: P.t, y2: P.t + P.h, stroke: '#94a3b8', 'stroke-width': 1.5 }, axes);
-    const xt = el('text', { x: P.l + P.w / 2, y: P.H - 10, 'text-anchor': 'middle', 'font-size': 14, fill: '#1e3a8a', 'font-weight': 600 }, axes);
+    const xt = el('text', { x: P.l + P.w / 2, y: P.H - 10, 'text-anchor': 'middle', 'font-size': 14, fill: statsViz.color('--viz-sample'), 'font-weight': 600 }, axes);
     xt.innerHTML = 'Hours studied (<tspan font-style="italic" font-family="Cambria, Times New Roman, serif">x</tspan>)';
-    const yt = el('text', { transform: 'rotate(-90 18 ' + (P.t + P.h / 2) + ')', x: 18, y: P.t + P.h / 2, 'text-anchor': 'middle', 'font-size': 14, fill: '#065f46', 'font-weight': 600 }, axes);
+    const yt = el('text', { transform: 'rotate(-90 18 ' + (P.t + P.h / 2) + ')', x: 18, y: P.t + P.h / 2, 'text-anchor': 'middle', 'font-size': 14, fill: statsViz.color('--viz-explained'), 'font-weight': 600 }, axes);
     yt.innerHTML = 'Exam score (<tspan font-style="italic" font-family="Cambria, Times New Roman, serif">y</tspan>)';
   })();
 
@@ -799,12 +815,12 @@
   const residG = $('residuals');
   const residLines = [], residLbls = [];
   for (let i = 0; i < N; i++) {
-    residLines.push(el('line', { stroke: '#e11d48', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, residG));
-    residLbls.push(el('text', { 'font-size': 12.5, fill: '#e11d48', 'font-weight': 600 }, residG));
+    residLines.push(el('line', { stroke: statsViz.color('--viz-residual'), 'stroke-width': 2, 'stroke-dasharray': '5 4' }, residG));
+    residLbls.push(el('text', { 'font-size': 12.5, fill: statsViz.color('--viz-residual'), 'font-weight': 600 }, residG));
   }
 
   const fitLine = $('fitLine');
-  const fitLbl = el('text', { 'font-size': 12.5, fill: '#b45309', 'font-weight': 700, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, $('fitLabel'));
+  const fitLbl = el('text', { 'font-size': 12.5, fill: statsViz.color('--viz-group-c'), 'font-weight': 700, stroke: '#fff', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, $('fitLabel'));
   fitLbl.textContent = 'best-fit line';
 
   const ptsG = $('points');
@@ -813,10 +829,10 @@
     const g = el('g', { class: 'pt-group', tabindex: 0, role: 'slider', 'aria-label': 'Student ' + (i + 1) + ' exam score (drag up or down, or use arrow keys)',
       'aria-valuemin': Y_MIN, 'aria-valuemax': Y_MAX }, ptsG);
     const hit = el('circle', { r: 20, fill: 'transparent', class: 'pt-hit' }, g);
-    const ring = el('circle', { r: 15, fill: 'none', stroke: '#059669', 'stroke-width': 2, class: 'focus-ring', 'stroke-dasharray': '3 3' }, g);
-    const c = el('circle', { r: 7.5, fill: '#ffffff', stroke: '#059669', 'stroke-width': 3.5, class: 'pt' }, g);
-    const core = el('circle', { r: 2.6, fill: '#059669', 'pointer-events': 'none' }, g);
-    const lab = el('text', { 'font-size': 13, 'font-weight': 700, fill: '#065f46' }, g);
+    const ring = el('circle', { r: 15, fill: 'none', stroke: statsViz.color('--viz-explained'), 'stroke-width': 2, class: 'focus-ring', 'stroke-dasharray': '3 3' }, g);
+    const c = el('circle', { r: 7.5, fill: '#ffffff', stroke: statsViz.color('--viz-explained'), 'stroke-width': 3.5, class: 'pt' }, g);
+    const core = el('circle', { r: 2.6, fill: statsViz.color('--viz-explained'), 'pointer-events': 'none' }, g);
+    const lab = el('text', { 'font-size': 13, 'font-weight': 700, fill: statsViz.color('--viz-explained') }, g);
     pts.push({ g, c, core, lab });
   }
 
