@@ -321,11 +321,67 @@
     align-items: center;
     justify-content: center;
     gap: 0.28rem 0.4rem;
-    margin: 0 0 12px;
+    margin: 0;
     font-size: 1.35rem;
   }
 
-  .normal-stack { display: flex; flex-direction: column; gap: 14px; }
+  .neq-hint {
+    margin: 0 0 8px;
+    font-size: 0.92rem;
+    text-align: center;
+  }
+
+  .normal-card.is-open .formula { margin-bottom: 12px; }
+
+  .formula .neq-group { white-space: nowrap; }
+
+  .formula .neq-term {
+    appearance: none;
+    display: inline;
+    margin: 0;
+    padding: 0.06em 0.14em 0.04em;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    vertical-align: baseline;
+  }
+
+  .formula .neq-term:not(.math) {
+    font-family: inherit;
+    font-style: normal;
+  }
+
+  .formula .neq-term:has(.mk.hat) { padding-top: 0.32em; }
+
+  .formula sup .neq-term {
+    font-size: inherit;
+    line-height: 1;
+    padding: 0.04em 0.22em 0.08em;
+  }
+
+  .formula .neq-term:hover,
+  .formula .neq-term:focus-visible {
+    background: #f3f3f3;
+  }
+
+  .formula .neq-term.is-active,
+  .formula .neq-term.is-active:hover,
+  .formula .neq-term.is-active:focus,
+  .formula .neq-term.is-active:focus-visible {
+    background: #000000;
+    color: #ffffff;
+    border-bottom-color: transparent;
+  }
+
+  .normal-stack { display: flex; flex-direction: column; gap: 0; }
+
+  .neq-break { display: block; }
+  .neq-break[hidden] { display: none !important; }
 
   .chain-row {
     display: flex;
@@ -516,6 +572,7 @@
 
   .tip { border-bottom: 1px dotted currentColor; cursor: help; }
   .tip:focus-visible { outline: 2px solid #000000; outline-offset: 2px; }
+  .formula .neq-term.tip { cursor: pointer; }
 
   #tooltip {
     position: fixed;
@@ -750,15 +807,17 @@
 
     <section class="normal-card demo-card" data-teach="essential" aria-labelledby="normalTitle">
       <h2 id="normalTitle">Normal equation</h2>
-      <p class="formula">
-        <span class="math cb tip" tabindex="0" data-tip-title="β̂ — fitted coefficients" data-tip="The best-fit intercept and slope."><span class="acc">β<span class="mk hat"></span></span></span>
+      <p class="neq-hint" data-teach="detail">Click a term to see it written out.</p>
+      <p class="formula" id="normalFormula">
+        <button type="button" class="neq-term math cb tip" data-break="beta" aria-pressed="false" aria-controls="break-beta" data-tip-title="β̂ — fitted coefficients" data-tip="The best-fit intercept and slope."><span class="acc">β<span class="mk hat"></span></span></button>
         <span>=</span>
-        <span>(<span class="math cx tip" tabindex="0" data-tip-title="XᵀX" data-tip="X transpose times X. A 2 × 2 summary of the hours.">X<sup>T</sup>X</span>)<sup class="tip" tabindex="0" data-tip-title="Inverse" data-tip="The inverse undoes XᵀX, the way division undoes multiplication.">−1</sup></span>
-        <span class="math cx tip" tabindex="0" data-tip-title="Xᵀ" data-tip="X with rows and columns swapped, so 3 × 2 becomes 2 × 3.">X<sup>T</sup></span>
-        <span class="math cy tip" tabindex="0" data-tip-title="y" data-tip="The column of exam scores.">y</span>
+        <span class="neq-group">(<button type="button" class="neq-term math cx tip" data-break="xtx" aria-pressed="false" aria-controls="break-xtx" data-tip-title="XᵀX" data-tip="X transpose times X. A 2 × 2 summary of the hours.">X<sup>T</sup>X</button>)<sup><button type="button" class="neq-term tip" data-break="inv" aria-pressed="false" aria-controls="break-inv" aria-label="Inverse" data-tip-title="Inverse" data-tip="The inverse undoes XᵀX, the way division undoes multiplication.">−1</button></sup></span>
+        <button type="button" class="neq-term math cx tip" data-break="xty" aria-pressed="false" aria-controls="break-xty" data-tip-title="Xᵀ" data-tip="X with rows and columns swapped, so 3 × 2 becomes 2 × 3.">X<sup>T</sup></button>
+        <button type="button" class="neq-term math cy tip" data-break="xty" aria-pressed="false" aria-controls="break-xty" data-tip-title="y" data-tip="The column of exam scores.">y</button>
       </p>
 
-      <div class="normal-stack">
+      <div class="normal-stack" id="normalStack">
+        <div class="neq-break" id="break-xtx" data-break="xtx" hidden>
         <div class="chain-row">
           <p class="row-kicker">X, its transpose, and X<sup>T</sup>X</p>
           <div class="mwrap">
@@ -811,7 +870,9 @@
             <span class="mlabel"><span class="sym-name math cx">X<sup>T</sup>X</span> <span class="dim">2 × 2</span></span>
           </div>
         </div>
+        </div>
 
+        <div class="neq-break" id="break-inv" data-break="inv" hidden>
         <div class="chain-row">
           <p class="row-kicker">Inverse of X<sup>T</sup>X</p>
           <div class="mwrap">
@@ -853,7 +914,10 @@
             <span class="mlabel"><span class="sym-name">numerically</span></span>
           </div>
         </div>
+        <p class="round-note" data-teach="detail">The three-decimal inverse is rounded. The fractions are exact, and β̂ matches the line.</p>
+        </div>
 
+        <div class="neq-break" id="break-xty" data-break="xty" hidden>
         <div class="chain-row">
           <p class="row-kicker">X<sup>T</sup> times the scores</p>
           <div class="mwrap">
@@ -893,7 +957,9 @@
             <span class="mlabel"><span class="sym-name">X<sup>T</sup>y</span> <span class="dim">2 × 1</span></span>
           </div>
         </div>
+        </div>
 
+        <div class="neq-break" id="break-beta" data-break="beta" hidden>
         <div class="chain-row">
           <p class="row-kicker">(X<sup>T</sup>X)<sup>−1</sup> times X<sup>T</sup>y</p>
           <div class="mwrap">
@@ -932,9 +998,9 @@
             <span class="mlabel"><span class="sym-name math cb"><span class="acc">β<span class="mk hat"></span></span></span> <span class="dim">2 × 1</span></span>
           </div>
         </div>
+        <p class="prod" id="prodLines">7/3 × 235 − 1/2 × 1000 = 48.333<br>−1/2 × 235 + 1/8 × 1000 = 7.500</p>
+        </div>
       </div>
-      <p class="prod" id="prodLines">7/3 × 235 − 1/2 × 1000 = 48.333<br>−1/2 × 235 + 1/8 × 1000 = 7.500</p>
-      <p class="round-note" data-teach="detail">The three-decimal inverse is rounded. The fractions are exact, and β̂ matches the line.</p>
     </section>
   </div>
 
@@ -1678,12 +1744,37 @@
   });
   document.addEventListener('click', e => {
     const t = e.target.closest('.tip');
+    if (t && t.classList.contains('neq-term')) return;
     if (t) {
       if (tipTarget === t && pinned) hideTip();
       else { showTip(t); pinned = true; }
     } else if (pinned) hideTip();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+
+  const normalFormula = $('normalFormula');
+  const normalCard = normalFormula ? normalFormula.closest('.normal-card') : null;
+  const normalBreaks = normalFormula ? Array.from(document.querySelectorAll('#normalStack .neq-break')) : [];
+  let openBreak = null;
+  function showBreak(id) {
+    openBreak = openBreak === id ? null : id;
+    normalBreaks.forEach(el => { el.hidden = el.getAttribute('data-break') !== openBreak; });
+    normalFormula.querySelectorAll('.neq-term').forEach(btn => {
+      const on = openBreak !== null && btn.getAttribute('data-break') === openBreak;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (normalCard) normalCard.classList.toggle('is-open', openBreak !== null);
+  }
+  if (normalFormula) {
+    normalFormula.addEventListener('click', e => {
+      const btn = e.target.closest('.neq-term');
+      if (!btn || !normalFormula.contains(btn)) return;
+      showBreak(btn.getAttribute('data-break'));
+      hideTip();
+      e.stopPropagation();
+    });
+  }
   window.addEventListener('scroll', () => { if (tipTarget) hideTip(); }, { passive: true });
 
   // ---------------- Stacking animation ----------------
