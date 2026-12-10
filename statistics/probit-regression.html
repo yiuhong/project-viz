@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script src="../assets/teach.js"></script>
+    <link rel="stylesheet" href="../assets/teach.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+    <title>Probit Regression</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/probit-regression.html">
+    <meta name="description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely.">
+    <meta property="og:title" content="Probit Regression">
+    <meta property="og:description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/probit-regression.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Probit Regression">
+    <meta name="twitter:description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/probit-regression.html">
+    <!-- /site-share -->
+    <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+    <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+    <script src="../assets/stats-viz-theme.js"></script>
+    <script src="../assets/vendor-loader.js" data-libs="katex"></script>
+    <style>
+        body.demo-page { margin: 0; overflow-x: clip; }
+        .page { box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 16px 16px 40px; }
+        .page *, .page *::before, .page *::after { box-sizing: border-box; }
+        .page .katex, .page .katex * { box-sizing: content-box; }
+        .flow { display: flex; flex-direction: column; gap: 16px; }
+        .page-head.demo-header { margin: 0; }
+        .page .demo-tablist { margin: 0; }
+        .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
+        .lede, .note, .howto, .stage-note, .plug { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+        .note { margin-top: 8px; }
+        .howto, .plug { font-size: 0.92rem; }
+        .stage-note { margin: 0; }
+        .page a { color: #000000; }
+        figure { margin: 0; }
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(17rem, 21.5rem);
+            grid-template-areas: "plot side" "table table";
+            gap: 16px;
+            align-items: stretch;
+        }
+        .workspace.is-landscape {
+            grid-template-areas: "plot side" "controls controls" "table table";
+        }
+        .plot-card { grid-area: plot; min-width: 0; padding: 8px 8px 10px; }
+        .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        .side-figures { display: flex; flex-direction: column; flex: 1 1 auto; gap: 16px; min-width: 0; }
+        .table-card { grid-area: table; min-width: 0; padding: 12px 14px 14px; }
+        .lead-band { display: flex; flex-direction: column; gap: 4px; }
+        .lead-slot { display: grid; }
+        .lead-slot > * { grid-area: 1 / 1; align-self: start; justify-self: stretch; }
+        .lead-slot > .is-off { visibility: hidden; }
+        html.viz-teach .lead-slot { display: none !important; }
+        .lead-band .howto { font-size: 0.98rem; }
+        .landscape-row {
+            grid-area: controls;
+            display: flex;
+            align-items: start;
+            min-width: 0;
+        }
+        .workspace:not(.is-landscape) .landscape-row { display: none; }
+        .predict-card { flex: 1 1 auto; }
+        .nav-card { flex: 0 0 auto; }
+        .bell-card.is-off,
+        .eq.is-off,
+        .inset-card.is-off { visibility: hidden; }
+        .workspace.is-landscape .controls {
+            flex: 1 1 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.15fr);
+            gap: 12px 20px;
+            align-items: start;
+            min-width: 0;
+        }
+        .workspace.is-landscape.is-like .controls {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .workspace.is-landscape.is-opt .controls {
+            grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+            grid-template-areas:
+                "like mle"
+                "sliders sliders";
+            align-items: center;
+        }
+        .workspace.is-landscape.is-opt #like-block { grid-area: like; min-width: 0; }
+        .workspace.is-landscape.is-opt #slider-block {
+            grid-area: sliders;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 8px 24px;
+            align-items: end;
+        }
+        .workspace.is-landscape.is-opt #opt-extra { grid-area: mle; }
+        .workspace.is-landscape.is-opt #fit-line { grid-column: 1 / -1; }
+        .workspace.is-landscape.is-opt .product { white-space: normal; overflow-wrap: anywhere; }
+        #like-block { gap: 4px; }
+        .nav-card { display: flex; align-items: center; }
+        .like-note p,
+        .like-note li {
+            margin: 0;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: normal;
+            line-height: 1.45;
+            color: inherit;
+        }
+        .like-note ul { margin: 0; padding-left: 1.25rem; }
+        .like-note .katex { font-size: 1em; }
+        #eq-indiv { overflow-wrap: normal; font-size: 0.9rem; white-space: nowrap; }
+        .pad { padding: 12px 14px; }
+        .plot-card svg, .bell-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
+        .plot-foot { display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: end; gap: 8px 16px; margin: 8px 4px 0; }
+        .plot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+        .plot-foot .legend { margin: 0; }
+        .scale-toggle { margin: 0; flex: 0 0 auto; }
+        .scale-toggle .demo-chip { flex: 0 0 auto; }
+        .inset-card { flex: 0 0 auto; width: 200px; }
+        .inset-label { margin: 0 0 2px; font-size: 0.72rem; font-weight: bold; line-height: 1.2; }
+        .inset-card svg { width: 200px; height: auto; border: 1px solid #000000; background: #ffffff; }
+        .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 4px 0; padding: 0; list-style: none; font-size: 0.82rem; }
+        .legend li { display: inline-flex; align-items: center; gap: 6px; }
+        .key { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
+        .key-fail { background: var(--viz-null); }
+        .key-pass { background: var(--viz-significant); }
+        .key-line { height: 0; width: 18px; border-width: 2.5px 0 0; background: transparent; }
+        .key-score { border-top-color: var(--viz-group-c); }
+        .key-curve { border-top-color: var(--viz-explained); }
+        .key-bar { border-top-color: var(--viz-reference); border-top-style: dashed; }
+        .predict-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; min-width: 0; }
+        .predict-card .block-title { margin: 0; }
+        .bell-card { margin: 0; }
+        .bell-cap { margin: 0 0 4px; min-height: 1.2em; font-size: 0.82rem; font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
+        .controls.is-compact { padding: 8px 10px; }
+        .eq { margin: 0 0 6px; font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; }
+        .formula-card .eq { text-align: left; }
+        .formula-card .katex-display { margin: 0; text-align: left; }
+        .eq:last-child { margin-bottom: 0; }
+        .controls { display: flex; flex-direction: column; gap: 12px; }
+        .block { display: flex; flex-direction: column; gap: 8px; }
+        .control-label { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 0.78rem; font-weight: bold; }
+        .control-label span:last-child { font-variant-numeric: tabular-nums; }
+        .ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: 0.75rem; }
+        .controls input[type="range"] { width: 100%; margin: 4px 0 0; }
+        .product { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
+        .fit-line { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.4; }
+        .wide { width: 100%; white-space: normal; text-align: center; }
+        .nav-row { display: flex; gap: 8px; }
+        .nav-row .demo-btn { flex: 1 1 auto; }
+        .fit-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        .fit-table[data-cols="xy"] .c-z,
+        .fit-table[data-cols="xy"] .c-p,
+        .fit-table[data-cols="xy"] .c-m,
+        .fit-table[data-cols="z"] .c-p,
+        .fit-table[data-cols="z"] .c-m,
+        .fit-table[data-cols="p"] .c-m { display: none; }
+        .fit-table th { font-size: 0.75rem; text-align: left; padding: 0 8px 6px 0; }
+        .fit-table td { padding: 7px 8px 7px 0; border-top: 1px solid #000000; font-size: 0.92rem; }
+        .fit-table tbody tr { cursor: pointer; }
+        .fit-table tbody tr.is-selected,
+        .fit-table tbody tr.is-selected:hover,
+        .fit-table tbody tr.is-selected:focus,
+        .fit-table tbody tr.is-selected:focus-visible,
+        .fit-table tbody tr.is-selected.is-hover {
+            background: #e6e6e6;
+            box-shadow: inset 4px 0 0 #000000;
+        }
+        .fit-table tbody tr:hover,
+        .fit-table tbody tr.is-hover:not(.is-selected) { background: #e6e6e6; }
+        .fit-table tbody tr:focus-visible { outline: 2px solid #000000; outline-offset: -2px; }
+        .block-title { margin: 0 0 8px; font-size: 0.95rem; }
+        [hidden] { display: none !important; }
+        @media (max-width: 860px) {
+            .workspace,
+            .workspace.is-landscape {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas: "plot" "side" "controls" "table";
+                align-items: start;
+            }
+            .workspace:not(.is-landscape) {
+                grid-template-areas: "plot" "side" "table";
+            }
+            .side { height: auto; }
+            .predict-card { flex: 0 1 auto; }
+            .workspace.is-landscape .controls {
+                display: flex;
+                flex-direction: column;
+            }
+            .nav-card { align-self: stretch; }
+            .workspace.is-landscape.is-opt #slider-block { display: flex; flex-direction: column; }
+            .workspace.is-landscape.is-opt .product { white-space: normal; }
+        }
+        @media (max-width: 720px) {
+            .fit-table thead {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                border: 0;
+            }
+            .fit-table, .fit-table tbody { display: block; }
+            .fit-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 8px 0; }
+            .fit-table td { display: block; border-top: 0; padding: 2px 0; }
+            .fit-table tbody tr { border-top: 1px solid #000000; }
+            .fit-table td::before { content: attr(data-label); display: block; font-size: 0.72rem; font-weight: bold; }
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+    <div class="page">
+        <div class="demo-topbar">
+            <a class="demo-back" href="../index.html">← Project Viz</a>
+        </div>
+        <div class="flow">
+            <header class="page-head demo-header">
+                <h1>Probit Regression</h1>
+                <p class="lede" data-teach="detail">When the outcome variable is binary, standard linear regression is unsuitable because its predicted values can fall outside the valid probability range of 0 to 1. Probit (probability unit) regression extends linear regression to model the probability of an event by applying a link function—specifically, the inverse of the standard normal <a href="pmf_pdf_cdf.html">cumulative distribution function (CDF)</a>—which maps the bounded probability to a continuous, unbounded linear scale.</p>
+                <p class="note" data-teach="detail"><a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> fits a probit to yes and no, with the slope fixed by sensitivity. Here the outcome is pass or fail, and both weights are estimated.</p>
+            </header>
+
+            <div class="demo-tablist" role="tablist" aria-label="Steps">
+                <button type="button" class="demo-tab" role="tab" id="tab-linear" data-step="0" aria-selected="true" aria-controls="stage">Linear regression</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-prob" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Probability</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-like" data-step="2" aria-selected="false" aria-controls="stage" tabindex="-1">Likelihood</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-opt" data-step="3" aria-selected="false" aria-controls="stage" tabindex="-1">Optimization</button>
+            </div>
+
+            <div class="lead-band">
+                <div class="lead-slot">
+                <div class="like-note is-off" id="like-note" data-teach="detail">
+                    <p>Likelihood is the probability of observing the actual outcome given the model (its coefficients <span class="ktex" data-tex="\beta"></span>) and the predictor values (<span class="ktex" data-tex="x_{i}"></span>). For a single data point, the calculation of individual likelihood depends on what was observed:</p>
+                    <ul>
+                        <li>When the predicted event occurs (<span class="ktex" data-tex="y_i = 1"></span>, e.g., pass): The individual likelihood equals the predicted probability, <span class="ktex" data-tex="p_i = \Phi(x_i^{\top} \beta)"></span>.</li>
+                        <li>When the predicted event does not occur (<span class="ktex" data-tex="y_i = 0"></span>, e.g., fail): The individual likelihood equals the complement, <span class="ktex" data-tex="1 - p_i = 1 - \Phi(x_i^{\top} \beta)"></span>, which answers “what is the probability of the event not happening?”</li>
+                    </ul>
+                    <p>To evaluate the model across all independent data points, we calculate the joint likelihood, which is the product of all individual likelihoods.</p>
+                </div>
+                <p class="stage-note" id="stage-note" data-teach="detail"></p>
+                </div>
+                <p class="howto" id="howto" data-teach="essential"></p>
+            </div>
+
+            <div class="workspace" id="stage" role="tabpanel" aria-labelledby="tab-linear">
+                <figure class="demo-card plot-card" data-teach="essential">
+                    <svg id="scatter-plot" viewBox="0 0 640 372" role="img" aria-labelledby="scatter-title scatter-desc">
+                        <title id="scatter-title">Study hours and pass or fail</title>
+                        <desc id="scatter-desc"></desc>
+                    </svg>
+                    <div class="plot-foot">
+                    <div class="plot-meta">
+                    <ul class="legend">
+                        <li><i class="key key-fail"></i> Fail</li>
+                        <li><i class="key key-pass"></i> Pass</li>
+                        <li id="leg-score"><i class="key key-line key-score"></i> Score</li>
+                        <li id="leg-curve" hidden><i class="key key-line key-curve"></i> Probit</li>
+                        <li id="leg-bar" hidden><i class="key key-line key-bar"></i> Match</li>
+                    </ul>
+                    <div class="demo-chip-group scale-toggle" id="scale-toggle" role="group" aria-label="Graph scale" hidden>
+                        <button type="button" class="demo-chip" id="scale-z" aria-pressed="false">η scale</button>
+                        <button type="button" class="demo-chip is-active" id="scale-p" aria-pressed="true">Probability scale</button>
+                    </div>
+                    </div>
+                    <div class="inset-card" id="inset-card" hidden>
+                        <p class="inset-label" id="inset-label">Full S-curve</p>
+                        <svg id="inset-plot" viewBox="0 0 200 108" role="img" aria-labelledby="inset-title inset-desc">
+                            <title id="inset-title">Full S-curve</title>
+                            <desc id="inset-desc"></desc>
+                        </svg>
+                    </div>
+                    </div>
+                </figure>
+
+                <div class="side">
+                    <div class="side-figures">
+                    <section class="demo-card predict-card" id="predict-card" data-teach="essential" aria-labelledby="predict-title">
+                        <h2 class="block-title" id="predict-title">Individual prediction · Alex</h2>
+                        <div class="formula-card">
+                            <p class="eq" id="eq-main"></p>
+                            <p class="eq" id="eq-plug" hidden></p>
+                            <p class="eq" id="eq-phi" hidden></p>
+                            <p class="eq" id="eq-match" hidden></p>
+                            <p class="eq" id="eq-indiv" hidden></p>
+                        </div>
+                        <figure class="bell-card" id="bell-card" hidden>
+                            <figcaption class="bell-cap" id="bell-read"></figcaption>
+                            <svg id="bell-plot" viewBox="0 0 300 176" role="img" aria-labelledby="bell-title bell-desc">
+                                <title id="bell-title">Standard normal curve</title>
+                                <desc id="bell-desc"></desc>
+                            </svg>
+                        </figure>
+                    </section>
+                    </div>
+                    <div class="demo-card pad nav-card" id="nav-card" data-teach="essential">
+                        <div class="nav-row">
+                            <button type="button" class="demo-btn" id="btn-back" hidden>Back</button>
+                            <button type="button" class="demo-btn demo-btn-primary" id="btn-next">Next</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="landscape-row" id="landscape-row">
+                    <div class="demo-card pad controls" id="controls-card" data-teach="essential">
+                        <div class="block" id="like-block" hidden>
+                            <p class="product" id="product"></p>
+                            <p class="product" id="nll"></p>
+                        </div>
+
+                        <div class="block" id="slider-block" hidden>
+                            <div>
+                                <label class="control-label" for="b0">Intercept β<sub>0</sub> <span id="b0-read">−1.00</span></label>
+                                <input id="b0" type="range" min="-5" max="2" step="0.01" value="-1">
+                                <div class="ends"><span>−5</span><span>2</span></div>
+                            </div>
+                            <div>
+                                <label class="control-label" for="b1">Slope β<sub>1</sub> <span id="b1-read">0.40</span></label>
+                                <input id="b1" type="range" min="-1" max="3" step="0.01" value="0.4">
+                                <div class="ends"><span>−1</span><span>3</span></div>
+                            </div>
+                        </div>
+
+                        <div class="block" id="opt-extra" hidden>
+                            <button type="button" class="demo-btn wide" id="btn-mle">Run MLE (Maximum Likelihood Estimation)</button>
+                        </div>
+                        <p class="fit-line" id="fit-line" hidden></p>
+
+                    </div>
+                </div>
+
+                <div class="demo-card table-card" data-teach="essential">
+                    <h2 class="block-title">Student results</h2>
+                    <table class="fit-table" id="fit-table" data-cols="xy">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Study hours</th>
+                                <th>Result</th>
+                                <th class="c-z">η</th>
+                                <th class="c-p">P(pass)</th>
+                                <th class="c-m">Match</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+    <script>
+        /* Four students. Overlap keeps a finite maximum:
+           β0 = −1.452, β1 = 0.545, likelihood ≈ 0.1126.
+           Overlap climbs by gradient ascent on the log-likelihood. */
+        (function () {
+            var STUDENTS = [
+                { name: "Alex", x: 1 },
+                { name: "Ben", x: 2 },
+                { name: "Chloe", x: 3 },
+                { name: "Dana", x: 5 }
+            ];
+            var OVERLAP = [0, 1, 0, 1];
+            var NOTES = [
+                "This sample is the study hours of four students and their course outcome, a pass or a fail, coded as 1 or 0. A linear regression would fit a straight line, with predicted values crossing below 0 and above 1, not a probability. The score is the intercept plus the slope times each student's hours.",
+                "The standard normal CDF turns a score into a probability: the area under the bell to the left of the score. Against study hours, that probability is an S-curve between 0 and 1.",
+                "A pass contributes the probability of passing. A fail contributes one minus that probability. The likelihood is the product of the four contributions.",
+                "The negative log-likelihood is −ln(joint likelihood). After converting it into the negative log-likelihood, this metric serves as the loss function that Maximum Likelihood Estimation (MLE) minimizes to find the optimal parameters."
+            ];
+            var HOWTO = [
+                "Select a student for the arithmetic.",
+                "Select a student to place the bell marker.",
+                "Dashed bars run from each result to its probability.",
+                "Move β₀ and β₁, or run the fit."
+            ];
+            var SVG = "http://www.w3.org/2000/svg";
+            var VB = { w: 640, h: 372 };
+            var BOX = { l: 56, r: 18, t: 16, b: 42 };
+            var IN_LO = -10;
+            var IN_HI = 18;
+            var ISVG = { w: 200, h: 108, l: 22, r: 8, t: 6, b: 18 };
+            var BELL = { w: 300, h: 176, l: 40, r: 12, t: 10, b: 32 };
+            var Z0 = -3.4;
+            var Z1 = 3.4;
+
+            function erf(x) {
+                var sign = x < 0 ? -1 : 1;
+                var ax = Math.abs(x);
+                var a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+                var a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+                var t = 1 / (1 + p * ax);
+                var y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-ax * ax);
+                return sign * y;
+            }
+            function Phi(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+            function phi(z) { return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); }
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+            function ease(t) { return 1 - Math.pow(1 - t, 3); }
+            function reduceMotion() {
+                return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            }
+            function fmt(v, d) {
+                var n = Math.abs(v).toFixed(d);
+                return (v < 0 ? "−" : "") + n;
+            }
+            function fmtL(L) {
+                if (L >= 0.9995) return "1.000";
+                return L.toFixed(3);
+            }
+            function texNum(v) {
+                var n = Math.abs(v).toFixed(2);
+                return (v < 0 ? "-" : "") + n;
+            }
+
+            function model(b0, b1, ys) {
+                var rows = [];
+                var L = 1;
+                for (var i = 0; i < STUDENTS.length; i++) {
+                    var z = b0 + b1 * STUDENTS[i].x;
+                    var p = Phi(z);
+                    var match = ys[i] ? p : 1 - p;
+                    L *= match;
+                    rows.push({
+                        name: STUDENTS[i].name,
+                        x: STUDENTS[i].x,
+                        y: ys[i],
+                        z: z,
+                        p: p,
+                        match: match
+                    });
+                }
+                return { rows: rows, L: L };
+            }
+
+            function scoreUnit(y, z) {
+                if (z > 8) return y === 1 ? 0 : -z;
+                if (z < -8) return y === 1 ? -z : 0;
+                var p = clamp(Phi(z), 1e-12, 1 - 1e-12);
+                var s = (y - p) * phi(z) / (p * (1 - p));
+                return isFinite(s) ? s : 0;
+            }
+
+            function gradient(b0, b1, ys) {
+                var g0 = 0;
+                var g1 = 0;
+                for (var i = 0; i < STUDENTS.length; i++) {
+                    var s = scoreUnit(ys[i], b0 + b1 * STUDENTS[i].x);
+                    g0 += s;
+                    g1 += s * STUDENTS[i].x;
+                }
+                return { g0: g0, g1: g1 };
+            }
+
+            var state = {
+                step: 0,
+                b0: -1,
+                b1: 0.4,
+                scale: "prob",
+                selected: 0,
+                hover: null,
+                sliding: false,
+                running: "",
+                warned: false,
+                fitted: false
+            };
+            var anim = { curveAt: 0, barsAt: 0, scaleAt: 0, scaleFrom: "score" };
+            var rafId = 0;
+            var ink = {
+                pass: statsViz.color("--viz-significant"),
+                fail: statsViz.color("--viz-null"),
+                score: statsViz.color("--viz-group-c"),
+                curve: statsViz.color("--viz-explained"),
+                bar: statsViz.color("--viz-reference"),
+                bell: statsViz.color("--viz-density"),
+                shade: statsViz.rgba("--viz-explained", 0.28),
+                guide: statsViz.rgba("--viz-reference", 0.5),
+                ring: statsViz.color("--viz-highlight")
+            };
+
+            var scatter = document.getElementById("scatter-plot");
+            var bell = document.getElementById("bell-plot");
+            var scatterDesc = document.getElementById("scatter-desc");
+            var bellDesc = document.getElementById("bell-desc");
+            var stage = document.getElementById("stage");
+            var stageNote = document.getElementById("stage-note");
+            var howto = document.getElementById("howto");
+            var table = document.getElementById("fit-table");
+            var rowBody = document.getElementById("rows");
+            var predictTitle = document.getElementById("predict-title");
+            var controlsCard = document.getElementById("controls-card");
+            var eqMain = document.getElementById("eq-main");
+            var eqPlug = document.getElementById("eq-plug");
+            var eqPhi = document.getElementById("eq-phi");
+            var eqMatch = document.getElementById("eq-match");
+            var eqIndiv = document.getElementById("eq-indiv");
+            var likeNote = document.getElementById("like-note");
+            var bellCard = document.getElementById("bell-card");
+            var bellRead = document.getElementById("bell-read");
+            var likeBlock = document.getElementById("like-block");
+            var sliderBlock = document.getElementById("slider-block");
+            var optExtra = document.getElementById("opt-extra");
+            var product = document.getElementById("product");
+            var nllLine = document.getElementById("nll");
+            var b0Input = document.getElementById("b0");
+            var b1Input = document.getElementById("b1");
+            var b0Read = document.getElementById("b0-read");
+            var b1Read = document.getElementById("b1-read");
+            var fitLine = document.getElementById("fit-line");
+            var btnMle = document.getElementById("btn-mle");
+            var btnBack = document.getElementById("btn-back");
+            var btnNext = document.getElementById("btn-next");
+            var legScore = document.getElementById("leg-score");
+            var legCurve = document.getElementById("leg-curve");
+            var legBar = document.getElementById("leg-bar");
+            var scaleToggle = document.getElementById("scale-toggle");
+            var scaleZ = document.getElementById("scale-z");
+            var scaleP = document.getElementById("scale-p");
+            var insetCard = document.getElementById("inset-card");
+            var insetPlot = document.getElementById("inset-plot");
+            var insetDesc = document.getElementById("inset-desc");
+            var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-step]"));
+
+            function svgEl(name, attrs) {
+                var node = document.createElementNS(SVG, name);
+                Object.keys(attrs || {}).forEach(function (key) {
+                    node.setAttribute(key, attrs[key]);
+                });
+                return node;
+            }
+
+            var clip = svgEl("clipPath", { id: "plot-clip" });
+            var clipRect = svgEl("rect", {});
+            clip.appendChild(clipRect);
+            var defs = svgEl("defs", {});
+            defs.appendChild(clip);
+            scatter.appendChild(defs);
+            var guides = svgEl("g", {});
+            var guide0 = svgEl("line", {});
+            var guide1 = svgEl("line", {});
+            guides.appendChild(guide0);
+            guides.appendChild(guide1);
+            scatter.appendChild(guides);
+            var axis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1.5" });
+            scatter.appendChild(axis);
+            var xTicks = svgEl("g", {});
+            var yTicks = svgEl("g", {});
+            scatter.appendChild(xTicks);
+            scatter.appendChild(yTicks);
+            var xTitle = svgEl("text", { "text-anchor": "middle", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            var yTitle = svgEl("text", { "text-anchor": "middle", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            scatter.appendChild(xTitle);
+            scatter.appendChild(yTitle);
+            var plotG = svgEl("g", { "clip-path": "url(#plot-clip)" });
+            var scoreLine = svgEl("line", { "stroke-width": "2.5" });
+            var curve = svgEl("path", { fill: "none", "stroke-width": "2.5" });
+            plotG.appendChild(scoreLine);
+            plotG.appendChild(curve);
+            var scoreLabel = svgEl("text", {
+                "font-size": "12",
+                "font-family": "Arial, Helvetica, sans-serif",
+                "text-anchor": "middle"
+            });
+            var curveLabel = svgEl("text", {
+                "font-size": "12",
+                "font-family": "Arial, Helvetica, sans-serif",
+                "text-anchor": "middle"
+            });
+            scoreLabel.style.pointerEvents = "none";
+            curveLabel.style.pointerEvents = "none";
+            plotG.appendChild(scoreLabel);
+            plotG.appendChild(curveLabel);
+            var mainHalfV = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var mainHalfH = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var mainDot = svgEl("circle", { r: "5", fill: "#ffffff", "stroke-width": "2.5" });
+            mainHalfV.style.pointerEvents = "none";
+            mainHalfH.style.pointerEvents = "none";
+            mainDot.style.pointerEvents = "none";
+            plotG.appendChild(mainHalfV);
+            plotG.appendChild(mainHalfH);
+            plotG.appendChild(mainDot);
+            var insetClip = svgEl("clipPath", { id: "inset-clip" });
+            var insetClipRect = svgEl("rect", {
+                x: ISVG.l, y: ISVG.t,
+                width: ISVG.w - ISVG.l - ISVG.r,
+                height: ISVG.h - ISVG.t - ISVG.b
+            });
+            insetClip.appendChild(insetClipRect);
+            var insetDefs = svgEl("defs", {});
+            insetDefs.appendChild(insetClip);
+            insetPlot.appendChild(insetDefs);
+            var insetBand = svgEl("rect", { fill: "#e6e6e6" });
+            var insetAxis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1" });
+            var insetCurve = svgEl("path", { fill: "none", "stroke-width": "2", "clip-path": "url(#inset-clip)" });
+            var insetHalf = svgEl("line", { "stroke-width": "1.25", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var insetHalfH = svgEl("line", { "stroke-width": "1.25", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var insetDot = svgEl("circle", { r: "3.5", fill: "#ffffff", "stroke-width": "2" });
+            insetHalf.style.pointerEvents = "none";
+            insetHalfH.style.pointerEvents = "none";
+            insetDot.style.pointerEvents = "none";
+            insetPlot.appendChild(insetBand);
+            insetPlot.appendChild(insetAxis);
+            insetPlot.appendChild(insetCurve);
+            insetPlot.appendChild(insetHalf);
+            insetPlot.appendChild(insetHalfH);
+            insetPlot.appendChild(insetDot);
+            var insetTicks = svgEl("g", {});
+            insetPlot.appendChild(insetTicks);
+            [-10, 0, 6, 18].forEach(function (v) {
+                var tx = svgEl("text", {
+                    x: ix(v), y: ISVG.h - 4,
+                    "text-anchor": "middle",
+                    "font-size": "8",
+                    "font-family": "Arial, Helvetica, sans-serif",
+                    fill: "#000000"
+                });
+                tx.textContent = fmt(v, 0);
+                insetTicks.appendChild(tx);
+            });
+            [0, 1].forEach(function (v) {
+                var ty = svgEl("text", {
+                    x: ISVG.l - 3, y: iy(v) + 3,
+                    "text-anchor": "end",
+                    "font-size": "8",
+                    "font-family": "Arial, Helvetica, sans-serif",
+                    fill: "#000000"
+                });
+                ty.textContent = String(v);
+                insetTicks.appendChild(ty);
+            });
+            function trackHover(i, event) {
+                if (event.pointerType && event.pointerType !== "mouse") return;
+                state.hover = i;
+                paint();
+            }
+            function clearHover(i, event) {
+                if (event.pointerType && event.pointerType !== "mouse") {
+                    if (state.hover === i) state.hover = null;
+                    paint();
+                    return;
+                }
+                if (state.hover === i) state.hover = null;
+                paint();
+            }
+            var bars = [];
+            var marks = [];
+            var markHits = [];
+            var dots = [];
+            var rings = [];
+            var labels = [];
+            STUDENTS.forEach(function (student, i) {
+                var bar = svgEl("line", { "stroke-width": "1.75", "stroke-dasharray": "5 4" });
+                var mark = svgEl("circle", { r: "4.5" });
+                var markHit = svgEl("circle", { r: "12", fill: "transparent", "data-i": String(i), "data-kind": "mark" });
+                var ring = svgEl("circle", { r: "11", fill: "none", "stroke-width": "2.5" });
+                var dot = svgEl("circle", { r: "7", "stroke-width": "1.5", stroke: "#000000", "data-i": String(i), "data-kind": "dot" });
+                var label = svgEl("text", { "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", "font-weight": "bold", fill: "#000000" });
+                label.textContent = student.name;
+                bar.style.pointerEvents = "none";
+                mark.style.pointerEvents = "none";
+                ring.style.pointerEvents = "none";
+                label.style.pointerEvents = "none";
+                dot.style.cursor = "pointer";
+                markHit.style.cursor = "pointer";
+                plotG.appendChild(bar);
+                plotG.appendChild(mark);
+                plotG.appendChild(markHit);
+                plotG.appendChild(ring);
+                plotG.appendChild(dot);
+                plotG.appendChild(label);
+                bars.push(bar);
+                marks.push(mark);
+                markHits.push(markHit);
+                rings.push(ring);
+                dots.push(dot);
+                labels.push(label);
+                dot.addEventListener("pointerenter", function (event) { trackHover(i, event); });
+                dot.addEventListener("pointerleave", function (event) { clearHover(i, event); });
+                dot.addEventListener("pointercancel", function (event) { clearHover(i, event); });
+                markHit.addEventListener("pointerenter", function (event) { trackHover(i, event); });
+                markHit.addEventListener("pointerleave", function (event) { clearHover(i, event); });
+                markHit.addEventListener("pointercancel", function (event) { clearHover(i, event); });
+                dot.addEventListener("click", function () { state.selected = i; paint(); });
+                markHit.addEventListener("click", function () { state.selected = i; paint(); });
+            });
+            scatter.appendChild(plotG);
+
+            var bellShade = svgEl("path", {});
+            var bellCurve = svgEl("path", { fill: "none", "stroke-width": "2.25" });
+            var bellAxis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1.25" });
+            var bellMarker = svgEl("line", { "stroke-width": "2" });
+            var bellTickG = svgEl("g", {});
+            var bellXTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            var bellYTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            bellXTitle.textContent = "η";
+            bellYTitle.textContent = "Density";
+            bell.appendChild(bellShade);
+            bell.appendChild(bellCurve);
+            bell.appendChild(bellAxis);
+            bell.appendChild(bellMarker);
+            bell.appendChild(bellTickG);
+            bell.appendChild(bellXTitle);
+            bell.appendChild(bellYTitle);
+
+            var trs = STUDENTS.map(function (student, i) {
+                var tr = document.createElement("tr");
+                tr.tabIndex = 0;
+                tr.setAttribute("aria-selected", i === 0 ? "true" : "false");
+                ["Student", "Study hours", "Result", "η", "P(pass)", "Match"].forEach(function (label, c) {
+                    var td = document.createElement("td");
+                    td.setAttribute("data-label", label);
+                    if (c === 3) td.className = "c-z";
+                    if (c === 4) td.className = "c-p";
+                    if (c === 5) td.className = "c-m";
+                    if (c === 2) {
+                        var span = document.createElement("span");
+                        span.className = "result";
+                        td.appendChild(span);
+                    }
+                    tr.appendChild(td);
+                });
+                tr.addEventListener("pointerenter", function (event) { trackHover(i, event); });
+                tr.addEventListener("pointerleave", function (event) { clearHover(i, event); });
+                tr.addEventListener("pointercancel", function (event) { clearHover(i, event); });
+                tr.addEventListener("click", function () { state.selected = i; paint(); });
+                tr.addEventListener("keydown", function (event) {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        state.selected = i;
+                        paint();
+                    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                        event.preventDefault();
+                        var next = event.key === "ArrowDown" ? Math.min(3, i + 1) : Math.max(0, i - 1);
+                        state.selected = next;
+                        trs[next].focus();
+                        paint();
+                    }
+                });
+                rowBody.appendChild(tr);
+                return tr;
+            });
+
+            function xPix(hours) {
+                return BOX.l + (hours / 6) * (VB.w - BOX.l - BOX.r);
+            }
+            function ix(hours) {
+                return ISVG.l + (hours - IN_LO) / (IN_HI - IN_LO) * (ISVG.w - ISVG.l - ISVG.r);
+            }
+            function iy(p) {
+                return ISVG.t + (1 - p) * (ISVG.h - ISVG.t - ISVG.b);
+            }
+            function yPix(v, lim) {
+                var t = (v - lim.lo) / (lim.hi - lim.lo);
+                return BOX.t + (1 - t) * (VB.h - BOX.t - BOX.b);
+            }
+            function zx(z) {
+                var zz = clamp(z, Z0, Z1);
+                return BELL.l + (zz - Z0) / (Z1 - Z0) * (BELL.w - BELL.l - BELL.r);
+            }
+            function zy(d) {
+                return BELL.t + (1 - d / 0.45) * (BELL.h - BELL.t - BELL.b);
+            }
+            function modeOf(step) {
+                if (step < 1 || state.scale === "score") return "score";
+                return "prob";
+            }
+            function axisOf(mode) {
+                return mode === "score" ? { lo: -1.25, hi: 1.6 } : { lo: -0.04, hi: 1.08 };
+            }
+            function limits(now) {
+                var to = modeOf(state.step);
+                var from = anim.scaleFrom || to;
+                var t = 1;
+                if (anim.scaleAt && !reduceMotion()) t = ease(clamp((now - anim.scaleAt) / 380, 0, 1));
+                var a = axisOf(from);
+                var b = axisOf(to);
+                return { lo: a.lo + (b.lo - a.lo) * t, hi: a.hi + (b.hi - a.hi) * t, show: t > 0.55 ? to : from };
+            }
+            function activeIndex() {
+                return state.hover == null ? state.selected : state.hover;
+            }
+            function setTex(node, tex) {
+                if (node.getAttribute("data-tex") === tex) return;
+                node.setAttribute("data-tex", tex);
+                if (window.katex) katex.render(tex, node, { throwOnError: false });
+                else node.textContent = tex;
+            }
+            function stopRuns() {
+                state.running = "";
+                btnMle.classList.remove("demo-btn-primary");
+                btnMle.textContent = "Run MLE (Maximum Likelihood Estimation)";
+            }
+
+            function setStep(n) {
+                n = clamp(n, 0, 3);
+                var prev = modeOf(state.step);
+                stopRuns();
+                state.step = n;
+                var next = modeOf(n);
+                if (next !== prev) {
+                    anim.scaleFrom = prev;
+                    anim.scaleAt = performance.now();
+                }
+                var now = performance.now();
+                if (n === 1) anim.curveAt = now;
+                if (n === 2) anim.barsAt = now;
+                tabs.forEach(function (tab, i) {
+                    var on = i === n;
+                    tab.setAttribute("aria-selected", on ? "true" : "false");
+                    tab.tabIndex = on ? 0 : -1;
+                });
+                stage.setAttribute("aria-labelledby", tabs[n].id);
+                stageNote.classList.toggle("is-off", n === 2);
+                likeNote.classList.toggle("is-off", n !== 2);
+                stageNote.hidden = false;
+                likeNote.hidden = false;
+                stageNote.textContent = NOTES[n];
+                howto.textContent = HOWTO[n];
+                howto.hidden = !HOWTO[n];
+                bellCard.hidden = n < 1;
+                likeBlock.hidden = n < 2;
+                sliderBlock.hidden = n < 3;
+                optExtra.hidden = n !== 3;
+                btnBack.hidden = n === 0;
+                btnNext.hidden = n === 3;
+                var cols = "z";
+                if (n === 1) cols = "p";
+                else if (n >= 2) cols = "m";
+                table.setAttribute("data-cols", cols);
+                stage.classList.toggle("is-landscape", n >= 2);
+                stage.classList.toggle("is-like", n === 2);
+                stage.classList.toggle("is-opt", n === 3);
+                controlsCard.classList.toggle("is-compact", n < 2);
+                controlsCard.hidden = n < 2;
+                poke();
+            }
+
+            function ascendOnce(cap) {
+                var ys = OVERLAP;
+                var g = gradient(state.b0, state.b1, ys);
+                var mag = Math.hypot(g.g0, g.g1);
+                if (mag < 1e-4) return true;
+                var s0 = 0.25 * g.g0;
+                var s1 = 0.25 * g.g1;
+                var sm = Math.hypot(s0, s1);
+                if (sm > cap) { s0 *= cap / sm; s1 *= cap / sm; }
+                var base = model(state.b0, state.b1, ys).L;
+                var step = 1;
+                for (var k = 0; k < 8; k++) {
+                    var n0 = state.b0 + s0 * step;
+                    var n1 = state.b1 + s1 * step;
+                    if (model(n0, n1, ys).L + 1e-15 >= base) {
+                        state.b0 = n0;
+                        state.b1 = n1;
+                        return false;
+                    }
+                    step *= 0.5;
+                }
+                return true;
+            }
+
+            function advance(now) {
+                var live = false;
+                if (state.running === "mle") {
+                    var gmag = Math.hypot(gradient(state.b0, state.b1, OVERLAP).g0, gradient(state.b0, state.b1, OVERLAP).g1);
+                    var reps = gmag < 0.02 ? 12 : 1;
+                    var cap = gmag < 0.02 ? 0.08 : 0.018;
+                    var done = false;
+                    if (reduceMotion()) { reps = 80; cap = 0.2; }
+                    for (var s = 0; s < reps; s++) {
+                        done = ascendOnce(cap);
+                        if (done) break;
+                    }
+                    state.b0 = clamp(state.b0, -5, 2);
+                    state.b1 = clamp(state.b1, -1, 3);
+                    if (done) {
+                        state.running = "";
+                        state.fitted = true;
+                        btnMle.classList.remove("demo-btn-primary");
+                        btnMle.textContent = "Run MLE (Maximum Likelihood Estimation)";
+                    } else live = true;
+                }
+                if (state.step >= 1 && anim.curveAt && now < anim.curveAt + 850) live = true;
+                if (state.step >= 2 && anim.barsAt && now < anim.barsAt + 650) live = true;
+                if (anim.scaleAt && now < anim.scaleAt + 400) live = true;
+                if (anim.scaleAt && now >= anim.scaleAt + 400) {
+                    anim.scaleFrom = modeOf(state.step);
+                    anim.scaleAt = 0;
+                }
+                return live;
+            }
+
+            function drawInset(show) {
+                insetCard.classList.toggle("is-off", !show);
+                insetCard.hidden = false;
+                if (!show) return;
+                var y0 = iy(0);
+                var y1 = iy(1);
+                insetBand.setAttribute("x", ix(0));
+                insetBand.setAttribute("y", y1);
+                insetBand.setAttribute("width", Math.max(0, ix(6) - ix(0)));
+                insetBand.setAttribute("height", Math.max(0, y0 - y1));
+                insetAxis.setAttribute("d", "M" + ISVG.l + " " + y0 + "H" + (ISVG.w - ISVG.r) + "M" + ISVG.l + " " + y1 + "V" + y0);
+                var path = "";
+                for (var k = 0; k <= 96; k++) {
+                    var hours = IN_LO + (IN_HI - IN_LO) * k / 96;
+                    var pz = Phi(state.b0 + state.b1 * hours);
+                    path += (k ? "L" : "M") + ix(hours).toFixed(1) + " " + iy(pz).toFixed(1);
+                }
+                insetCurve.setAttribute("d", path);
+                insetCurve.setAttribute("stroke", ink.curve);
+                var halfX = null;
+                if (Math.abs(state.b1) > 0.02) {
+                    var xh = -state.b0 / state.b1;
+                    if (xh >= IN_LO && xh <= IN_HI) halfX = xh;
+                }
+                insetHalf.style.display = halfX == null ? "none" : "";
+                insetHalfH.style.display = halfX == null ? "none" : "";
+                insetDot.style.display = halfX == null ? "none" : "";
+                if (halfX != null) {
+                    var hx = ix(halfX);
+                    var hy = iy(0.5);
+                    insetHalf.setAttribute("x1", hx);
+                    insetHalf.setAttribute("x2", hx);
+                    insetHalf.setAttribute("y1", hy);
+                    insetHalf.setAttribute("y2", y0);
+                    insetHalfH.setAttribute("x1", ISVG.l);
+                    insetHalfH.setAttribute("x2", hx);
+                    insetHalfH.setAttribute("y1", hy);
+                    insetHalfH.setAttribute("y2", hy);
+                    insetDot.setAttribute("cx", hx);
+                    insetDot.setAttribute("cy", hy);
+                    insetDot.setAttribute("stroke", ink.curve);
+                }
+                insetDesc.textContent = "Full S-curve of P(pass) from −10 to 18 study hours. The shaded band is 0 to 6 hours. Dotted lines run from the 0.5 point to both axes.";
+            }
+
+            function term(v) {
+                return (v < 0 ? " − " : " + ") + Math.abs(v).toFixed(2);
+            }
+            function lineFormula() {
+                return "η = " + fmt(state.b0, 2) + term(state.b1) + "X";
+            }
+            function curveFormula() {
+                return "P(pass) = Φ(" + fmt(state.b0, 2) + term(state.b1) + "X)";
+            }
+            function placeFormula(node, show, text, valueAt, lim, avoidX) {
+                node.style.display = show ? "" : "none";
+                if (!show) return;
+                node.textContent = text;
+                node.setAttribute("fill", node === scoreLabel ? ink.score : ink.curve);
+                var hours = [0.45, 1.55, 2.55, 3.6, 4.35, 5.55];
+                var obstacles = [
+                    { x: xPix(1), y: yPix(0, lim) },
+                    { x: xPix(2), y: yPix(1, lim) },
+                    { x: xPix(3), y: yPix(0, lim) },
+                    { x: xPix(5), y: yPix(1, lim) }
+                ];
+                if (avoidX != null) obstacles.push({ x: xPix(avoidX), y: yPix(0.5, lim) });
+                var best = null;
+                hours.forEach(function (h) {
+                    if (avoidX != null && Math.abs(h - avoidX) < 0.55) return;
+                    var yVal = valueAt(h);
+                    [-22, 22, -36, 36].forEach(function (dy) {
+                        var x = xPix(h);
+                        var y = yPix(yVal, lim) + dy;
+                        if (y < BOX.t + 14 || y > yPix(lim.lo, lim) - 16) return;
+                        if (x < BOX.l + 70 || x > VB.w - BOX.r - 70) return;
+                        var gap = 1e9;
+                        obstacles.forEach(function (ob) {
+                            var dx = x - ob.x;
+                            var ddy = y - ob.y;
+                            gap = Math.min(gap, Math.sqrt(dx * dx + ddy * ddy));
+                        });
+                        if (avoidX != null) {
+                            var guideY = yPix(0.5, lim);
+                            var guideX = xPix(avoidX);
+                            if (x <= guideX + 12 && Math.abs(y - guideY) < 14) gap = Math.min(gap, 10);
+                            if (Math.abs(x - guideX) < 14 && y >= guideY) gap = Math.min(gap, 10);
+                        }
+                        if (!best || gap > best.gap) best = { x: x, y: y, gap: gap };
+                    });
+                });
+                if (!best) best = { x: xPix(4), y: BOX.t + 28 };
+                node.setAttribute("x", best.x);
+                node.setAttribute("y", best.y);
+            }
+
+            function paint(now) {
+                now = now || performance.now();
+                var fit = model(state.b0, state.b1, OVERLAP);
+                var lim = limits(now);
+                var active = activeIndex();
+                var showP = state.step >= 1;
+                var graphProb = showP && state.scale !== "score";
+                var showM = graphProb && state.step >= 2;
+                var onScore = !graphProb;
+                legScore.hidden = graphProb;
+                legCurve.hidden = !graphProb;
+                legBar.hidden = !showM;
+                scaleToggle.hidden = !showP;
+                var zOn = state.scale === "score";
+                scaleZ.classList.toggle("is-active", zOn);
+                scaleP.classList.toggle("is-active", !zOn);
+                scaleZ.setAttribute("aria-pressed", zOn ? "true" : "false");
+                scaleP.setAttribute("aria-pressed", zOn ? "false" : "true");
+                var curveT = 1;
+                if (showP && anim.curveAt && !reduceMotion()) curveT = ease(clamp((now - anim.curveAt) / 800, 0, 1));
+                var barT = 0;
+                if (showM) {
+                    barT = (!anim.barsAt || reduceMotion()) ? 1 : ease(clamp((now - anim.barsAt) / 600, 0, 1));
+                }
+
+                var innerW = VB.w - BOX.l - BOX.r;
+                var innerH = VB.h - BOX.t - BOX.b;
+                clipRect.setAttribute("x", BOX.l);
+                clipRect.setAttribute("y", BOX.t);
+                clipRect.setAttribute("width", innerW);
+                clipRect.setAttribute("height", innerH);
+                var yBase = yPix(lim.lo, lim);
+                axis.setAttribute("d", "M" + BOX.l + " " + yBase + "H" + (VB.w - BOX.r) + "M" + BOX.l + " " + BOX.t + "V" + yBase);
+                [guide0, guide1].forEach(function (line, i) {
+                    var y = yPix(i, lim);
+                    line.setAttribute("x1", BOX.l);
+                    line.setAttribute("x2", VB.w - BOX.r);
+                    line.setAttribute("y1", y);
+                    line.setAttribute("y2", y);
+                    line.setAttribute("stroke", ink.guide);
+                });
+                xTitle.textContent = "Study hours";
+                xTitle.setAttribute("x", BOX.l + innerW / 2);
+                xTitle.setAttribute("y", VB.h - 8);
+                yTitle.textContent = lim.show === "score" ? "Outcome" : "P(pass)";
+                yTitle.setAttribute("x", "0");
+                yTitle.setAttribute("y", "0");
+                yTitle.setAttribute("transform", "translate(15," + (BOX.t + innerH / 2) + ") rotate(-90)");
+                fillTicks(xTicks, [0, 1, 2, 3, 4, 5, 6], function (v) {
+                    return { x: xPix(v), y: yBase, label: String(v), anchor: "middle", dx: 0, dy: 16, axis: "x" };
+                });
+                var yTickVals = lim.show === "score" ? [-1, 0, 1] : [0, 0.5, 1];
+                fillTicks(yTicks, yTickVals, function (v) {
+                    return { x: BOX.l, y: yPix(v, lim), label: fmt(v, v % 1 ? 1 : 0), anchor: "end", dx: -8, dy: 4, axis: "y" };
+                });
+
+                scoreLine.setAttribute("stroke", ink.score);
+                scoreLine.setAttribute("x1", xPix(0));
+                scoreLine.setAttribute("x2", xPix(6));
+                scoreLine.setAttribute("y1", yPix(state.b0, lim));
+                scoreLine.setAttribute("y2", yPix(state.b0 + 6 * state.b1, lim));
+                scoreLine.style.display = onScore ? "" : "none";
+
+                var d = "";
+                for (var k = 0; k <= 120; k++) {
+                    var hours = 6 * k / 120;
+                    var pz = Phi(state.b0 + state.b1 * hours);
+                    d += (k ? "L" : "M") + xPix(hours).toFixed(1) + " " + yPix(pz, lim).toFixed(1);
+                }
+                curve.setAttribute("d", d);
+                curve.setAttribute("stroke", ink.curve);
+                curve.style.display = graphProb ? "" : "none";
+                if (graphProb && curveT < 1) {
+                    var len = curve.getTotalLength();
+                    curve.style.strokeDasharray = String(len);
+                    curve.style.strokeDashoffset = String(len * (1 - curveT));
+                } else {
+                    curve.style.strokeDasharray = "";
+                    curve.style.strokeDashoffset = "";
+                }
+                drawInset(graphProb);
+                var mainX = null;
+                if (graphProb && Math.abs(state.b1) > 0.02) {
+                    var cross = -state.b0 / state.b1;
+                    if (cross >= 0 && cross <= 6) mainX = cross;
+                }
+                mainHalfV.style.display = mainX == null ? "none" : "";
+                mainHalfH.style.display = mainX == null ? "none" : "";
+                mainDot.style.display = mainX == null ? "none" : "";
+                if (mainX != null) {
+                    var mx = xPix(mainX);
+                    var my = yPix(0.5, lim);
+                    mainHalfV.setAttribute("x1", mx);
+                    mainHalfV.setAttribute("x2", mx);
+                    mainHalfV.setAttribute("y1", my);
+                    mainHalfV.setAttribute("y2", yBase);
+                    mainHalfH.setAttribute("x1", BOX.l);
+                    mainHalfH.setAttribute("x2", mx);
+                    mainHalfH.setAttribute("y1", my);
+                    mainHalfH.setAttribute("y2", my);
+                    mainDot.setAttribute("cx", mx);
+                    mainDot.setAttribute("cy", my);
+                    mainDot.setAttribute("stroke", ink.curve);
+                    plotG.appendChild(mainHalfV);
+                    plotG.appendChild(mainHalfH);
+                    plotG.appendChild(mainDot);
+                }
+                placeFormula(scoreLabel, onScore, lineFormula(), function (hours) {
+                    return state.b0 + state.b1 * hours;
+                }, lim, null);
+                placeFormula(curveLabel, graphProb, curveFormula(), function (hours) {
+                    return Phi(state.b0 + state.b1 * hours);
+                }, lim, mainX);
+
+                fit.rows.forEach(function (row, i) {
+                    var e = 1;
+                    var cx = xPix(row.x);
+                    var cy = yPix(row.y, lim);
+                    var x0 = xPix(0) - 24;
+                    var dotX = x0 + (cx - x0) * e;
+                    dots[i].setAttribute("cx", dotX);
+                    dots[i].setAttribute("cy", cy);
+                    dots[i].setAttribute("fill", row.y ? ink.pass : ink.fail);
+                    dots[i].setAttribute("opacity", String(0.2 + 0.8 * e));
+                    var on = i === active;
+                    rings[i].setAttribute("cx", dotX);
+                    rings[i].setAttribute("cy", cy);
+                    rings[i].setAttribute("stroke", ink.ring);
+                    rings[i].style.display = on && e > 0.8 ? "" : "none";
+                    labels[i].setAttribute("text-anchor", "middle");
+                    labels[i].setAttribute("x", cx);
+                    labels[i].setAttribute("y", row.y ? cy + 20 : cy - 16);
+                    labels[i].setAttribute("opacity", String(e));
+                    var showMark = graphProb && (curveT >= row.x / 6 || curveT === 1);
+                    marks[i].style.display = showMark ? "" : "none";
+                    markHits[i].style.display = showMark ? "" : "none";
+                    marks[i].setAttribute("cx", cx);
+                    marks[i].setAttribute("cy", yPix(row.p, lim));
+                    markHits[i].setAttribute("cx", cx);
+                    markHits[i].setAttribute("cy", yPix(row.p, lim));
+                    marks[i].setAttribute("fill", ink.curve);
+                    marks[i].setAttribute("stroke", "#000000");
+                    var y0 = yPix(row.y, lim);
+                    var y1 = yPix(row.p, lim);
+                    bars[i].style.display = showM ? "" : "none";
+                    bars[i].setAttribute("stroke", ink.bar);
+                    bars[i].setAttribute("x1", cx);
+                    bars[i].setAttribute("x2", cx);
+                    bars[i].setAttribute("y1", y0);
+                    bars[i].setAttribute("y2", y0 + (y1 - y0) * barT);
+
+                    var cells = trs[i].children;
+                    cells[0].textContent = row.name;
+                    cells[1].textContent = String(row.x);
+                    var result = cells[2].querySelector(".result");
+                    result.textContent = row.y ? "Pass" : "Fail";
+                    result.className = "result " + (row.y ? "viz-ink-significant" : "viz-ink-null");
+                    cells[3].textContent = fmt(row.z, 2);
+                    cells[4].textContent = fmt(row.p, 3);
+                    cells[5].textContent = fmt(row.match, 3);
+                    trs[i].classList.toggle("is-selected", i === state.selected);
+                    trs[i].classList.toggle("is-hover", state.hover === i);
+                    trs[i].setAttribute("aria-selected", i === state.selected ? "true" : "false");
+                });
+
+                scatterDesc.textContent = "Study hours against fail at 0 and pass at 1. " +
+                    (graphProb ? "The curve is P(pass)." : "The straight line is the score.");
+
+                var row = fit.rows[active];
+                predictTitle.textContent = "Individual prediction · " + row.name;
+                var lines = ["\\eta & = & \\beta_0 + \\beta_1 X"];
+                var head = texNum(state.b0);
+                var slope = (state.b1 < 0 ? "- " : "+ ") + texNum(Math.abs(state.b1));
+                lines.push("\\eta & = & " + head + " " + slope + " \\times " + row.x);
+                lines.push("\\eta & = & " + texNum(row.z));
+                if (state.step >= 1) lines.push("P(\\mathrm{pass}) & = & \\Phi(\\eta) = " + row.p.toFixed(3));
+                if (state.step >= 2 && !row.y) lines.push("1 - \\Phi(\\eta) & = & " + row.match.toFixed(3));
+                setTex(eqMain, "\\begin{array}{lcl} " + lines.join(" \\\\[0.25em] ") + " \\end{array}");
+                var indiv = row.y
+                    ? "\\text{Individual likelihood} = \\Phi(\\eta) = " + row.p.toFixed(3)
+                    : "\\text{Individual likelihood} = 1 - \\Phi(\\eta) = " + row.match.toFixed(3);
+                setTex(eqIndiv, indiv);
+                eqIndiv.hidden = state.step < 2;
+                eqPlug.hidden = true;
+                eqPhi.hidden = true;
+                eqMatch.hidden = true;
+
+                if (state.step >= 1) {
+                    bellRead.textContent = "η = " + fmt(row.z, 2) + ", P(pass) = " + fmt(row.p, 3);
+                    bellDesc.textContent = "Area to the left of η = " + fmt(row.z, 2) + " is P(pass) = " + fmt(row.p, 3) + ".";
+                    drawBell(row.z);
+                }
+
+                if (state.step >= 2) {
+                    var factors = fit.rows.map(function (item) { return fmt(item.match, 3); }).join(" × ");
+                    var shownL = fmtL(fit.L);
+                    product.textContent = "Joint likelihood = " + factors + " = " + shownL;
+                    var nll = fit.L > 0 ? (-Math.log(fit.L)).toFixed(3) : "—";
+                    nllLine.textContent = "Negative log-likelihood = −ln(" + shownL + ") = " + nll;
+                }
+
+                b0Read.textContent = fmt(state.b0, 2);
+                b1Read.textContent = fmt(state.b1, 2);
+                if (!state.sliding) {
+                    b0Input.value = String(clamp(state.b0, -5, 2));
+                    b1Input.value = String(clamp(state.b1, -1, 3));
+                }
+                b0Input.setAttribute("aria-valuetext", fmt(state.b0, 2));
+                b1Input.setAttribute("aria-valuetext", fmt(state.b1, 2));
+
+                if (state.fitted && state.step === 3 && state.running !== "mle") {
+                    fitLine.hidden = false;
+                    fitLine.textContent = "Highest for these four students: β₀ = " + fmt(state.b0, 3) +
+                        ", β₁ = " + fmt(state.b1, 3) + ", likelihood " + fmtL(fit.L) + ".";
+                } else {
+                    fitLine.hidden = true;
+                }
+            }
+
+            function fillTicks(group, values, place) {
+                while (group.firstChild) group.removeChild(group.firstChild);
+                values.forEach(function (v) {
+                    var at = place(v);
+                    var tick = svgEl("line", {
+                        x1: at.x, x2: at.x + (at.axis === "y" ? -6 : 0),
+                        y1: at.y, y2: at.y + (at.axis === "x" ? 6 : 0),
+                        stroke: "#000000", "stroke-width": "1.25"
+                    });
+                    var text = svgEl("text", {
+                        x: at.x + at.dx, y: at.y + at.dy,
+                        "text-anchor": at.anchor,
+                        "font-size": "12",
+                        "font-family": "Arial, Helvetica, sans-serif",
+                        fill: "#000000"
+                    });
+                    text.textContent = at.label;
+                    group.appendChild(tick);
+                    group.appendChild(text);
+                });
+            }
+
+            function drawBell(z) {
+                var zLo = -3.4;
+                var zHi = 3.4;
+                if (z < -3) zLo = Math.max(-6, Math.floor(z - 0.4));
+                if (z > 3) zHi = Math.min(6, Math.ceil(z + 0.4));
+                function zxLocal(zz) {
+                    return BELL.l + (clamp(zz, zLo, zHi) - zLo) / (zHi - zLo) * (BELL.w - BELL.l - BELL.r);
+                }
+                var base = zy(0);
+                var path = "";
+                for (var i = 0; i <= 80; i++) {
+                    var zz = zLo + (zHi - zLo) * i / 80;
+                    path += (i ? "L" : "M") + zxLocal(zz).toFixed(1) + " " + zy(phi(zz)).toFixed(1);
+                }
+                bellCurve.setAttribute("d", path);
+                bellCurve.setAttribute("stroke", ink.bell);
+                var zc = clamp(z, zLo, zHi);
+                var shade = "M" + zxLocal(zLo).toFixed(1) + " " + base.toFixed(1);
+                for (var t = 0; t <= 48; t++) {
+                    var zs = zLo + (zc - zLo) * t / 48;
+                    shade += "L" + zxLocal(zs).toFixed(1) + " " + zy(phi(zs)).toFixed(1);
+                }
+                shade += "L" + zxLocal(zc).toFixed(1) + " " + base.toFixed(1) + "Z";
+                bellShade.setAttribute("d", shade);
+                bellShade.setAttribute("fill", ink.shade);
+                var mx = zxLocal(zc);
+                var yCurve = zy(phi(zc));
+                bellMarker.setAttribute("x1", mx);
+                bellMarker.setAttribute("x2", mx);
+                bellMarker.setAttribute("y1", base);
+                bellMarker.setAttribute("y2", Math.min(yCurve, base - 28));
+                bellMarker.setAttribute("stroke", "#000000");
+                var left = BELL.l;
+                var right = BELL.w - BELL.r;
+                bellAxis.setAttribute("d", "M" + left + " " + base + "H" + right + "M" + left + " " + BELL.t + "V" + base);
+                while (bellTickG.firstChild) bellTickG.removeChild(bellTickG.firstChild);
+                var ticks = [];
+                var tickStep = (zHi - zLo) > 8 ? 2 : 1;
+                for (var tick = Math.ceil(zLo); tick <= Math.floor(zHi); tick += tickStep) ticks.push(tick);
+                ticks.forEach(function (tick) {
+                    var x = zxLocal(tick);
+                    bellTickG.appendChild(svgEl("line", { x1: x, x2: x, y1: base, y2: base + 5, stroke: "#000000" }));
+                    var label = svgEl("text", {
+                        x: x, y: base + 16, "text-anchor": "middle", "font-size": "11",
+                        "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
+                    });
+                    label.textContent = fmt(tick, 0);
+                    bellTickG.appendChild(label);
+                });
+                [0, 0.4].forEach(function (tick) {
+                    var y = zy(tick);
+                    bellTickG.appendChild(svgEl("line", { x1: left, x2: left - 5, y1: y, y2: y, stroke: "#000000" }));
+                    var label = svgEl("text", {
+                        x: left - 7, y: y + 4, "text-anchor": "end", "font-size": "11",
+                        "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
+                    });
+                    label.textContent = tick.toFixed(1);
+                    bellTickG.appendChild(label);
+                });
+                bellXTitle.setAttribute("x", (left + right) / 2);
+                bellXTitle.setAttribute("y", BELL.h - 4);
+                bellYTitle.setAttribute("x", "0");
+                bellYTitle.setAttribute("y", "0");
+                bellYTitle.setAttribute("transform", "translate(13," + (BELL.t + (base - BELL.t) / 2) + ") rotate(-90)");
+            }
+
+            function poke() {
+                if (!rafId) rafId = requestAnimationFrame(frame);
+            }
+            function frame(now) {
+                rafId = 0;
+                var live = false;
+                try {
+                    live = advance(now);
+                    paint(now);
+                } catch (err) {
+                    console.error(err);
+                }
+                if (live) rafId = requestAnimationFrame(frame);
+            }
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener("click", function () { setStep(Number(tab.getAttribute("data-step"))); });
+                tab.addEventListener("keydown", function (event) {
+                    var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+                    if (keys.indexOf(event.key) === -1) return;
+                    event.preventDefault();
+                    var index = tabs.indexOf(tab);
+                    if (event.key === "Home") index = 0;
+                    else if (event.key === "End") index = tabs.length - 1;
+                    else if (event.key === "ArrowRight") index = (index + 1) % tabs.length;
+                    else index = (index - 1 + tabs.length) % tabs.length;
+                    tabs[index].focus();
+                    setStep(index);
+                });
+            });
+            btnNext.addEventListener("click", function () { setStep(state.step + 1); });
+            btnBack.addEventListener("click", function () { setStep(state.step - 1); });
+            function chooseScale(mode) {
+                if (state.step < 1 || state.scale === mode) return;
+                anim.scaleFrom = modeOf(state.step);
+                state.scale = mode;
+                anim.scaleAt = performance.now();
+                poke();
+            }
+            scaleZ.addEventListener("click", function () { chooseScale("score"); });
+            scaleP.addEventListener("click", function () { chooseScale("prob"); });
+
+            function onSlide() {
+                stopRuns();
+                state.fitted = false;
+                state.b0 = Number(b0Input.value);
+                state.b1 = Number(b1Input.value);
+                paint();
+            }
+            [b0Input, b1Input].forEach(function (input) {
+                input.addEventListener("pointerdown", function () { state.sliding = true; stopRuns(); });
+                input.addEventListener("pointerup", function () { state.sliding = false; });
+                input.addEventListener("pointercancel", function () { state.sliding = false; });
+                input.addEventListener("input", onSlide);
+            });
+
+            btnMle.addEventListener("click", function () {
+                if (state.running === "mle") { stopRuns(); return; }
+                stopRuns();
+                state.fitted = false;
+                state.running = "mle";
+                btnMle.classList.add("demo-btn-primary");
+                btnMle.textContent = "Stop";
+                poke();
+            });
+
+            window.__probit = {
+                state: state,
+                model: model,
+                setStep: setStep,
+                Phi: Phi,
+                phi: phi
+            };
+
+            document.querySelectorAll(".ktex").forEach(function (el) {
+                if (window.katex) katex.render(el.getAttribute("data-tex"), el, { throwOnError: false });
+            });
+            setStep(0);
+        })();
+    </script>
+</body>
+</html>

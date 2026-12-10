@@ -9,11 +9,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Probit Regression (`statistics/probit-regression.html`) is in the catalog under Statistical power, after Signal Detection Theory as Probit Regression. Four steps take four students from a linear score through the standard normal CDF and the likelihood to the maximum for the overlapping results. The citation version is unchanged.
+
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) is in the catalog under Statistical power, after Receiver Operating Characteristic (ROC) Curves and Decisions. Two section tabs show the yes/no model as a probit and a 200-trial two-shift watch fit in closed form. The citation version is unchanged.
 
 - Book view and the draft PDF group Chapters 1–5 under Part 1, Statistics, and add Part 2, Psychostatistics. Chapter 6, Cognitive models, is a placeholder in that second part: the chapter title, and a line that says learning goals, sections, and demonstrations have not been added. Chapters 1–5 keep their numbers and their text. The Statistics heading is the line above the Chapter 1 title, and each part also opens its own page in the draft PDF. Statistics is a working name. The citation version is unchanged.
 
 ### Changed
+
+- Probit Regression (`statistics/probit-regression.html`) keeps Individual prediction the same size on all four tabs, with the formula at the top and the bell under it. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) puts the formula above the bell in Individual prediction. On Linear regression the bell is not held open above the formula. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) links the Learn intro’s cumulative distribution function (CDF) to PMF, PDF, and CDF. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) replaces the Learn intro with the binary-outcome wording: linear regression can leave 0 to 1, and the probit link is the inverse of the standard normal CDF. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) keeps the graph in the same place on all four tabs, and lets the panels under the graph take their own height. Learn reserves the taller Likelihood note. Teach does not, because the how-to lines already match. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) calls the linear score η, so it is not read as a z-score. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) takes the opening weights out of the Linear regression note and labels the score line and the probit curve with the current coefficients. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) marks where the probability curve crosses 0.5 with dotted lines to both axes, drops the Likelihood heading, and shows the negative log-likelihood. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) puts the full S-curve in a small window beside the probability graph, with the main study-hours axis back at 0 to 6. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) draws the probability curve on study hours from −4 to 10 and marks where that curve crosses 0.5, so the intercept moves the curve sideways. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) matches the Likelihood note to the other stage notes, drops the Separation tab, and adds a z-scale and probability-scale toggle on Probability, Likelihood, and Optimization. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) describes the Optimization step as the negative log-likelihood that maximum likelihood minimizes, and drops the Guess 1 and Guess 2 comparison. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) drops the likelihood bar, puts Back and Next in their own pane on Likelihood, Optimization, and Separation, labels the product Joint likelihood, adds the selected student's individual likelihood under the score, and replaces the Likelihood note with the likelihood and estimation text. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) drops the smaller likelihood readout under the bar. The product line above the bar stays. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) labels the product of the four contributions as Likelihood. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) keeps the gray row highlight on the selected student after a click, adds the computed score on its own line, and shows the Linear regression points and z at once. The z column is headed z. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) drops the label on the straight line, opens on a Linear regression tab that carries the former setup sentence and the opening weights, and spells out Maximum Likelihood Estimation on the two fit buttons. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) highlights the matching student row when the pointer is on that student’s point or predicted-value dot. The setup text above the graph is one paragraph. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) left-aligns the left-hand side of the score, so z starts at the left edge and the equals signs stay in one line. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) puts z on the left of the plugged-in score, and lines that equals sign up under the symbolic score. The citation version is unchanged.
+
+- Probit Regression (`statistics/probit-regression.html`) says in the Learn intro that probit means probability unit, that the probit function is the inverse of the standard normal CDF, and that this inverse is the link function. The bell and the formula share one Individual prediction panel. The how-to sits above the graph. Likelihood, Optimization, and Separation put their controls in a wide row under that panel. The citation version is unchanged.
 
 - Signal Detection Theory as Probit Regression (`statistics/sdt-as-regression.html`) keeps “Condition 1” on one line in the comparison, reserves the slider row when it is hidden, and groups the parameter table by signal detection theory and probit regression. The citation version is unchanged.
 
