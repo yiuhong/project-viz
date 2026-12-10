@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Probit Regression (`statistics/probit-regression.html`) describes the Optimization step as the negative log-likelihood that maximum likelihood minimizes, and drops the Guess 1 and Guess 2 comparison. The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) drops the likelihood bar, puts Back and Next in their own pane on Likelihood, Optimization, and Separation, labels the product Joint likelihood, adds the selected student's individual likelihood under the score, and replaces the Likelihood note with the likelihood and estimation text. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) drops the smaller likelihood readout under the bar. The product line above the bar stays. The citation version is unchanged.

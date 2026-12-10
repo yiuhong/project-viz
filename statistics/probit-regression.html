@@ -84,6 +84,24 @@
             align-items: center;
             justify-content: flex-start;
         }
+        .workspace.is-landscape.is-opt .controls {
+            grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+            grid-template-areas:
+                "like mle"
+                "sliders sliders";
+            align-items: center;
+        }
+        .workspace.is-landscape.is-opt #like-block { grid-area: like; min-width: 0; }
+        .workspace.is-landscape.is-opt #slider-block {
+            grid-area: sliders;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 8px 24px;
+            align-items: end;
+        }
+        .workspace.is-landscape.is-opt #opt-extra { grid-area: mle; }
+        .workspace.is-landscape.is-opt #fit-line { grid-column: 1 / -1; }
+        .workspace.is-landscape.is-opt .product { white-space: nowrap; }
         .workspace.is-landscape .nav-card {
             flex: 0 0 auto;
             align-self: end;
@@ -125,19 +143,6 @@
         .ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: 0.75rem; }
         .controls input[type="range"] { width: 100%; margin: 4px 0 0; }
         .product { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
-        .guess-line { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 4px 8px; font-variant-numeric: tabular-nums; }
-        .guess-line.is-selected,
-        .guess-line.is-selected:hover,
-        .guess-line.is-selected:focus {
-            background: #f6f6f6;
-            box-shadow: inset 3px 0 0 #000000;
-        }
-        .gain {
-            margin: 0;
-            padding: 6px 8px;
-            font-weight: bold;
-            background: var(--viz-significant-soft);
-        }
         .fit-line { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.4; }
         .wide { width: 100%; white-space: normal; text-align: center; }
         .nav-row { display: flex; gap: 8px; }
@@ -204,6 +209,8 @@
             }
             .workspace.is-landscape .nav-card { align-self: stretch; }
             .workspace.is-landscape .nav-row .demo-btn { flex: 1 1 auto; }
+            .workspace.is-landscape.is-opt #slider-block { display: flex; flex-direction: column; }
+            .workspace.is-landscape.is-opt .product { white-space: normal; }
         }
         @media (max-width: 720px) {
             .fit-table thead {
@@ -315,16 +322,9 @@
                         </div>
 
                         <div class="block" id="opt-extra" hidden>
-                            <div class="demo-chip-group" role="group" aria-label="Guesses">
-                                <button type="button" class="demo-chip is-active" id="guess-1" aria-pressed="true">Guess 1</button>
-                                <button type="button" class="demo-chip" id="guess-2" aria-pressed="false">Guess 2</button>
-                            </div>
-                            <p class="guess-line is-selected" id="g1-line"><span>Guess 1</span> <span id="g1-l"></span></p>
-                            <p class="guess-line" id="g2-line"><span>Guess 2</span> <span id="g2-l"></span></p>
-                            <p class="gain" id="gain-line"></p>
-                            <p class="fit-line" id="fit-line" hidden></p>
                             <button type="button" class="demo-btn wide" id="btn-mle">Run MLE (Maximum Likelihood Estimation)</button>
                         </div>
+                        <p class="fit-line" id="fit-line" hidden></p>
 
                         <div class="block" id="sep-block" hidden>
                             <button type="button" class="demo-btn wide" id="btn-swap" aria-pressed="false">Swap Ben &amp; Chloe (Create Complete Separation)</button>
@@ -377,19 +377,18 @@
             ];
             var OVERLAP = [0, 1, 0, 1];
             var SEPARATED = [0, 0, 1, 1];
-            var GUESS = [{ b0: -1, b1: 0.4 }, { b0: -1.5, b1: 0.6 }];
             var NOTES = [
                 "This sample is the study hours of four students and their course outcome, a pass or a fail, coded as 1 or 0. A linear regression would fit a straight line, with predicted values crossing below 0 and above 1, not a probability. The opening weights are β₀ = −1.0 and β₁ = 0.4. The score is those weights applied to each student's hours.",
                 "The standard normal CDF turns a score into a probability: the area under the bell to the left of the score. Against study hours, that probability is an S-curve between 0 and 1.",
                 "A pass contributes the probability of passing. A fail contributes one minus that probability. The likelihood is the product of the four contributions.",
-                "β₀ = −1.5 and β₁ = 0.6 make these four results a little more likely than the opening weights. Overlap in study hours keeps the best weights finite.",
+                "After converting it into the negative log-likelihood, this metric serves as the loss function that Maximum Likelihood Estimation (MLE) minimizes to find the optimal parameters.",
                 "After the swap, both fails have fewer hours than both passes. A steeper slope keeps raising the likelihood, and the slope has no finite stopping point."
             ];
             var HOWTO = [
                 "Select a student for the arithmetic.",
                 "Select a student to place the bell marker.",
                 "Dashed bars run from each result to its probability.",
-                "Move β₀ and β₁. Compare the two guesses, or run the fit.",
+                "Move β₀ and β₁, or run the fit.",
                 "Swap Ben and Chloe, then run the fit."
             ];
             var WARN = "Warning: Complete separation detected — slope does not converge!";
@@ -483,7 +482,7 @@
                 warned: false,
                 fitted: false
             };
-            var anim = { curveAt: 0, barsAt: 0, scaleAt: 0, scaleFrom: "score", tween: null };
+            var anim = { curveAt: 0, barsAt: 0, scaleAt: 0, scaleFrom: "score" };
             var rafId = 0;
             var ink = {
                 pass: statsViz.color("--viz-significant"),
@@ -525,11 +524,6 @@
             var b1Input = document.getElementById("b1");
             var b0Read = document.getElementById("b0-read");
             var b1Read = document.getElementById("b1-read");
-            var g1Line = document.getElementById("g1-line");
-            var g2Line = document.getElementById("g2-line");
-            var g1L = document.getElementById("g1-l");
-            var g2L = document.getElementById("g2-l");
-            var gainLine = document.getElementById("gain-line");
             var fitLine = document.getElementById("fit-line");
             var btnMle = document.getElementById("btn-mle");
             var btnSwap = document.getElementById("btn-swap");
@@ -725,12 +719,6 @@
                 if (window.katex) katex.render(tex, node, { throwOnError: false });
                 else node.textContent = tex;
             }
-            function guessIndex() {
-                for (var i = 0; i < GUESS.length; i++) {
-                    if (Math.abs(state.b0 - GUESS[i].b0) < 0.006 && Math.abs(state.b1 - GUESS[i].b1) < 0.006) return i;
-                }
-                return -1;
-            }
             function stopRuns() {
                 state.running = "";
                 btnMle.classList.remove("demo-btn-primary");
@@ -756,7 +744,6 @@
                 var prev = modeOf(state.step);
                 if (state.step === 4 && n !== 4) leaveSeparation();
                 stopRuns();
-                anim.tween = null;
                 state.step = n;
                 var next = modeOf(n);
                 if (next !== prev) {
@@ -793,6 +780,7 @@
                 table.setAttribute("data-cols", cols);
                 stage.classList.toggle("is-landscape", n >= 2);
                 stage.classList.toggle("is-like", n === 2);
+                stage.classList.toggle("is-opt", n === 3);
                 controlsCard.classList.toggle("is-compact", n < 2);
                 controlsCard.hidden = n < 2;
                 poke();
@@ -835,14 +823,6 @@
 
             function advance(now) {
                 var live = false;
-                if (anim.tween) {
-                    var t = clamp((now - anim.tween.at) / 420, 0, 1);
-                    var e = ease(t);
-                    state.b0 = anim.tween.a0 + (anim.tween.b0 - anim.tween.a0) * e;
-                    state.b1 = anim.tween.a1 + (anim.tween.b1 - anim.tween.a1) * e;
-                    if (t >= 1) anim.tween = null;
-                    live = true;
-                }
                 if (state.running === "mle") {
                     var gmag = Math.hypot(gradient(state.b0, state.b1, OVERLAP).g0, gradient(state.b0, state.b1, OVERLAP).g1);
                     var reps = gmag < 0.02 ? 12 : 1;
@@ -1056,18 +1036,6 @@
                 b0Input.setAttribute("aria-valuetext", fmt(state.b0, 2));
                 b1Input.setAttribute("aria-valuetext", fmt(state.b1, 2));
 
-                var fixed1 = model(GUESS[0].b0, GUESS[0].b1, OVERLAP);
-                var fixed2 = model(GUESS[1].b0, GUESS[1].b1, OVERLAP);
-                g1L.textContent = fmtL(fixed1.L);
-                g2L.textContent = fmtL(fixed2.L);
-                gainLine.textContent = "Guess 2 is higher by " + (fixed2.L - fixed1.L).toFixed(3) + ".";
-                var which = guessIndex();
-                document.getElementById("guess-1").classList.toggle("is-active", which === 0);
-                document.getElementById("guess-1").setAttribute("aria-pressed", which === 0 ? "true" : "false");
-                document.getElementById("guess-2").classList.toggle("is-active", which === 1);
-                document.getElementById("guess-2").setAttribute("aria-pressed", which === 1 ? "true" : "false");
-                g1Line.classList.toggle("is-selected", which === 0);
-                g2Line.classList.toggle("is-selected", which === 1);
                 if (state.fitted && state.step === 3 && !state.separated && state.running !== "mle") {
                     fitLine.hidden = false;
                     fitLine.textContent = "Highest for these four students: β₀ = " + fmt(state.b0, 3) +
@@ -1184,21 +1152,6 @@
                 if (live) rafId = requestAnimationFrame(frame);
             }
 
-            function playGuess(index) {
-                stopRuns();
-                state.fitted = false;
-                var target = GUESS[index];
-                if (reduceMotion()) {
-                    state.b0 = target.b0;
-                    state.b1 = target.b1;
-                    anim.tween = null;
-                    paint();
-                    return;
-                }
-                anim.tween = { a0: state.b0, a1: state.b1, b0: target.b0, b1: target.b1, at: performance.now() };
-                poke();
-            }
-
             tabs.forEach(function (tab) {
                 tab.addEventListener("click", function () { setStep(Number(tab.getAttribute("data-step"))); });
                 tab.addEventListener("keydown", function (event) {
@@ -1216,12 +1169,9 @@
             });
             btnNext.addEventListener("click", function () { setStep(state.step + 1); });
             btnBack.addEventListener("click", function () { setStep(state.step - 1); });
-            document.getElementById("guess-1").addEventListener("click", function () { playGuess(0); });
-            document.getElementById("guess-2").addEventListener("click", function () { playGuess(1); });
 
             function onSlide() {
                 stopRuns();
-                anim.tween = null;
                 state.fitted = false;
                 state.b0 = Number(b0Input.value);
                 state.b1 = Number(b1Input.value);
@@ -1237,7 +1187,6 @@
             btnMle.addEventListener("click", function () {
                 if (state.running === "mle") { stopRuns(); return; }
                 stopRuns();
-                anim.tween = null;
                 state.fitted = false;
                 state.running = "mle";
                 btnMle.classList.add("demo-btn-primary");
@@ -1271,15 +1220,12 @@
                 poke();
             });
 
-            var g1 = model(-1, 0.4, OVERLAP);
-            var g2 = model(-1.5, 0.6, OVERLAP);
             window.__probit = {
                 state: state,
                 model: model,
                 setStep: setStep,
                 Phi: Phi,
-                phi: phi,
-                guessLikelihood: [g1.L, g2.L]
+                phi: phi
             };
 
             document.querySelectorAll(".ktex").forEach(function (el) {
