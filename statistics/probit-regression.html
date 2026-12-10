@@ -48,7 +48,26 @@
         }
         .plot-card { grid-area: plot; min-width: 0; padding: 8px 8px 10px; }
         .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        .side-figures { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
         .table-card { grid-area: table; min-width: 0; padding: 12px 14px 14px; }
+        .workspace.is-landscape {
+            grid-template-areas: "plot side" "controls controls" "table table";
+            align-items: stretch;
+        }
+        .workspace.is-landscape .side { display: contents; }
+        .workspace.is-landscape .side-figures {
+            grid-area: side;
+            align-self: stretch;
+            height: 100%;
+        }
+        .workspace.is-landscape .formula-card { flex: 1 1 auto; }
+        .workspace.is-landscape .controls {
+            grid-area: controls;
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(11rem, 0.8fr);
+            gap: 12px 20px;
+            align-items: start;
+        }
         .pad { padding: 12px 14px; }
         .plot-card svg, .bell-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
         .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 4px 0; padding: 0; list-style: none; font-size: 0.82rem; }
@@ -133,11 +152,20 @@
         .block-title { margin: 0 0 8px; font-size: 0.95rem; }
         [hidden] { display: none !important; }
         @media (max-width: 860px) {
-            .workspace {
+            .workspace,
+            .workspace.is-landscape {
                 grid-template-columns: minmax(0, 1fr);
                 grid-template-areas: "plot" "side" "table";
+                align-items: start;
             }
-            .side { grid-row: auto; grid-column: auto; }
+            .workspace.is-landscape .side { display: flex; }
+            .workspace.is-landscape .side-figures { height: auto; }
+            .workspace.is-landscape .formula-card { flex: 0 1 auto; }
+            .workspace.is-landscape .controls {
+                display: flex;
+                flex-direction: column;
+                grid-area: auto;
+            }
         }
         @media (max-width: 720px) {
             .fit-table thead {
@@ -170,7 +198,7 @@
         <div class="flow">
             <header class="page-head demo-header">
                 <h1>Probit Regression</h1>
-                <p class="lede" data-teach="detail">A pass or a fail is not a straight line in study hours, because that line can fall below 0 or rise above 1. This page fits a probit to four students: a linear score, the standard normal curve that turns the score into a probability, and the weights that make the four results most likely.</p>
+                <p class="lede" data-teach="detail">A pass or a fail is not a straight line in study hours, because that line can fall below 0 or rise above 1. Probit means probability unit. The probit function is the inverse of the standard normal CDF, so it turns a probability into a z-score, and that inverse is the link function in probit regression. This page fits a probit to four students: a linear score, the standard normal curve that turns the score into a probability, and the weights that make the four results most likely.</p>
                 <p class="note" data-teach="detail"><a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> fits a probit to yes and no, with the slope fixed by sensitivity. Here the outcome is pass or fail, and both weights are estimated.</p>
             </header>
 
@@ -201,6 +229,7 @@
                 </figure>
 
                 <div class="side">
+                    <div class="side-figures">
                     <figure class="demo-card bell-card" id="bell-card" hidden data-teach="essential">
                         <figcaption class="bell-cap">
                             <span id="bell-who">Alex</span>
@@ -212,15 +241,16 @@
                         </svg>
                     </figure>
 
-                    <div class="demo-card pad" data-teach="essential">
+                    <div class="demo-card pad formula-card" data-teach="essential">
                         <p class="who" id="who" hidden></p>
                         <p class="eq" id="eq-main"></p>
                         <p class="eq" id="eq-plug" hidden></p>
                         <p class="eq" id="eq-phi" hidden></p>
                         <p class="eq" id="eq-match" hidden></p>
                     </div>
+                    </div>
 
-                    <div class="demo-card pad controls" data-teach="essential">
+                    <div class="demo-card pad controls" id="controls-card" data-teach="essential">
                         <div class="block" id="like-block" hidden>
                             <p class="product" id="product"></p>
                             <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-label="Likelihood">
@@ -240,17 +270,18 @@
                                 <input id="b1" type="range" min="-1" max="3" step="0.01" value="0.4">
                                 <div class="ends"><span>−1</span><span>3</span></div>
                             </div>
-                            <div class="block" id="opt-extra">
-                                <div class="demo-chip-group" role="group" aria-label="Guesses">
-                                    <button type="button" class="demo-chip is-active" id="guess-1" aria-pressed="true">Guess 1</button>
-                                    <button type="button" class="demo-chip" id="guess-2" aria-pressed="false">Guess 2</button>
-                                </div>
-                                <p class="guess-line is-selected" id="g1-line"><span>Guess 1</span> <span id="g1-l"></span></p>
-                                <p class="guess-line" id="g2-line"><span>Guess 2</span> <span id="g2-l"></span></p>
-                                <p class="gain" id="gain-line"></p>
-                                <p class="fit-line" id="fit-line" hidden></p>
-                                <button type="button" class="demo-btn wide" id="btn-mle">Run MLE</button>
+                        </div>
+
+                        <div class="block" id="opt-extra" hidden>
+                            <div class="demo-chip-group" role="group" aria-label="Guesses">
+                                <button type="button" class="demo-chip is-active" id="guess-1" aria-pressed="true">Guess 1</button>
+                                <button type="button" class="demo-chip" id="guess-2" aria-pressed="false">Guess 2</button>
                             </div>
+                            <p class="guess-line is-selected" id="g1-line"><span>Guess 1</span> <span id="g1-l"></span></p>
+                            <p class="guess-line" id="g2-line"><span>Guess 2</span> <span id="g2-l"></span></p>
+                            <p class="gain" id="gain-line"></p>
+                            <p class="fit-line" id="fit-line" hidden></p>
+                            <button type="button" class="demo-btn wide" id="btn-mle">Run MLE</button>
                         </div>
 
                         <div class="block" id="sep-block" hidden>
@@ -259,10 +290,12 @@
                             <p class="warn" id="warn" hidden role="status"></p>
                         </div>
 
-                        <p class="howto" id="howto" data-teach="essential"></p>
-                        <div class="nav-row">
-                            <button type="button" class="demo-btn" id="btn-back" hidden>Back</button>
-                            <button type="button" class="demo-btn demo-btn-primary" id="btn-next">Next</button>
+                        <div class="block" id="nav-block">
+                            <p class="howto" id="howto" data-teach="essential"></p>
+                            <div class="nav-row">
+                                <button type="button" class="demo-btn" id="btn-back" hidden>Back</button>
+                                <button type="button" class="demo-btn demo-btn-primary" id="btn-next">Next</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -703,6 +736,7 @@
                 else if (n === 2) cols = "p";
                 else if (n >= 3) cols = "m";
                 table.setAttribute("data-cols", cols);
+                stage.classList.toggle("is-landscape", n >= 4);
                 poke();
             }
 
