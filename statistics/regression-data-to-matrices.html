@@ -475,6 +475,16 @@
   .scaled { display: inline-flex; align-items: center; gap: 6px; }
   .scale-factor { font-size: 1.05rem; }
 
+  .normal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 8px;
+  }
+  .normal-card .normal-head h2 { margin: 0; }
+
   .prod {
     margin: 2px 0 0;
     font-variant-numeric: tabular-nums;
@@ -482,6 +492,22 @@
     line-height: 1.45;
     text-align: center;
   }
+  .prod-line.is-live { font-weight: bold; }
+  .prod-term.is-now { text-decoration: underline; text-underline-offset: 0.18em; }
+
+  .mul-readout {
+    margin: 8px 0 0;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.02rem;
+    line-height: 1.45;
+    text-align: center;
+    white-space: pre-line;
+  }
+  .mul-readout[hidden] { display: none !important; }
+
+  .mcell.mul-on { box-shadow: inset 0 0 0 2px #000000; }
+  .mcell.mul-pair,
+  .mcell.mul-dest { box-shadow: inset 0 0 0 3px #000000; }
 
   .round-note { margin: 8px 0 0; font-size: 0.92rem; text-align: center; }
 
@@ -806,7 +832,10 @@
     </section>
 
     <section class="normal-card demo-card" data-teach="essential" aria-labelledby="normalTitle">
-      <h2 id="normalTitle">Normal equation</h2>
+      <div class="normal-head">
+        <h2 id="normalTitle">Normal equation</h2>
+        <button type="button" class="demo-btn" id="mulPlayBtn">Play Multiplication</button>
+      </div>
       <p class="neq-hint" data-teach="detail">Click a term to see it written out.</p>
       <p class="formula" id="normalFormula">
         <button type="button" class="neq-term math cb tip" data-break="beta" aria-pressed="false" aria-controls="break-beta" data-tip-title="β̂ — fitted coefficients" data-tip="The best-fit intercept and slope."><span class="acc">β<span class="mk hat"></span></span></button>
@@ -836,7 +865,7 @@
           <div class="mwrap">
             <div class="mat" aria-label="X transpose, 2 by 3">
               <span class="brk l" aria-hidden="true"></span>
-              <div class="mgrid c3" data-fill="XT">
+              <div class="mgrid c3" data-fill="XT" data-mul="left">
                 <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">1</span></div>
                 <div class="mcell x"><span class="v">2</span></div><div class="mcell x"><span class="v">4</span></div><div class="mcell x"><span class="v">6</span></div>
               </div>
@@ -848,7 +877,7 @@
           <div class="mwrap">
             <div class="mat" aria-label="X again, 3 by 2">
               <span class="brk l" aria-hidden="true"></span>
-              <div class="mgrid c2" data-fill="X">
+              <div class="mgrid c2" data-fill="X" data-mul="right">
                 <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">2</span></div>
                 <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">4</span></div>
                 <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">6</span></div>
@@ -861,7 +890,7 @@
           <div class="mwrap">
             <div class="mat" aria-label="X transpose X, 2 by 2">
               <span class="brk l" aria-hidden="true"></span>
-              <div class="mgrid c2" data-fill="XTX">
+              <div class="mgrid c2" data-fill="XTX" data-mul="prod">
                 <div class="mcell x"><span class="v">3</span></div><div class="mcell x"><span class="v">12</span></div>
                 <div class="mcell x"><span class="v">12</span></div><div class="mcell x"><span class="v">56</span></div>
               </div>
@@ -923,7 +952,7 @@
           <div class="mwrap">
             <div class="mat" aria-label="X transpose, 2 by 3">
               <span class="brk l" aria-hidden="true"></span>
-              <div class="mgrid c3" data-fill="XT">
+              <div class="mgrid c3" data-fill="XT" data-mul="left">
                 <div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">1</span></div><div class="mcell x"><span class="v">1</span></div>
                 <div class="mcell x"><span class="v">2</span></div><div class="mcell x"><span class="v">4</span></div><div class="mcell x"><span class="v">6</span></div>
               </div>
@@ -935,7 +964,7 @@
           <div class="mwrap">
             <div class="mat" aria-label="Score vector y, 3 by 1">
               <span class="brk l" aria-hidden="true"></span>
-              <div class="mgrid c1" data-fill="Y">
+              <div class="mgrid c1" data-fill="Y" data-mul="right">
                 <div class="mcell y"><span class="v">65</span></div>
                 <div class="mcell y"><span class="v">75</span></div>
                 <div class="mcell y"><span class="v">95</span></div>
@@ -948,7 +977,7 @@
           <div class="mwrap">
             <div class="mat" aria-label="X transpose y, 2 by 1">
               <span class="brk l" aria-hidden="true"></span>
-              <div class="mgrid c1" data-fill="XTY">
+              <div class="mgrid c1" data-fill="XTY" data-mul="prod">
                 <div class="mcell mix"><span class="v">235</span></div>
                 <div class="mcell mix"><span class="v">1000</span></div>
               </div>
@@ -965,7 +994,7 @@
           <div class="mwrap">
             <div class="mat" aria-label="Exact inverse, 2 by 2">
               <span class="brk l" aria-hidden="true"></span>
-              <div class="mgrid c2" data-fill="FRAC">
+              <div class="mgrid c2" data-fill="FRAC" data-mul="left">
                 <div class="mcell x"><span class="v">7/3</span></div><div class="mcell x"><span class="v">−1/2</span></div>
                 <div class="mcell x"><span class="v">−1/2</span></div><div class="mcell x"><span class="v">1/8</span></div>
               </div>
@@ -977,7 +1006,7 @@
           <div class="mwrap">
             <div class="mat" aria-label="X transpose y, 2 by 1">
               <span class="brk l" aria-hidden="true"></span>
-              <div class="mgrid c1" data-fill="XTY">
+              <div class="mgrid c1" data-fill="XTY" data-mul="right">
                 <div class="mcell mix"><span class="v">235</span></div>
                 <div class="mcell mix"><span class="v">1000</span></div>
               </div>
@@ -989,7 +1018,7 @@
           <div class="mwrap">
             <div class="mat" aria-label="Fitted coefficients, 2 by 1">
               <span class="brk l" aria-hidden="true"></span>
-              <div class="mgrid c1" data-fill="BETA">
+              <div class="mgrid c1" data-fill="BETA" data-mul="prod">
                 <div class="mcell b"><span class="lbl math"><span class="acc">β<span class="mk hat"></span></span><sub>0</sub></span><span class="v" id="nb0">48.333</span></div>
                 <div class="mcell b"><span class="lbl math"><span class="acc">β<span class="mk hat"></span></span><sub>1</sub></span><span class="v" id="nb1">7.500</span></div>
               </div>
@@ -1001,6 +1030,7 @@
         <p class="prod" id="prodLines">7/3 × 235 − 1/2 × 1000 = 48.333<br>−1/2 × 235 + 1/8 × 1000 = 7.500</p>
         </div>
       </div>
+      <p class="mul-readout" id="mulReadout" hidden aria-live="polite"></p>
     </section>
   </div>
 
@@ -1239,13 +1269,15 @@
     const neg = frac.charAt(0) === MINUS;
     const abs = neg ? frac.slice(1) : frac;
     const val = fmtFlex(value);
-    if (leading) return (neg ? MINUS : '') + abs + ' × ' + val;
-    return (neg ? ' − ' : ' + ') + abs + ' × ' + val;
+    const text = leading ? ((neg ? MINUS : '') + abs + ' × ' + val) : ((neg ? ' − ' : ' + ') + abs + ' × ' + val);
+    return '<span class="prod-term">' + text + '</span>';
   }
   function prodHTML(m) {
     const f = m.fracs;
-    const line = (a, b, result) => signedTerm(f[a], m.xty[0], true) + signedTerm(f[b], m.xty[1], false) + ' = <span class="cb">' + fmt(result) + '</span>';
-    return line(0, 1, m.b0) + '<br>' + line(2, 3, m.b1);
+    const line = (a, b, result, idx) => '<span class="prod-line" data-prod="' + idx + '">'
+      + signedTerm(f[a], m.xty[0], true) + signedTerm(f[b], m.xty[1], false)
+      + ' = <span class="cb">' + fmt(result) + '</span></span>';
+    return line(0, 1, m.b0, 0) + '<br>' + line(2, 3, m.b1, 1);
   }
 
   // ---------------- Scatter plot ----------------
@@ -1607,7 +1639,7 @@
   function setY(i, v) {
     v = Math.max(Y_MIN, Math.min(Y_MAX, v));
     v = Math.round(v * 10) / 10;
-    if (state.y[i] !== v) { state.y[i] = v; schedule(); }
+    if (state.y[i] !== v) { stopMul(); state.y[i] = v; schedule(); }
   }
 
   // ---------------- Sliders ----------------
@@ -1656,6 +1688,7 @@
 
   // ---------------- Reset ----------------
   $('resetBtn').addEventListener('click', () => {
+    stopMul();
     state.y = Y_INIT.slice();
     schedule();
   });
@@ -1669,6 +1702,7 @@
     tabA.tabIndex = a ? 0 : -1; tabB.tabIndex = a ? -1 : 0;
     panelA.hidden = !a; panelB.hidden = a;
     hideTip();
+    stopMul();
     if (a) fitMateq();
   }
   tabA.addEventListener('click', () => selectTab('A'));
@@ -1756,8 +1790,8 @@
   const normalCard = normalFormula ? normalFormula.closest('.normal-card') : null;
   const normalBreaks = normalFormula ? Array.from(document.querySelectorAll('#normalStack .neq-break')) : [];
   let openBreak = null;
-  function showBreak(id) {
-    openBreak = openBreak === id ? null : id;
+  function applyBreak(id) {
+    openBreak = id;
     normalBreaks.forEach(el => { el.hidden = el.getAttribute('data-break') !== openBreak; });
     normalFormula.querySelectorAll('.neq-term').forEach(btn => {
       const on = openBreak !== null && btn.getAttribute('data-break') === openBreak;
@@ -1766,16 +1800,201 @@
     });
     if (normalCard) normalCard.classList.toggle('is-open', openBreak !== null);
   }
+  function showBreak(id) {
+    applyBreak(openBreak === id ? null : id);
+  }
   if (normalFormula) {
     normalFormula.addEventListener('click', e => {
       const btn = e.target.closest('.neq-term');
       if (!btn || !normalFormula.contains(btn)) return;
+      stopMul();
       showBreak(btn.getAttribute('data-break'));
       hideTip();
       e.stopPropagation();
     });
   }
   window.addEventListener('scroll', () => { if (tipTarget) hideTip(); }, { passive: true });
+
+  // ---------------- Matrix-multiplication play ----------------
+  let mulGen = 0;
+  let mulTimers = [];
+  let mulSaved = [];
+  const MUL_ARM = 450;
+  const MUL_PAIR = 850;
+  const MUL_SUM = 1000;
+
+  function gridCells(grid) {
+    return Array.from(grid.querySelectorAll(':scope > .mcell'));
+  }
+  function gridCols(grid) {
+    const m = grid.className.match(/\bc(\d+)\b/);
+    return m ? Number(m[1]) : 1;
+  }
+  function cellText(cell) {
+    const v = cell.querySelector('.v');
+    return v ? v.textContent : cell.textContent;
+  }
+  function cellValueNode(cell) {
+    return cell.querySelector('.v') || cell;
+  }
+  function parseShown(s) {
+    const t = String(s).split(MINUS).join('-').replace(/\s/g, '');
+    if (t.indexOf('/') !== -1) {
+      const parts = t.split('/');
+      return Number(parts[0]) / Number(parts[1]);
+    }
+    const n = Number(t);
+    return n;
+  }
+  function fmtPartial(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-6) {
+      const n = Math.round(v);
+      return (n < 0 ? MINUS : '') + String(Math.abs(n));
+    }
+    return fmt(v, 3);
+  }
+  function shownProduct(a, b, leading) {
+    const neg = (parseShown(a) < 0) !== (parseShown(b) < 0);
+    const absA = String(a).replace(new RegExp('^' + MINUS), '');
+    const absB = String(b).replace(new RegExp('^' + MINUS), '');
+    const piece = absA + ' × ' + absB;
+    if (leading) return (neg ? MINUS : '') + piece;
+    return (neg ? ' − ' : ' + ') + piece;
+  }
+  function clearMulMarks() {
+    document.querySelectorAll('.mul-on, .mul-pair, .mul-dest').forEach(el => {
+      el.classList.remove('mul-on', 'mul-pair', 'mul-dest');
+    });
+    document.querySelectorAll('.prod-line.is-live, .prod-term.is-now').forEach(el => {
+      el.classList.remove('is-live', 'is-now');
+    });
+    const rd = $('mulReadout');
+    if (rd) { rd.hidden = true; rd.textContent = ''; }
+  }
+  function restoreMulText() {
+    mulSaved.forEach(s => { s.el.textContent = s.text; });
+    mulSaved = [];
+  }
+  function stopMul() {
+    mulGen++;
+    mulTimers.forEach(clearTimeout);
+    mulTimers = [];
+    clearMulMarks();
+    restoreMulText();
+  }
+  function setReadout(text) {
+    const rd = $('mulReadout');
+    if (!rd) return;
+    rd.hidden = !text;
+    rd.textContent = text || '';
+  }
+  function markProdLine(row, termIndex) {
+    document.querySelectorAll('#prodLines .prod-line').forEach(line => {
+      const on = Number(line.getAttribute('data-prod')) === row;
+      line.classList.toggle('is-live', on);
+      line.querySelectorAll('.prod-term').forEach((term, i) => {
+        term.classList.toggle('is-now', on && i === termIndex);
+      });
+    });
+  }
+  function entryFormula(leftCells, rightCells, prodCells, r, c, lcols, rcols, inner) {
+    let text = '';
+    let sum = 0;
+    for (let k = 0; k < inner; k++) {
+      const a = cellText(leftCells[r * lcols + k]);
+      const b = cellText(rightCells[k * rcols + c]);
+      text += shownProduct(a, b, k === 0);
+      sum += parseShown(a) * parseShown(b);
+    }
+    const dest = cellText(prodCells[r * rcols + c]);
+    return { text: text + ' = ' + dest, sum: sum };
+  }
+  function playMul() {
+    stopMul();
+    const token = mulGen;
+    const id = (openBreak === 'xty' || openBreak === 'beta') ? openBreak : 'xtx';
+    if (openBreak !== id) applyBreak(id);
+    const play = $('mulPlayBtn');
+    if (play) play.textContent = 'Replay Multiplication';
+    const root = $('break-' + id);
+    if (!root) return;
+    const leftG = root.querySelector('[data-mul="left"]');
+    const rightG = root.querySelector('[data-mul="right"]');
+    const prodG = root.querySelector('[data-mul="prod"]');
+    if (!leftG || !rightG || !prodG) return;
+    const leftCells = gridCells(leftG);
+    const rightCells = gridCells(rightG);
+    const prodCells = gridCells(prodG);
+    const lcols = gridCols(leftG);
+    const rcols = gridCols(rightG);
+    const lrows = Math.round(leftCells.length / lcols);
+    const inner = lcols;
+    mulSaved = prodCells.map(cell => {
+      const el = cellValueNode(cell);
+      return { el: el, text: el.textContent };
+    });
+    const entries = [];
+    for (let r = 0; r < lrows; r++) {
+      for (let c = 0; c < rcols; c++) entries.push({ r: r, c: c });
+    }
+    function alive() { return token === mulGen; }
+    if (reduceMotion) {
+      if (id !== 'beta') {
+        setReadout(entries.map(e => entryFormula(leftCells, rightCells, prodCells, e.r, e.c, lcols, rcols, inner).text).join('\n'));
+      }
+      return;
+    }
+    let delay = 0;
+    function later(fn, ms) {
+      mulTimers.push(setTimeout(() => { if (alive()) fn(); }, ms));
+    }
+    entries.forEach(entry => {
+      const r = entry.r, c = entry.c;
+      const dest = prodCells[r * rcols + c];
+      const destNode = cellValueNode(dest);
+      later(() => {
+        clearMulMarks();
+        for (let k = 0; k < inner; k++) {
+          leftCells[r * lcols + k].classList.add('mul-on');
+          rightCells[k * rcols + c].classList.add('mul-on');
+        }
+        dest.classList.add('mul-dest');
+        if (id === 'beta') markProdLine(r, -1);
+      }, delay);
+      delay += MUL_ARM;
+      for (let k = 0; k < inner; k++) {
+        const kk = k;
+        later(() => {
+          root.querySelectorAll('.mul-pair').forEach(el => el.classList.remove('mul-pair'));
+          leftCells[r * lcols + kk].classList.add('mul-pair');
+          rightCells[kk * rcols + c].classList.add('mul-pair');
+          let text = '';
+          let sum = 0;
+          for (let j = 0; j <= kk; j++) {
+            const a = cellText(leftCells[r * lcols + j]);
+            const b = cellText(rightCells[j * rcols + c]);
+            text += shownProduct(a, b, j === 0);
+            sum += parseShown(a) * parseShown(b);
+          }
+          destNode.textContent = fmtPartial(sum);
+          if (id === 'beta') markProdLine(r, kk);
+          else setReadout(text);
+        }, delay);
+        delay += MUL_PAIR;
+      }
+      later(() => {
+        root.querySelectorAll('.mul-pair').forEach(el => el.classList.remove('mul-pair'));
+        const saved = mulSaved[r * rcols + c];
+        if (saved) destNode.textContent = saved.text;
+        if (id === 'beta') markProdLine(r, -1);
+        else setReadout(entryFormula(leftCells, rightCells, prodCells, r, c, lcols, rcols, inner).text);
+      }, delay);
+      delay += MUL_SUM;
+    });
+    later(() => { if (alive()) stopMul(); }, delay);
+  }
+  const mulPlayBtn = $('mulPlayBtn');
+  if (mulPlayBtn) mulPlayBtn.addEventListener('click', playMul);
 
   // ---------------- Stacking animation ----------------
   const playBtn = $('playBtn');
