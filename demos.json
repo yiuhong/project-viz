@@ -417,8 +417,8 @@
             {
               "href": "statistics/probit-regression.html",
               "title": "Probit Regression",
-              "description": "Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely. With no overlap, the slope does not settle.",
-              "keywords": "probit regression binary outcome standard normal CDF likelihood maximum likelihood complete separation study hours pass fail",
+              "description": "Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely.",
+              "keywords": "probit regression binary outcome standard normal CDF likelihood maximum likelihood study hours pass fail",
               "tags": [
                 "Explorer"
               ]

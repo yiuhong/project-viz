@@ -10,14 +10,14 @@
     <title>Probit Regression</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/probit-regression.html">
-    <meta name="description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely. With no overlap, the slope does not settle.">
+    <meta name="description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely.">
     <meta property="og:title" content="Probit Regression">
-    <meta property="og:description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely. With no overlap, the slope does not settle.">
+    <meta property="og:description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/probit-regression.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Probit Regression">
-    <meta name="twitter:description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely. With no overlap, the slope does not settle.">
+    <meta name="twitter:description" content="Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/probit-regression.html">
     <!-- /site-share -->
     <link rel="stylesheet" href="../assets/stats-demo-theme.css">
@@ -109,15 +109,25 @@
             align-items: center;
         }
         .workspace.is-landscape .nav-row .demo-btn { flex: 0 0 auto; min-width: 6.5rem; }
-        .like-note h2 { margin: 0 0 6px; font-size: 1.05rem; line-height: 1.3; }
-        .like-note p { margin: 0 0 6px; }
-        .like-note ul { margin: 0 0 6px; padding-left: 1.25rem; }
-        .like-note li { margin: 0 0 4px; }
-        .like-note > :last-child { margin-bottom: 0; }
-        .like-note .katex { font-size: 1.02em; }
+        .like-note h2,
+        .like-note p,
+        .like-note li {
+            margin: 0;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: normal;
+            line-height: 1.45;
+            color: inherit;
+        }
+        .like-note ul { margin: 0; padding-left: 1.25rem; }
+        .like-note .katex { font-size: 1em; }
         #eq-indiv { overflow-wrap: normal; font-size: 0.9rem; white-space: nowrap; }
         .pad { padding: 12px 14px; }
         .plot-card svg, .bell-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
+        .plot-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 12px; margin: 8px 4px 0; }
+        .plot-foot .legend { margin: 0; flex: 0 1 auto; }
+        .scale-toggle { margin: 0; flex: 0 0 auto; }
+        .scale-toggle .demo-chip { flex: 0 0 auto; }
         .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 4px 0; padding: 0; list-style: none; font-size: 0.82rem; }
         .legend li { display: inline-flex; align-items: center; gap: 6px; }
         .key { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
@@ -147,23 +157,6 @@
         .wide { width: 100%; white-space: normal; text-align: center; }
         .nav-row { display: flex; gap: 8px; }
         .nav-row .demo-btn { flex: 1 1 auto; }
-        #btn-sep:disabled,
-        #btn-sep:disabled:hover,
-        #btn-sep:disabled:focus {
-            background: #ffffff !important;
-            color: #000000 !important;
-            opacity: 0.45;
-            cursor: default;
-        }
-        .warn {
-            margin: 0;
-            padding: 8px 10px;
-            border: 1px solid var(--viz-null);
-            background: var(--viz-null-soft);
-            font-weight: bold;
-            font-size: 0.92rem;
-            line-height: 1.35;
-        }
         .fit-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
         .fit-table[data-cols="xy"] .c-z,
         .fit-table[data-cols="xy"] .c-p,
@@ -249,7 +242,6 @@
                 <button type="button" class="demo-tab" role="tab" id="tab-prob" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Probability</button>
                 <button type="button" class="demo-tab" role="tab" id="tab-like" data-step="2" aria-selected="false" aria-controls="stage" tabindex="-1">Likelihood</button>
                 <button type="button" class="demo-tab" role="tab" id="tab-opt" data-step="3" aria-selected="false" aria-controls="stage" tabindex="-1">Optimization</button>
-                <button type="button" class="demo-tab" role="tab" id="tab-sep" data-step="4" aria-selected="false" aria-controls="stage" tabindex="-1">Separation</button>
             </div>
 
             <div class="lead-band">
@@ -272,6 +264,7 @@
                         <title id="scatter-title">Study hours and pass or fail</title>
                         <desc id="scatter-desc"></desc>
                     </svg>
+                    <div class="plot-foot">
                     <ul class="legend">
                         <li><i class="key key-fail"></i> Fail</li>
                         <li><i class="key key-pass"></i> Pass</li>
@@ -279,6 +272,11 @@
                         <li id="leg-curve" hidden><i class="key key-line key-curve"></i> Probit</li>
                         <li id="leg-bar" hidden><i class="key key-line key-bar"></i> Match</li>
                     </ul>
+                    <div class="demo-chip-group scale-toggle" id="scale-toggle" role="group" aria-label="Graph scale" hidden>
+                        <button type="button" class="demo-chip" id="scale-z" aria-pressed="false">z scale</button>
+                        <button type="button" class="demo-chip is-active" id="scale-p" aria-pressed="true">Probability scale</button>
+                    </div>
+                    </div>
                 </figure>
 
                 <div class="side">
@@ -326,12 +324,6 @@
                         </div>
                         <p class="fit-line" id="fit-line" hidden></p>
 
-                        <div class="block" id="sep-block" hidden>
-                            <button type="button" class="demo-btn wide" id="btn-swap" aria-pressed="false">Swap Ben &amp; Chloe (Create Complete Separation)</button>
-                            <button type="button" class="demo-btn wide" id="btn-sep" disabled>Try Running MLE (Maximum Likelihood Estimation)</button>
-                            <p class="warn" id="warn" hidden role="status"></p>
-                        </div>
-
                     </div>
                     <div class="demo-card pad nav-card" id="nav-card" data-teach="essential">
                         <div class="nav-row">
@@ -366,8 +358,7 @@
     <script>
         /* Four students. Overlap keeps a finite maximum:
            β0 = −1.452, β1 = 0.545, likelihood ≈ 0.1126.
-           Overlap climbs by gradient ascent on the log-likelihood.
-           With no overlap the same uphill direction keeps increasing the slope. */
+           Overlap climbs by gradient ascent on the log-likelihood. */
         (function () {
             var STUDENTS = [
                 { name: "Alex", x: 1 },
@@ -376,22 +367,18 @@
                 { name: "Dana", x: 5 }
             ];
             var OVERLAP = [0, 1, 0, 1];
-            var SEPARATED = [0, 0, 1, 1];
             var NOTES = [
                 "This sample is the study hours of four students and their course outcome, a pass or a fail, coded as 1 or 0. A linear regression would fit a straight line, with predicted values crossing below 0 and above 1, not a probability. The opening weights are β₀ = −1.0 and β₁ = 0.4. The score is those weights applied to each student's hours.",
                 "The standard normal CDF turns a score into a probability: the area under the bell to the left of the score. Against study hours, that probability is an S-curve between 0 and 1.",
                 "A pass contributes the probability of passing. A fail contributes one minus that probability. The likelihood is the product of the four contributions.",
-                "After converting it into the negative log-likelihood, this metric serves as the loss function that Maximum Likelihood Estimation (MLE) minimizes to find the optimal parameters.",
-                "After the swap, both fails have fewer hours than both passes. A steeper slope keeps raising the likelihood, and the slope has no finite stopping point."
+                "After converting it into the negative log-likelihood, this metric serves as the loss function that Maximum Likelihood Estimation (MLE) minimizes to find the optimal parameters."
             ];
             var HOWTO = [
                 "Select a student for the arithmetic.",
                 "Select a student to place the bell marker.",
                 "Dashed bars run from each result to its probability.",
-                "Move β₀ and β₁, or run the fit.",
-                "Swap Ben and Chloe, then run the fit."
+                "Move β₀ and β₁, or run the fit."
             ];
-            var WARN = "Warning: Complete separation detected — slope does not converge!";
             var SVG = "http://www.w3.org/2000/svg";
             var VB = { w: 640, h: 372 };
             var BOX = { l: 56, r: 18, t: 16, b: 42 };
@@ -427,8 +414,6 @@
                 var n = Math.abs(v).toFixed(2);
                 return (v < 0 ? "-" : "") + n;
             }
-
-            function outcomes() { return state.separated ? SEPARATED : OVERLAP; }
 
             function model(b0, b1, ys) {
                 var rows = [];
@@ -473,8 +458,7 @@
                 step: 0,
                 b0: -1,
                 b1: 0.4,
-                separated: false,
-                snapshot: null,
+                scale: "prob",
                 selected: 0,
                 hover: null,
                 sliding: false,
@@ -517,7 +501,6 @@
             var bellRead = document.getElementById("bell-read");
             var likeBlock = document.getElementById("like-block");
             var sliderBlock = document.getElementById("slider-block");
-            var sepBlock = document.getElementById("sep-block");
             var optExtra = document.getElementById("opt-extra");
             var product = document.getElementById("product");
             var b0Input = document.getElementById("b0");
@@ -526,14 +509,14 @@
             var b1Read = document.getElementById("b1-read");
             var fitLine = document.getElementById("fit-line");
             var btnMle = document.getElementById("btn-mle");
-            var btnSwap = document.getElementById("btn-swap");
-            var btnSep = document.getElementById("btn-sep");
-            var warn = document.getElementById("warn");
             var btnBack = document.getElementById("btn-back");
             var btnNext = document.getElementById("btn-next");
             var legScore = document.getElementById("leg-score");
             var legCurve = document.getElementById("leg-curve");
             var legBar = document.getElementById("leg-bar");
+            var scaleToggle = document.getElementById("scale-toggle");
+            var scaleZ = document.getElementById("scale-z");
+            var scaleP = document.getElementById("scale-p");
             var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-step]"));
 
             function svgEl(name, attrs) {
@@ -697,7 +680,10 @@
             function zy(d) {
                 return BELL.t + (1 - d / 0.45) * (BELL.h - BELL.t - BELL.b);
             }
-            function modeOf(step) { return step < 1 ? "score" : "prob"; }
+            function modeOf(step) {
+                if (step < 1 || state.scale === "score") return "score";
+                return "prob";
+            }
             function axisOf(mode) {
                 return mode === "score" ? { lo: -1.25, hi: 1.6 } : { lo: -0.04, hi: 1.08 };
             }
@@ -723,26 +709,11 @@
                 state.running = "";
                 btnMle.classList.remove("demo-btn-primary");
                 btnMle.textContent = "Run MLE (Maximum Likelihood Estimation)";
-                btnSep.classList.remove("demo-btn-primary");
-                btnSep.textContent = "Try Running MLE (Maximum Likelihood Estimation)";
-            }
-            function leaveSeparation() {
-                if (state.snapshot) {
-                    state.b0 = state.snapshot.b0;
-                    state.b1 = state.snapshot.b1;
-                    state.snapshot = null;
-                }
-                state.separated = false;
-                state.warned = false;
-                btnSwap.classList.remove("is-active");
-                btnSwap.setAttribute("aria-pressed", "false");
-                btnSep.disabled = true;
             }
 
             function setStep(n) {
-                n = clamp(n, 0, 4);
+                n = clamp(n, 0, 3);
                 var prev = modeOf(state.step);
-                if (state.step === 4 && n !== 4) leaveSeparation();
                 stopRuns();
                 state.step = n;
                 var next = modeOf(n);
@@ -768,12 +739,8 @@
                 likeBlock.hidden = n < 2;
                 sliderBlock.hidden = n < 3;
                 optExtra.hidden = n !== 3;
-                sepBlock.hidden = n !== 4;
                 btnBack.hidden = n === 0;
-                btnNext.hidden = n === 4;
-                legScore.hidden = n >= 1;
-                legCurve.hidden = n < 1;
-                legBar.hidden = n < 2;
+                btnNext.hidden = n === 3;
                 var cols = "z";
                 if (n === 1) cols = "p";
                 else if (n >= 2) cols = "m";
@@ -810,17 +777,6 @@
                 return true;
             }
 
-            function sepOnce() {
-                var ys = SEPARATED;
-                var g = gradient(state.b0, state.b1, ys);
-                var mag = Math.hypot(g.g0, g.g1);
-                if (!(mag > 1e-6)) return true;
-                var speed = 0.04;
-                state.b0 += speed * g.g0 / mag;
-                state.b1 += speed * g.g1 / mag;
-                return false;
-            }
-
             function advance(now) {
                 var live = false;
                 if (state.running === "mle") {
@@ -842,24 +798,6 @@
                         btnMle.textContent = "Run MLE (Maximum Likelihood Estimation)";
                     } else live = true;
                 }
-                if (state.running === "sep") {
-                    var repsSep = reduceMotion() ? 400 : 4;
-                    var stop = false;
-                    for (var j = 0; j < repsSep; j++) {
-                        stop = sepOnce();
-                        var Lnow = model(state.b0, state.b1, SEPARATED).L;
-                        if (state.b1 > 3) state.warned = true;
-                        if (stop || Lnow >= 0.9995 || state.b1 > 12) {
-                            state.warned = true;
-                            state.running = "";
-                            btnSep.classList.remove("demo-btn-primary");
-                            btnSep.textContent = "Try Running MLE (Maximum Likelihood Estimation)";
-                            stop = true;
-                            break;
-                        }
-                    }
-                    if (state.running === "sep") live = true;
-                }
                 if (state.step >= 1 && anim.curveAt && now < anim.curveAt + 850) live = true;
                 if (state.step >= 2 && anim.barsAt && now < anim.barsAt + 650) live = true;
                 if (anim.scaleAt && now < anim.scaleAt + 400) live = true;
@@ -872,11 +810,22 @@
 
             function paint(now) {
                 now = now || performance.now();
-                var fit = model(state.b0, state.b1, outcomes());
+                var fit = model(state.b0, state.b1, OVERLAP);
                 var lim = limits(now);
                 var active = activeIndex();
                 var showP = state.step >= 1;
-                var showM = state.step >= 2;
+                var graphProb = showP && state.scale !== "score";
+                var showM = graphProb && state.step >= 2;
+                var onScore = !graphProb;
+                legScore.hidden = graphProb;
+                legCurve.hidden = !graphProb;
+                legBar.hidden = !showM;
+                scaleToggle.hidden = !showP;
+                var zOn = state.scale === "score";
+                scaleZ.classList.toggle("is-active", zOn);
+                scaleP.classList.toggle("is-active", !zOn);
+                scaleZ.setAttribute("aria-pressed", zOn ? "true" : "false");
+                scaleP.setAttribute("aria-pressed", zOn ? "false" : "true");
                 var curveT = 1;
                 if (showP && anim.curveAt && !reduceMotion()) curveT = ease(clamp((now - anim.curveAt) / 800, 0, 1));
                 var barT = 0;
@@ -915,7 +864,6 @@
                     return { x: BOX.l, y: yPix(v, lim), label: fmt(v, v % 1 ? 1 : 0), anchor: "end", dx: -8, dy: 4, axis: "y" };
                 });
 
-                var onScore = state.step < 1;
                 scoreLine.setAttribute("stroke", ink.score);
                 scoreLine.setAttribute("x1", xPix(0));
                 scoreLine.setAttribute("x2", xPix(6));
@@ -931,8 +879,8 @@
                 }
                 curve.setAttribute("d", d);
                 curve.setAttribute("stroke", ink.curve);
-                curve.style.display = showP ? "" : "none";
-                if (showP && curveT < 1) {
+                curve.style.display = graphProb ? "" : "none";
+                if (graphProb && curveT < 1) {
                     var len = curve.getTotalLength();
                     curve.style.strokeDasharray = String(len);
                     curve.style.strokeDashoffset = String(len * (1 - curveT));
@@ -960,7 +908,7 @@
                     labels[i].setAttribute("x", cx);
                     labels[i].setAttribute("y", row.y ? cy + 20 : cy - 16);
                     labels[i].setAttribute("opacity", String(e));
-                    var showMark = showP && (curveT >= row.x / 6 || curveT === 1);
+                    var showMark = graphProb && (curveT >= row.x / 6 || curveT === 1);
                     marks[i].style.display = showMark ? "" : "none";
                     markHits[i].style.display = showMark ? "" : "none";
                     marks[i].setAttribute("cx", cx);
@@ -993,7 +941,7 @@
                 });
 
                 scatterDesc.textContent = "Study hours against fail at 0 and pass at 1. " +
-                    (showP ? "The curve is P(pass)." : "The straight line is the score.");
+                    (graphProb ? "The curve is P(pass)." : "The straight line is the score.");
 
                 var row = fit.rows[active];
                 predictTitle.textContent = "Individual prediction · " + row.name;
@@ -1036,17 +984,13 @@
                 b0Input.setAttribute("aria-valuetext", fmt(state.b0, 2));
                 b1Input.setAttribute("aria-valuetext", fmt(state.b1, 2));
 
-                if (state.fitted && state.step === 3 && !state.separated && state.running !== "mle") {
+                if (state.fitted && state.step === 3 && state.running !== "mle") {
                     fitLine.hidden = false;
                     fitLine.textContent = "Highest for these four students: β₀ = " + fmt(state.b0, 3) +
                         ", β₁ = " + fmt(state.b1, 3) + ", likelihood " + fmtL(fit.L) + ".";
                 } else {
                     fitLine.hidden = true;
                 }
-
-                warn.hidden = !(state.step === 4 && state.warned);
-                warn.textContent = WARN;
-                btnSep.disabled = !state.separated && state.running !== "sep";
             }
 
             function fillTicks(group, values, place) {
@@ -1169,6 +1113,15 @@
             });
             btnNext.addEventListener("click", function () { setStep(state.step + 1); });
             btnBack.addEventListener("click", function () { setStep(state.step - 1); });
+            function chooseScale(mode) {
+                if (state.step < 1 || state.scale === mode) return;
+                anim.scaleFrom = modeOf(state.step);
+                state.scale = mode;
+                anim.scaleAt = performance.now();
+                poke();
+            }
+            scaleZ.addEventListener("click", function () { chooseScale("score"); });
+            scaleP.addEventListener("click", function () { chooseScale("prob"); });
 
             function onSlide() {
                 stopRuns();
@@ -1191,32 +1144,6 @@
                 state.running = "mle";
                 btnMle.classList.add("demo-btn-primary");
                 btnMle.textContent = "Stop";
-                poke();
-            });
-
-            btnSwap.addEventListener("click", function () {
-                stopRuns();
-                if (!state.separated) {
-                    state.snapshot = { b0: state.b0, b1: state.b1 };
-                    state.separated = true;
-                    btnSwap.classList.add("is-active");
-                    btnSwap.setAttribute("aria-pressed", "true");
-                    btnSep.disabled = false;
-                } else {
-                    leaveSeparation();
-                }
-                state.warned = false;
-                paint();
-            });
-
-            btnSep.addEventListener("click", function () {
-                if (state.running === "sep") { stopRuns(); paint(); return; }
-                if (!state.separated) return;
-                state.warned = false;
-                state.running = "sep";
-                btnSep.disabled = false;
-                btnSep.classList.add("demo-btn-primary");
-                btnSep.textContent = "Stop";
                 poke();
             });
 
