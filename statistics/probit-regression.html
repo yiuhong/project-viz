@@ -277,7 +277,7 @@
                         <li id="leg-bar" hidden><i class="key key-line key-bar"></i> Match</li>
                     </ul>
                     <div class="demo-chip-group scale-toggle" id="scale-toggle" role="group" aria-label="Graph scale" hidden>
-                        <button type="button" class="demo-chip" id="scale-z" aria-pressed="false">z scale</button>
+                        <button type="button" class="demo-chip" id="scale-z" aria-pressed="false">η scale</button>
                         <button type="button" class="demo-chip is-active" id="scale-p" aria-pressed="true">Probability scale</button>
                     </div>
                     </div>
@@ -355,7 +355,7 @@
                                 <th>Student</th>
                                 <th>Study hours</th>
                                 <th>Result</th>
-                                <th class="c-z">z</th>
+                                <th class="c-z">η</th>
                                 <th class="c-p">P(pass)</th>
                                 <th class="c-m">Match</th>
                             </tr>
@@ -710,7 +710,7 @@
             var bellTickG = svgEl("g", {});
             var bellXTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
             var bellYTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
-            bellXTitle.textContent = "z";
+            bellXTitle.textContent = "η";
             bellYTitle.textContent = "Density";
             bell.appendChild(bellShade);
             bell.appendChild(bellCurve);
@@ -724,7 +724,7 @@
                 var tr = document.createElement("tr");
                 tr.tabIndex = 0;
                 tr.setAttribute("aria-selected", i === 0 ? "true" : "false");
-                ["Student", "Study hours", "Result", "z", "P(pass)", "Match"].forEach(function (label, c) {
+                ["Student", "Study hours", "Result", "η", "P(pass)", "Match"].forEach(function (label, c) {
                     var td = document.createElement("td");
                     td.setAttribute("data-label", label);
                     if (c === 3) td.className = "c-z";
@@ -954,7 +954,7 @@
                 return (v < 0 ? " − " : " + ") + Math.abs(v).toFixed(2);
             }
             function lineFormula() {
-                return "z = " + fmt(state.b0, 2) + term(state.b1) + "X";
+                return "η = " + fmt(state.b0, 2) + term(state.b1) + "X";
             }
             function curveFormula() {
                 return "P(pass) = Φ(" + fmt(state.b0, 2) + term(state.b1) + "X)";
@@ -1171,19 +1171,19 @@
 
                 var row = fit.rows[active];
                 predictTitle.textContent = "Individual prediction · " + row.name;
-                var lines = ["z & = & \\beta_0 + \\beta_1 X"];
+                var lines = ["\\eta & = & \\beta_0 + \\beta_1 X"];
                 var head = texNum(state.b0);
                 var slope = (state.b1 < 0 ? "- " : "+ ") + texNum(Math.abs(state.b1));
-                lines.push("z & = & " + head + " " + slope + " \\times " + row.x);
-                lines.push("z & = & " + texNum(row.z));
-                if (state.step >= 1) lines.push("P(\\mathrm{pass}) & = & \\Phi(z) = " + row.p.toFixed(3));
-                if (state.step >= 2 && !row.y) lines.push("1 - \\Phi(z) & = & " + row.match.toFixed(3));
+                lines.push("\\eta & = & " + head + " " + slope + " \\times " + row.x);
+                lines.push("\\eta & = & " + texNum(row.z));
+                if (state.step >= 1) lines.push("P(\\mathrm{pass}) & = & \\Phi(\\eta) = " + row.p.toFixed(3));
+                if (state.step >= 2 && !row.y) lines.push("1 - \\Phi(\\eta) & = & " + row.match.toFixed(3));
                 setTex(eqMain, "\\begin{array}{lcl} " + lines.join(" \\\\[0.25em] ") + " \\end{array}");
                 eqIndiv.hidden = state.step < 2;
                 if (state.step >= 2) {
                     var indiv = row.y
-                        ? "\\text{Individual likelihood} = \\Phi(z) = " + row.p.toFixed(3)
-                        : "\\text{Individual likelihood} = 1 - \\Phi(z) = " + row.match.toFixed(3);
+                        ? "\\text{Individual likelihood} = \\Phi(\\eta) = " + row.p.toFixed(3)
+                        : "\\text{Individual likelihood} = 1 - \\Phi(\\eta) = " + row.match.toFixed(3);
                     setTex(eqIndiv, indiv);
                 }
                 eqPlug.hidden = true;
@@ -1191,8 +1191,8 @@
                 eqMatch.hidden = true;
 
                 if (state.step >= 1) {
-                    bellRead.textContent = "z = " + fmt(row.z, 2) + ", P(pass) = " + fmt(row.p, 3);
-                    bellDesc.textContent = "Area to the left of z = " + fmt(row.z, 2) + " is P(pass) = " + fmt(row.p, 3) + ".";
+                    bellRead.textContent = "η = " + fmt(row.z, 2) + ", P(pass) = " + fmt(row.p, 3);
+                    bellDesc.textContent = "Area to the left of η = " + fmt(row.z, 2) + " is P(pass) = " + fmt(row.p, 3) + ".";
                     drawBell(row.z);
                 }
 
