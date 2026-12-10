@@ -42,9 +42,12 @@
         .workspace {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(17rem, 21.5rem);
-            grid-template-areas: "plot side" "controls controls" "table table";
+            grid-template-areas: "plot side" "table table";
             gap: 16px;
             align-items: stretch;
+        }
+        .workspace.is-landscape {
+            grid-template-areas: "plot side" "controls controls" "table table";
         }
         .plot-card { grid-area: plot; min-width: 0; padding: 8px 8px 10px; }
         .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -62,6 +65,7 @@
             align-items: start;
             min-width: 0;
         }
+        .workspace:not(.is-landscape) .landscape-row { display: none; }
         .predict-card { flex: 1 1 auto; }
         .nav-card { flex: 0 0 auto; }
         .bell-card.is-off,
@@ -184,6 +188,9 @@
                 grid-template-columns: minmax(0, 1fr);
                 grid-template-areas: "plot" "side" "controls" "table";
                 align-items: start;
+            }
+            .workspace:not(.is-landscape) {
+                grid-template-areas: "plot" "side" "table";
             }
             .side { height: auto; }
             .predict-card { flex: 0 1 auto; }
@@ -1391,20 +1398,6 @@
             document.querySelectorAll(".ktex").forEach(function (el) {
                 if (window.katex) katex.render(el.getAttribute("data-tex"), el, { throwOnError: false });
             });
-            function reserveControls() {
-                var row = document.getElementById("landscape-row");
-                var bits = [controlsCard, likeBlock, sliderBlock, optExtra, fitLine];
-                var saved = bits.map(function (el) { return el.hidden; });
-                var prevFit = fitLine.textContent;
-                bits.forEach(function (el) { el.hidden = false; });
-                if (!prevFit) fitLine.textContent = "Highest for these four students: β₀ = −1.452, β₁ = 0.545, likelihood 0.113.";
-                var h = controlsCard.offsetHeight;
-                fitLine.textContent = prevFit;
-                bits.forEach(function (el, i) { el.hidden = saved[i]; });
-                row.style.minHeight = h + "px";
-            }
-            reserveControls();
-            window.addEventListener("resize", reserveControls);
             setStep(0);
         })();
     </script>
