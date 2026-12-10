@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Partitioning Variation and Why n − 1 Cancels Out (`statistics/matrix-partitioning-variation.html`) is renamed Partitioning variation with variance-covariance matrix. The citation version is unchanged.
+
 - Linear Regression in Matrix Form (`statistics/regression-data-to-matrices.html`) writes one student’s equation above the stacked matrix equation, and writes out each matrix in the normal equation. The page title matches that name. The address is unchanged. The citation version is unchanged.
 
 - Linear Regression in Matrix Form (`statistics/regression-data-to-matrices.html`) uses the shared colour-blind palette. Input x is the sample blue, outcome y and the student dots are explained green, the best-fit line is highlight amber, and the residuals are the residual rose. Partitioning Variation uses those same roles. The citation version is unchanged.
