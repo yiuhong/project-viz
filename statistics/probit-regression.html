@@ -382,6 +382,8 @@
             var SVG = "http://www.w3.org/2000/svg";
             var VB = { w: 640, h: 372 };
             var BOX = { l: 56, r: 18, t: 16, b: 42 };
+            var X_LO = -4;
+            var X_HI = 10;
             var BELL = { w: 300, h: 176, l: 40, r: 12, t: 10, b: 32 };
             var Z0 = -3.4;
             var Z1 = 3.4;
@@ -552,8 +554,14 @@
             var plotG = svgEl("g", { "clip-path": "url(#plot-clip)" });
             var scoreLine = svgEl("line", { "stroke-width": "2.5" });
             var curve = svgEl("path", { fill: "none", "stroke-width": "2.5" });
+            var halfLine = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "4 3", stroke: "#000000" });
+            var halfDot = svgEl("circle", { r: "5", fill: "#ffffff", "stroke-width": "2.5" });
+            halfLine.style.pointerEvents = "none";
+            halfDot.style.pointerEvents = "none";
             plotG.appendChild(scoreLine);
             plotG.appendChild(curve);
+            plotG.appendChild(halfLine);
+            plotG.appendChild(halfDot);
             function trackHover(i, event) {
                 if (event.pointerType && event.pointerType !== "mouse") return;
                 state.hover = i;
@@ -667,7 +675,7 @@
             });
 
             function xPix(hours) {
-                return BOX.l + (hours / 6) * (VB.w - BOX.l - BOX.r);
+                return BOX.l + (hours - X_LO) / (X_HI - X_LO) * (VB.w - BOX.l - BOX.r);
             }
             function yPix(v, lim) {
                 var t = (v - lim.lo) / (lim.hi - lim.lo);
@@ -856,8 +864,8 @@
                 yTitle.setAttribute("x", "0");
                 yTitle.setAttribute("y", "0");
                 yTitle.setAttribute("transform", "translate(15," + (BOX.t + innerH / 2) + ") rotate(-90)");
-                fillTicks(xTicks, [0, 1, 2, 3, 4, 5, 6], function (v) {
-                    return { x: xPix(v), y: yBase, label: String(v), anchor: "middle", dx: 0, dy: 16, axis: "x" };
+                fillTicks(xTicks, [-4, -2, 0, 2, 4, 6, 8, 10], function (v) {
+                    return { x: xPix(v), y: yBase, label: fmt(v, 0), anchor: "middle", dx: 0, dy: 16, axis: "x" };
                 });
                 var yTickVals = lim.show === "score" ? [-1, 0, 1] : [0, 0.5, 1];
                 fillTicks(yTicks, yTickVals, function (v) {
@@ -865,15 +873,15 @@
                 });
 
                 scoreLine.setAttribute("stroke", ink.score);
-                scoreLine.setAttribute("x1", xPix(0));
-                scoreLine.setAttribute("x2", xPix(6));
-                scoreLine.setAttribute("y1", yPix(state.b0, lim));
-                scoreLine.setAttribute("y2", yPix(state.b0 + 6 * state.b1, lim));
+                scoreLine.setAttribute("x1", xPix(X_LO));
+                scoreLine.setAttribute("x2", xPix(X_HI));
+                scoreLine.setAttribute("y1", yPix(state.b0 + state.b1 * X_LO, lim));
+                scoreLine.setAttribute("y2", yPix(state.b0 + state.b1 * X_HI, lim));
                 scoreLine.style.display = onScore ? "" : "none";
 
                 var d = "";
-                for (var k = 0; k <= 120; k++) {
-                    var hours = 6 * k / 120;
+                for (var k = 0; k <= 160; k++) {
+                    var hours = X_LO + (X_HI - X_LO) * k / 160;
                     var pz = Phi(state.b0 + state.b1 * hours);
                     d += (k ? "L" : "M") + xPix(hours).toFixed(1) + " " + yPix(pz, lim).toFixed(1);
                 }
@@ -887,6 +895,23 @@
                 } else {
                     curve.style.strokeDasharray = "";
                     curve.style.strokeDashoffset = "";
+                }
+                var halfX = null;
+                if (graphProb && Math.abs(state.b1) > 0.02) {
+                    var xh = -state.b0 / state.b1;
+                    if (xh >= X_LO && xh <= X_HI) halfX = xh;
+                }
+                halfLine.style.display = halfX == null ? "none" : "";
+                halfDot.style.display = halfX == null ? "none" : "";
+                if (halfX != null) {
+                    var hx = xPix(halfX);
+                    halfLine.setAttribute("x1", hx);
+                    halfLine.setAttribute("x2", hx);
+                    halfLine.setAttribute("y1", yPix(0.5, lim));
+                    halfLine.setAttribute("y2", yBase);
+                    halfDot.setAttribute("cx", hx);
+                    halfDot.setAttribute("cy", yPix(0.5, lim));
+                    halfDot.setAttribute("stroke", ink.curve);
                 }
 
                 fit.rows.forEach(function (row, i) {
@@ -908,7 +933,7 @@
                     labels[i].setAttribute("x", cx);
                     labels[i].setAttribute("y", row.y ? cy + 20 : cy - 16);
                     labels[i].setAttribute("opacity", String(e));
-                    var showMark = graphProb && (curveT >= row.x / 6 || curveT === 1);
+                    var showMark = graphProb && (curveT >= (row.x - X_LO) / (X_HI - X_LO) || curveT === 1);
                     marks[i].style.display = showMark ? "" : "none";
                     markHits[i].style.display = showMark ? "" : "none";
                     marks[i].setAttribute("cx", cx);
@@ -941,7 +966,7 @@
                 });
 
                 scatterDesc.textContent = "Study hours against fail at 0 and pass at 1. " +
-                    (graphProb ? "The curve is P(pass)." : "The straight line is the score.");
+                    (graphProb ? "The curve is P(pass). A marker shows where the curve crosses 0.5." : "The straight line is the score.");
 
                 var row = fit.rows[active];
                 predictTitle.textContent = "Individual prediction · " + row.name;

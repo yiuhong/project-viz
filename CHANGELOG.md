@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Probit Regression (`statistics/probit-regression.html`) draws the probability curve on study hours from −4 to 10 and marks where that curve crosses 0.5, so the intercept moves the curve sideways. The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) matches the Likelihood note to the other stage notes, drops the Separation tab, and adds a z-scale and probability-scale toggle on Probability, Likelihood, and Optimization. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) describes the Optimization step as the negative log-likelihood that maximum likelihood minimizes, and drops the Guess 1 and Guess 2 comparison. The citation version is unchanged.
