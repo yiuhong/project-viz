@@ -42,34 +42,31 @@
         .workspace {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(17rem, 21.5rem);
-            grid-template-areas: "plot side" "table table";
+            grid-template-areas: "plot side" "controls controls" "table table";
             gap: 16px;
             align-items: stretch;
         }
         .plot-card { grid-area: plot; min-width: 0; padding: 8px 8px 10px; }
         .side { grid-area: side; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-        .side-figures { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        .side-figures { display: flex; flex-direction: column; flex: 1 1 auto; gap: 16px; min-width: 0; }
         .table-card { grid-area: table; min-width: 0; padding: 12px 14px 14px; }
         .lead-band { display: flex; flex-direction: column; gap: 4px; }
+        .lead-slot { display: grid; }
+        .lead-slot > * { grid-area: 1 / 1; align-self: start; justify-self: stretch; }
+        .lead-slot > .is-off { visibility: hidden; }
+        html.viz-teach .lead-slot { display: none !important; }
         .lead-band .howto { font-size: 0.98rem; }
-        .workspace.is-landscape {
-            grid-template-areas: "plot side" "controls controls" "table table";
-        }
-        .workspace.is-landscape .side { display: contents; }
-        .workspace.is-landscape .side-figures {
-            grid-area: side;
-            align-self: stretch;
-            height: 100%;
-        }
-        .workspace.is-landscape .predict-card { flex: 1 1 auto; }
-        .landscape-row { display: contents; }
-        .workspace.is-landscape .landscape-row {
+        .landscape-row {
             grid-area: controls;
             display: flex;
-            gap: 16px;
-            align-items: end;
+            align-items: start;
             min-width: 0;
         }
+        .predict-card { flex: 1 1 auto; }
+        .nav-card { flex: 0 0 auto; }
+        .bell-card.is-off,
+        .eq.is-off,
+        .inset-card.is-off { visibility: hidden; }
         .workspace.is-landscape .controls {
             flex: 1 1 auto;
             display: grid;
@@ -103,13 +100,7 @@
         .workspace.is-landscape.is-opt #fit-line { grid-column: 1 / -1; }
         .workspace.is-landscape.is-opt .product { white-space: normal; overflow-wrap: anywhere; }
         #like-block { gap: 4px; }
-        .workspace.is-landscape .nav-card {
-            flex: 0 0 auto;
-            align-self: end;
-            display: flex;
-            align-items: center;
-        }
-        .workspace.is-landscape .nav-row .demo-btn { flex: 0 0 auto; min-width: 6.5rem; }
+        .nav-card { display: flex; align-items: center; }
         .like-note p,
         .like-note li {
             margin: 0;
@@ -121,11 +112,11 @@
         }
         .like-note ul { margin: 0; padding-left: 1.25rem; }
         .like-note .katex { font-size: 1em; }
-        #eq-indiv { overflow-wrap: normal; font-size: 0.9rem; white-space: nowrap; }
+        #eq-indiv, #eq-indiv-sizer { overflow-wrap: normal; font-size: 0.9rem; white-space: nowrap; }
         .pad { padding: 12px 14px; }
         .plot-card svg, .bell-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
-        .plot-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; margin: 8px 4px 0; }
-        .plot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 16rem; min-width: 0; }
+        .plot-foot { display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: end; gap: 8px 16px; margin: 8px 4px 0; }
+        .plot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
         .plot-foot .legend { margin: 0; }
         .scale-toggle { margin: 0; flex: 0 0 auto; }
         .scale-toggle .demo-chip { flex: 0 0 auto; }
@@ -144,9 +135,12 @@
         .predict-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; min-width: 0; }
         .predict-card .block-title { margin: 0; }
         .bell-card { margin: 0; }
-        .bell-cap { margin: 0 0 4px; font-size: 0.82rem; font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
+        .bell-cap { margin: 0 0 4px; min-height: 1.2em; font-size: 0.82rem; font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
         .controls.is-compact { padding: 8px 10px; }
         .eq { margin: 0 0 6px; font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; }
+        .formula-card { display: grid; }
+        .formula-card > * { grid-area: 1 / 1; }
+        .formula-sizer { visibility: hidden; }
         .formula-card .eq { text-align: left; }
         .formula-card .katex-display { margin: 0; text-align: left; }
         .eq:last-child { margin-bottom: 0; }
@@ -188,24 +182,16 @@
             .workspace,
             .workspace.is-landscape {
                 grid-template-columns: minmax(0, 1fr);
-                grid-template-areas: "plot" "side" "table";
+                grid-template-areas: "plot" "side" "controls" "table";
                 align-items: start;
             }
-            .workspace.is-landscape .side { display: flex; }
-            .workspace.is-landscape .side-figures { height: auto; }
-            .workspace.is-landscape .predict-card { flex: 0 1 auto; }
             .side { height: auto; }
-            .workspace.is-landscape .landscape-row {
-                display: flex;
-                flex-direction: column;
-                grid-area: auto;
-            }
+            .predict-card { flex: 0 1 auto; }
             .workspace.is-landscape .controls {
                 display: flex;
                 flex-direction: column;
             }
-            .workspace.is-landscape .nav-card { align-self: stretch; }
-            .workspace.is-landscape .nav-row .demo-btn { flex: 1 1 auto; }
+            .nav-card { align-self: stretch; }
             .workspace.is-landscape.is-opt #slider-block { display: flex; flex-direction: column; }
             .workspace.is-landscape.is-opt .product { white-space: normal; }
         }
@@ -249,7 +235,8 @@
             </div>
 
             <div class="lead-band">
-                <div class="like-note" id="like-note" data-teach="detail" hidden>
+                <div class="lead-slot">
+                <div class="like-note is-off" id="like-note" data-teach="detail">
                     <p>Likelihood is the probability of observing the actual outcome given the model (its coefficients <span class="ktex" data-tex="\beta"></span>) and the predictor values (<span class="ktex" data-tex="x_{i}"></span>). For a single data point, the calculation of individual likelihood depends on what was observed:</p>
                     <ul>
                         <li>When the predicted event occurs (<span class="ktex" data-tex="y_i = 1"></span>, e.g., pass): The individual likelihood equals the predicted probability, <span class="ktex" data-tex="p_i = \Phi(x_i^{\top} \beta)"></span>.</li>
@@ -258,6 +245,7 @@
                     <p>To evaluate the model across all independent data points, we calculate the joint likelihood, which is the product of all individual likelihoods.</p>
                 </div>
                 <p class="stage-note" id="stage-note" data-teach="detail"></p>
+                </div>
                 <p class="howto" id="howto" data-teach="essential"></p>
             </div>
 
@@ -303,16 +291,29 @@
                             </svg>
                         </figure>
                         <div class="formula-card">
+                            <div class="formula-live">
                             <p class="eq" id="eq-main"></p>
                             <p class="eq" id="eq-plug" hidden></p>
                             <p class="eq" id="eq-phi" hidden></p>
                             <p class="eq" id="eq-match" hidden></p>
                             <p class="eq" id="eq-indiv" hidden></p>
+                            </div>
+                            <div class="formula-sizer" aria-hidden="true">
+                            <p class="eq" id="eq-sizer"></p>
+                            <p class="eq" id="eq-indiv-sizer"></p>
+                            </div>
                         </div>
                     </section>
                     </div>
+                    <div class="demo-card pad nav-card" id="nav-card" data-teach="essential">
+                        <div class="nav-row">
+                            <button type="button" class="demo-btn" id="btn-back" hidden>Back</button>
+                            <button type="button" class="demo-btn demo-btn-primary" id="btn-next">Next</button>
+                        </div>
+                    </div>
+                </div>
 
-                    <div class="landscape-row" id="landscape-row">
+                <div class="landscape-row" id="landscape-row">
                     <div class="demo-card pad controls" id="controls-card" data-teach="essential">
                         <div class="block" id="like-block" hidden>
                             <p class="product" id="product"></p>
@@ -337,13 +338,6 @@
                         </div>
                         <p class="fit-line" id="fit-line" hidden></p>
 
-                    </div>
-                    <div class="demo-card pad nav-card" id="nav-card" data-teach="essential">
-                        <div class="nav-row">
-                            <button type="button" class="demo-btn" id="btn-back" hidden>Back</button>
-                            <button type="button" class="demo-btn demo-btn-primary" id="btn-next">Next</button>
-                        </div>
-                    </div>
                     </div>
                 </div>
 
@@ -512,6 +506,8 @@
             var eqPhi = document.getElementById("eq-phi");
             var eqMatch = document.getElementById("eq-match");
             var eqIndiv = document.getElementById("eq-indiv");
+            var eqSizer = document.getElementById("eq-sizer");
+            var eqIndivSizer = document.getElementById("eq-indiv-sizer");
             var likeNote = document.getElementById("like-note");
             var bellCard = document.getElementById("bell-card");
             var bellRead = document.getElementById("bell-read");
@@ -828,12 +824,15 @@
                     tab.tabIndex = on ? 0 : -1;
                 });
                 stage.setAttribute("aria-labelledby", tabs[n].id);
-                stageNote.hidden = n === 2;
-                likeNote.hidden = n !== 2;
+                stageNote.classList.toggle("is-off", n === 2);
+                likeNote.classList.toggle("is-off", n !== 2);
+                stageNote.hidden = false;
+                likeNote.hidden = false;
                 stageNote.textContent = NOTES[n];
                 howto.textContent = HOWTO[n];
                 howto.hidden = !HOWTO[n];
-                bellCard.hidden = n < 1;
+                bellCard.classList.toggle("is-off", n < 1);
+                bellCard.hidden = false;
                 likeBlock.hidden = n < 2;
                 sliderBlock.hidden = n < 3;
                 optExtra.hidden = n !== 3;
@@ -907,7 +906,8 @@
             }
 
             function drawInset(show) {
-                insetCard.hidden = !show;
+                insetCard.classList.toggle("is-off", !show);
+                insetCard.hidden = false;
                 if (!show) return;
                 var y0 = iy(0);
                 var y1 = iy(1);
@@ -1179,13 +1179,17 @@
                 if (state.step >= 1) lines.push("P(\\mathrm{pass}) & = & \\Phi(\\eta) = " + row.p.toFixed(3));
                 if (state.step >= 2 && !row.y) lines.push("1 - \\Phi(\\eta) & = & " + row.match.toFixed(3));
                 setTex(eqMain, "\\begin{array}{lcl} " + lines.join(" \\\\[0.25em] ") + " \\end{array}");
-                eqIndiv.hidden = state.step < 2;
-                if (state.step >= 2) {
-                    var indiv = row.y
-                        ? "\\text{Individual likelihood} = \\Phi(\\eta) = " + row.p.toFixed(3)
-                        : "\\text{Individual likelihood} = 1 - \\Phi(\\eta) = " + row.match.toFixed(3);
-                    setTex(eqIndiv, indiv);
-                }
+                var indiv = row.y
+                    ? "\\text{Individual likelihood} = \\Phi(\\eta) = " + row.p.toFixed(3)
+                    : "\\text{Individual likelihood} = 1 - \\Phi(\\eta) = " + row.match.toFixed(3);
+                setTex(eqIndiv, indiv);
+                eqIndiv.classList.toggle("is-off", state.step < 2);
+                eqIndiv.hidden = false;
+                var sizerLines = lines.slice(0, 3);
+                sizerLines.push("P(\\mathrm{pass}) & = & \\Phi(\\eta) = " + row.p.toFixed(3));
+                sizerLines.push("1 - \\Phi(\\eta) & = & " + row.match.toFixed(3));
+                setTex(eqSizer, "\\begin{array}{lcl} " + sizerLines.join(" \\\\[0.25em] ") + " \\end{array}");
+                setTex(eqIndivSizer, "\\text{Individual likelihood} = 1 - \\Phi(\\eta) = " + row.match.toFixed(3));
                 eqPlug.hidden = true;
                 eqPhi.hidden = true;
                 eqMatch.hidden = true;
@@ -1387,6 +1391,20 @@
             document.querySelectorAll(".ktex").forEach(function (el) {
                 if (window.katex) katex.render(el.getAttribute("data-tex"), el, { throwOnError: false });
             });
+            function reserveControls() {
+                var row = document.getElementById("landscape-row");
+                var bits = [controlsCard, likeBlock, sliderBlock, optExtra, fitLine];
+                var saved = bits.map(function (el) { return el.hidden; });
+                var prevFit = fitLine.textContent;
+                bits.forEach(function (el) { el.hidden = false; });
+                if (!prevFit) fitLine.textContent = "Highest for these four students: β₀ = −1.452, β₁ = 0.545, likelihood 0.113.";
+                var h = controlsCard.offsetHeight;
+                fitLine.textContent = prevFit;
+                bits.forEach(function (el, i) { el.hidden = saved[i]; });
+                row.style.minHeight = h + "px";
+            }
+            reserveControls();
+            window.addEventListener("resize", reserveControls);
             setStep(0);
         })();
     </script>

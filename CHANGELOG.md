@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Probit Regression (`statistics/probit-regression.html`) keeps the graph and the panels around it in the same place on all four tabs. Learn reserves the taller Likelihood note. Teach does not, because the how-to lines already match. The citation version is unchanged.
+
 - Probit Regression (`statistics/probit-regression.html`) calls the linear score η, so it is not read as a z-score. The citation version is unchanged.
 
 - Probit Regression (`statistics/probit-regression.html`) takes the opening weights out of the Linear regression note and labels the score line and the probit curve with the current coefficients. The citation version is unchanged.
