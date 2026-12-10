@@ -66,7 +66,7 @@
             min-width: 0;
         }
         .workspace:not(.is-landscape) .landscape-row { display: none; }
-        .predict-card { flex: 1 1 auto; }
+        .predict-card { flex: 0 0 auto; }
         .nav-card { flex: 0 0 auto; }
         .bell-card.is-off,
         .eq.is-off,
@@ -116,7 +116,7 @@
         }
         .like-note ul { margin: 0; padding-left: 1.25rem; }
         .like-note .katex { font-size: 1em; }
-        #eq-indiv, #eq-indiv-sizer { overflow-wrap: normal; font-size: 0.9rem; white-space: nowrap; }
+        #eq-indiv { overflow-wrap: normal; font-size: 0.9rem; white-space: nowrap; }
         .pad { padding: 12px 14px; }
         .plot-card svg, .bell-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
         .plot-foot { display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: end; gap: 8px 16px; margin: 8px 4px 0; }
@@ -142,9 +142,6 @@
         .bell-cap { margin: 0 0 4px; min-height: 1.2em; font-size: 0.82rem; font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
         .controls.is-compact { padding: 8px 10px; }
         .eq { margin: 0 0 6px; font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; }
-        .formula-card { display: grid; }
-        .formula-card > * { grid-area: 1 / 1; }
-        .formula-sizer { visibility: hidden; }
         .formula-card .eq { text-align: left; }
         .formula-card .katex-display { margin: 0; text-align: left; }
         .eq:last-child { margin-bottom: 0; }
@@ -290,6 +287,13 @@
                     <div class="side-figures">
                     <section class="demo-card predict-card" id="predict-card" data-teach="essential" aria-labelledby="predict-title">
                         <h2 class="block-title" id="predict-title">Individual prediction · Alex</h2>
+                        <div class="formula-card">
+                            <p class="eq" id="eq-main"></p>
+                            <p class="eq" id="eq-plug" hidden></p>
+                            <p class="eq" id="eq-phi" hidden></p>
+                            <p class="eq" id="eq-match" hidden></p>
+                            <p class="eq" id="eq-indiv" hidden></p>
+                        </div>
                         <figure class="bell-card" id="bell-card" hidden>
                             <figcaption class="bell-cap" id="bell-read"></figcaption>
                             <svg id="bell-plot" viewBox="0 0 300 176" role="img" aria-labelledby="bell-title bell-desc">
@@ -297,19 +301,6 @@
                                 <desc id="bell-desc"></desc>
                             </svg>
                         </figure>
-                        <div class="formula-card">
-                            <div class="formula-live">
-                            <p class="eq" id="eq-main"></p>
-                            <p class="eq" id="eq-plug" hidden></p>
-                            <p class="eq" id="eq-phi" hidden></p>
-                            <p class="eq" id="eq-match" hidden></p>
-                            <p class="eq" id="eq-indiv" hidden></p>
-                            </div>
-                            <div class="formula-sizer" aria-hidden="true">
-                            <p class="eq" id="eq-sizer"></p>
-                            <p class="eq" id="eq-indiv-sizer"></p>
-                            </div>
-                        </div>
                     </section>
                     </div>
                     <div class="demo-card pad nav-card" id="nav-card" data-teach="essential">
@@ -513,8 +504,6 @@
             var eqPhi = document.getElementById("eq-phi");
             var eqMatch = document.getElementById("eq-match");
             var eqIndiv = document.getElementById("eq-indiv");
-            var eqSizer = document.getElementById("eq-sizer");
-            var eqIndivSizer = document.getElementById("eq-indiv-sizer");
             var likeNote = document.getElementById("like-note");
             var bellCard = document.getElementById("bell-card");
             var bellRead = document.getElementById("bell-read");
@@ -838,8 +827,7 @@
                 stageNote.textContent = NOTES[n];
                 howto.textContent = HOWTO[n];
                 howto.hidden = !HOWTO[n];
-                bellCard.classList.toggle("is-off", n < 1);
-                bellCard.hidden = false;
+                bellCard.hidden = n < 1;
                 likeBlock.hidden = n < 2;
                 sliderBlock.hidden = n < 3;
                 optExtra.hidden = n !== 3;
@@ -1190,13 +1178,7 @@
                     ? "\\text{Individual likelihood} = \\Phi(\\eta) = " + row.p.toFixed(3)
                     : "\\text{Individual likelihood} = 1 - \\Phi(\\eta) = " + row.match.toFixed(3);
                 setTex(eqIndiv, indiv);
-                eqIndiv.classList.toggle("is-off", state.step < 2);
-                eqIndiv.hidden = false;
-                var sizerLines = lines.slice(0, 3);
-                sizerLines.push("P(\\mathrm{pass}) & = & \\Phi(\\eta) = " + row.p.toFixed(3));
-                sizerLines.push("1 - \\Phi(\\eta) & = & " + row.match.toFixed(3));
-                setTex(eqSizer, "\\begin{array}{lcl} " + sizerLines.join(" \\\\[0.25em] ") + " \\end{array}");
-                setTex(eqIndivSizer, "\\text{Individual likelihood} = 1 - \\Phi(\\eta) = " + row.match.toFixed(3));
+                eqIndiv.hidden = state.step < 2;
                 eqPlug.hidden = true;
                 eqPhi.hidden = true;
                 eqMatch.hidden = true;
