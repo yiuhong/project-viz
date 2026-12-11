@@ -412,7 +412,7 @@
   .mateq > .mop { align-self: center; margin-top: 0; }
 
   .mwrap { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
-  .mat { display: inline-flex; align-items: stretch; }
+  .mat { display: inline-flex; align-items: stretch; position: relative; }
   .brk { width: 8px; border: 2px solid #000000; flex: 0 0 auto; }
   .brk.l { border-right: none; border-radius: 4px 0 0 4px; margin-right: 4px; }
   .brk.r { border-left: none; border-radius: 0 4px 4px 0; margin-left: 4px; }
@@ -492,9 +492,6 @@
     line-height: 1.45;
     text-align: center;
   }
-  .prod-line.is-live { font-weight: bold; }
-  .prod-term.is-now { text-decoration: underline; text-underline-offset: 0.18em; }
-
   .mul-readout {
     margin: 8px 0 0;
     font-variant-numeric: tabular-nums;
@@ -505,9 +502,18 @@
   }
   .mul-readout[hidden] { display: none !important; }
 
-  .mcell.mul-on { box-shadow: inset 0 0 0 2px #000000; }
+  .mul-band {
+    position: absolute;
+    border: 2px solid #000000;
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 2;
+  }
   .mcell.mul-pair,
-  .mcell.mul-dest { box-shadow: inset 0 0 0 3px #000000; }
+  .mcell.mul-focus {
+    border-width: 3px;
+    border-color: #000000;
+  }
 
   .round-note { margin: 8px 0 0; font-size: 0.92rem; text-align: center; }
 
@@ -1818,8 +1824,7 @@
   // ---------------- Matrix-multiplication play ----------------
   let mulGen = 0;
   let mulTimers = [];
-  let mulSaved = [];
-  const MUL_ARM = 450;
+  let mulBands = [];
   const MUL_PAIR = 850;
   const MUL_SUM = 1000;
 
@@ -1834,17 +1839,13 @@
     const v = cell.querySelector('.v');
     return v ? v.textContent : cell.textContent;
   }
-  function cellValueNode(cell) {
-    return cell.querySelector('.v') || cell;
-  }
   function parseShown(s) {
     const t = String(s).split(MINUS).join('-').replace(/\s/g, '');
     if (t.indexOf('/') !== -1) {
       const parts = t.split('/');
       return Number(parts[0]) / Number(parts[1]);
     }
-    const n = Number(t);
-    return n;
+    return Number(t);
   }
   function fmtPartial(v) {
     if (Math.abs(v - Math.round(v)) < 1e-6) {
@@ -1861,26 +1862,34 @@
     if (leading) return (neg ? MINUS : '') + piece;
     return (neg ? ' − ' : ' + ') + piece;
   }
-  function clearMulMarks() {
-    document.querySelectorAll('.mul-on, .mul-pair, .mul-dest').forEach(el => {
-      el.classList.remove('mul-on', 'mul-pair', 'mul-dest');
+  function clearHighlights() {
+    mulBands.forEach(b => b.remove());
+    mulBands = [];
+    document.querySelectorAll('.mul-pair, .mul-focus').forEach(el => {
+      el.classList.remove('mul-pair', 'mul-focus');
     });
-    document.querySelectorAll('.prod-line.is-live, .prod-term.is-now').forEach(el => {
-      el.classList.remove('is-live', 'is-now');
-    });
+  }
+  function clearEquations() {
     const rd = $('mulReadout');
     if (rd) { rd.hidden = true; rd.textContent = ''; }
-  }
-  function restoreMulText() {
-    mulSaved.forEach(s => { s.el.textContent = s.text; });
-    mulSaved = [];
+    const prod = $('prodLines');
+    if (prod && lastM) {
+      const html = prodHTML(lastM);
+      if (prod.innerHTML !== html) prod.innerHTML = html;
+    }
   }
   function stopMul() {
     mulGen++;
     mulTimers.forEach(clearTimeout);
     mulTimers = [];
-    clearMulMarks();
-    restoreMulText();
+    clearHighlights();
+    clearEquations();
+  }
+  function finishMul() {
+    mulGen++;
+    mulTimers.forEach(clearTimeout);
+    mulTimers = [];
+    clearHighlights();
   }
   function setReadout(text) {
     const rd = $('mulReadout');
@@ -1888,26 +1897,52 @@
     rd.hidden = !text;
     rd.textContent = text || '';
   }
-  function markProdLine(row, termIndex) {
-    document.querySelectorAll('#prodLines .prod-line').forEach(line => {
-      const on = Number(line.getAttribute('data-prod')) === row;
-      line.classList.toggle('is-live', on);
-      line.querySelectorAll('.prod-term').forEach((term, i) => {
-        term.classList.toggle('is-now', on && i === termIndex);
-      });
-    });
+  function setProdEquations(lines) {
+    const prod = $('prodLines');
+    if (!prod) return;
+    prod.innerHTML = lines.map(line => '<span class="prod-line">' + line + '</span>').join('<br>');
   }
-  function entryFormula(leftCells, rightCells, prodCells, r, c, lcols, rcols, inner) {
+  function showEquations(id, lines) {
+    if (id === 'beta') setProdEquations(lines);
+    else setReadout(lines.join('\n'));
+  }
+  function bandAround(cells) {
+    if (!cells.length) return;
+    const host = cells[0].closest('.mat');
+    if (!host) return;
+    const hr = host.getBoundingClientRect();
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    cells.forEach(cell => {
+      const r = cell.getBoundingClientRect();
+      left = Math.min(left, r.left);
+      top = Math.min(top, r.top);
+      right = Math.max(right, r.right);
+      bottom = Math.max(bottom, r.bottom);
+    });
+    const pad = 4;
+    const band = document.createElement('div');
+    band.className = 'mul-band';
+    band.style.left = (left - hr.left - pad) + 'px';
+    band.style.top = (top - hr.top - pad) + 'px';
+    band.style.width = (right - left + pad * 2) + 'px';
+    band.style.height = (bottom - top + pad * 2) + 'px';
+    host.appendChild(band);
+    mulBands.push(band);
+  }
+  function substepLines(leftCells, rightCells, prodCells, r, c, lcols, rcols, inner, upto) {
+    const lines = [];
     let text = '';
     let sum = 0;
-    for (let k = 0; k < inner; k++) {
+    const last = upto == null ? inner - 1 : upto;
+    for (let k = 0; k <= last; k++) {
       const a = cellText(leftCells[r * lcols + k]);
       const b = cellText(rightCells[k * rcols + c]);
       text += shownProduct(a, b, k === 0);
       sum += parseShown(a) * parseShown(b);
+      const result = k === inner - 1 ? cellText(prodCells[r * rcols + c]) : fmtPartial(sum);
+      lines.push(text + ' = ' + result);
     }
-    const dest = cellText(prodCells[r * rcols + c]);
-    return { text: text + ' = ' + dest, sum: sum };
+    return lines;
   }
   function playMul() {
     stopMul();
@@ -1929,18 +1964,20 @@
     const rcols = gridCols(rightG);
     const lrows = Math.round(leftCells.length / lcols);
     const inner = lcols;
-    mulSaved = prodCells.map(cell => {
-      const el = cellValueNode(cell);
-      return { el: el, text: el.textContent };
-    });
     const entries = [];
     for (let r = 0; r < lrows; r++) {
       for (let c = 0; c < rcols; c++) entries.push({ r: r, c: c });
     }
     function alive() { return token === mulGen; }
     if (reduceMotion) {
-      if (id !== 'beta') {
-        setReadout(entries.map(e => entryFormula(leftCells, rightCells, prodCells, e.r, e.c, lcols, rcols, inner).text).join('\n'));
+      if (id === 'beta') {
+        const lines = [];
+        entries.forEach(e => {
+          substepLines(leftCells, rightCells, prodCells, e.r, e.c, lcols, rcols, inner).forEach(line => lines.push(line));
+        });
+        setProdEquations(lines);
+      } else {
+        setReadout(entries.map(e => substepLines(leftCells, rightCells, prodCells, e.r, e.c, lcols, rcols, inner).join('\n')).join('\n'));
       }
       return;
     }
@@ -1950,48 +1987,32 @@
     }
     entries.forEach(entry => {
       const r = entry.r, c = entry.c;
+      const rowCells = [];
+      const colCells = [];
+      for (let k = 0; k < inner; k++) {
+        rowCells.push(leftCells[r * lcols + k]);
+        colCells.push(rightCells[k * rcols + c]);
+      }
       const dest = prodCells[r * rcols + c];
-      const destNode = cellValueNode(dest);
-      later(() => {
-        clearMulMarks();
-        for (let k = 0; k < inner; k++) {
-          leftCells[r * lcols + k].classList.add('mul-on');
-          rightCells[k * rcols + c].classList.add('mul-on');
-        }
-        dest.classList.add('mul-dest');
-        if (id === 'beta') markProdLine(r, -1);
-      }, delay);
-      delay += MUL_ARM;
       for (let k = 0; k < inner; k++) {
         const kk = k;
         later(() => {
-          root.querySelectorAll('.mul-pair').forEach(el => el.classList.remove('mul-pair'));
-          leftCells[r * lcols + kk].classList.add('mul-pair');
-          rightCells[kk * rcols + c].classList.add('mul-pair');
-          let text = '';
-          let sum = 0;
-          for (let j = 0; j <= kk; j++) {
-            const a = cellText(leftCells[r * lcols + j]);
-            const b = cellText(rightCells[j * rcols + c]);
-            text += shownProduct(a, b, j === 0);
-            sum += parseShown(a) * parseShown(b);
+          if (kk === 0) {
+            clearHighlights();
+            bandAround(rowCells);
+            bandAround(colCells);
+            dest.classList.add('mul-focus');
           }
-          destNode.textContent = fmtPartial(sum);
-          if (id === 'beta') markProdLine(r, kk);
-          else setReadout(text);
+          root.querySelectorAll('.mul-pair').forEach(el => el.classList.remove('mul-pair'));
+          rowCells[kk].classList.add('mul-pair');
+          colCells[kk].classList.add('mul-pair');
+          showEquations(id, substepLines(leftCells, rightCells, prodCells, r, c, lcols, rcols, inner, kk));
         }, delay);
         delay += MUL_PAIR;
       }
-      later(() => {
-        root.querySelectorAll('.mul-pair').forEach(el => el.classList.remove('mul-pair'));
-        const saved = mulSaved[r * rcols + c];
-        if (saved) destNode.textContent = saved.text;
-        if (id === 'beta') markProdLine(r, -1);
-        else setReadout(entryFormula(leftCells, rightCells, prodCells, r, c, lcols, rcols, inner).text);
-      }, delay);
       delay += MUL_SUM;
     });
-    later(() => { if (alive()) stopMul(); }, delay);
+    later(() => { if (alive()) finishMul(); }, delay);
   }
   const mulPlayBtn = $('mulPlayBtn');
   if (mulPlayBtn) mulPlayBtn.addEventListener('click', playMul);
