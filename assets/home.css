@@ -94,18 +94,21 @@ a.home-cta:focus-visible {
 
 .home-frame {
     margin: 0 0 0.85rem 0;
-    padding: 0.85rem 0.95rem 0.75rem;
     border: 1px solid #dedede;
     border-radius: 2px;
-    background-color: #fbfbfb;
-    background-image: radial-gradient(#e4e4e4 1px, transparent 1px);
-    background-size: 16px 16px;
+    background: #ffffff;
+    overflow: hidden;
 }
 
-.home-frame svg {
+/* The figure is the catalog demo, framed. The page around that demo
+   stays out of the plate. Pointers stay on the carousel, not in the frame. */
+.home-frame iframe {
     display: block;
     width: 100%;
-    height: auto;
+    aspect-ratio: 3 / 2;
+    border: 0;
+    background: #ffffff;
+    pointer-events: none;
 }
 
 .home-slide-title {
@@ -234,81 +237,6 @@ button.home-control:focus-visible,
 button.home-dot:focus-visible {
     outline: 2px solid #000000;
     outline-offset: 3px;
-}
-
-.ve-fit {
-    stroke-dasharray: 100;
-    stroke-dashoffset: 100;
-    animation: ve-draw 2.8s ease-in-out infinite;
-}
-
-.ve-share {
-    transform-box: fill-box;
-    transform-origin: 0% 50%;
-    animation: ve-fill 2.8s ease-in-out infinite;
-}
-
-.r-loose,
-.r-label-loose {
-    animation: r-fade-loose 4.4s ease-in-out infinite;
-}
-
-.r-tight,
-.r-label-tight {
-    animation: r-fade-tight 4.4s ease-in-out infinite;
-}
-
-.clt-bar {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: clt-rise 3.2s ease-in-out infinite;
-}
-
-@keyframes ve-draw {
-    0% { stroke-dashoffset: 100; }
-    48%, 100% { stroke-dashoffset: 0; }
-}
-
-@keyframes ve-fill {
-    0% { transform: scaleX(0.08); }
-    48%, 100% { transform: scaleX(0.68); }
-}
-
-@keyframes r-fade-loose {
-    0%, 16% { opacity: 1; }
-    40%, 70% { opacity: 0; }
-    90%, 100% { opacity: 1; }
-}
-
-@keyframes r-fade-tight {
-    0%, 16% { opacity: 0; }
-    40%, 70% { opacity: 1; }
-    90%, 100% { opacity: 0; }
-}
-
-@keyframes clt-rise {
-    0% { transform: scaleY(0.12); }
-    55%, 100% { transform: scaleY(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ve-fit,
-    .ve-share,
-    .r-loose,
-    .r-tight,
-    .r-label-loose,
-    .r-label-tight,
-    .clt-bar {
-        animation: none;
-    }
-
-    .ve-fit { stroke-dashoffset: 0; }
-    .ve-share { transform: scaleX(0.68); }
-    .r-loose,
-    .r-label-loose { opacity: 0; }
-    .r-tight,
-    .r-label-tight { opacity: 1; }
-    .clt-bar { transform: scaleY(1); }
 }
 
 p.hub-cite-label {

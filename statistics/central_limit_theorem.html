@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");if(/[?&]plate=1(?:&|$)/.test(location.search)){document.documentElement.classList.add("viz-plate","viz-plate-clt");document.write('<link rel="stylesheet" href="../assets/plate.css">');}</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
     <meta charset="UTF-8">
@@ -576,12 +576,72 @@
             document.getElementById('emp-se').innerText = '--';
         });
 
+        // One finished histogram, drawn by the same function the animation
+        // uses. No frame-by-frame rise.
+        function drawSettledSample() {
+            const n = parseInt(sliderN.value, 10);
+            const totalIterations = parseInt(sliderIters.value, 10);
+            const sampleMeans = [];
+            for (let i = 0; i < totalIterations; i++) {
+                let sampleSum = 0;
+                for (let j = 0; j < n; j++) sampleSum += currentDist.generate();
+                sampleMeans.push(sampleSum / n);
+            }
+            drawHistogramAndOverlay(sampleMeans, n, totalIterations);
+            document.documentElement.setAttribute("data-plate-frame", "settled");
+        }
+
+        // Home plate. runSimulation() is the page's own sampling loop.
+        // Reduced motion draws the finished histogram once.
+        function startCltPlate() {
+            let reduce = false;
+            try {
+                reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            } catch (err) {}
+            function shown() {
+                return !document.hidden && window.innerWidth > 2 && window.innerHeight > 2;
+            }
+            function whenShown(fn) {
+                if (shown()) {
+                    fn();
+                    return;
+                }
+                const wait = window.setInterval(function () {
+                    if (!shown()) return;
+                    window.clearInterval(wait);
+                    fn();
+                }, 120);
+            }
+            function cycle() {
+                document.documentElement.setAttribute("data-plate-frame", "running");
+                drawEmptySampleAxes();
+                runSimulation();
+                const watch = window.setInterval(function () {
+                    if (animationId) return;
+                    window.clearInterval(watch);
+                    document.documentElement.setAttribute("data-plate-frame", "settled");
+                    window.setTimeout(function () {
+                        whenShown(cycle);
+                    }, 1400);
+                }, 50);
+            }
+            whenShown(function () {
+                if (reduce) drawSettledSample();
+                else cycle();
+            });
+        }
+
         // Run setup functions on window load.
         // Do not start the simulation here. runSimulation() disables the
         // sliders until the animation finishes, so a phone cannot move them
         // on arrival. Empty axes are drawn; Run starts the simulation.
+        // The home plate is the exception: it runs that same simulation.
         window.onload = () => {
             drawPopulation();
+            if (document.documentElement.classList.contains("viz-plate")) {
+                startCltPlate();
+                return;
+            }
             btnReset.click();
         };
 

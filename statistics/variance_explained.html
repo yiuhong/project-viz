@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");if(/[?&]plate=1(?:&|$)/.test(location.search)){document.documentElement.classList.add("viz-plate");document.write('<link rel="stylesheet" href="../assets/plate.css">');}</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
     <meta charset="UTF-8">
@@ -1392,8 +1392,62 @@
         document.getElementById('show-ss-total').addEventListener('change', () => updateScatterplot(data));
         document.getElementById('show-ss-explained').addEventListener('change', () => updateScatterplot(data));
 
+        // Home plate. The same slider path as the page: generateData and
+        // updateScatterplot, whose 200ms transitions move the dots and the line.
+        // The readout is the page's own R². Reduced motion stays on the
+        // opening value, 0.49.
+        function startVariancePlate() {
+            const chip = document.getElementById("stat-r2");
+            if (chip) document.body.appendChild(chip);
+            const slider = document.getElementById("variance-slider");
+            let reduce = false;
+            try {
+                reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            } catch (err) {}
+            function apply(r2) {
+                currentR2 = r2;
+                if (slider) slider.value = r2.toFixed(2);
+                renderAll();
+            }
+            if (reduce) {
+                apply(0.49);
+                document.documentElement.setAttribute("data-plate-frame", "settled");
+                return;
+            }
+            let r2 = 0.08;
+            let dir = 1;
+            apply(r2);
+            document.documentElement.setAttribute("data-plate-frame", "running");
+            function step() {
+                if (document.hidden || window.innerWidth < 2) {
+                    window.setTimeout(step, 200);
+                    return;
+                }
+                r2 = Math.round((r2 + dir * 0.08) * 100) / 100;
+                if (r2 >= 0.96) {
+                    r2 = 0.96;
+                    dir = -1;
+                } else if (r2 <= 0.08) {
+                    r2 = 0.08;
+                    dir = 1;
+                }
+                apply(r2);
+                const atEnd = r2 >= 0.96 || r2 <= 0.08;
+                document.documentElement.setAttribute("data-plate-frame", "running");
+                window.setTimeout(function () {
+                    if (r2 >= 0.96) document.documentElement.setAttribute("data-plate-frame", "settled");
+                }, 320);
+                window.setTimeout(step, atEnd ? 1400 : 460);
+            }
+            window.setTimeout(step, 460);
+        }
+
         window.onload = () => {
             initializeBaseData(nPoints);
+            if (document.documentElement.classList.contains("viz-plate")) {
+                startVariancePlate();
+                return;
+            }
             renderAll();
         };
 

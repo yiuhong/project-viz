@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");if(/[?&]plate=1(?:&|$)/.test(location.search)){document.documentElement.classList.add("viz-plate");document.write('<link rel="stylesheet" href="../assets/plate.css">');}</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
     <meta charset="UTF-8">
@@ -1264,6 +1264,7 @@
         }
 
         function fillMeanFormula(host, values, n, mean) {
+            if (document.documentElement.classList.contains("viz-plate")) return;
             const target = formatMean(mean);
             const dp = chooseTermDp(values, n, target, 1);
             const shown = values.map(v => Number(v.toFixed(dp)));
@@ -1320,6 +1321,7 @@
         }
 
         function fillVarianceFormula(host, devs, n, variance, variable) {
+            if (document.documentElement.classList.contains("viz-plate")) return;
             const target = formatVariance(variance);
             const nMinus1 = n - 1;
             // Numerator is the exact sum of squares, not squares of rounded deviations,
@@ -1439,6 +1441,7 @@
         }
 
         function fillStandardize(stats) {
+            if (document.documentElement.classList.contains("viz-plate")) return;
             const host = document.getElementById("plug-standardize");
             host.replaceChildren();
             const { sdX, sdY, cov, cor, varX, varY } = stats;
@@ -2023,6 +2026,109 @@
                 .attr("r", POINT_R);
         });
 
+        // Home plate. The seven opening points stay the data. Loose and tight
+        // are those points moved vertically, which is the drag this chart
+        // already does, and render() redraws the areas, deviations, line, and r.
+        // Reduced motion holds the cloud the page opens with.
+        function plateFit(points) {
+            const n = points.length;
+            let sx = 0;
+            let sy = 0;
+            points.forEach(d => { sx += d.x; sy += d.y; });
+            const mx = sx / n;
+            const my = sy / n;
+            let sxx = 0;
+            let sxy = 0;
+            points.forEach(d => {
+                sxx += (d.x - mx) * (d.x - mx);
+                sxy += (d.x - mx) * (d.y - my);
+            });
+            const slope = sxx === 0 ? 0 : sxy / sxx;
+            return { m: slope, b: my - slope * mx };
+        }
+
+        function runCovariancePlate() {
+            const chip = document.getElementById("stat-cor");
+            if (chip) document.body.appendChild(chip);
+            let reduce = false;
+            try {
+                reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            } catch (err) {}
+            const base = initialData.map(d => ({ id: d.id, x: d.x, y: d.y }));
+            function show(points, frame) {
+                data = points.map(d => ({ id: d.id, x: d.x, y: d.y }));
+                render();
+                document.documentElement.setAttribute("data-plate-frame", frame);
+            }
+            if (reduce) {
+                show(base, "settled");
+                return;
+            }
+            const fit = plateFit(base);
+            const clampY = y => Math.max(4, Math.min(96, y));
+            const loose = base.map(d => {
+                const yhat = fit.m * d.x + fit.b;
+                return { id: d.id, x: d.x, y: clampY(yhat + (d.y - yhat) * 4) };
+            });
+            const tight = base.map(d => {
+                const yhat = fit.m * d.x + fit.b;
+                return { id: d.id, x: d.x, y: clampY(yhat + (d.y - yhat) * 0.12) };
+            });
+            const poses = [loose, base, tight, base];
+            const holdMs = [500, 800, 1400, 500];
+            const moveMs = 1100;
+            let seg = 0;
+            let phase = "move";
+            let phaseStart = performance.now();
+            function mix(a, b, u) {
+                return a.map((p, i) => ({
+                    id: p.id,
+                    x: p.x + (b[i].x - p.x) * u,
+                    y: p.y + (b[i].y - p.y) * u
+                }));
+            }
+            function frame(now) {
+                window.requestAnimationFrame(frame);
+                if (document.hidden || window.innerWidth < 2 || !(innerWidth > 0)) return;
+                const dt = now - phaseStart;
+                const from = poses[seg];
+                const to = poses[(seg + 1) % poses.length];
+                if (phase === "move") {
+                    const u = Math.min(1, dt / moveMs);
+                    const eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+                    if (u >= 1) {
+                        const arrived = (seg + 1) % poses.length;
+                        phase = "hold";
+                        phaseStart = now;
+                        show(poses[arrived], arrived === 2 ? "settled" : "running");
+                        return;
+                    }
+                    show(mix(from, to, eased), "running");
+                    return;
+                }
+                if (dt >= holdMs[(seg + 1) % poses.length]) {
+                    seg = (seg + 1) % poses.length;
+                    phase = "move";
+                    phaseStart = now;
+                }
+            }
+            show(loose, "running");
+            phaseStart = performance.now();
+            window.requestAnimationFrame(frame);
+        }
+
+        let plateLoopStarted = false;
+        function startPlateWhenReady() {
+            if (!document.documentElement.classList.contains("viz-plate")) return;
+            if (plateLoopStarted) return;
+            if (!(innerWidth > 0) || !xScale) {
+                window.requestAnimationFrame(startPlateWhenReady);
+                return;
+            }
+            plateLoopStarted = true;
+            runCovariancePlate();
+        }
+
         // Use ResizeObserver for robust responsiveness based on container size, not just window
         const resizeObserver = new ResizeObserver(entries => {
             window.requestAnimationFrame(() => {
@@ -2035,6 +2141,9 @@
         resizeObserver.observe(container);
 
         setTimeout(initChart, 50);
+        if (document.documentElement.classList.contains("viz-plate")) {
+            window.requestAnimationFrame(startPlateWhenReady);
+        }
         
     </script>
 <script src="../assets/site-meta.js"></script>

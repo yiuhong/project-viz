@@ -1,0 +1,157 @@
+/*
+ * Front-page plate. Loaded only when a featured demo is opened with
+ * ?plate=1 from index.html. The page keeps its own drawing code.
+ * This sheet only clears the chrome and fills the frame with the figure
+ * that code already paints. Data colours stay the shared tokens.
+ */
+
+html.viz-plate,
+html.viz-plate body {
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+}
+
+html.viz-plate .demo-topbar,
+html.viz-plate .demo-back,
+html.viz-plate .demo-teach,
+html.viz-plate .demo-teach-bar,
+html.viz-plate .demo-embed,
+html.viz-plate .site-oer-strip {
+    display: none !important;
+}
+
+/* Variance Explained: the scatter the slider already redraws. */
+html.viz-plate body.ve-page {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+}
+
+html.viz-plate body.ve-page .container {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.viz-plate .ve-intro,
+html.viz-plate .ve-controls,
+html.viz-plate .ve-decomp,
+html.viz-plate .ve-plot > h2,
+html.viz-plate #tooltip {
+    display: none !important;
+}
+
+html.viz-plate .ve-stage,
+html.viz-plate .ve-plot,
+html.viz-plate #scatterplot {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+}
+
+html.viz-plate #scatterplot svg {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+}
+
+/* Covariance and Correlation: the same chart, edge to edge. */
+html.viz-plate .cov-side {
+    display: none !important;
+}
+
+html.viz-plate .cov-row {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+}
+
+html.viz-plate #chart-wrapper,
+html.viz-plate #chart-container {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+}
+
+/* Central Limit Theorem: the sampling canvas, not the page around it.
+   The class is set from that page only, so the other two plates
+   are not covered by this hide. */
+html.viz-plate-clt body > * {
+    visibility: hidden !important;
+}
+
+html.viz-plate-clt #sample-canvas {
+    visibility: visible !important;
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    object-fit: contain;
+}
+
+/* The number is the demo's own readout. The prefix only names it. */
+html.viz-plate #stat-r2,
+html.viz-plate #stat-cor {
+    position: fixed;
+    z-index: 5;
+    top: 0.4rem;
+    right: 0.45rem;
+    margin: 0 !important;
+    padding: 0.12rem 0.42rem !important;
+    background: #ffffff;
+    border: 1px solid #dedede;
+    border-radius: 2px;
+    font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+    font-size: 0.82rem !important;
+    font-weight: 700;
+    line-height: 1.25 !important;
+    letter-spacing: 0;
+    pointer-events: none;
+}
+
+html.viz-plate #stat-r2::before {
+    content: "R² = ";
+}
+
+html.viz-plate #stat-cor::before {
+    content: "r = ";
+}
