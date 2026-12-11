@@ -42,7 +42,7 @@ Apply this when you write a new self-test, and when you next revise an existing 
 
 ## Shell
 
-Home, Catalog, Book view, Cite & reuse, and Licenses load [`assets/foundation.css`](assets/foundation.css). Do not link a stylesheet or a script from the personal site. The notebook sheet ([`assets/notebook.css`](assets/notebook.css)) is on Home, Catalog, `tracks.html`, and Book view (the overview and the chapters): white paper, black UI ink, a faint blue grid, and a thin muted red margin. On Book view that grid and margin are on the side menu, and the main column is plain white. Do not paint that grid over the main column, a still, a plot, a canvas, a connection note, or a demonstration iframe. Cite & reuse and Licenses stay plain. Statistics pages take a quieter version of that sheet from [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). Do not paint the grid over a plot, a canvas, or a connection note. The public catalog is statistics. Files in `cognitive_psychology/`, `neuroscience/`, and `personality_psychology/` remain in the repository for a later project and are not part of the public catalog. A neuroscience file in that set stays the dark lab.
+Home, Catalog, Book view, Cite & reuse, and Licenses load [`assets/foundation.css`](assets/foundation.css). Do not link a stylesheet or a script from the personal site. The notebook sheet ([`assets/notebook.css`](assets/notebook.css)) is on Home, Catalog, `tracks.html`, and Book view (the overview and the chapters): white paper, black UI ink, a faint blue grid, and a thin muted red margin. On Book view that grid and margin are on the side menu, and the main column is plain white. Do not paint that grid over the main column, a still, a plot, a canvas, a connection note, or a demonstration iframe. Cite & reuse and Licenses stay plain. Statistics pages take a quieter version of that sheet from [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). Do not paint the grid over a plot, a canvas, or a connection note. The public catalog is statistics.
 
 ## Range sliders
 
@@ -50,7 +50,7 @@ The 44px phone and coarse-pointer range target is the standing standard for ever
 
 A new demonstration must:
 
-- load the shared theme, [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css) or [`assets/neuroscience-demo-theme.css`](assets/neuroscience-demo-theme.css)
+- load the shared theme, [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css)
 - keep `class="demo-page"` on `body`
 - leave the shared rule alone: under `(max-width: 768px), (pointer: coarse)`, `body.demo-page input[type="range"]` is a 44px hit box (an 8px track and a 28px thumb)
 - load Teach and Learn, and mark the page, as [Teach and Learn](#teach-and-learn) requires. That markup is the standing standard for every new demonstration and every new Book view connection page.
@@ -64,9 +64,9 @@ These are general chrome rules, not a strict template. Do not rebuild an existin
 
 [Chrome](#chrome) covers section tabs, the black intro panel, the 16px gap between cards, concise panel copy, the References name for a references panel, which panel a view shows, and the wording of a visible label. Apply these on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the library in order to apply them.
 
-[Shell](#shell) covers the notebook grid and the two shared looks. [Range sliders](#range-sliders) is the 44px standard. That section is also where a new demonstration loads the matching shared theme and keeps `class="demo-page"` on `body`.
+[Shell](#shell) covers the notebook sheet and the statistics theme. [Range sliders](#range-sliders) is the 44px standard. That section is also where a new demonstration loads the matching shared theme and keeps `class="demo-page"` on `body`.
 
-The public catalog is statistics. A statistics page loads [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). Files in `cognitive_psychology/`, `neuroscience/`, and `personality_psychology/` remain in the repository for a later project and are not part of the public catalog. Do not add them to `demos.json`. A neuroscience file in that set still loads [`assets/neuroscience-demo-theme.css`](assets/neuroscience-demo-theme.css). A personality or cognitive file may keep its own look. It still needs the embed hook and an embedding contract: when `html` has `viz-embedded`, hide the return link and keep the shell pane free of a page-level horizontal scrollbar. Do not invent a third library-chrome theme. Do not force those pages onto the statistics light sheet or the neuroscience dark lab.
+The public catalog is statistics. A statistics page loads [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). It needs the embed hook and an embedding contract: when `html` has `viz-embedded`, hide the return link and keep the shell pane free of a page-level horizontal scrollbar. Do not invent a third library-chrome theme.
 
 Catalog and Book view open a demonstration with `embed=shell`. Run the existing hook so that query adds `viz-embedded` on `html`. Fullscreen and iframe sizing in the shell depend on it. Copy the one-liner the other demonstrations already use:
 
@@ -105,7 +105,7 @@ Use this list when you compose a new demonstration, and when you next touch an e
 - Visible labels should be student-facing and complete: Scenario rather than Preset, Procedure rather than Stages, “Run 500 samples” rather than “Run 500.” Chip labels may stay short; sentences on the page can be fuller. Levene’s Test is a live example.
 - When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one.
 - Teach and Learn is one site-wide switch. Do not add a per-demo theme, a second pair of names, or a mode that only this page understands. [Teach and Learn](#teach-and-learn) is the control and the object list.
-- Chrome is the shared chrome. Load the matching shared theme, keep `class="demo-page"` on `body`, and run the `embed=shell` hook. Do not invent a third library-chrome theme. A personality or cognitive file that remains for a later project may keep its own look. It is not a catalog page. It still needs the embed hook.
+- Chrome is the shared chrome. Load the shared statistics theme, keep `class="demo-page"` on `body`, and run the `embed=shell` hook. Do not invent a third library-chrome theme.
 - Default Learn still shows a short commentary object before any drawer is opened: a visible lede or a short teaching paragraph. A long term-by-term note may start closed. That closed drawer is density inside the commentary. It is not Teach. [Intro](#intro) is what that lede has to say.
 
 A pure explorer may still have a short intro. [Intro](#intro) is that paragraph. Do not invent a long essay, a dummy note, or a bibliography so this list has something to show. The switch still ships, so the library stays consistent.
@@ -214,15 +214,15 @@ A Plot / Inspector toggle, or a Plot / Controls toggle, is only for a short land
 
 Do not add a toggle for something that should always be on. If a guide is always useful, just draw it. Levene’s Test is a live example: the guide is drawn, and there is no toggle for it. Do not require every demonstration to draw that guide. [Current mode](docs/button-conventions.md#current-mode) records the same rule. Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
-Plot design, the statistical engine, and the theme stay with the demonstration. [Shell](#shell) keeps statistics on the light notebook. A neuroscience file kept for a later project stays on the dark lab and is not a catalog page. A page may keep a distinct look, as the Noematachograph does. That page remains in the repository for a later project and is not in the public catalog.
+Plot design, the statistical engine, and the theme stay with the demonstration. [Shell](#shell) keeps statistics on the light notebook.
 
 The equivalence demonstration’s Controls / Model / Fit tabs, its exact 960px, 500px, and 900px breakpoints, the `min(52vh, 90vw)` plot height, and the `demo-library-regression-anova-step-description` preference key are that demonstration’s chrome. They are not a library template.
 
 When you next touch an older demonstration, the notes below are the gaps in that file. They are guidance for later work, not a list of pages to rebuild. A page that does not look like the equivalence demonstration is not a defect.
 
-Noematachograph, NLP in Psychotherapy, and Lexical Approach remain in the repository for a later project and are not in the public catalog. They lack `demo-page`, a shared theme, and the `embed=shell` hook. Add the hook without flattening their look, and do not add them to `demos.json`. Boxplot and Outliers and From Paired t-Test to RM-ANOVA load the statistics theme but omit `body.demo-page`. From Paired t-Test to RM-ANOVA also forces a 6px range and does not restore the 44px target in [Range sliders](#range-sliders).
+Boxplot and Outliers and From Paired t-Test to RM-ANOVA load the statistics theme but omit `body.demo-page`. From Paired t-Test to RM-ANOVA also forces a 6px range and does not restore the 44px target in [Range sliders](#range-sliders).
 
-If you are already laying the page out again, ease a locked or competing scroll area on EEG Signal Decomposition, Chi-Square Distribution, Covariance and Correlation, Building the Normal Distribution, and Target Analogy of Confidence Intervals. EEG Signal Decomposition remains in `neuroscience/` for a later project and is not a catalog page. When you next edit the theme sheets, align the embedded `overflow-x: clip` in [`assets/neuroscience-demo-theme.css`](assets/neuroscience-demo-theme.css) with [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css) (`html.viz-embedded body.demo-page`). Do that in the sheets. Do not touch every neuroscience HTML file for it.
+If you are already laying the page out again, ease a locked or competing scroll area on Chi-Square Distribution, Covariance and Correlation, Building the Normal Distribution, and Target Analogy of Confidence Intervals.
 
 ## Plotting
 
@@ -231,8 +231,6 @@ Which drawing tool to use, which version to load, and how to upgrade one later a
 ## Catalog
 
 The public catalog is a statistics teaching collection. Demo cards live in [`demos.json`](demos.json). Concept maps live in [`families.json`](families.json). Book view lives in [`tracks.json`](tracks.json). The README lists the fields.
-
-`cognitive_psychology/`, `neuroscience/`, and `personality_psychology/` remain in the repository for a later project. They are not listed in `demos.json`, and they are not part of the public catalog, Book view, or the home plates. Do not add those pages to the catalog. Leave the files where they are.
 
 Before you open a pull request, run:
 

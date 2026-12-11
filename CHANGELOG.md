@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Noematachograph, EEG Signal Decomposition, EEG Illustration, Event-related potential (ERP), fNIRS Mechanism, Lexical Approach, and NLP in Psychotherapy. Those seven pages were already copied to project-mod. They are no longer in this repository. Catalog cards, Book view, and the statistics demonstrations are unchanged. The citation version is unchanged.
+
+- The dark-lab sheets `assets/neuroscience-demo-theme.css`, `assets/neuroscience-viz-theme.css`, and `assets/neuroscience-viz-theme.js`. Copies of those three files are already in project-mod. No page in this repository loads them. The statistics theme is unchanged. The citation version is unchanged.
+
 ### Added
 
 - Regression Without Raw Data: Power and Pitfalls (`statistics/regression-without-raw-data.html`) is in the catalog under Correlation and regression, after Partitioning Variation and Why n − 1 Cancels Out. The opening summaries are the same three students. The line and the 95% band are drawn from those summaries, and three datasets that share the line can be revealed. The citation version is unchanged.

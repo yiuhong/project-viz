@@ -7,7 +7,7 @@ The public page list is not a hand-kept copy. It is:
 * each live demonstration in ``demos.json``, in curriculum order, skipping a draft badge
 * each other teaching page linked from ``tracks.json`` (the section self-tests), once
 
-Left off the sitemap: ``tracks.html`` (the bare address opens Book view), ``tracks/connection.html`` (a shell whose note depends on the query), ``statistics/center_and_spread_check.html`` (a trial, not a catalog card and not a track step), and ``cognitive_psychology/``, ``neuroscience/``, ``personality_psychology/``, and ``native-app/``.
+Left off the sitemap: ``tracks.html`` (the bare address opens Book view), ``tracks/connection.html`` (a shell whose note depends on the query), ``statistics/center_and_spread_check.html`` (a trial, not a catalog card and not a track step), and ``native-app/``.
 
 Share tags are one block, ``<!-- site-share -->``, on every sitemap page and on the three public HTML files that stay off the sitemap. A catalog page uses its ``demos.json`` description. A self-test counts its own questions. An existing description on any other page is left as written. There is no share image: the wordmarks are SVG, which card crawlers do not reliably fetch.
 
@@ -55,9 +55,6 @@ SHELL_PAGES = (
 )
 
 NON_PUBLIC_PREFIXES = (
-    "cognitive_psychology/",
-    "neuroscience/",
-    "personality_psychology/",
     "native-app/",
 )
 

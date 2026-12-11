@@ -8,10 +8,9 @@
  *   It also sets fontFamily.sans to Inter. That would change preflight on
  *   every page, so it stays a rule on that page only. body.demo-page still
  *   paints Arial.
- * - The ERP page sets darkMode to class and adds brand and eggplant.
- *   No dark:, brand-*, or eggplant utility is used, so those keys do not
- *   emit rules until a class needs them. darkMode is class so a later
- *   dark: utility follows the ERP page (html.dark), not the OS theme.
+ * - darkMode is class. brand and eggplant stay defined. No dark:,
+ *   brand-*, or eggplant utility is used, so those keys emit no rules.
+ *   A later dark: utility follows html.dark, not the OS theme.
  */
 const path = require("path");
 
@@ -20,9 +19,6 @@ const root = path.resolve(__dirname, "..");
 module.exports = {
     content: [
         path.join(root, "statistics/**/*.html"),
-        path.join(root, "neuroscience/**/*.html"),
-        path.join(root, "personality_psychology/**/*.html"),
-        path.join(root, "cognitive_psychology/**/*.html"),
     ],
     darkMode: "class",
     theme: {

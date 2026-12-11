@@ -32,8 +32,7 @@ CONVENTIONS_PATH = ROOT / "docs" / "plotting-conventions.md"
 REQUIRED = ("d3", "chart", "jstat", "katex", "three", "orbit-controls")
 FORBIDDEN_IDS = ("tailwind", "mathjax", "plotly", "vega", "vega-lite", "observable")
 
-# Ad-hoc tags this registry does not pin. Lucide and compromise are
-# outside this check. The Tailwind Play CDN is not allowed.
+# Ad-hoc tags this registry does not pin. The Tailwind Play CDN is not allowed.
 # Utilities come from assets/tailwind.css. MathJax is not a dependency.
 FORBIDDEN_HTML = (
     re.compile(r"d3js\.org/d3", re.I),
@@ -66,12 +65,6 @@ TAILWIND_LINK_RE = re.compile(
 )
 TAILWIND_HEADER = "/* Project Viz Tailwind utilities. tailwindcss 3.4.17."
 TAILWIND_PAGES = (
-    "neuroscience/EEG_signal_decomposition.html",
-    "neuroscience/eeg_illustration.html",
-    "neuroscience/erp_demo.html",
-    "neuroscience/fnirs_mechanism.html",
-    "personality_psychology/lexical_approach.html",
-    "personality_psychology/nlp_psychotherapy.html",
     "statistics/additivity_of_variance.html",
     "statistics/anova_assumptions.html",
     "statistics/bessels_correction_simulation.html",

@@ -54,7 +54,6 @@ def main() -> int:
     shell_js = read("assets/shell.js")
     shell_css = read("assets/shell.css")
     stats = read("assets/stats-demo-theme.css")
-    neuro = read("assets/neuroscience-demo-theme.css")
     notebook = read("assets/notebook.css")
 
     if "requestFullscreen(fullscreenHost())" not in shell_js:
@@ -139,11 +138,10 @@ def main() -> int:
     if ".viz-rail" not in shell_css or "overscroll-behavior: contain;" not in shell_css:
         problems.append("shell.css: the rail keeps overscroll-behavior: contain")
 
-    for label, text in (("stats-demo-theme.css", stats), ("neuroscience-demo-theme.css", neuro)):
-        if "height: 44px;" not in text:
-            problems.append(f"{label}: phone range target must stay 44px")
-        if "touch-action: pan-y pinch-zoom;" not in text:
-            problems.append(f"{label}: range touch-action must stay pan-y pinch-zoom")
+    if "height: 44px;" not in stats:
+        problems.append("stats-demo-theme.css: phone range target must stay 44px")
+    if "touch-action: pan-y pinch-zoom;" not in stats:
+        problems.append("stats-demo-theme.css: range touch-action must stay pan-y pinch-zoom")
 
     if "position: relative;" not in grab(notebook, "html.viz-notebook body.viz-app .viz-pane-chrome {", "}"):
         problems.append("notebook.css: the pane bar's tick positioning is unchanged")
