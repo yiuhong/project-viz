@@ -2,7 +2,7 @@
 
 This file is the record of how a Project Viz demonstration draws a figure, and of which library versions it may load. The pins live in [`assets/vendor.json`](../assets/vendor.json). A page does not paste its own copy of a CDN address.
 
-The public catalog is statistics. `cognitive_psychology/`, `neuroscience/`, and `personality_psychology/` remain in the repository for a later project. They are not part of the public catalog. Where this file names a page in those folders, it is describing a file that is still in the tree, not a catalog subject. Do not add those pages to `demos.json`.
+The public catalog is statistics. Demonstration pages live in `statistics/`.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) still owns the demo chrome: the shared theme, the 44px range target, labels and formulae that stay on screen, scroll, and the teaching source. This file does not replace that. It points at it. [Teaching source](#teaching-source) repeats that rule in the same terms. [Rules for a new page](#rules-for-a-new-page) repeats the Teach and Learn object list and the interface principles, in the same terms, so a new figure can be marked and composed from this file. It stays one protocol with [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -12,9 +12,9 @@ Use the tool that already fits the picture. Do not add a new one.
 
 **D3** is the usual choice for a statistics figure drawn as SVG: scales, axes, histograms, linked marks, and points the visitor drags. Kernel density, covariance, and the target analogy are this kind of page.
 
-**Chart.js** is for a line, bar, or mixed chart that the page already thinks of as datasets. The z-distribution against the t-distribution, the power curve, Bessel's correction, the conceptual hierarchy, and the fNIRS demonstration use it. Do not add Chart.js to a figure that is already D3.
+**Chart.js** is for a line, bar, or mixed chart that the page already thinks of as datasets. The z-distribution against the t-distribution, the power curve, Bessel's correction, and the conceptual hierarchy use it. Do not add Chart.js to a figure that is already D3.
 
-**A canvas or an SVG you draw yourself** is for a diagram, a board, a trace, or an illustration that is not a chart. The Galton board, Kapteyn’s skew machine (`statistics/kapteyn_skew_machine.html`), the EEG traces, the noematachograph, the mixed-ANOVA cells, and the sum-of-squares partitions are this kind. Do not wrap those in a chart library.
+**A canvas or an SVG you draw yourself** is for a diagram, a board, a trace, or an illustration that is not a chart. The Galton board, Kapteyn’s skew machine (`statistics/kapteyn_skew_machine.html`), the mixed-ANOVA cells, and the sum-of-squares partitions are this kind. Do not wrap those in a chart library.
 
 **Three.js** is only for a 3D scene. The two multiple-regression planes use it. Do not use it for a flat plot.
 
@@ -80,7 +80,7 @@ A self-test question must test the knowledge and concepts the track teaches, not
 - Name the textbook passage, classic paper, or other reputable teaching source the lesson is based on. If there is no such source, do not add the page yet. [Teaching source](#teaching-source) is that rule. AI may help implement the demonstration. It must not be the origin of the lesson.
 - Pin an exact version. Never `@latest`. Never a package URL with no version, such as `npm/chart.js`.
 - Mathematics uses KaTeX. Do not add MathJax.
-- Do not add the Tailwind Play CDN (`https://cdn.tailwindcss.com`). Layout utilities come from [`assets/tailwind.css`](../assets/tailwind.css). Load that sheet with the shared theme the page already should use: [`assets/stats-demo-theme.css`](../assets/stats-demo-theme.css) or [`assets/neuroscience-demo-theme.css`](../assets/neuroscience-demo-theme.css). A class that is not already in the sheet does nothing until you rebuild it. [Tailwind](#tailwind) is that rule.
+- Do not add the Tailwind Play CDN (`https://cdn.tailwindcss.com`). Layout utilities come from [`assets/tailwind.css`](../assets/tailwind.css). Load that sheet with [`assets/stats-demo-theme.css`](../assets/stats-demo-theme.css). A class that is not already in the sheet does nothing until you rebuild it. [Tailwind](#tailwind) is that rule.
 - Do not bump Three.js while changing a plot. A Three.js upgrade is its own change, and it has to smoke both regression planes.
 - Name the axis, the legend, and the readout by the quantity (sample mean, SSE, frequency), not by a generic y or value.
 - Give the plot the space you free up, with axis lines, ticks, numeric tick labels, and titled axes. For F, t, or χ², write the degrees of freedom in ordinary parentheses after the letter, for example F(2, 27). The axis title for an F plot may still be “F”; the df belong on the equation or the observed-F marker, not necessarily in the axis title. Levene’s Test is a live example: the F plot is titled F and Density, and the degrees of freedom sit on the equation and the observed-F marker. Do not require every demonstration to draw an F plot. [Demo interface](../CONTRIBUTING.md#demo-interface) is the same rule.
@@ -93,7 +93,7 @@ A self-test question must test the knowledge and concepts the track teaches, not
 - Visible labels should be student-facing and complete: Scenario rather than Preset, Procedure rather than Stages, “Run 500 samples” rather than “Run 500.” Chip labels may stay short; sentences on the page can be fuller. Levene’s Test is a live example. [Chrome](../CONTRIBUTING.md#chrome) is the same rule.
 - When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one. [Chrome](../CONTRIBUTING.md#chrome) is that name.
 - Show a panel only on the view that needs it. A live readout follows the current mode — do not show every alternative at once unless that comparison itself is the lesson. Levene’s Test is a live example: Procedure shows the readout for the current center, and Robustness hides it. Do not require every demonstration to adopt that layout. [Chrome](../CONTRIBUTING.md#chrome) is the same rule.
-- A new public page uses the light statistics theme. Do not invent a third chrome theme. Files in `cognitive_psychology/`, `neuroscience/`, and `personality_psychology/` remain for a later project and are not part of the public catalog. A neuroscience file there may keep the dark lab. A personality or cognitive file may keep its own look, as [Demo interface](../CONTRIBUTING.md#demo-interface) already says.
+- A new public page uses the light statistics theme. Do not invent a third chrome theme. [Demo interface](../CONTRIBUTING.md#demo-interface) is that rule.
 - Do not put a scrollbar over a canvas, especially a WebGL canvas. In Chrome that scrollbar can paint as a black band.
 - A graph must not prevent scrolling the page. The whole plot can scroll the page; only dragging a data point, or the same kind of direct move, should capture the gesture. Levene’s Test is a live example: the plot scrolls the page, and dragging a point moves that point. [Demo interface](../CONTRIBUTING.md#demo-interface) is the same rule.
 - Phone and coarse-pointer range inputs stay a 44px target. [Range sliders](../CONTRIBUTING.md#range-sliders) is that rule. Do not paint the hit box back to a thin track.
@@ -151,7 +151,7 @@ Use this list when you compose a new demonstration, and when you next touch an e
 - Visible labels should be student-facing and complete: Scenario rather than Preset, Procedure rather than Stages, “Run 500 samples” rather than “Run 500.” Chip labels may stay short; sentences on the page can be fuller. Levene’s Test is a live example.
 - When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one.
 - Teach and Learn is one site-wide switch. Do not add a per-demo theme, a second pair of names, or a mode that only this page understands.
-- Chrome is the shared chrome. Load the matching shared theme, keep `class="demo-page"` on `body`, and run the `embed=shell` hook. Do not invent a third library-chrome theme. A personality or cognitive file that remains for a later project may keep its own look. It is not a catalog page. It still needs the embed hook.
+- Chrome is the shared chrome. Load the shared statistics theme, keep `class="demo-page"` on `body`, and run the `embed=shell` hook. Do not invent a third library-chrome theme.
 - Default Learn still shows a short commentary object before any drawer is opened: a visible lede or a short teaching paragraph. A long term-by-term note may start closed. That closed drawer is density inside the commentary. It is not Teach. [Intro](#intro) is what that lede has to say.
 
 A pure explorer may still have a short intro. [Intro](#intro) is that paragraph. Do not invent a long essay, a dummy note, or a bibliography so this list has something to show. The switch still ships.
@@ -184,15 +184,13 @@ Apply this on every new public catalog demonstration.
 4. Open every page in the `smoke` list below, on a local server or on GitHub Pages. The loader reads `vendor.json` from the same origin. Opening a demonstration as a `file://` URL will not.
 5. Open a draft pull request. Do not bump the citation version in [`assets/site-meta.js`](../assets/site-meta.js) for a pin. A syllabus does not need a new citation when the teaching content did not change.
 
-The short list, also stored as `smoke` in the registry. Paths under `cognitive_psychology/`, `neuroscience/`, and `personality_psychology/` are files kept for a later project. They are not public catalog pages.
+The short list, also stored as `smoke` in the registry.
 
 - `statistics/kde_plots.html` — D3
 - `statistics/target_analogy_confidence_intervals.html` — D3, previously the cdnjs 7.8.5 build
-- `personality_psychology/lexical_approach.html` — D3 force layout, previously 7.8.5
 - `statistics/stats_conceptual_hierarchy.html` — Chart.js and KaTeX, previously Chart.js 4.4.1
 - `statistics/z_distribution_vs_t_distribution.html` — Chart.js, jStat, and KaTeX
 - `statistics/power_curve.html` — Chart.js, jStat, and KaTeX
-- `neuroscience/fnirs_mechanism.html` — Chart.js
 - `statistics/central_limit_theorem.html` — KaTeX, including `$...$`
 - `statistics/ols_simple_linear_regression.html` — KaTeX
 - `statistics/galton_board.html` — KaTeX on a canvas board
@@ -208,7 +206,6 @@ The short list, also stored as `smoke` in the registry. Paths under `cognitive_p
 - `statistics/multiple_regression_anova_equivalence.html` — Three.js and OrbitControls
 - `statistics/covariance_and_correlation.html` — D3 and KaTeX
 - `statistics/boxplot_outliers.html` — custom figure, no vendor plot library
-- `neuroscience/eeg_illustration.html` — KaTeX, no vendor plot library. The inspector text is typeset again when the layer changes.
 - `catalog.html?demo=statistics/kde_plots.html` — the same D3 page inside the catalog iframe
 - `catalog.html?demo=statistics/covariance_and_correlation.html` — the covariance page inside the catalog iframe
 
@@ -232,10 +229,10 @@ The build reads the demonstration HTML, including class names assigned in script
 - [`assets/tailwind.config.js`](../assets/tailwind.config.js)
 - `python3 scripts/build_tailwind.py`
 
-Two pages used to set `tailwind.config` in the browser. Those settings are kept.
+Two captured settings stay in the config.
 
 - Power Curve sets `primary` to `var(--viz-group-a)`. `text-primary` still uses that token. The same config set `fontFamily.sans` to Inter. Putting that in the shared sheet would change Preflight on every page, so Power Curve sets `html { font-family: Inter, sans-serif }` itself. `body.demo-page` still forces Arial.
-- The ERP page set `darkMode: 'class'` and the colors `brand` (50, 100, 500, 600, 700, 900) and `eggplant` (`#2e1065`). No `dark:`, `brand-*`, or `eggplant` utility is used, so the sheet does not emit those rules. `darkMode` stays `class`, so a later `dark:` utility follows `html.dark` on that page rather than the operating system.
+- `darkMode` stays `class`. The colors `brand` (50, 100, 500, 600, 700, 900) and `eggplant` (`#2e1065`) stay defined. No `dark:`, `brand-*`, or `eggplant` utility is used, so the sheet does not emit those rules. A later `dark:` utility follows `html.dark`, not the operating system.
 
 To upgrade Tailwind, or to add a utility that is not in the sheet yet:
 
@@ -247,12 +244,6 @@ To upgrade Tailwind, or to add a utility that is not in the sheet yet:
 
 These pages load the sheet:
 
-- `neuroscience/EEG_signal_decomposition.html`
-- `neuroscience/eeg_illustration.html`
-- `neuroscience/erp_demo.html`
-- `neuroscience/fnirs_mechanism.html`
-- `personality_psychology/lexical_approach.html`
-- `personality_psychology/nlp_psychotherapy.html`
 - `statistics/additivity_of_variance.html`
 - `statistics/anova_assumptions.html`
 - `statistics/bessels_correction_simulation.html`
@@ -288,5 +279,3 @@ These pages load the sheet:
 These are allowed to remain. Do not copy them onto a new page.
 
 **Three.js.** Both regression planes load 0.187.0 (r187) through the registry, as in the versions table above. A newer Three.js is still its own change, with its own smoke of both planes, not a side effect of editing `vendor.json` for something else.
-
-Two tags are not plot or math libraries, so they are not in the registry and this pass does not pin them: Lucide (`unpkg.com/lucide@latest`) on the ERP demonstration, and compromise on NLP in Psychotherapy.
