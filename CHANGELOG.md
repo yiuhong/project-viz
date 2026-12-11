@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The home page plates show the catalog demo they name. Variance Explained runs that page’s R² slider through its scatterplot. Covariance and Correlation moves that page’s seven points and redraws its chart. Central Limit Theorem (CLT) runs that page’s sampling simulation. With reduced motion, each plate holds a finished frame. The citation version is unchanged.
+
 - Regression Without Raw Data: Power and Pitfalls (`statistics/regression-without-raw-data.html`) adds section tabs. Simple linear regression keeps the line and shows the 2×2 variance–covariance matrix. Multiple regression (two predictors) fits a plane from the same kind of summaries, with a 3×3 matrix and a draggable 3D view. The citation version is unchanged.
 
 - Partitioning Variation and Why n − 1 Cancels Out (`statistics/matrix-partitioning-variation.html`) is renamed Partitioning variation with variance-covariance matrix. The citation version is unchanged.
