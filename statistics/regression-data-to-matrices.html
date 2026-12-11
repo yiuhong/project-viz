@@ -485,6 +485,29 @@
   }
   .normal-card .normal-head h2 { margin: 0; }
 
+  .mop-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mop-label {
+    font-size: 0.78rem;
+    font-weight: bold;
+    line-height: 1.2;
+  }
+  .normal-card .mop-icon {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    flex: 0 0 auto;
+  }
+  .mop-icon svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
   .prod {
     margin: 2px 0 0;
     font-variant-numeric: tabular-nums;
@@ -840,7 +863,12 @@
     <section class="normal-card demo-card" data-teach="essential" aria-labelledby="normalTitle">
       <div class="normal-head">
         <h2 id="normalTitle">Normal equation</h2>
-        <button type="button" class="demo-btn" id="mulPlayBtn">Play Multiplication</button>
+        <div class="mop-ctrl" role="group" aria-labelledby="mulOpsLabel">
+          <span id="mulOpsLabel" class="mop-label">Matrix operations</span>
+          <button type="button" class="demo-btn mop-icon" id="mulPlay" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6l8-4.8z"></path></svg></button>
+          <button type="button" class="demo-btn mop-icon" id="mulPause" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"></path></svg></button>
+          <button type="button" class="demo-btn mop-icon" id="mulNext" aria-label="Next substep"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2v9.6L9.2 8zm7.2 0H12.4v9.6H10.2z"></path></svg></button>
+        </div>
       </div>
       <p class="neq-hint" data-teach="detail">Click a term to see it written out.</p>
       <p class="formula" id="normalFormula">
@@ -1822,11 +1850,9 @@
   window.addEventListener('scroll', () => { if (tipTarget) hideTip(); }, { passive: true });
 
   // ---------------- Matrix-multiplication play ----------------
-  let mulGen = 0;
-  let mulTimers = [];
   let mulBands = [];
+  let mulSession = null;
   const MUL_PAIR = 850;
-  const MUL_SUM = 1000;
 
   function gridCells(grid) {
     return Array.from(grid.querySelectorAll(':scope > .mcell'));
@@ -1846,13 +1872,6 @@
       return Number(parts[0]) / Number(parts[1]);
     }
     return Number(t);
-  }
-  function fmtPartial(v) {
-    if (Math.abs(v - Math.round(v)) < 1e-6) {
-      const n = Math.round(v);
-      return (n < 0 ? MINUS : '') + String(Math.abs(n));
-    }
-    return fmt(v, 3);
   }
   function shownProduct(a, b, leading) {
     const neg = (parseShown(a) < 0) !== (parseShown(b) < 0);
@@ -1878,18 +1897,17 @@
       if (prod.innerHTML !== html) prod.innerHTML = html;
     }
   }
+  function haltMulTimer() {
+    if (mulSession && mulSession.timer) {
+      clearTimeout(mulSession.timer);
+      mulSession.timer = 0;
+    }
+  }
   function stopMul() {
-    mulGen++;
-    mulTimers.forEach(clearTimeout);
-    mulTimers = [];
+    haltMulTimer();
+    mulSession = null;
     clearHighlights();
     clearEquations();
-  }
-  function finishMul() {
-    mulGen++;
-    mulTimers.forEach(clearTimeout);
-    mulTimers = [];
-    clearHighlights();
   }
   function setReadout(text) {
     const rd = $('mulReadout');
@@ -1897,14 +1915,11 @@
     rd.hidden = !text;
     rd.textContent = text || '';
   }
-  function setProdEquations(lines) {
-    const prod = $('prodLines');
-    if (!prod) return;
-    prod.innerHTML = lines.map(line => '<span class="prod-line">' + line + '</span>').join('<br>');
-  }
-  function showEquations(id, lines) {
-    if (id === 'beta') setProdEquations(lines);
-    else setReadout(lines.join('\n'));
+  function showEquation(id, text) {
+    if (id === 'beta') {
+      const prod = $('prodLines');
+      if (prod) prod.innerHTML = '<span class="prod-line">' + text + '</span>';
+    } else setReadout(text);
   }
   function bandAround(cells) {
     if (!cells.length) return;
@@ -1929,34 +1944,38 @@
     host.appendChild(band);
     mulBands.push(band);
   }
-  function substepLines(leftCells, rightCells, prodCells, r, c, lcols, rcols, inner, upto) {
-    const lines = [];
+  function equationText(s, frame) {
     let text = '';
-    let sum = 0;
-    const last = upto == null ? inner - 1 : upto;
-    for (let k = 0; k <= last; k++) {
-      const a = cellText(leftCells[r * lcols + k]);
-      const b = cellText(rightCells[k * rcols + c]);
+    for (let k = 0; k <= frame.k; k++) {
+      const a = cellText(s.leftCells[frame.r * s.lcols + k]);
+      const b = cellText(s.rightCells[k * s.rcols + frame.c]);
       text += shownProduct(a, b, k === 0);
-      sum += parseShown(a) * parseShown(b);
-      const result = k === inner - 1 ? cellText(prodCells[r * rcols + c]) : fmtPartial(sum);
-      lines.push(text + ' = ' + result);
     }
-    return lines;
+    if (frame.showProduct) text += ' = ' + cellText(s.prodCells[frame.r * s.rcols + frame.c]);
+    return text;
   }
-  function playMul() {
-    stopMul();
-    const token = mulGen;
+  function paintFrame(s, frame) {
+    clearHighlights();
+    const rowCells = [];
+    const colCells = [];
+    for (let k = 0; k < s.inner; k++) {
+      rowCells.push(s.leftCells[frame.r * s.lcols + k]);
+      colCells.push(s.rightCells[k * s.rcols + frame.c]);
+    }
+    bandAround(rowCells);
+    bandAround(colCells);
+    rowCells[frame.k].classList.add('mul-pair');
+    colCells[frame.k].classList.add('mul-pair');
+    s.prodCells[frame.r * s.rcols + frame.c].classList.add('mul-focus');
+    showEquation(s.id, equationText(s, frame));
+  }
+  function buildSession() {
     const id = (openBreak === 'xty' || openBreak === 'beta') ? openBreak : 'xtx';
     if (openBreak !== id) applyBreak(id);
-    const play = $('mulPlayBtn');
-    if (play) play.textContent = 'Replay Multiplication';
     const root = $('break-' + id);
-    if (!root) return;
     const leftG = root.querySelector('[data-mul="left"]');
     const rightG = root.querySelector('[data-mul="right"]');
     const prodG = root.querySelector('[data-mul="prod"]');
-    if (!leftG || !rightG || !prodG) return;
     const leftCells = gridCells(leftG);
     const rightCells = gridCells(rightG);
     const prodCells = gridCells(prodG);
@@ -1964,58 +1983,94 @@
     const rcols = gridCols(rightG);
     const lrows = Math.round(leftCells.length / lcols);
     const inner = lcols;
-    const entries = [];
+    const frames = [];
     for (let r = 0; r < lrows; r++) {
-      for (let c = 0; c < rcols; c++) entries.push({ r: r, c: c });
-    }
-    function alive() { return token === mulGen; }
-    if (reduceMotion) {
-      if (id === 'beta') {
-        const lines = [];
-        entries.forEach(e => {
-          substepLines(leftCells, rightCells, prodCells, e.r, e.c, lcols, rcols, inner).forEach(line => lines.push(line));
-        });
-        setProdEquations(lines);
-      } else {
-        setReadout(entries.map(e => substepLines(leftCells, rightCells, prodCells, e.r, e.c, lcols, rcols, inner).join('\n')).join('\n'));
+      for (let c = 0; c < rcols; c++) {
+        for (let k = 0; k < inner; k++) frames.push({ r: r, c: c, k: k, showProduct: false });
+        frames.push({ r: r, c: c, k: inner - 1, showProduct: true });
       }
+    }
+    return {
+      id: id, leftCells: leftCells, rightCells: rightCells, prodCells: prodCells,
+      lcols: lcols, rcols: rcols, inner: inner, frames: frames,
+      index: -1, playing: false, done: false, timer: 0
+    };
+  }
+  function session() {
+    const id = (openBreak === 'xty' || openBreak === 'beta') ? openBreak : 'xtx';
+    if (!mulSession || mulSession.id !== id) {
+      haltMulTimer();
+      clearHighlights();
+      mulSession = buildSession();
+    }
+    return mulSession;
+  }
+  function showIndex(i) {
+    const s = mulSession;
+    s.index = i;
+    s.done = i >= s.frames.length - 1;
+    paintFrame(s, s.frames[i]);
+    if (s.done) {
+      s.playing = false;
+      haltMulTimer();
+    }
+  }
+  function advanceMul() {
+    const s = session();
+    if (s.done) return false;
+    showIndex(s.index + 1);
+    return !s.done;
+  }
+  function scheduleMul() {
+    haltMulTimer();
+    if (!mulSession || !mulSession.playing || reduceMotion) return;
+    mulSession.timer = setTimeout(() => {
+      if (!mulSession || !mulSession.playing) return;
+      advanceMul();
+      if (mulSession && mulSession.playing) scheduleMul();
+    }, MUL_PAIR);
+  }
+  function playOps() {
+    const s = session();
+    if (s.done) {
+      s.index = -1;
+      s.done = false;
+    }
+    if (reduceMotion) {
+      const start = s.index < 0 ? 0 : s.index;
+      const cur = s.frames[start];
+      let eq = start;
+      for (let i = start; i < s.frames.length; i++) {
+        if (s.frames[i].r === cur.r && s.frames[i].c === cur.c && s.frames[i].showProduct) { eq = i; break; }
+      }
+      s.playing = false;
+      haltMulTimer();
+      showIndex(eq);
       return;
     }
-    let delay = 0;
-    function later(fn, ms) {
-      mulTimers.push(setTimeout(() => { if (alive()) fn(); }, ms));
-    }
-    entries.forEach(entry => {
-      const r = entry.r, c = entry.c;
-      const rowCells = [];
-      const colCells = [];
-      for (let k = 0; k < inner; k++) {
-        rowCells.push(leftCells[r * lcols + k]);
-        colCells.push(rightCells[k * rcols + c]);
-      }
-      const dest = prodCells[r * rcols + c];
-      for (let k = 0; k < inner; k++) {
-        const kk = k;
-        later(() => {
-          if (kk === 0) {
-            clearHighlights();
-            bandAround(rowCells);
-            bandAround(colCells);
-            dest.classList.add('mul-focus');
-          }
-          root.querySelectorAll('.mul-pair').forEach(el => el.classList.remove('mul-pair'));
-          rowCells[kk].classList.add('mul-pair');
-          colCells[kk].classList.add('mul-pair');
-          showEquations(id, substepLines(leftCells, rightCells, prodCells, r, c, lcols, rcols, inner, kk));
-        }, delay);
-        delay += MUL_PAIR;
-      }
-      delay += MUL_SUM;
-    });
-    later(() => { if (alive()) finishMul(); }, delay);
+    if (s.playing) return;
+    s.playing = true;
+    if (s.index < 0) showIndex(0);
+    if (s.playing) scheduleMul();
   }
-  const mulPlayBtn = $('mulPlayBtn');
-  if (mulPlayBtn) mulPlayBtn.addEventListener('click', playMul);
+  function pauseOps() {
+    if (!mulSession) return;
+    mulSession.playing = false;
+    haltMulTimer();
+  }
+  function nextOps() {
+    const s = session();
+    if (s.done) return;
+    const keep = s.playing && !reduceMotion;
+    showIndex(s.index + 1);
+    if (keep && mulSession && mulSession.playing) scheduleMul();
+  }
+  const mulPlay = $('mulPlay');
+  const mulPause = $('mulPause');
+  const mulNext = $('mulNext');
+  if (mulPlay) mulPlay.addEventListener('click', playOps);
+  if (mulPause) mulPause.addEventListener('click', pauseOps);
+  if (mulNext) mulNext.addEventListener('click', nextOps);
 
   // ---------------- Stacking animation ----------------
   const playBtn = $('playBtn');
