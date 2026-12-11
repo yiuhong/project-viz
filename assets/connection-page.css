@@ -126,9 +126,8 @@ html.viz-embedded .connection-page .demo-topbar {
     display: none;
 }
 
-/* In the shell, a light connection is plain white prose. No graph
- * paper. A neuroscience step removes .connection-sheet and keeps the
- * dark lab. Opened on its own, the page keeps the gray demo chrome.
+/* In the shell, a connection is plain white prose. No graph paper.
+ * Opened on its own, the page keeps the gray demo chrome.
  * The figure and the formulae card keep their own white paper. */
 
 html.viz-embedded.connection-sheet,

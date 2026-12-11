@@ -64,7 +64,7 @@ These are general chrome rules, not a strict template. Do not rebuild an existin
 
 [Chrome](#chrome) covers section tabs, the black intro panel, the 16px gap between cards, concise panel copy, the References name for a references panel, which panel a view shows, and the wording of a visible label. Apply these on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the library in order to apply them.
 
-[Shell](#shell) covers the notebook grid and the two shared looks. [Range sliders](#range-sliders) is the 44px standard. That section is also where a new demonstration loads the matching shared theme and keeps `class="demo-page"` on `body`.
+[Shell](#shell) covers the notebook sheet and the statistics theme. [Range sliders](#range-sliders) is the 44px standard. That section is also where a new demonstration loads the matching shared theme and keeps `class="demo-page"` on `body`.
 
 The public catalog is statistics. A statistics page loads [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). It needs the embed hook and an embedding contract: when `html` has `viz-embedded`, hide the return link and keep the shell pane free of a page-level horizontal scrollbar. Do not invent a third library-chrome theme.
 
@@ -222,7 +222,7 @@ When you next touch an older demonstration, the notes below are the gaps in that
 
 Boxplot and Outliers and From Paired t-Test to RM-ANOVA load the statistics theme but omit `body.demo-page`. From Paired t-Test to RM-ANOVA also forces a 6px range and does not restore the 44px target in [Range sliders](#range-sliders).
 
-If you are already laying the page out again, ease a locked or competing scroll area on Chi-Square Distribution, Covariance and Correlation, Building the Normal Distribution, and Target Analogy of Confidence Intervals. When you next edit the theme sheets, align the embedded `overflow-x: clip` in [`assets/neuroscience-demo-theme.css`](assets/neuroscience-demo-theme.css) with [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css) (`html.viz-embedded body.demo-page`). Do that in the sheets.
+If you are already laying the page out again, ease a locked or competing scroll area on Chi-Square Distribution, Covariance and Correlation, Building the Normal Distribution, and Target Analogy of Confidence Intervals.
 
 ## Plotting
 

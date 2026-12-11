@@ -109,15 +109,6 @@
         return formulae;
     }
 
-    function applyTheme(href) {
-        var neuro = typeof href === "string" && href.indexOf("neuroscience/") === 0;
-        var theme = document.getElementById("connection-theme");
-        if (neuro && theme) theme.href = "../assets/neuroscience-demo-theme.css";
-        if (document.documentElement.classList.contains("viz-embedded")) {
-            document.documentElement.classList.toggle("connection-sheet", !neuro);
-        }
-    }
-
     function closingHeadingOf(raw) {
         var fallback = "In the next demo";
         if (typeof raw !== "string") return fallback;
@@ -305,7 +296,6 @@
             showStatus("This page was not found.");
             return;
         }
-        applyTheme(step.href);
         document.title = (heading ? heading + " - " : "") + "Project Viz";
         clear(root);
         if (heading) {

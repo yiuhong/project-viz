@@ -84,7 +84,7 @@ A click-or-tap action is not a status control. [Actions](#actions) is that rule.
 
 Do not add a page-local color rule that undoes the selected hover. Put the shared class on the control instead.
 
-This black and white rule is the statistics theme, [`assets/stats-demo-theme.css`](../assets/stats-demo-theme.css). The dark-lab sheet [`assets/neuroscience-demo-theme.css`](../assets/neuroscience-demo-theme.css) keeps its own accent treatment. No current demonstration loads that sheet. Do not copy this invert onto it.
+This black and white rule is the statistics theme, [`assets/stats-demo-theme.css`](../assets/stats-demo-theme.css).
 
 ## Examples
 
