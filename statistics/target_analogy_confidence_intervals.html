@@ -710,12 +710,13 @@
             updateVisualization();
         });
 
-        // Home plate. Stays in mode 2, One shot. Five touches, 1.3s each,
+        // Home plate. Stays in mode 2, One shot. Five touches, 1.3s apart,
         // through setMode(2) and handleDartClick: hit, miss, hit, miss, hit.
-        // The moving ring is the touch. The pass starts as soon as the frame
-        // has a size and finishes inside the carousel's 6.8s. Showing the
+        // The moving ring is the touch. After the fifth touch the same five
+        // start again, so the plate keeps looping while it is showing.
+        // The pass starts as soon as the frame has a size. Showing the
         // slide again starts the touches over. Reduced motion holds the
-        // first selected point.
+        // first selected point and does not loop.
         const PLATE_HOLD_TOUCH = 1300;
         let plateInstant = false;
 
@@ -810,16 +811,23 @@
                 plateInstant = false;
                 plateBeat(picks.length ? touchName(picks[0], 0) : "touch-0");
                 plateFrame(reduce ? "settled" : "running");
-                if (reduce) return;
-                picks.forEach(function (dartId, index) {
-                    if (index === 0) return;
-                    window.setTimeout(function () {
-                        if (id !== pass || !shown()) return;
-                        handleDartClick(null, dartId);
-                        plateBeat(touchName(dartId, index));
+                if (reduce || picks.length < 2) return;
+                let index = 0;
+                function nextTouch() {
+                    window.setTimeout(function tick() {
+                        if (id !== pass) return;
+                        if (!shown()) {
+                            window.setTimeout(tick, 50);
+                            return;
+                        }
+                        index = (index + 1) % picks.length;
+                        handleDartClick(null, picks[index]);
+                        plateBeat(touchName(picks[index], index));
                         plateFrame("running");
-                    }, index * PLATE_HOLD_TOUCH);
-                });
+                        nextTouch();
+                    }, PLATE_HOLD_TOUCH);
+                }
+                nextTouch();
             }
 
             function sync() {

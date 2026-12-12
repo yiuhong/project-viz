@@ -32,6 +32,12 @@
         .drag-handle:hover {
             fill: var(--viz-group-a);
         }
+        /* Plate only. The handle being dragged uses the same blue as a hover,
+           and grows the way a dragged point does on Covariance and Correlation. */
+        html.viz-plate .handle-node.is-dragged circle.shadow-sm {
+            fill: var(--viz-group-a);
+            r: 9px;
+        }
         .drag-label {
             pointer-events: none;
             font-size: 12px;
@@ -225,19 +231,21 @@
             { id: 'max', label: 'Max' }
         ];
 
+        // Same limits a drag uses: 0 to 100, then Min ≤ Q1 ≤ Median ≤ Q3 ≤ Max
+        // with minDistance between neighbours.
+        function clampHandle(id, value) {
+            let newX = Math.max(0, Math.min(value, 100));
+            if (id === 'min') newX = Math.min(newX, params.q1 - minDistance);
+            if (id === 'q1') newX = Math.max(params.min + minDistance, Math.min(newX, params.med - minDistance));
+            if (id === 'med') newX = Math.max(params.q1 + minDistance, Math.min(newX, params.q3 - minDistance));
+            if (id === 'q3') newX = Math.max(params.med + minDistance, Math.min(newX, params.max - minDistance));
+            if (id === 'max') newX = Math.max(params.q3 + minDistance, newX);
+            return newX;
+        }
+
         const drag = d3.drag()
             .on("drag", function(event, d) {
-                // Strict clamping between 0 and 100 first
-                let newX = Math.max(0, Math.min(xScale.invert(event.x), 100));
-                
-                // Then relational enforcement
-                if (d.id === 'min') newX = Math.min(newX, params.q1 - minDistance);
-                if (d.id === 'q1') newX = Math.max(params.min + minDistance, Math.min(newX, params.med - minDistance));
-                if (d.id === 'med') newX = Math.max(params.q1 + minDistance, Math.min(newX, params.q3 - minDistance));
-                if (d.id === 'q3') newX = Math.max(params.med + minDistance, Math.min(newX, params.max - minDistance));
-                if (d.id === 'max') newX = Math.max(params.q3 + minDistance, newX);
-
-                params[d.id] = newX;
+                params[d.id] = clampHandle(d.id, xScale.invert(event.x));
                 updateVisuals();
             });
 
@@ -419,11 +427,14 @@
             updateVisuals();
         });
 
-        // Home plate. Steps through the three preset buttons, the same
-        // clicks as using the page. Normal holds for 2.2s, then Positively
-        // Skewed for 2.2s, then Negatively Skewed until the slide is hidden.
-        // That pass fits the carousel's 6.8s. Showing the slide again starts
-        // over on Normal. Reduced motion holds Normal.
+        // Home plate. Drags the five handles one at a time, the same
+        // clamp and the same redraw as a pointer drag. Each move eases
+        // for 1.1s, then holds 0.22s. Outward: Max, Median, Q1, Min, Q3,
+        // which keeps the histogram one pile. Those five finish inside
+        // the carousel's 6.8s. The handles then drag back to the opening
+        // box, and the sequence loops while the slide is showing.
+        // Showing the slide again starts over. Reduced motion holds the
+        // opening box and does not loop.
         function startBoxPlate() {
             let reduce = false;
             try {
@@ -431,7 +442,23 @@
             } catch (err) {}
             let wasShown = false;
             let pass = 0;
-            const hold = 2200;
+            const home = { min: 15, q1: 40, med: 50, q3: 60, max: 85 };
+            const moveMs = 1100;
+            const holdMs = 220;
+            // One handle per step. Each target stays inside clampHandle
+            // given the handles the earlier steps have already left.
+            const drags = [
+                { id: "max", to: 96 },
+                { id: "med", to: 42 },
+                { id: "q1", to: 30 },
+                { id: "min", to: 8 },
+                { id: "q3", to: 54 },
+                { id: "q1", to: 40 },
+                { id: "med", to: 50 },
+                { id: "q3", to: 60 },
+                { id: "max", to: 85 },
+                { id: "min", to: 15 }
+            ];
 
             function shown() {
                 return !document.hidden && window.innerWidth > 2 && window.innerHeight > 2;
@@ -445,26 +472,65 @@
                 document.documentElement.setAttribute("data-plate-beat", name);
             }
 
-            function preset(id, beat) {
-                document.getElementById(id).click();
-                plateBeat(beat);
+            function showDrag(id) {
+                handleNodes.classed("is-dragged", function (d) { return d.id === id; });
+                handleNodes.select("circle.shadow-sm").attr("r", function (d) {
+                    return d.id === id ? 9 : 7;
+                });
+                if (id) handleNodes.filter(function (d) { return d.id === id; }).raise();
+            }
+
+            function ease(u) {
+                return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
             }
 
             function beginPass() {
                 pass += 1;
-                const id = pass;
-                preset("btn-normal", "normal");
+                const token = pass;
+                params.min = home.min;
+                params.q1 = home.q1;
+                params.med = home.med;
+                params.q3 = home.q3;
+                params.max = home.max;
+                showDrag(null);
+                updateVisuals();
+                plateBeat(reduce ? "normal" : drags[0].id);
                 plateFrame(reduce ? "settled" : "running");
                 if (reduce) return;
-                window.setTimeout(function () {
-                    if (id !== pass || !shown()) return;
-                    preset("btn-positive", "positive");
-                }, hold);
-                window.setTimeout(function () {
-                    if (id !== pass || !shown()) return;
-                    preset("btn-negative", "negative");
-                    plateFrame("settled");
-                }, hold * 2);
+
+                let step = 0;
+                let phase = "move";
+                let from = params[drags[0].id];
+                let phaseStart = performance.now();
+                showDrag(drags[0].id);
+
+                function frame(now) {
+                    if (token !== pass) return;
+                    window.requestAnimationFrame(frame);
+                    if (!shown()) return;
+                    const drag = drags[step];
+                    const dt = now - phaseStart;
+                    if (phase === "move") {
+                        const u = Math.min(1, dt / moveMs);
+                        params[drag.id] = clampHandle(drag.id, from + (drag.to - from) * ease(u));
+                        updateVisuals();
+                        showDrag(drag.id);
+                        plateBeat(drag.id);
+                        plateFrame("running");
+                        if (u >= 1) {
+                            phase = "hold";
+                            phaseStart = now;
+                        }
+                        return;
+                    }
+                    if (dt >= holdMs) {
+                        step = (step + 1) % drags.length;
+                        from = params[drags[step].id];
+                        phase = "move";
+                        phaseStart = now;
+                    }
+                }
+                window.requestAnimationFrame(frame);
             }
 
             function sync() {
