@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");if(/[?&]plate=1(?:&|$)/.test(location.search)){document.documentElement.classList.add("viz-plate","viz-plate-summary");document.write('<link rel="stylesheet" href="../assets/plate.css">');}</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
   <meta charset="UTF-8" />
@@ -1437,10 +1437,49 @@
         document.getElementById(id).addEventListener("change", renderMainCanvas);
       });
 
+      // Home plate. The auto-morph tour is the page's own selectDataset
+      // path, on the same 1.5s interval as Start Auto-Morph Tour.
+      // The plate opens on the dinosaur. Reduced motion stays there.
+      function startSummaryPlate() {
+        let reduce = false;
+        try {
+          reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        } catch (err) {}
+        document.documentElement.setAttribute("data-plate-frame", "settled");
+        if (reduce) return;
+        function shown() {
+          return !document.hidden && window.innerWidth > 2 && window.innerHeight > 2;
+        }
+        function advance() {
+          if (!shown()) return;
+          const list = getActiveDatasets();
+          const next = (currentIdx + 1) % list.length;
+          selectDataset(next, true);
+          if (next === 3) {
+            window.setTimeout(function() {
+              if (currentIdx === 3) document.documentElement.setAttribute("data-plate-frame", "settled");
+            }, ANIM_DURATION + 40);
+          } else {
+            document.documentElement.setAttribute("data-plate-frame", "running");
+          }
+        }
+        function arm() {
+          if (!shown()) {
+            window.setTimeout(arm, 150);
+            return;
+          }
+          autoPlayTimer = setInterval(advance, 1500);
+        }
+        arm();
+      }
+
       // Initialize App
       renderShapeSelectorButtons();
       renderMainCanvas();
       updateStatsPanel();
+      if (document.documentElement.classList.contains("viz-plate")) {
+        startSummaryPlate();
+      }
     })();
   
   </script>

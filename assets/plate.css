@@ -14,6 +14,14 @@ html.viz-plate body {
     background: #ffffff !important;
 }
 
+/* The demo sheet paints a faint grid and a red margin on the page.
+   A plate's empty margin is the white of the other frames. */
+html.viz-plate body.demo-page {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+
 html.viz-plate .demo-topbar,
 html.viz-plate .demo-back,
 html.viz-plate .demo-teach,
@@ -154,4 +162,163 @@ html.viz-plate #stat-r2::before {
 
 html.viz-plate #stat-cor::before {
     content: "r = ";
+}
+
+/* Limitations of summary statistics: the square Datasaurus canvas,
+   centered in the 3:2 frame. The bitmap stays square. Side space is
+   the leftover of that fit. Tabs, the summary table, and the controls
+   stay off the plate. */
+html.viz-plate-summary .app-shell {
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.viz-plate-summary .app-shell > :not(#explorerWorkspace) {
+    display: none !important;
+}
+
+html.viz-plate-summary .workspace {
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.viz-plate-summary .sidebar,
+html.viz-plate-summary .helper-caption {
+    display: none !important;
+}
+
+html.viz-plate-summary .workspace > .demo-card {
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+html.viz-plate-summary .workspace > .demo-card > .card-body {
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.viz-plate-summary .canvas-wrap {
+    width: auto !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+}
+
+html.viz-plate-summary canvas#mainCanvas {
+    display: block !important;
+    width: auto !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: contain !important;
+}
+
+/* Target Analogy: the target and the confidence-interval plot, side by
+   side, filling the frame. The step column, the page header, and the
+   small panel headings stay off the plate. */
+html.viz-plate-target body.demo-page {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    overflow: hidden !important;
+}
+
+html.viz-plate-target .target-shell {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+}
+
+html.viz-plate-target .target-shell > header {
+    display: none !important;
+}
+
+html.viz-plate-target .target-steps,
+html.viz-plate-target .target-fig > .bg-slate-50 {
+    display: none !important;
+}
+
+html.viz-plate-target .target-grid {
+    display: grid !important;
+    flex: 1 1 auto !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.viz-plate-target .target-fig {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-column: auto !important;
+    width: auto !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+}
+
+html.viz-plate-target #svg-container,
+html.viz-plate-target #ci-container {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+}
+
+html.viz-plate-target #svg-container svg,
+html.viz-plate-target #ci-container svg {
+    display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.viz-plate-target .dart,
+    html.viz-plate-target .ci-mean,
+    html.viz-plate-target .dart-halo {
+        transition: none !important;
+    }
 }

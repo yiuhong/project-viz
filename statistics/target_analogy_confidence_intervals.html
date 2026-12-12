@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");if(/[?&]plate=1(?:&|$)/.test(location.search)){document.documentElement.classList.add("viz-plate","viz-plate-target");document.write('<link rel="stylesheet" href="../assets/plate.css">');}</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
     <meta charset="UTF-8">
@@ -435,7 +435,15 @@
         function updateVisualization() {
             const activeSE = getSE();
             const radius = currentMultiplier * activeSE;
-            const t = d3.transition().duration(800).ease(d3.easeCubicOut);
+            // Home plate. Reduced motion holds the finished frame. The
+            // page itself keeps the 800ms entrance.
+            let plateMotion = 800;
+            if (document.documentElement.classList.contains("viz-plate")) {
+                try {
+                    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) plateMotion = 0;
+                } catch (err) {}
+            }
+            const t = d3.transition().duration(plateMotion).ease(d3.easeCubicOut);
 
             // Update Global Scores
             if(currentMode === 3) {
@@ -699,10 +707,61 @@
             updateVisualization();
         });
 
+        // Home plate. Mode 1 is the page's own opening draw: the target
+        // beside the confidence-interval plot. This page does not run a
+        // tour, so the plate does not invent one. A hidden carousel frame
+        // has no size until the slide is shown; draw again when it does.
+        function startTargetPlate() {
+            let reduce = false;
+            try {
+                reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            } catch (err) {}
+            let lastW = -1;
+            let lastH = -1;
+            let lastCiW = -1;
+            let lastCiH = -1;
+            let marked = false;
+            function mark() {
+                if (marked) return;
+                marked = true;
+                document.documentElement.setAttribute("data-plate-frame", reduce ? "settled" : "running");
+                if (!reduce) {
+                    window.setTimeout(function () {
+                        document.documentElement.setAttribute("data-plate-frame", "settled");
+                    }, 860);
+                }
+            }
+            function relayout() {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                const cw = ciContainer.clientWidth;
+                const ch = ciContainer.clientHeight;
+                if (w < 2 || h < 2 || cw < 2 || ch < 2) return false;
+                if (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 2 && Math.abs(cw - lastCiW) < 2 && Math.abs(ch - lastCiH) < 2) return true;
+                lastW = w;
+                lastH = h;
+                lastCiW = cw;
+                lastCiH = ch;
+                window.dispatchEvent(new Event("resize"));
+                mark();
+                return true;
+            }
+            if (window.ResizeObserver) {
+                const observer = new ResizeObserver(function () { relayout(); });
+                observer.observe(container);
+                observer.observe(ciContainer);
+            }
+            relayout();
+            const wait = window.setInterval(function () {
+                if (relayout() && lastW > 2) window.clearInterval(wait);
+            }, 120);
+        }
+
         // --- Initialization ---
         drawBackground();
         generateData();
         setTimeout(() => updateVisualization(), 300);
+        if (document.documentElement.classList.contains("viz-plate")) startTargetPlate();
 
     </script>
 </div>
