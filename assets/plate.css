@@ -164,86 +164,79 @@ html.viz-plate #stat-cor::before {
     content: "r = ";
 }
 
-/* Limitations of summary statistics: the square Datasaurus canvas,
-   centered in the 3:2 frame. The bitmap stays square. Side space is
-   the leftover of that fit. Tabs, the summary table, and the controls
-   stay off the plate. */
-html.viz-plate-summary .app-shell {
+/* Boxplot and Histogram: the page's own chart, box above histogram,
+   filling the 3:2 frame. Header, preset chips, footer, and the back
+   link stay off the plate. */
+html.viz-plate-box,
+html.viz-plate-box body.demo-page {
+    height: 100% !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+html.viz-plate-box body.demo-page {
     display: flex !important;
-    align-items: stretch !important;
-    justify-content: center !important;
+    flex-direction: column !important;
+}
+
+html.viz-plate-box .max-w-4xl {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
     width: 100% !important;
     max-width: none !important;
     height: 100% !important;
+    min-height: 0 !important;
     margin: 0 !important;
-    padding: 0 !important;
 }
 
-html.viz-plate-summary .app-shell > :not(#explorerWorkspace) {
+html.viz-plate-box .demo-back,
+html.viz-plate-box .demo-header,
+html.viz-plate-box .demo-toolbar,
+html.viz-plate-box .demo-footer,
+html.viz-plate-box .max-w-4xl > .mb-4 {
     display: none !important;
 }
 
-html.viz-plate-summary .workspace {
+html.viz-plate-box .demo-card {
     display: flex !important;
-    align-items: stretch !important;
-    justify-content: center !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
     width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
     margin: 0 !important;
-    padding: 0 !important;
-}
-
-html.viz-plate-summary .sidebar,
-html.viz-plate-summary .helper-caption {
-    display: none !important;
-}
-
-html.viz-plate-summary .workspace > .demo-card {
-    display: flex !important;
-    align-items: stretch !important;
-    justify-content: center !important;
-    width: auto !important;
-    max-width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
-    background: transparent !important;
+    background: #ffffff !important;
     box-shadow: none !important;
 }
 
-html.viz-plate-summary .workspace > .demo-card > .card-body {
+html.viz-plate-box .demo-card > .p-6 {
     display: flex !important;
+    flex: 1 1 auto !important;
     align-items: stretch !important;
-    justify-content: center !important;
-    width: auto !important;
-    max-width: 100% !important;
+    justify-content: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
     height: 100% !important;
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
 }
 
-html.viz-plate-summary .canvas-wrap {
-    width: auto !important;
-    max-width: 100% !important;
+html.viz-plate-box #chart-container {
+    flex: 1 1 auto !important;
+    width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
-    margin: 0 !important;
-    aspect-ratio: 1 / 1 !important;
 }
 
-html.viz-plate-summary canvas#mainCanvas {
+html.viz-plate-box #chart-container svg {
     display: block !important;
-    width: auto !important;
+    width: 100% !important;
     height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    aspect-ratio: 1 / 1 !important;
-    object-fit: contain !important;
+    max-width: none !important;
 }
 
 /* Target Analogy: the target and the confidence-interval plot, side by

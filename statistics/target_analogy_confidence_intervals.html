@@ -435,9 +435,9 @@
         function updateVisualization() {
             const activeSE = getSE();
             const radius = currentMultiplier * activeSE;
-            // Home plate. Reduced motion, and the opening many-samples
-            // frame, draw at once. Later mode changes keep the 800ms
-            // entrance. The page itself always keeps that entrance.
+            // Home plate. Reduced motion, and the first touch, draw at once.
+            // Later touches keep the 800ms move. The page itself always
+            // keeps that entrance.
             let plateMotion = 800;
             if (document.documentElement.classList.contains("viz-plate")) {
                 let reduceMotion = false;
@@ -710,16 +710,13 @@
             updateVisualization();
         });
 
-        // Home plate. One pass fits the carousel's 6.8s on this slide.
-        // The opening many-samples view is drawn as soon as the frame has
-        // a size, and it holds for 1.0s. A hit holds for 1.5s, then a miss
-        // for 1.5s, through setMode(2) and handleDartClick. The long run
-        // then stays until the slide is hidden, about 2.8s before the
-        // carousel moves on. The 800ms move is the page's own transition.
-        // Each time the slide is shown again, the pass starts over at
-        // mode 1. Reduced motion holds mode 3.
-        const PLATE_HOLD_SAMPLES = 1000;
-        const PLATE_HOLD_SHOT = 1500;
+        // Home plate. Stays in mode 2, One shot. Five touches, 1.3s each,
+        // through setMode(2) and handleDartClick: hit, miss, hit, miss, hit.
+        // The moving ring is the touch. The pass starts as soon as the frame
+        // has a size and finishes inside the carousel's 6.8s. Showing the
+        // slide again starts the touches over. Reduced motion holds the
+        // first selected point.
+        const PLATE_HOLD_TOUCH = 1300;
         let plateInstant = false;
 
         function startTargetPlate() {
@@ -762,65 +759,67 @@
                 document.documentElement.setAttribute("data-plate-beat", name);
             }
 
-            // The nearest hit, and the farthest miss when this sample has one.
-            function platePair() {
+            function spread(list, count) {
+                const ids = [];
+                if (!list.length || count < 1) return ids;
+                for (let i = 0; i < count; i++) {
+                    const idx = Math.round(i * (list.length - 1) / Math.max(1, count - 1));
+                    const id = list[idx].id;
+                    if (ids.indexOf(id) === -1) ids.push(id);
+                }
+                return ids;
+            }
+
+            // Hit, miss, hit, miss, hit. Spread through this sample.
+            function plateTouches() {
                 const radius = currentMultiplier * getSE();
-                let hit = null;
-                let miss = null;
+                const hits = [];
+                const misses = [];
                 darts.forEach(function (d) {
-                    if (d.dist <= radius) {
-                        if (!hit || d.dist < hit.dist) hit = d;
-                    } else if (!miss || d.dist > miss.dist) {
-                        miss = d;
-                    }
+                    if (d.dist <= radius) hits.push(d);
+                    else misses.push(d);
                 });
-                return { hit: hit && hit.id, miss: miss && miss.id };
+                hits.sort(function (a, b) { return a.dist - b.dist; });
+                misses.sort(function (a, b) { return b.dist - a.dist; });
+                const hitIds = spread(hits, 3);
+                const missIds = spread(misses, 2);
+                const seq = [];
+                while (seq.length < 5 && (hitIds.length || missIds.length)) {
+                    if (hitIds.length) seq.push(hitIds.shift());
+                    if (seq.length < 5 && missIds.length) seq.push(missIds.shift());
+                }
+                return seq;
+            }
+
+            function touchName(id, index) {
+                const radius = currentMultiplier * getSE();
+                const dart = darts[id];
+                const kind = dart && dart.dist <= radius ? "hit" : "miss";
+                return "touch-" + index + "-" + kind;
             }
 
             function beginPass() {
                 pass += 1;
                 const id = pass;
                 plateInstant = true;
+                currentMode = 2;
                 relayout();
-                setMode(1);
+                const picks = plateTouches();
+                setMode(2);
+                if (picks.length) handleDartClick(null, picks[0]);
                 plateInstant = false;
-                plateBeat("samples");
-                if (reduce) {
-                    plateInstant = true;
-                    setMode(3);
-                    plateInstant = false;
-                    plateBeat("long-run");
-                    plateFrame("settled");
-                    return;
-                }
-                plateFrame("running");
-                const pair = platePair();
-                const longAt = PLATE_HOLD_SAMPLES + PLATE_HOLD_SHOT + (pair.miss == null ? 0 : PLATE_HOLD_SHOT);
-                window.setTimeout(function () {
-                    if (id !== pass || !shown()) return;
-                    setMode(2);
-                    if (pair.hit != null) handleDartClick(null, pair.hit);
-                    plateBeat("shot-hit");
-                    plateFrame("running");
-                }, PLATE_HOLD_SAMPLES);
-                if (pair.miss != null) {
+                plateBeat(picks.length ? touchName(picks[0], 0) : "touch-0");
+                plateFrame(reduce ? "settled" : "running");
+                if (reduce) return;
+                picks.forEach(function (dartId, index) {
+                    if (index === 0) return;
                     window.setTimeout(function () {
                         if (id !== pass || !shown()) return;
-                        handleDartClick(null, pair.miss);
-                        plateBeat("shot-miss");
+                        handleDartClick(null, dartId);
+                        plateBeat(touchName(dartId, index));
                         plateFrame("running");
-                    }, PLATE_HOLD_SAMPLES + PLATE_HOLD_SHOT);
-                }
-                window.setTimeout(function () {
-                    if (id !== pass || !shown()) return;
-                    setMode(3);
-                    plateBeat("long-run");
-                    plateFrame("running");
-                    window.setTimeout(function () {
-                        if (id !== pass || currentMode !== 3) return;
-                        plateFrame("settled");
-                    }, 860);
-                }, longAt);
+                    }, index * PLATE_HOLD_TOUCH);
+                });
             }
 
             function sync() {
