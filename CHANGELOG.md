@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The home page carousel adds Boxplot and Histogram and Target Analogy of Confidence Intervals after Variance Explained, Covariance and Correlation, and Central Limit Theorem (CLT). Each new plate is that catalog demo opened with `?embed=1&plate=1`. The boxplot plate fills the frame with the box above the histogram and steps through that page’s three presets. The target plate stays on one shot and selects several darts in turn. With reduced motion each holds one finished frame. Limitations of summary statistics stays in the catalog. The citation version is unchanged.
+
 - Regression Without Raw Data: Power and Pitfalls (`statistics/regression-without-raw-data.html`) is in the catalog under Correlation and regression, after Partitioning Variation and Why n − 1 Cancels Out. The opening summaries are the same three students. The line and the 95% band are drawn from those summaries, and three datasets that share the line can be revealed. The citation version is unchanged.
 
 - Partitioning Variation and Why n − 1 Cancels Out (`statistics/matrix-partitioning-variation.html`) is in the catalog under Correlation and regression, after Linear Regression in Matrix Form. The same three students show total variation splitting into explained variation and error, and n − 1 cancelling in the slope and in R². The citation version is unchanged.

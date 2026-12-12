@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");if(/[?&]plate=1(?:&|$)/.test(location.search)){document.documentElement.classList.add("viz-plate","viz-plate-box");document.write('<link rel="stylesheet" href="../assets/plate.css">');}</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
     <meta charset="UTF-8">
@@ -418,6 +418,69 @@
             params = { min: 10, q1: 45, med: 65, q3: 75, max: 90 };
             updateVisuals();
         });
+
+        // Home plate. Steps through the three preset buttons, the same
+        // clicks as using the page. Normal holds for 2.2s, then Positively
+        // Skewed for 2.2s, then Negatively Skewed until the slide is hidden.
+        // That pass fits the carousel's 6.8s. Showing the slide again starts
+        // over on Normal. Reduced motion holds Normal.
+        function startBoxPlate() {
+            let reduce = false;
+            try {
+                reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            } catch (err) {}
+            let wasShown = false;
+            let pass = 0;
+            const hold = 2200;
+
+            function shown() {
+                return !document.hidden && window.innerWidth > 2 && window.innerHeight > 2;
+            }
+
+            function plateFrame(name) {
+                document.documentElement.setAttribute("data-plate-frame", name);
+            }
+
+            function plateBeat(name) {
+                document.documentElement.setAttribute("data-plate-beat", name);
+            }
+
+            function preset(id, beat) {
+                document.getElementById(id).click();
+                plateBeat(beat);
+            }
+
+            function beginPass() {
+                pass += 1;
+                const id = pass;
+                preset("btn-normal", "normal");
+                plateFrame(reduce ? "settled" : "running");
+                if (reduce) return;
+                window.setTimeout(function () {
+                    if (id !== pass || !shown()) return;
+                    preset("btn-positive", "positive");
+                }, hold);
+                window.setTimeout(function () {
+                    if (id !== pass || !shown()) return;
+                    preset("btn-negative", "negative");
+                    plateFrame("settled");
+                }, hold * 2);
+            }
+
+            function sync() {
+                const now = shown();
+                if (now === wasShown) return;
+                wasShown = now;
+                if (now) beginPass();
+                else pass += 1;
+            }
+
+            document.addEventListener("visibilitychange", sync);
+            sync();
+            window.setInterval(sync, 50);
+        }
+
+        if (document.documentElement.classList.contains("viz-plate")) startBoxPlate();
 
     </script>
 <script src="../assets/site-meta.js"></script>
