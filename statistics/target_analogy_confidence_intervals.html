@@ -435,8 +435,8 @@
         function updateVisualization() {
             const activeSE = getSE();
             const radius = currentMultiplier * activeSE;
-            // Home plate. Reduced motion holds the finished frame. The
-            // page itself keeps the 800ms entrance.
+            // Home plate. Reduced motion draws the finished frame at once.
+            // The page itself keeps the 800ms entrance.
             let plateMotion = 800;
             if (document.documentElement.classList.contains("viz-plate")) {
                 try {
@@ -707,10 +707,17 @@
             updateVisualization();
         });
 
-        // Home plate. Mode 1 is the page's own opening draw: the target
-        // beside the confidence-interval plot. This page does not run a
-        // tour, so the plate does not invent one. A hidden carousel frame
-        // has no size until the slide is shown; draw again when it does.
+        // Home plate. The same path as using the page: mode 1, then mode 2
+        // with setMode and handleDartClick, then mode 3, then mode 1 again.
+        // Holds: 1.4s on the many samples, 1.6s on each selected shot, 2.2s
+        // on the long run. The 800ms move is the page's own transition.
+        // A full pass with a hit, a miss, and another hit is about 8.4s.
+        // Reduced motion holds mode 3, the long run. A hidden carousel
+        // frame has no size until the slide is shown.
+        const PLATE_HOLD_SAMPLES = 1400;
+        const PLATE_HOLD_SHOT = 1600;
+        const PLATE_HOLD_LONG = 2200;
+
         function startTargetPlate() {
             let reduce = false;
             try {
@@ -720,17 +727,13 @@
             let lastH = -1;
             let lastCiW = -1;
             let lastCiH = -1;
-            let marked = false;
-            function mark() {
-                if (marked) return;
-                marked = true;
-                document.documentElement.setAttribute("data-plate-frame", reduce ? "settled" : "running");
-                if (!reduce) {
-                    window.setTimeout(function () {
-                        document.documentElement.setAttribute("data-plate-frame", "settled");
-                    }, 860);
-                }
+            let started = false;
+
+            function shown() {
+                return !document.hidden && container.clientWidth > 2 && container.clientHeight > 2
+                    && ciContainer.clientWidth > 2 && ciContainer.clientHeight > 2;
             }
+
             function relayout() {
                 const w = container.clientWidth;
                 const h = container.clientHeight;
@@ -743,24 +746,136 @@
                 lastCiW = cw;
                 lastCiH = ch;
                 window.dispatchEvent(new Event("resize"));
-                mark();
                 return true;
             }
+
+            function plateFrame(name) {
+                document.documentElement.setAttribute("data-plate-frame", name);
+            }
+
+            function plateBeat(name) {
+                document.documentElement.setAttribute("data-plate-beat", name);
+            }
+
+            // A near hit, a far miss when this sample has one, then another hit.
+            function plateShots() {
+                const radius = currentMultiplier * getSE();
+                const hits = [];
+                const misses = [];
+                darts.forEach(function (d) {
+                    if (d.dist <= radius) hits.push(d);
+                    else misses.push(d);
+                });
+                hits.sort(function (a, b) { return a.dist - b.dist; });
+                misses.sort(function (a, b) { return b.dist - a.dist; });
+                const ids = [];
+                if (hits.length) ids.push(hits[0].id);
+                if (misses.length) ids.push(misses[0].id);
+                const other = hits.find(function (d) { return ids.indexOf(d.id) === -1; });
+                if (other) ids.push(other.id);
+                return ids;
+            }
+
+            function shotBeat(id) {
+                const radius = currentMultiplier * getSE();
+                const dart = darts[id];
+                plateBeat(dart && dart.dist <= radius ? "shot-hit" : "shot-miss");
+            }
+
+            function runLoop() {
+                let steps = null;
+                let index = 0;
+                function advance() {
+                    if (!shown()) {
+                        window.setTimeout(advance, 150);
+                        return;
+                    }
+                    if (!steps || index >= steps.length) {
+                        const ids = plateShots();
+                        steps = [{
+                            hold: PLATE_HOLD_SAMPLES,
+                            run: function () {
+                                setMode(1);
+                                plateBeat("samples");
+                                plateFrame("running");
+                            }
+                        }, {
+                            hold: PLATE_HOLD_SHOT,
+                            run: function () {
+                                setMode(2);
+                                if (ids.length) {
+                                    handleDartClick(null, ids[0]);
+                                    shotBeat(ids[0]);
+                                }
+                                plateFrame("running");
+                            }
+                        }];
+                        ids.slice(1).forEach(function (id) {
+                            steps.push({
+                                hold: PLATE_HOLD_SHOT,
+                                run: function () {
+                                    handleDartClick(null, id);
+                                    shotBeat(id);
+                                    plateFrame("running");
+                                }
+                            });
+                        });
+                        steps.push({
+                            hold: PLATE_HOLD_LONG,
+                            run: function () {
+                                setMode(3);
+                                plateBeat("long-run");
+                                plateFrame("running");
+                                window.setTimeout(function () {
+                                    if (currentMode === 3) plateFrame("settled");
+                                }, 860);
+                            }
+                        });
+                        index = 0;
+                    }
+                    const step = steps[index];
+                    index += 1;
+                    step.run();
+                    window.setTimeout(advance, step.hold);
+                }
+                advance();
+            }
+
+            function begin() {
+                if (started || !shown()) return;
+                relayout();
+                if (!shown()) return;
+                started = true;
+                if (reduce) {
+                    setMode(3);
+                    plateBeat("long-run");
+                    plateFrame("settled");
+                    return;
+                }
+                runLoop();
+            }
+
             if (window.ResizeObserver) {
                 const observer = new ResizeObserver(function () { relayout(); });
                 observer.observe(container);
                 observer.observe(ciContainer);
             }
-            relayout();
+            begin();
             const wait = window.setInterval(function () {
-                if (relayout() && lastW > 2) window.clearInterval(wait);
+                begin();
+                if (started) window.clearInterval(wait);
             }, 120);
         }
 
         // --- Initialization ---
         drawBackground();
         generateData();
-        setTimeout(() => updateVisualization(), 300);
+        setTimeout(function () {
+            if (document.documentElement.classList.contains("viz-plate")) {
+                if (container.clientWidth < 2 || container.clientHeight < 2 || ciContainer.clientWidth < 2 || ciContainer.clientHeight < 2) return;
+            }
+            updateVisualization();
+        }, 300);
         if (document.documentElement.classList.contains("viz-plate")) startTargetPlate();
 
     </script>

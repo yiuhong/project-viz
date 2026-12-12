@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The home page carousel adds Limitations of summary statistics and Target Analogy of Confidence Intervals after Variance Explained, Covariance and Correlation, and Central Limit Theorem (CLT). Each new plate is that catalog demo opened with `?embed=1&plate=1`. The Datasaurus plate shows the square plot and runs that page’s auto-morph tour; with reduced motion it holds the dinosaur. The target plate shows that page’s target and confidence-interval plot side by side, and does not add an animation of its own. The citation version is unchanged.
+- The home page carousel adds Limitations of summary statistics and Target Analogy of Confidence Intervals after Variance Explained, Covariance and Correlation, and Central Limit Theorem (CLT). Each new plate is that catalog demo opened with `?embed=1&plate=1`. The Datasaurus plate shows the square plot and runs that page’s auto-morph tour; with reduced motion it holds the dinosaur. The target plate shows that page’s target and confidence-interval plot side by side, and plays that page’s own interaction: many samples, then a selected shot, then the long run. With reduced motion it holds the long run. The citation version is unchanged.
 
 - Regression Without Raw Data: Power and Pitfalls (`statistics/regression-without-raw-data.html`) is in the catalog under Correlation and regression, after Partitioning Variation and Why n − 1 Cancels Out. The opening summaries are the same three students. The line and the 95% band are drawn from those summaries, and three datasets that share the line can be revealed. The citation version is unchanged.
 
