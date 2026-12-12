@@ -435,13 +435,16 @@
         function updateVisualization() {
             const activeSE = getSE();
             const radius = currentMultiplier * activeSE;
-            // Home plate. Reduced motion draws the finished frame at once.
-            // The page itself keeps the 800ms entrance.
+            // Home plate. Reduced motion, and the opening many-samples
+            // frame, draw at once. Later mode changes keep the 800ms
+            // entrance. The page itself always keeps that entrance.
             let plateMotion = 800;
             if (document.documentElement.classList.contains("viz-plate")) {
+                let reduceMotion = false;
                 try {
-                    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) plateMotion = 0;
+                    reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
                 } catch (err) {}
+                if (reduceMotion || plateInstant) plateMotion = 0;
             }
             const t = d3.transition().duration(plateMotion).ease(d3.easeCubicOut);
 
@@ -707,16 +710,17 @@
             updateVisualization();
         });
 
-        // Home plate. The same path as using the page: mode 1, then mode 2
-        // with setMode and handleDartClick, then mode 3, then mode 1 again.
-        // Holds: 1.4s on the many samples, 1.6s on each selected shot, 2.2s
-        // on the long run. The 800ms move is the page's own transition.
-        // A full pass with a hit, a miss, and another hit is about 8.4s.
-        // Reduced motion holds mode 3, the long run. A hidden carousel
-        // frame has no size until the slide is shown.
-        const PLATE_HOLD_SAMPLES = 1400;
-        const PLATE_HOLD_SHOT = 1600;
-        const PLATE_HOLD_LONG = 2200;
+        // Home plate. One pass fits the carousel's 6.8s on this slide.
+        // The opening many-samples view is drawn as soon as the frame has
+        // a size, and it holds for 1.0s. A hit holds for 1.5s, then a miss
+        // for 1.5s, through setMode(2) and handleDartClick. The long run
+        // then stays until the slide is hidden, about 2.8s before the
+        // carousel moves on. The 800ms move is the page's own transition.
+        // Each time the slide is shown again, the pass starts over at
+        // mode 1. Reduced motion holds mode 3.
+        const PLATE_HOLD_SAMPLES = 1000;
+        const PLATE_HOLD_SHOT = 1500;
+        let plateInstant = false;
 
         function startTargetPlate() {
             let reduce = false;
@@ -727,7 +731,8 @@
             let lastH = -1;
             let lastCiW = -1;
             let lastCiH = -1;
-            let started = false;
+            let wasShown = false;
+            let pass = 0;
 
             function shown() {
                 return !document.hidden && container.clientWidth > 2 && container.clientHeight > 2
@@ -757,126 +762,101 @@
                 document.documentElement.setAttribute("data-plate-beat", name);
             }
 
-            // A near hit, a far miss when this sample has one, then another hit.
-            function plateShots() {
+            // The nearest hit, and the farthest miss when this sample has one.
+            function platePair() {
                 const radius = currentMultiplier * getSE();
-                const hits = [];
-                const misses = [];
+                let hit = null;
+                let miss = null;
                 darts.forEach(function (d) {
-                    if (d.dist <= radius) hits.push(d);
-                    else misses.push(d);
+                    if (d.dist <= radius) {
+                        if (!hit || d.dist < hit.dist) hit = d;
+                    } else if (!miss || d.dist > miss.dist) {
+                        miss = d;
+                    }
                 });
-                hits.sort(function (a, b) { return a.dist - b.dist; });
-                misses.sort(function (a, b) { return b.dist - a.dist; });
-                const ids = [];
-                if (hits.length) ids.push(hits[0].id);
-                if (misses.length) ids.push(misses[0].id);
-                const other = hits.find(function (d) { return ids.indexOf(d.id) === -1; });
-                if (other) ids.push(other.id);
-                return ids;
+                return { hit: hit && hit.id, miss: miss && miss.id };
             }
 
-            function shotBeat(id) {
-                const radius = currentMultiplier * getSE();
-                const dart = darts[id];
-                plateBeat(dart && dart.dist <= radius ? "shot-hit" : "shot-miss");
-            }
-
-            function runLoop() {
-                let steps = null;
-                let index = 0;
-                function advance() {
-                    if (!shown()) {
-                        window.setTimeout(advance, 150);
-                        return;
-                    }
-                    if (!steps || index >= steps.length) {
-                        const ids = plateShots();
-                        steps = [{
-                            hold: PLATE_HOLD_SAMPLES,
-                            run: function () {
-                                setMode(1);
-                                plateBeat("samples");
-                                plateFrame("running");
-                            }
-                        }, {
-                            hold: PLATE_HOLD_SHOT,
-                            run: function () {
-                                setMode(2);
-                                if (ids.length) {
-                                    handleDartClick(null, ids[0]);
-                                    shotBeat(ids[0]);
-                                }
-                                plateFrame("running");
-                            }
-                        }];
-                        ids.slice(1).forEach(function (id) {
-                            steps.push({
-                                hold: PLATE_HOLD_SHOT,
-                                run: function () {
-                                    handleDartClick(null, id);
-                                    shotBeat(id);
-                                    plateFrame("running");
-                                }
-                            });
-                        });
-                        steps.push({
-                            hold: PLATE_HOLD_LONG,
-                            run: function () {
-                                setMode(3);
-                                plateBeat("long-run");
-                                plateFrame("running");
-                                window.setTimeout(function () {
-                                    if (currentMode === 3) plateFrame("settled");
-                                }, 860);
-                            }
-                        });
-                        index = 0;
-                    }
-                    const step = steps[index];
-                    index += 1;
-                    step.run();
-                    window.setTimeout(advance, step.hold);
-                }
-                advance();
-            }
-
-            function begin() {
-                if (started || !shown()) return;
+            function beginPass() {
+                pass += 1;
+                const id = pass;
+                plateInstant = true;
                 relayout();
-                if (!shown()) return;
-                started = true;
+                setMode(1);
+                plateInstant = false;
+                plateBeat("samples");
                 if (reduce) {
+                    plateInstant = true;
                     setMode(3);
+                    plateInstant = false;
                     plateBeat("long-run");
                     plateFrame("settled");
                     return;
                 }
-                runLoop();
+                plateFrame("running");
+                const pair = platePair();
+                const longAt = PLATE_HOLD_SAMPLES + PLATE_HOLD_SHOT + (pair.miss == null ? 0 : PLATE_HOLD_SHOT);
+                window.setTimeout(function () {
+                    if (id !== pass || !shown()) return;
+                    setMode(2);
+                    if (pair.hit != null) handleDartClick(null, pair.hit);
+                    plateBeat("shot-hit");
+                    plateFrame("running");
+                }, PLATE_HOLD_SAMPLES);
+                if (pair.miss != null) {
+                    window.setTimeout(function () {
+                        if (id !== pass || !shown()) return;
+                        handleDartClick(null, pair.miss);
+                        plateBeat("shot-miss");
+                        plateFrame("running");
+                    }, PLATE_HOLD_SAMPLES + PLATE_HOLD_SHOT);
+                }
+                window.setTimeout(function () {
+                    if (id !== pass || !shown()) return;
+                    setMode(3);
+                    plateBeat("long-run");
+                    plateFrame("running");
+                    window.setTimeout(function () {
+                        if (id !== pass || currentMode !== 3) return;
+                        plateFrame("settled");
+                    }, 860);
+                }, longAt);
+            }
+
+            function sync() {
+                const now = shown();
+                if (now === wasShown) {
+                    if (now) relayout();
+                    return;
+                }
+                wasShown = now;
+                if (now) beginPass();
+                else pass += 1;
             }
 
             if (window.ResizeObserver) {
-                const observer = new ResizeObserver(function () { relayout(); });
+                const observer = new ResizeObserver(function () { sync(); });
                 observer.observe(container);
                 observer.observe(ciContainer);
             }
-            begin();
-            const wait = window.setInterval(function () {
-                begin();
-                if (started) window.clearInterval(wait);
-            }, 120);
+            document.addEventListener("visibilitychange", sync);
+            sync();
+            window.setInterval(sync, 50);
         }
 
         // --- Initialization ---
-        drawBackground();
+        // A hidden plate frame has no size yet. Drawing here would leave
+        // the bullseye and an empty interval plot until the slide is shown.
+        const plateOnLoad = document.documentElement.classList.contains("viz-plate");
+        const plateHasSize = container.clientWidth > 2 && container.clientHeight > 2
+            && ciContainer.clientWidth > 2 && ciContainer.clientHeight > 2;
+        if (!plateOnLoad || plateHasSize) drawBackground();
         generateData();
         setTimeout(function () {
-            if (document.documentElement.classList.contains("viz-plate")) {
-                if (container.clientWidth < 2 || container.clientHeight < 2 || ciContainer.clientWidth < 2 || ciContainer.clientHeight < 2) return;
-            }
+            if (document.documentElement.classList.contains("viz-plate")) return;
             updateVisualization();
         }, 300);
-        if (document.documentElement.classList.contains("viz-plate")) startTargetPlate();
+        if (plateOnLoad) startTargetPlate();
 
     </script>
 </div>
