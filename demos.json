@@ -571,8 +571,8 @@
             {
               "href": "statistics/logistic-regression.html",
               "title": "Logistic Regression",
-              "description": "Eight glass jars dropped from four heights. Logistic regression describes the chance of cracking with odds, log-odds, an S-curve, and an odds ratio for a taller drop.",
-              "keywords": "logistic regression binomial odds log-odds odds ratio S-curve jar drop height cracked glass",
+              "description": "Eight basketball shots from four distances to the hoop. Logistic regression describes the chance of making the shot with odds, log-odds, an S-curve, and an odds ratio for a longer shot.",
+              "keywords": "logistic regression binomial odds log-odds odds ratio S-curve basketball shot distance hoop made missed",
               "tags": [
                 "Explorer"
               ]
