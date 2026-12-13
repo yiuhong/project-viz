@@ -60,11 +60,20 @@
         .key-fit { border-radius: 50%; background: var(--viz-explained); }
         .key-fit-odds { border-radius: 50%; background: var(--viz-group-b); }
         .plot-card { min-width: 0; display: flex; flex-direction: column; }
-        .plot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 8px; }
-        .plot-card figcaption { margin: 0; font-weight: bold; font-size: 0.95rem; }
+        .stage-slot, .formula-slot { display: grid; }
+        .stage-slot > .stage-note,
+        .formula-slot > .formula {
+            grid-area: 1 / 1;
+            visibility: hidden;
+        }
+        .stage-slot > .stage-note.is-on,
+        .formula-slot > .formula.is-on { visibility: visible; }
+        .plot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 8px; min-height: 44px; }
+        .plot-card figcaption { margin: 0; font-weight: bold; font-size: 0.95rem; line-height: 1.3; min-height: 1.3em; }
         .plot-head .demo-chip-group { margin: 0; flex: 0 1 auto; }
         .plot-head .demo-chip { flex: 0 0 auto; }
         .plot-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
+        .legend { min-height: 1.5em; align-content: flex-start; }
         .readout { display: flex; flex-direction: column; gap: 12px; }
         .fit-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
         .fit-table th, .fit-table td { text-align: left; padding: 7px 12px 7px 0; }
@@ -72,12 +81,13 @@
         .fit-table td { border-top: 1px solid #000000; font-size: 0.95rem; }
         .fit-table .is-focus { background: #e6e6e6; }
         .fit-table td.is-hot { font-weight: bold; box-shadow: inset 4px 0 0 #000000; }
-        .ratio-line { margin: 0; font-size: 0.95rem; line-height: 1.4; }
-        .ratio-line.is-focus { box-shadow: inset 4px 0 0 #000000; background: #e6e6e6; padding: 4px 8px; }
+        .ratio-line { margin: 0; padding: 4px 8px; font-size: 0.95rem; line-height: 1.4; }
+        .ratio-line.is-focus { box-shadow: inset 4px 0 0 #000000; background: #e6e6e6; }
         .formula { font-variant-numeric: tabular-nums; }
+        .step-bar { display: flex; flex-direction: column; gap: 8px; }
         .nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .nav-row .demo-btn.is-reserved { visibility: hidden; pointer-events: none; }
         .step-count { margin: 0; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
-        #btn-back[hidden], #btn-next[hidden] { display: none !important; }
         @media (hover: none), (pointer: coarse) {
             #btn-back:hover, #btn-next:hover {
                 background: #ffffff !important;
@@ -86,6 +96,8 @@
         }
         @media (max-width: 640px) {
             .jar-row { gap: 14px 12px; }
+            .plot-head { min-height: 84px; }
+            .legend { min-height: 3.2em; }
             .fit-table thead {
                 position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
                 overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
@@ -114,7 +126,7 @@
                 <p class="note" data-teach="detail"><a href="probit-regression.html">Probit Regression</a> fits a pass or a fail with the standard normal curve.</p>
             </header>
 
-            <p class="stage-note" id="stage-note" data-teach="detail" aria-live="polite"></p>
+            <div class="stage-slot" id="stage-slot" data-teach="detail" aria-live="polite"></div>
 
             <figure class="demo-card jar-card" data-teach="essential" aria-labelledby="jar-title">
                 <figcaption id="jar-title" class="height-label">Eight jars, two at each height</figcaption>
@@ -124,6 +136,22 @@
                     <li><i class="key key-crack"></i> Cracked</li>
                 </ul>
             </figure>
+
+            <section class="demo-card readout" data-teach="essential" aria-label="Fitted values">
+                <table class="fit-table">
+                    <thead>
+                        <tr>
+                            <th>Drop height</th>
+                            <th data-col="cracked">Jars cracked</th>
+                            <th data-col="p">Probability</th>
+                            <th data-col="odds">Odds</th>
+                            <th data-col="logit">Log-odds</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fit-body"></tbody>
+                </table>
+                <p class="ratio-line" id="ratio-line">Each extra 10 cm multiplies the odds of cracking by about × 3.2.</p>
+            </section>
 
             <figure class="demo-card plot-card" data-teach="essential">
                 <div class="plot-head">
@@ -141,27 +169,14 @@
                 <ul class="legend" id="plot-legend"></ul>
             </figure>
 
-            <section class="demo-card readout" data-teach="essential" aria-label="Fitted values">
-                <table class="fit-table">
-                    <thead>
-                        <tr>
-                            <th>Drop height</th>
-                            <th data-col="cracked">Jars cracked</th>
-                            <th data-col="p">Probability</th>
-                            <th data-col="odds">Odds</th>
-                            <th data-col="logit">Log-odds</th>
-                        </tr>
-                    </thead>
-                    <tbody id="fit-body"></tbody>
-                </table>
-                <p class="ratio-line" id="ratio-line">Each extra 10 cm multiplies the odds of cracking by about × 3.2.</p>
-                <p class="formula" id="formula"></p>
+            <div class="step-bar" data-teach="essential">
+                <div class="formula-slot" id="formula-slot"></div>
                 <div class="nav-row">
-                    <button type="button" class="demo-btn" id="btn-back" hidden>Back step</button>
+                    <button type="button" class="demo-btn is-reserved" id="btn-back" aria-hidden="true">Back step</button>
                     <button type="button" class="demo-btn" id="btn-next">Next step</button>
                     <p class="step-count" id="step-count"></p>
                 </div>
-            </section>
+            </div>
         </div>
     </div>
     <script src="../assets/site-meta.js"></script>
@@ -535,25 +550,29 @@
                 fitBody.appendChild(tr);
             });
 
-            var stageNote = document.getElementById("stage-note");
-            var formula = document.getElementById("formula");
+            var stageSlot = document.getElementById("stage-slot");
+            var formulaSlot = document.getElementById("formula-slot");
+            NOTES.forEach(function (text, i) {
+                var p = document.createElement("p");
+                p.className = "stage-note" + (i === 0 ? " is-on" : "");
+                p.textContent = text;
+                stageSlot.appendChild(p);
+            });
+            FORMULAS.forEach(function (spec, i) {
+                var p = document.createElement("p");
+                p.className = "formula" + (i === 0 ? " is-on" : "");
+                if (typeof spec === "string") p.textContent = spec;
+                else if (window.katex) katex.render(spec.tex, p, { throwOnError: false });
+                else p.textContent = spec.tex;
+                formulaSlot.appendChild(p);
+            });
+            var stageNotes = stageSlot.querySelectorAll(".stage-note");
+            var formulaNotes = formulaSlot.querySelectorAll(".formula");
             var stepCount = document.getElementById("step-count");
             var btnBack = document.getElementById("btn-back");
             var btnNext = document.getElementById("btn-next");
             var ratioLine = document.getElementById("ratio-line");
             var state = { step: 0, view: "prob" };
-
-            function setFormula(spec) {
-                if (typeof spec === "string") {
-                    formula.removeAttribute("data-tex");
-                    formula.textContent = spec;
-                    return;
-                }
-                if (formula.getAttribute("data-tex") === spec.tex) return;
-                formula.setAttribute("data-tex", spec.tex);
-                if (window.katex) katex.render(spec.tex, formula, { throwOnError: false });
-                else formula.textContent = spec.tex;
-            }
             function syncViews() {
                 Object.keys(viewButtons).forEach(function (key) {
                     var on = key === state.view;
@@ -580,11 +599,13 @@
                 n = Math.max(0, Math.min(4, n));
                 state.step = n;
                 state.view = STEP_VIEW[n];
-                stageNote.textContent = NOTES[n];
-                setFormula(FORMULAS[n]);
+                stageNotes.forEach(function (p, i) { p.classList.toggle("is-on", i === n); });
+                formulaNotes.forEach(function (p, i) { p.classList.toggle("is-on", i === n); });
                 stepCount.textContent = "Step " + (n + 1) + " of 5";
-                btnBack.hidden = n === 0;
-                btnNext.hidden = n === 4;
+                btnBack.classList.toggle("is-reserved", n === 0);
+                btnNext.classList.toggle("is-reserved", n === 4);
+                btnBack.setAttribute("aria-hidden", n === 0 ? "true" : "false");
+                btnNext.setAttribute("aria-hidden", n === 4 ? "true" : "false");
                 btnBack.classList.remove("is-active", "demo-btn-primary");
                 btnNext.classList.remove("is-active", "demo-btn-primary");
                 btnBack.removeAttribute("aria-pressed");
