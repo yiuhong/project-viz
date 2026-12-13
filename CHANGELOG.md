@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Logistic Regression (`statistics/logistic-regression.html`) is in the catalog under Correlation and regression, after Multiple Regression. Four steps take four students from a straight line that leaves 0 to 1, through the logistic curve and the likelihood, to the fit that minimises the negative log-likelihood. Probit Regression links to this page. The citation version is unchanged.
+- Logistic Regression (`statistics/logistic-regression.html`) is in the catalog under Correlation and regression, after Multiple Regression. Eight jars are dropped from four heights. Five steps follow which jars cracked, the odds at 45 cm and 60 cm, the log-odds line, the S-curve, and the odds ratio for another 10 cm. The citation version is unchanged.
 
 - The home page carousel adds Boxplot and Histogram and Target Analogy of Confidence Intervals after Variance Explained, Covariance and Correlation, and Central Limit Theorem (CLT). Each new plate is that catalog demo opened with `?embed=1&plate=1`. The boxplot plate fills the frame with the box above the histogram and steps through that page’s three presets. The target plate stays on one shot and selects several darts in turn. With reduced motion each holds one finished frame. Limitations of summary statistics stays in the catalog. The citation version is unchanged.
 

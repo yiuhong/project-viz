@@ -571,8 +571,8 @@
             {
               "href": "statistics/logistic-regression.html",
               "title": "Logistic Regression",
-              "description": "Four students, study hours, and pass or fail. A straight line can leave 0 to 1. Logistic regression turns that score into a probability, reads it as log-odds, and fits the curve by maximum likelihood.",
-              "keywords": "logistic regression binary outcome log-odds odds ratio sigmoid likelihood maximum likelihood negative log-likelihood study hours pass fail",
+              "description": "Eight glass jars dropped from four heights. Logistic regression describes the chance of cracking with odds, log-odds, an S-curve, and an odds ratio for a taller drop.",
+              "keywords": "logistic regression binomial odds log-odds odds ratio S-curve jar drop height cracked glass",
               "tags": [
                 "Explorer"
               ]
