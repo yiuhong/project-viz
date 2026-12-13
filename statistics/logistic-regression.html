@@ -45,7 +45,7 @@
         .height-label, .count-label { margin: 0; }
         .height-label { font-weight: bold; font-size: 0.98rem; }
         .count-label { font-size: 0.85rem; }
-        .hoop-svg { display: block; width: 72px; height: 30px; }
+        .hoop-svg { display: block; width: 68px; height: 56px; }
         .shot-svg { display: block; width: 44px; height: 44px; }
         .shot-svg.is-legend { width: 18px; height: 18px; }
         .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 0.82rem; }
@@ -333,15 +333,33 @@
                 var label = document.createElement("p");
                 label.className = "height-label";
                 label.textContent = distLabel(row.m);
-                var hoop = svgEl("svg", { viewBox: "0 0 88 36", class: "hoop-svg", role: "img" });
+                var hoop = svgEl("svg", { viewBox: "0 0 68 56", class: "hoop-svg", role: "img" });
                 hoop.setAttribute("aria-hidden", "true");
                 hoop.appendChild(svgEl("rect", {
-                    x: "30", y: "2", width: "28", height: "16",
+                    x: "16", y: "1", width: "36", height: "22",
                     fill: "#ffffff", stroke: "#000000", "stroke-width": "1.75"
                 }));
+                hoop.appendChild(svgEl("rect", {
+                    x: "26", y: "5", width: "16", height: "12",
+                    fill: "none", stroke: "#000000", "stroke-width": "1.25"
+                }));
+                [
+                    "M18 28 C22 38 26 46 29 52",
+                    "M50 28 C46 38 42 46 39 52",
+                    "M26 27 C29 38 31 46 33 53",
+                    "M42 27 C39 38 37 46 35 53",
+                    "M34 27 L34 54",
+                    "M20 36 Q34 40 48 36",
+                    "M23 44 Q34 47 45 44"
+                ].forEach(function (d) {
+                    hoop.appendChild(svgEl("path", {
+                        d: d, fill: "none", stroke: "#000000",
+                        "stroke-width": "1.25", "stroke-linecap": "round"
+                    }));
+                });
                 hoop.appendChild(svgEl("ellipse", {
-                    cx: "44", cy: "22", rx: "16", ry: "6",
-                    fill: "none", stroke: "#000000", "stroke-width": "2"
+                    cx: "34", cy: "26", rx: "17", ry: "6.5",
+                    fill: "#ffffff", stroke: "#000000", "stroke-width": "2.25"
                 }));
                 var pair = document.createElement("div");
                 pair.className = "pair";
