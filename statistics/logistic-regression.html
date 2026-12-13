@@ -443,10 +443,7 @@
                     }));
                     DROPS.forEach(function (row) {
                         var x = xPix(row.cm);
-                        var mark = step === 0 || (step === 3);
-                        var focusHeight = step === 0 || step === 3;
-                        if (step === 0 && mark) ringAt(x, yP(row.cracks / 2));
-                        if (step === 3 && focusHeight) ringAt(x, yP(row.p));
+                        if (step === 3) ringAt(x, yP(row.p));
                         dotAt(x, yP(row.cracks / 2), "#ffffff", 5.5);
                         dotAt(x, yP(row.p), ink.curve, 5);
                     });
@@ -595,7 +592,7 @@
                 jarNodes.forEach(function (node) {
                     node.group.classList.remove("is-quiet");
                     node.jars.forEach(function (jar) {
-                        jar.svg.classList.toggle("is-ring", n === 0 && jar.cracked);
+                        jar.svg.classList.remove("is-ring");
                     });
                 });
                 syncViews();
