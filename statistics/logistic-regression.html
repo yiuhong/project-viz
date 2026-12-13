@@ -55,39 +55,46 @@
         .key-line { height: 0; width: 18px; border-width: 2.5px 0 0; background: transparent; }
         .key-logit { border-top-color: var(--viz-group-c); }
         .key-curve { border-top-color: var(--viz-explained); }
+        .key-odds { border-top-color: var(--viz-group-b); }
         .key-open { border-radius: 50%; background: #ffffff; }
         .key-fit { border-radius: 50%; background: var(--viz-explained); }
-        .graphs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+        .key-fit-odds { border-radius: 50%; background: var(--viz-group-b); }
         .plot-card { min-width: 0; display: flex; flex-direction: column; }
-        .plot-card figcaption { margin: 0 0 6px; font-weight: bold; font-size: 0.95rem; }
+        .plot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 8px; }
+        .plot-card figcaption { margin: 0; font-weight: bold; font-size: 0.95rem; }
+        .plot-head .demo-chip-group { margin: 0; flex: 0 1 auto; }
+        .plot-head .demo-chip { flex: 0 0 auto; }
         .plot-card svg { width: 100%; height: auto; display: block; touch-action: pan-y; background: #ffffff; }
-        .plot-card.is-focus { box-shadow: inset 0 0 0 2px #000000; }
         .readout { display: flex; flex-direction: column; gap: 12px; }
-        .readout-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-        .cell { min-width: 0; padding: 2px 0 2px 8px; }
-        .cell h2 { margin: 0 0 6px; font-size: 0.92rem; line-height: 1.3; }
-        .cell .sub { display: block; font-weight: normal; font-size: 0.78rem; }
-        .cell ul { list-style: none; margin: 0; padding: 0; }
-        .cell li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-variant-numeric: tabular-nums; font-size: 0.92rem; }
-        .cell li.is-focus { font-weight: bold; box-shadow: inset 3px 0 0 #000000; padding-left: 6px; }
-        .cell.is-focus { box-shadow: inset 4px 0 0 #000000; background: #f6f6f6; }
-        .ratio-value { margin: 0; font-size: 1.35rem; font-weight: bold; font-variant-numeric: tabular-nums; line-height: 1.2; }
-        .ratio-note { margin: 4px 0 0; font-size: 0.85rem; line-height: 1.35; }
+        .fit-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        .fit-table th, .fit-table td { text-align: left; padding: 7px 12px 7px 0; }
+        .fit-table th { font-size: 0.78rem; font-weight: bold; }
+        .fit-table td { border-top: 1px solid #000000; font-size: 0.95rem; }
+        .fit-table .is-focus { background: #e6e6e6; }
+        .fit-table td.is-hot { font-weight: bold; box-shadow: inset 4px 0 0 #000000; }
+        .ratio-line { margin: 0; font-size: 0.95rem; line-height: 1.4; }
+        .ratio-line.is-focus { box-shadow: inset 4px 0 0 #000000; background: #e6e6e6; padding: 4px 8px; }
         .formula { font-variant-numeric: tabular-nums; }
         .nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .step-count { margin: 0; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+        #btn-back[hidden], #btn-next[hidden] { display: none !important; }
         @media (hover: none), (pointer: coarse) {
             #btn-back:hover, #btn-next:hover {
                 background: #ffffff !important;
                 color: #000000 !important;
             }
         }
-        @media (max-width: 800px) {
-            .graphs, .readout-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-        }
-        @media (max-width: 560px) {
-            .readout-grid { grid-template-columns: minmax(0, 1fr); }
+        @media (max-width: 640px) {
             .jar-row { gap: 14px 12px; }
+            .fit-table thead {
+                position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+                overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+            }
+            .fit-table, .fit-table tbody { display: block; }
+            .fit-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 8px 0; border-top: 1px solid #000000; }
+            .fit-table tbody th { display: block; grid-column: 1 / -1; padding: 2px 0; }
+            .fit-table td { display: block; border-top: 0; padding: 2px 0; }
+            .fit-table td::before { content: attr(data-label); display: block; font-size: 0.72rem; font-weight: bold; }
         }
         @media (prefers-reduced-motion: reduce) {
             .jar-group, .plot-card svg * { transition: none; }
@@ -108,7 +115,6 @@
             </header>
 
             <p class="stage-note" id="stage-note" data-teach="detail" aria-live="polite"></p>
-            <p class="howto" id="howto" data-teach="essential">Back step and Next step move through five ideas. The jars and both graphs stay in place.</p>
 
             <figure class="demo-card jar-card" data-teach="essential" aria-labelledby="jar-title">
                 <figcaption id="jar-title" class="height-label">Eight jars, two at each height</figcaption>
@@ -119,54 +125,39 @@
                 </ul>
             </figure>
 
-            <div class="graphs">
-                <figure class="demo-card plot-card" id="card-logit" data-teach="essential">
-                    <figcaption>Log-odds of cracking</figcaption>
-                    <svg id="logit-plot" viewBox="0 0 520 300" role="img" aria-labelledby="logit-title logit-desc">
-                        <title id="logit-title">Log-odds against drop height</title>
-                        <desc id="logit-desc"></desc>
-                    </svg>
-                    <ul class="legend">
-                        <li><i class="key key-line key-logit"></i> Log-odds line</li>
-                    </ul>
-                </figure>
-                <figure class="demo-card plot-card" id="card-prob" data-teach="essential">
-                    <figcaption>Probability of cracking</figcaption>
-                    <svg id="prob-plot" viewBox="0 0 520 300" role="img" aria-labelledby="prob-title prob-desc">
-                        <title id="prob-title">Probability of cracking against drop height</title>
-                        <desc id="prob-desc"></desc>
-                    </svg>
-                    <ul class="legend">
-                        <li><i class="key key-open"></i> Observed</li>
-                        <li><i class="key key-fit"></i> Fitted</li>
-                        <li><i class="key key-line key-curve"></i> S-curve</li>
-                    </ul>
-                </figure>
-            </div>
-
-            <section class="demo-card readout" data-teach="essential" aria-label="Odds summary">
-                <div class="readout-grid">
-                    <div class="cell" id="cell-p">
-                        <h2>Probability of cracking</h2>
-                        <ul id="list-p"></ul>
-                    </div>
-                    <div class="cell" id="cell-odds">
-                        <h2>Odds <span class="sub">p / (1 − p)</span></h2>
-                        <ul id="list-odds"></ul>
-                    </div>
-                    <div class="cell" id="cell-logit">
-                        <h2>Log-odds <span class="sub">about −6.10 + 0.116 × cm</span></h2>
-                        <ul id="list-logit"></ul>
-                    </div>
-                    <div class="cell" id="cell-ratio">
-                        <h2>Odds ratio <span class="sub">each extra 10 cm</span></h2>
-                        <p class="ratio-value" id="ratio-value">× 3.2</p>
-                        <p class="ratio-note">The odds of cracking are multiplied by about 3.2.</p>
+            <figure class="demo-card plot-card" data-teach="essential">
+                <div class="plot-head">
+                    <figcaption id="plot-caption">Probability of cracking</figcaption>
+                    <div class="demo-chip-group" role="group" aria-label="Graph view">
+                        <button type="button" class="demo-chip is-active" id="view-prob" aria-pressed="true">Probability</button>
+                        <button type="button" class="demo-chip" id="view-odds" aria-pressed="false">Odds</button>
+                        <button type="button" class="demo-chip" id="view-logit" aria-pressed="false">Log-odds</button>
                     </div>
                 </div>
+                <svg id="plot" viewBox="0 0 720 320" role="img" aria-labelledby="plot-title plot-desc">
+                    <title id="plot-title">Probability of cracking against drop height</title>
+                    <desc id="plot-desc"></desc>
+                </svg>
+                <ul class="legend" id="plot-legend"></ul>
+            </figure>
+
+            <section class="demo-card readout" data-teach="essential" aria-label="Fitted values">
+                <table class="fit-table">
+                    <thead>
+                        <tr>
+                            <th>Drop height</th>
+                            <th data-col="cracked">Jars cracked</th>
+                            <th data-col="p">Probability</th>
+                            <th data-col="odds">Odds</th>
+                            <th data-col="logit">Log-odds</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fit-body"></tbody>
+                </table>
+                <p class="ratio-line" id="ratio-line">Each extra 10 cm multiplies the odds of cracking by about × 3.2.</p>
                 <p class="formula" id="formula"></p>
                 <div class="nav-row">
-                    <button type="button" class="demo-btn" id="btn-back">Back step</button>
+                    <button type="button" class="demo-btn" id="btn-back" hidden>Back step</button>
                     <button type="button" class="demo-btn" id="btn-next">Next step</button>
                     <p class="step-count" id="step-count"></p>
                 </div>
@@ -193,7 +184,7 @@
             var NOTES = [
                 "Eight jars, two from each height. A mark on the glass is a crack. None crack from 30 cm. One cracks from 45 cm, and one from 60 cm. Both crack from 75 cm.",
                 "At 45 cm and at 60 cm, one jar cracked and one did not. Odds = p / (1 − p). The fitted probability is about 0.30 at 45 cm, so the odds are about 0.42. At 60 cm the probability is about 0.70, so the odds are about 2.4.",
-                "Log-odds straighten that chance. Against drop height they are a straight line, about −6.10 + 0.116 × height in cm.",
+                "The log-odds of cracking rise in a straight line with drop height, about −6.10 + 0.116 × height in cm.",
                 "The same line, read as p = 1 / (1 + e^(−log-odds)), bends into an S-curve. The probability of cracking stays between 0 and 1.",
                 "The slope is an odds ratio. Each extra 10 cm multiplies the odds of cracking by about 3.2."
             ];
@@ -205,11 +196,13 @@
                 { tex: "\\text{Each extra 10 cm} \\times 3.2" }
             ];
             var SVG = "http://www.w3.org/2000/svg";
-            var BOX = { w: 520, h: 300, l: 58, r: 18, t: 14, b: 42 };
+            var BOX = { w: 720, h: 320, l: 64, r: 22, t: 16, b: 44 };
             var X0 = 18;
             var X1 = 87;
             var E0 = -3.6;
             var E1 = 3.6;
+            var O1 = 16;
+            var STEP_VIEW = ["prob", "odds", "logit", "prob", "logit"];
 
             function logistic(eta) {
                 if (eta >= 0) {
@@ -256,12 +249,16 @@
             function yP(p) {
                 return BOX.t + (1 - (p + 0.08) / 1.16) * (BOX.h - BOX.t - BOX.b);
             }
+            function yOdds(odds) {
+                return BOX.t + (1 - odds / O1) * (BOX.h - BOX.t - BOX.b);
+            }
 
             var ink = {
                 crack: statsViz.color("--viz-null"),
                 crackFill: statsViz.rgba("--viz-null", 0.16),
                 line: statsViz.color("--viz-group-c"),
                 curve: statsViz.color("--viz-explained"),
+                odds: statsViz.color("--viz-group-b"),
                 guide: statsViz.rgba("--viz-reference", 0.7),
                 ring: statsViz.color("--viz-highlight")
             };
@@ -315,209 +312,243 @@
                 jarRow.appendChild(group);
                 jarNodes.push({ group: group, jars: svgs, cm: row.cm });
             });
+            var plot = document.getElementById("plot");
+            var plotTitle = document.getElementById("plot-title");
+            var plotDesc = document.getElementById("plot-desc");
+            var plotCaption = document.getElementById("plot-caption");
+            var plotLegend = document.getElementById("plot-legend");
+            var viewButtons = {
+                prob: document.getElementById("view-prob"),
+                odds: document.getElementById("view-odds"),
+                logit: document.getElementById("view-logit")
+            };
 
-            function axisFrame(svg, yTitle, yTicks, yMap) {
-                var yBase = BOX.h - BOX.b;
-                var axis = svgEl("path", {
-                    fill: "none", stroke: "#000000", "stroke-width": "1.5",
-                    d: "M" + BOX.l + " " + yBase + "H" + (BOX.w - BOX.r) + "M" + BOX.l + " " + BOX.t + "V" + yBase
+            function yBase() { return BOX.h - BOX.b; }
+            function innerH() { return yBase() - BOX.t; }
+
+            function addText(parent, x, y, text, anchor) {
+                var node = svgEl("text", {
+                    x: x, y: y, "text-anchor": anchor || "middle",
+                    "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
                 });
-                svg.appendChild(axis);
-                var guides = svgEl("g", {});
-                svg.appendChild(guides);
+                node.textContent = text;
+                parent.appendChild(node);
+                return node;
+            }
+
+            function drawAxes(yTitle, yTicks, yMap) {
+                var base = yBase();
+                plot.appendChild(svgEl("path", {
+                    fill: "none", stroke: "#000000", "stroke-width": "1.5",
+                    d: "M" + BOX.l + " " + base + "H" + (BOX.w - BOX.r) + "M" + BOX.l + " " + BOX.t + "V" + base
+                }));
                 [30, 45, 60, 75].forEach(function (cm) {
                     var x = xPix(cm);
-                    svg.appendChild(svgEl("line", {
-                        x1: x, x2: x, y1: yBase, y2: yBase + 6,
+                    plot.appendChild(svgEl("line", {
+                        x1: x, x2: x, y1: base, y2: base + 6,
                         stroke: "#000000", "stroke-width": "1.25"
                     }));
-                    var text = svgEl("text", {
-                        x: x, y: yBase + 20, "text-anchor": "middle",
-                        "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
-                    });
-                    text.textContent = String(cm);
-                    svg.appendChild(text);
+                    addText(plot, x, base + 20, String(cm), "middle");
                 });
                 yTicks.forEach(function (tick) {
                     var y = yMap(tick.value);
-                    svg.appendChild(svgEl("line", {
+                    plot.appendChild(svgEl("line", {
                         x1: BOX.l, x2: BOX.l - 6, y1: y, y2: y,
                         stroke: "#000000", "stroke-width": "1.25"
                     }));
-                    var text = svgEl("text", {
-                        x: BOX.l - 8, y: y + 4, "text-anchor": "end",
-                        "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
-                    });
-                    text.textContent = tick.label;
-                    svg.appendChild(text);
+                    addText(plot, BOX.l - 8, y + 4, tick.label, "end");
                     if (tick.guide) {
-                        guides.appendChild(svgEl("line", {
+                        plot.appendChild(svgEl("line", {
                             x1: BOX.l, x2: BOX.w - BOX.r, y1: y, y2: y,
                             stroke: ink.guide, "stroke-width": "1.25", "stroke-dasharray": "4 4"
                         }));
                     }
                 });
-                var xTitle = svgEl("text", {
-                    x: BOX.l + (BOX.w - BOX.l - BOX.r) / 2, y: BOX.h - 6,
-                    "text-anchor": "middle", "font-size": "13",
-                    "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
-                });
-                xTitle.textContent = "Drop height (cm)";
-                svg.appendChild(xTitle);
-                var yLab = svgEl("text", {
-                    "text-anchor": "middle", "font-size": "13",
-                    "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
-                });
-                yLab.textContent = yTitle;
-                yLab.setAttribute("transform", "translate(16," + (BOX.t + (yBase - BOX.t) / 2) + ") rotate(-90)");
-                svg.appendChild(yLab);
-                return guides;
+                addText(plot, BOX.l + (BOX.w - BOX.l - BOX.r) / 2, BOX.h - 8, "Drop height (cm)", "middle").setAttribute("font-size", "13");
+                var yLab = addText(plot, 0, 0, yTitle, "middle");
+                yLab.setAttribute("font-size", "13");
+                yLab.setAttribute("transform", "translate(16," + (BOX.t + innerH() / 2) + ") rotate(-90)");
             }
 
-            var logitSvg = document.getElementById("logit-plot");
-            var probSvg = document.getElementById("prob-plot");
-            var logitDesc = document.getElementById("logit-desc");
-            var probDesc = document.getElementById("prob-desc");
-            axisFrame(logitSvg, "Log-odds", [
-                { value: -3, label: "−3" },
-                { value: -2, label: "−2", guide: true },
-                { value: 0, label: "0", guide: true },
-                { value: 2, label: "2", guide: true },
-                { value: 3, label: "3" }
-            ], yLog);
-            axisFrame(probSvg, "Probability", [
-                { value: 0, label: "0", guide: true },
-                { value: 0.5, label: "0.5", guide: true },
-                { value: 1, label: "1", guide: true }
-            ], yP);
-
-            var logitClip = svgEl("clipPath", { id: "logit-clip" });
-            logitClip.appendChild(svgEl("rect", {
-                x: BOX.l, y: BOX.t,
-                width: BOX.w - BOX.l - BOX.r,
-                height: BOX.h - BOX.t - BOX.b
-            }));
-            var logitDefs = svgEl("defs", {});
-            logitDefs.appendChild(logitClip);
-            logitSvg.insertBefore(logitDefs, logitSvg.firstChild);
-            var probClip = svgEl("clipPath", { id: "prob-clip" });
-            probClip.appendChild(svgEl("rect", {
-                x: BOX.l, y: BOX.t,
-                width: BOX.w - BOX.l - BOX.r,
-                height: BOX.h - BOX.t - BOX.b
-            }));
-            var probDefs = svgEl("defs", {});
-            probDefs.appendChild(probClip);
-            probSvg.insertBefore(probDefs, probSvg.firstChild);
-
-            var line = svgEl("line", {
-                x1: xPix(X0), x2: xPix(X1),
-                y1: yLog(etaOf(X0)), y2: yLog(etaOf(X1)),
-                stroke: ink.line, "stroke-width": "2.5",
-                "clip-path": "url(#logit-clip)"
-            });
-            logitSvg.appendChild(line);
-            var curve = svgEl("path", {
-                fill: "none", stroke: ink.curve, "stroke-width": "2.5",
-                "clip-path": "url(#prob-clip)"
-            });
-            var d = "";
-            for (var k = 0; k <= 80; k++) {
-                var cm = X0 + (X1 - X0) * k / 80;
-                d += (k ? "L" : "M") + xPix(cm).toFixed(1) + " " + yP(logistic(etaOf(cm))).toFixed(1);
+            function ringAt(x, y) {
+                plot.appendChild(svgEl("circle", {
+                    cx: x, cy: y, r: "11", fill: "none",
+                    stroke: ink.ring, "stroke-width": "2.5"
+                }));
             }
-            curve.setAttribute("d", d);
-            probSvg.appendChild(curve);
+            function dotAt(x, y, fill, r) {
+                plot.appendChild(svgEl("circle", {
+                    cx: x, cy: y, r: String(r || 5),
+                    fill: fill, stroke: "#000000", "stroke-width": "1.5"
+                }));
+            }
 
-            var bracket = svgEl("g", {});
-            var bx1 = xPix(47);
-            var bx2 = xPix(57);
-            var by = yLog(2.35);
-            bracket.appendChild(svgEl("line", {
-                x1: bx1, x2: bx2, y1: by, y2: by,
-                stroke: "#000000", "stroke-width": "1.75"
-            }));
-            bracket.appendChild(svgEl("line", {
-                x1: bx1, x2: bx1, y1: by - 5, y2: by + 5,
-                stroke: "#000000", "stroke-width": "1.75"
-            }));
-            bracket.appendChild(svgEl("line", {
-                x1: bx2, x2: bx2, y1: by - 5, y2: by + 5,
-                stroke: "#000000", "stroke-width": "1.75"
-            }));
-            var bLabel = svgEl("text", {
-                x: (bx1 + bx2) / 2, y: by - 8, "text-anchor": "middle",
-                "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
-            });
-            bLabel.textContent = "10 cm";
-            bracket.appendChild(bLabel);
-            logitSvg.appendChild(bracket);
+            function drawBracket() {
+                var bx1 = xPix(47);
+                var bx2 = xPix(57);
+                var by = yLog(2.35);
+                plot.appendChild(svgEl("line", {
+                    x1: bx1, x2: bx2, y1: by, y2: by,
+                    stroke: "#000000", "stroke-width": "1.75"
+                }));
+                plot.appendChild(svgEl("line", {
+                    x1: bx1, x2: bx1, y1: by - 5, y2: by + 5,
+                    stroke: "#000000", "stroke-width": "1.75"
+                }));
+                plot.appendChild(svgEl("line", {
+                    x1: bx2, x2: bx2, y1: by - 5, y2: by + 5,
+                    stroke: "#000000", "stroke-width": "1.75"
+                }));
+                addText(plot, (bx1 + bx2) / 2, by - 8, "10 cm", "middle");
+            }
 
-            var logitRings = [];
-            var probFitRings = [];
-            var probObsRings = [];
+            function legendItem(keyClass, label) {
+                var li = document.createElement("li");
+                var mark = document.createElement("i");
+                mark.className = "key " + keyClass;
+                li.appendChild(mark);
+                li.appendChild(document.createTextNode(label));
+                return li;
+            }
+
+            function drawPlot() {
+                var view = state.view;
+                var step = state.step;
+                while (plot.firstChild) plot.removeChild(plot.firstChild);
+                var clip = svgEl("clipPath", { id: "plot-clip" });
+                clip.appendChild(svgEl("rect", {
+                    x: BOX.l, y: BOX.t,
+                    width: BOX.w - BOX.l - BOX.r,
+                    height: BOX.h - BOX.t - BOX.b
+                }));
+                var defs = svgEl("defs", {});
+                defs.appendChild(clip);
+                plot.appendChild(defs);
+
+                var path = "";
+                var i;
+                if (view === "prob") {
+                    drawAxes("Probability", [
+                        { value: 0, label: "0", guide: true },
+                        { value: 0.5, label: "0.5", guide: true },
+                        { value: 1, label: "1", guide: true }
+                    ], yP);
+                    for (i = 0; i <= 90; i++) {
+                        var cm = X0 + (X1 - X0) * i / 90;
+                        path += (i ? "L" : "M") + xPix(cm).toFixed(1) + " " + yP(logistic(etaOf(cm))).toFixed(1);
+                    }
+                    plot.appendChild(svgEl("path", {
+                        d: path, fill: "none", stroke: ink.curve, "stroke-width": "2.5",
+                        "clip-path": "url(#plot-clip)"
+                    }));
+                    DROPS.forEach(function (row) {
+                        var x = xPix(row.cm);
+                        var mark = step === 0 || (step === 3);
+                        var focusHeight = step === 0 || step === 3;
+                        if (step === 0 && mark) ringAt(x, yP(row.cracks / 2));
+                        if (step === 3 && focusHeight) ringAt(x, yP(row.p));
+                        dotAt(x, yP(row.cracks / 2), "#ffffff", 5.5);
+                        dotAt(x, yP(row.p), ink.curve, 5);
+                    });
+                    plotCaption.textContent = "Probability of cracking";
+                    plotTitle.textContent = "Probability of cracking against drop height";
+                    plotDesc.textContent = "Open circles are the share of jars that cracked. The curve is the fitted probability.";
+                    plotLegend.textContent = "";
+                    plotLegend.appendChild(legendItem("key-open", "Observed"));
+                    plotLegend.appendChild(legendItem("key-fit", "Fitted"));
+                    plotLegend.appendChild(legendItem("key-line key-curve", "S-curve"));
+                } else if (view === "odds") {
+                    drawAxes("Odds", [
+                        { value: 0, label: "0", guide: true },
+                        { value: 1, label: "1", guide: true },
+                        { value: 5, label: "5" },
+                        { value: 10, label: "10" },
+                        { value: 15, label: "15" }
+                    ], yOdds);
+                    for (i = 0; i <= 90; i++) {
+                        var h = X0 + (X1 - X0) * i / 90;
+                        path += (i ? "L" : "M") + xPix(h).toFixed(1) + " " + yOdds(Math.exp(etaOf(h))).toFixed(1);
+                    }
+                    plot.appendChild(svgEl("path", {
+                        d: path, fill: "none", stroke: ink.odds, "stroke-width": "2.5",
+                        "clip-path": "url(#plot-clip)"
+                    }));
+                    DROPS.forEach(function (row) {
+                        var x = xPix(row.cm);
+                        if (step === 1 && (row.cm === 45 || row.cm === 60)) {
+                            ringAt(x, yOdds(1));
+                            ringAt(x, yOdds(row.odds));
+                        }
+                        if (row.cm === 45 || row.cm === 60) dotAt(x, yOdds(1), "#ffffff", 5.5);
+                        dotAt(x, yOdds(row.odds), ink.odds, 5);
+                    });
+                    plotCaption.textContent = "Odds of cracking";
+                    plotTitle.textContent = "Odds of cracking against drop height";
+                    plotDesc.textContent = "Open circles are the observed odds, 1 at 45 cm and at 60 cm. Odds are 0 at 30 cm and undefined at 75 cm, so those two are not drawn. The curve is the fitted odds, p / (1 − p).";
+                    plotLegend.textContent = "";
+                    plotLegend.appendChild(legendItem("key-open", "Observed"));
+                    plotLegend.appendChild(legendItem("key-fit-odds", "Fitted"));
+                    plotLegend.appendChild(legendItem("key-line key-odds", "Fitted odds"));
+                } else {
+                    drawAxes("Log-odds", [
+                        { value: -3, label: "−3" },
+                        { value: -2, label: "−2", guide: true },
+                        { value: 0, label: "0", guide: true },
+                        { value: 2, label: "2", guide: true },
+                        { value: 3, label: "3" }
+                    ], yLog);
+                    plot.appendChild(svgEl("line", {
+                        x1: xPix(X0), x2: xPix(X1),
+                        y1: yLog(etaOf(X0)), y2: yLog(etaOf(X1)),
+                        stroke: ink.line, "stroke-width": "2.5",
+                        "clip-path": "url(#plot-clip)"
+                    }));
+                    if (step === 4) drawBracket();
+                    DROPS.forEach(function (row) {
+                        var x = xPix(row.cm);
+                        var y = yLog(row.eta);
+                        if (step === 2) ringAt(x, y);
+                        dotAt(x, y, ink.line, 5);
+                    });
+                    plotCaption.textContent = "Log-odds of cracking";
+                    plotTitle.textContent = "Log-odds against drop height";
+                    plotDesc.textContent = "The straight line is the fitted log-odds, about −6.10 + 0.116 × height in cm.";
+                    plotLegend.textContent = "";
+                    plotLegend.appendChild(legendItem("key-line key-logit", "Log-odds line"));
+                }
+            }
+
+            var fitBody = document.getElementById("fit-body");
             DROPS.forEach(function (row) {
-                var lx = xPix(row.cm);
-                var ly = yLog(row.eta);
-                var ring = svgEl("circle", { cx: lx, cy: ly, r: "11", fill: "none", stroke: ink.ring, "stroke-width": "2.5" });
-                var dot = svgEl("circle", { cx: lx, cy: ly, r: "5", fill: ink.line, stroke: "#000000", "stroke-width": "1.25" });
-                logitSvg.appendChild(ring);
-                logitSvg.appendChild(dot);
-                logitRings.push(ring);
-
-                var px = xPix(row.cm);
-                var observed = row.cracks / 2;
-                var oy = yP(observed);
-                var fy = yP(row.p);
-                var oRing = svgEl("circle", { cx: px, cy: oy, r: "11", fill: "none", stroke: ink.ring, "stroke-width": "2.5" });
-                var oDot = svgEl("circle", { cx: px, cy: oy, r: "5.5", fill: "#ffffff", stroke: "#000000", "stroke-width": "1.75" });
-                var fRing = svgEl("circle", { cx: px, cy: fy, r: "11", fill: "none", stroke: ink.ring, "stroke-width": "2.5" });
-                var fDot = svgEl("circle", { cx: px, cy: fy, r: "5", fill: ink.curve, stroke: "#000000", "stroke-width": "1.25" });
-                probSvg.appendChild(oRing);
-                probSvg.appendChild(oDot);
-                probSvg.appendChild(fRing);
-                probSvg.appendChild(fDot);
-                probObsRings.push(oRing);
-                probFitRings.push(fRing);
-            });
-
-            function fillList(id, field) {
-                var list = document.getElementById(id);
-                DROPS.forEach(function (row) {
-                    var li = document.createElement("li");
-                    li.setAttribute("data-cm", String(row.cm));
-                    var name = document.createElement("span");
-                    name.textContent = row.cm + " cm";
-                    var val = document.createElement("span");
-                    val.textContent = row[field];
-                    li.appendChild(name);
-                    li.appendChild(val);
-                    list.appendChild(li);
+                var tr = document.createElement("tr");
+                tr.setAttribute("data-cm", String(row.cm));
+                var head = document.createElement("th");
+                head.scope = "row";
+                head.textContent = row.cm + " cm";
+                tr.appendChild(head);
+                [
+                    ["cracked", "Jars cracked", row.cracks + " of 2"],
+                    ["p", "Probability", row.pText],
+                    ["odds", "Odds", row.oddsText],
+                    ["logit", "Log-odds", row.logitText]
+                ].forEach(function (col) {
+                    var td = document.createElement("td");
+                    td.setAttribute("data-col", col[0]);
+                    td.setAttribute("data-label", col[1]);
+                    td.textContent = col[2];
+                    tr.appendChild(td);
                 });
-            }
-            fillList("list-p", "pText");
-            fillList("list-odds", "oddsText");
-            fillList("list-logit", "logitText");
-            document.getElementById("ratio-value").textContent = "× " + OR10.toFixed(1);
+                fitBody.appendChild(tr);
+            });
 
             var stageNote = document.getElementById("stage-note");
             var formula = document.getElementById("formula");
             var stepCount = document.getElementById("step-count");
             var btnBack = document.getElementById("btn-back");
             var btnNext = document.getElementById("btn-next");
-            var cardLogit = document.getElementById("card-logit");
-            var cardProb = document.getElementById("card-prob");
-            var cells = {
-                p: document.getElementById("cell-p"),
-                odds: document.getElementById("cell-odds"),
-                logit: document.getElementById("cell-logit"),
-                ratio: document.getElementById("cell-ratio")
-            };
-            var state = { step: 0 };
+            var ratioLine = document.getElementById("ratio-line");
+            var state = { step: 0, view: "prob" };
 
-            function show(node, on) {
-                node.style.display = on ? "" : "none";
-            }
             function setFormula(spec) {
                 if (typeof spec === "string") {
                     formula.removeAttribute("data-tex");
@@ -529,16 +560,35 @@
                 if (window.katex) katex.render(spec.tex, formula, { throwOnError: false });
                 else formula.textContent = spec.tex;
             }
-            function hotHeights(list) {
-                document.querySelectorAll(".readout li").forEach(function (li) {
-                    var cm = Number(li.getAttribute("data-cm"));
-                    var inOdds = li.parentNode && li.parentNode.id === "list-odds";
-                    li.classList.toggle("is-focus", inOdds && list.indexOf(cm) !== -1);
+            function syncViews() {
+                Object.keys(viewButtons).forEach(function (key) {
+                    var on = key === state.view;
+                    viewButtons[key].classList.toggle("is-active", on);
+                    viewButtons[key].setAttribute("aria-pressed", on ? "true" : "false");
                 });
+            }
+            function highlightTable() {
+                var n = state.step;
+                var col = n === 0 ? "cracked" : n === 1 ? "odds" : n === 2 ? "logit" : n === 3 ? "p" : "";
+                document.querySelectorAll("[data-col]").forEach(function (cell) {
+                    var match = cell.getAttribute("data-col") === col;
+                    cell.classList.toggle("is-focus", match);
+                    var cm = cell.parentNode.getAttribute("data-cm");
+                    var hot = n === 1 && match && (cm === "45" || cm === "60");
+                    cell.classList.toggle("is-hot", hot);
+                });
+                ratioLine.classList.toggle("is-focus", n === 4);
+            }
+            function setView(view) {
+                if (!viewButtons[view]) return;
+                state.view = view;
+                syncViews();
+                drawPlot();
             }
             function setStep(n) {
                 n = Math.max(0, Math.min(4, n));
                 state.step = n;
+                state.view = STEP_VIEW[n];
                 stageNote.textContent = NOTES[n];
                 setFormula(FORMULAS[n]);
                 stepCount.textContent = "Step " + (n + 1) + " of 5";
@@ -548,7 +598,6 @@
                 btnNext.classList.remove("is-active", "demo-btn-primary");
                 btnBack.removeAttribute("aria-pressed");
                 btnNext.removeAttribute("aria-pressed");
-
                 jarNodes.forEach(function (node) {
                     var mixed = node.cm === 45 || node.cm === 60;
                     node.group.classList.toggle("is-quiet", n === 1 && !mixed);
@@ -557,51 +606,14 @@
                         jar.svg.classList.toggle("is-ring", ring);
                     });
                 });
-
-                cardLogit.classList.toggle("is-focus", n === 2 || n === 4);
-                cardProb.classList.toggle("is-focus", n === 3);
-                line.style.opacity = (n === 2 || n === 4) ? "1" : "0.35";
-                curve.style.opacity = n === 3 ? "1" : "0.4";
-                show(bracket, n === 4);
-                DROPS.forEach(function (row, i) {
-                    var mixed = row.cm === 45 || row.cm === 60;
-                    show(logitRings[i], (n === 1 && mixed) || n === 2);
-                    show(probObsRings[i], n === 0 || (n === 1 && mixed));
-                    show(probFitRings[i], (n === 1 && mixed) || n === 3);
-                });
-                logitSvg.querySelectorAll("circle[r='5']").forEach(function (dot, i) {
-                    dot.style.opacity = (n === 1 || n === 2) ? "1" : "0.4";
-                });
-                var obsDots = [];
-                var fitDots = [];
-                probSvg.querySelectorAll("circle").forEach(function (dot) {
-                    if (dot.getAttribute("r") === "5.5") obsDots.push(dot);
-                    if (dot.getAttribute("r") === "5") fitDots.push(dot);
-                });
-                obsDots.forEach(function (dot, i) {
-                    var mixed = DROPS[i].cm === 45 || DROPS[i].cm === 60;
-                    dot.style.opacity = (n === 0 || (n === 1 && mixed)) ? "1" : "0.35";
-                });
-                fitDots.forEach(function (dot, i) {
-                    var mixed = DROPS[i].cm === 45 || DROPS[i].cm === 60;
-                    dot.style.opacity = (n === 3 || (n === 1 && mixed)) ? "1" : "0.35";
-                });
-
-                Object.keys(cells).forEach(function (key) {
-                    cells[key].classList.remove("is-focus");
-                });
-                if (n === 1) cells.odds.classList.add("is-focus");
-                if (n === 2) cells.logit.classList.add("is-focus");
-                if (n === 3) cells.p.classList.add("is-focus");
-                if (n === 4) cells.ratio.classList.add("is-focus");
-                hotHeights(n === 1 ? [45, 60] : []);
-
-                logitDesc.textContent = "Straight line of fitted log-odds against drop height. At 30, 45, 60, and 75 cm the log-odds are " +
-                    DROPS.map(function (row) { return row.logitText; }).join(", ") + ".";
-                probDesc.textContent = "Open circles are the observed share of cracked jars. The curve is the fitted probability, about " +
-                    DROPS.map(function (row) { return row.pText; }).join(", ") + ".";
+                syncViews();
+                highlightTable();
+                drawPlot();
             }
 
+            Object.keys(viewButtons).forEach(function (key) {
+                viewButtons[key].addEventListener("click", function () { setView(key); });
+            });
             btnNext.addEventListener("click", function () {
                 setStep(state.step + 1);
                 btnNext.blur();
@@ -624,7 +636,9 @@
 
             window.__logistic = {
                 setStep: setStep,
+                setView: setView,
                 get step() { return state.step; },
+                get view() { return state.view; },
                 B0: B0,
                 B1: B1,
                 OR10: OR10,
