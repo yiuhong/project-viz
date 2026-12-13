@@ -47,6 +47,7 @@
         .count-label { font-size: 0.85rem; }
         .hoop-svg { display: block; width: 72px; height: 30px; }
         .shot-svg { display: block; width: 44px; height: 44px; }
+        .shot-svg.is-legend { width: 18px; height: 18px; }
         .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 0.82rem; }
         .legend li { display: inline-flex; align-items: center; gap: 6px; }
         .key { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; background: #ffffff; }
@@ -129,10 +130,7 @@
             <figure class="demo-card shot-card" data-teach="essential" aria-labelledby="shot-title">
                 <figcaption id="shot-title" class="height-label">Eight shots, two at each distance</figcaption>
                 <div class="shot-row" id="shot-row"></div>
-                <ul class="legend">
-                    <li><i class="key key-fit"></i> Made</li>
-                    <li><i class="key"></i> Missed</li>
-                </ul>
+                <ul class="legend" id="shot-legend"></ul>
             </figure>
 
             <div class="formula-slot" id="formula-slot" data-teach="essential"></div>
@@ -271,14 +269,62 @@
             }
 
             var ink = {
-                made: statsViz.color("--viz-significant"),
                 miss: statsViz.color("--viz-null"),
                 line: statsViz.color("--viz-group-c"),
                 curve: statsViz.color("--viz-explained"),
                 odds: statsViz.color("--viz-group-b"),
                 guide: statsViz.rgba("--viz-reference", 0.7),
-                ring: statsViz.color("--viz-highlight")
+                ring: statsViz.color("--viz-highlight"),
+                ball: statsViz.color("--viz-group-c")
             };
+            var ballSeq = 0;
+            function basketballIcon(made, label, legend) {
+                var svg = svgEl("svg", { viewBox: "0 0 48 48", class: legend ? "shot-svg is-legend" : "shot-svg", role: "img" });
+                svg.setAttribute("aria-label", label);
+                var clipId = "ball-clip-" + (ballSeq++);
+                var defs = svgEl("defs");
+                var clip = svgEl("clipPath", { id: clipId });
+                clip.appendChild(svgEl("circle", { cx: "24", cy: "24", r: "15.2" }));
+                defs.appendChild(clip);
+                svg.appendChild(defs);
+                var g = svgEl("g", { "clip-path": "url(#" + clipId + ")" });
+                g.appendChild(svgEl("circle", {
+                    cx: "24", cy: "24", r: "16",
+                    fill: ink.ball
+                }));
+                [
+                    "M24 8 C17 16 17 32 24 40",
+                    "M8 17 C18 22 30 22 40 17",
+                    "M8 31 C18 26 30 26 40 31"
+                ].forEach(function (d) {
+                    g.appendChild(svgEl("path", {
+                        d: d, fill: "none", stroke: "#000000",
+                        "stroke-width": "1.6", "stroke-linecap": "round"
+                    }));
+                });
+                svg.appendChild(g);
+                svg.appendChild(svgEl("circle", {
+                    cx: "24", cy: "24", r: "16",
+                    fill: "none", stroke: "#000000", "stroke-width": "1.75"
+                }));
+                if (!made) {
+                    svg.appendChild(svgEl("path", {
+                        d: "M16 16 L32 32 M32 16 L16 32",
+                        fill: "none",
+                        stroke: "#ffffff",
+                        "stroke-width": "4.2",
+                        "stroke-linecap": "round"
+                    }));
+                    svg.appendChild(svgEl("path", {
+                        d: "M16 16 L32 32 M32 16 L16 32",
+                        fill: "none",
+                        stroke: ink.miss,
+                        "stroke-width": "2.4",
+                        "stroke-linecap": "round"
+                    }));
+                }
+                return svg;
+            }
 
             var shotRow = document.getElementById("shot-row");
             DROPS.forEach(function (row) {
@@ -300,24 +346,11 @@
                 var pair = document.createElement("div");
                 pair.className = "pair";
                 row.made.forEach(function (made) {
-                    var svg = svgEl("svg", { viewBox: "0 0 48 48", class: "shot-svg", role: "img" });
-                    svg.setAttribute("aria-label", (made ? "Shot made" : "Shot missed") + " from " + distLabel(row.m));
-                    svg.appendChild(svgEl("circle", {
-                        cx: "24", cy: "24", r: "16",
-                        fill: made ? ink.made : "#ffffff",
-                        stroke: "#000000",
-                        "stroke-width": "1.75"
-                    }));
-                    if (!made) {
-                        svg.appendChild(svgEl("path", {
-                            d: "M16 16 L32 32 M32 16 L16 32",
-                            fill: "none",
-                            stroke: ink.miss,
-                            "stroke-width": "2.4",
-                            "stroke-linecap": "round"
-                        }));
-                    }
-                    pair.appendChild(svg);
+                    pair.appendChild(basketballIcon(
+                        made,
+                        (made ? "Shot made" : "Shot missed") + " from " + distLabel(row.m),
+                        false
+                    ));
                 });
                 var count = document.createElement("p");
                 count.className = "count-label";
@@ -327,6 +360,16 @@
                 group.appendChild(pair);
                 group.appendChild(count);
                 shotRow.appendChild(group);
+            });
+            var shotLegend = document.getElementById("shot-legend");
+            [
+                [true, "Made"],
+                [false, "Missed"]
+            ].forEach(function (item) {
+                var li = document.createElement("li");
+                li.appendChild(basketballIcon(item[0], item[1], true));
+                li.appendChild(document.createTextNode(" " + item[1]));
+                shotLegend.appendChild(li);
             });
             var plot = document.getElementById("plot");
             var plotTitle = document.getElementById("plot-title");
@@ -503,7 +546,9 @@
                     drawAxes("Log-odds", [
                         { value: -3, label: "−3" },
                         { value: -2, label: "−2", guide: true },
+                        { value: -1, label: "−1", guide: true },
                         { value: 0, label: "0", guide: true },
+                        { value: 1, label: "1", guide: true },
                         { value: 2, label: "2", guide: true },
                         { value: 3, label: "3" }
                     ], yLog);
