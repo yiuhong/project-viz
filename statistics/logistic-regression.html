@@ -183,7 +183,7 @@
             ];
             var NOTES = [
                 "Eight jars, two from each height. A mark on the glass is a crack. None crack from 30 cm. One cracks from 45 cm, and one from 60 cm. Both crack from 75 cm.",
-                "At 45 cm and at 60 cm, one jar cracked and one did not. Odds = p / (1 − p). The fitted probability is about 0.30 at 45 cm, so the odds are about 0.42. At 60 cm the probability is about 0.70, so the odds are about 2.4.",
+                "Odds = p / (1 − p). Across the four heights the fitted odds of cracking are about 0.07, 0.42, 2.4, and 13.6.",
                 "The log-odds of cracking rise in a straight line with drop height, about −6.10 + 0.116 × height in cm.",
                 "The same line, read as p = 1 / (1 + e^(−log-odds)), bends into an S-curve. The probability of cracking stays between 0 and 1.",
                 "The slope is an odds ratio. Each extra 10 cm multiplies the odds of cracking by about 3.2."
@@ -475,10 +475,7 @@
                     }));
                     DROPS.forEach(function (row) {
                         var x = xPix(row.cm);
-                        if (step === 1 && (row.cm === 45 || row.cm === 60)) {
-                            ringAt(x, yOdds(1));
-                            ringAt(x, yOdds(row.odds));
-                        }
+                        if (step === 1) ringAt(x, yOdds(row.odds));
                         if (row.cm === 45 || row.cm === 60) dotAt(x, yOdds(1), "#ffffff", 5.5);
                         dotAt(x, yOdds(row.odds), ink.odds, 5);
                     });
@@ -571,11 +568,8 @@
                 var n = state.step;
                 var col = n === 0 ? "cracked" : n === 1 ? "odds" : n === 2 ? "logit" : n === 3 ? "p" : "";
                 document.querySelectorAll("[data-col]").forEach(function (cell) {
-                    var match = cell.getAttribute("data-col") === col;
-                    cell.classList.toggle("is-focus", match);
-                    var cm = cell.parentNode.getAttribute("data-cm");
-                    var hot = n === 1 && match && (cm === "45" || cm === "60");
-                    cell.classList.toggle("is-hot", hot);
+                    cell.classList.toggle("is-focus", cell.getAttribute("data-col") === col);
+                    cell.classList.remove("is-hot");
                 });
                 ratioLine.classList.toggle("is-focus", n === 4);
             }
@@ -599,11 +593,9 @@
                 btnBack.removeAttribute("aria-pressed");
                 btnNext.removeAttribute("aria-pressed");
                 jarNodes.forEach(function (node) {
-                    var mixed = node.cm === 45 || node.cm === 60;
-                    node.group.classList.toggle("is-quiet", n === 1 && !mixed);
+                    node.group.classList.remove("is-quiet");
                     node.jars.forEach(function (jar) {
-                        var ring = (n === 0 && jar.cracked) || (n === 1 && mixed);
-                        jar.svg.classList.toggle("is-ring", ring);
+                        jar.svg.classList.toggle("is-ring", n === 0 && jar.cracked);
                     });
                 });
                 syncViews();
