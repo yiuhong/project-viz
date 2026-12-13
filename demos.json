@@ -569,6 +569,15 @@
               ]
             },
             {
+              "href": "statistics/logistic-regression.html",
+              "title": "Logistic Regression",
+              "description": "Four students, study hours, and pass or fail. A straight line can leave 0 to 1. Logistic regression turns that score into a probability, reads it as log-odds, and fits the curve by maximum likelihood.",
+              "keywords": "logistic regression binary outcome log-odds odds ratio sigmoid likelihood maximum likelihood negative log-likelihood study hours pass fail",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/multiple_regression_anova_equivalence.html",
               "title": "Multiple Regression and ANOVA Equivalence",
               "description": "The same linear model, from two continuous predictors through ANCOVA and a 2×2 ANOVA to dummy-coded one-way ANOVA.",
