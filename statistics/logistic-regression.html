@@ -194,11 +194,11 @@
                 { m: 5.5, made: [false, false] }
             ];
             var NOTES = [
-                "Each shot is made or missed. The chance that a shot goes in is a probability, and a probability stays between 0 and 1.",
-                "Odds compare the chance of making the shot with the chance of missing it: Odds = p / (1 − p). A probability cannot go above 1, but odds can be below 1 or well above it.",
-                "The log-odds are the natural log of the odds. They can be negative or positive, and against distance to the hoop they follow a straight line. Logistic regression fits that line to the log-odds.",
-                "The line is fitted to the log-odds, then read back as a probability with p = 1 / (1 + e^(−log-odds)). That turns the straight line into an S-curve, and the probability stays between 0 and 1.",
-                "The same fitted line is read back as odds. Each extra metre multiplies the odds of making the shot by about 0.31."
+                "Each shot is made or missed. The chance that a shot goes in is a probability, and a probability stays between 0 and 1. A straight line is a poor model for that chance, because the line can go below 0 or above 1.",
+                "Odds = p / (1 − p) compare the chance of making the shot with the chance of missing it. Odds are never negative, and they can be below 1 or well above it. They still cannot go below 0, so a straight line for the odds can still fall below 0.",
+                "The log-odds are the natural log of the odds. Taking the log lets the value be negative or positive, so a straight line can fit it. Logistic regression fits that line to the made and missed shots, against distance to the hoop.",
+                "The fitted log-odds are read back as a probability with p = 1 / (1 + e^(−log-odds)). That turns the straight line into an S-curve, and the probability stays between 0 and 1. The fit is read as a probability because that is the chance of making the shot.",
+                "The same fitted line is read back as odds, because a constant change in log-odds is a constant multiplier on the odds. Each extra metre multiplies the odds of making the shot by about 0.31."
             ];
             var FORMULAS = [
                 "2 of 2 made at 1 m, 1 of 2 at 2.5 m, 1 of 2 at 4 m, and 0 of 2 at 5.5 m.",
