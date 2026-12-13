@@ -76,7 +76,8 @@
         .readout { display: flex; flex-direction: column; gap: 12px; }
         .fit-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
         .fit-table th, .fit-table td { text-align: left; padding: 7px 12px 7px 0; }
-        .fit-table th { font-size: 0.78rem; font-weight: bold; }
+        .fit-table th { font-size: 0.78rem; font-weight: bold; vertical-align: bottom; }
+        .fit-table .group-head { border-bottom: 1px solid #000000; padding-bottom: 4px; }
         .fit-table td { border-top: 1px solid #000000; font-size: 0.95rem; }
         .fit-table .is-focus { background: #e6e6e6; }
         .fit-table td.is-hot { font-weight: bold; box-shadow: inset 4px 0 0 #000000; }
@@ -135,15 +136,18 @@
 
             <div class="formula-slot" id="formula-slot" data-teach="essential"></div>
 
-            <section class="demo-card readout" data-teach="essential" aria-label="Fitted values">
+            <section class="demo-card readout" data-teach="essential" aria-label="Observed shots and fitted values">
                 <table class="fit-table">
                     <thead>
                         <tr>
-                            <th>Distance to the hoop</th>
-                            <th data-col="made">Shots made</th>
-                            <th data-col="p">Probability</th>
-                            <th data-col="odds">Odds</th>
-                            <th data-col="logit">Log-odds</th>
+                            <th rowspan="2" scope="col">Distance to the hoop</th>
+                            <th rowspan="2" scope="col" data-col="made">Observed shots made</th>
+                            <th class="group-head" colspan="3" scope="colgroup">Fitted curve (predicted)</th>
+                        </tr>
+                        <tr>
+                            <th scope="col" data-col="p">Probability</th>
+                            <th scope="col" data-col="odds">Odds</th>
+                            <th scope="col" data-col="logit">Log-odds</th>
                         </tr>
                     </thead>
                     <tbody id="fit-body"></tbody>
@@ -600,10 +604,10 @@
                 head.textContent = distLabel(row.m);
                 tr.appendChild(head);
                 [
-                    ["made", "Shots made", row.makes + " of 2"],
-                    ["p", "Probability", row.pText],
-                    ["odds", "Odds", row.oddsText],
-                    ["logit", "Log-odds", row.logitText]
+                    ["made", "Observed shots made", row.makes + " of 2"],
+                    ["p", "Fitted probability", row.pText],
+                    ["odds", "Fitted odds", row.oddsText],
+                    ["logit", "Fitted log-odds", row.logitText]
                 ].forEach(function (col) {
                     var td = document.createElement("td");
                     td.setAttribute("data-col", col[0]);
