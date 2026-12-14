@@ -198,14 +198,18 @@
                 { m: 5.5, made: [false, false] }
             ];
             var NOTES = [
-                "Each shot is made or missed. The chance that a shot goes in is a probability, and a probability stays between 0 and 1. A straight line is a poor model for that chance, because the line can go below 0 or above 1.",
-                "Odds = p / (1 − p) compare the chance of making the shot with the chance of missing it. Odds are never negative, and they can be below 1 or well above it. They still cannot go below 0, so a straight line for the odds can still fall below 0.",
+                [
+                    "Each shot is made or missed. The chance that a shot goes in is a probability, and a probability stays between 0 and 1. Transforming binary observations into probability allows us to use ",
+                    { text: "probit regression", href: "probit-regression.html" },
+                    ", which fits an S-shaped curve to the data."
+                ],
+                "Alternatively binary outcomes could be modelled by logistic regression. It involves further transforming probability into odds. Odds = p / (1 − p) compare the chance of making the shot with the chance of missing it. Odds are never negative, and they can be below 1 or well above it.",
                 "The log-odds are the natural log of the odds. Taking the log lets the value be negative or positive, so a straight line can fit it. Logistic regression fits that line to the made and missed shots, against distance to the hoop.",
                 "The fitted log-odds are read back as a probability with p = 1 / (1 + e^(−log-odds)). That turns the straight line into an S-curve, and the probability stays between 0 and 1. The fit is read as a probability because that is the chance of making the shot.",
                 "The same fitted line is read back as odds, because a constant change in log-odds is a constant multiplier on the odds. Each extra metre multiplies the odds of making the shot by about 0.31."
             ];
             var FORMULAS = [
-                "2 of 2 made at 1 m, 1 of 2 at 2.5 m, 1 of 2 at 4 m, and 0 of 2 at 5.5 m.",
+                "",
                 { tex: "\\text{Odds} = p / (1 - p)" },
                 { tex: "\\text{log-odds} = 3.77 - 1.16 \\times \\text{distance (m)}" },
                 { tex: "p = 1 / (1 + e^{-\\text{log-odds}})" },
@@ -620,10 +624,20 @@
 
             var stageSlot = document.getElementById("stage-slot");
             var formulaSlot = document.getElementById("formula-slot");
-            NOTES.forEach(function (text, i) {
+            NOTES.forEach(function (spec, i) {
                 var p = document.createElement("p");
                 p.className = "stage-note" + (i === 0 ? " is-on" : "");
-                p.textContent = text;
+                var parts = Array.isArray(spec) ? spec : [spec];
+                parts.forEach(function (part) {
+                    if (typeof part === "string") {
+                        p.appendChild(document.createTextNode(part));
+                    } else {
+                        var link = document.createElement("a");
+                        link.href = part.href;
+                        link.textContent = part.text;
+                        p.appendChild(link);
+                    }
+                });
                 stageSlot.appendChild(p);
             });
             FORMULAS.forEach(function (spec, i) {
