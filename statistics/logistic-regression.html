@@ -30,6 +30,8 @@
         .page *, .page *::before, .page *::after { box-sizing: border-box; }
         .page .katex, .page .katex * { box-sizing: content-box; }
         .flow { display: flex; flex-direction: column; gap: 16px; }
+        .page .demo-tablist { margin: 0; }
+        .stage-panel { display: flex; flex-direction: column; gap: 16px; }
         .page-head.demo-header { margin: 0; }
         .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
         .lede, .note, .howto, .stage-note, .formula { margin: 0; font-size: 0.98rem; line-height: 1.45; }
@@ -126,6 +128,15 @@
                 <p class="note" data-teach="detail"><a href="probit-regression.html">Probit Regression</a> fits a pass or a fail with the standard normal curve.</p>
             </header>
 
+            <div class="demo-tablist" role="tablist" aria-label="Steps">
+                <button type="button" class="demo-tab" role="tab" id="tab-prob" data-step="0" aria-selected="true" aria-controls="stage">Probability</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-odds" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Odds</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-logit" data-step="2" aria-selected="false" aria-controls="stage" tabindex="-1">Log-odds</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-scurve" data-step="3" aria-selected="false" aria-controls="stage" tabindex="-1">S-curve</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-ratio" data-step="4" aria-selected="false" aria-controls="stage" tabindex="-1">Odds ratio</button>
+            </div>
+
+            <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-prob">
             <div class="stage-slot" id="stage-slot" data-teach="detail" aria-live="polite"></div>
 
             <figure class="demo-card shot-card" data-teach="essential" aria-labelledby="shot-title">
@@ -177,6 +188,7 @@
                     <button type="button" class="demo-btn" id="btn-next">Next step</button>
                     <p class="step-count" id="step-count"></p>
                 </div>
+            </div>
             </div>
         </div>
     </div>
@@ -421,7 +433,109 @@
                 return node;
             }
 
-            function drawAxes(yTitle, yTicks, yMap) {
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+            function ease(t) { return 1 - Math.pow(1 - t, 3); }
+            function reduceMotion() {
+                return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            }
+            function parseColor(c) {
+                if (c.charAt(0) === "#") {
+                    return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+                }
+                var parts = c.match(/\d+/g);
+                return [Number(parts[0]), Number(parts[1]), Number(parts[2])];
+            }
+            function mixColor(a, b, t) {
+                var pa = parseColor(a);
+                var pb = parseColor(b);
+                function ch(i) { return Math.round(pa[i] * (1 - t) + pb[i] * t); }
+                return "rgb(" + ch(0) + "," + ch(1) + "," + ch(2) + ")";
+            }
+
+            var VIEWS = {
+                prob: {
+                    title: "Probability",
+                    caption: "Probability of making the shot",
+                    plotTitle: "Probability of making the shot against distance to the hoop",
+                    desc: "Open circles are the share of shots that went in. The curve is the fitted probability.",
+                    legend: [["key-open", "Observed"], ["key-fit", "Fitted"], ["key-line key-curve", "S-curve"]],
+                    color: ink.curve,
+                    ticks: [
+                        { value: 0, label: "0", guide: true },
+                        { value: 0.5, label: "0.5", guide: true },
+                        { value: 1, label: "1", guide: true }
+                    ]
+                },
+                odds: {
+                    title: "Odds",
+                    caption: "Odds of making the shot",
+                    plotTitle: "Odds of making the shot against distance to the hoop",
+                    desc: "Open circles are the observed odds where one shot was made and one was missed. Odds are undefined when both shots are made, and 0 when both are missed, so those are not drawn. The curve is the fitted odds, p / (1 − p).",
+                    legend: [["key-open", "Observed"], ["key-fit-odds", "Fitted"], ["key-line key-odds", "Fitted odds"]],
+                    color: ink.odds,
+                    ticks: [
+                        { value: 0, label: "0", guide: true },
+                        { value: 1, label: "1", guide: true },
+                        { value: 5, label: "5" },
+                        { value: 10, label: "10" },
+                        { value: 15, label: "15" }
+                    ]
+                },
+                logit: {
+                    title: "Log-odds",
+                    caption: "Log-odds of making the shot",
+                    plotTitle: "Log-odds against distance to the hoop",
+                    desc: "The straight line is the fitted log-odds, about 3.77 − 1.16 × distance in metres.",
+                    legend: [["key-line key-logit", "Log-odds line"]],
+                    color: ink.line,
+                    ticks: [
+                        { value: -3, label: "−3" },
+                        { value: -2, label: "−2", guide: true },
+                        { value: -1, label: "−1", guide: true },
+                        { value: 0, label: "0", guide: true },
+                        { value: 1, label: "1", guide: true },
+                        { value: 2, label: "2", guide: true },
+                        { value: 3, label: "3" }
+                    ]
+                }
+            };
+            function yOf(view, value) {
+                if (view === "prob") return yP(value);
+                if (view === "odds") return yOdds(value);
+                return yLog(value);
+            }
+            function curveValue(view, m) {
+                var eta = etaOf(m);
+                if (view === "prob") return logistic(eta);
+                if (view === "odds") return Math.exp(eta);
+                return eta;
+            }
+            function fittedValue(view, row) {
+                if (view === "prob") return row.p;
+                if (view === "odds") return row.odds;
+                return row.eta;
+            }
+            function observedAt(view, row) {
+                if (view === "prob") return { on: true, y: yP(row.makes / 2) };
+                if (view === "odds" && row.makes === 1) return { on: true, y: yOdds(1) };
+                return { on: false, y: 0 };
+            }
+            function ringsOn(view, step) {
+                return (view === "odds" && step === 1) || (view === "logit" && step === 2) || (view === "prob" && step === 3);
+            }
+
+            var layer = {};
+            function buildPlot() {
+                while (plot.firstChild) plot.removeChild(plot.firstChild);
+                var defs = svgEl("defs", {});
+                var clip = svgEl("clipPath", { id: "plot-clip" });
+                clip.appendChild(svgEl("rect", {
+                    x: BOX.l, y: BOX.t,
+                    width: BOX.w - BOX.l - BOX.r,
+                    height: BOX.h - BOX.t - BOX.b
+                }));
+                defs.appendChild(clip);
+                plot.appendChild(defs);
                 var base = yBase();
                 plot.appendChild(svgEl("path", {
                     fill: "none", stroke: "#000000", "stroke-width": "1.5",
@@ -435,56 +549,66 @@
                     }));
                     addText(plot, x, base + 20, m % 1 ? m.toFixed(1) : String(m), "middle");
                 });
-                yTicks.forEach(function (tick) {
-                    var y = yMap(tick.value);
-                    plot.appendChild(svgEl("line", {
-                        x1: BOX.l, x2: BOX.l - 6, y1: y, y2: y,
-                        stroke: "#000000", "stroke-width": "1.25"
-                    }));
-                    addText(plot, BOX.l - 8, y + 4, tick.label, "end");
-                    if (tick.guide) {
-                        plot.appendChild(svgEl("line", {
-                            x1: BOX.l, x2: BOX.w - BOX.r, y1: y, y2: y,
-                            stroke: ink.guide, "stroke-width": "1.25", "stroke-dasharray": "4 4"
-                        }));
-                    }
-                });
                 addText(plot, BOX.l + (BOX.w - BOX.l - BOX.r) / 2, BOX.h - 8, "Distance to the hoop (m)", "middle").setAttribute("font-size", "13");
-                var yLab = addText(plot, 0, 0, yTitle, "middle");
-                yLab.setAttribute("font-size", "13");
-                yLab.setAttribute("transform", "translate(16," + (BOX.t + innerH() / 2) + ") rotate(-90)");
-            }
-
-            function ringAt(x, y) {
-                plot.appendChild(svgEl("circle", {
-                    cx: x, cy: y, r: "11", fill: "none",
-                    stroke: ink.ring, "stroke-width": "2.5"
-                }));
-            }
-            function dotAt(x, y, fill, r) {
-                plot.appendChild(svgEl("circle", {
-                    cx: x, cy: y, r: String(r || 5),
-                    fill: fill, stroke: "#000000", "stroke-width": "1.5"
-                }));
-            }
-
-            function drawBracket() {
+                layer.tickG = {};
+                Object.keys(VIEWS).forEach(function (view) {
+                    var g = svgEl("g", {});
+                    VIEWS[view].ticks.forEach(function (tick) {
+                        var y = yOf(view, tick.value);
+                        g.appendChild(svgEl("line", {
+                            x1: BOX.l, x2: BOX.l - 6, y1: y, y2: y,
+                            stroke: "#000000", "stroke-width": "1.25"
+                        }));
+                        addText(g, BOX.l - 8, y + 4, tick.label, "end");
+                        if (tick.guide) {
+                            g.appendChild(svgEl("line", {
+                                x1: BOX.l, x2: BOX.w - BOX.r, y1: y, y2: y,
+                                stroke: ink.guide, "stroke-width": "1.25", "stroke-dasharray": "4 4"
+                            }));
+                        }
+                    });
+                    plot.appendChild(g);
+                    layer.tickG[view] = g;
+                });
+                function yTitle(text) {
+                    var node = addText(plot, 0, 0, text, "middle");
+                    node.setAttribute("font-size", "13");
+                    node.setAttribute("transform", "translate(16," + (BOX.t + innerH() / 2) + ") rotate(-90)");
+                    return node;
+                }
+                layer.titleFrom = yTitle(VIEWS.prob.title);
+                layer.titleTo = yTitle(VIEWS.prob.title);
+                layer.curve = svgEl("path", {
+                    fill: "none", "stroke-width": "2.5", "clip-path": "url(#plot-clip)"
+                });
+                plot.appendChild(layer.curve);
+                layer.rows = DROPS.map(function () {
+                    return {
+                        ring: svgEl("circle", { r: "11", fill: "none", stroke: ink.ring, "stroke-width": "2.5" }),
+                        obs: svgEl("circle", { r: "5.5", fill: "#ffffff", stroke: "#000000", "stroke-width": "1.5" }),
+                        fit: svgEl("circle", { r: "5", stroke: "#000000", "stroke-width": "1.5" })
+                    };
+                });
+                layer.rows.forEach(function (marks) {
+                    plot.appendChild(marks.ring);
+                    plot.appendChild(marks.obs);
+                    plot.appendChild(marks.fit);
+                });
+                layer.bracket = svgEl("g", {});
                 var bx1 = xPix(2.9);
                 var bx2 = xPix(3.9);
                 var by = yLog(2.2);
-                plot.appendChild(svgEl("line", {
-                    x1: bx1, x2: bx2, y1: by, y2: by,
-                    stroke: "#000000", "stroke-width": "1.75"
+                layer.bracket.appendChild(svgEl("line", {
+                    x1: bx1, x2: bx2, y1: by, y2: by, stroke: "#000000", "stroke-width": "1.75"
                 }));
-                plot.appendChild(svgEl("line", {
-                    x1: bx1, x2: bx1, y1: by - 5, y2: by + 5,
-                    stroke: "#000000", "stroke-width": "1.75"
+                layer.bracket.appendChild(svgEl("line", {
+                    x1: bx1, x2: bx1, y1: by - 5, y2: by + 5, stroke: "#000000", "stroke-width": "1.75"
                 }));
-                plot.appendChild(svgEl("line", {
-                    x1: bx2, x2: bx2, y1: by - 5, y2: by + 5,
-                    stroke: "#000000", "stroke-width": "1.75"
+                layer.bracket.appendChild(svgEl("line", {
+                    x1: bx2, x2: bx2, y1: by - 5, y2: by + 5, stroke: "#000000", "stroke-width": "1.75"
                 }));
-                addText(plot, (bx1 + bx2) / 2, by - 8, "1 m", "middle");
+                addText(layer.bracket, (bx1 + bx2) / 2, by - 8, "1 m", "middle");
+                plot.appendChild(layer.bracket);
             }
 
             function legendItem(keyClass, label) {
@@ -496,107 +620,100 @@
                 return li;
             }
 
-            function drawPlot() {
-                var view = state.view;
-                var step = state.step;
-                while (plot.firstChild) plot.removeChild(plot.firstChild);
-                var clip = svgEl("clipPath", { id: "plot-clip" });
-                clip.appendChild(svgEl("rect", {
-                    x: BOX.l, y: BOX.t,
-                    width: BOX.w - BOX.l - BOX.r,
-                    height: BOX.h - BOX.t - BOX.b
-                }));
-                var defs = svgEl("defs", {});
-                defs.appendChild(clip);
-                plot.appendChild(defs);
-
+            var anim = { from: "prob", to: "prob", at: 0, stepFrom: 0 };
+            var rafId = 0;
+            var shownView = "";
+            function morphT(now) {
+                if (anim.from === anim.to || reduceMotion()) return 1;
+                return ease(clamp((now - anim.at) / 380, 0, 1));
+            }
+            function mixY(a, b, t) {
+                var onA = a.on;
+                var onB = b.on;
+                if (onA && onB) return { y: a.y + (b.y - a.y) * t, op: 1 };
+                if (onA) return { y: a.y, op: 1 - t };
+                if (onB) return { y: b.y, op: t };
+                return { y: 0, op: 0 };
+            }
+            function placeDot(node, x, y, op, fill) {
+                node.setAttribute("cx", x);
+                node.setAttribute("cy", y);
+                node.setAttribute("opacity", String(op));
+                if (fill) node.setAttribute("fill", fill);
+            }
+            function syncChrome() {
+                if (shownView === state.view) return;
+                shownView = state.view;
+                var spec = VIEWS[state.view];
+                plotCaption.textContent = spec.caption;
+                plotTitle.textContent = spec.plotTitle;
+                plotDesc.textContent = spec.desc;
+                plotLegend.textContent = "";
+                spec.legend.forEach(function (item) {
+                    plotLegend.appendChild(legendItem(item[0], item[1]));
+                });
+            }
+            function paint(now) {
+                var t = morphT(now);
+                var from = anim.from;
+                var to = anim.to;
+                Object.keys(layer.tickG).forEach(function (view) {
+                    var w = 0;
+                    if (from === to) w = view === to ? 1 : 0;
+                    else w = (view === from ? 1 - t : 0) + (view === to ? t : 0);
+                    layer.tickG[view].setAttribute("opacity", String(w));
+                });
+                layer.titleFrom.textContent = VIEWS[from].title;
+                layer.titleTo.textContent = VIEWS[to].title;
+                layer.titleFrom.setAttribute("opacity", String(from === to ? 0 : 1 - t));
+                layer.titleTo.setAttribute("opacity", String(from === to ? 1 : t));
                 var path = "";
                 var i;
-                if (view === "prob") {
-                    drawAxes("Probability", [
-                        { value: 0, label: "0", guide: true },
-                        { value: 0.5, label: "0.5", guide: true },
-                        { value: 1, label: "1", guide: true }
-                    ], yP);
-                    for (i = 0; i <= 90; i++) {
-                        var cm = X0 + (X1 - X0) * i / 90;
-                        path += (i ? "L" : "M") + xPix(cm).toFixed(1) + " " + yP(logistic(etaOf(cm))).toFixed(1);
-                    }
-                    plot.appendChild(svgEl("path", {
-                        d: path, fill: "none", stroke: ink.curve, "stroke-width": "2.5",
-                        "clip-path": "url(#plot-clip)"
-                    }));
-                    DROPS.forEach(function (row) {
-                        var x = xPix(row.m);
-                        if (step === 3) ringAt(x, yP(row.p));
-                        dotAt(x, yP(row.makes / 2), "#ffffff", 5.5);
-                        dotAt(x, yP(row.p), ink.curve, 5);
-                    });
-                    plotCaption.textContent = "Probability of making the shot";
-                    plotTitle.textContent = "Probability of making the shot against distance to the hoop";
-                    plotDesc.textContent = "Open circles are the share of shots that went in. The curve is the fitted probability.";
-                    plotLegend.textContent = "";
-                    plotLegend.appendChild(legendItem("key-open", "Observed"));
-                    plotLegend.appendChild(legendItem("key-fit", "Fitted"));
-                    plotLegend.appendChild(legendItem("key-line key-curve", "S-curve"));
-                } else if (view === "odds") {
-                    drawAxes("Odds", [
-                        { value: 0, label: "0", guide: true },
-                        { value: 1, label: "1", guide: true },
-                        { value: 5, label: "5" },
-                        { value: 10, label: "10" },
-                        { value: 15, label: "15" }
-                    ], yOdds);
-                    for (i = 0; i <= 90; i++) {
-                        var h = X0 + (X1 - X0) * i / 90;
-                        path += (i ? "L" : "M") + xPix(h).toFixed(1) + " " + yOdds(Math.exp(etaOf(h))).toFixed(1);
-                    }
-                    plot.appendChild(svgEl("path", {
-                        d: path, fill: "none", stroke: ink.odds, "stroke-width": "2.5",
-                        "clip-path": "url(#plot-clip)"
-                    }));
-                    DROPS.forEach(function (row) {
-                        var x = xPix(row.m);
-                        if (step === 1) ringAt(x, yOdds(row.odds));
-                        if (row.makes === 1) dotAt(x, yOdds(1), "#ffffff", 5.5);
-                        dotAt(x, yOdds(row.odds), ink.odds, 5);
-                    });
-                    plotCaption.textContent = "Odds of making the shot";
-                    plotTitle.textContent = "Odds of making the shot against distance to the hoop";
-                    plotDesc.textContent = "Open circles are the observed odds where one shot was made and one was missed. Odds are undefined when both shots are made, and 0 when both are missed, so those are not drawn. The curve is the fitted odds, p / (1 − p).";
-                    plotLegend.textContent = "";
-                    plotLegend.appendChild(legendItem("key-open", "Observed"));
-                    plotLegend.appendChild(legendItem("key-fit-odds", "Fitted"));
-                    plotLegend.appendChild(legendItem("key-line key-odds", "Fitted odds"));
-                } else {
-                    drawAxes("Log-odds", [
-                        { value: -3, label: "−3" },
-                        { value: -2, label: "−2", guide: true },
-                        { value: -1, label: "−1", guide: true },
-                        { value: 0, label: "0", guide: true },
-                        { value: 1, label: "1", guide: true },
-                        { value: 2, label: "2", guide: true },
-                        { value: 3, label: "3" }
-                    ], yLog);
-                    plot.appendChild(svgEl("line", {
-                        x1: xPix(X0), x2: xPix(X1),
-                        y1: yLog(etaOf(X0)), y2: yLog(etaOf(X1)),
-                        stroke: ink.line, "stroke-width": "2.5",
-                        "clip-path": "url(#plot-clip)"
-                    }));
-                    if (step === 4) drawBracket();
-                    DROPS.forEach(function (row) {
-                        var x = xPix(row.m);
-                        var y = yLog(row.eta);
-                        if (step === 2) ringAt(x, y);
-                        dotAt(x, y, ink.line, 5);
-                    });
-                    plotCaption.textContent = "Log-odds of making the shot";
-                    plotTitle.textContent = "Log-odds against distance to the hoop";
-                    plotDesc.textContent = "The straight line is the fitted log-odds, about 3.77 − 1.16 × distance in metres.";
-                    plotLegend.textContent = "";
-                    plotLegend.appendChild(legendItem("key-line key-logit", "Log-odds line"));
+                for (i = 0; i <= 90; i++) {
+                    var m = X0 + (X1 - X0) * i / 90;
+                    var y0 = yOf(from, curveValue(from, m));
+                    var y1 = yOf(to, curveValue(to, m));
+                    path += (i ? "L" : "M") + xPix(m).toFixed(1) + " " + (y0 + (y1 - y0) * t).toFixed(1);
                 }
+                layer.curve.setAttribute("d", path);
+                layer.curve.setAttribute("stroke", mixColor(VIEWS[from].color, VIEWS[to].color, t));
+                DROPS.forEach(function (row, index) {
+                    var x = xPix(row.m);
+                    var marks = layer.rows[index];
+                    var fit = mixY(
+                        { on: true, y: yOf(from, fittedValue(from, row)) },
+                        { on: true, y: yOf(to, fittedValue(to, row)) },
+                        t
+                    );
+                    var obs = mixY(observedAt(from, row), observedAt(to, row), t);
+                    var ringW = (ringsOn(from, anim.stepFrom) ? 1 - t : 0) + (ringsOn(to, state.step) ? t : 0);
+                    placeDot(marks.ring, x, fit.y, ringW);
+                    placeDot(marks.obs, x, obs.y, obs.op);
+                    placeDot(marks.fit, x, fit.y, 1, mixColor(VIEWS[from].color, VIEWS[to].color, t));
+                });
+                var bracket = (anim.from === "logit" && anim.stepFrom === 4 ? 1 - t : 0) +
+                    (anim.to === "logit" && state.step === 4 ? t : 0);
+                layer.bracket.setAttribute("opacity", String(bracket));
+                syncChrome();
+            }
+            function schedule() {
+                if (!rafId) rafId = requestAnimationFrame(frame);
+            }
+            function frame(now) {
+                rafId = 0;
+                paint(now);
+                if (morphT(now) < 1) rafId = requestAnimationFrame(frame);
+            }
+            function goView(next, prevStep) {
+                if (next !== state.view) {
+                    anim.stepFrom = prevStep;
+                    anim.from = state.view;
+                    anim.to = next;
+                    anim.at = performance.now();
+                    state.view = next;
+                }
+                syncViews();
+                schedule();
             }
 
             var fitBody = document.getElementById("fit-body");
@@ -671,16 +788,16 @@
                 });
                 ratioLine.classList.toggle("is-focus", n === 4);
             }
+            var tabs = Array.prototype.slice.call(document.querySelectorAll(".demo-tab"));
+            var stagePanel = document.getElementById("stage");
             function setView(view) {
                 if (!viewButtons[view]) return;
-                state.view = view;
-                syncViews();
-                drawPlot();
+                goView(view, state.step);
             }
             function setStep(n) {
                 n = Math.max(0, Math.min(4, n));
+                var prevStep = state.step;
                 state.step = n;
-                state.view = STEP_VIEW[n];
                 stageNotes.forEach(function (p, i) { p.classList.toggle("is-on", i === n); });
                 formulaNotes.forEach(function (p, i) { p.classList.toggle("is-on", i === n); });
                 stepCount.textContent = "Step " + (n + 1) + " of 5";
@@ -692,13 +809,33 @@
                 btnNext.classList.remove("is-active", "demo-btn-primary");
                 btnBack.removeAttribute("aria-pressed");
                 btnNext.removeAttribute("aria-pressed");
-                syncViews();
+                tabs.forEach(function (tab, i) {
+                    var on = i === n;
+                    tab.setAttribute("aria-selected", on ? "true" : "false");
+                    tab.tabIndex = on ? 0 : -1;
+                });
+                stagePanel.setAttribute("aria-labelledby", tabs[n].id);
                 highlightTable();
-                drawPlot();
+                goView(STEP_VIEW[n], prevStep);
             }
 
             Object.keys(viewButtons).forEach(function (key) {
                 viewButtons[key].addEventListener("click", function () { setView(key); });
+            });
+            tabs.forEach(function (tab) {
+                tab.addEventListener("click", function () { setStep(Number(tab.getAttribute("data-step"))); });
+                tab.addEventListener("keydown", function (event) {
+                    var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+                    if (keys.indexOf(event.key) === -1) return;
+                    event.preventDefault();
+                    var index = tabs.indexOf(tab);
+                    if (event.key === "Home") index = 0;
+                    else if (event.key === "End") index = tabs.length - 1;
+                    else if (event.key === "ArrowRight") index = (index + 1) % tabs.length;
+                    else index = (index - 1 + tabs.length) % tabs.length;
+                    tabs[index].focus();
+                    setStep(index);
+                });
             });
             btnNext.addEventListener("click", function () {
                 setStep(state.step + 1);
@@ -730,6 +867,7 @@
                 OR1: OR1,
                 DROPS: DROPS
             };
+            buildPlot();
             setStep(0);
         })();
     </script>
