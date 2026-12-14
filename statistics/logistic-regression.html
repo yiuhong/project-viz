@@ -35,6 +35,7 @@
         .page-head.demo-header { margin: 0; }
         .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
         .lede, .note, .howto, .stage-note, .formula { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+        .stage-note sup { font-size: 0.75em; line-height: 0; vertical-align: super; }
         .note { margin-top: 8px; }
         .howto { font-size: 0.92rem; }
         .page a { color: #000000; }
@@ -217,7 +218,11 @@
                 ],
                 "Alternatively binary outcomes could be modelled by logistic regression. It involves further transforming probability into odds. Odds = p / (1 − p) compare the chance of making the shot with the chance of missing it. Odds are never negative, and they can be below 1 or well above it.",
                 "The log-odds are the natural log of the odds. Taking the log lets the value be negative or positive, so a straight line can fit it. Logistic regression fits that line to the made and missed shots, against distance to the hoop.",
-                "The fitted log-odds are read back as a probability with p = 1 / (1 + e^(−log-odds)). That turns the straight line into an S-curve, and the probability stays between 0 and 1. The fit is read as a probability because that is the chance of making the shot.",
+                [
+                    "The fitted log-odds are read back as a probability with p = 1 / (1 + e",
+                    { sup: "−log-odds" },
+                    "). That turns the straight line into an S-curve, and the probability stays between 0 and 1. The fit is read as a probability because that is the chance of making the shot."
+                ],
                 "The same fitted line is read back as odds, because a constant change in log-odds is a constant multiplier on the odds. Each extra metre multiplies the odds of making the shot by about 0.31."
             ];
             var FORMULAS = [
@@ -748,6 +753,10 @@
                 parts.forEach(function (part) {
                     if (typeof part === "string") {
                         p.appendChild(document.createTextNode(part));
+                    } else if (part.sup) {
+                        var sup = document.createElement("sup");
+                        sup.textContent = part.sup;
+                        p.appendChild(sup);
                     } else {
                         var link = document.createElement("a");
                         link.href = part.href;
