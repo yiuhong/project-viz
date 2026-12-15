@@ -135,7 +135,7 @@
 <h3>Moments</h3>
 <p class="book-subhead">Averages of spread and skew</p>
 <p class="book-label">Why</p>
-<p>A <em class="key-term">deviation</em> is the score minus the mean. There are different types of averages, and in statistics those averages of powers of the values (or of their deviations) are called moments. The mean is the first moment; higher moments give numbers for spread and for skew. Those numbers still treat the sample mean as if it were already known, which matters once variance is estimated from the same data. Seeing moments as “averages of powers” keeps the idea concrete: you are still summarising the same sample, just asking a richer question of it.</p>
+<p>A <em class="key-term">deviation</em> is the score minus the mean. There are different types of averages, and in statistics those averages of powers of the values (or of their deviations) are called moments (Pishro-Nik, 2014). The mean is the first moment; higher moments give numbers for spread and for skew. Those numbers still treat the sample mean as if it were already known, which matters once variance is estimated from the same data. Seeing moments as “averages of powers” keeps the idea concrete: you are still summarising the same sample, just asking a richer question of it.</p>
 <p class="book-label">How</p>
 <p>Raising the deviations to a higher power, or changing the center and the scale, is what turns that average into the variance, the skewness, or the kurtosis, a number for how heavy the tails are. An average of the squared deviations is a number for spread. An average of the cubed deviations is a number for skew.</p>
 <p class="book-label">Key points</p>
@@ -389,7 +389,7 @@
 <h3>Q–Q Plot</h3>
 <p class="book-subhead">The sample against a reference curve</p>
 <p class="book-label">Why</p>
-<p>A few extreme points are one way a set of numbers can look unusual; another is that the overall shape does not match a familiar reference curve. A Q–Q plot lines the sample’s <em class="key-term">quantiles</em> up against a reference distribution, often the normal. A curve away from the straight line means the sample’s shape and the reference shape differ. That check still describes one sample. The next question is whether another picture could carry the same means, the same spread, and the same correlation. Points near a straight line suggest a good match. It is a last check on whether the description you built fits a familiar model.</p>
+<p>A few extreme points are one way a set of numbers can look unusual; another is that the overall shape does not match a familiar reference curve. A Q–Q plot lines the sample’s <em class="key-term">quantiles</em> up against a reference distribution, often the normal. A curve away from the straight line means the sample’s shape and the reference shape differ (Diez, Barr, and Çetinkaya-Rundel, 2012). That check still describes one sample. The next question is whether another picture could carry the same means, the same spread, and the same correlation. Points near a straight line suggest a good match. It is a last check on whether the description you built fits a familiar model.</p>
 <p class="book-label">How</p>
 <p>A quantile is the value that cuts off a stated share of a sorted list. The median is the quantile that cuts off half. Each point pairs a sample quantile with the quantile the reference distribution gives for that same share. Walk the shares from the low end of the list to the high end. The points fall near a straight line when the sample and the reference have the same shape. A right-skewed sample, the comparison already set beside the normal curve, bends away in one tail, because those upper quantiles sit farther out than the reference expects.</p>
 <p class="book-label">Key points</p>
@@ -463,11 +463,13 @@
 <h2 id="references" data-book-section>References</h2>
 <ul class="book-ref-list">
 <li>Anscombe, F. J. (1973). Graphs in statistical analysis. <em>The American Statistician, 27</em>(1), 17–21. https://doi.org/<wbr>10.1080/<wbr>00031305.1973.10478966</li>
+<li>Diez, D. M., Barr, C. D., &amp; Çetinkaya-Rundel, M. (2012). <em>OpenIntro statistics</em> (2nd ed.). OpenIntro. https://www.openintro.org/<wbr>book/<wbr>os/</li>
 <li>Epanechnikov (1969). <em>Non-parametric estimation of a multivariate probability density</em>.</li>
 <li>Illowsky, B., &amp; Dean, S. (2023). <em>Introductory statistics</em> (2nd ed.). OpenStax. https://openstax.org/<wbr>books/<wbr>introductory-statistics-2e</li>
 <li>Kapteyn, J. C. (1916). <em>Skew frequency curves in biology and statistics</em>.</li>
 <li>Matejka, J., &amp; Fitzmaurice, G. (2017, May). Same stats, different graphs: generating datasets with varied appearance and identical statistics through simulated annealing. In <em>Proceedings of the 2017 CHI conference on human factors in computing systems</em> (pp. 1290–1294).</li>
 <li>Parzen (1962). <em>On estimation of a probability density function and mode</em>.</li>
+<li>Pishro-Nik, H. (2014). <em>Introduction to probability, statistics, and random processes</em>. Kappa Research. https://www.probabilitycourse.com</li>
 <li>Rosenblatt (1956). <em>Remarks on some nonparametric estimates of a density function</em>.</li>
 <li>Student. (1908). The probable error of a mean. <em>Biometrika, 6</em>(1), 1–25. https://doi.org/<wbr>10.1093/<wbr>biomet/<wbr>6.1.1</li>
 <li>Tukey (1977). <em>Exploratory data analysis</em>.</li>
