@@ -7,16 +7,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
-  <title>Tasting Soup</title>
+  <title>A soup analogy of statistical inference</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/tasting_soup.html">
     <meta name="description" content="Judge a pot from one spoonful: the population, the latest sample, the sampling distribution of the mean, and a z test of a recipe target.">
-    <meta property="og:title" content="Tasting Soup">
+    <meta property="og:title" content="A soup analogy of statistical inference">
     <meta property="og:description" content="Judge a pot from one spoonful: the population, the latest sample, the sampling distribution of the mean, and a z test of a recipe target.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/tasting_soup.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Tasting Soup">
+    <meta name="twitter:title" content="A soup analogy of statistical inference">
     <meta name="twitter:description" content="Judge a pot from one spoonful: the population, the latest sample, the sampling distribution of the mean, and a z test of a recipe target.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/tasting_soup.html">
     <!-- /site-share -->
@@ -89,14 +89,20 @@
       margin: 0 0 8px;
     }
 
-    .card-head h2 {
+    .card-head h2,
+    #panel-controls > h2 {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
       margin: 0;
       font-size: 1rem;
+      font-weight: bold;
       line-height: 1.3;
+    }
+
+    #panel-controls > h2 {
+      margin-bottom: 8px;
     }
 
     .meta {
@@ -268,17 +274,30 @@
     }
 
     .refs h2 {
-      margin: 0;
+      margin: 0 0 8px;
       font-size: 1rem;
+      font-weight: bold;
+      line-height: 1.3;
     }
 
-    .refs ol {
-      margin: 8px 0 0;
-      padding-left: 1.3rem;
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
-    .refs li + li {
-      margin-top: 6px;
+    .ref-list li {
+      margin: 0 0 0.55em;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-list a {
+      overflow-wrap: anywhere;
     }
 
     .tip {
@@ -338,7 +357,7 @@
 
     <div class="stack">
       <header class="demo-header">
-        <h1>Tasting Soup</h1>
+        <h1>A soup analogy of statistical inference</h1>
         <p class="lede" data-teach="detail">A cook judges a whole pot from one spoonful. That spoonful is a sample, and the judgment about the pot is an inference. This page shows the pot, the drops in the latest spoonful, the pile of spoonful means, and a z test of a recipe target.</p>
         <p class="note" data-teach="detail"><a href="central_limit_theorem.html">Central Limit Theorem (CLT)</a> is this pile of means. <a href="z_distribution_vs_t_distribution.html">z-Distribution vs t-Distribution</a> compares the curve when σ is known with the curve when it is estimated. <a href="statistical_power.html">Statistical Power</a> shades the pile under a null and an alternative.</p>
       </header>
@@ -347,7 +366,6 @@
           <figure class="demo-card area-pot" id="panel-pot" data-teach="essential">
             <div class="card-head">
               <h2>The pot</h2>
-              <p class="meta">Standard error <span id="badge-se">0.335</span></p>
             </div>
             <p class="status" id="pot-status"></p>
             <div class="canvas-frame">
@@ -381,7 +399,7 @@
               <div class="ctrl-row"><span id="size-label">Pot size</span></div>
               <div class="demo-chip-group" role="group" aria-labelledby="size-label">
                 <button type="button" class="demo-chip is-active" id="btn-small-pot" aria-pressed="true">1-litre saucepan</button>
-                <button type="button" class="demo-chip" id="btn-large-pot" aria-pressed="false">190-litre cauldron</button>
+                <button type="button" class="demo-chip" id="btn-large-pot" aria-pressed="false">190-litre boiler</button>
               </div>
             </div>
 
@@ -403,7 +421,7 @@
 
           <figure class="demo-card area-pop" id="panel-pop" data-teach="essential">
             <div class="card-head">
-              <h2><span class="swatch pop"></span>Population</h2>
+              <h2><span class="swatch pop"></span>All drops in the pot (population)</h2>
               <p class="meta">μ = <span id="c1-mu">5.0</span> · σ = 1.5</p>
             </div>
             <div class="canvas-frame chart">
@@ -456,10 +474,10 @@
 
       <section class="demo-card refs" data-teach="detail" aria-label="References">
         <h2>References</h2>
-        <ol>
+        <ul class="ref-list">
           <li>Illowsky, B., &amp; Dean, S. (2023). <em>Introductory statistics</em> (2nd ed.). OpenStax. <a href="https://openstax.org/books/introductory-statistics-2e">https://openstax.org/books/introductory-statistics-2e</a></li>
           <li>Kiernan, D. (2014). <em>Natural resources biometrics</em>. Open SUNY Textbooks. <a href="https://milneopentextbooks.org/natural-resources-biometrics/">https://milneopentextbooks.org/natural-resources-biometrics/</a></li>
-        </ol>
+        </ul>
       </section>
     </div>
   </div>
@@ -631,7 +649,6 @@
         var reject = Math.abs(state.latestZ) >= Z_CRIT;
         document.getElementById("val-mu").textContent = fmt(state.mu, 1);
         document.getElementById("val-n").textContent = String(state.n);
-        document.getElementById("badge-se").textContent = fmt(se, 3);
         document.getElementById("c1-mu").textContent = fmt(state.mu, 1);
         document.getElementById("c1-xbar").textContent = fmt(state.latestMean, 2);
         document.getElementById("c1-n").textContent = String(state.n);
@@ -650,12 +667,11 @@
           : "Fail to reject H₀: the spoonful is consistent with the recipe target";
         verdict.style.color = reject ? color("--viz-h1") : color("--viz-significant");
         if (reduceMotion) requestAnimationFrame(drawPotFrame);
-        var size = state.potSize === "small" ? "1-litre saucepan" : "190-litre cauldron";
+        var size = state.potSize === "small" ? "1-litre saucepan" : "190-litre boiler";
         var mix = state.potState === "stirred"
           ? "Every drop is equally likely."
           : "Unstirred: each scoop is shifted by +1.0.";
-        document.getElementById("pot-status").textContent =
-          size + ". " + mix + " Latest x̄ = " + fmt(state.latestMean, 2) + ".";
+        document.getElementById("pot-status").textContent = size + ". " + mix;
       }
 
       function setupCanvas(canvas) {

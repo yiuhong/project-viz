@@ -216,9 +216,9 @@
             },
             {
               "href": "statistics/tasting_soup.html",
-              "title": "Tasting Soup",
+              "title": "A soup analogy of statistical inference",
               "description": "Judge a pot from one spoonful: the population, the latest sample, the sampling distribution of the mean, and a z test of a recipe target.",
-              "keywords": "tasting soup sampling inference population sample sampling distribution standard error hypothesis test z-score bias spoonful saltiness stirred unstirred",
+              "keywords": "tasting soup soup analogy statistical inference sampling population sample sampling distribution standard error hypothesis test z-score bias spoonful saltiness stirred unstirred",
               "tags": [
                 "Simulation"
               ]

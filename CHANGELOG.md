@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Tasting Soup (`statistics/tasting_soup.html`) is in the catalog under Sampling distributions and intervals, after Horowitz (1974) CLT Simulation and before Chi-Square Distribution. One spoonful is a sample from a pot. Separate panels show the population, the latest spoonful (sample), the sampling distribution of the spoonful mean, and the distribution of the test statistic z for a recipe target. Pot size is a 1-litre saucepan or a 190-litre cauldron, and that choice does not change the standard error. The citation version is unchanged.
+- Tasting Soup (`statistics/tasting_soup.html`) is in the catalog under Sampling distributions and intervals, after Horowitz (1974) CLT Simulation and before Chi-Square Distribution. One spoonful is a sample from a pot. Separate panels show the population, the latest spoonful (sample), the sampling distribution of the spoonful mean, and the distribution of the test statistic z for a recipe target. Pot size is a 1-litre saucepan or a 190-litre boiler, and that choice does not change the standard error. The page heading is A soup analogy of statistical inference. The citation version is unchanged.
 
 - Logistic Regression (`statistics/logistic-regression.html`) is in the catalog under Correlation and regression, after Multiple Regression. Eight basketball shots are taken from four distances to the hoop. One graph switches among probability, odds, and log-odds. Five steps go from a made or missed shot, through odds and a straight line in the log-odds, back to probability and to the odds ratio for an extra metre. A table lists the four distances. The citation version is unchanged.
 
