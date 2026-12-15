@@ -164,7 +164,7 @@
 <p class="book-label">Why</p>
 <p>Ordinary least squares has chosen the intercept and the slope that make the squared vertical gaps as small as they can be. Each student is still a separate equation. Three students who studied for a test are the same line written three times. Stacking those equations writes it once, which is the form a second predictor will use.</p>
 <p class="book-label">How</p>
-<p>One student is an exam score, an intercept, a slope times the hours studied, and a residual. Three students stack into one matrix equation. The first column of the design matrix is a 1 for every student, so the intercept has a column. The second column is the hours. The outcome is the column of scores. The residuals are the vertical gaps. The normal equation picks the coefficient vector that makes those squared gaps as small as they can be. For these three students that slope is the same number the shared movement gives when it is divided by the spread of the hours.</p>
+<p>One student is an exam score, an intercept, a slope times the hours studied, and a residual. Three students stack into one matrix equation. The first column of the design matrix is a 1 for every student, so the intercept has a column. The second column is the hours. The outcome is the column of scores. The residuals are the vertical gaps. The normal equation picks the coefficient vector that makes those squared gaps as small as they can be (Bingham and Fry, 2010). For these three students that slope is the same number the shared movement gives when it is divided by the spread of the hours.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$$</span><span class="connection-gloss-line">one student: a score, an intercept, a slope times the hours, and a residual.</span><span class="connection-symbols-line">yᵢ is the exam score, xᵢ the hours, β₀ the intercept, β₁ the slope, and εᵢ the vertical gap.</span></li>
@@ -206,7 +206,7 @@
 <p class="book-label">Why</p>
 <p>The stacked equations used every row to reach one slope. The scores still have a total variation, and the line splits it into the part accounted for and the part left as error. That split, and the slope, can be read from a 2×2 matrix of the hours and the scores. The rows do not have to be written out again.</p>
 <p class="book-label">How</p>
-<p>The slope is the covariance of the hours and the scores, divided by the variance of the hours. The sums of squares and products are those same entries multiplied by n − 1. That factor is in every entry, so it cancels in the ratio, and the slope is unchanged. <em class="key-term">R²</em> is the squared covariance divided by the product of the two variances, and the same cancellation leaves it unchanged. The total sum of squares is the variance of the scores times n − 1. It splits into the part the line accounts for and the error. Textbooks often keep the sums of squares because an F ratio is built from those totals and their degrees of freedom, and because dividing and then multiplying by n − 1 can nudge a hand calculation.</p>
+<p>The slope is the covariance of the hours and the scores, divided by the variance of the hours. The sums of squares and products are those same entries multiplied by n − 1. That factor is in every entry, so it cancels in the ratio, and the slope is unchanged (Bingham and Fry, 2010). <em class="key-term">R²</em> is the squared covariance divided by the product of the two variances, and the same cancellation leaves it unchanged. The total sum of squares is the variance of the scores times n − 1. It splits into the part the line accounts for and the error. Textbooks often keep the sums of squares because an F ratio is built from those totals and their degrees of freedom, and because dividing and then multiplying by n − 1 can nudge a hand calculation.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\hat{\beta}_1 = \frac{\mathrm{Cov}(x, y)}{\mathrm{Var}(x)} = \frac{\mathrm{SS}_{xy}}{\mathrm{SS}_{xx}}$$</span><span class="connection-gloss-line">the slope from the covariance, and the same slope from the sums of squares.</span><span class="connection-symbols-line">Cov(x, y) is the covariance of hours and scores. Var(x) is the variance of the hours. SS<sub>xy</sub> and SS<sub>xx</sub> are those entries times n − 1. The factor cancels.</span></li>
@@ -247,7 +247,7 @@
 <p class="book-label">Why</p>
 <p>The slope and the share have just been read from a matrix, without writing each product of deviations by hand. The line itself, and a band around the mean score, can be drawn from those summaries. The rows never have to appear. The risk is that more than one cloud of points can share the line.</p>
 <p class="book-label">How</p>
-<p>The slope is the correlation times the spread of the scores, divided by the spread of the predictor. The intercept puts the line through the two means. The share is the square of the correlation. The sample size does not move that line. It changes how tightly a 95% band sits around the mean score: a larger sample narrows the band. Chapter 1 held a set of summaries fixed while the pictures changed. The same thing happens here. A straight cloud, a curve, and a single outlier can share one line. With a second study measure the same kind of summaries fix a plane, and the sample size again changes the band rather than the plane.</p>
+<p>The slope is the correlation times the spread of the scores, divided by the spread of the predictor (Bingham and Fry, 2010). The intercept puts the line through the two means. The share is the square of the correlation. The sample size does not move that line. It changes how tightly a 95% band sits around the mean score: a larger sample narrows the band. Chapter 1 held a set of summaries fixed while the pictures changed. The same thing happens here. A straight cloud, a curve, and a single outlier can share one line (Anscombe, 1973). With a second study measure the same kind of summaries fix a plane, and the sample size again changes the band rather than the plane.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\hat{\beta}_1 = r\frac{s_y}{s_x}$$</span><span class="connection-gloss-line">the slope from the correlation and the two spreads. The rows are not required.</span><span class="connection-symbols-line">r is the correlation, s_y the spread of the scores, and s_x the spread of the predictor.</span></li>
@@ -365,7 +365,7 @@
 <p class="book-label">Why</p>
 <p>The plane fitted a score that can sit anywhere. A basketball shot is made or missed. Two shots from the same distance need not agree, and the question is the chance the shot goes in. That chance has to stay between 0 and 1. A fitted score does not.</p>
 <p class="book-label">How</p>
-<p><em class="key-term">Odds</em> compare the chance of making the shot with the chance of missing it. They are the probability divided by one minus the probability, so they are never negative, and they can sit below 1 or well above it. The <em class="key-term">log-odds</em> are the natural log of the odds. The value can then be negative or positive, and a straight line can fit it. On these eight shots, two at each of four distances, the fitted line is about 3.77 minus 1.16 times the distance in metres. Reading that line back as a probability turns it into an S-curve that stays between 0 and 1. A one-metre change in the log-odds is a constant multiplier on the odds. Each extra metre multiplies the odds of making the shot by about 0.31.</p>
+<p><em class="key-term">Odds</em> compare the chance of making the shot with the chance of missing it. They are the probability divided by one minus the probability, so they are never negative, and they can sit below 1 or well above it. The <em class="key-term">log-odds</em> are the natural log of the odds. The value can then be negative or positive, and a straight line can fit it. On these eight shots, two at each of four distances, the fitted line is about 3.77 minus 1.16 times the distance in metres. Reading that line back as a probability turns it into an S-curve that stays between 0 and 1 (Faraway, 2016). A one-metre change in the log-odds is a constant multiplier on the odds. Each extra metre multiplies the odds of making the shot by about 0.31.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{odds} = \frac{p}{1 - p}$$</span><span class="connection-gloss-line">the chance of making the shot, compared with the chance of missing it.</span><span class="connection-symbols-line">p is the probability the shot goes in. Odds are never negative.</span></li>
@@ -527,6 +527,8 @@
 <h2 id="references" data-book-section>References</h2>
 <ul class="book-ref-list">
 <li>Anscombe, F. J. (1973). Graphs in statistical analysis. <em>The American Statistician, 27</em>(1), 17–21. https://doi.org/<wbr>10.1080/<wbr>00031305.1973.10478966</li>
+<li>Bingham, N. H., &amp; Fry, J. M. (2010). <em>Regression: Linear models in statistics</em>. Springer. https://doi.org/10.1007/978-1-84882-969-5</li>
+<li>Faraway, J. J. (2016). <em>Extending the linear model with R: Generalized linear, mixed effects and nonparametric regression models</em> (2nd ed.). Chapman and Hall/CRC. https://doi.org/10.1201/9781315382722</li>
 <li>Galton, F. (1886). Regression towards mediocrity in hereditary stature. <em>The Journal of the Anthropological Institute of Great Britain and Ireland, 15</em>, 246–263.</li>
 <li>Pearson (1896). Mathematical contributions to the theory of evolution. III. Regression, heredity, and panmixia. <em>Philosophical Transactions of the Royal Society of London, Series A, 187</em>, 253–318.</li>
 </ul>
@@ -546,7 +548,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.15</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.16</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
             </ul>
         </div>
     </footer>
