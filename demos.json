@@ -215,6 +215,15 @@
               ]
             },
             {
+              "href": "statistics/tasting_soup.html",
+              "title": "Tasting Soup",
+              "description": "Judge a pot from one spoonful: the population, the latest sample, the sampling distribution of the mean, and a z test of a recipe target.",
+              "keywords": "tasting soup sampling inference population sample sampling distribution standard error hypothesis test z-score bias spoonful saltiness stirred unstirred",
+              "tags": [
+                "Simulation"
+              ]
+            },
+            {
               "href": "statistics/chi_square_distribution.html",
               "title": "Chi-Square Distribution",
               "description": "A simulation of the chi-square distribution from squared standard normals or from observed and expected counts.",

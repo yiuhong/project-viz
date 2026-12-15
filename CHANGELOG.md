@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Tasting Soup (`statistics/tasting_soup.html`) is in the catalog under Sampling distributions and intervals, after Horowitz (1974) CLT Simulation and before Chi-Square Distribution. One spoonful is a sample from a pot. The page shows the pot, the latest spoonful, the sampling distribution of the spoonful mean, and a two-sided z test of a recipe target, including stirred and unstirred sampling. The citation version is unchanged.
+
 - Logistic Regression (`statistics/logistic-regression.html`) is in the catalog under Correlation and regression, after Multiple Regression. Eight basketball shots are taken from four distances to the hoop. One graph switches among probability, odds, and log-odds. Five steps go from a made or missed shot, through odds and a straight line in the log-odds, back to probability and to the odds ratio for an extra metre. A table lists the four distances. The citation version is unchanged.
 
 - The home page carousel adds Boxplot and Histogram and Target Analogy of Confidence Intervals after Variance Explained, Covariance and Correlation, and Central Limit Theorem (CLT). Each new plate is that catalog demo opened with `?embed=1&plate=1`. The boxplot plate fills the frame with the box above the histogram and steps through that page’s three presets. The target plate stays on one shot and selects several darts in turn. With reduced motion each holds one finished frame. Limitations of summary statistics stays in the catalog. The citation version is unchanged.
