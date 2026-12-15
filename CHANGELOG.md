@@ -225,6 +225,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
 
+## [0.1.16] - 2026-12-15
+
+### Changed
+
+- Book view and the draft PDF cite a supporting source for the folded demonstrations that had none. In section 4.1, Linear Regression in Matrix Form and Partitioning variation with variance-covariance matrix cite Bingham and Fry (2010). Regression Without Raw Data cites Bingham and Fry (2010) for the slope from the correlation and the two spreads, and Anscombe (1973) for a straight cloud, a curve, and a single outlier that share one line. Logistic Regression cites Faraway (2016). In Chapter 6, Probit Regression cites Faraway (2016). The shared citation is 0.1.16, last updated 15 December 2026.
+
 ## [0.1.15] - 2026-12-15
 
 ### Added
