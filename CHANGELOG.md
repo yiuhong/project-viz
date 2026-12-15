@@ -225,6 +225,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
 
+## [0.1.17] - 2026-12-15
+
+### Changed
+
+- Book view and the draft PDF cite a supporting source in the older demonstration sections whose prose had none. Chapter 1 cites Illowsky and Dean (2023) for the mean, the median, the mode, skew, and the five-number summary, and Student (1908) for dividing the sum of squared deviations by n. Chapter 2 cites Grinstead and Snell (1997) for a bar, a density, the normal curve, and the central limit theorem; Pearson (1900) for the chi-square distribution, the recall of that curve, and chi-square as squared distance; Neyman (1937) for the coverage of a confidence interval; and Fisher (1922) for goodness-of-fit versus independence. Chapter 3 cites Student (1908) for the t curve and the paired t-test, and Oehlert (2010) for the independent-samples t-test, power, the power curve, the step from t to ANOVA, repeated measures, the partition of sums of squares, two-way ANOVA, and the 2×2 mixed design. Chapter 4 cites Pearson (1896) for the correlation and for the square of the correlation as a share of variance. Chapter 5 cites Massey (1951) for the Kolmogorov–Smirnov gap and Oehlert (2010) for the conditions of an F. The same version also cites Pishro-Nik (2014) for moments and Diez, Barr, and Çetinkaya-Rundel (2012) for the Q–Q plot. Chapter 2 cites Illowsky and Dean (2023) for inference about a parameter. Chapter 3 cites Faraway (2002) for reading a design as one linear model. Chapter 4 cites Diez, Barr, and Çetinkaya-Rundel (2012) for least squares, Faraway (2002) for the regression plane and for dummy-code ANOVA, and Grinstead and Snell (1997) for the variance of a sum. The shared citation stays 0.1.17, last updated 15 December 2026.
+
 ## [0.1.16] - 2026-12-15
 
 ### Changed

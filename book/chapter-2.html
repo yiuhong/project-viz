@@ -88,7 +88,7 @@
 <h3>The 5-Level Conceptual Hierarchy of Statistics</h3>
 <p class="book-subhead">A claim built in levels</p>
 <p class="book-label">Why</p>
-<p>A statistical claim is built in levels. A parameter is a fixed number that sets the process, such as its mean or a chance of success. It is not computed from the sample. The process produces one outcome. A <em class="key-term">random variable</em> turns that outcome into a number. The distribution is the pattern of those numbers. Inference uses the sample to say something about the parameter you cannot see.</p>
+<p>A statistical claim is built in levels. A parameter is a fixed number that sets the process, such as its mean or a chance of success. It is not computed from the sample. The process produces one outcome. A <em class="key-term">random variable</em> turns that outcome into a number. The distribution is the pattern of those numbers. Inference uses the sample to say something about the parameter you cannot see (Illowsky and Dean, 2023).</p>
 <p class="book-label">How</p>
 <p>The parameter is fixed before any outcome appears. Each outcome is turned into a number, and those numbers have a long-run average and an average squared deviation from that average. One sample can still give an interval for the mean, a statement about the parameter the sample did not show you. The levels run in that order: the fixed number, the outcomes turned into numbers, then the claim the sample can make about what it did not show.</p>
 <p class="book-label">Key points</p>
@@ -131,7 +131,7 @@
 <h3>PMF, PDF, and CDF</h3>
 <p class="book-subhead">A bar, an area, and a running total</p>
 <p class="book-label">Why</p>
-<p>The hierarchy treats a distribution as the pattern the numbers make. That pattern is not yet a picture of probability. A discrete outcome puts its probability on a bar. A continuous outcome puts probability in area, so the height of the curve is not itself a probability and can sit above 1. The running total, the chance of a value at or below a point, is how those two pictures are read as one accumulation. You need that distinction before a smooth curve is treated as a probability model rather than only a shape.</p>
+<p>The hierarchy treats a distribution as the pattern the numbers make. That pattern is not yet a picture of probability. A discrete outcome puts its probability on a bar. A continuous outcome puts probability in area, so the height of the curve is not itself a probability and can sit above 1 (Grinstead and Snell, 1997). The running total, the chance of a value at or below a point, is how those two pictures are read as one accumulation. You need that distinction before a smooth curve is treated as a probability model rather than only a shape.</p>
 <p class="book-label">How</p>
 <p>On a discrete plot each bar’s height is the probability of that one outcome. A fair die puts 1/6 on each face. For a count of successes the bar at k is the probability of that count. The cumulative curve is a staircase. The jump at a point has the same height as the bar, because the definition uses ≤, so the step is filled on the left and open on the right. On a continuous plot the probability of an interval is the area under the curve. The height is probability per unit length. A uniform stretch of width 0.5 and height 2 has area 1, which is why a density above 1 is still a probability model. A single point has no width, so its probability is 0. Narrowing the bins of a histogram of a normal curve keeps the areas adding to 1 while the outline meets the curve.</p>
 <p class="book-label">Key points</p>
@@ -175,7 +175,7 @@
 <p class="book-label">Why</p>
 <p>The hierarchy’s interval already uses a normal cutoff, so the curve is not only a picture of data. Many descriptions of data end by asking whether the shape looks like a familiar smooth curve. The <em class="key-term">normal distribution</em> is one such curve, fixed by a center and a spread. Putting the curve together shows what the model is made of, and which later claims are borrowing a bell as their reference. You use it when a center and a spread are enough to name the shape.</p>
 <p class="book-label">How</p>
-<p>μ is the mean, the center the curve is balanced around. σ is the standard deviation, its spread, and the area under the curve is 1. The height is highest at the center and falls as a point moves away from it. A larger spread flattens that fall. Two curves in this family differ when the center, the spread, or both, differ.</p>
+<p>μ is the mean, the center the curve is balanced around. σ is the standard deviation, its spread, and the area under the curve is 1 (Grinstead and Snell, 1997). The height is highest at the center and falls as a point moves away from it. A larger spread flattens that fall. Two curves in this family differ when the center, the spread, or both, differ.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$</span><span class="connection-gloss-line">the height of the normal curve at x.</span><span class="connection-symbols-line">x is a point on the axis, μ the center, σ the spread, π is pi, and exp is the exponential.</span></li>
@@ -368,7 +368,7 @@
 <h3>Central Limit Theorem (CLT)</h3>
 <p class="book-subhead">Many means, one curve</p>
 <p class="book-label">Why</p>
-<p>The board piled one binomial sum into a bell. A sample mean is a different sum, and it is the summary most later claims use. A single sample mean is one summary of one set of numbers. If you imagine drawing many samples of the same size, those means themselves form a distribution. As each sample gets larger, that distribution of means settles toward a normal curve, whatever shape the raw observations had. The <em class="key-term">central limit theorem</em> is that statement about means. It is used because the raw scores can stay skewed while the means become the curve an interval already borrows.</p>
+<p>The board piled one binomial sum into a bell. A sample mean is a different sum, and it is the summary most later claims use. A single sample mean is one summary of one set of numbers. If you imagine drawing many samples of the same size, those means themselves form a distribution. As each sample gets larger, that distribution of means settles toward a normal curve, whatever shape the raw observations had (Grinstead and Snell, 1997). The <em class="key-term">central limit theorem</em> is that statement about means. It is used because the raw scores can stay skewed while the means become the curve an interval already borrows.</p>
 <p class="book-label">How</p>
 <p>The spread of those means is the <em class="key-term">standard error</em>, $\sigma/\sqrt{n}$, so a larger sample pulls them in tighter. The center of the curve of means stays put. A larger sample narrows that curve, and it does not move the center. A skewed population, the shape drawn beside the pile of means, can still produce that narrowing. The claim is about the means, not about each raw score becoming normal.</p>
 <p class="book-label">Key points</p>
@@ -440,7 +440,7 @@
 <h3>Chi-Square Distribution</h3>
 <p class="book-subhead">Squared normals, added up</p>
 <p class="book-label">Why</p>
-<p>Not every sampling story is about a mean. Square independent standard normal draws and add them up; the sum follows a chi-square distribution, the usual sampling model for a variance. The live demonstration can drop a sum of squared count residuals onto that curve. That mark is still one draw from the sampling distribution, not a test of a model.</p>
+<p>Not every sampling story is about a mean. Square independent standard normal draws and add them up; the sum follows a chi-square distribution, the usual sampling model for a variance (Pearson, 1900). The live demonstration can drop a sum of squared count residuals onto that curve. That mark is still one draw from the sampling distribution, not a test of a model.</p>
 <p class="book-label">How</p>
 <p>The <em class="key-term">degrees of freedom</em> are how many independent squared standard normals are added. One square spikes at zero, because a single squared standard normal piles up at the origin. Further squares move the curve to the right, and five squares sit their mean farther along the axis. Each draw in the sum is a standard normal, and the draws are independent. The count of squares is why the two panels are not the same reference.</p>
 <p class="book-label">Key points</p>
@@ -482,7 +482,7 @@
 <h3>Target Analogy of Confidence Intervals</h3>
 <p class="book-subhead">A percentage for the procedure</p>
 <p class="book-label">Why</p>
-<p>Sample means have a sampling curve, and so does a chi-square. A confidence interval is a range computed from a sample. In the target analogy the unknown value stays fixed and each interval is a shot, so the stated percentage describes the procedure over many samples — not the chance that this one interval covers that value. The analogy is used because it is easy to hear a percentage as a probability for the interval in hand. The percentage belongs to the repetition, the same idea as the pile of means.</p>
+<p>Sample means have a sampling curve, and so does a chi-square. A confidence interval is a range computed from a sample. In the target analogy the unknown value stays fixed and each interval is a shot, so the stated percentage describes the procedure over many samples — not the chance that this one interval covers that value (Neyman, 1937). The analogy is used because it is easy to hear a percentage as a probability for the interval in hand. The percentage belongs to the repetition, the same idea as the pile of means.</p>
 <p class="book-label">How</p>
 <p>Each interval is the sample mean plus and minus a cutoff times the standard error. A new sample builds a new interval around its own mean, so the shot moves even though the target does not. The cutoff is the one that matches the percentage named for the procedure. Most of those shots cross the fixed value. The ones that miss are the share the percentage did not promise.</p>
 <p class="book-label">Key points</p>
@@ -521,7 +521,7 @@
 <p class="book-label">Why</p>
 <p>The sampling section left the chi-square curve as what repeated squares produce. This is the same curve as in the sampling section. A sum of squared count residuals can sit on that curve. The mark is still one draw from the sampling distribution. Goodness-of-fit will keep a mark like that and ask whether it sits past the cutoff. The recall is here so the test has a curve to judge a mark against, not only a formula.</p>
 <p class="book-label">How</p>
-<p>Square independent standard normals and add them, and the degrees of freedom are how many squares went in. One square spikes at zero, and further squares move the curve to the right. The <em class="key-term">critical value</em> is the cutoff on the chi-square curve. A mark to the right of that cutoff is the draw a later test will call surprising. This return stops short of that comparison and only puts the mark on the curve.</p>
+<p>Square independent standard normals and add them, and the degrees of freedom are how many squares went in (Pearson, 1900). One square spikes at zero, and further squares move the curve to the right. The <em class="key-term">critical value</em> is the cutoff on the chi-square curve. A mark to the right of that cutoff is the draw a later test will call surprising. This return stops short of that comparison and only puts the mark on the curve.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\chi^2_\nu = Z_1^2 + \cdots + Z_\nu^2$$</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
@@ -552,7 +552,7 @@
 <h3>Chi-Square as Squared Distance</h3>
 <p class="book-subhead">Squared distance from a bullseye</p>
 <p class="book-label">Why</p>
-<p>The chi-square so far treats every axis as a standard normal, spread 1. A measurement with a spread of its own stretches one axis, and squared distance from a bullseye then runs farther along the wide axis than along the narrow one. Give each of those normals a spread, and the sum of squares is squared distance from a bullseye. Divide each axis by its spread and the squared distance is the standard chi-square from the previous step. The scaling is why a generalised distance and the ordinary chi-square are the same idea.</p>
+<p>The chi-square so far treats every axis as a standard normal, spread 1. A measurement with a spread of its own stretches one axis, and squared distance from a bullseye then runs farther along the wide axis than along the narrow one. Give each of those normals a spread, and the sum of squares is squared distance from a bullseye. Divide each axis by its spread and the squared distance is the standard chi-square from the previous step (Pearson, 1900). The scaling is why a generalised distance and the ordinary chi-square are the same idea.</p>
 <p class="book-label">How</p>
 <p>A dart from a Gaussian cloud lands on a rail, a board, or in a chamber. On a rail there is one axis. On a board there are two, and in a chamber three. Unequal spreads stretch the cloud, and each axis keeps its own weight: a generalised chi-square. Equal spreads make circles, and the squared distance is one variance times a standard chi-square. The rings are that squared distance from the centre, so a stretched cloud reaches a given ring farther out along the wide axis.</p>
 <p class="book-label">Key points</p>
@@ -685,7 +685,7 @@
 <p class="book-label">Why</p>
 <p>Pearson’s test has just compared counts with a model whose expected counts were known in advance. The same chi-square compares each observed count with an expected count. The sum does not change its form. What changes is where each expected count comes from. That source matters because estimating the expected counts from the sample spends degrees of freedom, and the cutoff moves with them. The same table can be read as fit to a known model or as a question about the margins, and the reading is not a different formula.</p>
 <p class="book-label">How</p>
-<p>In a goodness-of-fit reading the expected counts come from probabilities stated before the sample. Nothing is estimated from the data, so a 2×2 table has 3 degrees of freedom. A test of independence builds those expected counts from the sample’s own row and column totals. Estimating the two margins spends 2 degrees of freedom, and the same four cells are judged on 1 degree of freedom.</p>
+<p>In a goodness-of-fit reading the expected counts come from probabilities stated before the sample. Nothing is estimated from the data, so a 2×2 table has 3 degrees of freedom. A test of independence builds those expected counts from the sample’s own row and column totals. Estimating the two margins spends 2 degrees of freedom, and the same four cells are judged on 1 degree of freedom (Fisher, 1922).</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\chi^2 = \sum \frac{(O_i - E_i)^2}{E_i}$$</span><span class="connection-gloss-line">the same sum of squared gaps.</span><span class="connection-symbols-line">Oᵢ is the observed count, Eᵢ the expected count, and Σ adds the cells.</span></li>
@@ -730,10 +730,14 @@
 <ul class="book-ref-list">
 <li>Bernoulli (1713). <em>Ars conjectandi</em>.</li>
 <li>Cochran (1954). Some methods for strengthening the common χ² tests. <em>Biometrics, 10</em>, 417–451.</li>
+<li>Fisher, R. A. (1922). On the interpretation of χ² from contingency tables, and the calculation of P. <em>Journal of the Royal Statistical Society, 85</em>(1), 87–94. https://doi.org/<wbr>10.2307/<wbr>2340521</li>
 <li>Galton (1889). <em>Natural inheritance</em>.</li>
+<li>Grinstead, C. M., &amp; Snell, J. L. (1997). <em>Introduction to probability</em> (2nd ed.). American Mathematical Society.</li>
 <li>Horowitz, L. M. (1974). <em>Elements of statistics for psychology and education</em>. McGraw-Hill. (pp. 179–182)</li>
+<li>Illowsky, B., &amp; Dean, S. (2023). <em>Introductory statistics</em> (2nd ed.). OpenStax. https://openstax.org/<wbr>books/<wbr>introductory-statistics-2e</li>
 <li>Laplace (1812). <em>Théorie analytique des probabilités</em>.</li>
 <li>de Moivre (1738). <em>The doctrine of chances</em> (2nd ed.).</li>
+<li>Neyman, J. (1937). Outline of a theory of statistical estimation based on the classical theory of probability. <em>Philosophical Transactions of the Royal Society of London. Series A, Mathematical and Physical Sciences, 236</em>(767), 333–380. https://doi.org/<wbr>10.1098/<wbr>rsta.1937.0005</li>
 <li>Pearson (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. <em>Philosophical Magazine, Series 5, 50</em>, 157–175.</li>
 <li>Poisson (1837). <em>Recherches sur la probabilité des jugements en matière criminelle et en matière civile</em>.</li>
 </ul>
@@ -753,7 +757,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.16</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.17</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
             </ul>
         </div>
     </footer>
