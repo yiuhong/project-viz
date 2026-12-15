@@ -180,8 +180,12 @@
                     items: [
                         ["demo", "demo-covariance-and-correlation", "Covariance and Correlation"],
                         ["demo", "demo-ols-simple-linear-regression", "Ordinary Least Squares (OLS)"],
+                        ["demo", "demo-regression-data-to-matrices", "Linear Regression in Matrix Form"],
+                        ["demo", "demo-matrix-partitioning-variation", "Partitioning variation with variance-covariance matrix"],
+                        ["demo", "demo-regression-without-raw-data", "Regression Without Raw Data: Power and Pitfalls"],
                         ["demo", "demo-galton-regression-to-the-mean", "Galton’s Regression to the Mean"],
                         ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
+                        ["demo", "demo-logistic-regression", "Logistic Regression"],
                         ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"],
                         ["demo", "demo-variance-explained", "Variance Explained"],
                         ["demo", "demo-additivity-of-variance", "Additivity of Variance & SS"],
@@ -227,7 +231,20 @@
             id: "cognitive-models",
             title: "Chapter 6 – Cognitive models",
             part: "psychostatistics",
-            sections: []
+            sections: [
+                {
+                    id: "signal-detection",
+                    title: "Signal detection",
+                    items: [
+                        ["demo", "demo-signal-detection-theory", "Signal Detection Theory (SDT)"],
+                        ["demo", "demo-signal-detection-roc", "Receiver Operating Characteristic (ROC) Curves and Decisions"],
+                        ["demo", "demo-sdt-as-regression", "Signal Detection Theory as Probit Regression"],
+                        ["demo", "demo-probit-regression", "Probit Regression"],
+                        ["selftest", "self-test-signal-detection", "Self-test: Signal detection"]
+                    ]
+                }
+            ],
+            references: "references"
         }
     ];
 
@@ -280,6 +297,13 @@
                     sections: [
                         ["answers-5-1", "5.1 Normality and fit"],
                         ["answers-5-2", "5.2 Conditions for an F"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-6",
+                    title: "Chapter 6 – Cognitive models",
+                    sections: [
+                        ["answers-6-1", "6.1 Signal detection"]
                     ]
                 }
             ]

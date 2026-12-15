@@ -79,9 +79,9 @@
 <h1>Chapter 4 – Association</h1>
 <h2 class="book-goals">Chapter learning goals</h2>
 <p class="book-goals">By the end of this chapter, you should be able to:</p>
-<ul class="book-goals"><li>Explain covariance as shared movement in the units of both variables, and correlation as that movement on a scale from −1 to 1.</li><li>Explain how ordinary least squares chooses the line, and the plane on two predictors, that minimises the squared vertical gaps, how a height line pulls a child back toward the generation mean, and how that fit splits the total sum of squares into the part accounted for and the part left over.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA.</li><li>Explain how squaring a correlation turns it into a share of variance, and why sums of squares add as variances do, with a positive association widening a sum and narrowing a difference.</li></ul>
+<ul class="book-goals"><li>Explain covariance as shared movement in the units of both variables, and correlation as that movement on a scale from −1 to 1.</li><li>Explain how ordinary least squares chooses the line, and the plane on two predictors, that minimises the squared vertical gaps, how that line can be written with matrices and drawn from the summaries alone, how a height line pulls a child back toward the generation mean, and how that fit splits the total sum of squares into the part accounted for and the part left over.</li><li>Read a made or missed outcome as odds and as log-odds, and say why the fitted chance stays between 0 and 1.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA.</li><li>Explain how squaring a correlation turns it into a share of variance, and why sums of squares add as variances do, with a positive association widening a sum and narrowing a difference.</li></ul>
 <h2>Association</h2>
-<p>This section is for how variables move together, from shared movement to the straight line that minimises squared error, including the pull of a child’s height back toward the generation mean, then to the plane that splits the same total into model and error. Coding a predictor as 0 or 1 turns that same linear model into an <em class="key-term">analysis of covariance</em>, a 2×2 ANOVA, or a one-way ANOVA. The section then turns a <em class="key-term">correlation</em> into a share of variance. By the end, <em class="key-term">sum of squares</em> is the same idea as variance, and positive correlation widens a sum and narrows a difference.</p>
+<p>This section is for how variables move together, from shared movement to the straight line that minimises squared error, including the pull of a child’s height back toward the generation mean, then to the plane that splits the same total into model and error. Coding a predictor as 0 or 1 turns that same linear model into an <em class="key-term">analysis of covariance</em>, a 2×2 ANOVA, or a one-way ANOVA. The section then turns a <em class="key-term">correlation</em> into a share of variance. By the end, <em class="key-term">sum of squares</em> is the same idea as variance, and positive correlation widens a sum and narrows a difference. The same line can be written as one matrix equation and drawn from the summaries alone. A made or missed outcome is read as a chance that stays between 0 and 1.</p>
 <section class="book-demo" id="demo-covariance-and-correlation" data-book-section>
 <h3>Covariance and Correlation</h3>
 <p class="book-subhead">Shared movement on a common scale</p>
@@ -155,14 +155,139 @@
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-2">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-2">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>One predictor draws a line, and the total sum of squares splits into the part that line accounts for and the part left over. For heights that line is flatter than the line on which the child copies the parent. Galton’s regression to the mean is that pull. The plane, for two predictors, comes after it.</p>
+<p>One predictor draws a line, and the total sum of squares splits into the part that line accounts for and the part left over. Each student is still a separate equation. Stacking those equations writes the same line once.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-regression-data-to-matrices" data-book-section>
+<h3>Linear Regression in Matrix Form</h3>
+<p class="book-subhead">The same line, stacked</p>
+<p class="book-label">Why</p>
+<p>Ordinary least squares has chosen the intercept and the slope that make the squared vertical gaps as small as they can be. Each student is still a separate equation. Three students who studied for a test are the same line written three times. Stacking those equations writes it once, which is the form a second predictor will use.</p>
+<p class="book-label">How</p>
+<p>One student is an exam score, an intercept, a slope times the hours studied, and a residual. Three students stack into one matrix equation. The first column of the design matrix is a 1 for every student, so the intercept has a column. The second column is the hours. The outcome is the column of scores. The residuals are the vertical gaps. The normal equation picks the coefficient vector that makes those squared gaps as small as they can be. For these three students that slope is the same number the shared movement gives when it is divided by the spread of the hours.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$$</span><span class="connection-gloss-line">one student: a score, an intercept, a slope times the hours, and a residual.</span><span class="connection-symbols-line">yᵢ is the exam score, xᵢ the hours, β₀ the intercept, β₁ the slope, and εᵢ the vertical gap.</span></li>
+<li><span class="connection-formula-line">$$y = X\beta + \varepsilon$$</span><span class="connection-gloss-line">the same equations, stacked.</span><span class="connection-symbols-line">y is the column of scores. X is the design matrix, a column of ones beside the hours. β is the intercept and the slope. ε is the column of residuals.</span></li>
+<li><span class="connection-formula-line">$$\hat{\beta} = (X^{\mathrm{T}} X)^{-1} X^{\mathrm{T}} y$$</span><span class="connection-gloss-line">the coefficient vector that makes the squared gaps as small as they can be.</span><span class="connection-symbols-line">Xᵀ is X with rows and columns swapped. The inverse undoes XᵀX. y is the column of scores, and β̂ is the fitted intercept and slope.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) three students are hours studied against exam score, with the fitted line and a residual from each point down to the line. In (b) those three equations are stacked: the column of scores, the matrix of a constant and the hours, the two coefficients, and the residuals. The line in (a) is the coefficient vector in (b). Open the live demonstration from the figure and try a higher score for one student, and watch the slope in the normal equation move with the line.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/regression-data-to-matrices.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Three students and the line">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/matrix-scatter.png" width="1172" height="743" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The equations stacked">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/matrix-stack.png" width="1025" height="367" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.3. Linear Regression in Matrix Form. (a) Three students and the line. (b) The equations stacked.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 3</p>
+<ol class="book-check"><li>What do the two columns of the design matrix hold, for a line with an intercept?</li><li>What does the normal equation choose?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-3">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The normal equation uses every row. The same slope can be read from the shared movement of hours and score, and from the sums of squares, because dividing by n − 1 and not dividing cancel.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-matrix-partitioning-variation" data-book-section>
+<h3>Partitioning variation with variance-covariance matrix</h3>
+<p class="book-subhead">The same slope from two matrices</p>
+<p class="book-label">Why</p>
+<p>The stacked equations used every row to reach one slope. The scores still have a total variation, and the line splits it into the part accounted for and the part left as error. That split, and the slope, can be read from a 2×2 matrix of the hours and the scores. The rows do not have to be written out again.</p>
+<p class="book-label">How</p>
+<p>The slope is the covariance of the hours and the scores, divided by the variance of the hours. The sums of squares and products are those same entries multiplied by n − 1. That factor is in every entry, so it cancels in the ratio, and the slope is unchanged. <em class="key-term">R²</em> is the squared covariance divided by the product of the two variances, and the same cancellation leaves it unchanged. The total sum of squares is the variance of the scores times n − 1. It splits into the part the line accounts for and the error. Textbooks often keep the sums of squares because an F ratio is built from those totals and their degrees of freedom, and because dividing and then multiplying by n − 1 can nudge a hand calculation.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$\hat{\beta}_1 = \frac{\mathrm{Cov}(x, y)}{\mathrm{Var}(x)} = \frac{\mathrm{SS}_{xy}}{\mathrm{SS}_{xx}}$$</span><span class="connection-gloss-line">the slope from the covariance, and the same slope from the sums of squares.</span><span class="connection-symbols-line">Cov(x, y) is the covariance of hours and scores. Var(x) is the variance of the hours. SS<sub>xy</sub> and SS<sub>xx</sub> are those entries times n − 1. The factor cancels.</span></li>
+<li><span class="connection-formula-line">$$R^2 = \frac{\mathrm{Cov}(x, y)^2}{\mathrm{Var}(x)\,\mathrm{Var}(y)}$$</span><span class="connection-gloss-line">the share of the scores’ variance that the line accounts for. The sums of squares give the same share.</span><span class="connection-symbols-line">Var(y) is the variance of the scores. Multiplying every matrix entry by n − 1 does not change this ratio.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) the total sum of squares is one bar, split into the part the line accounts for and the error. In (b) the 2×2 matrix is shown as covariances and as sums of squares, with the slope and the share computed both ways. The two ratios match. A smaller shared movement shrinks the explained part of the bar and changes the slope, and the two writings of that slope stay equal. Open the live demonstration from the figure and try a smaller covariance, and watch the explained share of the bar shrink while the two slopes stay equal.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/matrix-partitioning-variation.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="The total split into line and error">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/partition-bar.png" width="2480" height="467" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The same slope from both matrices">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/partition-matrix.png" width="1167" height="702" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.4. Partitioning variation with variance-covariance matrix. (a) The total split into line and error. (b) The same slope from both matrices.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 4</p>
+<ol class="book-check"><li>Why do the covariance matrix and the sum-of-squares matrix give the same slope?</li><li>What are the two parts of the total sum of squares?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-4">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The matrix fixes the slope and the share from summaries. The rows can stay hidden, and a band can be drawn around the mean score. The same summaries still fit more than one cloud of points.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-regression-without-raw-data" data-book-section>
+<h3>Regression Without Raw Data: Power and Pitfalls</h3>
+<p class="book-subhead">A line from the summaries alone</p>
+<p class="book-label">Why</p>
+<p>The slope and the share have just been read from a matrix, without writing each product of deviations by hand. The line itself, and a band around the mean score, can be drawn from those summaries. The rows never have to appear. The risk is that more than one cloud of points can share the line.</p>
+<p class="book-label">How</p>
+<p>The slope is the correlation times the spread of the scores, divided by the spread of the predictor. The intercept puts the line through the two means. The share is the square of the correlation. The sample size does not move that line. It changes how tightly a 95% band sits around the mean score: a larger sample narrows the band. Chapter 1 held a set of summaries fixed while the pictures changed. The same thing happens here. A straight cloud, a curve, and a single outlier can share one line. With a second study measure the same kind of summaries fix a plane, and the sample size again changes the band rather than the plane.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$\hat{\beta}_1 = r\frac{s_y}{s_x}$$</span><span class="connection-gloss-line">the slope from the correlation and the two spreads. The rows are not required.</span><span class="connection-symbols-line">r is the correlation, s_y the spread of the scores, and s_x the spread of the predictor.</span></li>
+<li><span class="connection-formula-line">$$\hat{\beta}_0 = \bar{y} - \hat{\beta}_1 \bar{x}$$</span><span class="connection-gloss-line">the intercept that puts the line through the two means.</span><span class="connection-symbols-line">ȳ and x̄ are the two means, and β̂₁ is the slope from the summaries.</span></li>
+<li><span class="connection-formula-line">$$R^2 = r^2$$</span><span class="connection-gloss-line">the share is the square of the correlation. Sample size does not enter.</span><span class="connection-symbols-line">r is the correlation. A larger sample narrows the band around the mean score and leaves this share where it is.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) the fitted line and a 95% band around the mean score are drawn with the rows hidden. The line and the band use the correlation, the two spreads, the two means, and the sample size. One point marks the two means. In (b) the rows are drawn, and they follow a curve around the straight line. The line is still the one those summaries fix. A line from the summaries is not yet the cloud. Open the live demonstration from the figure and try a larger sample, or the single outlier, and watch the band tighten while the line stays put.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/regression-without-raw-data.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="The line and the band, rows hidden">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/summaries-line.png" width="2212" height="1253" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="A curve around the line">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/summaries-curve.png" width="2212" height="1253" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.5. Regression Without Raw Data: Power and Pitfalls. (a) The line and the band, rows hidden. (b) A curve around the line.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 5</p>
+<ol class="book-check"><li>Which summaries fix the slope and the intercept, and which one leaves the line where it is while it changes the band?</li><li>Why can two clouds that do not look alike still share one fitted line?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-5">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>For heights, the line those summaries would draw is flatter than the line on which the child copies the parent. Galton’s regression to the mean is that pull. The plane, for two predictors, comes after it.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-galton-regression-to-the-mean" data-book-section>
 <h3>Galton’s Regression to the Mean</h3>
 <p class="book-subhead">The child is closer to average than the parent</p>
 <p class="book-label">Why</p>
-<p>Ordinary least squares has chosen the line that makes the squared vertical gaps as small as they can be. For heights, that line is not the line on which the child matches the parent. Galton (1886) found that the height-deviate of the offspring is, on the average, two-thirds of the height-deviate of the mid-parent, the average of the two parents, toward a level of mediocrity of 68¼ inches. Children of parents far from average height are closer to average than the parents were. A prediction that copied the parent’s deviation would overshoot the next generation. The offspring of one mid-parentage still scatter, and Galton treats that co-family scatter, together with the spread of the whole population and the two-thirds ratio, as what keeps the same spread of heights in place from one generation to the next.</p>
+<p>The line drawn from the summaries is the least-squares line. For heights, that line is not the line on which the child matches the parent. Galton (1886) found that the height-deviate of the offspring is, on the average, two-thirds of the height-deviate of the mid-parent, the average of the two parents, toward a level of mediocrity of 68¼ inches. Children of parents far from average height are closer to average than the parents were. A prediction that copied the parent’s deviation would overshoot the next generation. The offspring of one mid-parentage still scatter, and Galton treats that co-family scatter, together with the spread of the whole population and the two-thirds ratio, as what keeps the same spread of heights in place from one generation to the next.</p>
 <p class="book-label">How</p>
 <p>Put the parent’s height on the horizontal axis and the child’s on the vertical. The identity line is the child as tall as the parent. The least-squares line is flatter. The points on this page are a teaching sample of fathers and sons with a slope near the two-thirds Galton reported for mid-parents, not his 1886 table. A father 6 inches above the generation mean predicts a son only about two-thirds of that distance above it. Copying the father’s height, or a cloud that adds noise without pulling, keeps the deviation intact and is not the regression. Across generations the pulled prediction and the scatter around it are what leave the spread of heights about where it started. Without that scatter the two-thirds pull would shrink the deviations every generation.</p>
 <p class="book-label">Key points</p>
@@ -186,13 +311,13 @@
 <img src="stills/galton-spread.png" width="1250" height="665" alt="">
 </span>
 </span>
-<span class="book-still-title"><span class="book-still-name">Figure 4.1.3. Galton’s Regression to the Mean. (a) A flatter line than copying the father. (b) The spread across generations.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.6. Galton’s Regression to the Mean. (a) A flatter line than copying the father. (b) The spread across generations.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 3</p>
+<p class="book-check-title">Check 6</p>
 <ol class="book-check"><li>A father is far above average height. Why is the predicted son closer to average than the father is?</li><li>If every son were exactly two-thirds of the way back and there were no further scatter, what would happen to the spread of heights?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-3">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-6">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>The pull toward the mean is a fact about one predictor. Two predictors lift the same least-squares split onto a plane: the part the plane accounts for, and the vertical gaps it does not close.</p>
@@ -204,7 +329,7 @@
 <p class="book-label">Why</p>
 <p>One predictor has drawn a line. Ordinary least squares on one predictor draws a line and splits the total sum of squares into the part that line accounts for and the part left over: SST = SSR + SSE. A second predictor is used when the outcome moves with two measurements at once, and a line can no longer hold both. With two predictors the fitted surface is a plane, and the same split is written SST = SSM + SSE. The plane is the same claim as the line: how much of the outcome the fit accounts for, and how much it leaves.</p>
 <p class="book-label">How</p>
-<p>The fitted value is the height of the plane: start at the intercept, then add each slope times its predictor. SSM is the sum of squared distances from the fitted values to the mean of Y, and SSE is the sum of squared vertical gaps the plane does not close. <em class="key-term">R²</em> is the share SSM takes of SST.</p>
+<p>The fitted value is the height of the plane: start at the intercept, then add each slope times its predictor. SSM is the sum of squared distances from the fitted values to the mean of Y, and SSE is the sum of squared vertical gaps the plane does not close. R² is the share SSM takes of SST.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\hat{Y} = b_0 + b_1 X_1 + b_2 X_2$$</span><span class="connection-gloss-line">the fitted plane.</span><span class="connection-symbols-line">Ŷ is a fitted value, b₀ the intercept, and b₁ and b₂ the slopes on the predictors X₁ and X₂.</span></li>
@@ -226,19 +351,62 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 4</p>
+<p class="book-check-title">Check 7</p>
 <ol class="book-check"><li>What is the fitted surface once there are two predictors, and how is a fitted value read off it?</li><li>In the split of the total into SSM and SSE, which piece is the part the plane does not close?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-4">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-7">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-7">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>The plane so far uses two continuous predictors. Coding a predictor as 0 or 1 keeps the same equation and changes the reading: a slope for each group, a 2×2 with an interaction, or group-mean codes whose fit is a one-way ANOVA.</p>
+<p>The plane fitted a score. A shot is made or missed, and the chance it goes in has to stay between 0 and 1. That chance is the next fit.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-logistic-regression" data-book-section>
+<h3>Logistic Regression</h3>
+<p class="book-subhead">The chance a shot goes in</p>
+<p class="book-label">Why</p>
+<p>The plane fitted a score that can sit anywhere. A basketball shot is made or missed. Two shots from the same distance need not agree, and the question is the chance the shot goes in. That chance has to stay between 0 and 1. A fitted score does not.</p>
+<p class="book-label">How</p>
+<p><em class="key-term">Odds</em> compare the chance of making the shot with the chance of missing it. They are the probability divided by one minus the probability, so they are never negative, and they can sit below 1 or well above it. The <em class="key-term">log-odds</em> are the natural log of the odds. The value can then be negative or positive, and a straight line can fit it. On these eight shots, two at each of four distances, the fitted line is about 3.77 minus 1.16 times the distance in metres. Reading that line back as a probability turns it into an S-curve that stays between 0 and 1. A one-metre change in the log-odds is a constant multiplier on the odds. Each extra metre multiplies the odds of making the shot by about 0.31.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$\mathrm{odds} = \frac{p}{1 - p}$$</span><span class="connection-gloss-line">the chance of making the shot, compared with the chance of missing it.</span><span class="connection-symbols-line">p is the probability the shot goes in. Odds are never negative.</span></li>
+<li><span class="connection-formula-line">$$\text{log-odds} = \beta_0 + \beta_1 x$$</span><span class="connection-gloss-line">a straight line for the log of the odds, against distance to the hoop.</span><span class="connection-symbols-line">x is the distance in metres, β₀ the intercept, and β₁ the change in log-odds per metre. On these eight shots the line is about 3.77 − 1.16 x.</span></li>
+<li><span class="connection-formula-line">$$p = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x)}}$$</span><span class="connection-gloss-line">the line read back as a probability. The result stays between 0 and 1.</span><span class="connection-symbols-line">e is the base of the natural log. β₀ + β₁ x is the fitted log-odds.</span></li>
+<li><span class="connection-formula-line">$$e^{\beta_1}$$</span><span class="connection-gloss-line">what one extra metre does to the odds: it multiplies them.</span><span class="connection-symbols-line">β₁ is the slope of the log-odds. On this page that multiplier is about 0.31, so a longer shot is less likely to go in.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) eight shots are drawn, two at each of four distances, each one made or missed. In (b) the probability of making the shot is an S-curve against distance. Farther from the hoop, the curve is lower, and it stays between 0 and 1. The straight line lives in the log-odds. The curve is that line read back as a chance. Open the live demonstration from the figure and try the log-odds view, or one distance in the table, and watch the straight line in the log-odds become that curve.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/logistic-regression.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Eight shots, made or missed">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/logistic-shots.png" width="2196" height="509" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The chance the shot goes in">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/logistic-curve.png" width="2196" height="1020" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.8. Logistic Regression. (a) Eight shots, made or missed. (b) The chance the shot goes in.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 8</p>
+<ol class="book-check"><li>Odds compare which two chances, and why does taking their log let a straight line fit?</li><li>What does one extra metre do to the odds of making the shot, on this fitted line?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-8">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-8">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>A shot is an outcome that is made or missed. Coding a predictor as 0 or 1, with the outcome still a score, keeps the linear equation and changes the reading: a slope for each group, a 2×2 with an interaction, or group-mean codes.</p>
 </div>
 </section>
 <section class="book-demo" id="demo-multiple-regression-anova-equivalence" data-book-section>
 <h3>Multiple Regression and ANOVA Equivalence</h3>
 <p class="book-subhead">The same line, with a 0 and a 1</p>
 <p class="book-label">Why</p>
-<p>The plane accounted for a share of a continuous outcome. The same equation is used when a predictor is a group rather than a measurement, because a comparison of means should not need a different machine. A plane fitted to two continuous predictors is still ordinary least squares: $\hat{Y} = b_0 + b_1 X_1 + b_2 X_2$, and a product term $b_3 X_1 X_2$ bends that plane when the slope of one predictor depends on the other. Coding a predictor as 0 or 1 keeps that equation and changes only the reading.</p>
+<p>The multiple-regression plane accounted for a share of a continuous outcome. The same equation is used when a predictor is a group rather than a measurement, because a comparison of means should not need a different machine. A plane fitted to two continuous predictors is still ordinary least squares: $\hat{Y} = b_0 + b_1 X_1 + b_2 X_2$, and a product term $b_3 X_1 X_2$ bends that plane when the slope of one predictor depends on the other. Coding a predictor as 0 or 1 keeps that equation and changes only the reading.</p>
 <p class="book-label">How</p>
 <p>Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes. Coding both predictors as 0 or 1 is a 2×2 ANOVA, and the same product is the interaction. <em class="key-term">Dummy codes</em> are 0 or 1 labels for group membership. Dummy codes for three groups use two 0/1 predictors and no product term. That fit is a one-way ANOVA: the intercept is the reference mean, and each coefficient is a difference between a group mean and that reference.</p>
 <p class="book-label">Key points</p>
@@ -265,13 +433,13 @@
 <img src="stills/equivalence-dummy.png" width="2640" height="2208" alt="">
 </span>
 </span>
-<span class="book-still-title"><span class="book-still-name">Figure 4.1.5. Multiple Regression and ANOVA Equivalence. (a) One binary predictor. (b) Dummy codes for three groups.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.9. Multiple Regression and ANOVA Equivalence. (a) One binary predictor. (b) Dummy codes for three groups.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 5</p>
+<p class="book-check-title">Check 9</p>
 <ol class="book-check"><li>Coding one predictor as 0 or 1 keeps the same equation. What does the product term then mean?</li><li>Dummy codes for three groups use two 0/1 predictors and no product. What is the intercept?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-5">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-9">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-9">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Whether the predictors are continuous or coded 0 and 1, the fit still accounts for a share of the outcome. Squaring a correlation is that share for a straight line: the proportion of variance in one variable that the relationship with the other accounts for.</p>
@@ -301,9 +469,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 6</p>
+<p class="book-check-title">Check 10</p>
 <ol class="book-check"><li>Squaring a correlation turns its strength into what?</li><li>Why is that square the same kind of number a straight line calls R²?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-6">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-10">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-10">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Squaring a correlation turns shared movement into a share of variance. When two sources share nothing, that share is zero, the covariance drops out, and the variances add — and so do the sums of squares. A positive association puts the covariance back, widening a sum and narrowing a difference.</p>
@@ -340,19 +508,19 @@
 <img src="stills/additivity-diff.png" width="1320" height="1320" alt="">
 </span>
 </span>
-<span class="book-still-title"><span class="book-still-name">Figure 4.1.7. Additivity of Variance &amp; SS. (a) A positive correlation, the sum. (b) The same correlation, the difference.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+<span class="book-still-title"><span class="book-still-name">Figure 4.1.11. Additivity of Variance &amp; SS. (a) A positive correlation, the sum. (b) The same correlation, the difference.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 7</p>
+<p class="book-check-title">Check 11</p>
 <ol class="book-check"><li>Sum of squares and variance measure the same kind of deviation. Which one is kept as a total rather than an average?</li><li>When the association is positive, why does a sum of the two variables spread differently from their difference?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-7">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-7">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-4-11">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-4-11">Suggested answers are at the end of the book.</a></span></p>
 </section>
 <a class="book-selftest" id="self-test-association" href="../statistics/association_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Association</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
-<p>You can now say how two variables move together, in the units of both and on a scale from −1 to 1. Ordinary least squares chooses the line, then the plane, that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. For heights that line pulls the child back toward the generation mean, and the scatter around the pull is what keeps the spread of the next generation in place. Coding a predictor as 0 or 1 turns that same fit into a comparison of group means. A positive association widens a sum and narrows a difference, so the arithmetic of shared movement is not finished when the correlation has been named.</p>
+<p>You can now say how two variables move together, in the units of both and on a scale from −1 to 1. Ordinary least squares chooses the line, then the plane, that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. That line can be written as one matrix equation, read from a covariance matrix, and drawn from the summaries alone, with the warning that more than one cloud can share it. For heights that line pulls the child back toward the generation mean, and the scatter around the pull is what keeps the spread of the next generation in place. A made or missed shot is a chance between 0 and 1, fitted as log-odds. Coding a predictor as 0 or 1 turns the linear fit into a comparison of group means. A positive association widens a sum and narrows a difference, so the arithmetic of shared movement is not finished when the correlation has been named.</p>
 <p>When you are ready, move toward Chapter 5 on assumption tests: a ratio for a Q–Q line, the largest vertical gap between step curves, and the conditions an F test wants before the usual reading. The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
@@ -378,7 +546,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.14</span> · Updated <time datetime="2026-12-09" data-site-field="updatedDisplay" data-site-datetime="updated">9 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.15</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
             </ul>
         </div>
     </footer>

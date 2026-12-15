@@ -225,6 +225,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Chapter 2 Kolmogorov–Smirnov Why now includes a one-sample example: IQ scores of a selected group against a normal curve with a known mean of 100 and a known SD of 15, used to show why a large D means the sample’s step curve differs from the reference curve. The chi-square contrast was removed from this Why. The citation version is unchanged.
 
+## [0.1.15] - 2026-12-15
+
+### Added
+
+- Book view and the draft PDF fold eight demonstrations that were in the catalog and not in the book. In section 4.1, Association, Linear Regression in Matrix Form, Partitioning variation with variance-covariance matrix, and Regression Without Raw Data: Power and Pitfalls follow Ordinary Least Squares and precede Galton’s Regression to the Mean. Logistic Regression follows Multiple Regression. In Chapter 6, Cognitive models, the placeholder is replaced by section 6.1, Signal detection: Signal Detection Theory (SDT), Receiver Operating Characteristic (ROC) Curves and Decisions, Signal Detection Theory as Probit Regression, and Probit Regression, with a ten-question self-test. A score of 8 or more still earns the collectible bookmark. The probit pages stay with signal detection so the bridge is read after d′ and the criterion. Logistic regression stands on its own in Chapter 4 and does not assume the probit page. The catalog grouping is unchanged. The shared citation is 0.1.15, last updated 15 December 2026.
+
 ## [0.1.14] - 2026-12-09
 
 ### Changed
