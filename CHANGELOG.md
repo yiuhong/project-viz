@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Tasting Soup (`statistics/tasting_soup.html`) is in the catalog under Sampling distributions and intervals, after Horowitz (1974) CLT Simulation and before Chi-Square Distribution. One spoonful is a sample from a pot. Separate panels show the population, the latest spoonful (sample), the sampling distribution of the spoonful mean, and the distribution of the test statistic z for a recipe target. Pot size is a 1-litre saucepan or a 190-litre boiler, and that choice does not change the standard error. The page heading is A soup analogy of statistical inference. The citation version is unchanged.
+
 - Logistic Regression (`statistics/logistic-regression.html`) is in the catalog under Correlation and regression, after Multiple Regression. Eight basketball shots are taken from four distances to the hoop. One graph switches among probability, odds, and log-odds. Five steps go from a made or missed shot, through odds and a straight line in the log-odds, back to probability and to the odds ratio for an extra metre. A table lists the four distances. The citation version is unchanged.
 
 - The home page carousel adds Boxplot and Histogram and Target Analogy of Confidence Intervals after Variance Explained, Covariance and Correlation, and Central Limit Theorem (CLT). Each new plate is that catalog demo opened with `?embed=1&plate=1`. The boxplot plate fills the frame with the box above the histogram and steps through that page’s three presets. The target plate stays on one shot and selects several darts in turn. With reduced motion each holds one finished frame. Limitations of summary statistics stays in the catalog. The citation version is unchanged.
@@ -30,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Book view and the draft PDF group Chapters 1–5 under Part 1, Statistics, and add Part 2, Psychostatistics. Chapter 6, Cognitive models, is a placeholder in that second part: the chapter title, and a line that says learning goals, sections, and demonstrations have not been added. Chapters 1–5 keep their numbers and their text. The Statistics heading is the line above the Chapter 1 title, and each part also opens its own page in the draft PDF. Statistics is a working name. The citation version is unchanged.
 
 ### Changed
+
+- Tasting Soup places the sampling distribution beside the sampling controls, under the latest spoonful, and places the distribution of the test statistic z across the full width under that block. The citation version is unchanged.
 
 - The Boxplot and Histogram home plate drags the five handles (Max, Median, Q1, Min, then Q3) and redraws the histogram as they move, then drags them back and repeats. Each move eases for 1.1 seconds and holds for 0.22 seconds. Target Analogy of Confidence Intervals repeats its five one-shot touches while that slide is showing. Showing either slide again starts its sequence over. Reduced motion still holds one settled frame and does not loop. Variance Explained, Covariance and Correlation, and Central Limit Theorem (CLT) are unchanged. The citation version is unchanged.
 

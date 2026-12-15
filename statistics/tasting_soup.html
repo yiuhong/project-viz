@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>A soup analogy of statistical inference</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/tasting_soup.html">
+    <meta name="description" content="Judge a pot from one spoonful: the population, the latest sample, the sampling distribution of the mean, and a z test of a recipe target.">
+    <meta property="og:title" content="A soup analogy of statistical inference">
+    <meta property="og:description" content="Judge a pot from one spoonful: the population, the latest sample, the sampling distribution of the mean, and a z test of a recipe target.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/tasting_soup.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="A soup analogy of statistical inference">
+    <meta name="twitter:description" content="Judge a pot from one spoonful: the population, the latest sample, the sampling distribution of the mean, and a z test of a recipe target.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/tasting_soup.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    .page .katex,
+    .page .katex * {
+      box-sizing: content-box;
+    }
+
+    html.viz-embedded .demo-topbar {
+      display: none;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .demo-header h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto,
+    .teach-note {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .demo-card,
+    figure.demo-card {
+      margin: 0;
+      width: 100%;
+      padding: 14px 16px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin: 0 0 8px;
+    }
+
+    .card-head h2,
+    #panel-controls > h2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 1rem;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    #panel-controls > h2 {
+      margin-bottom: 8px;
+    }
+
+    .meta {
+      margin: 0;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        "pot pop"
+        "controls side"
+        "z z";
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .area-pot { grid-area: pot; }
+    .area-pop { grid-area: pop; }
+    .area-controls { grid-area: controls; }
+    .area-side { grid-area: side; }
+    .area-z { grid-area: z; }
+
+    .area-side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .area-side > .demo-card {
+      width: 100%;
+      margin: 0;
+    }
+
+    .howto {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+    }
+
+    .status {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+    }
+
+    .canvas-frame {
+      position: relative;
+      height: 176px;
+    }
+
+    .canvas-frame.chart {
+      height: 208px;
+    }
+
+    .canvas-frame canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 1px solid #000;
+      border-radius: 4px;
+      background: #fff;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1px solid #000;
+      flex: 0 0 auto;
+      vertical-align: -1px;
+    }
+
+    .swatch.pop { background: var(--viz-group-a); }
+    .swatch.sample { background: var(--viz-group-c); }
+    .swatch.dist { background: var(--viz-group-b); }
+    .swatch.curve { background: var(--viz-density); }
+    .swatch.reject { background: var(--viz-null); }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 2px;
+      border-radius: 4px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: bold;
+    }
+
+    .ends {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      font-size: 0.75rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #000;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .actions .demo-btn {
+      flex: 1 1 132px;
+    }
+
+    .formula {
+      margin: 8px 0 4px;
+      text-align: center;
+      font-size: 1.05rem;
+    }
+
+    .plug {
+      margin: 0 0 8px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cell {
+      border: 1px solid #000;
+      border-radius: 4px;
+      padding: 8px 6px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .cell span {
+      display: block;
+      font-size: 0.75rem;
+    }
+
+    .cell strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .verdict {
+      grid-column: 1 / -1;
+      font-weight: bold;
+    }
+
+    .teach-note {
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    .refs h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 0.55em;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-list a {
+      overflow-wrap: anywhere;
+    }
+
+    .tip {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      transform: translate(-50%, calc(-100% - 10px));
+      max-width: 240px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      background: #000;
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .tip[hidden] {
+      display: none;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #btn-scoop-1:hover,
+      #btn-scoop-100:hover {
+        background: #fff !important;
+        color: #000 !important;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "pot"
+          "controls"
+          "pop"
+          "side"
+          "z";
+      }
+
+      .canvas-frame,
+      .canvas-frame.chart {
+        height: 200px;
+      }
+
+      .readout {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <div class="stack">
+      <header class="demo-header">
+        <h1>A soup analogy of statistical inference</h1>
+        <p class="lede" data-teach="detail">A cook judges a whole pot from one spoonful. That spoonful is a sample, and the judgment about the pot is an inference. This page shows the pot, the drops in the latest spoonful, the pile of spoonful means, and a z test of a recipe target.</p>
+        <p class="note" data-teach="detail"><a href="central_limit_theorem.html">Central Limit Theorem (CLT)</a> is this pile of means. <a href="z_distribution_vs_t_distribution.html">z-Distribution vs t-Distribution</a> compares the curve when σ is known with the curve when it is estimated. <a href="statistical_power.html">Statistical Power</a> shades the pile under a null and an alternative.</p>
+      </header>
+
+      <div class="workspace">
+          <figure class="demo-card area-pot" id="panel-pot" data-teach="essential">
+            <div class="card-head">
+              <h2>The pot</h2>
+            </div>
+            <p class="status" id="pot-status"></p>
+            <div class="canvas-frame">
+              <canvas id="pot-canvas" aria-label="A pot of soup. Stirred drops mix. Unstirred salt settles. The spoon dips when you take one scoop."></canvas>
+            </div>
+          </figure>
+
+          <section class="demo-card area-controls" id="panel-controls" data-teach="essential" aria-label="Sampling controls">
+            <h2>Sampling controls</h2>
+            <p class="howto" data-teach="essential">Set the pot, then take a scoop.</p>
+            <p class="meta">Recipe target μ₀ = 5.0. Spread of the drops σ = 1.5.</p>
+
+            <div class="ctrl" id="ctrl-mu">
+              <div class="ctrl-row">
+                <label for="slider-mu">True pot saltiness (μ)</label>
+                <span class="demo-value">μ = <span id="val-mu">5.0</span></span>
+              </div>
+              <input id="slider-mu" type="range" min="3" max="7" step="0.1" value="5">
+              <p class="ends"><span>3.0 bland</span><span>5.0 recipe target</span><span>7.0 too salty</span></p>
+            </div>
+
+            <div class="ctrl" id="ctrl-bias">
+              <div class="ctrl-row"><span id="bias-label">Sampling</span></div>
+              <div class="demo-chip-group" role="group" aria-labelledby="bias-label">
+                <button type="button" class="demo-chip is-active" id="btn-stirred" aria-pressed="true">Stirred (random)</button>
+                <button type="button" class="demo-chip" id="btn-unstirred" aria-pressed="false">Unstirred (biased)</button>
+              </div>
+            </div>
+
+            <div class="ctrl" id="ctrl-potsize">
+              <div class="ctrl-row"><span id="size-label">Pot size</span></div>
+              <div class="demo-chip-group" role="group" aria-labelledby="size-label">
+                <button type="button" class="demo-chip is-active" id="btn-small-pot" aria-pressed="true">1-litre saucepan</button>
+                <button type="button" class="demo-chip" id="btn-large-pot" aria-pressed="false">190-litre boiler</button>
+              </div>
+            </div>
+
+            <div class="ctrl" id="ctrl-n">
+              <div class="ctrl-row">
+                <label for="slider-n">Spoon size (sample size n)</label>
+                <span class="demo-value">n = <span id="val-n">20</span></span>
+              </div>
+              <input id="slider-n" type="range" min="5" max="50" step="5" value="20">
+              <p class="ends"><span>5 drops, wide standard error</span><span>50 drops, narrow standard error</span></p>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="demo-btn" id="btn-scoop-1">Take 1 scoop</button>
+              <button type="button" class="demo-btn" id="btn-scoop-100">Take 100 scoops</button>
+              <button type="button" class="demo-btn demo-btn-primary" id="btn-reset">Reset</button>
+            </div>
+          </section>
+
+          <figure class="demo-card area-pop" id="panel-pop" data-teach="essential">
+            <div class="card-head">
+              <h2><span class="swatch pop"></span>All drops in the pot (population)</h2>
+              <p class="meta">μ = <span id="c1-mu">5.0</span> · σ = 1.5</p>
+            </div>
+            <div class="canvas-frame chart">
+              <canvas id="chart-population" aria-label="Population density of saltiness in the pot."></canvas>
+            </div>
+          </figure>
+
+          <div class="area-side">
+          <figure class="demo-card" id="panel-sample" data-teach="essential">
+            <div class="card-head">
+              <h2><span class="swatch sample"></span>Latest spoonful (sample)</h2>
+              <p class="meta">x̄ = <span id="c1-xbar">5.00</span> · n = <span id="c1-n">20</span></p>
+            </div>
+            <div class="canvas-frame chart">
+              <canvas id="chart-sample" aria-label="Sample: the drops in the latest spoonful."></canvas>
+            </div>
+          </figure>
+
+          <figure class="demo-card" id="panel-chart2" data-teach="essential">
+            <div class="card-head">
+              <h2><span class="swatch dist"></span>Sampling distribution of the spoonful mean</h2>
+              <p class="meta"><span class="swatch curve"></span> Theoretical curve · Scoops <span id="c2-count">0</span> · Theoretical SE <span id="c2-theo-se">0.335</span> · Empirical SE <span id="c2-emp-se">—</span></p>
+            </div>
+            <div class="canvas-frame chart">
+              <canvas id="chart-sampling" aria-label="Histogram of spoonful means and the theoretical sampling curve."></canvas>
+            </div>
+          </figure>
+          </div>
+
+          <figure class="demo-card area-z" id="panel-chart3" data-teach="essential">
+            <div class="card-head">
+              <h2>Distribution of the test statistic: z</h2>
+              <p class="meta">H₀: μ₀ = 5.0 · α = 0.05 · two-sided</p>
+            </div>
+            <div class="canvas-frame chart">
+              <canvas id="chart-ztest" aria-label="Standard normal curve with rejection regions beyond plus and minus 1.96, and the z of the latest spoonful."></canvas>
+            </div>
+            <p class="formula" data-teach="essential">$z = (\bar{x} - \mu_0) / (\sigma / \sqrt{n})$</p>
+            <p class="plug" id="plug-line" data-teach="essential"></p>
+            <div class="readout" aria-live="polite">
+              <div class="cell"><span>Latest spoonful mean</span><strong id="stat-xbar">5.00</strong></div>
+              <div class="cell"><span>Standard error</span><strong id="stat-se">0.335</strong></div>
+              <div class="cell"><span>z</span><strong id="stat-z">0.00</strong></div>
+              <div class="cell"><span>Two-tailed p</span><strong id="stat-p">1.000</strong></div>
+              <div class="cell verdict" id="verdict">Fail to reject H₀: the spoonful is consistent with the recipe target</div>
+            </div>
+            <p class="teach-note" data-teach="detail">Repeated spoonful means follow a sampling distribution centered on the pot mean μ. Its standard deviation is the standard error σ/√n, which uses the spread of the drops and the spoon size (Illowsky &amp; Dean, 2023, Section 7.1). With σ known, the latest mean is compared with the recipe target by that z, on the standard normal, and the test assumes a simple random sample (Illowsky &amp; Dean, 2023, Section 9.3). At α = 0.05 a two-sided test rejects the target when z falls past ±1.96, the same decision as a two-tailed p-value below 0.05 (Kiernan, 2014, Chapter 3). An unstirred scoop does not give every drop the same chance.</p>
+          </figure>
+      </div>
+
+      <section class="demo-card refs" data-teach="detail" aria-label="References">
+        <h2>References</h2>
+        <ul class="ref-list">
+          <li>Illowsky, B., &amp; Dean, S. (2023). <em>Introductory statistics</em> (2nd ed.). OpenStax. <a href="https://openstax.org/books/introductory-statistics-2e">https://openstax.org/books/introductory-statistics-2e</a></li>
+          <li>Kiernan, D. (2014). <em>Natural resources biometrics</em>. Open SUNY Textbooks. <a href="https://milneopentextbooks.org/natural-resources-biometrics/">https://milneopentextbooks.org/natural-resources-biometrics/</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="tip" id="chart-tip" hidden></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MU_NULL = 5;
+      var SIGMA = 1.5;
+      var BIAS_SHIFT = 1;
+      var Z_CRIT = 1.96;
+      var X_MIN = 0.5;
+      var X_MAX = 9.5;
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var state = {
+        mu: 5,
+        n: 20,
+        potState: "stirred",
+        potSize: "small",
+        latestDrops: [],
+        latestMean: 5,
+        scoopMeans: [],
+        latestZ: 0,
+        animatedZ: 0,
+        latestP: 1,
+        potScale: 0.7,
+        spoonActive: false,
+        spoonProgress: 0,
+        rippleAlpha: 0,
+        particles: [],
+        bubbles: [],
+        steams: []
+      };
+
+      var chartMeta = {
+        pop: { pad: { l: 58, r: 12, t: 26, b: 42 } },
+        sample: { pad: { l: 58, r: 12, t: 26, b: 42 }, bins: [], binWidth: 0.45 },
+        c2: { pad: { l: 58, r: 12, t: 26, b: 42 }, bins: [], binWidth: 0.18 },
+        c3: { pad: { l: 58, r: 12, t: 28, b: 42 } }
+      };
+
+      function color(token) { return statsViz.color(token); }
+      function rgba(token, alpha) { return statsViz.rgba(token, alpha); }
+
+      function channels(token) {
+        var value = color(token).replace(/\s+/g, "");
+        var hex = value.match(/^#([0-9a-f]{6})$/i);
+        if (hex) {
+          return [
+            parseInt(hex[1].slice(0, 2), 16),
+            parseInt(hex[1].slice(2, 4), 16),
+            parseInt(hex[1].slice(4, 6), 16)
+          ];
+        }
+        var rgb = value.match(/^rgba?\((\d+),(\d+),(\d+)/i);
+        if (!rgb) throw new Error("Cannot read " + token);
+        return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+      }
+
+      function mix(tokenA, tokenB, t) {
+        var a = channels(tokenA);
+        var b = channels(tokenB);
+        var u = Math.max(0, Math.min(1, t));
+        return "rgb(" +
+          Math.round(a[0] + (b[0] - a[0]) * u) + "," +
+          Math.round(a[1] + (b[1] - a[1]) * u) + "," +
+          Math.round(a[2] + (b[2] - a[2]) * u) + ")";
+      }
+
+      function randNormal(mean, std) {
+        var u = 0;
+        var v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        var z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+        return mean + z * std;
+      }
+
+      function normalPDF(x, mean, std) {
+        var coeff = 1 / (std * Math.sqrt(2 * Math.PI));
+        return coeff * Math.exp(-0.5 * Math.pow((x - mean) / std, 2));
+      }
+
+      function normalCDF(z) {
+        var t = 1 / (1 + 0.2316419 * Math.abs(z));
+        var d = 0.3989422804014327 * Math.exp(-z * z / 2);
+        var prob = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+        return z >= 0 ? 1 - prob : prob;
+      }
+
+      function twoTailedP(z) {
+        return Math.max(0, Math.min(1, 2 * (1 - normalCDF(Math.abs(z)))));
+      }
+
+      function getSE() {
+        return SIGMA / Math.sqrt(state.n);
+      }
+
+      function getEmpiricalSE() {
+        var arr = state.scoopMeans;
+        if (arr.length < 2) return null;
+        var mean = arr.reduce(function (a, b) { return a + b; }, 0) / arr.length;
+        var variance = arr.reduce(function (sum, val) {
+          return sum + Math.pow(val - mean, 2);
+        }, 0) / (arr.length - 1);
+        return Math.sqrt(variance);
+      }
+
+      function fmt(n, digits) {
+        return n.toFixed(digits);
+      }
+
+      function signed(n) {
+        return (n >= 0 ? "+" : "") + n.toFixed(2);
+      }
+
+      function takeScoops(count, animateSpoon) {
+        var effectiveMean = state.mu + (state.potState === "unstirred" ? BIAS_SHIFT : 0);
+        var lastDrops = [];
+        var lastMean = 5;
+        var s, i, sum, drops, val, xbar;
+        for (s = 0; s < count; s++) {
+          sum = 0;
+          drops = [];
+          for (i = 0; i < state.n; i++) {
+            val = Math.max(0.2, Math.min(9.8, randNormal(effectiveMean, SIGMA)));
+            sum += val;
+            if (s === count - 1) drops.push(val);
+          }
+          xbar = sum / state.n;
+          state.scoopMeans.push(xbar);
+          if (s === count - 1) {
+            lastDrops = drops;
+            lastMean = xbar;
+          }
+        }
+        state.latestDrops = lastDrops;
+        state.latestMean = lastMean;
+        state.latestZ = (state.latestMean - MU_NULL) / getSE();
+        state.latestP = twoTailedP(state.latestZ);
+        if (reduceMotion) state.animatedZ = state.latestZ;
+        if (animateSpoon && !reduceMotion) {
+          if (count === 1) {
+            state.spoonActive = true;
+            state.spoonProgress = 0;
+          } else {
+            state.rippleAlpha = 1;
+          }
+        }
+        updateReadouts();
+        drawAllCharts();
+      }
+
+      function resetSimulation() {
+        state.scoopMeans = [];
+        state.latestDrops = [];
+        takeScoops(1, false);
+        state.animatedZ = state.latestZ;
+        drawAllCharts();
+      }
+
+      function updateReadouts() {
+        var se = getSE();
+        var emp = getEmpiricalSE();
+        var reject = Math.abs(state.latestZ) >= Z_CRIT;
+        document.getElementById("val-mu").textContent = fmt(state.mu, 1);
+        document.getElementById("val-n").textContent = String(state.n);
+        document.getElementById("c1-mu").textContent = fmt(state.mu, 1);
+        document.getElementById("c1-xbar").textContent = fmt(state.latestMean, 2);
+        document.getElementById("c1-n").textContent = String(state.n);
+        document.getElementById("c2-count").textContent = state.scoopMeans.length.toLocaleString();
+        document.getElementById("c2-theo-se").textContent = fmt(se, 3);
+        document.getElementById("c2-emp-se").textContent = emp === null ? "—" : fmt(emp, 3);
+        document.getElementById("stat-xbar").textContent = fmt(state.latestMean, 2);
+        document.getElementById("stat-se").textContent = fmt(se, 3);
+        document.getElementById("stat-z").textContent = signed(state.latestZ);
+        document.getElementById("stat-p").textContent = state.latestP < 0.001 ? "< 0.001" : fmt(state.latestP, 3);
+        document.getElementById("plug-line").textContent =
+          "z = (" + fmt(state.latestMean, 2) + " − 5.00) / " + fmt(se, 3) + " = " + signed(state.latestZ);
+        var verdict = document.getElementById("verdict");
+        verdict.textContent = reject
+          ? "Reject H₀: the pot is off the recipe target"
+          : "Fail to reject H₀: the spoonful is consistent with the recipe target";
+        verdict.style.color = reject ? color("--viz-h1") : color("--viz-significant");
+        if (reduceMotion) requestAnimationFrame(drawPotFrame);
+        var size = state.potSize === "small" ? "1-litre saucepan" : "190-litre boiler";
+        var mix = state.potState === "stirred"
+          ? "Every drop is equally likely."
+          : "Unstirred: each scoop is shifted by +1.0.";
+        document.getElementById("pot-status").textContent = size + ". " + mix;
+      }
+
+      function setupCanvas(canvas) {
+        var dpr = window.devicePixelRatio || 1;
+        var rect = canvas.getBoundingClientRect();
+        var w = Math.max(10, Math.floor(rect.width));
+        var h = Math.max(10, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        var ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx: ctx, w: w, h: h };
+      }
+
+      function fmtTick(v) {
+        var abs = Math.abs(v);
+        if (abs >= 10 || Math.abs(v - Math.round(v)) < 1e-6) return String(Math.round(v));
+        if (abs >= 1) return v.toFixed(1);
+        return v.toFixed(2);
+      }
+
+      function drawAxes(ctx, w, h, pad, xMin, xMax, xTicks, yMax, xLabel, yLabel) {
+        var plotW = w - pad.l - pad.r;
+        var plotH = h - pad.t - pad.b;
+        var yTicks = [0, yMax / 2, yMax];
+        ctx.strokeStyle = "#000";
+        ctx.fillStyle = "#000";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, pad.t);
+        ctx.lineTo(pad.l, pad.t + plotH);
+        ctx.lineTo(pad.l + plotW, pad.t + plotH);
+        ctx.stroke();
+        ctx.font = "12px Arial, Helvetica, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        xTicks.forEach(function (val) {
+          var px = pad.l + ((val - xMin) / (xMax - xMin)) * plotW;
+          ctx.beginPath();
+          ctx.moveTo(px, pad.t + plotH);
+          ctx.lineTo(px, pad.t + plotH + 4);
+          ctx.stroke();
+          ctx.fillText(String(val), px, pad.t + plotH + 6);
+        });
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        yTicks.forEach(function (val) {
+          var py = pad.t + plotH - (val / yMax) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(pad.l - 4, py);
+          ctx.lineTo(pad.l, py);
+          ctx.stroke();
+          ctx.fillText(fmtTick(val), pad.l - 6, py);
+        });
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(xLabel, pad.l + plotW / 2, h - 2);
+        ctx.save();
+        ctx.translate(14, pad.t + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textBaseline = "middle";
+        ctx.fillText(yLabel, 0, 0);
+        ctx.restore();
+        return { plotW: plotW, plotH: plotH };
+      }
+
+      function initPot() {
+        var i;
+        state.particles = [];
+        for (i = 0; i < 90; i++) {
+          var saltiness = Math.max(0, Math.min(1, randNormal(0.5, 0.22)));
+          state.particles.push({
+            x: (Math.random() * 2 - 1) * 0.88,
+            y: Math.random() * 0.92 + 0.04,
+            vx: (Math.random() - 0.5) * 0.008,
+            vy: (Math.random() - 0.5) * 0.006,
+            saltiness: saltiness,
+            radius: 2 + saltiness * 2.2,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+        state.bubbles = [];
+        for (i = 0; i < 12; i++) {
+          state.bubbles.push({
+            x: (Math.random() * 2 - 1) * 0.78,
+            y: Math.random(),
+            r: 2.5 + Math.random() * 3.5,
+            speed: 0.004 + Math.random() * 0.006
+          });
+        }
+        state.steams = [];
+        for (i = 0; i < 5; i++) {
+          state.steams.push({ xOffset: (i - 2) * 26, phase: i * 1.1, progress: Math.random() });
+        }
+      }
+
+      function drawPotFrame(time) {
+        var canvas = document.getElementById("pot-canvas");
+        if (!canvas) return;
+        var setup = setupCanvas(canvas);
+        var ctx = setup.ctx;
+        var w = setup.w;
+        var h = setup.h;
+        ctx.clearRect(0, 0, w, h);
+        var targetScale = state.potSize === "large" ? 1 : 0.7;
+        state.potScale += (targetScale - state.potScale) * (reduceMotion ? 1 : 0.1);
+        var sc = state.potScale;
+        var cx = w / 2;
+        var potW = Math.min(w * 0.7, 250) * sc;
+        var potH = Math.min(h * 0.58, 108) * sc;
+        var potLeft = cx - potW / 2;
+        var potTop = h * 0.46 - potH * 0.2;
+        var potBottom = potTop + potH;
+        var isStirred = state.potState === "stirred";
+        var radius = 18 * sc;
+
+        if (!reduceMotion) {
+          ctx.save();
+          state.steams.forEach(function (s) {
+            s.progress = (s.progress + 0.0045) % 1;
+            var sx = cx + s.xOffset * sc + Math.sin(time * 0.002 + s.phase) * 8;
+            var sy = potTop - 8 - s.progress * 42;
+            var alpha = Math.sin(s.progress * Math.PI) * 0.35;
+            ctx.beginPath();
+            ctx.strokeStyle = rgba("--viz-reference", alpha);
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            ctx.moveTo(sx, sy + 14);
+            ctx.quadraticCurveTo(sx + 8 * Math.sin(s.progress * 6), sy + 7, sx, sy);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.strokeStyle = color("--viz-reference");
+        ctx.lineWidth = 6 * sc;
+        ctx.lineCap = "round";
+        if (state.potSize === "small") {
+          ctx.beginPath();
+          ctx.moveTo(potLeft + potW - 2, potTop + 14 * sc);
+          ctx.lineTo(potLeft + potW + 46 * sc, potTop + 6 * sc);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(potLeft - 2, potTop + 22 * sc, 12 * sc, Math.PI * 0.5, Math.PI * 1.5);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(potLeft + potW + 2, potTop + 22 * sc, 12 * sc, -Math.PI * 0.5, Math.PI * 0.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(potLeft, potTop);
+        ctx.lineTo(potLeft + potW, potTop);
+        ctx.lineTo(potLeft + potW, potBottom - radius);
+        ctx.quadraticCurveTo(potLeft + potW, potBottom, potLeft + potW - radius, potBottom);
+        ctx.lineTo(potLeft + radius, potBottom);
+        ctx.quadraticCurveTo(potLeft, potBottom, potLeft, potBottom - radius);
+        ctx.closePath();
+        var broth = ctx.createLinearGradient(0, potTop, 0, potBottom);
+        if (!isStirred) {
+          broth.addColorStop(0, rgba("--viz-highlight", 0.28));
+          broth.addColorStop(0.62, rgba("--viz-group-c", 0.55));
+          broth.addColorStop(1, color("--viz-group-c"));
+        } else {
+          broth.addColorStop(0, rgba("--viz-highlight", 0.5));
+          broth.addColorStop(1, color("--viz-group-c"));
+        }
+        ctx.fillStyle = broth;
+        ctx.fill();
+        ctx.clip();
+
+        state.particles.forEach(function (p) {
+          if (!reduceMotion) {
+            if (isStirred) {
+              var angle = time * 0.0018 + p.phase;
+              p.x += Math.cos(angle) * 0.011 + p.vx;
+              p.y += Math.sin(angle * 0.8) * 0.009 + p.vy;
+              if (p.x < -0.92) { p.x = -0.92; p.vx *= -1; }
+              if (p.x > 0.92) { p.x = 0.92; p.vx *= -1; }
+              if (p.y < 0.08) { p.y = 0.08; p.vy *= -1; }
+              if (p.y > 0.94) { p.y = 0.94; p.vy *= -1; }
+            } else {
+              var targetY = 0.62 + p.saltiness * 0.34;
+              p.y += (targetY - p.y) * 0.045;
+              p.x += Math.sin(time * 0.001 + p.phase) * 0.002;
+              p.x = Math.max(-0.92, Math.min(0.92, p.x));
+            }
+          } else if (!isStirred) {
+            p.y = 0.62 + p.saltiness * 0.34;
+          }
+          var px = cx + p.x * (potW * 0.46);
+          var py = potTop + 8 * sc + p.y * (potH - 14 * sc);
+          ctx.beginPath();
+          ctx.arc(px, py, p.radius * sc, 0, Math.PI * 2);
+          ctx.fillStyle = mix("--viz-highlight", "--viz-null", p.saltiness);
+          ctx.globalAlpha = 0.9;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        });
+
+        if (!reduceMotion) {
+          state.bubbles.forEach(function (b) {
+            b.y -= b.speed;
+            if (b.y < 0.05) {
+              b.y = 0.96;
+              b.x = (Math.random() * 2 - 1) * 0.78;
+            }
+            ctx.beginPath();
+            ctx.arc(cx + b.x * (potW * 0.44), potTop + b.y * potH, b.r * sc, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255,255,255,0.7)";
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          });
+        }
+
+        if (state.rippleAlpha > 0.01) {
+          ctx.fillStyle = rgba("--viz-group-b", state.rippleAlpha * 0.35);
+          ctx.fillRect(potLeft, potTop, potW, potH);
+          state.rippleAlpha *= 0.92;
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(potLeft, potTop);
+        ctx.lineTo(potLeft + potW, potTop);
+        ctx.lineTo(potLeft + potW, potBottom - radius);
+        ctx.quadraticCurveTo(potLeft + potW, potBottom, potLeft + potW - radius, potBottom);
+        ctx.lineTo(potLeft + radius, potBottom);
+        ctx.quadraticCurveTo(potLeft, potBottom, potLeft, potBottom - radius);
+        ctx.closePath();
+        ctx.strokeStyle = color("--viz-total");
+        ctx.lineWidth = 4 * sc;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(potLeft - 6 * sc, potTop - 5 * sc, potW + 12 * sc, 10 * sc, 4);
+        ctx.fillStyle = color("--viz-reference");
+        ctx.fill();
+        ctx.restore();
+
+        if (state.spoonActive) {
+          state.spoonProgress += 0.045;
+          if (state.spoonProgress >= 1) {
+            state.spoonActive = false;
+            state.spoonProgress = 0;
+          }
+        }
+        var dip = state.spoonActive ? Math.sin(state.spoonProgress * Math.PI) : 0;
+        var targetDipY = isStirred ? potTop + potH * 0.45 : potTop + potH * 0.86;
+        var spoonY = (potTop - 22) + (targetDipY - (potTop - 22)) * dip;
+        var spoonX = cx + 16 * sc;
+        ctx.save();
+        ctx.translate(spoonX, spoonY);
+        ctx.rotate(-0.35 + dip * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(52, -46);
+        ctx.strokeStyle = color("--viz-reference");
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.stroke();
+        var bowl = 0.85 + (state.n / 50) * 0.45;
+        ctx.beginPath();
+        ctx.ellipse(-8, 6, 14 * bowl, 8 * bowl, 0.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+        ctx.strokeStyle = color("--viz-total");
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        if (state.spoonActive && state.spoonProgress > 0.45) {
+          ctx.beginPath();
+          ctx.ellipse(-8, 5, 10 * bowl, 4.5 * bowl, 0.2, 0, Math.PI * 2);
+          ctx.fillStyle = color("--viz-group-c");
+          ctx.fill();
+        }
+        ctx.restore();
+
+        if (!reduceMotion && Math.abs(state.animatedZ - state.latestZ) > 0.005) {
+          state.animatedZ += (state.latestZ - state.animatedZ) * 0.18;
+          drawChart3();
+        }
+        if (!reduceMotion || state.spoonActive || state.rippleAlpha > 0.01) {
+          requestAnimationFrame(drawPotFrame);
+        }
+      }
+
+      function curve(ctx, xToPx, yOf, steps) {
+        ctx.beginPath();
+        for (var i = 0; i <= steps; i++) {
+          var x = X_MIN + (i / steps) * (X_MAX - X_MIN);
+          var px = xToPx(x);
+          var py = yOf(x);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+      }
+
+      function xScale(pad, plotW) {
+        return function (x) { return pad.l + ((x - X_MIN) / (X_MAX - X_MIN)) * plotW; };
+      }
+
+      function drawPopulation() {
+        var canvas = document.getElementById("chart-population");
+        var setup = setupCanvas(canvas);
+        var ctx = setup.ctx;
+        var w = setup.w;
+        var h = setup.h;
+        var pad = chartMeta.pop.pad;
+        ctx.clearRect(0, 0, w, h);
+        var maxPdf = normalPDF(state.mu, state.mu, SIGMA);
+        var maxY = Math.max(maxPdf, 0.05) * 1.18;
+        var geom = drawAxes(ctx, w, h, pad, X_MIN, X_MAX, [1, 2, 3, 4, 5, 6, 7, 8, 9], maxY, "Saltiness", "Density");
+        var plotH = geom.plotH;
+        var xToPx = xScale(pad, geom.plotW);
+        function yToPx(y) { return pad.t + plotH - (y / maxY) * plotH; }
+
+        ctx.beginPath();
+        curve(ctx, xToPx, function (x) { return yToPx(normalPDF(x, state.mu, SIGMA)); }, 180);
+        ctx.lineTo(xToPx(X_MAX), pad.t + plotH);
+        ctx.lineTo(xToPx(X_MIN), pad.t + plotH);
+        ctx.closePath();
+        ctx.fillStyle = rgba("--viz-group-a", 0.12);
+        ctx.fill();
+        curve(ctx, xToPx, function (x) { return yToPx(normalPDF(x, state.mu, SIGMA)); }, 180);
+        ctx.strokeStyle = color("--viz-group-a");
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        var muPx = xToPx(state.mu);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = color("--viz-group-a");
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(muPx, pad.t);
+        ctx.lineTo(muPx, pad.t + plotH);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = color("--viz-group-a");
+        ctx.font = "bold 12px Arial, Helvetica, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("μ = " + fmt(state.mu, 1), Math.max(pad.l + 28, Math.min(w - pad.r - 28, muPx)), pad.t - 2);
+      }
+
+      function drawSample() {
+        var canvas = document.getElementById("chart-sample");
+        var setup = setupCanvas(canvas);
+        var ctx = setup.ctx;
+        var w = setup.w;
+        var h = setup.h;
+        var pad = chartMeta.sample.pad;
+        ctx.clearRect(0, 0, w, h);
+        var binW = 0.45;
+        var numBins = Math.ceil((X_MAX - X_MIN) / binW);
+        var bins = new Array(numBins).fill(0);
+        state.latestDrops.forEach(function (d) {
+          var idx = Math.floor((d - X_MIN) / binW);
+          if (idx >= 0 && idx < numBins) bins[idx] += 1;
+        });
+        chartMeta.sample.bins = bins;
+        chartMeta.sample.binWidth = binW;
+        var n = Math.max(1, state.latestDrops.length);
+        var maxHist = 0;
+        bins.forEach(function (count) {
+          var density = count / (n * binW);
+          if (density > maxHist) maxHist = density;
+        });
+        var maxY = Math.max(maxHist, 0.05) * 1.18;
+        var geom = drawAxes(ctx, w, h, pad, X_MIN, X_MAX, [1, 2, 3, 4, 5, 6, 7, 8, 9], maxY, "Sample saltiness", "Density");
+        var plotH = geom.plotH;
+        var xToPx = xScale(pad, geom.plotW);
+        function yToPx(y) { return pad.t + plotH - (y / maxY) * plotH; }
+
+        bins.forEach(function (count, i) {
+          if (!count) return;
+          var density = count / (n * binW);
+          var x0 = xToPx(X_MIN + i * binW);
+          var x1 = xToPx(X_MIN + (i + 1) * binW);
+          var barTop = Math.max(pad.t, yToPx(density));
+          ctx.fillStyle = rgba("--viz-group-c", 0.4);
+          ctx.strokeStyle = color("--viz-group-c");
+          ctx.lineWidth = 1;
+          ctx.fillRect(x0 + 1, barTop, Math.max(1, x1 - x0 - 2), pad.t + plotH - barTop);
+          ctx.strokeRect(x0 + 1, barTop, Math.max(1, x1 - x0 - 2), pad.t + plotH - barTop);
+        });
+
+        state.latestDrops.forEach(function (d, idx) {
+          ctx.beginPath();
+          ctx.arc(xToPx(d), pad.t + plotH - 6 - (idx % 3) * 4, 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = color("--viz-group-c");
+          ctx.fill();
+        });
+
+        var xbarPx = xToPx(state.latestMean);
+        ctx.strokeStyle = color("--viz-group-c");
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(xbarPx, pad.t);
+        ctx.lineTo(xbarPx, pad.t + plotH);
+        ctx.stroke();
+        ctx.fillStyle = color("--viz-group-c");
+        ctx.font = "bold 12px Arial, Helvetica, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("sample x̄ = " + fmt(state.latestMean, 2), Math.max(pad.l + 52, Math.min(w - pad.r - 52, xbarPx)), pad.t - 2);
+      }
+
+      function drawChart2() {
+        var canvas = document.getElementById("chart-sampling");
+        var setup = setupCanvas(canvas);
+        var ctx = setup.ctx;
+        var w = setup.w;
+        var h = setup.h;
+        var pad = chartMeta.c2.pad;
+        ctx.clearRect(0, 0, w, h);
+        var se = getSE();
+        var binW = 0.18;
+        var numBins = Math.ceil((X_MAX - X_MIN) / binW);
+        var bins = new Array(numBins).fill(0);
+        state.scoopMeans.forEach(function (m) {
+          var idx = Math.floor((m - X_MIN) / binW);
+          if (idx >= 0 && idx < numBins) bins[idx] += 1;
+        });
+        var total = Math.max(1, state.scoopMeans.length);
+        var maxHist = 0;
+        bins.forEach(function (count) {
+          var density = count / (total * binW);
+          if (density > maxHist) maxHist = density;
+        });
+        var theoPeak = normalPDF(state.mu, state.mu, se);
+        var maxY = Math.max(theoPeak, total >= 5 ? maxHist : 0, 0.05) * 1.15;
+        var geom = drawAxes(ctx, w, h, pad, X_MIN, X_MAX, [1, 2, 3, 4, 5, 6, 7, 8, 9], maxY, "Spoonful mean", "Density");
+        var plotH = geom.plotH;
+        function xToPx(x) { return pad.l + ((x - X_MIN) / (X_MAX - X_MIN)) * geom.plotW; }
+        function yToPx(y) { return pad.t + plotH - (y / maxY) * plotH; }
+        chartMeta.c2.bins = bins;
+        chartMeta.c2.binWidth = binW;
+
+        bins.forEach(function (count, i) {
+          if (!count) return;
+          var density = count / (total * binW);
+          var x0 = xToPx(X_MIN + i * binW);
+          var x1 = xToPx(X_MIN + (i + 1) * binW);
+          var barTop = Math.max(pad.t, yToPx(density));
+          ctx.fillStyle = rgba("--viz-group-b", 0.42);
+          ctx.strokeStyle = color("--viz-group-b");
+          ctx.lineWidth = 1;
+          ctx.fillRect(x0 + 0.5, barTop, Math.max(1, x1 - x0 - 1), pad.t + plotH - barTop);
+          ctx.strokeRect(x0 + 0.5, barTop, Math.max(1, x1 - x0 - 1), pad.t + plotH - barTop);
+        });
+
+        curve(ctx, xToPx, function (x) { return yToPx(normalPDF(x, state.mu, se)); }, 220);
+        ctx.strokeStyle = color("--viz-density");
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        var nullPx = xToPx(MU_NULL);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = color("--viz-reference");
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(nullPx, pad.t);
+        ctx.lineTo(nullPx, pad.t + plotH);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = color("--viz-reference");
+        ctx.font = "bold 12px Arial, Helvetica, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("μ₀ = 5.0", nullPx, pad.t - 2);
+      }
+
+      function drawChart3() {
+        var canvas = document.getElementById("chart-ztest");
+        var setup = setupCanvas(canvas);
+        var ctx = setup.ctx;
+        var w = setup.w;
+        var h = setup.h;
+        var pad = chartMeta.c3.pad;
+        ctx.clearRect(0, 0, w, h);
+        var zMin = -4.2;
+        var zMax = 4.2;
+        var maxPdf = normalPDF(0, 0, 1);
+        var maxY = maxPdf * 1.12;
+        var geom = drawAxes(ctx, w, h, pad, zMin, zMax, [-4, -3, -2, -1, 0, 1, 2, 3, 4], maxY, "z", "Density");
+        var plotH = geom.plotH;
+        function zToPx(z) { return pad.l + ((z - zMin) / (zMax - zMin)) * geom.plotW; }
+        function yToPx(y) { return pad.t + plotH - (y / maxY) * plotH; }
+
+        function shadeTail(startZ, endZ) {
+          ctx.beginPath();
+          var steps = 50;
+          for (var i = 0; i <= steps; i++) {
+            var z = startZ + (i / steps) * (endZ - startZ);
+            var px = zToPx(z);
+            var py = yToPx(normalPDF(z, 0, 1));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.lineTo(zToPx(endZ), pad.t + plotH);
+          ctx.lineTo(zToPx(startZ), pad.t + plotH);
+          ctx.closePath();
+          ctx.fillStyle = rgba("--viz-null", 0.28);
+          ctx.fill();
+        }
+        shadeTail(zMin, -Z_CRIT);
+        shadeTail(Z_CRIT, zMax);
+
+        ctx.beginPath();
+        for (var i = 0; i <= 200; i++) {
+          var z = zMin + (i / 200) * (zMax - zMin);
+          var px = zToPx(z);
+          var py = yToPx(normalPDF(z, 0, 1));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = color("--viz-total");
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        [-Z_CRIT, Z_CRIT].forEach(function (crit) {
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = color("--viz-null");
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(zToPx(crit), pad.t);
+          ctx.lineTo(zToPx(crit), pad.t + plotH);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        var shown = reduceMotion ? state.latestZ : state.animatedZ;
+        var clamped = Math.max(zMin + 0.15, Math.min(zMax - 0.15, shown));
+        var pinX = zToPx(clamped);
+        var reject = Math.abs(state.latestZ) >= Z_CRIT;
+        var pin = reject ? color("--viz-h1") : color("--viz-significant");
+        ctx.strokeStyle = pin;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pinX, pad.t);
+        ctx.lineTo(pinX, pad.t + plotH);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(pinX, pad.t + 8, 5, 0, Math.PI * 2);
+        ctx.fillStyle = pin;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#fff";
+        ctx.stroke();
+        ctx.fillStyle = pin;
+        ctx.font = "bold 12px Arial, Helvetica, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("z = " + signed(state.latestZ), Math.max(pad.l + 36, Math.min(w - pad.r - 36, pinX)), pad.t - 2);
+      }
+
+      function drawAllCharts() {
+        drawPopulation();
+        drawSample();
+        drawChart2();
+        drawChart3();
+      }
+
+      function setPressed(button, on) {
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+
+      function showTip(event, lines) {
+        var tip = document.getElementById("chart-tip");
+        tip.replaceChildren();
+        lines.forEach(function (line, index) {
+          if (index) tip.appendChild(document.createElement("br"));
+          var node = document.createElement(index === 0 ? "strong" : "span");
+          node.textContent = line;
+          tip.appendChild(node);
+        });
+        tip.hidden = false;
+        tip.style.left = event.clientX + "px";
+        tip.style.top = event.clientY + "px";
+      }
+
+      function hideTip() {
+        document.getElementById("chart-tip").hidden = true;
+      }
+
+      function attachTip(id, reader) {
+        var canvas = document.getElementById(id);
+        canvas.addEventListener("pointermove", function (event) {
+          var rect = canvas.getBoundingClientRect();
+          var lines = reader(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height);
+          if (lines) showTip(event, lines);
+          else hideTip();
+        });
+        canvas.addEventListener("pointerleave", hideTip);
+      }
+
+      function inside(mx, my, w, h, pad) {
+        return mx >= pad.l && mx <= w - pad.r && my >= pad.t && my <= h - pad.b;
+      }
+
+      function init() {
+        initPot();
+        document.getElementById("slider-mu").addEventListener("input", function (event) {
+          state.mu = parseFloat(event.target.value);
+          resetSimulation();
+        });
+        document.getElementById("slider-n").addEventListener("input", function (event) {
+          state.n = parseInt(event.target.value, 10);
+          resetSimulation();
+        });
+        document.getElementById("btn-stirred").addEventListener("click", function () {
+          state.potState = "stirred";
+          setPressed(document.getElementById("btn-stirred"), true);
+          setPressed(document.getElementById("btn-unstirred"), false);
+          resetSimulation();
+        });
+        document.getElementById("btn-unstirred").addEventListener("click", function () {
+          state.potState = "unstirred";
+          setPressed(document.getElementById("btn-unstirred"), true);
+          setPressed(document.getElementById("btn-stirred"), false);
+          resetSimulation();
+        });
+        document.getElementById("btn-small-pot").addEventListener("click", function () {
+          state.potSize = "small";
+          setPressed(document.getElementById("btn-small-pot"), true);
+          setPressed(document.getElementById("btn-large-pot"), false);
+          updateReadouts();
+        });
+        document.getElementById("btn-large-pot").addEventListener("click", function () {
+          state.potSize = "large";
+          setPressed(document.getElementById("btn-large-pot"), true);
+          setPressed(document.getElementById("btn-small-pot"), false);
+          updateReadouts();
+        });
+        document.getElementById("btn-scoop-1").addEventListener("click", function () {
+          takeScoops(1, true);
+        });
+        document.getElementById("btn-scoop-100").addEventListener("click", function () {
+          takeScoops(100, true);
+        });
+        document.getElementById("btn-reset").addEventListener("click", function () {
+          resetSimulation();
+        });
+
+        attachTip("chart-population", function (mx, my, w, h) {
+          var pad = chartMeta.pop.pad;
+          if (!inside(mx, my, w, h, pad)) return null;
+          var xVal = X_MIN + ((mx - pad.l) / (w - pad.l - pad.r)) * (X_MAX - X_MIN);
+          return [
+            "Saltiness " + xVal.toFixed(2),
+            "Population density " + normalPDF(xVal, state.mu, SIGMA).toFixed(3)
+          ];
+        });
+        attachTip("chart-sample", function (mx, my, w, h) {
+          var pad = chartMeta.sample.pad;
+          if (!inside(mx, my, w, h, pad)) return null;
+          var xVal = X_MIN + ((mx - pad.l) / (w - pad.l - pad.r)) * (X_MAX - X_MIN);
+          var idx = Math.floor((xVal - X_MIN) / chartMeta.sample.binWidth);
+          var count = idx >= 0 && idx < chartMeta.sample.bins.length ? chartMeta.sample.bins[idx] : 0;
+          return [
+            "Sample saltiness " + xVal.toFixed(2),
+            "Drops in bin " + count
+          ];
+        });
+        attachTip("chart-sampling", function (mx, my, w, h) {
+          var pad = chartMeta.c2.pad;
+          if (!inside(mx, my, w, h, pad)) return null;
+          var xVal = X_MIN + ((mx - pad.l) / (w - pad.l - pad.r)) * (X_MAX - X_MIN);
+          var se = getSE();
+          var idx = Math.floor((xVal - X_MIN) / chartMeta.c2.binWidth);
+          var count = idx >= 0 && idx < chartMeta.c2.bins.length ? chartMeta.c2.bins[idx] : 0;
+          return [
+            "Spoonful mean " + xVal.toFixed(2),
+            "Scoops in bin " + count,
+            "Theoretical density " + normalPDF(xVal, state.mu, se).toFixed(3)
+          ];
+        });
+        attachTip("chart-ztest", function (mx, my, w, h) {
+          var pad = chartMeta.c3.pad;
+          if (!inside(mx, my, w, h, pad)) return null;
+          var zVal = -4.2 + ((mx - pad.l) / (w - pad.l - pad.r)) * 8.4;
+          var pVal = twoTailedP(zVal);
+          return [
+            "z = " + signed(zVal),
+            "Two-tailed p " + (pVal < 0.001 ? "< 0.001" : pVal.toFixed(3)),
+            Math.abs(zVal) >= Z_CRIT ? "Rejection region" : "Not in the rejection region"
+          ];
+        });
+
+        resetSimulation();
+        requestAnimationFrame(drawPotFrame);
+        window.addEventListener("resize", drawAllCharts);
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+  </script>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
