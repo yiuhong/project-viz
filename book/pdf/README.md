@@ -16,7 +16,7 @@ node book/pdf/build.mjs
 
 That writes `book/visual-demonstrations.pdf`. The script loads KaTeX 0.19.1 through [`assets/vendor-loader.js`](../../assets/vendor-loader.js) and waits until the formulas are typeset and the KaTeX fonts are ready before it measures or prints. The script:
 
-1. Reads `book/index.html`, `book/chapter-1.html` through `book/chapter-6.html`, and `book/suggested-answers.html`. A `p.book-part` in that HTML is a part heading. It is listed in the contents and opens a part page. Chapter 6 has no demonstrations, so the list of demonstrations does not name it.
+1. Reads `book/index.html`, `book/chapter-1.html` through `book/chapter-6.html`, and `book/suggested-answers.html`. A `p.book-part` in that HTML is a part heading. It is listed in the contents and opens a part page. A chapter with no demonstrations is left out of the list of demonstrations.
 2. Uses the stills already in `book/stills/`. Each demonstration is one figure. A second view is panels (a) and (b) of that figure, read from the chapter HTML.
 3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface, acknowledgements, and about-the-author folios to match.
@@ -60,14 +60,17 @@ Refresh the stills, then rebuild. `chapter-1` refreshes only Chapter 1. `chapter
 ```bash
 node book/pdf/capture_extras.mjs chapter-1
 node book/pdf/capture_extras.mjs chapters
+node book/pdf/capture_fold.mjs
 node book/pdf/build.mjs
 ```
+
+`capture_fold.mjs` refreshes the eight stills added in version 0.1.15: signal detection, the ROC, the probit bridge, the matrix regression pages, and logistic regression. It does not recapture stills that were already in the book.
 
 ## Cover and front matter
 
 `sources/` is the cover and the approved front matter. The cover is four overlapping density hills, drawn as inline SVG in `cover.html` and coloured in `cover.css`: a deep slate field, white type, and hills in blue, teal, amber, and red, with the blue hill cropped on the left. The interior title page stays black and white.
 
-The generative-AI note says the front matter was prepared with generative AI. The density hills on the cover are specified in code, and the type is overlaid in code. This cover is not a generative-AI image. The figures are screenshots of the demonstrations. The copyright page cites the book first, then the library. The library citation stays Version 0.1.14, and it remains the formal citation of the Project Viz library.
+The generative-AI note says the front matter was prepared with generative AI. The density hills on the cover are specified in code, and the type is overlaid in code. This cover is not a generative-AI image. The figures are screenshots of the demonstrations. The copyright page cites the book first, then the library. The library citation stays Version 0.1.15, and it remains the formal citation of the Project Viz library.
 
 `sources/cover-locked-6x9.pdf` is the cover render for this design. The build prints the cover from the HTML.
 

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script src="../assets/teach.js"></script>
+    <link rel="stylesheet" href="../assets/teach.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml" />
+    <title>Self-test: Signal detection</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/signal_detection_review.html">
+    <meta name="description" content="Ten questions on Signal detection.">
+    <meta property="og:title" content="Self-test: Signal detection">
+    <meta property="og:description" content="Ten questions on Signal detection.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/signal_detection_review.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Self-test: Signal detection">
+    <meta name="twitter:description" content="Ten questions on Signal detection.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/signal_detection_review.html">
+    <!-- /site-share -->
+    <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+    <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/track-review.css">
+</head>
+<body class="demo-page">
+    <div class="page">
+        <div class="demo-topbar">
+            <a class="demo-back" href="../book/chapter-6.html#signal-detection">Exit</a>
+        </div>
+
+        <header class="demo-header page-title">
+            <h1>Self-test: Signal detection</h1>
+        </header>
+
+        <div id="review-slot" class="review-slot">
+            <p class="mode-notice demo-card" data-teach="essential">Switch to Learn mode for self-test questions.</p>
+            <div id="review" class="review demo-card" data-teach="detail"></div>
+        </div>
+        <noscript><p class="needs-js">This review needs JavaScript.</p></noscript>
+    </div>
+
+    <script src="../assets/shape-complete-pdf.js"></script>
+    <script src="../assets/track-review.js"></script>
+    <script>
+        TrackReview.start(
+        {
+            "trackTitle": "Signal detection",
+            "filename": "project-viz-signal-detection-complete.pdf",
+            "questions": [
+                {
+                    "demo": "signal_detection_theory.html",
+                    "demoTitle": "Signal Detection Theory (SDT)",
+                    "stem": "When the two evidence curves are normal and share a spread, d′ is what?",
+                    "choices": [
+                        "The z score of the hit rate minus the z score of the false-alarm rate.",
+                        "The percent correct, hits plus correct rejections.",
+                        "The false-alarm rate alone.",
+                        "The number of trials in the watch."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "signal_detection_theory.html",
+                    "demoTitle": "Signal Detection Theory (SDT)",
+                    "stem": "What is c?",
+                    "choices": [
+                        "Minus half the sum of the z scores of the hit rate and the false-alarm rate. A negative value sets the cutoff toward yes.",
+                        "The distance between the two means, which is d′.",
+                        "The percent correct.",
+                        "The number of trials."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "signal_detection_theory.html",
+                    "demoTitle": "Signal Detection Theory (SDT)",
+                    "stem": "Why can two watches share a percent correct and not share a hit rate?",
+                    "choices": [
+                        "Percent correct adds hits and correct rejections. A liberal cutoff and a conservative one can land on the same percent with different hit rates.",
+                        "Percent correct is d′.",
+                        "The hit rate is always the false-alarm rate.",
+                        "A percent correct of 80 fixes both rates."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "signal_detection_roc.html",
+                    "demoTitle": "Receiver Operating Characteristic (ROC) Curves and Decisions",
+                    "stem": "What does one point on the ROC stand for?",
+                    "choices": [
+                        "The hit rate and the false-alarm rate at one place of the criterion.",
+                        "The noise curve drawn against the signal curve.",
+                        "Sample size against d′.",
+                        "A payoff, with no rates."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "signal_detection_roc.html",
+                    "demoTitle": "Receiver Operating Characteristic (ROC) Curves and Decisions",
+                    "stem": "For equal variance and two alternatives, the area under the curve is what?",
+                    "choices": [
+                        "The proportion correct when signal and noise are shown together, Φ(d′ / √2). It does not use the yes/no cutoff.",
+                        "The false-alarm rate at a centered cutoff, for any d′.",
+                        "Always one half, whatever the distance between the curves.",
+                        "The payoff at the point that maximises expected value."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "signal_detection_roc.html",
+                    "demoTitle": "Receiver Operating Characteristic (ROC) Curves and Decisions",
+                    "stem": "A payoff point on the curve is which claim?",
+                    "choices": [
+                        "The place that maximises expected value, from the base rates and the four payoffs. It is not a new distance between the curves.",
+                        "A larger d′, because the payoffs move the means.",
+                        "The chance diagonal.",
+                        "The sample size."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "sdt-as-regression.html",
+                    "demoTitle": "Signal Detection Theory as Probit Regression",
+                    "stem": "The noise code and the signal code stay one unit apart. What is the slope?",
+                    "choices": [
+                        "d′, for centered coding and for dummy coding.",
+                        "The criterion c. d′ is the intercept.",
+                        "The false-alarm rate.",
+                        "The number of trials."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "sdt-as-regression.html",
+                    "demoTitle": "Signal Detection Theory as Probit Regression",
+                    "stem": "Under centered coding, noise at −0.5 and signal at +0.5, the intercept is what?",
+                    "choices": [
+                        "−c.",
+                        "The hit rate.",
+                        "Always 0.",
+                        "The false-alarm count."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "probit-regression.html",
+                    "demoTitle": "Probit Regression",
+                    "stem": "Why is a straight line through pass and fail the wrong picture of a probability?",
+                    "choices": [
+                        "The line’s fitted value can fall below 0 or rise above 1, and a probability cannot.",
+                        "A straight line cannot have a slope.",
+                        "Pass and fail are two continuous scores.",
+                        "The line forces every student to pass."
+                    ],
+                    "answer": 0
+                },
+                {
+                    "demo": "probit-regression.html",
+                    "demoTitle": "Probit Regression",
+                    "stem": "A fail contributes what to that row’s likelihood?",
+                    "choices": [
+                        "One minus the predicted probability of a pass. A pass contributes the probability itself.",
+                        "The predicted probability of a pass, the same term a pass uses.",
+                        "The hours of study, unchanged.",
+                        "Zero, so fails are dropped from the product."
+                    ],
+                    "answer": 0
+                }
+            ]
+        }
+        );
+    </script>
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
