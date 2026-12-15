@@ -94,7 +94,7 @@
 <p class="book-label">Why</p>
 <p>We often describe data by their averages: numerical summaries that answer where the numbers sit. The three averages line up when the numbers are roughly balanced, and they pull apart when the shape is not. When they disagree, the next question is what other kinds of average can capture spread and shape, not only center. Where the three marks sit, not only the formula for each, is the first step toward reading a distribution rather than a single number.</p>
 <p class="book-label">How</p>
-<p>The <em class="key-term">mean</em> is the average that adds the scores and divides by how many there are. The <em class="key-term">median</em> is the middle value after the scores are lined up from smallest to largest. When one score sits in the middle, that score is the median. When two scores sit in the middle, the median is their average. The <em class="key-term">mode</em> is the score that appears most often. When two scores share that highest count, both are modes.</p>
+<p>The <em class="key-term">mean</em> is the average that adds the scores and divides by how many there are. The <em class="key-term">median</em> is the middle value after the scores are lined up from smallest to largest. When one score sits in the middle, that score is the median. When two scores sit in the middle, the median is their average. The <em class="key-term">mode</em> is the score that appears most often. When two scores share that highest count, both are modes (Illowsky and Dean, 2023).</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\bar{x} = \frac{\sum x_i}{n}$$</span><span class="connection-gloss-line">The mean is the average that adds the scores and divides by how many there are.</span><span class="connection-symbols-line">xᵢ is one score, n is how many, and Σ adds them.</span></li>
@@ -177,7 +177,7 @@
 <h3>Bessel’s Correction</h3>
 <p class="book-subhead">Why divide by n − 1</p>
 <p class="book-label">Why</p>
-<p>When we use the data to estimate how spread out they are, the usual average of squared deviations is a little too small, because the sample mean was taken from those same values. Dividing the sum of squared deviations by n tends to undershoot the true variance. The figure is that difference across many samples from one population, the larger set the samples are drawn from.</p>
+<p>When we use the data to estimate how spread out they are, the usual average of squared deviations is a little too small, because the sample mean was taken from those same values. Dividing the sum of squared deviations by n tends to undershoot the true variance (Student, 1908). The figure is that difference across many samples from one population, the larger set the samples are drawn from.</p>
 <p class="book-label">How</p>
 <p>The sample variance is a number for spread: the average of the squared deviations from the sample mean. Dividing by n − 1 instead of n corrects for using that mean. The <em class="key-term">sample standard deviation</em> is a typical distance from the mean. It is the square root of the sample variance. Across the repeated samples, the average that still divides by n stays a little under the true variance, and the corrected average is the one that settles on it.</p>
 <p class="book-label">Key points</p>
@@ -210,7 +210,7 @@
 <h3>Skewed Distribution</h3>
 <p class="book-subhead">When a long tail pulls the mean</p>
 <p class="book-label">Why</p>
-<p>Not every set of numbers is balanced around its center; a long tail on one side pulls the mean toward itself, so mean, median, and mode sit in different places. That imbalance is skew. A number for skew is useful, but the same shape is easier to see in a picture of how the values pile up and where the middle of the data sits.</p>
+<p>Not every set of numbers is balanced around its center; a long tail on one side pulls the mean toward itself, so mean, median, and mode sit in different places (Illowsky and Dean, 2023). That imbalance is skew. A number for skew is useful, but the same shape is easier to see in a picture of how the values pile up and where the middle of the data sits.</p>
 <p class="book-label">How</p>
 <p>That number averages the cubed deviations from the mean, after each deviation has been scaled by the spread. It is positive when the long tail is on the right. A single skew number is useful, but the same shape is clearer set beside a normal curve: the density, the box, and the <em class="key-term">Q–Q plot</em>. A left skew is that picture mirrored.</p>
 <p class="book-label">Key points</p>
@@ -285,7 +285,7 @@
 <p class="book-label">Why</p>
 <p>Numbers for center, spread, and skew summarise a shape; pictures show that shape directly. A histogram shows how values pile up; a boxplot packs the center and spread of the same data into a box and whiskers. Reading both together also shows how far a point can sit before it looks unusual against the middle of the data. Reading both together on one sample trains you to match a pile of bars to a five-number story.</p>
 <p class="book-label">How</p>
-<p>Sort the scores from smallest to largest. The first <em class="key-term">quartile</em>, Q₁, is the value with about a quarter of the scores at or below it. Q₂ is the median. The third quartile, Q₃, is the value with about three quarters of the scores at or below it. The <em class="key-term">five-number summary</em> is the minimum, Q₁, the median, Q₃, and the maximum.</p>
+<p>Sort the scores from smallest to largest. The first <em class="key-term">quartile</em>, Q₁, is the value with about a quarter of the scores at or below it. Q₂ is the median. The third quartile, Q₃, is the value with about three quarters of the scores at or below it. The <em class="key-term">five-number summary</em> is the minimum, Q₁, the median, Q₃, and the maximum (Illowsky and Dean, 2023).</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$Q_1$, $Q_2$ (median), $Q_3$</span><span class="connection-gloss-line">the first quartile, the median, and the third quartile.</span><span class="connection-symbols-line">About a quarter of the sorted values sit at or below Q₁, and about three quarters at or below Q₃.</span></li>
@@ -464,10 +464,12 @@
 <ul class="book-ref-list">
 <li>Anscombe, F. J. (1973). Graphs in statistical analysis. <em>The American Statistician, 27</em>(1), 17–21. https://doi.org/<wbr>10.1080/<wbr>00031305.1973.10478966</li>
 <li>Epanechnikov (1969). <em>Non-parametric estimation of a multivariate probability density</em>.</li>
+<li>Illowsky, B., &amp; Dean, S. (2023). <em>Introductory statistics</em> (2nd ed.). OpenStax. https://openstax.org/<wbr>books/<wbr>introductory-statistics-2e</li>
 <li>Kapteyn, J. C. (1916). <em>Skew frequency curves in biology and statistics</em>.</li>
 <li>Matejka, J., &amp; Fitzmaurice, G. (2017, May). Same stats, different graphs: generating datasets with varied appearance and identical statistics through simulated annealing. In <em>Proceedings of the 2017 CHI conference on human factors in computing systems</em> (pp. 1290–1294).</li>
 <li>Parzen (1962). <em>On estimation of a probability density function and mode</em>.</li>
 <li>Rosenblatt (1956). <em>Remarks on some nonparametric estimates of a density function</em>.</li>
+<li>Student. (1908). The probable error of a mean. <em>Biometrika, 6</em>(1), 1–25. https://doi.org/<wbr>10.1093/<wbr>biomet/<wbr>6.1.1</li>
 <li>Tukey (1977). <em>Exploratory data analysis</em>.</li>
 </ul>
 </section>
@@ -486,7 +488,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.16</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.17</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
             </ul>
         </div>
     </footer>

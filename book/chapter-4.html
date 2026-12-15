@@ -88,7 +88,7 @@
 <p class="book-label">Why</p>
 <p>Comparing means asked whether groups differ. Here the two scores belong together, and the question is whether they move together. When two variables are measured together, a natural question is whether they tend to move in the same direction. A number for that shared movement is used because a later line, and a later share of variance, both start from it. The size of that correlation also has a meaning in units of variance: how much of one variable’s spread is tied to the other, which is the question the section closes on.</p>
 <p class="book-label">How</p>
-<p><em class="key-term">Covariance</em> is the average of the products of paired deviations from the two means, using the same n − 1 divisor as the sample variance. It keeps the units of both variables. The correlation divides the covariance by the two standard deviations, so the shared movement lies on a scale from −1 to 1. A positive value means the variables rise together. A negative value means one falls as the other rises.</p>
+<p><em class="key-term">Covariance</em> is the average of the products of paired deviations from the two means, using the same n − 1 divisor as the sample variance. It keeps the units of both variables. The correlation divides the covariance by the two standard deviations, so the shared movement lies on a scale from −1 to 1 (Pearson, 1896). A positive value means the variables rise together. A negative value means one falls as the other rises.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\mathrm{cov}(X, Y) = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}$$</span><span class="connection-gloss-line">shared movement, in the units of both variables.</span><span class="connection-symbols-line">xᵢ and yᵢ are one pair, x̄ and ȳ their means, n how many pairs, and Σ adds the pairs.</span></li>
@@ -451,7 +451,7 @@
 <p class="book-label">Why</p>
 <p>Every fit so far, whether the predictors were continuous or coded 0 and 1, has accounted for a share of the outcome. A correlation says how strongly two variables line up; squaring it turns that strength into a share of variance, a number from 0 to 1. The square is how a correlation joins those fits. The strength on the scale from −1 to 1 becomes the proportion of variance a straight line accounts for. You use the square when the question is how much, not only whether the variables move together.</p>
 <p class="book-label">How</p>
-<p>That square is the same kind of share the linear model calls R²: the proportion of variance in one variable that a straight-line relationship with the other accounts for. Square a correlation of 0 and the share is none. Square a correlation of 1 or −1 and the share is the whole. Between those two, the square lands between none and the whole, which is why the strength and the proportion are not the same number.</p>
+<p>That square is the same kind of share the linear model calls R²: the proportion of variance in one variable that a straight-line relationship with the other accounts for (Pearson, 1896). Square a correlation of 0 and the share is none. Square a correlation of 1 or −1 and the share is the whole. Between those two, the square lands between none and the whole, which is why the strength and the proportion are not the same number.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$R^2 = r^2$$</span><span class="connection-gloss-line">square the correlation and the result is a share of variance.</span><span class="connection-symbols-line">r is the correlation, and R² is that share.</span></li>
@@ -548,7 +548,7 @@
                 <li><a href="../CONTRIBUTING.md">Contribute</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
                 <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
-                <li>Version <span data-site-field="version">0.1.16</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
+                <li>Version <span data-site-field="version">0.1.17</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
             </ul>
         </div>
     </footer>
