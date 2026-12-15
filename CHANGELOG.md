@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Tasting Soup places the sampling distribution beside the sampling controls, under the latest spoonful, and places the distribution of the test statistic z across the full width under that block. The citation version is unchanged.
+
 - The Boxplot and Histogram home plate drags the five handles (Max, Median, Q1, Min, then Q3) and redraws the histogram as they move, then drags them back and repeats. Each move eases for 1.1 seconds and holds for 0.22 seconds. Target Analogy of Confidence Intervals repeats its five one-shot touches while that slide is showing. Showing either slide again starts its sequence over. Reduced motion still holds one settled frame and does not loop. Variance Explained, Covariance and Correlation, and Central Limit Theorem (CLT) are unchanged. The citation version is unchanged.
 
 - The home page plates show the catalog demo they name. Variance Explained runs that page’s R² slider through its scatterplot. Covariance and Correlation moves that page’s seven points and redraws its chart. Central Limit Theorem (CLT) runs that page’s sampling simulation. With reduced motion, each plate holds a finished frame. The citation version is unchanged.

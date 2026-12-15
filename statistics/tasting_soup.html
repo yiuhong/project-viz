@@ -108,20 +108,30 @@
     .workspace {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        "pot pop"
+        "controls side"
+        "z z";
       gap: 16px;
-      align-items: start;
+      align-items: stretch;
     }
 
-    .col {
+    .area-pot { grid-area: pot; }
+    .area-pop { grid-area: pop; }
+    .area-controls { grid-area: controls; }
+    .area-side { grid-area: side; }
+    .area-z { grid-area: z; }
+
+    .area-side {
       display: flex;
       flex-direction: column;
       gap: 16px;
       min-width: 0;
-      width: 100%;
     }
 
-    .col > .demo-card {
+    .area-side > .demo-card {
       width: 100%;
+      margin: 0;
     }
 
     .howto {
@@ -300,6 +310,12 @@
     @media (max-width: 860px) {
       .workspace {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+          "pot"
+          "controls"
+          "pop"
+          "side"
+          "z";
       }
 
       .canvas-frame,
@@ -328,8 +344,7 @@
       </header>
 
       <div class="workspace">
-        <div class="col">
-          <figure class="demo-card" id="panel-pot" data-teach="essential">
+          <figure class="demo-card area-pot" id="panel-pot" data-teach="essential">
             <div class="card-head">
               <h2>The pot</h2>
               <p class="meta">Standard error <span id="badge-se">0.335</span></p>
@@ -340,7 +355,7 @@
             </div>
           </figure>
 
-          <section class="demo-card" id="panel-controls" data-teach="essential" aria-label="Sampling controls">
+          <section class="demo-card area-controls" id="panel-controls" data-teach="essential" aria-label="Sampling controls">
             <h2>Sampling controls</h2>
             <p class="howto" data-teach="essential">Set the pot, then take a scoop.</p>
             <p class="meta">Recipe target μ₀ = 5.0. Spread of the drops σ = 1.5.</p>
@@ -385,10 +400,8 @@
               <button type="button" class="demo-btn demo-btn-primary" id="btn-reset">Reset</button>
             </div>
           </section>
-        </div>
 
-        <div class="col">
-          <figure class="demo-card" id="panel-pop" data-teach="essential">
+          <figure class="demo-card area-pop" id="panel-pop" data-teach="essential">
             <div class="card-head">
               <h2><span class="swatch pop"></span>Population</h2>
               <p class="meta">μ = <span id="c1-mu">5.0</span> · σ = 1.5</p>
@@ -398,6 +411,7 @@
             </div>
           </figure>
 
+          <div class="area-side">
           <figure class="demo-card" id="panel-sample" data-teach="essential">
             <div class="card-head">
               <h2><span class="swatch sample"></span>Latest spoonful (sample)</h2>
@@ -417,8 +431,9 @@
               <canvas id="chart-sampling" aria-label="Histogram of spoonful means and the theoretical sampling curve."></canvas>
             </div>
           </figure>
+          </div>
 
-          <figure class="demo-card" id="panel-chart3" data-teach="essential">
+          <figure class="demo-card area-z" id="panel-chart3" data-teach="essential">
             <div class="card-head">
               <h2>Distribution of the test statistic: z</h2>
               <p class="meta">H₀: μ₀ = 5.0 · α = 0.05 · two-sided</p>
@@ -437,7 +452,6 @@
             </div>
             <p class="teach-note" data-teach="detail">Repeated spoonful means follow a sampling distribution centered on the pot mean μ. Its standard deviation is the standard error σ/√n, which uses the spread of the drops and the spoon size (Illowsky &amp; Dean, 2023, §7.1). With σ known, the latest mean is compared with the recipe target by that z, on the standard normal, and the test assumes a simple random sample (Illowsky &amp; Dean, 2023, §9.3). At α = 0.05 a two-sided test rejects the target when z falls past ±1.96, the same decision as a two-tailed p-value below 0.05 (Kiernan, 2014, Chapter 3). An unstirred scoop does not give every drop the same chance.</p>
           </figure>
-        </div>
       </div>
 
       <section class="demo-card refs" data-teach="detail" aria-label="References">
