@@ -68,13 +68,15 @@
     .lede,
     .note,
     .howto,
-    .step-text,
     .teach-note {
       margin: 0;
       font-size: 0.98rem;
     }
 
-    .demo-card {
+    .demo-card,
+    figure.demo-card {
+      margin: 0;
+      width: 100%;
       padding: 14px 16px;
     }
 
@@ -88,6 +90,10 @@
     }
 
     .card-head h2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
       margin: 0;
       font-size: 1rem;
       line-height: 1.3;
@@ -99,23 +105,9 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .steps {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .steps .demo-chip {
-      flex: 0 1 auto;
-    }
-
-    .step-text {
-      margin-top: 10px;
-    }
-
     .workspace {
       display: grid;
-      grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 16px;
       align-items: start;
     }
@@ -125,6 +117,11 @@
       flex-direction: column;
       gap: 16px;
       min-width: 0;
+      width: 100%;
+    }
+
+    .col > .demo-card {
+      width: 100%;
     }
 
     .howto {
@@ -155,27 +152,13 @@
       background: #fff;
     }
 
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 14px;
-      margin: 0 0 8px;
-      padding: 0;
-      list-style: none;
-      font-size: 0.8rem;
-    }
-
-    .legend li {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     .swatch {
+      display: inline-block;
       width: 12px;
       height: 12px;
       border: 1px solid #000;
       flex: 0 0 auto;
+      vertical-align: -1px;
     }
 
     .swatch.pop { background: var(--viz-group-a); }
@@ -288,11 +271,6 @@
       margin-top: 6px;
     }
 
-    .is-guide {
-      outline: 2px solid #000;
-      outline-offset: 3px;
-    }
-
     .tip {
       position: fixed;
       z-index: 30;
@@ -349,18 +327,6 @@
         <p class="note" data-teach="detail"><a href="central_limit_theorem.html">Central Limit Theorem (CLT)</a> is this pile of means. <a href="z_distribution_vs_t_distribution.html">z-Distribution vs t-Distribution</a> compares the curve when σ is known with the curve when it is estimated. <a href="statistical_power.html">Statistical Power</a> shades the pile under a null and an alternative.</p>
       </header>
 
-      <section class="demo-card" data-teach="essential" aria-label="Guided steps">
-        <div class="steps" role="group" aria-label="Guided steps">
-          <button type="button" class="demo-chip is-active" data-step="1" aria-pressed="true">1. Population</button>
-          <button type="button" class="demo-chip" data-step="2" aria-pressed="false">2. Random vs bias</button>
-          <button type="button" class="demo-chip" data-step="3" aria-pressed="false">3. Sample</button>
-          <button type="button" class="demo-chip" data-step="4" aria-pressed="false">4. Spoon and pot</button>
-          <button type="button" class="demo-chip" data-step="5" aria-pressed="false">5. Sampling distribution</button>
-          <button type="button" class="demo-chip" data-step="6" aria-pressed="false">6. Test statistic</button>
-        </div>
-        <p class="step-text" id="step-text" data-teach="detail"></p>
-      </section>
-
       <div class="workspace">
         <div class="col">
           <figure class="demo-card" id="panel-pot" data-teach="essential">
@@ -399,8 +365,8 @@
             <div class="ctrl" id="ctrl-potsize">
               <div class="ctrl-row"><span id="size-label">Pot size</span></div>
               <div class="demo-chip-group" role="group" aria-labelledby="size-label">
-                <button type="button" class="demo-chip is-active" id="btn-small-pot" aria-pressed="true">1-quart saucepan</button>
-                <button type="button" class="demo-chip" id="btn-large-pot" aria-pressed="false">50-gallon cauldron</button>
+                <button type="button" class="demo-chip is-active" id="btn-small-pot" aria-pressed="true">1-litre saucepan</button>
+                <button type="button" class="demo-chip" id="btn-large-pot" aria-pressed="false">190-litre cauldron</button>
               </div>
             </div>
 
@@ -422,28 +388,30 @@
         </div>
 
         <div class="col">
-          <ul class="legend" data-teach="essential" aria-label="Chart colours">
-            <li><span class="swatch pop"></span>Population</li>
-            <li><span class="swatch sample"></span>Latest spoonful</li>
-            <li><span class="swatch dist"></span>Spoonful means</li>
-            <li><span class="swatch curve"></span>Theoretical curve</li>
-            <li><span class="swatch reject"></span>Rejection region</li>
-          </ul>
-
-          <figure class="demo-card" id="panel-chart1" data-teach="essential">
+          <figure class="demo-card" id="panel-pop" data-teach="essential">
             <div class="card-head">
-              <h2>Population and latest spoonful</h2>
-              <p class="meta">μ = <span id="c1-mu">5.0</span> · x̄ = <span id="c1-xbar">5.00</span> · n = <span id="c1-n">20</span></p>
+              <h2><span class="swatch pop"></span>Population</h2>
+              <p class="meta">μ = <span id="c1-mu">5.0</span> · σ = 1.5</p>
             </div>
             <div class="canvas-frame chart">
-              <canvas id="chart-pop-sample" aria-label="Population density of saltiness and the drops in the latest spoonful."></canvas>
+              <canvas id="chart-population" aria-label="Population density of saltiness in the pot."></canvas>
+            </div>
+          </figure>
+
+          <figure class="demo-card" id="panel-sample" data-teach="essential">
+            <div class="card-head">
+              <h2><span class="swatch sample"></span>Latest spoonful (sample)</h2>
+              <p class="meta">x̄ = <span id="c1-xbar">5.00</span> · n = <span id="c1-n">20</span></p>
+            </div>
+            <div class="canvas-frame chart">
+              <canvas id="chart-sample" aria-label="Sample: the drops in the latest spoonful."></canvas>
             </div>
           </figure>
 
           <figure class="demo-card" id="panel-chart2" data-teach="essential">
             <div class="card-head">
-              <h2>Sampling distribution of the spoonful mean</h2>
-              <p class="meta">Scoops <span id="c2-count">0</span> · Theoretical SE <span id="c2-theo-se">0.335</span> · Empirical SE <span id="c2-emp-se">—</span></p>
+              <h2><span class="swatch dist"></span>Sampling distribution of the spoonful mean</h2>
+              <p class="meta"><span class="swatch curve"></span> Theoretical curve · Scoops <span id="c2-count">0</span> · Theoretical SE <span id="c2-theo-se">0.335</span> · Empirical SE <span id="c2-emp-se">—</span></p>
             </div>
             <div class="canvas-frame chart">
               <canvas id="chart-sampling" aria-label="Histogram of spoonful means and the theoretical sampling curve."></canvas>
@@ -452,7 +420,7 @@
 
           <figure class="demo-card" id="panel-chart3" data-teach="essential">
             <div class="card-head">
-              <h2>z and the verdict</h2>
+              <h2>Distribution of the test statistic: z</h2>
               <p class="meta">H₀: μ₀ = 5.0 · α = 0.05 · two-sided</p>
             </div>
             <div class="canvas-frame chart">
@@ -507,7 +475,6 @@
         latestZ: 0,
         animatedZ: 0,
         latestP: 1,
-        activeStep: 1,
         potScale: 0.7,
         spoonActive: false,
         spoonProgress: 0,
@@ -517,35 +484,9 @@
         steams: []
       };
 
-      var STEPS = {
-        1: {
-          text: "Every drop has its own saltiness. The drops follow a normal distribution with mean μ and standard deviation σ = 1.5. Moving true pot saltiness shifts that curve.",
-          highlights: ["panel-pot", "ctrl-mu", "panel-chart1"]
-        },
-        2: {
-          text: "Stirred, every drop is equally likely to be scooped. Unstirred, salt has settled and each scoop is shifted up by 1.0. The spoonfuls move off the pot, and the z test no longer speaks for the whole pot.",
-          highlights: ["panel-pot", "ctrl-bias"]
-        },
-        3: {
-          text: "One scoop draws n drops. The bars are those drops, and the solid marker is their mean, x̄.",
-          highlights: ["panel-chart1"]
-        },
-        4: {
-          text: "The standard error drawn here is σ/√n. The saucepan and the cauldron share it. A larger spoon, a larger n, makes it smaller.",
-          highlights: ["panel-pot", "ctrl-potsize", "ctrl-n"]
-        },
-        5: {
-          text: "Repeated spoonful means pile up around μ. The curve is the sampling distribution N(μ, σ²/n), narrower than the pot.",
-          highlights: ["panel-chart2"]
-        },
-        6: {
-          text: "The latest spoonful becomes z = (x̄ − 5.0) / SE. The shaded tails are the rejection region past ±1.96. A pin in a tail rejects the recipe target at α = 0.05.",
-          highlights: ["panel-chart3"]
-        }
-      };
-
       var chartMeta = {
-        c1: { pad: { l: 58, r: 12, t: 26, b: 42 } },
+        pop: { pad: { l: 58, r: 12, t: 26, b: 42 } },
+        sample: { pad: { l: 58, r: 12, t: 26, b: 42 }, bins: [], binWidth: 0.45 },
         c2: { pad: { l: 58, r: 12, t: 26, b: 42 }, bins: [], binWidth: 0.18 },
         c3: { pad: { l: 58, r: 12, t: 28, b: 42 } }
       };
@@ -695,7 +636,7 @@
           : "Fail to reject H₀: the spoonful is consistent with the recipe target";
         verdict.style.color = reject ? color("--viz-h1") : color("--viz-significant");
         if (reduceMotion) requestAnimationFrame(drawPotFrame);
-        var size = state.potSize === "small" ? "1-quart saucepan" : "50-gallon cauldron";
+        var size = state.potSize === "small" ? "1-litre saucepan" : "190-litre cauldron";
         var mix = state.potState === "stirred"
           ? "Every drop is equally likely."
           : "Unstirred: each scoop is shifted by +1.0.";
@@ -1004,32 +945,23 @@
         }
       }
 
-      function drawChart1() {
-        var canvas = document.getElementById("chart-pop-sample");
+      function xScale(pad, plotW) {
+        return function (x) { return pad.l + ((x - X_MIN) / (X_MAX - X_MIN)) * plotW; };
+      }
+
+      function drawPopulation() {
+        var canvas = document.getElementById("chart-population");
         var setup = setupCanvas(canvas);
         var ctx = setup.ctx;
         var w = setup.w;
         var h = setup.h;
-        var pad = chartMeta.c1.pad;
+        var pad = chartMeta.pop.pad;
         ctx.clearRect(0, 0, w, h);
-        var binW = 0.45;
-        var numBins = Math.ceil((X_MAX - X_MIN) / binW);
-        var bins = new Array(numBins).fill(0);
-        state.latestDrops.forEach(function (d) {
-          var idx = Math.floor((d - X_MIN) / binW);
-          if (idx >= 0 && idx < numBins) bins[idx] += 1;
-        });
-        var n = Math.max(1, state.latestDrops.length);
-        var maxHist = 0;
-        bins.forEach(function (count) {
-          var density = count / (n * binW);
-          if (density > maxHist) maxHist = density;
-        });
         var maxPdf = normalPDF(state.mu, state.mu, SIGMA);
-        var maxY = Math.max(maxPdf, maxHist, 0.05) * 1.12;
+        var maxY = Math.max(maxPdf, 0.05) * 1.18;
         var geom = drawAxes(ctx, w, h, pad, X_MIN, X_MAX, [1, 2, 3, 4, 5, 6, 7, 8, 9], maxY, "Saltiness", "Density");
         var plotH = geom.plotH;
-        function xToPx(x) { return pad.l + ((x - X_MIN) / (X_MAX - X_MIN)) * geom.plotW; }
+        var xToPx = xScale(pad, geom.plotW);
         function yToPx(y) { return pad.t + plotH - (y / maxY) * plotH; }
 
         ctx.beginPath();
@@ -1043,6 +975,52 @@
         ctx.strokeStyle = color("--viz-group-a");
         ctx.lineWidth = 2.5;
         ctx.stroke();
+
+        var muPx = xToPx(state.mu);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = color("--viz-group-a");
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(muPx, pad.t);
+        ctx.lineTo(muPx, pad.t + plotH);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = color("--viz-group-a");
+        ctx.font = "bold 12px Arial, Helvetica, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("μ = " + fmt(state.mu, 1), Math.max(pad.l + 28, Math.min(w - pad.r - 28, muPx)), pad.t - 2);
+      }
+
+      function drawSample() {
+        var canvas = document.getElementById("chart-sample");
+        var setup = setupCanvas(canvas);
+        var ctx = setup.ctx;
+        var w = setup.w;
+        var h = setup.h;
+        var pad = chartMeta.sample.pad;
+        ctx.clearRect(0, 0, w, h);
+        var binW = 0.45;
+        var numBins = Math.ceil((X_MAX - X_MIN) / binW);
+        var bins = new Array(numBins).fill(0);
+        state.latestDrops.forEach(function (d) {
+          var idx = Math.floor((d - X_MIN) / binW);
+          if (idx >= 0 && idx < numBins) bins[idx] += 1;
+        });
+        chartMeta.sample.bins = bins;
+        chartMeta.sample.binWidth = binW;
+        var n = Math.max(1, state.latestDrops.length);
+        var maxHist = 0;
+        bins.forEach(function (count) {
+          var density = count / (n * binW);
+          if (density > maxHist) maxHist = density;
+        });
+        var maxY = Math.max(maxHist, 0.05) * 1.18;
+        var geom = drawAxes(ctx, w, h, pad, X_MIN, X_MAX, [1, 2, 3, 4, 5, 6, 7, 8, 9], maxY, "Sample saltiness", "Density");
+        var plotH = geom.plotH;
+        var xToPx = xScale(pad, geom.plotW);
+        function yToPx(y) { return pad.t + plotH - (y / maxY) * plotH; }
 
         bins.forEach(function (count, i) {
           if (!count) return;
@@ -1064,16 +1042,6 @@
           ctx.fill();
         });
 
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = color("--viz-group-a");
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(xToPx(state.mu), pad.t);
-        ctx.lineTo(xToPx(state.mu), pad.t + plotH);
-        ctx.stroke();
-        ctx.restore();
-
         var xbarPx = xToPx(state.latestMean);
         ctx.strokeStyle = color("--viz-group-c");
         ctx.lineWidth = 2.5;
@@ -1085,7 +1053,7 @@
         ctx.font = "bold 12px Arial, Helvetica, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
-        ctx.fillText("x̄ = " + fmt(state.latestMean, 2), Math.max(pad.l + 36, Math.min(w - pad.r - 36, xbarPx)), pad.t - 2);
+        ctx.fillText("sample x̄ = " + fmt(state.latestMean, 2), Math.max(pad.l + 52, Math.min(w - pad.r - 52, xbarPx)), pad.t - 2);
       }
 
       function drawChart2() {
@@ -1240,7 +1208,8 @@
       }
 
       function drawAllCharts() {
-        drawChart1();
+        drawPopulation();
+        drawSample();
         drawChart2();
         drawChart3();
       }
@@ -1248,26 +1217,6 @@
       function setPressed(button, on) {
         button.classList.toggle("is-active", on);
         button.setAttribute("aria-pressed", on ? "true" : "false");
-      }
-
-      function clearHighlights() {
-        document.querySelectorAll(".is-guide").forEach(function (el) {
-          el.classList.remove("is-guide");
-        });
-      }
-
-      function setGuideStep(stepNum) {
-        state.activeStep = stepNum;
-        var info = STEPS[stepNum];
-        document.getElementById("step-text").textContent = info.text;
-        document.querySelectorAll("[data-step]").forEach(function (btn) {
-          setPressed(btn, Number(btn.dataset.step) === stepNum);
-        });
-        clearHighlights();
-        info.highlights.forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) el.classList.add("is-guide");
-        });
       }
 
       function showTip(event, lines) {
@@ -1305,11 +1254,6 @@
 
       function init() {
         initPot();
-        document.querySelectorAll("[data-step]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            setGuideStep(Number(btn.dataset.step));
-          });
-        });
         document.getElementById("slider-mu").addEventListener("input", function (event) {
           state.mu = parseFloat(event.target.value);
           resetSimulation();
@@ -1352,15 +1296,24 @@
           resetSimulation();
         });
 
-        attachTip("chart-pop-sample", function (mx, my, w, h) {
-          var pad = chartMeta.c1.pad;
+        attachTip("chart-population", function (mx, my, w, h) {
+          var pad = chartMeta.pop.pad;
           if (!inside(mx, my, w, h, pad)) return null;
           var xVal = X_MIN + ((mx - pad.l) / (w - pad.l - pad.r)) * (X_MAX - X_MIN);
-          var near = state.latestDrops.filter(function (d) { return Math.abs(d - xVal) <= 0.25; }).length;
           return [
             "Saltiness " + xVal.toFixed(2),
-            "Population density " + normalPDF(xVal, state.mu, SIGMA).toFixed(3),
-            "Drops near here " + near
+            "Population density " + normalPDF(xVal, state.mu, SIGMA).toFixed(3)
+          ];
+        });
+        attachTip("chart-sample", function (mx, my, w, h) {
+          var pad = chartMeta.sample.pad;
+          if (!inside(mx, my, w, h, pad)) return null;
+          var xVal = X_MIN + ((mx - pad.l) / (w - pad.l - pad.r)) * (X_MAX - X_MIN);
+          var idx = Math.floor((xVal - X_MIN) / chartMeta.sample.binWidth);
+          var count = idx >= 0 && idx < chartMeta.sample.bins.length ? chartMeta.sample.bins[idx] : 0;
+          return [
+            "Sample saltiness " + xVal.toFixed(2),
+            "Drops in bin " + count
           ];
         });
         attachTip("chart-sampling", function (mx, my, w, h) {
@@ -1388,7 +1341,6 @@
           ];
         });
 
-        setGuideStep(1);
         resetSimulation();
         requestAnimationFrame(drawPotFrame);
         window.addEventListener("resize", drawAllCharts);
