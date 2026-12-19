@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Moderation and Mean-Centering (`statistics/moderation_mean_centering.html`) is in the catalog under Correlation and regression, after Moderation vs Mediation and before Variance Explained. A teaching sample of 120 students fits exam score from hours of study, prior motivation, and their product. Simple slopes, live OLS, and a centering offset show that b1 is the slope of hours only at the current zero of motivation, while the interaction coefficient, its standard error, its p-value, and R² stay put. The page heading is Moderation and Mean-Centering. The citation version is unchanged.
+
 - Moderation vs Mediation (`statistics/moderation_vs_mediation.html`) is in the catalog under Correlation and regression, after Multiple Regression and ANOVA Equivalence and before Variance Explained. One therapy example asks two questions: social support as a moderator of the therapy–anxiety link, and coping skills as a mediator of that link. The page heading is Moderation vs Mediation. The citation version is unchanged.
 
 - Tasting Soup (`statistics/tasting_soup.html`) is in the catalog under Sampling distributions and intervals, after Horowitz (1974) CLT Simulation and before Chi-Square Distribution. One spoonful is a sample from a pot. Separate panels show the population, the latest spoonful (sample), the sampling distribution of the spoonful mean, and the distribution of the test statistic z for a recipe target. Pot size is a 1-litre saucepan or a 190-litre boiler, and that choice does not change the standard error. The page heading is A soup analogy of statistical inference. The citation version is unchanged.

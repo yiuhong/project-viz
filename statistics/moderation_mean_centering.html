@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Moderation and Mean-Centering</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/moderation_mean_centering.html">
+    <meta name="description" content="A moderated regression of exam score on study hours and prior motivation. Simple slopes and a centering slider show that b1 is the slope of hours only at the current zero of motivation, while the interaction stays put.">
+    <meta property="og:title" content="Moderation and Mean-Centering">
+    <meta property="og:description" content="A moderated regression of exam score on study hours and prior motivation. Simple slopes and a centering slider show that b1 is the slope of hours only at the current zero of motivation, while the interaction stays put.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_mean_centering.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Moderation and Mean-Centering">
+    <meta name="twitter:description" content="A moderated regression of exam score on study hours and prior motivation. Simple slopes and a centering slider show that b1 is the slope of hours only at the current zero of motivation, while the interaction stays put.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_mean_centering.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    html.viz-embedded .demo-topbar {
+      display: none;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .demo-header h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto,
+    .teach-note,
+    .stage-note {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .eq-panel,
+    .callout,
+    .controls-panel {
+      margin: 0;
+    }
+
+    .eq {
+      font-size: 1.18rem;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .eq .term {
+      white-space: nowrap;
+    }
+
+    .eq .c-b0 { color: var(--viz-total); }
+    .eq .c-b1 { color: var(--viz-group-a); }
+    .eq .c-b2 { color: var(--viz-group-b); }
+    .eq .c-b3 { color: var(--viz-group-c); }
+
+    .callout {
+      background: #000000;
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 12px 16px;
+      font-size: 1.12rem;
+      font-weight: bold;
+    }
+
+    .callout p {
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .lbl {
+      font-weight: bold;
+    }
+
+    .center-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ctl {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ctl label {
+      font-weight: bold;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctl output {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-top: -2px;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .demo-card {
+      margin: 0;
+      width: 100%;
+      padding: 14px 16px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    .hint {
+      font-weight: normal;
+      font-size: 0.88rem;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 320px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: pan-y;
+      background: #ffffff;
+    }
+
+    .w-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .w-bar {
+      position: relative;
+      height: 16px;
+      border: 1px solid #000000;
+      background: linear-gradient(90deg, var(--viz-subject-1), var(--viz-subject-2));
+    }
+
+    .w-zero {
+      position: absolute;
+      top: -5px;
+      width: 0;
+      height: 26px;
+      border-left: 3px solid var(--viz-mean);
+      transform: translateX(-1.5px);
+    }
+
+    .w-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zero-note {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    table.ols {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.92rem;
+    }
+
+    table.ols th,
+    table.ols td {
+      border-bottom: 1px solid #000000;
+      padding: 6px 6px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.ols th:first-child,
+    table.ols td:first-child {
+      text-align: left;
+    }
+
+    table.ols th {
+      font-size: 0.82rem;
+    }
+
+    .fit-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fit-meta div {
+      background: #f6f6f6;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 8px 10px;
+    }
+
+    .lock {
+      display: inline-block;
+      width: 0.85em;
+      height: 0.85em;
+      margin-left: 4px;
+      vertical-align: -0.08em;
+    }
+
+    .locked {
+      background: var(--viz-explained-soft);
+    }
+
+    .changed {
+      background: var(--viz-group-c-soft);
+      transition: background-color 0.7s ease;
+    }
+
+    .tracker {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .refs h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 0.55em;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-list a {
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 960px) {
+      .stage,
+      .center-block {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-box {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 12px 10px 24px;
+      }
+
+      .eq {
+        font-size: 1.02rem;
+      }
+
+      table.ols {
+        font-size: 0.82rem;
+      }
+
+      table.ols th,
+      table.ols td {
+        padding: 5px 3px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <div class="stack">
+      <header class="demo-header">
+        <h1>Moderation and Mean-Centering</h1>
+        <p class="lede" data-teach="detail">In a moderated regression the slope of one predictor depends on a second predictor, so the coefficient on X is not a single overall effect. This page fits exam score from hours of study and prior motivation, draws the simple slopes, and lets you shift the zero of motivation so you can see which OLS numbers move and which stay locked.</p>
+        <p class="note" data-teach="detail"><a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect. <a href="multiple_regression_anova_equivalence.html">Multiple Regression and ANOVA Equivalence</a> already draws an interaction as a change in slope.</p>
+      </header>
+
+      <p class="howto" data-teach="essential">Choose a scenario, then drag the centering offset or snap to raw score, the mean, or +1 SD. The highlighted line is the slope of study hours at the current zero of motivation.</p>
+      <p class="stage-note" data-teach="detail" id="stageNote">The four scenarios change the generating interaction. Parallel lines mean motivation does not change the study-hour slope. Enhancing, buffering, and crossover change that slope in different directions.</p>
+
+      <section class="demo-card eq-panel" data-teach="essential" aria-labelledby="eqTitle">
+        <h2 id="eqTitle">Fitted equation</h2>
+        <div class="eq" id="eqBox" aria-live="polite"></div>
+      </section>
+
+      <div class="callout" data-teach="essential" aria-live="polite">
+        <p id="b1Callout"></p>
+      </div>
+
+      <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
+        <h2 id="ctrlTitle">Scenario and centering</h2>
+        <div class="ctrl-row">
+          <span class="lbl" id="scenarioLabel">Scenario:</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
+            <button type="button" class="demo-chip is-active" data-preset="parallel" aria-pressed="true">No Interaction (Parallel)</button>
+            <button type="button" class="demo-chip" data-preset="enhancing" aria-pressed="false">Enhancing</button>
+            <button type="button" class="demo-chip" data-preset="buffering" aria-pressed="false">Buffering</button>
+            <button type="button" class="demo-chip" data-preset="crossover" aria-pressed="false">Antagonistic (Crossover)</button>
+          </div>
+        </div>
+        <div class="center-block">
+          <div class="ctl">
+            <label for="sC"><span>Centering offset c, so W* = W − c</span> <output id="oC"></output></label>
+            <input type="range" id="sC" min="0" max="7" step="0.01" value="0">
+            <div class="ends"><span>0 (raw score)</span><span>7</span></div>
+          </div>
+          <div class="ctrl-row">
+            <span class="lbl" id="snapLabel">Centering:</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="snapLabel" id="snapGroup">
+              <button type="button" class="demo-chip is-active" data-snap="raw" aria-pressed="true">Raw Score (c = 0)</button>
+              <button type="button" class="demo-chip" data-snap="mean" aria-pressed="false">Mean-Centered (c = Mean W)</button>
+              <button type="button" class="demo-chip" data-snap="high" aria-pressed="false">High W (c = +1 SD)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main class="stage">
+        <section class="demo-card" data-teach="essential" aria-labelledby="plotTitle">
+          <h2 id="plotTitle">Exam score against hours of study <span class="hint">Points coloured by prior motivation</span></h2>
+          <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of exam score against hours of study, with simple-slope lines"></canvas></div>
+          <div class="w-legend" aria-hidden="true">
+            <div class="w-bar"><span class="w-zero" id="wZeroMark"></span></div>
+            <div class="w-scale"><span>W = 0</span><span>Prior motivation</span><span>W = 7</span></div>
+          </div>
+          <p class="zero-note" id="zeroNote"></p>
+        </section>
+
+        <section class="demo-card" data-teach="essential" aria-labelledby="olsTitle">
+          <h2 id="olsTitle">Ordinary least squares</h2>
+          <table class="ols" id="olsTable">
+            <thead>
+              <tr>
+                <th>Term</th>
+                <th>b</th>
+                <th>SE</th>
+                <th>t</th>
+                <th>p</th>
+                <th>VIF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Intercept</td>
+                <td id="b0"></td>
+                <td id="se0"></td>
+                <td id="t0"></td>
+                <td id="p0"></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>X, hours</td>
+                <td id="b1"></td>
+                <td id="se1"></td>
+                <td id="t1"></td>
+                <td id="p1"></td>
+                <td id="vif1"></td>
+              </tr>
+              <tr>
+                <td id="wTerm">W*, motivation</td>
+                <td id="b2"></td>
+                <td id="se2"></td>
+                <td id="t2"></td>
+                <td id="p2"></td>
+                <td id="vif2"></td>
+              </tr>
+              <tr>
+                <td id="xwTerm">X × W</td>
+                <td id="b3" class="locked"></td>
+                <td id="se3" class="locked"></td>
+                <td id="t3" class="locked"></td>
+                <td id="p3" class="locked"></td>
+                <td id="vif3"></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="fit-meta">
+            <div>R² <span id="r2" class="locked"></span></div>
+            <div>N = 120 · df = 116</div>
+          </div>
+          <p class="tracker" id="tracker"></p>
+        </section>
+      </main>
+
+      <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
+        <h2 id="teachTitle">What centering does, and what it does not do</h2>
+        <p class="teach-note">A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the product model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect (Kam &amp; Franzese, 2007). Shifting that zero by a constant changes b0, b1, and the tests of those lower-order coefficients, because they now refer to a different value of W. The product coefficient, its standard error, its p-value, and R² stay the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.</p>
+      </section>
+
+      <section class="demo-card refs" data-teach="detail" aria-label="References">
+        <h2>References</h2>
+        <ul class="ref-list">
+          <li>Baron, R. M., &amp; Kenny, D. A. (1986). The moderator–mediator variable distinction in social psychological research: Conceptual, strategic, and statistical considerations. <em>Journal of Personality and Social Psychology, 51</em>(6), 1173–1182. <a href="https://doi.org/10.1037/0022-3514.51.6.1173">https://doi.org/10.1037/0022-3514.51.6.1173</a></li>
+          <li>Iacobucci, D., Schneider, M. J., Popovich, D. L., &amp; Bakamitsos, G. A. (2016). Mean centering helps alleviate “micro” but not “macro” multicollinearity. <em>Behavior Research Methods, 48</em>(4), 1308–1317. <a href="https://doi.org/10.3758/s13428-015-0624-x">https://doi.org/10.3758/s13428-015-0624-x</a></li>
+          <li>Kam, C. D., &amp; Franzese, R. J., Jr. (2007). <em>Modeling and interpreting interactive hypotheses in regression analysis</em>. University of Michigan Press.</li>
+          <li>Olvera Astivia, O. L., &amp; Kroc, E. (2019). Centering in multiple regression does not always reduce multicollinearity: How to tell when your estimates will not benefit from centering. <em>Educational and Psychological Measurement, 79</em>(5), 813–826. <a href="https://doi.org/10.1177/0013164418817801">https://doi.org/10.1177/0013164418817801</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+  <script>
+(function () {
+"use strict";
+
+/* Y = b0 + b1 X + b2 W* + b3 (X W*) + e, with W* = W - c.
+   Exact OLS is recomputed whenever the scenario or c changes.
+   X and W stay fixed. Residuals stay fixed. Only the generating
+   coefficients change with the scenario. */
+
+function mulberry32(seed){return function(){let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const MINUS="\u2212";
+function viz(token){ return window.statsViz ? statsViz.color(token) : "#000000"; }
+
+const people=[];
+{
+  const r=mulberry32(20261219);
+  for(let i=0;i<120;i++){
+    const x=1+9*(i+r()*0.85)/120;
+    const w=clamp(4.12+gauss(r)*1.15,1,7);
+    people.push({x:x,w:w,e:gauss(r)});
+  }
+}
+
+const PRESETS={
+  parallel:{b0:38,b1:3.1,b2:2.4,b3:0.00,sd:5.8},
+  enhancing:{b0:46,b1:1.1,b2:0.8,b3:0.62,sd:5.8},
+  buffering:{b0:28,b1:4.6,b2:4.2,b3:-0.52,sd:5.8},
+  crossover:{b0:18,b1:5.8,b2:8.4,b3:-1.45,sd:5.8}
+};
+
+const state={preset:"parallel", c:0};
+const $=id=>document.getElementById(id);
+const reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let drawnC=0;
+let prevFit=null;
+let flashUntil=0;
+
+function mean(arr){return arr.reduce((s,v)=>s+v,0)/arr.length;}
+function sd(arr){const m=mean(arr);return Math.sqrt(arr.reduce((s,v)=>s+(v-m)*(v-m),0)/(arr.length-1));}
+const W_MEAN=mean(people.map(p=>p.w));
+const W_SD=sd(people.map(p=>p.w));
+const W_MIN=Math.min.apply(null, people.map(p=>p.w));
+const W_MAX=Math.max.apply(null, people.map(p=>p.w));
+
+function currentY(){
+  const p=PRESETS[state.preset];
+  return people.map(d=>p.b0+p.b1*d.x+p.b2*d.w+p.b3*d.x*d.w+p.sd*d.e);
+}
+
+function matInv(A){
+  const n=A.length;
+  const M=A.map((row,i)=>row.concat(Array.from({length:n},(_,j)=>i===j?1:0)));
+  for(let col=0;col<n;col++){
+    let piv=col;
+    for(let r=col+1;r<n;r++) if(Math.abs(M[r][col])>Math.abs(M[piv][col])) piv=r;
+    if(Math.abs(M[piv][col])<1e-12) throw new Error("singular");
+    if(piv!==col){ const tmp=M[col]; M[col]=M[piv]; M[piv]=tmp; }
+    const div=M[col][col];
+    for(let j=0;j<2*n;j++) M[col][j]/=div;
+    for(let r=0;r<n;r++){
+      if(r===col) continue;
+      const f=M[r][col];
+      for(let j=0;j<2*n;j++) M[r][j]-=f*M[col][j];
+    }
+  }
+  return M.map(row=>row.slice(n));
+}
+
+function ols(X,y){
+  const n=X.length, p=X[0].length;
+  const XtX=Array.from({length:p},()=>Array(p).fill(0));
+  const Xty=Array(p).fill(0);
+  for(let i=0;i<n;i++){
+    for(let a=0;a<p;a++){
+      Xty[a]+=X[i][a]*y[i];
+      for(let b=0;b<p;b++) XtX[a][b]+=X[i][a]*X[i][b];
+    }
+  }
+  const inv=matInv(XtX);
+  const beta=inv.map(row=>row.reduce((s,v,j)=>s+v*Xty[j],0));
+  let sse=0, sst=0;
+  const ybar=mean(y);
+  const fitted=X.map(row=>row.reduce((s,v,j)=>s+v*beta[j],0));
+  for(let i=0;i<n;i++){
+    const e=y[i]-fitted[i];
+    sse+=e*e;
+    sst+=(y[i]-ybar)*(y[i]-ybar);
+  }
+  const df=n-p;
+  const mse=sse/df;
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(mse*inv[j][j],0)));
+  const t=beta.map((b,j)=>b/se[j]);
+  const pvals=t.map(tv=>studentP(tv, df));
+  return {beta, se, t, p:pvals, r2:1-sse/sst, sse, df, fitted};
+}
+
+function logGamma(z){
+  const cof=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let x=z, y=z, tmp=x+5.5;
+  tmp -= (x+0.5)*Math.log(tmp);
+  let ser=1.000000000190015;
+  for(let j=0;j<6;j++) ser += cof[j]/++y;
+  return -tmp+Math.log(2.5066282746310005*ser/x);
+}
+function betacf(a,b,x){
+  const MAXIT=200, EPS=3e-12, FPMIN=1e-30;
+  const qab=a+b, qap=a+1, qam=a-1;
+  let c=1, d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN) d=FPMIN;
+  d=1/d;
+  let h=d;
+  for(let m=1;m<=MAXIT;m++){
+    const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d;
+    const del=d*c; h*=del;
+    if(Math.abs(del-1)<EPS) break;
+  }
+  return h;
+}
+function ibeta(a,b,x){
+  if(x<=0) return 0;
+  if(x>=1) return 1;
+  const bt=Math.exp(logGamma(a+b)-logGamma(a)-logGamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  if(x<(a+1)/(a+b+2)) return bt*betacf(a,b,x)/a;
+  return 1-bt*betacf(b,a,1-x)/b;
+}
+function studentP(t, df){
+  const x=df/(df+t*t);
+  return ibeta(df/2, 0.5, x);
+}
+
+function design(c){
+  return people.map(p=>{
+    const ws=p.w-c;
+    return [1, p.x, ws, p.x*ws];
+  });
+}
+
+function vifFor(cols){
+  const n=cols[0].length;
+  return cols.map((_,j)=>{
+    const y=cols[j];
+    const X=[];
+    for(let i=0;i<n;i++){
+      const row=[1];
+      cols.forEach((col,k)=>{ if(k!==j) row.push(col[i]); });
+      X.push(row);
+    }
+    const fit=ols(X,y);
+    const r2=Math.min(Math.max(fit.r2,0), 0.999999);
+    return 1/(1-r2);
+  });
+}
+
+function fitModel(c){
+  const y=currentY();
+  const X=design(c);
+  const fit=ols(X,y);
+  const cols=[
+    people.map(p=>p.x),
+    people.map(p=>p.w-c),
+    people.map(p=>(p.w-c)*p.x)
+  ];
+  fit.vif=vifFor(cols);
+  fit.y=y;
+  fit.c=c;
+  return fit;
+}
+
+function fmt(v,d){
+  if(!isFinite(v)) return "—";
+  if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0;
+  const s=Math.abs(v).toFixed(d);
+  return (v<0?MINUS:"")+s;
+}
+function fmtP(p){
+  if(p<0.001) return "< .001";
+  return p.toFixed(3).replace(/^0/, "");
+}
+
+function hexToRgb(hex){
+  const h=hex.replace("#","");
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function mix(a,b,t){
+  const A=hexToRgb(a), B=hexToRgb(b);
+  const c=A.map((v,i)=>Math.round(v+(B[i]-v)*t));
+  return "rgb("+c[0]+","+c[1]+","+c[2]+")";
+}
+function wColor(w){
+  const t=clamp((w-1)/6,0,1);
+  return mix(viz("--viz-subject-1"), viz("--viz-subject-2"), t);
+}
+
+const canvas=$("plot"), ctx=canvas.getContext("2d");
+
+function sizeCanvas(){
+  const box=canvas.parentElement;
+  const w=Math.max(260, box.clientWidth);
+  const narrow=w<520;
+  const h=Math.round(narrow ? clamp(w*0.92, 280, 420) : clamp(w*0.72, 340, 520));
+  const dpr=window.devicePixelRatio||1;
+  canvas.style.height=h+"px";
+  canvas.width=Math.round(w*dpr);
+  canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {w,h,narrow};
+}
+
+function yRange(fit){
+  const ys=fit.y;
+  let lo=Math.min.apply(null, ys), hi=Math.max.apply(null, ys);
+  const pad=(hi-lo)*0.12 || 8;
+  lo=Math.floor((lo-pad)/5)*5;
+  hi=Math.ceil((hi+pad)/5)*5;
+  return {lo, hi};
+}
+
+function slopeAt(fit, wRaw){
+  return fit.beta[1] + fit.beta[3]*(wRaw - fit.c);
+}
+function lineAt(fit, wRaw, x){
+  const ws=wRaw-fit.c;
+  return fit.beta[0] + fit.beta[1]*x + fit.beta[2]*ws + fit.beta[3]*x*ws;
+}
+
+function drawPlot(fit){
+  const {w,h,narrow}=sizeCanvas();
+  ctx.clearRect(0,0,w,h);
+  const fs=narrow?13:16;
+  const legendH=narrow?52:36;
+  const m={l:narrow?50:64, r:narrow?12:18, t:legendH+6, b:narrow?54:62};
+  const pw=w-m.l-m.r, ph=h-m.t-m.b;
+  const yr=yRange(fit);
+  const X=x=>m.l+pw*(x-1)/9;
+  const Y=y=>m.t+ph*(1-(y-yr.lo)/(yr.hi-yr.lo));
+
+  ctx.font=fs+"px Arial, Helvetica, sans-serif";
+  const yTicks=5;
+  for(let i=0;i<=yTicks;i++){
+    const yv=yr.lo+(yr.hi-yr.lo)*i/yTicks;
+    ctx.strokeStyle="#e2e8f0"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(m.l, Y(yv)); ctx.lineTo(m.l+pw, Y(yv)); ctx.stroke();
+    ctx.fillStyle="#000000"; ctx.textAlign="right"; ctx.textBaseline="middle";
+    ctx.fillText(String(Math.round(yv)), m.l-8, Y(yv));
+  }
+  for(let x=1;x<=10;x++){
+    ctx.strokeStyle="#e2e8f0";
+    ctx.beginPath(); ctx.moveTo(X(x), m.t); ctx.lineTo(X(x), m.t+ph); ctx.stroke();
+    ctx.fillStyle="#000000"; ctx.textAlign="center"; ctx.textBaseline="top";
+    ctx.fillText(String(x), X(x), m.t+ph+8);
+  }
+  ctx.strokeStyle="#000000"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(m.l,m.t); ctx.lineTo(m.l,m.t+ph); ctx.lineTo(m.l+pw,m.t+ph); ctx.stroke();
+  ctx.fillStyle="#000000"; ctx.font="700 "+(fs+1)+"px Arial, Helvetica, sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="bottom";
+  ctx.fillText("Hours of Study (1 to 10)", m.l+pw/2, h-4);
+  ctx.save(); ctx.translate(narrow?14:18, m.t+ph/2); ctx.rotate(-Math.PI/2); ctx.textBaseline="middle";
+  ctx.fillText("Exam Score", 0, 0); ctx.restore();
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(m.l, m.t-2, pw, ph+2); ctx.clip();
+  people.forEach((p,i)=>{
+    ctx.beginPath(); ctx.arc(X(p.x), Y(fit.y[i]), narrow?3.4:4.4, 0, Math.PI*2);
+    ctx.fillStyle=wColor(p.w); ctx.globalAlpha=0.78; ctx.fill(); ctx.globalAlpha=1;
+  });
+
+  const levels=[
+    {w:W_MEAN-W_SD, color:viz("--viz-group-a"), dash:[10,6], lw:narrow?2.4:3, label:"W = −1 SD"},
+    {w:W_MEAN, color:viz("--viz-total"), dash:[3,5], lw:narrow?2.4:3, label:"W = mean"},
+    {w:W_MEAN+W_SD, color:viz("--viz-group-c"), dash:[], lw:narrow?2.4:3, label:"W = +1 SD"}
+  ];
+  function strokeLine(wRaw, color, dash, lw){
+    ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.setLineDash(dash||[]);
+    ctx.beginPath();
+    ctx.moveTo(X(1), Y(lineAt(fit, wRaw, 1)));
+    ctx.lineTo(X(10), Y(lineAt(fit, wRaw, 10)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  strokeLine(drawnC, viz("--viz-mean"), [2,4], narrow?3.4:4.2);
+  levels.forEach(lv=>strokeLine(lv.w, lv.color, lv.dash, lv.lw));
+  ctx.restore();
+
+  ctx.font="600 "+(narrow?12:14)+"px Arial, Helvetica, sans-serif";
+    const zeroLab = "Where W = "+fmt(fit.c,2);
+    const items=[
+    [viz("--viz-group-a"), [10,6], "W = −1 SD"],
+    [viz("--viz-total"), [3,5], "W = mean"],
+    [viz("--viz-group-c"), [], "W = +1 SD"],
+    [viz("--viz-mean"), [2,4], zeroLab]
+  ];
+  if(!narrow){
+    let total=0;
+    items.forEach(it=> total += 36 + ctx.measureText(it[2]).width + 16);
+    let x=Math.max(8, (w-total)/2);
+    items.forEach(it=>{
+      ctx.strokeStyle=it[0]; ctx.lineWidth=3; ctx.setLineDash(it[1]);
+      ctx.beginPath(); ctx.moveTo(x, 16); ctx.lineTo(x+28, 16); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle="#000000"; ctx.textAlign="left"; ctx.textBaseline="middle";
+      ctx.fillText(it[2], x+34, 16);
+      x += 36 + ctx.measureText(it[2]).width + 16;
+    });
+  } else {
+    items.forEach((it,i)=>{
+      const x=8+(i%2)*((w-16)/2);
+      const y=12+Math.floor(i/2)*18;
+      ctx.strokeStyle=it[0]; ctx.lineWidth=3; ctx.setLineDash(it[1]);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+22, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle="#000000"; ctx.textAlign="left"; ctx.textBaseline="middle";
+      ctx.fillText(it[2], x+26, y);
+    });
+  }
+
+  const mark=$("wZeroMark");
+  const pct=clamp(drawnC/7, 0, 1)*100;
+  mark.style.left=pct+"%";
+}
+
+function lockSvg(){
+  return '<svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1" fill="#0d4626"/><path d="M5 7 V5 a3 3 0 0 1 6 0 v2" fill="none" stroke="#0d4626" stroke-width="1.6"/></svg>';
+}
+
+function setCell(id, text, changed, locked){
+  const el=$(id);
+  el.innerHTML=text+(locked?lockSvg():"");
+  el.classList.toggle("locked", !!locked);
+  if(changed){
+    el.classList.add("changed");
+  }
+}
+
+function almost(a,b){ return Math.abs(a-b)<5e-7; }
+
+function renderTable(fit, flash){
+  const keys=[
+    ["b0", fit.beta[0], 3, false],
+    ["se0", fit.se[0], 3, false],
+    ["t0", fit.t[0], 2, false],
+    ["p0", fit.p[0], 3, false],
+    ["b1", fit.beta[1], 3, false],
+    ["se1", fit.se[1], 3, false],
+    ["t1", fit.t[1], 2, false],
+    ["p1", fit.p[1], 3, false],
+    ["vif1", fit.vif[0], 2, false],
+    ["b2", fit.beta[2], 3, false],
+    ["se2", fit.se[2], 3, false],
+    ["t2", fit.t[2], 2, false],
+    ["p2", fit.p[2], 3, false],
+    ["vif2", fit.vif[1], 2, false],
+    ["b3", fit.beta[3], 3, true],
+    ["se3", fit.se[3], 3, true],
+    ["t3", fit.t[3], 2, true],
+    ["p3", fit.p[3], 3, true],
+    ["vif3", fit.vif[2], 2, false],
+    ["r2", fit.r2, 3, true]
+  ];
+  const prev=prevFit;
+  keys.forEach(([id, val, d, locked])=>{
+    const text = /^p[0-3]$/.test(id) ? fmtP(val) : fmt(val, d);
+    let changed=false;
+    if(flash && prev){
+      const old = id==="r2" ? prev.r2
+        : id.indexOf("vif")===0 ? prev.vif[Number(id.slice(3))-1]
+        : id.charAt(0)==="b" ? prev.beta[Number(id.slice(1))]
+        : id.indexOf("se")===0 ? prev.se[Number(id.slice(2))]
+        : id.charAt(0)==="t" ? prev.t[Number(id.slice(1))]
+        : prev.p[Number(id.slice(1))];
+      changed = !almost(old, val);
+    }
+    setCell(id, text, changed, locked);
+  });
+  const raw = Math.abs(state.c)<1e-9;
+  $("wTerm").textContent = raw ? "W, motivation" : "W*, motivation";
+  $("xwTerm").textContent = raw ? "X × W" : "X × W*";
+  if(flash){
+    flashUntil=performance.now()+900;
+  }
+}
+
+function clearFlash(){
+  document.querySelectorAll(".changed").forEach(el=>el.classList.remove("changed"));
+}
+
+function equationHTML(fit){
+  const b=fit.beta;
+  const term=(coef, label, cls)=>{
+    const sign=coef<0 ? " "+MINUS+" " : " + ";
+    return '<span class="term">'+sign+'<span class="'+cls+'">'+Math.abs(coef).toFixed(3)+"</span>"+label+"</span>";
+  };
+  const wLab = Math.abs(state.c)<1e-9 ? " W" : " W*";
+  return '<span class="c-b0">'+fmt(b[0],3)+"</span>"+
+    term(b[1], " X", "c-b1")+
+    term(b[2], wLab, "c-b2")+
+    term(b[3], " X"+wLab.replace(" ", "·"), "c-b3");
+}
+
+function snapValue(name){
+  if(name==="raw") return 0;
+  if(name==="mean") return W_MEAN;
+  return W_MEAN+W_SD;
+}
+function currentSnap(){
+  if(Math.abs(state.c-0)<0.015) return "raw";
+  if(Math.abs(state.c-W_MEAN)<0.015) return "mean";
+  if(Math.abs(state.c-(W_MEAN+W_SD))<0.015) return "high";
+  return "";
+}
+
+function setChipActive(group, match){
+  group.querySelectorAll(".demo-chip").forEach(btn=>{
+    const on=match(btn);
+    btn.classList.toggle("is-active", on);
+    btn.setAttribute("aria-pressed", on?"true":"false");
+  });
+}
+
+function updateCopy(fit){
+  $("eqBox").innerHTML="Exam score = "+equationHTML(fit);
+  $("b1Callout").textContent="Right now, b1 = "+fmt(fit.beta[1],3)+" is the slope of X ONLY when W = "+fmt(state.c,2)+".";
+  const outside = state.c<W_MIN-1e-9 || state.c>W_MAX+1e-9;
+  const zero = fmt(state.c,2);
+  $("zeroNote").textContent = outside
+    ? "Where W = "+zero+" is the red dashed line. That zero is outside the observed motivation scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
+    : "Where W = "+zero+" is the red dashed line. That is the motivation value at which b1 is measured. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
+  $("tracker").textContent="Locked in green: b3, SE(b3), t(b3), p(b3), and R². On this sample, centering W changes VIF for X and for the product term, while VIF for motivation stays the same.";
+  $("stageNote").textContent = state.preset==="parallel"
+    ? "This scenario has no interaction, so the three motivation lines stay parallel. Centering still moves b1, because b1 is the slope at the current zero of W."
+    : state.preset==="enhancing"
+    ? "This scenario is enhancing: the study-hour slope grows as prior motivation rises, so the lines fan out."
+    : state.preset==="buffering"
+    ? "This scenario is buffering: the study-hour slope shrinks as prior motivation rises, so the high-motivation line is flatter."
+    : "This scenario is antagonistic: the study-hour slope changes sign across motivation, so the lines cross.";
+}
+
+function render(opts){
+  const flash=opts && opts.flash;
+  $("sC").value=String(state.c);
+  $("oC").textContent=fmt(state.c,2);
+  setChipActive($("scenarioGroup"), btn=>btn.dataset.preset===state.preset);
+  const snap=currentSnap();
+  setChipActive($("snapGroup"), btn=>btn.dataset.snap===snap);
+  const fit=fitModel(state.c);
+  updateCopy(fit);
+  renderTable(fit, flash);
+  if(reduceMotion) drawnC=state.c;
+  drawPlot(fit);
+  prevFit=fit;
+  canvas._fit=fit;
+}
+
+function tick(ts){
+  if(!reduceMotion){
+    const diff=state.c-drawnC;
+    if(Math.abs(diff)>0.002){
+      drawnC += diff*0.18;
+      if(canvas._fit) drawPlot(canvas._fit);
+    } else if(drawnC!==state.c){
+      drawnC=state.c;
+      if(canvas._fit) drawPlot(canvas._fit);
+    }
+  }
+  if(flashUntil && ts>flashUntil){
+    clearFlash();
+    flashUntil=0;
+  }
+  requestAnimationFrame(tick);
+}
+
+$("scenarioGroup").querySelectorAll(".demo-chip").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    state.preset=btn.dataset.preset;
+    render({flash:false});
+  });
+});
+$("snapGroup").querySelectorAll(".demo-chip").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    state.c=snapValue(btn.dataset.snap);
+    render({flash:true});
+  });
+});
+$("sC").addEventListener("input", e=>{
+  state.c=Number(e.target.value);
+  render({flash:true});
+});
+window.addEventListener("resize", ()=>{ if(canvas._fit) drawPlot(canvas._fit); });
+
+render({flash:false});
+requestAnimationFrame(tick);
+
+window.__demo={
+  state, people, PRESETS, W_MEAN, W_SD, W_MIN, W_MAX,
+  fitModel, currentY, snapValue
+};
+})();
+  </script>
+</body>
+</html>
