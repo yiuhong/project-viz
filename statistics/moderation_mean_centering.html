@@ -157,7 +157,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
       gap: 16px;
-      align-items: start;
+      align-items: stretch;
     }
 
     .demo-card {
@@ -282,13 +282,68 @@
     }
 
     .changed {
-      background: var(--viz-group-c-soft);
+      background: var(--viz-highlight);
+      color: #000000;
+      transition: none;
+    }
+
+    .changed.fade {
+      background: transparent;
       transition: background-color 0.7s ease;
+    }
+
+    .ols-card {
+      height: 100%;
     }
 
     .tracker {
       margin: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f6f6f6;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 10px 12px;
       font-size: 0.92rem;
+    }
+
+    .tracker h3 {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .tracker p {
+      margin: 0;
+    }
+
+    .track-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .track-box {
+      background: #ffffff;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 8px 10px;
+    }
+
+    .track-box strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .track-box ul {
+      margin: 0;
+      padding-left: 1.1em;
+    }
+
+    .track-box li {
+      margin: 0 0 2px;
+      font-variant-numeric: tabular-nums;
     }
 
     .refs h2 {
@@ -330,6 +385,10 @@
     @media (max-width: 640px) {
       .page {
         padding: 12px 10px 24px;
+      }
+
+      .track-grid {
+        grid-template-columns: 1fr;
       }
 
       .eq {
@@ -412,7 +471,7 @@
           <p class="zero-note" id="zeroNote"></p>
         </section>
 
-        <section class="demo-card" data-teach="essential" aria-labelledby="olsTitle">
+        <section class="demo-card ols-card" data-teach="essential" aria-labelledby="olsTitle">
           <h2 id="olsTitle">Ordinary least squares</h2>
           <table class="ols" id="olsTable">
             <thead>
@@ -464,7 +523,21 @@
             <div>R² <span id="r2" class="locked"></span></div>
             <div>N = 120 · df = 116</div>
           </div>
-          <p class="tracker" id="tracker"></p>
+          <div class="tracker" id="tracker" aria-live="polite">
+            <h3>Centering-invariance tracker</h3>
+            <p id="trackerLead"></p>
+            <div class="track-grid">
+              <div class="track-box">
+                <strong>Stays locked</strong>
+                <ul id="lockedList"></ul>
+              </div>
+              <div class="track-box">
+                <strong>Moves with c</strong>
+                <ul id="movedList"></ul>
+              </div>
+            </div>
+            <p id="trackerVif"></p>
+          </div>
         </section>
       </main>
 
@@ -525,6 +598,7 @@ const reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-moti
 let drawnC=0;
 let prevFit=null;
 let flashUntil=0;
+let fadeUntil=0;
 
 function mean(arr){return arr.reduce((s,v)=>s+v,0)/arr.length;}
 function sd(arr){const m=mean(arr);return Math.sqrt(arr.reduce((s,v)=>s+(v-m)*(v-m),0)/(arr.length-1));}
@@ -776,7 +850,10 @@ function drawPlot(fit){
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  strokeLine(drawnC, viz("--viz-mean"), [2,4], narrow?3.4:4.2);
+  ctx.save();
+  ctx.globalAlpha=0.42;
+  strokeLine(drawnC, viz("--viz-mean"), [3,5], narrow?1.4:1.7);
+  ctx.restore();
   levels.forEach(lv=>strokeLine(lv.w, lv.color, lv.dash, lv.lw));
   ctx.restore();
 
@@ -786,7 +863,7 @@ function drawPlot(fit){
     [viz("--viz-group-a"), [10,6], "W = −1 SD"],
     [viz("--viz-total"), [3,5], "W = mean"],
     [viz("--viz-group-c"), [], "W = +1 SD"],
-    [viz("--viz-mean"), [2,4], zeroLab]
+    [viz("--viz-mean"), [3,5], zeroLab]
   ];
   if(!narrow){
     let total=0;
@@ -824,6 +901,7 @@ function setCell(id, text, changed, locked){
   el.innerHTML=text+(locked?lockSvg():"");
   el.classList.toggle("locked", !!locked);
   if(changed){
+    el.classList.remove("fade");
     el.classList.add("changed");
   }
 }
@@ -857,7 +935,7 @@ function renderTable(fit, flash){
   keys.forEach(([id, val, d, locked])=>{
     const text = /^p[0-3]$/.test(id) ? fmtP(val) : fmt(val, d);
     let changed=false;
-    if(flash && prev){
+    if(flash && prev && !locked){
       const old = id==="r2" ? prev.r2
         : id.indexOf("vif")===0 ? prev.vif[Number(id.slice(3))-1]
         : id.charAt(0)==="b" ? prev.beta[Number(id.slice(1))]
@@ -867,17 +945,24 @@ function renderTable(fit, flash){
       changed = !almost(old, val);
     }
     setCell(id, text, changed, locked);
+    if(!changed) $(id).classList.remove("changed","fade");
   });
   const raw = Math.abs(state.c)<1e-9;
   $("wTerm").textContent = raw ? "W, motivation" : "W*, motivation";
   $("xwTerm").textContent = raw ? "X × W" : "X × W*";
   if(flash){
-    flashUntil=performance.now()+900;
+    flashUntil=performance.now()+1100;
+    fadeUntil=0;
   }
 }
 
 function clearFlash(){
-  document.querySelectorAll(".changed").forEach(el=>el.classList.remove("changed"));
+  document.querySelectorAll(".changed").forEach(el=>el.classList.add("fade"));
+  fadeUntil=performance.now()+750;
+}
+
+function dropFlash(){
+  document.querySelectorAll(".changed").forEach(el=>el.classList.remove("changed","fade"));
 }
 
 function equationHTML(fit){
@@ -913,15 +998,43 @@ function setChipActive(group, match){
   });
 }
 
+function updateTracker(fit){
+  const rawFit = fitModel(0);
+  $("trackerLead").textContent = Math.abs(state.c)<1e-9
+    ? "Raw score: b1 is the slope of hours when W = 0. Move c to see which OLS numbers change."
+    : "Now c = "+fmt(state.c,2)+", so b1 is the slope of hours when W = "+fmt(state.c,2)+". Compare with the raw-score fit of the same sample.";
+  $("lockedList").innerHTML =
+    "<li>b3 = "+fmt(fit.beta[3],3)+"</li>"+
+    "<li>SE(b3) = "+fmt(fit.se[3],3)+"</li>"+
+    "<li>p(b3) = "+fmtP(fit.p[3])+"</li>"+
+    "<li>R² = "+fmt(fit.r2,3)+"</li>";
+  const moved = [];
+  const add = (label, now, raw, d, pval) => {
+    if(!almost(now, raw)) moved.push("<li>"+label+" = "+(pval?fmtP(now):fmt(now,d))+"</li>");
+  };
+  add("b0", fit.beta[0], rawFit.beta[0], 3, false);
+  add("b1", fit.beta[1], rawFit.beta[1], 3, false);
+  add("SE(b1)", fit.se[1], rawFit.se[1], 3, false);
+  add("p(b1)", fit.p[1], rawFit.p[1], 3, true);
+  add("VIF X", fit.vif[0], rawFit.vif[0], 2, false);
+  add("VIF W", fit.vif[1], rawFit.vif[1], 2, false);
+  add("VIF X×W", fit.vif[2], rawFit.vif[2], 2, false);
+  $("movedList").innerHTML = moved.length ? moved.join("") : "<li>None. c is still the raw score.</li>";
+  const vifWSame = almost(fit.vif[1], rawFit.vif[1]);
+  $("trackerVif").textContent = vifWSame
+    ? "On this sample, VIF for motivation stays "+fmt(fit.vif[1],2)+" when only W is shifted. VIF for hours and for the product term can still change."
+    : "VIF for motivation is "+fmt(fit.vif[1],2)+" at this centering.";
+}
+
 function updateCopy(fit){
   $("eqBox").innerHTML="Exam score = "+equationHTML(fit);
   $("b1Callout").textContent="Right now, b1 = "+fmt(fit.beta[1],3)+" is the slope of X ONLY when W = "+fmt(state.c,2)+".";
   const outside = state.c<W_MIN-1e-9 || state.c>W_MAX+1e-9;
   const zero = fmt(state.c,2);
   $("zeroNote").textContent = outside
-    ? "Where W = "+zero+" is the red dashed line. That zero is outside the observed motivation scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
-    : "Where W = "+zero+" is the red dashed line. That is the motivation value at which b1 is measured. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
-  $("tracker").textContent="Locked in green: b3, SE(b3), t(b3), p(b3), and R². On this sample, centering W changes VIF for X and for the product term, while VIF for motivation stays the same.";
+    ? "Where W = "+zero+" is the light dashed line. That zero is outside the observed motivation scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
+    : "Where W = "+zero+" is the light dashed line. That is the motivation value at which b1 is measured. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
+  updateTracker(fit);
   $("stageNote").textContent = state.preset==="parallel"
     ? "This scenario has no interaction, so the three motivation lines stay parallel. Centering still moves b1, because b1 is the slope at the current zero of W."
     : state.preset==="enhancing"
@@ -961,6 +1074,10 @@ function tick(ts){
   if(flashUntil && ts>flashUntil){
     clearFlash();
     flashUntil=0;
+  }
+  if(fadeUntil && ts>fadeUntil){
+    dropFlash();
+    fadeUntil=0;
   }
   requestAnimationFrame(tick);
 }
