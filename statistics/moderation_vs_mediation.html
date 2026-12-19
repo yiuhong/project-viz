@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Moderation vs Mediation</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/moderation_vs_mediation.html">
+    <meta name="description" content="One therapy example, two questions: social support as a moderator of the therapy–anxiety link, and coping skills as a mediator of that link.">
+    <meta property="og:title" content="Moderation vs Mediation">
+    <meta property="og:description" content="One therapy example, two questions: social support as a moderator of the therapy–anxiety link, and coping skills as a mediator of that link.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_vs_mediation.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Moderation vs Mediation">
+    <meta name="twitter:description" content="One therapy example, two questions: social support as a moderator of the therapy–anxiety link, and coping skills as a mediator of that link.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_vs_mediation.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html.viz-embedded .demo-topbar {
+      display: none;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .demo-header h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto,
+    .teach-note {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .mode-bar .demo-chip-group {
+      margin: 0;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .demo-card {
+      margin: 0;
+      width: 100%;
+      padding: 14px 16px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    .hint {
+      font-weight: normal;
+      font-size: 0.88rem;
+    }
+
+    svg.diagram {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #ffffff;
+      flex: 1 1 auto;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 280px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: pan-y;
+      background: #ffffff;
+    }
+
+    .eq {
+      background: #f6f6f6;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eq div + div {
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 14px;
+    }
+
+    .ctl {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ctl label {
+      font-weight: bold;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctl output {
+      font-variant-numeric: tabular-nums;
+      font-weight: bold;
+    }
+
+    .ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-top: -2px;
+    }
+
+    .levels,
+    .scenarios {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lbl {
+      font-weight: bold;
+    }
+
+    .stack-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar {
+      display: flex;
+      width: 100%;
+      height: 36px;
+      border: 1px solid #000000;
+      overflow: hidden;
+      background: #ffffff;
+      font-weight: bold;
+      color: #ffffff;
+      font-size: 0.92rem;
+    }
+
+    .bar span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .bar .d { background: var(--viz-group-a); }
+    .bar .i { background: var(--viz-median); }
+    .bar .none {
+      color: #000000;
+      width: 100%;
+      font-weight: normal;
+    }
+
+    .bar-note {
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    .takeaway {
+      background: #000000;
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 12px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .takeaway .tag {
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .takeaway p {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: bold;
+      flex: 1 1 280px;
+      color: #ffffff;
+    }
+
+    .refs h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 0.55em;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-list a {
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 960px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-box {
+        min-height: 320px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 12px 10px 24px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .mode-bar .demo-chip {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <div class="stack">
+      <header class="demo-header">
+        <h1>Moderation vs Mediation</h1>
+        <p class="lede" data-teach="detail">A third variable can change when or for whom a relation holds, or it can carry how or why that relation occurs. This page uses one therapy example: therapy sessions and anxiety, with social support as a moderator and coping skills as a mediator. You can switch the question, change the path strengths, and watch the diagram and the fitted lines update together.</p>
+        <p class="note" data-teach="detail"><a href="multiple_regression_anova_equivalence.html">Multiple Regression and ANOVA Equivalence</a> already draws an interaction as a change in slope. <a href="multiple_regression_sst_ssm_sse.html">Multiple Regression</a> is the two-predictor plane behind both questions.</p>
+      </header>
+
+      <div class="mode-bar" data-teach="essential">
+        <div class="demo-chip-group" role="group" aria-label="Choose the question">
+          <button type="button" class="demo-chip is-active" id="btnMod" aria-pressed="true">Moderation (When / For Whom?)</button>
+          <button type="button" class="demo-chip" id="btnMed" aria-pressed="false">Mediation (How / Why?)</button>
+        </div>
+      </div>
+      <p class="howto" data-teach="essential">Switch the question, move the sliders, or choose a scenario. In moderation, Low, Medium, and High set the valve on the therapy-to-anxiety arrow.</p>
+
+      <main class="stage">
+        <section class="demo-card" data-teach="essential" aria-labelledby="leftTitle">
+          <h2 id="leftTitle"><span id="leftHeading">How social support changes the therapy → anxiety link</span></h2>
+
+          <svg class="diagram" id="svgMod" viewBox="0 0 640 468" role="img" aria-label="Moderation diagram: social support points to the arrow from therapy sessions to anxiety">
+            <defs>
+              <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+              </marker>
+            </defs>
+            <rect x="210" y="8" width="220" height="58" rx="4" fill="#f6ead8" stroke="#b45309" stroke-width="2.5"/>
+            <text x="320" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">W: Social Support</text>
+            <text x="320" y="54" text-anchor="middle" font-size="16" fill="#000000" id="wLevelText">High (W = +1)</text>
+            <line x1="320" y1="66" x2="320" y2="108" stroke="#b45309" stroke-width="3.5" marker-end="url(#arrW)"/>
+            <text x="332" y="92" font-size="15" font-weight="700" fill="#b45309">turns the valve</text>
+
+            <rect x="12" y="168" width="150" height="78" rx="4" fill="#e8eefc" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="87" y="200" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">X</text>
+            <text x="87" y="226" text-anchor="middle" font-size="16" fill="#000000">Therapy Sessions</text>
+            <rect x="478" y="168" width="150" height="78" rx="4" fill="#efeaf8" stroke="#6d28d9" stroke-width="2.5"/>
+            <text x="553" y="200" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">Y</text>
+            <text x="553" y="226" text-anchor="middle" font-size="16" fill="#000000">Anxiety Score</text>
+
+            <g id="xyArrow"></g>
+
+            <g id="valve">
+              <circle cx="320" cy="207" r="48" fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+              <g stroke="#334155" stroke-width="2">
+                <line x1="320" y1="161" x2="320" y2="170" transform="rotate(-60 320 207)"/>
+                <line x1="320" y1="161" x2="320" y2="170"/>
+                <line x1="320" y1="161" x2="320" y2="170" transform="rotate(60 320 207)"/>
+              </g>
+              <text x="258" y="154" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">Low</text>
+              <text x="320" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">Med</text>
+              <text x="382" y="154" text-anchor="middle" font-size="14" font-weight="700" fill="#000000">High</text>
+              <g id="needle">
+                <line x1="320" y1="207" x2="320" y2="174" stroke="#b45309" stroke-width="4.5" stroke-linecap="round"/>
+              </g>
+              <circle cx="320" cy="207" r="6" fill="#b45309"/>
+              <text x="320" y="240" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">valve</text>
+            </g>
+
+            <text x="320" y="292" text-anchor="middle" font-size="18" font-weight="700" id="slopeLabel" fill="#000000"></text>
+            <text x="320" y="316" text-anchor="middle" font-size="15" id="slopeFormula" fill="#000000"></text>
+
+            <g font-size="16" id="slopeTable">
+              <text x="16" y="360" font-weight="700" fill="#000000">Simple slope of sessions at each support level:</text>
+              <text x="16" y="390" id="ssLow"></text>
+              <text x="230" y="390" id="ssMed"></text>
+              <text x="444" y="390" id="ssHigh"></text>
+            </g>
+          </svg>
+
+          <svg class="diagram" id="svgMed" viewBox="0 0 640 430" role="img" aria-label="Mediation diagram: therapy sessions affect anxiety directly and indirectly through coping skills" hidden>
+            <defs>
+              <marker id="mA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+              <marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker>
+              <marker id="mC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+              <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <line id="pathA" x1="168" y1="318" x2="278" y2="118" stroke="#0f766e" stroke-width="4" marker-end="url(#mA)"/>
+            <line id="pathB" x1="362" y1="118" x2="472" y2="318" stroke="#6d28d9" stroke-width="4" marker-end="url(#mB)"/>
+            <line id="pathC" x1="172" y1="368" x2="468" y2="368" stroke="#2563eb" stroke-width="4" marker-end="url(#mC)"/>
+            <g id="dotsA" filter="url(#glow)"></g>
+            <g id="dotsB" filter="url(#glow)"></g>
+            <g id="dotsC" filter="url(#glow)"></g>
+
+            <rect x="230" y="18" width="180" height="74" rx="4" fill="#e6f3f1" stroke="#0f766e" stroke-width="2.5"/>
+            <text x="320" y="48" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">M: Coping Skills</text>
+            <text x="320" y="74" text-anchor="middle" font-size="16" fill="#000000">(0 to 10)</text>
+
+            <rect x="12" y="318" width="156" height="78" rx="4" fill="#e8eefc" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="90" y="350" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">X</text>
+            <text x="90" y="376" text-anchor="middle" font-size="16" fill="#000000">Therapy Sessions</text>
+            <rect x="472" y="318" width="156" height="78" rx="4" fill="#efeaf8" stroke="#6d28d9" stroke-width="2.5"/>
+            <text x="550" y="350" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">Y</text>
+            <text x="550" y="376" text-anchor="middle" font-size="16" fill="#000000">Anxiety Score</text>
+
+            <g font-size="17" font-weight="700">
+              <rect x="8" y="168" width="124" height="30" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+              <text x="70" y="189" text-anchor="middle" fill="#0f766e" id="labA">a = +0.50</text>
+              <rect x="508" y="168" width="124" height="30" rx="3" fill="#ffffff" stroke="#6d28d9" stroke-width="2"/>
+              <text x="570" y="189" text-anchor="middle" fill="#6d28d9" id="labB">b = −4.00</text>
+              <rect x="242" y="353" width="156" height="30" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+              <text x="320" y="374" text-anchor="middle" fill="#2563eb" id="labC">c′ = −1.00</text>
+            </g>
+            <text x="320" y="248" text-anchor="middle" font-size="17" font-weight="700" fill="#000000" id="labInd">Indirect a × b = −2.00</text>
+            <text x="320" y="274" text-anchor="middle" font-size="17" font-weight="700" fill="#000000" id="labTot">Total c = c′ + a × b = −3.00</text>
+          </svg>
+
+          <div class="levels" id="levelRow">
+            <span class="lbl" id="valveLabel">Social support:</span>
+            <div class="demo-chip-group" role="group" aria-labelledby="valveLabel">
+              <button type="button" class="demo-chip" data-w="-1" aria-pressed="false">Low</button>
+              <button type="button" class="demo-chip" data-w="0" aria-pressed="false">Medium</button>
+              <button type="button" class="demo-chip is-active" data-w="1" aria-pressed="true">High</button>
+            </div>
+          </div>
+
+          <div class="eq" id="eqBox" aria-live="polite"></div>
+
+          <div class="controls" id="ctlMod">
+            <div class="ctl">
+              <label for="sBX"><span>Main effect of X</span> <output id="oBX"></output></label>
+              <input type="range" id="sBX" min="-4" max="4" step="0.1">
+              <div class="ends"><span>−4</span><span>+4</span></div>
+            </div>
+            <div class="ctl">
+              <label for="sBW"><span>Main effect of W</span> <output id="oBW"></output></label>
+              <input type="range" id="sBW" min="-15" max="15" step="0.5">
+              <div class="ends"><span>−15</span><span>+15</span></div>
+            </div>
+            <div class="ctl">
+              <label for="sBXW"><span>Interaction X × W</span> <output id="oBXW"></output></label>
+              <input type="range" id="sBXW" min="-2.5" max="2.5" step="0.05">
+              <div class="ends"><span>−2.5</span><span>+2.5</span></div>
+            </div>
+          </div>
+          <div class="controls" id="ctlMed" hidden>
+            <div class="ctl">
+              <label for="sA"><span>Path a (X → M)</span> <output id="oA"></output></label>
+              <input type="range" id="sA" min="-0.6" max="0.8" step="0.02">
+              <div class="ends"><span>−0.6</span><span>+0.8</span></div>
+            </div>
+            <div class="ctl">
+              <label for="sB"><span>Path b (M → Y)</span> <output id="oB"></output></label>
+              <input type="range" id="sB" min="-8" max="4" step="0.25">
+              <div class="ends"><span>−8</span><span>+4</span></div>
+            </div>
+            <div class="ctl">
+              <label for="sCp"><span>Direct path c′ (X → Y)</span> <output id="oCp"></output></label>
+              <input type="range" id="sCp" min="-5" max="3" step="0.1">
+              <div class="ends"><span>−5</span><span>+3</span></div>
+            </div>
+          </div>
+          <div class="scenarios">
+            <span class="lbl">Scenario:</span>
+            <span id="preMod">
+              <button type="button" class="demo-btn" data-preset="enhancing">Enhancing</button>
+              <button type="button" class="demo-btn" data-preset="buffering">Buffering</button>
+              <button type="button" class="demo-btn" data-preset="crossover">Crossover</button>
+            </span>
+            <span id="preMed" hidden>
+              <button type="button" class="demo-btn" data-preset="full">Full Mediation</button>
+              <button type="button" class="demo-btn" data-preset="partial">Partial Mediation</button>
+              <button type="button" class="demo-btn" data-preset="none">No Mediation</button>
+            </span>
+          </div>
+        </section>
+
+        <section class="demo-card" data-teach="essential" aria-labelledby="rightTitle">
+          <h2 id="rightTitle"><span id="rightHeading">Anxiety across therapy sessions, by social support</span> <span class="hint" id="rightHint">Thick line = current support level</span></h2>
+          <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of anxiety score against therapy sessions"></canvas></div>
+          <div class="stack-bar" id="stackBox" hidden>
+            <p class="lbl">Share of the effect: direct versus indirect (mediated), from absolute sizes</p>
+            <div class="bar" id="bar" role="img" aria-label="Stacked bar of direct and indirect shares"></div>
+            <p class="bar-note" id="barNote"></p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="takeaway" data-teach="detail" aria-live="polite">
+        <span class="tag">Plain-English Takeaway</span>
+        <p id="takeawayText"></p>
+      </footer>
+
+      <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
+        <h2 id="teachTitle">Reading the two questions</h2>
+        <p class="teach-note">A moderator changes the direction or strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds. A mediator sits in the causal chain and answers how or why the predictor reaches the outcome (Baron &amp; Kenny, 1986; Frazier, Tix, &amp; Barron, 2004). In the single-mediator model the indirect effect is the product a × b, and in ordinary least squares that product equals the total effect c minus the direct effect c′ (MacKinnon, Fairchild, &amp; Fritz, 2007). The simulated people on this page are a teaching sample, not a clinical trial.</p>
+      </section>
+
+      <section class="demo-card refs" data-teach="detail" aria-label="References">
+        <h2>References</h2>
+        <ul class="ref-list">
+          <li>Baron, R. M., &amp; Kenny, D. A. (1986). The moderator–mediator variable distinction in social psychological research: Conceptual, strategic, and statistical considerations. <em>Journal of Personality and Social Psychology, 51</em>(6), 1173–1182. <a href="https://doi.org/10.1037/0022-3514.51.6.1173">https://doi.org/10.1037/0022-3514.51.6.1173</a></li>
+          <li>Frazier, P. A., Tix, A. P., &amp; Barron, K. E. (2004). Testing moderator and mediator effects in counseling psychology research. <em>Journal of Counseling Psychology, 51</em>(1), 115–134. <a href="https://doi.org/10.1037/0022-0167.51.1.115">https://doi.org/10.1037/0022-0167.51.1.115</a></li>
+          <li>MacKinnon, D. P., Fairchild, A. J., &amp; Fritz, M. S. (2007). Mediation analysis. <em>Annual Review of Psychology, 58</em>, 593–614. <a href="https://doi.org/10.1146/annurev.psych.58.110405.085542">https://doi.org/10.1146/annurev.psych.58.110405.085542</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+  <script>
+(function () {
+"use strict";
+
+/* Moderation: Anxiety = b0 + bX*X + bW*W + bXW*(X*W) + e,
+   with social support coded Low = -1, Medium = 0, High = +1.
+   Simple slope of sessions at support W: bX + bXW*W.
+   b0 is chosen so the Medium line equals 62 at 6 sessions.
+   Mediation: M = m0 + a*X + eM ; Y = y0 + c'*X + b*M + eY.
+   Indirect effect = a*b ; total effect c = c' + a*b.
+   Simulated people use a fixed seed, so a slider never reshuffles the sample. */
+
+function mulberry32(seed){return function(){let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const MINUS="\u2212";
+function fmt(v,d){ if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0; const s=Math.abs(v).toFixed(d); return (v<0?MINUS:"+")+s; }
+function fmtAbs(v,d){ return Math.abs(v).toFixed(d); }
+function viz(token){ return window.statsViz ? statsViz.color(token) : "#000000"; }
+
+const MOD_LEVELS=[-1,0,1];
+const modPeople=[];
+{
+  const r=mulberry32(20261219);
+  MOD_LEVELS.forEach(w=>{
+    for(let i=0;i<30;i++){
+      const x=0.2+11.6*(i+r()*0.8)/30;
+      modPeople.push({x:x,w:w,e:gauss(r)*6.0});
+    }
+  });
+}
+const medPeople=[];
+{
+  const r=mulberry32(7112026);
+  for(let i=0;i<90;i++){
+    const x=0.2+11.6*(i+r()*0.8)/90;
+    medPeople.push({x:x,eM:gauss(r)*0.9,eY:gauss(r)*6.5});
+  }
+}
+
+const PRESETS={
+  enhancing:{bX:-2.0,bW:-4.0,bXW:-1.2},
+  buffering:{bX:-2.4,bW:-3.0,bXW:1.3},
+  crossover:{bX:-0.8,bW:12.0,bXW:-2.0},
+  full:{a:0.50,b:-4.0,cp:0.0},
+  partial:{a:0.40,b:-3.0,cp:-1.8},
+  none:{a:0.02,b:-4.0,cp:-2.5}
+};
+const state={
+  mode:"mod", wSel:1,
+  mod:Object.assign({},PRESETS.enhancing),
+  med:Object.assign({},PRESETS.full)
+};
+
+const $=id=>document.getElementById(id);
+let legendRows=1;
+const reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function palette(){
+  return {
+    low: viz("--viz-subject-1"),
+    med: viz("--viz-subject-2"),
+    high: viz("--viz-subject-3"),
+    pts: viz("--viz-reference"),
+    total: viz("--viz-total"),
+    direct: viz("--viz-group-a"),
+    fall: viz("--viz-group-b"),
+    rise: viz("--viz-mean"),
+    flat: viz("--viz-reference"),
+    ink: "#000000"
+  };
+}
+
+function modDerived(){
+  const {bX,bW,bXW}=state.mod;
+  const b0=62-6*bX;
+  const slopes={}; MOD_LEVELS.forEach(w=>slopes[w]=bX+bXW*w);
+  const line=(w,x)=>b0+bX*x+bW*w+bXW*x*w;
+  const cross = Math.abs(bXW)>1e-9 ? -bW/bXW : null;
+  return {b0,slopes,line,cross};
+}
+
+function medDerived(){
+  const {a,b,cp}=state.med;
+  const ind=a*b, tot=cp+ind;
+  const denom=Math.abs(cp)+Math.abs(ind);
+  let pD=0,pI=0;
+  if(denom>1e-9){pD=100*Math.abs(cp)/denom;pI=100*Math.abs(ind)/denom;}
+  const opposite = (cp*ind<0) && Math.abs(cp)>=0.1 && Math.abs(ind)>=0.1;
+  return {a,b,cp,ind,tot,pD,pI,opposite,denom};
+}
+
+const canvas=$("plot"), ctx=canvas.getContext("2d");
+const LEVEL_NAME={"-1":"Low","0":"Medium","1":"High"};
+
+function sizeCanvas(){
+  const box=canvas.parentElement;
+  const w=Math.max(260,box.clientWidth);
+  const narrow=w<520;
+  const boxH=box.clientHeight;
+  const wide=window.innerWidth>960;
+  const h=Math.round(narrow ? w*0.95 : (wide && boxH>200 ? boxH : clamp(w*0.62, 360, 560)));
+  const dpr=window.devicePixelRatio||1;
+  canvas.style.height=h+"px";
+  canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {w,h,narrow};
+}
+
+function drawPlot(){
+  const COL=palette();
+  const LEVEL_COL={"-1":COL.low,"0":COL.med,"1":COL.high};
+  const {w,h,narrow}=sizeCanvas();
+  ctx.clearRect(0,0,w,h);
+  const fs=narrow?14:17;
+  ctx.font="600 "+fs+"px Arial, Helvetica, sans-serif";
+  legendRows=1;
+  if(state.mode==="mod"){
+    const tw=["Low support","Medium support","High support"].reduce((s,t)=>s+42+ctx.measureText(t).width+22,0);
+    if(tw>w-8) legendRows=2;
+  } else {
+    const dm=medDerived();
+    const tw=["Total effect (slope "+fmt(dm.tot,2)+")","Direct effect, controlling for coping (slope "+fmt(dm.cp,2)+")"].reduce((s,t)=>s+42+ctx.measureText(t).width+22,0);
+    if(tw>w-8) legendRows=2;
+  }
+  const legendH = legendRows===2 ? 58 : 34;
+  const m={l:narrow?52:68, r:narrow?14:22, t:legendH+8, b:narrow?58:66};
+  const pw=w-m.l-m.r, ph=h-m.t-m.b;
+  const X=x=>m.l+pw*x/12;
+  const Y=y=>m.t+ph*(1-y/100);
+
+  ctx.font=fs+"px Arial, Helvetica, sans-serif";
+  ctx.lineWidth=1;
+  for(let y=0;y<=100;y+=20){
+    ctx.strokeStyle="#e2e8f0";ctx.beginPath();ctx.moveTo(m.l,Y(y));ctx.lineTo(m.l+pw,Y(y));ctx.stroke();
+    ctx.fillStyle="#000000";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(String(y),m.l-8,Y(y));
+  }
+  for(let x=0;x<=12;x+=2){
+    ctx.strokeStyle="#e2e8f0";ctx.beginPath();ctx.moveTo(X(x),m.t);ctx.lineTo(X(x),m.t+ph);ctx.stroke();
+    ctx.fillStyle="#000000";ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(String(x),X(x),m.t+ph+8);
+  }
+  ctx.strokeStyle="#000000";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(m.l,m.t);ctx.lineTo(m.l,m.t+ph);ctx.lineTo(m.l+pw,m.t+ph);ctx.stroke();
+  ctx.fillStyle="#000000";ctx.font="700 "+(fs+2)+"px Arial, Helvetica, sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="bottom";
+  ctx.fillText("Therapy Sessions (0 to 12)", m.l+pw/2, h-4);
+  ctx.save();ctx.translate(narrow?16:20, m.t+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline="middle";
+  ctx.fillText("Anxiety Score (0 to 100)",0,0);ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();ctx.rect(m.l,m.t-2,pw,ph+2);ctx.clip();
+
+  if(state.mode==="mod"){
+    const d=modDerived();
+    modPeople.forEach(p=>{
+      const y=clamp(d.line(p.w,p.x)+p.e,0,100);
+      ctx.beginPath();ctx.arc(X(p.x),Y(y),narrow?3.5:4.5,0,Math.PI*2);
+      ctx.fillStyle=LEVEL_COL[p.w];ctx.globalAlpha=0.45;ctx.fill();ctx.globalAlpha=1;
+    });
+    MOD_LEVELS.forEach(lv=>{
+      ctx.strokeStyle=LEVEL_COL[lv];
+      ctx.lineWidth = lv===state.wSel ? (narrow?5:6) : (narrow?2.5:3);
+      ctx.setLineDash(lv===-1?[10,6]:lv===0?[3,5]:[]);
+      ctx.beginPath();
+      ctx.moveTo(X(0),Y(clamp(d.line(lv,0),-50,150)));
+      ctx.lineTo(X(12),Y(clamp(d.line(lv,12),-50,150)));
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  } else {
+    const d=medDerived();
+    const m0=5-6*d.a;
+    const y0=55-6*d.tot;
+    const pts=medPeople.map(p=>{
+      const M=clamp(m0+d.a*p.x+p.eM,0,10);
+      const y=clamp(y0+d.cp*p.x+d.b*M+p.eY,0,100);
+      return {x:p.x,M:M,y:y};
+    });
+    pts.forEach(p=>{
+      ctx.beginPath();ctx.arc(X(p.x),Y(p.y),narrow?3.5:4.5,0,Math.PI*2);
+      ctx.fillStyle=COL.pts;ctx.globalAlpha=0.5;ctx.fill();ctx.globalAlpha=1;
+    });
+    const mx=pts.reduce((s,p)=>s+p.x,0)/pts.length;
+    const my=pts.reduce((s,p)=>s+p.y,0)/pts.length;
+    const drawLine=(slope,color,dash,lw)=>{
+      ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.setLineDash(dash);
+      ctx.beginPath();ctx.moveTo(X(0),Y(my+slope*(0-mx)));ctx.lineTo(X(12),Y(my+slope*(12-mx)));ctx.stroke();ctx.setLineDash([]);
+    };
+    drawLine(d.tot,COL.total,[],narrow?5:6);
+    drawLine(d.cp,COL.direct,[12,7],narrow?4:5);
+    canvas._cHat=d.tot; canvas._cpHat=d.cp;
+  }
+  ctx.restore();
+  if(state.mode==="mod") drawLegendMod(w,fs,COL); else drawLegendMed(w,fs,COL,canvas._cHat,canvas._cpHat);
+}
+
+function legendItem(x,y,color,dash,text,fs,lw){
+  ctx.strokeStyle=color;ctx.lineWidth=lw||4;ctx.setLineDash(dash||[]);
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+34,y);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#000000";ctx.font="600 "+fs+"px Arial, Helvetica, sans-serif";
+  ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(text,x+42,y);
+  return 42+ctx.measureText(text).width+22;
+}
+function drawLegendMod(w,fs,COL){
+  const items=[[COL.low,[10,6],"Low support"],[COL.med,[3,5],"Medium support"],[COL.high,[],"High support"]];
+  ctx.font="600 "+fs+"px Arial, Helvetica, sans-serif";
+  if(legendRows===1){
+    let total=0;items.forEach(it=>total+=42+ctx.measureText(it[2]).width+22);
+    let x=Math.max(8,(w-total)/2);
+    items.forEach(it=>{x+=legendItem(x,18,it[0],it[1],it[2],fs,5);});
+  } else {
+    let x=8; items.forEach((it,i)=>{ if(i===2){x=8;} const y=i<2?14:38; x+=legendItem(x,y,it[0],it[1],it[2],fs,5);});
+  }
+}
+function drawLegendMed(w,fs,COL,cHat,cpHat){
+  const t1="Total effect (slope "+fmt(cHat,2)+")";
+  const t2="Direct effect, controlling for coping (slope "+fmt(cpHat,2)+")";
+  if(legendRows===1){
+    ctx.font="600 "+fs+"px Arial, Helvetica, sans-serif";
+    const total=42+ctx.measureText(t1).width+22+42+ctx.measureText(t2).width+22;
+    if(total<w){let x=(w-total)/2;x+=legendItem(x,18,COL.total,[],t1,fs,6);legendItem(x,18,COL.direct,[12,7],t2,fs,5);return;}
+  }
+  legendItem(8,14,COL.total,[],t1,fs,6);
+  legendItem(8,38,COL.direct,[12,7],t2,fs,5);
+}
+
+let needleAngle=60, needleTarget=60;
+function drawXYArrow(slope){
+  const COL=palette();
+  const g=$("xyArrow");
+  const mag=Math.abs(slope);
+  const th = mag<0.15 ? 3 : 4+Math.min(mag,6)*3.2;
+  const color = mag<0.15 ? COL.flat : slope<0 ? COL.fall : COL.rise;
+  const y=207, x0=162, x1=478, head=Math.max(16,th*1.6);
+  let d;
+  if(mag<0.15){
+    d='<rect x="'+x0+'" y="'+(y-th/2)+'" width="'+(x1-x0)+'" height="'+th+'" fill="'+color+'"/>';
+  } else if(slope<0){
+    const hx=x1-head;
+    d='<polygon points="'+x0+','+(y-th/2)+' '+hx+','+(y-th/2)+' '+hx+','+(y-th/2-head*0.45)+' '+x1+','+y+' '+hx+','+(y+th/2+head*0.45)+' '+hx+','+(y+th/2)+' '+x0+','+(y+th/2)+'" fill="'+color+'"/>';
+  } else {
+    const hx=x0+head;
+    d='<polygon points="'+x1+','+(y-th/2)+' '+hx+','+(y-th/2)+' '+hx+','+(y-th/2-head*0.45)+' '+x0+','+y+' '+hx+','+(y+th/2+head*0.45)+' '+hx+','+(y+th/2)+' '+x1+','+(y+th/2)+'" fill="'+color+'"/>';
+  }
+  g.innerHTML=d;
+}
+function updateModDiagram(){
+  const COL=palette();
+  const LEVEL_COL={"-1":COL.low,"0":COL.med,"1":COL.high};
+  const d=modDerived();
+  const w=state.wSel, s=d.slopes[w];
+  drawXYArrow(s);
+  $("wLevelText").textContent=LEVEL_NAME[w]+" (W = "+(w>0?"+1":w<0?MINUS+"1":"0")+")";
+  needleTarget = w*60;
+  const dir = Math.abs(s)<0.15 ? "≈ flat" : s<0 ? "anxiety falls" : "anxiety rises";
+  $("slopeLabel").textContent="Slope "+fmt(s,2)+" · "+dir;
+  $("slopeLabel").setAttribute("fill", Math.abs(s)<0.15 ? COL.flat : s<0 ? COL.fall : COL.rise);
+  $("slopeFormula").textContent="Slope at "+LEVEL_NAME[w]+" support = bX + bXW × W";
+  const mk=(lv)=>{const v=d.slopes[lv];return LEVEL_NAME[lv]+": "+fmt(v,2);};
+  const set=(id,lv)=>{const el=$(id);el.textContent=mk(lv);el.setAttribute("fill",LEVEL_COL[lv]);el.setAttribute("font-weight",lv===state.wSel?"800":"600");};
+  set("ssLow",-1);set("ssMed",0);
+  const h=$("ssHigh");h.textContent=mk(1);h.setAttribute("fill",LEVEL_COL[1]);h.setAttribute("font-weight",state.wSel===1?"800":"600");
+  const {bX,bW,bXW}=state.mod;
+  $("eqBox").innerHTML=
+    "<div>Anxiety = "+d.b0.toFixed(1)+" "+(bX<0?MINUS+" ": "+ ")+Math.abs(bX).toFixed(2)+"·X "+(bW<0?MINUS+" ":"+ ")+Math.abs(bW).toFixed(1)+"·W "+(bXW<0?MINUS+" ":"+ ")+Math.abs(bXW).toFixed(2)+"·X·W</div>"+
+    "<div>Simple slope at "+LEVEL_NAME[w]+" support = "+fmt(bX,2)+" + ("+fmt(bXW,2)+") × ("+(w>0?"+1":w<0?MINUS+"1":"0")+") = <b>"+fmt(s,2)+"</b> anxiety points per session</div>";
+}
+function animateNeedle(){
+  const diff=needleTarget-needleAngle;
+  if(Math.abs(diff)>0.2 && !reduceMotion){ needleAngle+=diff*0.15; }
+  else needleAngle=needleTarget;
+  $("needle").setAttribute("transform","rotate("+needleAngle.toFixed(2)+" 320 207)");
+}
+
+const PATHS={
+  A:{x1:168,y1:318,x2:278,y2:118,color:"#0f766e",max:0.8,g:"dotsA"},
+  B:{x1:362,y1:118,x2:472,y2:318,color:"#6d28d9",max:8,g:"dotsB"},
+  C:{x1:172,y1:368,x2:468,y2:368,color:"#2563eb",max:5,g:"dotsC"}
+};
+const flow={A:{n:0,sp:0,ph:0},B:{n:0,sp:0,ph:0.3},C:{n:0,sp:0,ph:0.6}};
+function flowParams(v,max){
+  const s=clamp(Math.abs(v)/max,0,1);
+  if(s<0.03) return {n:0,sp:0};
+  return {n:Math.max(1,Math.round(1+7*s)), sp:0.06+0.34*s};
+}
+function updateMedDiagram(){
+  const d=medDerived();
+  $("labA").textContent="a = "+fmt(d.a,2);
+  $("labB").textContent="b = "+fmt(d.b,2);
+  $("labC").textContent="c′ = "+fmt(d.cp,2);
+  $("labInd").textContent="Indirect a × b = "+fmt(d.ind,2);
+  $("labTot").textContent="Total c = c′ + a × b = "+fmt(d.tot,2);
+  [["A",d.a,0.8],["B",d.b,8],["C",d.cp,5]].forEach(([k,v,mx])=>{
+    const p=flowParams(v,mx);flow[k].n=p.n;flow[k].sp=p.sp;
+    const thick = 2+6*clamp(Math.abs(v)/mx,0,1);
+    $("path"+k).setAttribute("stroke-width",thick.toFixed(1));
+    $("path"+k).setAttribute("opacity", p.n===0 ? "0.35" : "1");
+  });
+  $("eqBox").innerHTML=
+    "<div>Coping M = m0 + a·X &nbsp;·&nbsp; Anxiety Y = y0 + c′·X + b·M</div>"+
+    "<div>Indirect = a × b = ("+fmt(d.a,2)+") × ("+fmt(d.b,2)+") = <b>"+fmt(d.ind,2)+"</b> &nbsp;·&nbsp; Total c = <b>"+fmt(d.tot,2)+"</b> anxiety points per session</div>";
+  drawDots(performance.now());
+}
+let lastT=null;
+function drawDots(ts){
+  if(lastT===null) lastT=ts;
+  const dt=Math.min(0.05,(ts-lastT)/1000); lastT=ts;
+  ["A","B","C"].forEach(k=>{
+    const P=PATHS[k], F=flow[k];
+    if(!reduceMotion) F.ph=(F.ph+F.sp*dt)%1;
+    let html="";
+    for(let i=0;i<F.n;i++){
+      const t=(F.ph + i/F.n)%1;
+      const x=P.x1+(P.x2-P.x1)*t, y=P.y1+(P.y2-P.y1)*t;
+      html+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6" fill="'+P.color+'" stroke="#fff" stroke-width="1.5"/>';
+    }
+    $(P.g).innerHTML=html;
+  });
+}
+
+function updateBar(){
+  const d=medDerived();
+  const bar=$("bar");
+  if(d.denom<=1e-9){
+    bar.innerHTML='<span class="none">No effect to split: direct and indirect are both about 0</span>';
+    $("barNote").textContent="Direct 0% · Indirect 0%";
+    return;
+  }
+  const pd=Math.round(d.pD), pi=100-pd;
+  const lab=(p,name)=> p>=14 ? p+"% "+name : (p>=6 ? p+"%" : "");
+  bar.innerHTML='<span class="d" style="width:'+d.pD+'%">'+lab(pd,"direct")+'</span><span class="i" style="width:'+d.pI+'%">'+lab(pi,"indirect")+'</span>';
+  $("barNote").textContent="Direct c′ = "+fmt(d.cp,2)+" ("+pd+"%) · Indirect a × b = "+fmt(d.ind,2)+" ("+pi+"%) · Total c = "+fmt(d.tot,2)+
+    (d.opposite ? " · Direct and indirect pull in opposite directions, so the shares compare sizes, not parts of the total." : "");
+}
+
+function modTakeaway(){
+  const d=modDerived(), s=d.slopes;
+  const lo=s[-1], me=s[0], hi=s[1];
+  const f=v=>fmtAbs(v,1);
+  const eps=0.15;
+  const desc=v=> Math.abs(v)<eps ? "stays about flat" : (v<0 ? "falls by about "+f(v) : "rises by about "+f(v))+" points per extra session";
+  let lead;
+  if(Math.abs(hi-lo)<0.1){
+    lead="Social support does not change how therapy sessions relate to anxiety: with low, medium, or high support, anxiety "+desc(me)+", so the three lines are parallel";
+  } else if(Math.sign(lo)!==Math.sign(hi) && Math.abs(lo)>=eps && Math.abs(hi)>=eps){
+    lead="Social support reverses how therapy sessions relate to anxiety: with low support, anxiety "+desc(lo)+", but with high support it "+desc(hi)+", so the support lines cross";
+  } else if(hi<lo){
+    lead="Social support strengthens the benefit of therapy: with low support, anxiety "+desc(lo)+", but with high support it "+desc(hi)+", so the support lines "+(d.cross!==null && d.cross>0.5 && d.cross<11.5 ? "fan apart after crossing" : "fan apart");
+  } else {
+    lead="Social support buffers the link between therapy and anxiety: with low support, anxiety "+desc(lo)+", but with high support it "+desc(hi)+", so the high-support line is flatter";
+    if(d.cross!==null && d.cross>0.5 && d.cross<11.5) lead+=" and the lines meet near "+d.cross.toFixed(1)+" sessions";
+  }
+  return lead+".";
+}
+function medTakeaway(){
+  const d=medDerived();
+  const pi=Math.round(d.pI);
+  const indZero=Math.abs(d.ind)<0.1, dirZero=Math.abs(d.cp)<0.1;
+  if(indZero && dirZero) return "In this setting, therapy sessions have almost no effect on anxiety, either directly or through coping skills.";
+  if(d.opposite) return "Therapy sessions affect anxiety in opposite ways: the direct path ("+fmt(d.cp,2)+" per session) and the indirect path through coping skills ("+fmt(d.ind,2)+" per session) pull against each other, so the total effect is "+fmt(d.tot,2)+" per session.";
+  const dirWord = d.tot<0 || (Math.abs(d.tot)<0.1 && d.cp<0) ? "lower" : "raise";
+  if(indZero) return "Coping skills do not carry the effect here: the change in anxiety with more therapy sessions ("+fmt(d.tot,2)+" points per session) is almost entirely direct, with about "+pi+"% working indirectly through coping skills.";
+  if(dirZero) return "Therapy sessions "+dirWord+" anxiety almost entirely by building coping skills: the direct path is about zero, so about "+pi+"% of the effect is indirect (mediated).";
+  const same = Math.sign(d.cp)===Math.sign(d.ind);
+  if(same) return "Therapy sessions "+dirWord+" anxiety partly directly and partly through coping skills: about "+pi+"% of the effect is indirect (mediated) and about "+(100-pi)+"% is direct.";
+  return "Therapy sessions change anxiety by "+fmt(d.tot,2)+" points per session.";
+}
+
+function syncInputs(){
+  $("sBX").value=state.mod.bX; $("oBX").textContent=fmt(state.mod.bX,2);
+  $("sBW").value=state.mod.bW; $("oBW").textContent=fmt(state.mod.bW,1);
+  $("sBXW").value=state.mod.bXW; $("oBXW").textContent=fmt(state.mod.bXW,2);
+  $("sA").value=state.med.a; $("oA").textContent=fmt(state.med.a,2);
+  $("sB").value=state.med.b; $("oB").textContent=fmt(state.med.b,2);
+  $("sCp").value=state.med.cp; $("oCp").textContent=fmt(state.med.cp,2);
+}
+function setChipActive(group, match){
+  group.querySelectorAll(".demo-chip").forEach(btn=>{
+    const on = match(btn);
+    btn.classList.toggle("is-active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function render(){
+  syncInputs();
+  const mod=state.mode==="mod";
+  const hide=(id,h)=>{const el=$(id); if(h) el.setAttribute("hidden",""); else el.removeAttribute("hidden");};
+  hide("svgMod",!mod); hide("svgMed",mod);
+  hide("levelRow",!mod);
+  hide("ctlMod",!mod); hide("ctlMed",mod);
+  hide("preMod",!mod); hide("preMed",mod);
+  hide("stackBox",mod);
+  setChipActive($("btnMod").parentElement, btn => (btn.id==="btnMod")===mod);
+  $("leftHeading").textContent = mod ? "How social support changes the therapy → anxiety link" : "How therapy reaches anxiety, through coping skills";
+  $("rightHeading").textContent = mod ? "Anxiety across therapy sessions, by social support" : "Total vs. direct effect of therapy on anxiety";
+  $("rightHint").textContent = mod ? "Thick line = current support level" : "";
+  if(mod){ updateModDiagram(); $("takeawayText").textContent=modTakeaway(); }
+  else { updateMedDiagram(); updateBar(); $("takeawayText").textContent=medTakeaway(); }
+  drawPlot();
+}
+
+$("btnMod").addEventListener("click",()=>{state.mode="mod";render();});
+$("btnMed").addEventListener("click",()=>{state.mode="med";render();});
+document.querySelectorAll("#levelRow .demo-chip").forEach(b=>{
+  b.addEventListener("click",()=>{
+    state.wSel=Number(b.dataset.w);
+    setChipActive($("levelRow").querySelector(".demo-chip-group"), o=>o===b);
+    render();
+  });
+});
+[["sBX","bX"],["sBW","bW"],["sBXW","bXW"]].forEach(([id,k])=>{
+  $(id).addEventListener("input",e=>{state.mod[k]=Number(e.target.value);render();});
+});
+[["sA","a"],["sB","b"],["sCp","cp"]].forEach(([id,k])=>{
+  $(id).addEventListener("input",e=>{state.med[k]=Number(e.target.value);render();});
+});
+document.querySelectorAll(".scenarios .demo-btn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const p=PRESETS[b.dataset.preset];
+    if(state.mode==="mod") state.mod=Object.assign({},p); else state.med=Object.assign({},p);
+    render();
+    b.blur();
+  });
+});
+window.addEventListener("resize",()=>drawPlot());
+
+function loop(ts){
+  if(state.mode==="mod") animateNeedle(); else drawDots(ts);
+  requestAnimationFrame(loop);
+}
+render();
+requestAnimationFrame(loop);
+
+window.__demo={state,modDerived,medDerived,PRESETS};
+})();
+  </script>
+</body>
+</html>
