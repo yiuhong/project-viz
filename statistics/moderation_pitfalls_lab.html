@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Moderation Pitfalls Lab</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/moderation_pitfalls_lab.html">
+    <meta name="description" content="Three moderation mistakes: a median split of a continuous moderator, the reliability and power cost of a product term, and a quadratic curve that a linear interaction model can mistake for moderation.">
+    <meta property="og:title" content="Moderation Pitfalls Lab">
+    <meta property="og:description" content="Three moderation mistakes: a median split of a continuous moderator, the reliability and power cost of a product term, and a quadratic curve that a linear interaction model can mistake for moderation.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_pitfalls_lab.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Moderation Pitfalls Lab">
+    <meta name="twitter:description" content="Three moderation mistakes: a median split of a continuous moderator, the reliability and power cost of a product term, and a quadratic curve that a linear interaction model can mistake for moderation.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_pitfalls_lab.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    html.viz-embedded .demo-topbar {
+      display: none;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .demo-header h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto,
+    .teach-note,
+    .stage-note {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .section-page {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-page[hidden] {
+      display: none;
+    }
+
+    .demo-card {
+      margin: 0;
+      width: 100%;
+      padding: 14px 16px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    .hint {
+      font-weight: normal;
+      font-size: 0.88rem;
+    }
+
+    .controls-panel,
+    .readout-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .lbl {
+      font-weight: bold;
+    }
+
+    .ctl {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ctl label {
+      font-weight: bold;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctl output {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-top: -2px;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 16px;
+    }
+
+    .slider-grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .plot-box {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      background: #ffffff;
+    }
+
+    canvas.plot {
+      display: block;
+      width: 100%;
+      height: 320px;
+      background: #ffffff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.86rem;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 0.85rem;
+      height: 0.85rem;
+      border: 1px solid #000000;
+      vertical-align: -0.12em;
+      margin-right: 4px;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    table.ols {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+    }
+
+    table.ols th,
+    table.ols td {
+      border-bottom: 1px solid #000000;
+      padding: 5px 6px;
+      text-align: right;
+    }
+
+    table.ols th:first-child,
+    table.ols td:first-child {
+      text-align: left;
+    }
+
+    .drop-grid,
+    .n-grid,
+    .rel-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .n-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .rel-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .drop-grid div,
+    .n-grid div,
+    .rel-grid div,
+    .stat-box {
+      background: #f6f6f6;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+
+    .drop-grid strong,
+    .n-grid strong,
+    .rel-grid strong,
+    .stat-box strong {
+      display: block;
+      font-size: 0.82rem;
+    }
+
+    .takeaway {
+      border-left: 4px solid var(--viz-group-c);
+      background: var(--viz-group-c-soft);
+    }
+
+    .takeaway h2 {
+      font-size: 1rem;
+    }
+
+    .takeaway p {
+      margin: 0;
+      font-weight: bold;
+    }
+
+    .decay {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .decay-track {
+      position: relative;
+      height: 18px;
+      border: 1px solid #000000;
+      background: #ffffff;
+    }
+
+    .decay-fill {
+      height: 100%;
+      background: var(--viz-group-b);
+    }
+
+    .badge-fp {
+      display: inline-block;
+      background: var(--viz-null);
+      color: #ffffff;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-fp[hidden] {
+      display: none;
+    }
+
+    .assume {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .refs h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 0.55em;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-list a {
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 960px) {
+      .stage,
+      .compare,
+      .slider-grid,
+      .slider-grid.two,
+      .drop-grid,
+      .n-grid,
+      .rel-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .plot-box,
+      canvas.plot {
+        min-height: 280px;
+        height: 280px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 12px 10px 24px;
+      }
+
+      table.ols {
+        font-size: 0.8rem;
+      }
+
+      table.ols th,
+      table.ols td {
+        padding: 4px 3px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <div class="stack">
+      <header class="demo-header">
+        <h1>Moderation Pitfalls Lab</h1>
+        <p class="lede" data-teach="detail">A moderation test asks whether the slope of X changes with W, and three common analysis choices can hide a real interaction or invent one. This page lets you median-split a continuous moderator, watch product-term reliability shrink the interaction signal, and fit a linear interaction to a curve that has no true moderation.</p>
+        <p class="note" data-teach="detail"><a href="moderation_johnson_neyman.html">Moderation: Simple Slopes and Johnson-Neyman</a> slices a continuous product surface and marks where the slope of X is significant. <a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b1 is the slope of X only at the current zero of W. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
+      </header>
+
+      <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+        <button type="button" class="demo-tab" role="tab" id="tab-split" data-section-tab="split" aria-selected="true" aria-controls="panel-split" tabindex="0">The Median-Split Penalty</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-power" data-section-tab="power" aria-selected="false" aria-controls="panel-power" tabindex="-1">The 4x–16x Power &amp; Reliability Trap</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-curve" data-section-tab="curve" aria-selected="false" aria-controls="panel-curve" tabindex="-1">Curvilinearity Masquerading as Moderation</button>
+      </div>
+
+      <section class="section-page" id="panel-split" role="tabpanel" aria-labelledby="tab-split" data-section="split">
+        <p class="howto" data-teach="essential">Press Apply Median Split to W to collapse the moderator into Low W and High W. Press Resample New Data to draw another sample of 100. The two OLS panels stay on screen together.</p>
+        <p class="stage-note" data-teach="detail">The continuous model is Y ~ X + W + X×W with continuous W. The dichotomized model replaces W with the median split of that same W, including in the product. The two fits use the same Y and the same X.</p>
+
+        <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="splitCtrlTitle">
+          <h2 id="splitCtrlTitle">Median split and a new sample</h2>
+          <div class="ctrl-row">
+            <button type="button" class="demo-btn" id="btnSplit" aria-pressed="false">Apply Median Split to W</button>
+            <button type="button" class="demo-btn" id="btnResampleSplit">Resample New Data</button>
+          </div>
+        </section>
+
+        <section class="demo-card" data-teach="essential" aria-labelledby="splitPlotTitle">
+          <h2 id="splitPlotTitle">Outcome Y against moderator W</h2>
+          <div class="plot-box">
+            <canvas class="plot" id="splitCanvas" role="img" aria-label="Scatter plot of outcome Y against moderator W. After a median split the points collapse into Low W and High W groups."></canvas>
+          </div>
+          <div class="legend" id="splitLegend">
+            <span><i class="swatch" id="swatchCont"></i> Continuous W</span>
+            <span><i class="swatch" id="swatchLow"></i> Low W</span>
+            <span><i class="swatch" id="swatchHigh"></i> High W</span>
+          </div>
+        </section>
+
+        <div class="compare" data-teach="essential">
+          <section class="demo-card readout-panel" aria-labelledby="contTitle">
+            <h2 id="contTitle">Continuous W (Correct)</h2>
+            <table class="ols" aria-label="Continuous W model">
+              <thead><tr><th>Term</th><th>b</th><th>t</th><th>p</th></tr></thead>
+              <tbody>
+                <tr><td>X</td><td id="cB1"></td><td id="cT1"></td><td id="cP1"></td></tr>
+                <tr><td>W</td><td id="cB2"></td><td id="cT2"></td><td id="cP2"></td></tr>
+                <tr><td>X × W</td><td id="cB3"></td><td id="cT3"></td><td id="cP3"></td></tr>
+              </tbody>
+            </table>
+            <div class="stat-box"><strong>Model R²</strong><span id="cR2"></span></div>
+          </section>
+          <section class="demo-card readout-panel" aria-labelledby="dichTitle">
+            <h2 id="dichTitle">Median-Split W (Dichotomized)</h2>
+            <table class="ols" aria-label="Median-split W model">
+              <thead><tr><th>Term</th><th>b</th><th>t</th><th>p</th></tr></thead>
+              <tbody>
+                <tr><td>X</td><td id="dB1"></td><td id="dT1"></td><td id="dP1"></td></tr>
+                <tr><td>W split</td><td id="dB2"></td><td id="dT2"></td><td id="dP2"></td></tr>
+                <tr><td>X × W split</td><td id="dB3"></td><td id="dT3"></td><td id="dP3"></td></tr>
+              </tbody>
+            </table>
+            <div class="stat-box"><strong>Model R²</strong><span id="dR2"></span></div>
+          </section>
+        </div>
+
+        <section class="demo-card" data-teach="essential" aria-labelledby="dropTitle">
+          <h2 id="dropTitle">What the median split changes</h2>
+          <div class="drop-grid">
+            <div><strong>R² drop</strong><span id="dropR2"></span></div>
+            <div><strong>Interaction t</strong><span id="dropT"></span></div>
+            <div><strong>Interaction p</strong><span id="dropP"></span></div>
+            <div><strong>Estimated power</strong><span id="dropPow"></span></div>
+          </div>
+          <p class="assume" id="powerLabel">Power is for the interaction test of X × W, two-sided α = .05, using the fitted incremental f² and N = 100.</p>
+          <p class="assume" id="flipNote" aria-live="polite"></p>
+        </section>
+
+        <section class="demo-card takeaway" data-teach="detail" aria-labelledby="takeSplit">
+          <h2 id="takeSplit">Key Takeaway</h2>
+          <p>A median split throws away the distances among people on W. The continuous interaction can be clear, and the same sample can lose R², t, and power after W is forced into Low and High groups.</p>
+        </section>
+      </section>
+
+      <section class="section-page" id="panel-power" role="tabpanel" aria-labelledby="tab-power" data-section="power" hidden>
+        <p class="howto" data-teach="essential">Move true effect size and the two reliability sliders. The Power vs N plot and the required-N readouts update at once. Reliability(X × W) is the product of the two scale reliabilities.</p>
+        <p class="stage-note" data-teach="detail">The tab title names the 4×–16× trap. The plotted N values come from a noncentral F calculation. The ratio printed under the plot is the calculated ratio, even when it is outside 4 to 16.</p>
+
+        <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="powCtrlTitle">
+          <h2 id="powCtrlTitle">Effect size and measurement reliability</h2>
+          <div class="slider-grid">
+            <div class="ctl">
+              <label for="sF2"><span>True Effect Size (f²)</span> <output id="oF2"></output></label>
+              <input type="range" id="sF2" min="0.02" max="0.35" step="0.01" value="0.15">
+              <div class="ends"><span>0.02</span><span>0.35</span></div>
+            </div>
+            <div class="ctl">
+              <label for="sAx"><span>Reliability of X (α_X)</span> <output id="oAx"></output></label>
+              <input type="range" id="sAx" min="0.50" max="1.00" step="0.01" value="0.70">
+              <div class="ends"><span>0.50</span><span>1.00</span></div>
+            </div>
+            <div class="ctl">
+              <label for="sAw"><span>Reliability of W (α_W)</span> <output id="oAw"></output></label>
+              <input type="range" id="sAw" min="0.50" max="1.00" step="0.01" value="0.70">
+              <div class="ends"><span>0.50</span><span>1.00</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="demo-card" data-teach="essential" aria-labelledby="relTitle">
+          <h2 id="relTitle">Product-term reliability and signal decay</h2>
+          <div class="rel-grid">
+            <div><strong>α_X</strong><span id="relX"></span></div>
+            <div><strong>α_W</strong><span id="relW"></span></div>
+            <div><strong>Reliability(X × W) = α_X × α_W</strong><span id="relXW"></span></div>
+          </div>
+          <div class="decay">
+            <div class="lbl">Signal Decay</div>
+            <div class="decay-track" aria-hidden="true"><div class="decay-fill" id="decayFill"></div></div>
+            <p class="assume" id="decayNote"></p>
+          </div>
+        </section>
+
+        <main class="stage">
+          <section class="demo-card" data-teach="essential" aria-labelledby="powPlotTitle">
+            <h2 id="powPlotTitle">Power vs N <span class="hint">Horizontal line is 80% power. α = .05, two-sided.</span></h2>
+            <div class="plot-box">
+              <canvas class="plot" id="powerCanvas" role="img" aria-label="Power against sample size N for a main effect, a crossover interaction, and an attenuated ordinal interaction."></canvas>
+            </div>
+            <div class="legend">
+              <span><i class="swatch" id="swatchMain"></i> Main Effect</span>
+              <span><i class="swatch" id="swatchCross"></i> Crossover Interaction</span>
+              <span><i class="swatch" id="swatchOrd"></i> Attenuated (Ordinal) Interaction</span>
+            </div>
+          </section>
+
+          <section class="demo-card readout-panel" data-teach="essential" aria-labelledby="nTitle">
+            <h2 id="nTitle">Required N for 80% power</h2>
+            <div class="n-grid">
+              <div><strong>Main Effect</strong><span id="nMain"></span></div>
+              <div><strong>Crossover Interaction</strong><span id="nCross"></span></div>
+              <div><strong>Attenuated (Ordinal) Interaction</strong><span id="nOrd"></span></div>
+            </div>
+            <p class="assume" id="ratioNote" aria-live="polite"></p>
+            <p class="assume">Main effect: Y on X, df = N − 2, f² attenuated by α_X. Crossover: X × W after X and W, df = N − 4, f² attenuated by α_X × α_W. Ordinal: the same interaction test, with true f² equal to the slider ÷ 16, then attenuated by α_X × α_W. That ÷ 16 is the residual-product efficiency of a field distribution whose component variances are about one-fourth of an optimal design (McClelland &amp; Judd, 1993). Observed f² uses r² = f² / (1 + f²) and r_obs = r_true × √reliability. Y is treated as perfectly measured. Predictors are orthogonal. α = .05, two-sided, target power 80%.</p>
+          </section>
+        </main>
+
+        <section class="demo-card takeaway" data-teach="detail" aria-labelledby="takePower">
+          <h2 id="takePower">Key Takeaway</h2>
+          <p>Two scales that each look acceptable at 0.70 multiply to 0.49 reliability for X × W. The interaction test then needs a larger N than the main-effect test of the same nominal f², and an ordinal field interaction needs a larger N still.</p>
+        </section>
+      </section>
+
+      <section class="section-page" id="panel-curve" role="tabpanel" aria-labelledby="tab-curve" data-section="curve" hidden>
+        <p class="howto" data-teach="essential">Move Quadratic Curvature and the correlation between X and W. Turn on Include X² and W² in Model to refit the expanded equation. The warning appears only when the linear interaction p-value is below .05.</p>
+        <p class="stage-note" data-teach="detail">The generating equation is Y = 0.5 X + b_quad X² + error. There is no true X × W term. W is correlated with X, so X × W can stand in for the missing curve until X² and W² enter the model.</p>
+
+        <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="curveCtrlTitle">
+          <h2 id="curveCtrlTitle">Curvature, correlation, and quadratic terms</h2>
+          <div class="slider-grid two">
+            <div class="ctl">
+              <label for="sQuad"><span>Quadratic Curvature (b_quad)</span> <output id="oQuad"></output></label>
+              <input type="range" id="sQuad" min="0.00" max="0.60" step="0.01" value="0.32">
+              <div class="ends"><span>0.00</span><span>0.60</span></div>
+            </div>
+            <div class="ctl">
+              <label for="sR"><span>Correlation between X and W, r(X, W)</span> <output id="oR"></output></label>
+              <input type="range" id="sR" min="0.00" max="0.85" step="0.01" value="0.62">
+              <div class="ends"><span>0.00</span><span>0.85</span></div>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <button type="button" class="demo-btn" id="btnQuad" aria-pressed="false">Include X² and W² in Model</button>
+            <button type="button" class="demo-btn" id="btnResampleCurve">Resample New Data</button>
+          </div>
+        </section>
+
+        <main class="stage">
+          <section class="demo-card" data-teach="essential" aria-labelledby="curvePlotTitle">
+            <h2 id="curvePlotTitle">Outcome Y against predictor X</h2>
+            <div class="plot-box">
+              <canvas class="plot" id="curveCanvas" role="img" aria-label="Scatter plot of Y against X. The generating curve is quadratic. Point colour shows W."></canvas>
+            </div>
+            <div class="legend">
+              <span><i class="swatch" id="swatchCurvePts"></i> Sample, colour from low W to high W</span>
+              <span><i class="swatch" id="swatchCurve"></i> Generating curve</span>
+            </div>
+          </section>
+
+          <section class="demo-card readout-panel" data-teach="essential" aria-labelledby="curveFitTitle">
+            <h2 id="curveFitTitle">Live OLS for the current model</h2>
+            <p id="curveWarn" class="badge-fp" hidden>False Positive Moderation!</p>
+            <table class="ols" aria-label="Current moderation model">
+              <thead><tr><th>Term</th><th>b</th><th>t</th><th>p</th></tr></thead>
+              <tbody id="curveBody"></tbody>
+            </table>
+            <div class="drop-grid">
+              <div><strong>Interaction b3</strong><span id="curveB3"></span></div>
+              <div><strong>t for b3</strong><span id="curveT3"></span></div>
+              <div><strong>p for b3</strong><span id="curveP3"></span></div>
+              <div><strong>Model R²</strong><span id="curveR2"></span></div>
+            </div>
+            <p class="assume" id="curveModelNote"></p>
+          </section>
+        </main>
+
+        <section class="demo-card takeaway" data-teach="detail" aria-labelledby="takeCurve">
+          <h2 id="takeCurve">Key Takeaway</h2>
+          <p>If X and W move together, a linear interaction can pick up a curve that belongs to X². Adding the quadratic terms lets the interaction return to what the generating model actually contains: no moderation.</p>
+        </section>
+      </section>
+
+      <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
+        <h2 id="teachTitle">Why these three mistakes travel together</h2>
+        <p class="teach-note">MacCallum, Zhang, Preacher, and Rucker (2002) show that a median split discards individual differences and usually costs effect size and power. McClelland and Judd (1993) show that interaction tests depend on the residual variance of the product, and that field designs often have far less of that variance than a crossover experiment. Busemeyer and Jones (1983) show that when the latent predictors are uncorrelated, the reliability of the product is the product of the two reliabilities, so measurement error hits the interaction harder than either main effect. Lubinski and Humphreys (1990) show that a product term can look significant when a quadratic trend is the better description, especially when the predictors are correlated. The people on this page are teaching samples, not a field study.</p>
+      </section>
+
+      <section class="demo-card refs" data-teach="detail" aria-label="References">
+        <h2>References</h2>
+        <ul class="ref-list">
+          <li>Busemeyer, J. R., &amp; Jones, L. E. (1983). Analysis of multiplicative combination rules when the causal variables are measured with error. <em>Psychological Bulletin, 93</em>(3), 549–562. <a href="https://doi.org/10.1037/0033-2909.93.3.549">https://doi.org/10.1037/0033-2909.93.3.549</a></li>
+          <li>Lubinski, D., &amp; Humphreys, L. G. (1990). Assessing spurious “moderator effects”: Illustrated substantively with the hypothesized (“synergistic”) relation between spatial and mathematical ability. <em>Psychological Bulletin, 107</em>(3), 385–393. <a href="https://doi.org/10.1037/0033-2909.107.3.385">https://doi.org/10.1037/0033-2909.107.3.385</a></li>
+          <li>MacCallum, R. C., Zhang, S., Preacher, K. J., &amp; Rucker, D. D. (2002). On the practice of dichotomization of quantitative variables. <em>Psychological Methods, 7</em>(1), 19–40. <a href="https://doi.org/10.1037/1082-989X.7.1.19">https://doi.org/10.1037/1082-989X.7.1.19</a></li>
+          <li>McClelland, G. H., &amp; Judd, C. M. (1993). Statistical difficulties of detecting interactions and moderator effects. <em>Psychological Bulletin, 114</em>(2), 376–390. <a href="https://doi.org/10.1037/0033-2909.114.2.376">https://doi.org/10.1037/0033-2909.114.2.376</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+  <script>
+(function () {
+"use strict";
+
+function mulberry32(seed){return function(){let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const MINUS="\u2212";
+function viz(token){ return window.statsViz ? statsViz.color(token) : "#000000"; }
+function $(id){ return document.getElementById(id); }
+function fmt(v, d){
+  if(!isFinite(v)) return "—";
+  const n=Math.abs(v).toFixed(d);
+  return (v<0?MINUS:"")+n;
+}
+function fmtP(p){
+  if(!isFinite(p)) return "—";
+  if(p<0.001) return "< .001";
+  return p.toFixed(3).replace(/^0/, "");
+}
+
+function mean(arr){return arr.reduce((s,v)=>s+v,0)/arr.length;}
+
+function matInv(A){
+  const n=A.length;
+  const M=A.map((row,i)=>row.concat(Array.from({length:n},(_,j)=>i===j?1:0)));
+  for(let col=0;col<n;col++){
+    let piv=col;
+    for(let r=col+1;r<n;r++) if(Math.abs(M[r][col])>Math.abs(M[piv][col])) piv=r;
+    if(Math.abs(M[piv][col])<1e-12) throw new Error("singular");
+    if(piv!==col){ const tmp=M[col]; M[col]=M[piv]; M[piv]=tmp; }
+    const div=M[col][col];
+    for(let j=0;j<2*n;j++) M[col][j]/=div;
+    for(let r=0;r<n;r++){
+      if(r===col) continue;
+      const f=M[r][col];
+      for(let j=0;j<2*n;j++) M[r][j]-=f*M[col][j];
+    }
+  }
+  return M.map(row=>row.slice(n));
+}
+
+function logGamma(z){
+  const cof=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let x=z, y=z, tmp=x+5.5;
+  tmp -= (x+0.5)*Math.log(tmp);
+  let ser=1.000000000190015;
+  for(let j=0;j<6;j++) ser += cof[j]/++y;
+  return -tmp+Math.log(2.5066282746310005*ser/x);
+}
+function betacf(a,b,x){
+  const MAXIT=200, EPS=3e-12, FPMIN=1e-30;
+  const qab=a+b, qap=a+1, qam=a-1;
+  let c=1, d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN) d=FPMIN;
+  d=1/d;
+  let h=d;
+  for(let m=1;m<=MAXIT;m++){
+    const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d;
+    const del=d*c; h*=del;
+    if(Math.abs(del-1)<EPS) break;
+  }
+  return h;
+}
+function ibeta(a,b,x){
+  if(x<=0) return 0;
+  if(x>=1) return 1;
+  const bt=Math.exp(logGamma(a+b)-logGamma(a)-logGamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  if(x<(a+1)/(a+b+2)) return bt*betacf(a,b,x)/a;
+  return 1-bt*betacf(b,a,1-x)/b;
+}
+function studentP(t, df){
+  const x=df/(df+t*t);
+  return ibeta(df/2, 0.5, x);
+}
+function fCdf(f, d1, d2){
+  if(f<=0) return 0;
+  const x=(d1*f)/(d1*f+d2);
+  return ibeta(d1/2, d2/2, x);
+}
+function fCrit(d1, d2, alpha){
+  let lo=0, hi=1;
+  while(fCdf(hi, d1, d2) < 1-alpha) hi *= 2;
+  for(let i=0;i<60;i++){
+    const mid=(lo+hi)/2;
+    if(fCdf(mid, d1, d2) < 1-alpha) lo=mid; else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+function ncfCdf(f, d1, d2, lambda){
+  if(f<=0) return 0;
+  if(lambda<1e-12) return fCdf(f, d1, d2);
+  const y=(d1*f)/(d1*f+d2);
+  const half=lambda/2;
+  let pois=Math.exp(-half);
+  let sum=pois*ibeta(d1/2, d2/2, y);
+  for(let j=1;j<400;j++){
+    pois *= half/j;
+    sum += pois*ibeta(d1/2+j, d2/2, y);
+    if(pois<1e-14 && j>half+10) break;
+  }
+  return Math.min(1, Math.max(0, sum));
+}
+function fPower(n, f2, pFull, alpha){
+  const df2=n-pFull;
+  if(df2<1 || f2<=0) return 0;
+  const crit=fCrit(1, df2, alpha);
+  return 1-ncfCdf(crit, 1, df2, f2*n);
+}
+function requiredN(f2, pFull, alpha, target){
+  if(!(f2>0)) return null;
+  let n=Math.max(pFull+2, 8);
+  while(n<30000){
+    if(fPower(n, f2, pFull, alpha) >= target) return n;
+    n += 1;
+  }
+  return null;
+}
+function observedF2(f2, rel){
+  const r2=f2/(1+f2);
+  const rObs2=Math.min(0.999999, r2*rel);
+  return rObs2/(1-rObs2);
+}
+
+function ols(X, y){
+  const n=X.length, p=X[0].length;
+  const XtX=Array.from({length:p},()=>Array(p).fill(0));
+  const Xty=Array(p).fill(0);
+  for(let i=0;i<n;i++){
+    for(let a=0;a<p;a++){
+      Xty[a]+=X[i][a]*y[i];
+      for(let b=0;b<p;b++) XtX[a][b]+=X[i][a]*X[i][b];
+    }
+  }
+  const inv=matInv(XtX);
+  const beta=inv.map(row=>row.reduce((s,v,j)=>s+v*Xty[j],0));
+  let sse=0, sst=0;
+  const ybar=mean(y);
+  const fitted=X.map(row=>row.reduce((s,v,j)=>s+v*beta[j],0));
+  for(let i=0;i<n;i++){
+    const e=y[i]-fitted[i];
+    sse+=e*e;
+    sst+=(y[i]-ybar)*(y[i]-ybar);
+  }
+  const df=n-p;
+  const mse=sse/df;
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(mse*inv[j][j],0)));
+  const t=beta.map((b,j)=>b/se[j]);
+  const pvals=t.map(tv=>studentP(tv, df));
+  return {beta, se, t, p:pvals, r2:1-sse/sst, sse, df, fitted};
+}
+
+function incrementalF2(full, reduced){
+  const denom=1-full.r2;
+  if(denom<=1e-12) return 0;
+  return Math.max(0, (full.r2-reduced.r2)/denom);
+}
+
+const SPLIT_N=100;
+const SPLIT_SEED0=36;
+const CURVE_N=200;
+const CURVE_SEED0=20261219;
+const ALPHA=0.05;
+const TARGET=0.80;
+
+const splitState={seed:SPLIT_SEED0, split:false, anim:0, people:[]};
+const curveState={seed:CURVE_SEED0, quad:false, bq:0.32, r:0.62, draws:[]};
+const powerState={f2:0.15, ax:0.70, aw:0.70};
+
+function drawSplitSample(seed){
+  const r=mulberry32(seed);
+  const people=[];
+  for(let i=0;i<SPLIT_N;i++){
+    const x=gauss(r), w=gauss(r), e=gauss(r);
+    people.push({x:x, w:w, y:0.35*x + 0.25*w + 0.32*x*w + 1.05*e});
+  }
+  const order=people.map((p,i)=>i).sort((a,b)=>people[a].w-people[b].w);
+  order.forEach((idx, rank)=>{ people[idx].high = rank >= SPLIT_N/2 ? 1 : 0; });
+  return people;
+}
+
+function drawCurveSample(seed){
+  const r=mulberry32(seed);
+  const draws=[];
+  for(let i=0;i<CURVE_N;i++){
+    draws.push({x:gauss(r), ew:gauss(r), e:gauss(r)});
+  }
+  return draws;
+}
+
+function fitSplit(people){
+  const y=people.map(p=>p.y);
+  const cont=ols(people.map(p=>[1,p.x,p.w,p.x*p.w]), y);
+  const dich=ols(people.map(p=>[1,p.x,p.high,p.x*p.high]), y);
+  const contRed=ols(people.map(p=>[1,p.x,p.w]), y);
+  const dichRed=ols(people.map(p=>[1,p.x,p.high]), y);
+  const f2c=incrementalF2(cont, contRed);
+  const f2d=incrementalF2(dich, dichRed);
+  return {
+    cont, dich, f2c, f2d,
+    powC: fPower(SPLIT_N, f2c, 4, ALPHA),
+    powD: fPower(SPLIT_N, f2d, 4, ALPHA)
+  };
+}
+
+function curvePeople(){
+  const r=curveState.r;
+  const s=Math.sqrt(Math.max(0, 1-r*r));
+  return curveState.draws.map(d=>{
+    const w=r*d.x + s*d.ew;
+    const y=0.5*d.x + curveState.bq*d.x*d.x + d.e;
+    return {x:d.x, w:w, y:y};
+  });
+}
+
+function fitCurve(people){
+  const y=people.map(p=>p.y);
+  if(curveState.quad){
+    return ols(people.map(p=>[1,p.x,p.w,p.x*p.w,p.x*p.x,p.w*p.w]), y);
+  }
+  return ols(people.map(p=>[1,p.x,p.w,p.x*p.w]), y);
+}
+
+function sizeCanvas(canvas){
+  const box=canvas.parentElement;
+  const cssW=Math.max(260, box.clientWidth);
+  const cssH=window.matchMedia("(max-width: 960px)").matches ? 280 : 320;
+  const dpr=Math.min(window.devicePixelRatio||1, 2);
+  canvas.style.width=cssW+"px";
+  canvas.style.height=cssH+"px";
+  canvas.width=Math.round(cssW*dpr);
+  canvas.height=Math.round(cssH*dpr);
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w:cssW, h:cssH};
+}
+
+function niceRange(vals, pad){
+  let lo=Math.min.apply(null, vals), hi=Math.max.apply(null, vals);
+  if(lo===hi){ lo-=1; hi+=1; }
+  const span=hi-lo;
+  return [lo-span*pad, hi+span*pad];
+}
+
+function drawAxes(ctx, plot, xLo, xHi, yLo, yHi, xTitle, yTitle){
+  ctx.strokeStyle="#000000";
+  ctx.fillStyle="#000000";
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(plot.l, plot.t);
+  ctx.lineTo(plot.l, plot.b);
+  ctx.lineTo(plot.r, plot.b);
+  ctx.stroke();
+  ctx.font="12px Arial, sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText(xTitle, (plot.l+plot.r)/2, plot.b+32);
+  ctx.save();
+  ctx.translate(14, (plot.t+plot.b)/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText(yTitle, 0, 0);
+  ctx.restore();
+  ctx.textAlign="right";
+  for(let i=0;i<=4;i++){
+    const yv=yLo+(yHi-yLo)*i/4;
+    const y=plot.b-(plot.b-plot.t)*i/4;
+    ctx.fillText(fmt(yv,1), plot.l-6, y+4);
+    ctx.strokeStyle="#dddddd";
+    ctx.beginPath(); ctx.moveTo(plot.l, y); ctx.lineTo(plot.r, y); ctx.stroke();
+    ctx.strokeStyle="#000000";
+  }
+  ctx.textAlign="center";
+  for(let i=0;i<=4;i++){
+    const xv=xLo+(xHi-xLo)*i/4;
+    const x=plot.l+(plot.r-plot.l)*i/4;
+    ctx.fillText(fmt(xv,1), x, plot.b+16);
+  }
+}
+
+function drawSplitPlot(progress){
+  const canvas=$("splitCanvas");
+  const {ctx,w,h}=sizeCanvas(canvas);
+  ctx.clearRect(0,0,w,h);
+  const people=splitState.people;
+  const [xLo,xHi]=niceRange(people.map(p=>p.w), 0.08);
+  const [yLo,yHi]=niceRange(people.map(p=>p.y), 0.08);
+  const plot={l:48, t:16, r:w-12, b:h-42};
+  drawAxes(ctx, plot, xLo, xHi, yLo, yHi, "Moderator W", "Outcome Y");
+  const xMap=v=>plot.l+(v-xLo)/(xHi-xLo)*(plot.r-plot.l);
+  const yMap=v=>plot.b-(v-yLo)/(yHi-yLo)*(plot.b-plot.t);
+  const lowW=mean(people.filter(p=>!p.high).map(p=>p.w));
+  const highW=mean(people.filter(p=>p.high).map(p=>p.w));
+  const colSample=viz("--viz-sample");
+  const colLow=viz("--viz-group-a");
+  const colHigh=viz("--viz-group-b");
+  people.forEach(p=>{
+    const target=p.high ? highW : lowW;
+    const wNow=p.w + (target-p.w)*progress;
+    ctx.beginPath();
+    ctx.fillStyle=progress<0.5 ? colSample : (p.high?colHigh:colLow);
+    ctx.globalAlpha=0.85;
+    ctx.arc(xMap(wNow), yMap(p.y), 3.4, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  if(progress>0){
+    ctx.strokeStyle=viz("--viz-median");
+    ctx.setLineDash([4,3]);
+    const med=people.map(p=>p.w).slice().sort((a,b)=>a-b);
+    const median=0.5*(med[SPLIT_N/2-1]+med[SPLIT_N/2]);
+    const mx=xMap(median);
+    ctx.beginPath(); ctx.moveTo(mx, plot.t); ctx.lineTo(mx, plot.b); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function drawPowerPlot(){
+  const canvas=$("powerCanvas");
+  const {ctx,w,h}=sizeCanvas(canvas);
+  ctx.clearRect(0,0,w,h);
+  const ax=powerState.ax, aw=powerState.aw, f2=powerState.f2;
+  const fMain=observedF2(f2, ax);
+  const fCross=observedF2(f2, ax*aw);
+  const fOrd=observedF2(f2/16, ax*aw);
+  const nMain=requiredN(fMain, 2, ALPHA, TARGET);
+  const nCross=requiredN(fCross, 4, ALPHA, TARGET);
+  const nOrd=requiredN(fOrd, 4, ALPHA, TARGET);
+  const nMax=Math.max(80, nMain||0, nCross||0, nOrd||0);
+  const xHi=Math.ceil(nMax*1.15/10)*10;
+  const plot={l:48, t:16, r:w-12, b:h-42};
+  drawAxes(ctx, plot, 10, xHi, 0, 1, "Sample size N", "Power");
+  const xMap=v=>plot.l+(v-10)/(xHi-10)*(plot.r-plot.l);
+  const yMap=v=>plot.b-(v-0)/(1-0)*(plot.b-plot.t);
+  ctx.strokeStyle=viz("--viz-reference");
+  ctx.setLineDash([5,4]);
+  ctx.beginPath();
+  ctx.moveTo(plot.l, yMap(0.8));
+  ctx.lineTo(plot.r, yMap(0.8));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  function curve(f2obs, pFull, color){
+    ctx.strokeStyle=color;
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    let started=false;
+    for(let n=Math.max(pFull+2, 10); n<=xHi; n+=Math.max(1, Math.round(xHi/180))){
+      const pw=fPower(n, f2obs, pFull, ALPHA);
+      const x=xMap(n), y=yMap(pw);
+      if(!started){ ctx.moveTo(x,y); started=true; }
+      else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.lineWidth=1;
+  }
+  curve(fMain, 2, viz("--viz-group-a"));
+  curve(fCross, 4, viz("--viz-group-b"));
+  curve(fOrd, 4, viz("--viz-group-c"));
+  return {fMain, fCross, fOrd, nMain, nCross, nOrd};
+}
+
+function drawCurvePlot(){
+  const canvas=$("curveCanvas");
+  const {ctx,w,h}=sizeCanvas(canvas);
+  ctx.clearRect(0,0,w,h);
+  const people=curvePeople();
+  const [xLo,xHi]=niceRange(people.map(p=>p.x), 0.08);
+  const ys=people.map(p=>p.y);
+  for(let i=0;i<=40;i++){
+    const x=xLo+(xHi-xLo)*i/40;
+    ys.push(0.5*x + curveState.bq*x*x);
+  }
+  const [yLo,yHi]=niceRange(ys, 0.08);
+  const plot={l:48, t:16, r:w-12, b:h-42};
+  drawAxes(ctx, plot, xLo, xHi, yLo, yHi, "Predictor X", "Outcome Y");
+  const xMap=v=>plot.l+(v-xLo)/(xHi-xLo)*(plot.r-plot.l);
+  const yMap=v=>plot.b-(v-yLo)/(yHi-yLo)*(plot.b-plot.t);
+  const wVals=people.map(p=>p.w);
+  const wLo=Math.min.apply(null, wVals), wHi=Math.max.apply(null, wVals);
+  const colLow=viz("--viz-group-a");
+  const colHigh=viz("--viz-group-b");
+  people.forEach(p=>{
+    const t=wHi===wLo ? 0.5 : (p.w-wLo)/(wHi-wLo);
+    ctx.beginPath();
+    ctx.fillStyle=t<0.5 ? colLow : colHigh;
+    ctx.globalAlpha=0.55+0.4*Math.abs(t-0.5)*2;
+    ctx.arc(xMap(p.x), yMap(p.y), 3.1, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  ctx.strokeStyle=viz("--viz-explained");
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let i=0;i<=60;i++){
+    const x=xLo+(xHi-xLo)*i/60;
+    const y=0.5*x + curveState.bq*x*x;
+    if(i===0) ctx.moveTo(xMap(x), yMap(y));
+    else ctx.lineTo(xMap(x), yMap(y));
+  }
+  ctx.stroke();
+  ctx.lineWidth=1;
+}
+
+function fillSplitReadout(fit){
+  const set=(id,v)=>{ $(id).textContent=v; };
+  set("cB1", fmt(fit.cont.beta[1],3)); set("cT1", fmt(fit.cont.t[1],2)); set("cP1", fmtP(fit.cont.p[1]));
+  set("cB2", fmt(fit.cont.beta[2],3)); set("cT2", fmt(fit.cont.t[2],2)); set("cP2", fmtP(fit.cont.p[2]));
+  set("cB3", fmt(fit.cont.beta[3],3)); set("cT3", fmt(fit.cont.t[3],2)); set("cP3", fmtP(fit.cont.p[3]));
+  set("cR2", fmt(fit.cont.r2,3));
+  set("dB1", fmt(fit.dich.beta[1],3)); set("dT1", fmt(fit.dich.t[1],2)); set("dP1", fmtP(fit.dich.p[1]));
+  set("dB2", fmt(fit.dich.beta[2],3)); set("dT2", fmt(fit.dich.t[2],2)); set("dP2", fmtP(fit.dich.p[2]));
+  set("dB3", fmt(fit.dich.beta[3],3)); set("dT3", fmt(fit.dich.t[3],2)); set("dP3", fmtP(fit.dich.p[3]));
+  set("dR2", fmt(fit.dich.r2,3));
+  set("dropR2", fmt(fit.cont.r2,3)+" → "+fmt(fit.dich.r2,3)+" (drop "+fmt(fit.cont.r2-fit.dich.r2,3)+")");
+  set("dropT", fmt(fit.cont.t[3],2)+" → "+fmt(fit.dich.t[3],2));
+  set("dropP", fmtP(fit.cont.p[3])+" → "+fmtP(fit.dich.p[3]));
+  set("dropPow", fmt(fit.powC,3)+" → "+fmt(fit.powD,3));
+  const contSig=fit.cont.p[3]<0.05;
+  const dichSig=fit.dich.p[3]<0.05;
+  let note="This sample keeps the actual fitted result.";
+  if(contSig && !dichSig) note="On this sample the continuous interaction is significant (p < .05) and the median-split interaction is not (p > .05).";
+  else if(contSig && dichSig) note="On this sample both interaction tests are significant. The median split still changes R², t, p, and power.";
+  else if(!contSig && !dichSig) note="On this sample neither interaction test is significant. The generating interaction is still present; this draw did not detect it.";
+  else note="On this sample the median-split test is significant and the continuous test is not. That can happen by sampling error; it is not a reason to dichotomize.";
+  $("flipNote").textContent=note;
+}
+
+function renderSplit(progress){
+  const fit=fitSplit(splitState.people);
+  fillSplitReadout(fit);
+  drawSplitPlot(progress);
+  splitState.fit=fit;
+}
+
+function renderPower(){
+  $("oF2").textContent=fmt(powerState.f2,2);
+  $("oAx").textContent=fmt(powerState.ax,2);
+  $("oAw").textContent=fmt(powerState.aw,2);
+  const rel=powerState.ax*powerState.aw;
+  $("relX").textContent=fmt(powerState.ax,2);
+  $("relW").textContent=fmt(powerState.aw,2);
+  $("relXW").textContent=fmt(rel,2);
+  $("decayFill").style.width=(rel*100)+"%";
+  $("decayNote").textContent="Two scales at 0.70 give Reliability(X × W) = 0.49. Current product reliability is "+fmt(rel,2)+".";
+  const out=drawPowerPlot();
+  $("nMain").textContent=out.nMain==null?"—":String(out.nMain);
+  $("nCross").textContent=out.nCross==null?"—":String(out.nCross);
+  $("nOrd").textContent=out.nOrd==null?"—":String(out.nOrd);
+  const rCross=out.nMain? (out.nCross/out.nMain) : NaN;
+  const rOrd=out.nMain? (out.nOrd/out.nMain) : NaN;
+  $("ratioNote").textContent="Calculated N ratio, crossover / main = "+fmt(rCross,2)+". Calculated N ratio, ordinal / main = "+fmt(rOrd,2)+". These ratios come from the power calculation at the current sliders.";
+  powerState.out=out;
+}
+
+function renderCurve(){
+  $("oQuad").textContent=fmt(curveState.bq,2);
+  $("oR").textContent=fmt(curveState.r,2);
+  const people=curvePeople();
+  const fit=fitCurve(people);
+  const names=curveState.quad ? ["Intercept","X","W","X × W","X²","W²"] : ["Intercept","X","W","X × W"];
+  $("curveBody").innerHTML=names.map((name,i)=>"<tr><td>"+name+"</td><td>"+fmt(fit.beta[i],3)+"</td><td>"+fmt(fit.t[i],2)+"</td><td>"+fmtP(fit.p[i])+"</td></tr>").join("");
+  $("curveB3").textContent=fmt(fit.beta[3],3);
+  $("curveT3").textContent=fmt(fit.t[3],2)+"  (df = "+fit.df+")";
+  $("curveP3").textContent=fmtP(fit.p[3]);
+  $("curveR2").textContent=fmt(fit.r2,3);
+  const warn=fit.p[3]<0.05;
+  $("curveWarn").hidden=!warn;
+  $("curveModelNote").textContent=curveState.quad
+    ? "Current model: Y ~ X + W + X×W + X² + W². Residual df = "+fit.df+"."
+    : "Current model: Y ~ X + W + X×W. Residual df = "+fit.df+".";
+  drawCurvePlot();
+  curveState.fit=fit;
+  curveState.people=people;
+}
+
+function animateSplit(toSplit){
+  const reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const start=splitState.anim;
+  const end=toSplit?1:0;
+  if(reduce){
+    splitState.anim=end;
+    renderSplit(end);
+    return;
+  }
+  const t0=performance.now();
+  const dur=700;
+  function step(now){
+    const u=Math.min(1, (now-t0)/dur);
+    const eased=u*u*(3-2*u);
+    splitState.anim=start+(end-start)*eased;
+    drawSplitPlot(splitState.anim);
+    if(u<1) requestAnimationFrame(step);
+    else { splitState.anim=end; renderSplit(end); }
+  }
+  requestAnimationFrame(step);
+}
+
+function showSection(name){
+  document.querySelectorAll(".section-page").forEach(panel=>{
+    panel.hidden = panel.getAttribute("data-section")!==name;
+  });
+  document.querySelectorAll("[data-section-tab]").forEach(tab=>{
+    const on=tab.getAttribute("data-section-tab")===name;
+    tab.setAttribute("aria-selected", on?"true":"false");
+    tab.tabIndex=on?0:-1;
+  });
+  requestAnimationFrame(()=>{
+    if(name==="split") renderSplit(splitState.anim);
+    if(name==="power") renderPower();
+    if(name==="curve") renderCurve();
+  });
+}
+
+const sectionTabs=document.querySelectorAll("[data-section-tab]");
+sectionTabs.forEach(tab=>{
+  tab.addEventListener("click", ()=>showSection(tab.getAttribute("data-section-tab")));
+  tab.addEventListener("keydown", event=>{
+    const keys=["ArrowRight","ArrowLeft","Home","End"];
+    if(keys.indexOf(event.key)===-1) return;
+    event.preventDefault();
+    const list=Array.prototype.slice.call(sectionTabs);
+    let index=list.indexOf(tab);
+    if(event.key==="Home") index=0;
+    else if(event.key==="End") index=list.length-1;
+    else if(event.key==="ArrowRight") index=(index+1)%list.length;
+    else index=(index-1+list.length)%list.length;
+    list[index].focus();
+    showSection(list[index].getAttribute("data-section-tab"));
+  });
+});
+
+$("btnSplit").addEventListener("click", ()=>{
+  splitState.split=!splitState.split;
+  $("btnSplit").classList.toggle("is-active", splitState.split);
+  $("btnSplit").setAttribute("aria-pressed", splitState.split?"true":"false");
+  animateSplit(splitState.split);
+});
+$("btnResampleSplit").addEventListener("click", ()=>{
+  splitState.seed = (splitState.seed + 1) >>> 0;
+  splitState.people=drawSplitSample(splitState.seed);
+  renderSplit(splitState.anim);
+});
+$("btnQuad").addEventListener("click", ()=>{
+  curveState.quad=!curveState.quad;
+  $("btnQuad").classList.toggle("is-active", curveState.quad);
+  $("btnQuad").setAttribute("aria-pressed", curveState.quad?"true":"false");
+  renderCurve();
+});
+$("btnResampleCurve").addEventListener("click", ()=>{
+  curveState.seed = (curveState.seed + 1) >>> 0;
+  curveState.draws=drawCurveSample(curveState.seed);
+  renderCurve();
+});
+$("sF2").addEventListener("input", ()=>{ powerState.f2=parseFloat($("sF2").value); renderPower(); });
+$("sAx").addEventListener("input", ()=>{ powerState.ax=parseFloat($("sAx").value); renderPower(); });
+$("sAw").addEventListener("input", ()=>{ powerState.aw=parseFloat($("sAw").value); renderPower(); });
+$("sQuad").addEventListener("input", ()=>{ curveState.bq=parseFloat($("sQuad").value); renderCurve(); });
+$("sR").addEventListener("input", ()=>{ curveState.r=parseFloat($("sR").value); renderCurve(); });
+
+window.addEventListener("resize", ()=>{
+  renderSplit(splitState.anim);
+  if(!$("panel-power").hidden) renderPower();
+  if(!$("panel-curve").hidden) renderCurve();
+});
+
+$("swatchCont").style.background=viz("--viz-sample");
+$("swatchLow").style.background=viz("--viz-group-a");
+$("swatchHigh").style.background=viz("--viz-group-b");
+$("swatchMain").style.background=viz("--viz-group-a");
+$("swatchCross").style.background=viz("--viz-group-b");
+$("swatchOrd").style.background=viz("--viz-group-c");
+$("swatchCurvePts").style.background=viz("--viz-group-a");
+$("swatchCurve").style.background=viz("--viz-explained");
+
+splitState.people=drawSplitSample(splitState.seed);
+curveState.draws=drawCurveSample(curveState.seed);
+renderSplit(0);
+renderPower();
+renderCurve();
+
+window.__demo={
+  splitState, curveState, powerState,
+  fitSplit, fitCurve, curvePeople, drawSplitSample, drawCurveSample,
+  ols, requiredN, observedF2, fPower, ncfCdf, studentP
+};
+})();
+  </script>
+</body>
+</html>
