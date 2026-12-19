@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Moderation: Simple Slopes and Johnson-Neyman</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/moderation_johnson_neyman.html">
+    <meta name="description" content="A continuous-by-continuous moderation model drawn as a 3D regression surface. A slice at W shows the simple slope of X, and the Johnson-Neyman plot marks where that slope is significant.">
+    <meta property="og:title" content="Moderation: Simple Slopes and Johnson-Neyman">
+    <meta property="og:description" content="A continuous-by-continuous moderation model drawn as a 3D regression surface. A slice at W shows the simple slope of X, and the Johnson-Neyman plot marks where that slope is significant.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_johnson_neyman.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Moderation: Simple Slopes and Johnson-Neyman">
+    <meta name="twitter:description" content="A continuous-by-continuous moderation model drawn as a 3D regression surface. A slice at W shows the simple slope of X, and the Johnson-Neyman plot marks where that slope is significant.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_johnson_neyman.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="d3,three,orbit-controls"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    html.viz-embedded .demo-topbar {
+      display: none;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .demo-header h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto,
+    .teach-note {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .demo-card {
+      margin: 0;
+      width: 100%;
+      padding: 14px 16px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    .hint {
+      font-weight: normal;
+      font-size: 0.88rem;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .lbl {
+      font-weight: bold;
+    }
+
+    .slice-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px 16px;
+      align-items: end;
+    }
+
+    .ctl {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .ctl label {
+      font-weight: bold;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ctl output {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-top: -2px;
+    }
+
+    .coef-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 16px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+    }
+
+    .check-row input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: #000000;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .plot-box {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      background: #ffffff;
+    }
+
+    #threeCanvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      touch-action: none;
+      background: #ffffff;
+    }
+
+    .axis-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.86rem;
+    }
+
+    svg.plot {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #ffffff;
+    }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout div {
+      background: #f6f6f6;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+
+    .readout strong {
+      display: block;
+      font-size: 0.82rem;
+    }
+
+    .eq {
+      background: #f6f6f6;
+      border: 1px solid #000000;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .jn-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.88rem;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 0.9rem;
+      height: 0.9rem;
+      border: 1px solid #000000;
+      vertical-align: -0.12em;
+      margin-right: 4px;
+    }
+
+    .swatch.sig { background: var(--viz-group-b-mid); }
+    .swatch.ns { background: var(--viz-total-mid); }
+    .swatch.band { background: var(--viz-group-a-mid); }
+
+    .refs h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 0.55em;
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-list a {
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 960px) {
+      .stage,
+      .slice-block,
+      .coef-grid,
+      .readout {
+        grid-template-columns: 1fr;
+      }
+
+      .plot-box,
+      #threeCanvas {
+        min-height: 300px;
+        height: 300px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 12px 10px 24px;
+      }
+
+      .demo-chip {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <div class="stack">
+      <header class="demo-header">
+        <h1>Moderation: Simple Slopes and Johnson-Neyman</h1>
+        <p class="lede" data-teach="detail">When two continuous predictors interact, the slope of X is not one number: it changes with W. This page fits that product model on a teaching sample, draws the regression surface, and lets you slice it at any W. The same slice is a simple-slope line, and the Johnson-Neyman plot shows every W at which that slope’s 95% confidence interval excludes zero.</p>
+        <p class="note" data-teach="detail"><a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b1 is the slope of X only at the current zero of W. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
+      </header>
+
+      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b1, b2, b3, and Noise. Overlay Pick-a-Point to drop the −1 SD, mean, and +1 SD pins on the Johnson-Neyman plot.</p>
+
+      <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
+        <h2 id="ctrlTitle">Slice, scenario, and generating coefficients</h2>
+        <div class="slice-block">
+          <div class="ctl">
+            <label for="sW"><span>Slice at W =</span> <output id="oW"></output></label>
+            <input type="range" id="sW" min="0.2" max="9.8" step="0.01" value="5.20">
+            <div class="ends"><span>0.2</span><span>9.8</span></div>
+          </div>
+          <div class="ctrl-row">
+            <button type="button" class="demo-btn" id="btnPlay">Play</button>
+          </div>
+        </div>
+        <label class="check-row" for="chkPick">
+          <input type="checkbox" id="chkPick">
+          Overlay Pick-a-Point (−1 SD, Mean, +1 SD)
+        </label>
+        <div class="ctrl-row">
+          <span class="lbl" id="scenarioLabel">Scenario:</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
+            <button type="button" class="demo-chip is-active" data-preset="classic" aria-pressed="true">1 J-N Cutoff (Classic)</button>
+            <button type="button" class="demo-chip" data-preset="crossover" aria-pressed="false">2 J-N Cutoffs (Crossover)</button>
+            <button type="button" class="demo-chip" data-preset="always" aria-pressed="false">Always Significant</button>
+            <button type="button" class="demo-chip" data-preset="ns" aria-pressed="false">Non-Significant Interaction</button>
+          </div>
+        </div>
+        <div class="coef-grid">
+          <div class="ctl">
+            <label for="sB1"><span>b1, slope of X at W = 0</span> <output id="oB1"></output></label>
+            <input type="range" id="sB1" min="-3" max="4" step="0.05" value="-1">
+            <div class="ends"><span>−3</span><span>+4</span></div>
+          </div>
+          <div class="ctl">
+            <label for="sB2"><span>b2, slope of W at X = 0</span> <output id="oB2"></output></label>
+            <input type="range" id="sB2" min="-2" max="3" step="0.05" value="1.2">
+            <div class="ends"><span>−2</span><span>+3</span></div>
+          </div>
+          <div class="ctl">
+            <label for="sB3"><span>b3, interaction X × W</span> <output id="oB3"></output></label>
+            <input type="range" id="sB3" min="-0.8" max="0.8" step="0.01" value="0.25">
+            <div class="ends"><span>−0.80</span><span>+0.80</span></div>
+          </div>
+          <div class="ctl">
+            <label for="sSD"><span>Noise (Error SD)</span> <output id="oSD"></output></label>
+            <input type="range" id="sSD" min="1.5" max="8" step="0.1" value="4.4">
+            <div class="ends"><span>1.5</span><span>8.0</span></div>
+          </div>
+        </div>
+      </section>
+
+      <main class="stage">
+        <section class="demo-card" data-teach="essential" aria-labelledby="surfTitle">
+          <h2 id="surfTitle">Fitted regression surface <span class="hint">Drag to rotate. The translucent plane is the current W.</span></h2>
+          <div class="plot-box">
+            <canvas id="threeCanvas" role="img" aria-label="Rotatable 3D regression surface of exam score on study hours and prior knowledge, with a vertical slice at the current W"></canvas>
+          </div>
+          <div class="axis-legend">
+            <span>X: hours of study</span>
+            <span>W: prior knowledge</span>
+            <span>Y: exam score</span>
+          </div>
+        </section>
+
+        <section class="demo-card" data-teach="essential" aria-labelledby="sliceTitle">
+          <h2 id="sliceTitle">Simple-slope slice at the current W</h2>
+          <svg class="plot" id="slicePlot" viewBox="0 0 560 340" role="img" aria-label="Simple slope of exam score on hours of study at the current prior knowledge"></svg>
+          <div class="readout" aria-live="polite">
+            <div><strong>Simple slope of X</strong><span id="rSlope"></span></div>
+            <div><strong>SE of the slope</strong><span id="rSE"></span></div>
+            <div><strong>95% CI</strong><span id="rCI"></span></div>
+            <div><strong>p-value</strong><span id="rP"></span></div>
+          </div>
+        </section>
+      </main>
+
+      <section class="demo-card" data-teach="essential" aria-labelledby="jnTitle">
+        <h2 id="jnTitle">Johnson-Neyman plot of the conditional slope</h2>
+        <svg class="plot" id="jnPlot" viewBox="0 0 1120 360" role="img" aria-label="Johnson-Neyman plot of the simple slope of X against W, with 95 percent confidence bands and regions of significance"></svg>
+        <div class="jn-legend">
+          <span><i class="swatch sig"></i>Region of significance, p &lt; .05</span>
+          <span><i class="swatch ns"></i>Region of non-significance</span>
+          <span><i class="swatch band"></i>95% confidence band</span>
+        </div>
+        <div class="eq" id="eqBox" aria-live="polite"></div>
+        <div class="readout" aria-live="polite">
+          <div><strong>Fitted b3</strong><span id="rB3"></span></div>
+          <div><strong>p for b3</strong><span id="rB3p"></span></div>
+          <div><strong>J-N cutoff(s)</strong><span id="rJN"></span></div>
+          <div><strong>t critical, df = 146</strong><span id="rTcrit"></span></div>
+        </div>
+      </section>
+
+      <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
+        <h2 id="teachTitle">Simple slopes, pick-a-point, and regions of significance</h2>
+        <p class="teach-note">In the product model, the simple slope of X at a chosen W is b1 + b3 W. Its standard error uses Var(b1), Var(b3), and Cov(b1, b3) from the OLS covariance matrix (Bauer &amp; Curran, 2005; Preacher, Curran, &amp; Bauer, 2006). Pick-a-point tests that slope at a few values of W, often the mean and ±1 SD. Those values are convenient and arbitrary. The Johnson-Neyman technique instead solves for the W values at which the 95% interval for the slope crosses zero, so the regions of significance are read from the moderator rather than from three chosen points. A 95% interval here uses the t critical value for residual df = N − 4. The people on this page are a teaching sample, not a classroom study.</p>
+      </section>
+
+      <section class="demo-card refs" data-teach="detail" aria-label="References">
+        <h2>References</h2>
+        <ul class="ref-list">
+          <li>Bauer, D. J., &amp; Curran, P. J. (2005). Probing interactions in fixed and multilevel regression: Inferential and graphical techniques. <em>Multivariate Behavioral Research, 40</em>(3), 373–400. <a href="https://doi.org/10.1207/s15327906mbr4003_5">https://doi.org/10.1207/s15327906mbr4003_5</a></li>
+          <li>Preacher, K. J., Curran, P. J., &amp; Bauer, D. J. (2006). Computational tools for probing interactions in multiple linear regression, multilevel modeling, and latent curve analysis. <em>Journal of Educational and Behavioral Statistics, 31</em>(4), 437–448. <a href="https://doi.org/10.3102/10769986031004437">https://doi.org/10.3102/10769986031004437</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+  <script>
+(function () {
+"use strict";
+
+/* Y = b0 + b1 X + b2 W + b3 (X W) + e.
+   X, W, and unit errors are drawn once from a fixed seed.
+   Changing b1, b2, b3, or Noise rebuilds Y from that same seed and refits OLS.
+   Simple slope at W: b1 + b3 W.
+   SE(W) = sqrt(Var(b1) + 2 W Cov(b1, b3) + W^2 Var(b3)).
+   Johnson-Neyman roots solve slope(W)^2 = tcrit^2 SE(W)^2. */
+
+function mulberry32(seed){return function(){let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const MINUS="\u2212";
+function viz(token){ return window.statsViz ? statsViz.color(token) : "#000000"; }
+
+const N=150;
+const DF=N-4;
+const people=[];
+{
+  const r=mulberry32(20261219);
+  for(let i=0;i<N;i++){
+    people.push({
+      x: clamp(5+gauss(r)*2.15, 0.2, 9.8),
+      w: clamp(5+gauss(r)*2.15, 0.2, 9.8),
+      e: gauss(r)
+    });
+  }
+}
+
+function mean(arr){return arr.reduce((s,v)=>s+v,0)/arr.length;}
+function sd(arr){const m=mean(arr);return Math.sqrt(arr.reduce((s,v)=>s+(v-m)*(v-m),0)/(arr.length-1));}
+const W_MEAN=mean(people.map(p=>p.w));
+const W_SD=sd(people.map(p=>p.w));
+const W_MIN=Math.min.apply(null, people.map(p=>p.w));
+const W_MAX=Math.max.apply(null, people.map(p=>p.w));
+const X_MIN=Math.min.apply(null, people.map(p=>p.x));
+const X_MAX=Math.max.apply(null, people.map(p=>p.x));
+const PICKS=[
+  {key:"m1", label:"−1 SD", w: W_MEAN-W_SD},
+  {key:"mean", label:"Mean", w: W_MEAN},
+  {key:"p1", label:"+1 SD", w: W_MEAN+W_SD}
+];
+
+const PRESETS={
+  classic:{b0:42, b1:-1.00, b2:1.20, b3:0.25, sd:4.4},
+  crossover:{b0:38, b1:2.10, b2:0.90, b3:-0.38, sd:3.6},
+  always:{b0:42, b1:3.10, b2:0.80, b3:0.12, sd:3.4},
+  ns:{b0:41, b1:1.60, b2:1.10, b3:0.02, sd:6.2}
+};
+
+const state={
+  preset:"classic",
+  b0:42, b1:-1, b2:1.2, b3:0.25, sd:4.4,
+  w: W_MEAN,
+  pick:false,
+  playing:false,
+  dir:1
+};
+
+const $=id=>document.getElementById(id);
+const reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function matInv(A){
+  const n=A.length;
+  const M=A.map((row,i)=>row.concat(Array.from({length:n},(_,j)=>i===j?1:0)));
+  for(let col=0;col<n;col++){
+    let piv=col;
+    for(let r=col+1;r<n;r++) if(Math.abs(M[r][col])>Math.abs(M[piv][col])) piv=r;
+    if(Math.abs(M[piv][col])<1e-12) throw new Error("singular");
+    if(piv!==col){ const tmp=M[col]; M[col]=M[piv]; M[piv]=tmp; }
+    const div=M[col][col];
+    for(let j=0;j<2*n;j++) M[col][j]/=div;
+    for(let r=0;r<n;r++){
+      if(r===col) continue;
+      const f=M[r][col];
+      for(let j=0;j<2*n;j++) M[r][j]-=f*M[col][j];
+    }
+  }
+  return M.map(row=>row.slice(n));
+}
+
+function logGamma(z){
+  const cof=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+  let x=z, y=z, tmp=x+5.5;
+  tmp -= (x+0.5)*Math.log(tmp);
+  let ser=1.000000000190015;
+  for(let j=0;j<6;j++) ser += cof[j]/++y;
+  return -tmp+Math.log(2.5066282746310005*ser/x);
+}
+function betacf(a,b,x){
+  const MAXIT=200, EPS=3e-12, FPMIN=1e-30;
+  const qab=a+b, qap=a+1, qam=a-1;
+  let c=1, d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN) d=FPMIN;
+  d=1/d;
+  let h=d;
+  for(let m=1;m<=MAXIT;m++){
+    const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d;
+    const del=d*c; h*=del;
+    if(Math.abs(del-1)<EPS) break;
+  }
+  return h;
+}
+function ibeta(a,b,x){
+  if(x<=0) return 0;
+  if(x>=1) return 1;
+  const bt=Math.exp(logGamma(a+b)-logGamma(a)-logGamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  if(x<(a+1)/(a+b+2)) return bt*betacf(a,b,x)/a;
+  return 1-bt*betacf(b,a,1-x)/b;
+}
+function studentP(t, df){
+  const x=df/(df+t*t);
+  return ibeta(df/2, 0.5, x);
+}
+function tCrit(df, alpha){
+  let lo=0, hi=20;
+  for(let i=0;i<80;i++){
+    const mid=0.5*(lo+hi);
+    if(studentP(mid, df)>alpha) lo=mid; else hi=mid;
+  }
+  return 0.5*(lo+hi);
+}
+const TCRIT=tCrit(DF, 0.05);
+
+function ols(X,y){
+  const n=X.length, p=X[0].length;
+  const XtX=Array.from({length:p},()=>Array(p).fill(0));
+  const Xty=Array(p).fill(0);
+  for(let i=0;i<n;i++){
+    for(let a=0;a<p;a++){
+      Xty[a]+=X[i][a]*y[i];
+      for(let b=0;b<p;b++) XtX[a][b]+=X[i][a]*X[i][b];
+    }
+  }
+  const inv=matInv(XtX);
+  const beta=inv.map(row=>row.reduce((s,v,j)=>s+v*Xty[j],0));
+  let sse=0;
+  const fitted=X.map(row=>row.reduce((s,v,j)=>s+v*beta[j],0));
+  for(let i=0;i<n;i++){
+    const e=y[i]-fitted[i];
+    sse+=e*e;
+  }
+  const df=n-p;
+  const mse=sse/df;
+  const cov=inv.map(row=>row.map(v=>v*mse));
+  const se=beta.map((_,j)=>Math.sqrt(Math.max(cov[j][j],0)));
+  const t=beta.map((b,j)=>b/se[j]);
+  const pvals=t.map(tv=>studentP(tv, df));
+  return {beta, cov, se, t, p:pvals, sse, df, mse, fitted};
+}
+
+function currentY(){
+  return people.map(d=>state.b0 + state.b1*d.x + state.b2*d.w + state.b3*d.x*d.w + state.sd*d.e);
+}
+
+function fitModel(){
+  const y=currentY();
+  const X=people.map(p=>[1, p.x, p.w, p.x*p.w]);
+  const fit=ols(X,y);
+  fit.y=y;
+  return fit;
+}
+
+function slopeAt(fit, w){
+  const b1=fit.beta[1], b3=fit.beta[3];
+  const slope=b1 + b3*w;
+  const varr=fit.cov[1][1] + 2*w*fit.cov[1][3] + w*w*fit.cov[3][3];
+  const se=Math.sqrt(Math.max(varr,0));
+  const t=se>0 ? slope/se : (slope===0?0:Infinity);
+  const p=studentP(t, fit.df);
+  const lo=slope - TCRIT*se;
+  const hi=slope + TCRIT*se;
+  return {slope, se, t, p, lo, hi, sig: !(lo<=0 && hi>=0)};
+}
+
+function jnRoots(fit){
+  const b1=fit.beta[1], b3=fit.beta[3];
+  const v1=fit.cov[1][1], v3=fit.cov[3][3], c13=fit.cov[1][3];
+  const t2=TCRIT*TCRIT;
+  const A=b3*b3 - t2*v3;
+  const B=2*b1*b3 - 2*t2*c13;
+  const C=b1*b1 - t2*v1;
+  const disc=B*B - 4*A*C;
+  const roots=[];
+  if(Math.abs(A)<1e-14){
+    if(Math.abs(B)>1e-14) roots.push(-C/B);
+  }else if(disc>=0){
+    const s=Math.sqrt(disc);
+    roots.push((-B - s)/(2*A));
+    roots.push((-B + s)/(2*A));
+  }
+  roots.sort((a,b)=>a-b);
+  return {A, B, C, disc, roots};
+}
+
+function fmt(v,d){
+  if(!isFinite(v)) return "—";
+  if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0;
+  const s=Math.abs(v).toFixed(d);
+  return (v<0?MINUS:"")+s;
+}
+function signedTerm(v,d,suffix){
+  if(!isFinite(v)) return " + —";
+  if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0;
+  const sign=v<0 ? " − " : " + ";
+  return sign+Math.abs(v).toFixed(d)+(suffix ? " "+suffix : "");
+}
+function fmtP(p){
+  if(p<0.001) return "< .001";
+  return p.toFixed(3).replace(/^0/, "");
+}
+
+function hexToRgb(hex){
+  const h=hex.replace("#","");
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+
+/* ---------- 3D surface ---------- */
+THREE.ColorManagement.enabled = false;
+const canvas3d=$("threeCanvas");
+const renderer=new THREE.WebGLRenderer({canvas:canvas3d, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xffffff);
+const camera=new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+camera.position.set(11.2, 7.4, 11.6);
+const controls=new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(4.0, 2.8, 4.0);
+controls.enableDamping=true;
+controls.dampingFactor=0.08;
+controls.maxPolarAngle=Math.PI/2 + 0.08;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.85*Math.PI));
+const key=new THREE.DirectionalLight(0xffffff, 0.7);
+key.position.set(10, 16, 12);
+scene.add(key);
+
+const dyn=new THREE.Group();
+scene.add(dyn);
+const axes=new THREE.Group();
+scene.add(axes);
+
+function addAxis(from, to, color){
+  const geo=new THREE.BufferGeometry().setFromPoints([from, to]);
+  axes.add(new THREE.Line(geo, new THREE.LineBasicMaterial({color:color})));
+}
+addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(8.4,0,0), 0x2563eb);
+addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,8.4), 0x0f766e);
+addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,6.4,0), 0x000000);
+
+let yLo=0, yHi=100;
+function mapX(x){ return x*0.8; }
+function mapW(w){ return w*0.8; }
+function mapY(y){ return 6.2 * (y - yLo) / Math.max(yHi-yLo, 1e-6); }
+
+function clearGroup(g){
+  while(g.children.length){
+    const obj=g.children.pop();
+    if(obj.geometry) obj.geometry.dispose();
+    if(obj.material){
+      if(Array.isArray(obj.material)) obj.material.forEach(m=>m.dispose());
+      else obj.material.dispose();
+    }
+  }
+}
+
+function rebuild3d(fit){
+  clearGroup(dyn);
+  const yMin=Math.min.apply(null, fit.y.concat(fit.fitted));
+  const yMax=Math.max.apply(null, fit.y.concat(fit.fitted));
+  const pad=Math.max(2.5, 0.08*(yMax-yMin));
+  yLo=yMin-pad;
+  yHi=yMax+pad;
+
+  const nx=28, nw=28;
+  const pos=[], idx=[];
+  for(let i=0;i<=nx;i++){
+    const x=10*i/nx;
+    for(let j=0;j<=nw;j++){
+      const w=10*j/nw;
+      const y=fit.beta[0] + fit.beta[1]*x + fit.beta[2]*w + fit.beta[3]*x*w;
+      pos.push(mapX(x), mapY(y), mapW(w));
+    }
+  }
+  for(let i=0;i<nx;i++){
+    for(let j=0;j<nw;j++){
+      const a=i*(nw+1)+j;
+      const b=a+(nw+1);
+      idx.push(a,b,a+1, b,b+1,a+1);
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const surf=new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    color: new THREE.Color(viz("--viz-explained")),
+    transparent:true, opacity:0.82, side:THREE.DoubleSide, roughness:0.48, metalness:0.02
+  }));
+  dyn.add(surf);
+
+  const ptGeo=new THREE.SphereGeometry(0.09, 10, 8);
+  const ptMat=new THREE.MeshStandardMaterial({color:new THREE.Color(viz("--viz-sample")), roughness:0.4});
+  people.forEach((p,i)=>{
+    const m=new THREE.Mesh(ptGeo, ptMat);
+    m.position.set(mapX(p.x), mapY(fit.y[i]), mapW(p.w));
+    dyn.add(m);
+  });
+  updateSlicePlane(fit);
+}
+
+function updateSlicePlane(fit){
+  const old=dyn.getObjectByName("slicePlane");
+  if(old){
+    dyn.remove(old);
+    if(old.geometry) old.geometry.dispose();
+    if(old.material) old.material.dispose();
+  }
+  const y0=mapY(yLo), y1=mapY(yHi);
+  const h=Math.max(y1-y0, 0.4);
+  const geo=new THREE.PlaneGeometry(8.2, h);
+  const mat=new THREE.MeshBasicMaterial({
+    color: new THREE.Color(viz("--viz-highlight")),
+    transparent:true, opacity:0.34, side:THREE.DoubleSide, depthWrite:false
+  });
+  const plane=new THREE.Mesh(geo, mat);
+  plane.name="slicePlane";
+  plane.rotation.y=Math.PI/2;
+  plane.position.set(4.1, (y0+y1)/2, mapW(state.w));
+  dyn.add(plane);
+
+  const linePts=[];
+  for(let i=0;i<=40;i++){
+    const x=10*i/40;
+    const y=fit.beta[0] + fit.beta[1]*x + fit.beta[2]*state.w + fit.beta[3]*x*state.w;
+    linePts.push(new THREE.Vector3(mapX(x), mapY(y), mapW(state.w)));
+  }
+  const oldLine=dyn.getObjectByName("sliceLine");
+  if(oldLine){
+    dyn.remove(oldLine);
+    if(oldLine.geometry) oldLine.geometry.dispose();
+    if(oldLine.material) oldLine.material.dispose();
+  }
+  const line=new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(linePts),
+    new THREE.LineBasicMaterial({color:0x000000})
+  );
+  line.name="sliceLine";
+  dyn.add(line);
+}
+
+function resize3d(){
+  const box=canvas3d.parentElement;
+  const w=Math.max(box.clientWidth, 240);
+  const h=Math.max(box.clientHeight, 280);
+  renderer.setSize(w, h, false);
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+}
+
+function tick3d(){
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick3d);
+}
+
+/* ---------- 2D plots ---------- */
+function drawSlice(fit){
+  const svg=d3.select("#slicePlot");
+  svg.selectAll("*").remove();
+  const W=560, H=340;
+  const m={t:18, r:16, b:46, l:54};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
+  const x=d3.scaleLinear().domain([0,10]).range([0,iw]);
+  const yVals=fit.y.slice();
+  for(let i=0;i<=20;i++){
+    const xv=10*i/20;
+    yVals.push(fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*state.w + fit.beta[3]*xv*state.w);
+  }
+  const y=d3.scaleLinear().domain([d3.min(yVals)-3, d3.max(yVals)+3]).nice().range([ih,0]);
+  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(6));
+  g.append("g").call(d3.axisLeft(y).ticks(6));
+  g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill","#000").text("Hours of study (X)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -40).attr("text-anchor","middle").attr("fill","#000").text("Exam score (Y)");
+
+  g.selectAll("circle.pt").data(people).enter().append("circle")
+    .attr("class","pt")
+    .attr("cx", d=>x(d.x))
+    .attr("cy", (d,i)=>y(fit.y[i]))
+    .attr("r", 3.1)
+    .attr("fill", viz("--viz-sample"))
+    .attr("opacity", d=> Math.abs(d.w-state.w)<0.55 ? 0.95 : 0.22);
+
+  const line=d3.line().x(d=>x(d.x)).y(d=>y(d.y));
+  const pts=[];
+  for(let i=0;i<=40;i++){
+    const xv=10*i/40;
+    pts.push({x:xv, y: fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*state.w + fit.beta[3]*xv*state.w});
+  }
+  g.append("path").datum(pts).attr("fill","none").attr("stroke", viz("--viz-explained")).attr("stroke-width", 2.6).attr("d", line);
+}
+
+function drawJN(fit){
+  const svg=d3.select("#jnPlot");
+  svg.selectAll("*").remove();
+  const W=1120, H=360;
+  const m={t:22, r:18, b:48, l:58};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
+  const w0=0.2, w1=9.8;
+  const xs=d3.scaleLinear().domain([w0,w1]).range([0,iw]);
+  const samples=[];
+  for(let i=0;i<=240;i++){
+    const w=w0 + (w1-w0)*i/240;
+    samples.push(Object.assign({w:w}, slopeAt(fit, w)));
+  }
+  const yMin=d3.min(samples, d=>d.lo);
+  const yMax=d3.max(samples, d=>d.hi);
+  const pad=Math.max(0.25, 0.12*(yMax-yMin));
+  const ys=d3.scaleLinear().domain([Math.min(yMin,0)-pad, Math.max(yMax,0)+pad]).nice().range([ih,0]);
+
+  // Shade contiguous significance runs from the CI test, so the fill matches
+  // where the 95% band excludes zero.
+  let runStart=0;
+  for(let i=1;i<=samples.length;i++){
+    if(i===samples.length || samples[i].sig!==samples[runStart].sig){
+      const a=samples[runStart], b=samples[i-1];
+      g.append("rect")
+        .attr("x", xs(a.w))
+        .attr("y", 0)
+        .attr("width", Math.max(xs(b.w)-xs(a.w), 0.5))
+        .attr("height", ih)
+        .attr("fill", samples[runStart].sig ? viz("--viz-group-b-mid") : viz("--viz-total-mid"));
+      runStart=i;
+    }
+  }
+
+  const area=d3.area().x(d=>xs(d.w)).y0(d=>ys(d.lo)).y1(d=>ys(d.hi));
+  g.append("path").datum(samples).attr("d", area).attr("fill", viz("--viz-group-a-mid"));
+  const line=d3.line().x(d=>xs(d.w)).y(d=>ys(d.slope));
+  g.append("path").datum(samples).attr("d", line).attr("fill","none").attr("stroke", viz("--viz-explained")).attr("stroke-width", 2.4);
+  g.append("line").attr("x1",0).attr("x2",iw).attr("y1", ys(0)).attr("y2", ys(0))
+    .attr("stroke","#000").attr("stroke-dasharray","5 4").attr("stroke-width", 1.4);
+
+  const roots=jnRoots(fit).roots.filter(r=>r>=w0-1e-9 && r<=w1+1e-9);
+  roots.forEach(r=>{
+    g.append("line").attr("x1", xs(r)).attr("x2", xs(r)).attr("y1", 0).attr("y2", ih)
+      .attr("stroke", viz("--viz-group-b")).attr("stroke-width", 1.8);
+    g.append("text").attr("x", xs(r)).attr("y", 12).attr("text-anchor","middle")
+      .attr("fill", viz("--viz-group-b")).attr("font-size", 12).attr("font-weight", "bold")
+      .text("W = "+fmt(r,2));
+  });
+
+  g.append("line").attr("class","crosshair")
+    .attr("x1", xs(state.w)).attr("x2", xs(state.w)).attr("y1", 0).attr("y2", ih)
+    .attr("stroke", viz("--viz-mean")).attr("stroke-width", 2);
+
+  if(state.pick){
+    PICKS.forEach(p=>{
+      const s=slopeAt(fit, p.w);
+      g.append("line").attr("class","pick-pin")
+        .attr("x1", xs(p.w)).attr("x2", xs(p.w)).attr("y1", ys(s.slope)-16).attr("y2", ys(s.slope)+16)
+        .attr("stroke", viz("--viz-group-c")).attr("stroke-width", 2.2);
+      g.append("circle").attr("class","pick-pin")
+        .attr("cx", xs(p.w)).attr("cy", ys(s.slope)).attr("r", 5.5)
+        .attr("fill", viz("--viz-group-c")).attr("stroke", "#000");
+      g.append("text").attr("class","pick-pin")
+        .attr("x", xs(p.w)).attr("y", ys(s.slope)-12).attr("text-anchor","middle")
+        .attr("fill", "#000").attr("font-size", 12).attr("font-weight","bold")
+        .text(p.label);
+    });
+  }
+
+  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(xs).ticks(8));
+  g.append("g").call(d3.axisLeft(ys).ticks(6));
+  g.append("text").attr("x", iw/2).attr("y", ih+40).attr("text-anchor","middle").attr("fill","#000").text("Prior knowledge (W)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -44).attr("text-anchor","middle").attr("fill","#000").text("Simple slope of X");
+}
+
+function updateReadouts(fit){
+  const s=slopeAt(fit, state.w);
+  $("oW").textContent=fmt(state.w,2);
+  $("oB1").textContent=fmt(state.b1,2);
+  $("oB2").textContent=fmt(state.b2,2);
+  $("oB3").textContent=fmt(state.b3,2);
+  $("oSD").textContent=fmt(state.sd,1);
+  $("rSlope").textContent=fmt(s.slope,3);
+  $("rSE").textContent=fmt(s.se,3);
+  $("rCI").textContent="["+fmt(s.lo,3)+", "+fmt(s.hi,3)+"]";
+  $("rP").textContent=fmtP(s.p);
+  $("rB3").textContent=fmt(fit.beta[3],3)+"  (SE "+fmt(fit.se[3],3)+")";
+  $("rB3p").textContent=fmtP(fit.p[3]);
+  const roots=jnRoots(fit).roots.filter(r=>r>=0.2 && r<=9.8);
+  $("rJN").textContent=roots.length ? roots.map(r=>fmt(r,2)).join(", ") : "none in 0.2–9.8";
+  $("rTcrit").textContent=fmt(TCRIT,3);
+  $("eqBox").textContent=
+    "Ŷ = "+fmt(fit.beta[0],2)+signedTerm(fit.beta[1],2,"X")+signedTerm(fit.beta[2],2,"W")+signedTerm(fit.beta[3],2,"(X × W)")
+    +"    ·    slope(W) = "+fmt(fit.beta[1],3)+signedTerm(fit.beta[3],3,"W")
+    +"    ·    N = 150, df = 146";
+}
+
+let fit=fitModel();
+
+function syncSliderOutputs(){
+  $("sW").value=String(state.w);
+  $("sB1").value=String(state.b1);
+  $("sB2").value=String(state.b2);
+  $("sB3").value=String(state.b3);
+  $("sSD").value=String(state.sd);
+}
+
+function setPresetActive(name){
+  document.querySelectorAll("#scenarioGroup .demo-chip").forEach(btn=>{
+    const on=btn.getAttribute("data-preset")===name;
+    btn.classList.toggle("is-active", on);
+    btn.setAttribute("aria-pressed", on?"true":"false");
+  });
+}
+
+function redraw(full){
+  if(full){
+    fit=fitModel();
+    rebuild3d(fit);
+  }else{
+    updateSlicePlane(fit);
+  }
+  drawSlice(fit);
+  drawJN(fit);
+  updateReadouts(fit);
+}
+
+function applyPreset(name){
+  const p=PRESETS[name];
+  state.preset=name;
+  state.b0=p.b0; state.b1=p.b1; state.b2=p.b2; state.b3=p.b3; state.sd=p.sd;
+  setPresetActive(name);
+  syncSliderOutputs();
+  redraw(true);
+}
+
+$("sW").min=String(W_MIN);
+$("sW").max=String(W_MAX);
+state.w=clamp(state.w, W_MIN, W_MAX);
+syncSliderOutputs();
+
+$("sW").addEventListener("input", ()=>{
+  state.w=parseFloat($("sW").value);
+  redraw(false);
+});
+["sB1","sB2","sB3","sSD"].forEach(id=>{
+  $(id).addEventListener("input", ()=>{
+    state.b1=parseFloat($("sB1").value);
+    state.b2=parseFloat($("sB2").value);
+    state.b3=parseFloat($("sB3").value);
+    state.sd=parseFloat($("sSD").value);
+    state.preset=null;
+    setPresetActive(null);
+    redraw(true);
+  });
+});
+$("chkPick").addEventListener("change", ()=>{
+  state.pick=$("chkPick").checked;
+  drawJN(fit);
+});
+document.querySelectorAll("#scenarioGroup .demo-chip").forEach(btn=>{
+  btn.addEventListener("click", ()=>applyPreset(btn.getAttribute("data-preset")));
+});
+
+let playRAF=0, lastTs=0;
+function stopPlay(){
+  state.playing=false;
+  $("btnPlay").textContent="Play";
+  if(playRAF) cancelAnimationFrame(playRAF);
+  playRAF=0;
+}
+function playStep(ts){
+  if(!state.playing) return;
+  if(!lastTs) lastTs=ts;
+  const dt=Math.min(0.05, (ts-lastTs)/1000);
+  lastTs=ts;
+  const speed=(W_MAX-W_MIN)/8;
+  state.w += state.dir * speed * dt;
+  if(state.w>=W_MAX){ state.w=W_MAX; state.dir=-1; }
+  if(state.w<=W_MIN){ state.w=W_MIN; state.dir=1; }
+  $("sW").value=String(state.w);
+  redraw(false);
+  playRAF=requestAnimationFrame(playStep);
+}
+$("btnPlay").addEventListener("click", ()=>{
+  if(state.playing){ stopPlay(); return; }
+  state.playing=true;
+  lastTs=0;
+  $("btnPlay").textContent="Pause";
+  playRAF=requestAnimationFrame(playStep);
+});
+
+window.addEventListener("resize", ()=>{
+  resize3d();
+});
+
+window.JNDemo={
+  state, people, PRESETS, TCRIT, DF, W_MEAN, W_SD, W_MIN, W_MAX, PICKS,
+  fitModel, slopeAt, jnRoots, getFit:()=>fit,
+  setW(w){ state.w=clamp(w, W_MIN, W_MAX); $("sW").value=String(state.w); redraw(false); },
+  applyPreset,
+  setPick(on){ state.pick=!!on; $("chkPick").checked=!!on; drawJN(fit); },
+  play(){ if(!state.playing) $("btnPlay").click(); },
+  pause(){ if(state.playing) $("btnPlay").click(); }
+};
+
+resize3d();
+redraw(true);
+tick3d();
+})();
+  </script>
+</body>
+</html>

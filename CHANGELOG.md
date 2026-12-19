@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) is in the catalog under Correlation and regression, after Moderation and Mean-Centering and before Variance Explained. A teaching sample of 150 students fits exam score from hours of study, prior knowledge, and their product. A rotatable 3D surface, a simple-slope slice at the current W, and a Johnson-Neyman plot stay locked together. The page heading is Moderation: Simple Slopes and Johnson-Neyman. The citation version is unchanged.
+
 - Moderation and Mean-Centering (`statistics/moderation_mean_centering.html`) is in the catalog under Correlation and regression, after Moderation vs Mediation and before Variance Explained. A teaching sample of 120 students fits exam score from hours of study, prior motivation, and their product. Simple slopes, live OLS, and a centering offset show that b1 is the slope of hours only at the current zero of motivation, while the interaction coefficient, its standard error, its p-value, and R² stay put. The page heading is Moderation and Mean-Centering. The citation version is unchanged.
 
 - Moderation vs Mediation (`statistics/moderation_vs_mediation.html`) is in the catalog under Correlation and regression, after Multiple Regression and ANOVA Equivalence and before Variance Explained. One therapy example asks two questions: social support as a moderator of the therapy–anxiety link, and coping skills as a mediator of that link. The page heading is Moderation vs Mediation. The citation version is unchanged.

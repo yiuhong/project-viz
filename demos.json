@@ -614,6 +614,15 @@
               ]
             },
             {
+              "href": "statistics/moderation_johnson_neyman.html",
+              "title": "Moderation: Simple Slopes and Johnson-Neyman",
+              "description": "A continuous-by-continuous moderation model drawn as a 3D regression surface. A slice at W shows the simple slope of X, and the Johnson-Neyman plot marks where that slope is significant.",
+              "keywords": "moderation interaction simple slopes Johnson-Neyman pick-a-point regions of significance confidence bands continuous moderator OLS",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/variance_explained.html",
               "title": "Variance Explained",
               "description": "How much of the variation is explained.",
