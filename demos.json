@@ -596,6 +596,15 @@
               ]
             },
             {
+              "href": "statistics/moderation_vs_mediation.html",
+              "title": "Moderation vs Mediation",
+              "description": "One therapy example, two questions: social support as a moderator of the therapy–anxiety link, and coping skills as a mediator of that link.",
+              "keywords": "moderation mediation moderator mediator interaction simple slopes indirect effect direct effect therapy anxiety social support coping Baron Kenny",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
               "href": "statistics/variance_explained.html",
               "title": "Variance Explained",
               "description": "How much of the variation is explained.",
