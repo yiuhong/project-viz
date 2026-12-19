@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Moderation vs Mediation stacks each slider value under its label and gives each slider a full-width row, so the label and the coefficient stay readable. The mediation diagram no longer stretches into empty space above the coping-skills box. The how-to line follows the current mode. The citation version is unchanged.
+
 - Tasting Soup places the sampling distribution beside the sampling controls, under the latest spoonful, and places the distribution of the test statistic z across the full width under that block. The citation version is unchanged.
 
 - The Boxplot and Histogram home plate drags the five handles (Max, Median, Q1, Min, then Q3) and redraws the histogram as they move, then drags them back and repeats. Each move eases for 1.1 seconds and holds for 0.22 seconds. Target Analogy of Confidence Intervals repeats its five one-shot touches while that slide is showing. Showing either slide again starts its sequence over. Reduced motion still holds one settled frame and does not loop. Variance Explained, Covariance and Correlation, and Central Limit Theorem (CLT) are unchanged. The citation version is unchanged.

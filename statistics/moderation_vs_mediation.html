@@ -116,7 +116,7 @@
       height: auto;
       display: block;
       background: #ffffff;
-      flex: 1 1 auto;
+      flex: 0 0 auto;
     }
 
     .canvas-box {
@@ -148,9 +148,9 @@
     }
 
     .controls {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .ctl {
@@ -164,14 +164,15 @@
       font-weight: bold;
       font-size: 0.92rem;
       display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
     }
 
     .ctl output {
       font-variant-numeric: tabular-nums;
       font-weight: bold;
+      white-space: nowrap;
     }
 
     .ends {
@@ -299,10 +300,6 @@
         padding: 12px 10px 24px;
       }
 
-      .controls {
-        grid-template-columns: 1fr;
-      }
-
       .mode-bar .demo-chip {
         flex: 1 1 auto;
       }
@@ -329,13 +326,13 @@
           <button type="button" class="demo-chip" id="btnMed" aria-pressed="false">Mediation (How / Why?)</button>
         </div>
       </div>
-      <p class="howto" data-teach="essential">Switch the question, move the sliders, or choose a scenario. In moderation, Low, Medium, and High set the valve on the therapy-to-anxiety arrow.</p>
+      <p class="howto" id="howto" data-teach="essential">Switch the question, move the sliders, or choose a scenario. Low, Medium, and High set the valve on the therapy-to-anxiety arrow.</p>
 
       <main class="stage">
         <section class="demo-card" data-teach="essential" aria-labelledby="leftTitle">
           <h2 id="leftTitle"><span id="leftHeading">How social support changes the therapy → anxiety link</span></h2>
 
-          <svg class="diagram" id="svgMod" viewBox="0 0 640 468" role="img" aria-label="Moderation diagram: social support points to the arrow from therapy sessions to anxiety">
+          <svg class="diagram" id="svgMod" viewBox="0 0 640 468" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Moderation diagram: social support points to the arrow from therapy sessions to anxiety">
             <defs>
               <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
@@ -384,7 +381,7 @@
             </g>
           </svg>
 
-          <svg class="diagram" id="svgMed" viewBox="0 0 640 430" role="img" aria-label="Mediation diagram: therapy sessions affect anxiety directly and indirectly through coping skills" hidden>
+          <svg class="diagram" id="svgMed" viewBox="0 0 640 408" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Mediation diagram: therapy sessions affect anxiety directly and indirectly through coping skills" hidden>
             <defs>
               <marker id="mA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
               <marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker>
@@ -911,6 +908,9 @@ function render(){
   $("leftHeading").textContent = mod ? "How social support changes the therapy → anxiety link" : "How therapy reaches anxiety, through coping skills";
   $("rightHeading").textContent = mod ? "Anxiety across therapy sessions, by social support" : "Total vs. direct effect of therapy on anxiety";
   $("rightHint").textContent = mod ? "Thick line = current support level" : "";
+  $("howto").textContent = mod
+    ? "Switch the question, move the sliders, or choose a scenario. Low, Medium, and High set the valve on the therapy-to-anxiety arrow."
+    : "Switch the question, move the sliders, or choose a scenario. The dots follow the direct path and the path through coping skills.";
   if(mod){ updateModDiagram(); $("takeawayText").textContent=modTakeaway(); }
   else { updateMedDiagram(); updateBar(); $("takeawayText").textContent=medTakeaway(); }
   drawPlot();
