@@ -105,7 +105,7 @@
 
       <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
         <p class="stage-note" id="note-0" data-teach="detail">Fechner’s method of right and wrong cases (the method of constant stimuli) compares a standard weight $P$ with $P+D$. In his weight experiments the smallest standard was $300\,\mathrm{g}$. Each comparison ends as Heavier or Lighter. The page counts the Lighter and Heavier judgments and calculates the proportion of Heavier judgments, $p=r/n$. That proportion stays between $0$ and $1$, and it does not rise in a straight line with $D$.</p>
-        <p class="stage-note" id="note-1" data-teach="detail" hidden>The judgment varies from trial to trial. That variation can be explained by assuming a Gaussian error. Fechner treated the felt difference as $D+\varepsilon$, with $\varepsilon$ following Gauss’s law of error. He wrote the density with precision $h$, $f(\varepsilon)=(h/\sqrt{\pi})e^{-h^{2}\varepsilon^{2}}$, so $h=1/(\sigma\sqrt{2})$. Spread $\sigma$ is the standard deviation of that Gaussian error: how variable the observer’s judgments are. $D$ is the physical added weight, which the experiment sets. $\sigma$ is not a weight that is set or observed directly; it is inferred from how the proportions change with $D$. The comparison weight is judged Heavier when $D+\varepsilon>0$. The shaded area to the right of $0$ is the model probability of Heavier.</p>
+        <p class="stage-note" id="note-1" data-teach="detail" hidden>The proportion $r/n$ is not itself the sensitivity measure. The judgment varies across trials, and Gauss’s law of error describes that variation. Fechner treated the felt difference as $D+\varepsilon$, with $\varepsilon$ following that law. He wrote the density with precision $h$, $f(\varepsilon)=(h/\sqrt{\pi})e^{-h^{2}\varepsilon^{2}}$, so $h=1/(\sigma\sqrt{2})$. The bell is the model of the judgment error across repeated comparisons. It is not plotted from measured felt differences: each trial records only Heavier or Lighter. The probability of Heavier is the area under the bell on the Heavier side of $0$. Over many trials, $r/n$ estimates that area, which relates $r/n$ to $hD$. Spread $\sigma$ is the standard deviation of that Gaussian error: how variable the observer’s judgments are. $D$ is the physical added weight, which the experiment sets. $\sigma$ is not a weight that is set or observed directly; it is inferred from how the proportions change with $D$.</p>
         <p class="stage-note" id="note-2" data-teach="detail" hidden>The chance of Heavier is the Gaussian area above zero. Fechner’s integral form is $p(D)=\tfrac12+(1/\sqrt{\pi})\int_{0}^{hD}e^{-u^{2}}\,du$, which is the modern $\Phi(D/\sigma)$. As $D$ sweeps, the bell shifts and the psychometric S-curve is traced.</p>
         <p class="stage-note" id="note-3" data-teach="detail" hidden>The constant error $c$ is Fechner’s systematic time-order and place-order error: a bias from the order or position of the two lifts, distinct from the random trial-to-trial error. It can differ from one observer to another, but it is that systematic order bias. It shifts the curve to $p(D)=\Phi((D+c)/\sigma)=\Phi(c/\sigma+D/\sigma)$. The $50\%$ point of subjective equality then sits at $D=-c$, and identical weights need not give a $50\%$ Heavier rate.</p>
         <p class="stage-note" id="note-4" data-teach="detail" hidden>The inverse lookup is what lets the next step straighten the S-curve. Fechner’s Fundamentaltabelle turns an observed proportion of Heavier judgments, $r/n$, into $t=hD$, the difference on the scale of the error’s precision. In modern units that is $z=\Phi^{-1}(p)$, and $z=\sqrt{2}\,t$. The table on this page is computed from that relation. Chester Bliss later named a shifted form of the same inverse unit a probit, with $50\%$ set to $5$.</p>
@@ -126,6 +126,7 @@
         <figure class="demo-card" data-teach="essential">
           <h2 id="plotTitle">Two weights, then a binary judgment</h2>
           <p class="plot-caption" id="plotCaption" data-teach="essential">The observer judges whether the comparison weight is heavier or lighter than the standard.</p>
+          <p class="plot-caption" id="lawEmpty" data-teach="essential" hidden>Lift on the Weight lifting tab to record judgments at this D.</p>
           <canvas class="plot" id="plot" role="img" aria-label="Interactive stage for the current step"></canvas>
           <ul class="legend" id="legend"></ul>
         </figure>
@@ -183,7 +184,7 @@
 
   var HOWTO = [
     "Move the added weight D, then lift once or lift twenty times. Left and Right arrow keys change the step.",
-    "Move D and the spread σ, then add samples or start the stream. The live h is 1/(σ√2).",
+    "Move D and the spread σ. The bell is the model of the judgment error. The shaded area is the model probability, and r/n estimates it.",
     "Move D and σ, or play the sweep. The upper bell and the lower S-curve stay locked together.",
     "Move the constant error c and σ, or choose a scenario. The dashed curve is the unbiased comparison.",
     "Move the observed proportion p, or choose a percentage. The lookup ray reads z from the curve.",
@@ -199,7 +200,7 @@
   ];
   var TITLES = [
     "Two weights, then a binary judgment",
-    "Gaussian samples of the felt difference",
+    "Bell model of the felt difference",
     "Bell curve and psychometric S",
     "Constant error shifts the 50% point",
     "Inverse lookup from p to z",
@@ -216,9 +217,7 @@
     weightsOn: false,
     trials: [],
     lastJudgment: null,
-    samples: [],
     autoLift: false,
-    stream: false,
     sweep: false,
     sweepDir: 1,
     liftAnim: null,
@@ -418,11 +417,7 @@
         '<button type="button" class="demo-btn demo-btn-primary" id="reset1">Reset</button></div>';
     } else if (state.step === 1) {
       html = '<div class="ctrl-row">' + slider("D", "Added weight D", -25, 25, 1, state.D, " g") +
-        slider("sigma", "Spread σ", 6, 26, 0.5, state.sigma, " g") + "</div>" +
-        '<div class="btn-row">' +
-        '<button type="button" class="demo-btn" id="add50">Add 50 samples</button>' +
-        '<button type="button" class="demo-btn" id="stream">' + (state.stream ? "Pause stream" : "Start stream") + "</button>" +
-        '<button type="button" class="demo-btn demo-btn-primary" id="clear2">Clear</button></div>';
+        slider("sigma", "Spread σ", 6, 26, 0.5, state.sigma, " g") + "</div>";
     } else if (state.step === 2) {
       html = '<div class="ctrl-row">' + slider("D", "Added weight D", -32, 32, 1, state.D, " g") +
         slider("sigma", "Spread σ", 6, 26, 0.5, state.sigma, " g") + "</div>" +
@@ -462,10 +457,6 @@
       state[key] = isFloat ? parseFloat(el.value) : parseInt(el.value, 10);
       if (id === "morph") state.morph = parseInt(el.value, 10) / 100;
       if (id === "D" && state.step === 0) state.lastJudgment = null;
-      if ((id === "D" || id === "sigma") && state.step === 1) {
-        state.samples = [];
-        addSamples(80);
-      }
       if (id === "c" || id === "sigma") state.emp = [];
       if (id === "p") state.lookupT = 0;
       refreshLabels();
@@ -496,21 +487,6 @@
       state.lastJudgment = null;
       state.autoLift = false;
       state.liftAnim = null;
-      renderControls();
-      draw();
-    });
-    var add50 = $("add50");
-    if (add50) add50.addEventListener("click", function () { addSamples(50); add50.blur(); });
-    var stream = $("stream");
-    if (stream) stream.addEventListener("click", function () {
-      state.stream = !state.stream;
-      stream.textContent = state.stream ? "Pause stream" : "Start stream";
-      stream.blur();
-    });
-    var clear2 = $("clear2");
-    if (clear2) clear2.addEventListener("click", function () {
-      state.samples = [];
-      state.stream = false;
       renderControls();
       draw();
     });
@@ -591,12 +567,6 @@
     state.liftAnim = null;
     draw();
   }
-  function addSamples(n) {
-    for (var i = 0; i < n; i++) state.samples.push(state.D + state.sigma * randn());
-    if (state.samples.length > 800) state.samples.splice(0, state.samples.length - 800);
-    draw();
-  }
-
   function drawWeight(ctx, x, y, grams, fill, lifted) {
     var h = 28 + Math.max(0, grams - 280) * 0.18;
     var top = lifted ? y - 18 : y;
@@ -793,8 +763,8 @@
 
   function drawStep2(ctx, w, h) {
     var box = { l: 70, r: w - 16, t: 36, b: h - 44 };
-    drawGaussPanel(ctx, box, state.D, state.sigma, state.samples, true);
-    var range = feltRange(state.D, state.sigma, state.samples);
+    drawGaussPanel(ctx, box, state.D, state.sigma, null, true);
+    var range = feltRange(state.D, state.sigma, null);
     var zx = xMap(box, 0, range.x0, range.x1);
     var modelP = pHeavier(state.D, state.sigma, 0);
     ctx.fillStyle = "#000000";
@@ -810,22 +780,20 @@
       ctx.textAlign = "right";
       ctx.fillText(rightText, box.r, 16);
     }
-    var n = state.samples.length;
-    var right = state.samples.filter(function (v) { return v > 0; }).length;
     var lift = liftCounts(state.D);
-    var rows = [
-      ["Samples", String(n)],
-      ["Share above 0", n ? fmt(right / n, 3) : "—"],
-      ["Precision h", fmt(hOf(state.sigma), 4)],
-      ["Model p", fmt(pHeavier(state.D, state.sigma, 0), 3)]
-    ];
-    if (lift.n) rows.push(["Observed Heavier proportion from Weight lifting", fmt(lift.p, 3)]);
-    setReadouts(rows);
+    setReadouts([
+      ["Observed p = r/n", lift.n ? fmt(lift.p, 3) : "—"],
+      ["Model p", fmt(modelP, 3)],
+      ["Lighter count", lift.n ? String(lift.n - lift.r) : "—"],
+      ["Heavier count", lift.n ? String(lift.r) : "—"],
+      ["Trials n", lift.n ? String(lift.n) : "—"],
+      ["Precision h", fmt(hOf(state.sigma), 4)]
+    ]);
+    $("lawEmpty").hidden = state.step !== 1 || lift.n > 0;
     setLegend([
-      { color: viz("sample"), label: "Sample histogram" },
-      { color: viz("density"), label: "Gaussian density", line: true },
-      { color: viz("significant"), label: "Heavier, D+ε > 0" },
-      { color: viz("null"), label: "Lighter, D+ε < 0" }
+      { color: viz("density"), label: "Model bell of the felt difference", line: true },
+      { color: viz("significant"), label: "Heavier area, model p" },
+      { color: viz("null"), label: "Lighter area, model 1 − p" }
     ]);
   }
 
@@ -1128,11 +1096,9 @@
     n = clamp(n, 0, STEP_COUNT - 1);
     state.step = n;
     state.autoLift = false;
-    state.stream = false;
     state.sweep = false;
     state.liftAnim = null;
     state.morphAnim = 0;
-    if (n === 1 && !state.samples.length) addSamples(80);
     if (n === 5 && !state.emp.length) simulateEmp();
     var tabs = document.querySelectorAll(".demo-tab");
     tabs.forEach(function (tab, i) {
@@ -1148,6 +1114,7 @@
     typeset($("note-" + n));
     $("plotTitle").textContent = TITLES[n];
     $("plotCaption").hidden = n !== 0;
+    $("lawEmpty").hidden = n !== 1 || liftCounts(state.D).n > 0;
     $("sourcesPanel").hidden = n !== 0;
     $("stepCount").textContent = "Step " + (n + 1) + " of 6";
     $("btnPrev").disabled = n === 0;
@@ -1169,10 +1136,6 @@
       dirty = true;
     } else if (state.autoLift && state.step === 0) {
       startLift();
-      dirty = true;
-    }
-    if (state.stream && state.step === 1) {
-      addSamples(2);
       dirty = true;
     }
     if (state.sweep && state.step === 2) {
