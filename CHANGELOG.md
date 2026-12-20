@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The dark-lab sheets `assets/neuroscience-demo-theme.css`, `assets/neuroscience-viz-theme.css`, and `assets/neuroscience-viz-theme.js`. Copies of those three files are already in project-mod. No page in this repository loads them. The statistics theme is unchanged. The citation version is unchanged.
 
+### Changed
+
+- How Gustav Fechner Invented the Probit (`statistics/fechner_invented_probit.html`) shows the Weight lifting counts of Lighter and Heavier judgments and the calculated proportion p = r/n, instead of proportion blocks on the felt-difference axis. The citation version is unchanged.
+
 ### Added
 
 - How Gustav Fechner Invented the Probit (`statistics/fechner_invented_probit.html`) is in the catalog under Statistical power, after Probit Regression. Six steps take Fechner’s 1860 weight-lifting judgments through Gauss’s error curve, the psychometric S, constant error, the inverse lookup, and the unbent probit line. The page heading is How Gustav Fechner Invented the Probit. The citation version is unchanged.
