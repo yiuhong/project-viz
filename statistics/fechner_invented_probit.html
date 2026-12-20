@@ -45,6 +45,7 @@
     .plot-caption { margin: 0; font-size: 0.92rem; }
     canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: pan-y; }
     canvas.plot.tall { height: 460px; }
+    canvas.plot.lift { height: 540px; }
     .controls-bar { display: flex; flex-direction: column; gap: 10px; }
     .ctrl-row, .btn-row, .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
     .ctl { display: flex; flex-direction: column; gap: 2px; flex: 1 1 180px; min-width: 0; }
@@ -76,6 +77,7 @@
     [hidden] { display: none !important; }
     @media (max-width: 760px) {
       canvas.plot, canvas.plot.tall { height: 320px; }
+      canvas.plot.lift { height: 500px; }
       .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
@@ -104,8 +106,8 @@
       </div>
 
       <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
-        <p class="stage-note" id="note-0" data-teach="detail">Fechner’s method of right and wrong cases (the method of constant stimuli) compares a standard weight $P$ with $P+D$. In his weight experiments the smallest standard was $300\,\mathrm{g}$. Each comparison ends as Heavier or Lighter. The proportion of Heavier judgments, $p=r/n$, stays between $0$ and $1$, and it does not rise in a straight line with $D$.</p>
-        <p class="stage-note" id="note-1" data-teach="detail" hidden>The judgment varies from trial to trial. That variation can be explained by assuming a Gaussian error. Fechner treated the felt difference as $D+\varepsilon$, with $\varepsilon$ following Gauss’s law of error. He wrote the density with precision $h$, $f(\varepsilon)=(h/\sqrt{\pi})e^{-h^{2}\varepsilon^{2}}$, so $h=1/(\sigma\sqrt{2})$. Spread $\sigma$ is the standard deviation of that Gaussian error: how variable the observer’s judgments are. $D$ is the physical added weight, which the experiment sets. $\sigma$ is not a weight that is set or observed directly; it is inferred from how the proportions change with $D$. The comparison weight is judged Heavier when $D+\varepsilon>0$.</p>
+        <p class="stage-note" id="note-0" data-teach="detail">Fechner’s method of right and wrong cases (the method of constant stimuli) compares a standard weight $P$ with $P+D$. In his weight experiments the smallest standard was $300\,\mathrm{g}$. Each comparison ends as Heavier or Lighter. The proportion of Heavier judgments, $p=r/n$, stays between $0$ and $1$, and it does not rise in a straight line with $D$. Each lift records only whether the felt difference fell below $0$ or above $0$, and the two blocks are those observed proportions. The next tab draws the assumed density of the felt difference, and the area on each side of $0$ is the model’s probability of the same two outcomes.</p>
+        <p class="stage-note" id="note-1" data-teach="detail" hidden>The judgment varies from trial to trial. That variation can be explained by assuming a Gaussian error. Fechner treated the felt difference as $D+\varepsilon$, with $\varepsilon$ following Gauss’s law of error. He wrote the density with precision $h$, $f(\varepsilon)=(h/\sqrt{\pi})e^{-h^{2}\varepsilon^{2}}$, so $h=1/(\sigma\sqrt{2})$. Spread $\sigma$ is the standard deviation of that Gaussian error: how variable the observer’s judgments are. $D$ is the physical added weight, which the experiment sets. $\sigma$ is not a weight that is set or observed directly; it is inferred from how the proportions change with $D$. The comparison weight is judged Heavier when $D+\varepsilon>0$. The shaded area to the right of $0$ is the model probability of Heavier, the same outcome as the Heavier block on the Weight lifting tab.</p>
         <p class="stage-note" id="note-2" data-teach="detail" hidden>The chance of Heavier is the Gaussian area above zero. Fechner’s integral form is $p(D)=\tfrac12+(1/\sqrt{\pi})\int_{0}^{hD}e^{-u^{2}}\,du$, which is the modern $\Phi(D/\sigma)$. As $D$ sweeps, the bell shifts and the psychometric S-curve is traced.</p>
         <p class="stage-note" id="note-3" data-teach="detail" hidden>The constant error $c$ is Fechner’s systematic time-order and place-order error: a bias from the order or position of the two lifts, distinct from the random trial-to-trial error. It can differ from one observer to another, but it is that systematic order bias. It shifts the curve to $p(D)=\Phi((D+c)/\sigma)=\Phi(c/\sigma+D/\sigma)$. The $50\%$ point of subjective equality then sits at $D=-c$, and identical weights need not give a $50\%$ Heavier rate.</p>
         <p class="stage-note" id="note-4" data-teach="detail" hidden>The inverse lookup is what lets the next step straighten the S-curve. Fechner’s Fundamentaltabelle turns an observed proportion of Heavier judgments, $r/n$, into $t=hD$, the difference on the scale of the error’s precision. In modern units that is $z=\Phi^{-1}(p)$, and $z=\sqrt{2}\,t$. The table on this page is computed from that relation. Chester Bliss later named a shifted form of the same inverse unit a probit, with $50\%$ set to $5$.</p>
@@ -215,6 +217,7 @@
     morph: 0,
     weightsOn: false,
     trials: [],
+    lastJudgment: null,
     samples: [],
     autoLift: false,
     stream: false,
@@ -460,6 +463,7 @@
     el.addEventListener("input", function () {
       state[key] = isFloat ? parseFloat(el.value) : parseInt(el.value, 10);
       if (id === "morph") state.morph = parseInt(el.value, 10) / 100;
+      if (id === "D" && state.step === 0) state.lastJudgment = null;
       if ((id === "D" || id === "sigma") && state.step === 1) {
         state.samples = [];
         addSamples(80);
@@ -491,6 +495,7 @@
     var reset1 = $("reset1");
     if (reset1) reset1.addEventListener("click", function () {
       state.trials = [];
+      state.lastJudgment = null;
       state.autoLift = false;
       state.liftAnim = null;
       renderControls();
@@ -571,8 +576,17 @@
     state.liftAnim = { t: 0, judged: false, heavier: felt(state.D, state.sigma, 0) > 0 };
   }
   function commitLift(heavier) {
-    state.trials.push(heavier);
-    if (state.trials.length > 40) state.trials.shift();
+    state.trials.push({ D: state.D, heavier: heavier });
+    state.lastJudgment = heavier;
+  }
+  function liftsAtD(D) {
+    return state.trials.filter(function (trial) { return trial.D === D; });
+  }
+  function liftCounts(D) {
+    var lifts = liftsAtD(D);
+    var n = lifts.length;
+    var r = lifts.filter(function (trial) { return trial.heavier; }).length;
+    return { n: n, r: r, p: n ? r / n : 0 };
   }
   function runLifts(n) {
     for (var i = 0; i < n; i++) commitLift(felt(state.D, state.sigma, 0) > 0);
@@ -620,45 +634,106 @@
     ctx.fillText("Standard P = 300 g", w * 0.28, 36);
     ctx.fillText("Comparison P + D", w * 0.72, 36);
     var judgment = "Lift the two weights";
-    if (lift && phase >= 0.9) judgment = lift.heavier ? "Judgment: Heavier" : "Judgment: Lighter";
+    var judgedHeavier = null;
+    if (lift && phase >= 0.9) judgedHeavier = lift.heavier;
+    else if (!lift && state.lastJudgment !== null) judgedHeavier = state.lastJudgment;
+    if (judgedHeavier !== null) judgment = judgedHeavier ? "Judgment: Heavier" : "Judgment: Lighter";
     ctx.font = "bold 16px Arial, Helvetica, sans-serif";
-    ctx.fillStyle = lift && phase >= 0.9 ? (lift.heavier ? heavierCol : lighterCol) : "#000000";
-    ctx.fillText(judgment, w / 2, 168);
+    ctx.fillStyle = judgedHeavier === null ? "#000000" : (judgedHeavier ? heavierCol : lighterCol);
+    ctx.fillText(judgment, w / 2, 158);
 
-    var n = state.trials.length;
-    var r = state.trials.filter(Boolean).length;
-    var p = n ? r / n : 0;
-    var stripY = Math.min(196, h - 118);
-    ctx.fillStyle = "#000000";
-    ctx.font = "12px Arial, Helvetica, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("Recent judgments", 24, stripY);
-    var boxW = Math.max(6, Math.min(12, Math.floor((w - 52) / Math.max(state.trials.length, 1)) - 2));
-    var gap = boxW + 2;
-    state.trials.forEach(function (hv, i) {
-      ctx.fillStyle = hv ? heavierCol : lighterCol;
-      ctx.fillRect(24 + i * gap, stripY + 8, boxW, 18);
-      ctx.strokeStyle = "#000000";
-      ctx.strokeRect(24 + i * gap, stripY + 8, boxW, 18);
-    });
-    var barX = 24, barY = Math.min(248, h - 62), barW = w - 48, barH = 22;
-    ctx.strokeStyle = "#000000";
-    ctx.strokeRect(barX, barY, barW, barH);
-    ctx.fillStyle = heavierCol;
-    ctx.fillRect(barX, barY, barW * p, barH);
-    ctx.fillStyle = "#000000";
-    ctx.textAlign = "center";
-    ctx.fillText("Proportion Heavier  " + fmt(p * 100, 1) + "%", w / 2, Math.min(barY + 40, h - 8));
+    var counts = liftCounts(state.D);
+    var box = { l: 70, r: w - 16, t: 184, b: h - 44 };
+    drawJudgmentBlocks(ctx, box, counts);
     setReadouts([
-      ["Trials n", String(n)],
-      ["Heavier r", String(r)],
-      ["Proportion p", n ? fmt(p, 3) : "—"],
+      ["Trials n", String(counts.n)],
+      ["Heavier r", String(counts.r)],
+      ["Proportion p", counts.n ? fmt(counts.p, 3) : "—"],
       ["Added weight D", fmt(state.D, 0) + " g"]
     ]);
     setLegend([
-      { color: heavierCol, label: "Heavier" },
-      { color: lighterCol, label: "Lighter" }
+      { color: lighterCol, label: "Lighter, D+ε < 0" },
+      { color: heavierCol, label: "Heavier, D+ε > 0" }
     ]);
+  }
+
+  function drawSideLabel(ctx, text, left, right, y, side) {
+    var width = ctx.measureText(text).width;
+    if (right - left >= width + 12) {
+      ctx.textAlign = "center";
+      ctx.fillText(text, (left + right) / 2, y);
+      return;
+    }
+    ctx.textAlign = side === "left" ? "left" : "right";
+    ctx.fillText(text, side === "left" ? left + 4 : right - 4, y);
+  }
+
+  function feltRange(D, sigma, samples) {
+    var half = 4.2 * sigma;
+    var margin = Math.max(4, 0.35 * sigma);
+    var x0 = Math.min(D - half, 0) - margin;
+    var x1 = Math.max(D + half, 0) + margin;
+    if (samples && samples.length) {
+      samples.forEach(function (v) {
+        if (v < x0) x0 = v - margin;
+        if (v > x1) x1 = v + margin;
+      });
+    }
+    return { x0: x0, x1: x1 };
+  }
+
+  function drawJudgmentBlocks(ctx, box, counts) {
+    var range = feltRange(state.D, state.sigma, null);
+    var x0 = range.x0, x1 = range.x1;
+    axisBox(ctx, box, "Felt difference D + ε (g)", "Proportion of judgments");
+    drawTicksX(ctx, box, x0, x1, [Math.round(x0), Math.round((x0 + x1) / 2), Math.round(x1)]);
+    drawTicksY(ctx, box, 0, 1, [0, 0.5, 1], 1);
+    var zx = xMap(box, 0, x0, x1);
+    ctx.fillStyle = rgba("null", 0.22);
+    ctx.fillRect(box.l, box.t, zx - box.l, box.b - box.t);
+    ctx.fillStyle = rgba("significant", 0.22);
+    ctx.fillRect(zx, box.t, box.r - zx, box.b - box.t);
+    if (!counts.n) {
+      ctx.fillStyle = "#000000";
+      ctx.font = "13px Arial, Helvetica, sans-serif";
+      var leftW = zx - box.l;
+      var rightW = box.r - zx;
+      if (leftW >= rightW) {
+        ctx.textAlign = "center";
+        ctx.fillText("Lift to record judgments", (box.l + zx) / 2, box.t + 28);
+      } else {
+        ctx.textAlign = "center";
+        ctx.fillText("Lift to record judgments", (zx + box.r) / 2, box.t + 28);
+      }
+    } else {
+      var leftH = (counts.n - counts.r) / counts.n;
+      var rightH = counts.r / counts.n;
+      var yLeft = yMap(box, leftH, 0, 1);
+      var yRight = yMap(box, rightH, 0, 1);
+      ctx.fillStyle = rgba("null", 0.55);
+      ctx.fillRect(box.l, yLeft, Math.max(1, zx - box.l), box.b - yLeft);
+      ctx.strokeStyle = "#000000";
+      ctx.strokeRect(box.l, yLeft, Math.max(1, zx - box.l), box.b - yLeft);
+      ctx.fillStyle = rgba("significant", 0.55);
+      ctx.fillRect(zx, yRight, Math.max(1, box.r - zx), box.b - yRight);
+      ctx.strokeRect(zx, yRight, Math.max(1, box.r - zx), box.b - yRight);
+      ctx.fillStyle = "#000000";
+      ctx.font = "12px Arial, Helvetica, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Lighter " + (counts.n - counts.r), (box.l + zx) / 2, Math.max(box.t + 14, yLeft - 6));
+      ctx.fillText("Heavier " + counts.r, (zx + box.r) / 2, Math.max(box.t + 14, yRight - 6));
+    }
+    ctx.strokeStyle = "#000000";
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(zx, box.t);
+    ctx.lineTo(zx, box.b);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#000000";
+    ctx.font = "11px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("0", zx + 4, box.t + 12);
   }
 
   function histBins(samples, x0, x1, nbin) {
@@ -671,16 +746,8 @@
   }
 
   function drawGaussPanel(ctx, box, D, sigma, samples, shadeZero) {
-    var half = 4.2 * sigma;
-    var margin = Math.max(4, 0.35 * sigma);
-    var x0 = Math.min(D - half, 0) - margin;
-    var x1 = Math.max(D + half, 0) + margin;
-    if (samples && samples.length) {
-      samples.forEach(function (v) {
-        if (v < x0) x0 = v - margin;
-        if (v > x1) x1 = v + margin;
-      });
-    }
+    var range = feltRange(D, sigma, samples);
+    var x0 = range.x0, x1 = range.x1;
     var ymax = dens(0, sigma) * 1.25;
     if (samples && samples.length) {
       var bins = histBins(samples, x0, x1, 28);
@@ -742,16 +809,35 @@
   }
 
   function drawStep2(ctx, w, h) {
-    var box = { l: 70, r: w - 16, t: 16, b: h - 44 };
+    var box = { l: 70, r: w - 16, t: 36, b: h - 44 };
     drawGaussPanel(ctx, box, state.D, state.sigma, state.samples, true);
+    var range = feltRange(state.D, state.sigma, state.samples);
+    var zx = xMap(box, 0, range.x0, range.x1);
+    var modelP = pHeavier(state.D, state.sigma, 0);
+    ctx.fillStyle = "#000000";
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    var leftText = "Lighter 1 − p = " + fmt(1 - modelP, 3);
+    var rightText = "Heavier p = " + fmt(modelP, 3);
+    if (zx - box.l >= ctx.measureText(leftText).width + 12 && box.r - zx >= ctx.measureText(rightText).width + 12) {
+      drawSideLabel(ctx, leftText, box.l, zx, box.t + 28, "left");
+      drawSideLabel(ctx, rightText, zx, box.r, box.t + 28, "right");
+    } else {
+      ctx.textAlign = "left";
+      ctx.fillText(leftText, box.l, 16);
+      ctx.textAlign = "right";
+      ctx.fillText(rightText, box.r, 16);
+    }
     var n = state.samples.length;
     var right = state.samples.filter(function (v) { return v > 0; }).length;
-    setReadouts([
+    var lift = liftCounts(state.D);
+    var rows = [
       ["Samples", String(n)],
       ["Share above 0", n ? fmt(right / n, 3) : "—"],
       ["Precision h", fmt(hOf(state.sigma), 4)],
       ["Model p", fmt(pHeavier(state.D, state.sigma, 0), 3)]
-    ]);
+    ];
+    if (lift.n) rows.push(["Observed Heavier proportion from Weight lifting", fmt(lift.p, 3)]);
+    setReadouts(rows);
     setLegend([
       { color: viz("sample"), label: "Sample histogram" },
       { color: viz("density"), label: "Gaussian density", line: true },
@@ -1044,6 +1130,7 @@
   function draw() {
     var canvas = $("plot");
     canvas.classList.toggle("tall", state.step === 2);
+    canvas.classList.toggle("lift", state.step === 0);
     var fit = fitCanvas(canvas);
     clearPlot(fit.ctx, fit.w, fit.h);
     if (state.step === 0) drawStep1(fit.ctx, fit.w, fit.h);
