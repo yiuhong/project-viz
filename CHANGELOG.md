@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- How Gustav Fechner Invented the Probit (`statistics/fechner_invented_probit.html`) is in the catalog under Statistical power, after Probit Regression. Six steps take Fechner’s 1860 weight-lifting judgments through Gauss’s error curve, the psychometric S, constant error, the inverse lookup, and the unbent probit line. The page heading is How Gustav Fechner Invented the Probit. The citation version is unchanged.
+
 - Moderation Pitfalls Lab (`statistics/moderation_pitfalls_lab.html`) is in the catalog under Correlation and regression, after Moderation: Simple Slopes and Johnson-Neyman and before Variance Explained. Three tabs show a median split of a continuous moderator, the reliability and required-N cost of a product term, and a quadratic curve that a linear interaction model can mistake for moderation. The page heading is Moderation Pitfalls Lab. The citation version is unchanged.
 
 - Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) is in the catalog under Correlation and regression, after Moderation and Mean-Centering and before Variance Explained. A teaching sample of 150 students fits exam score from hours of study, prior knowledge, and their product. A rotatable 3D surface, a simple-slope slice at the current W, and a Johnson-Neyman plot stay locked together. The page heading is Moderation: Simple Slopes and Johnson-Neyman. The citation version is unchanged.
