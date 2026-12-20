@@ -39,17 +39,10 @@
     .demo-header a { color: #ffffff; }
     .page .demo-tablist { margin: 0; }
     .stage-panel { display: flex; flex-direction: column; gap: 16px; }
-    .idea-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 148px;
-      gap: 16px;
-      align-items: stretch;
-    }
     .demo-card { margin: 0; padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
     .demo-card h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
     .formula { margin: 0; overflow-wrap: anywhere; }
-    .thumb-card { padding: 8px; }
-    canvas.thumb { display: block; width: 100%; height: 92px; background: #ffffff; }
+    .plot-caption { margin: 0; font-size: 0.92rem; }
     canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: pan-y; }
     canvas.plot.tall { height: 460px; }
     .controls-bar { display: flex; flex-direction: column; gap: 10px; }
@@ -82,8 +75,6 @@
     .ref-list a { overflow-wrap: anywhere; }
     [hidden] { display: none !important; }
     @media (max-width: 760px) {
-      .idea-row { grid-template-columns: minmax(0, 1fr); }
-      .thumb-card { display: none; }
       canvas.plot, canvas.plot.tall { height: 320px; }
       .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -113,24 +104,19 @@
       </div>
 
       <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
-        <p class="stage-note" id="note-0" data-teach="detail">Fechner’s method of right and wrong cases compares a standard weight $P$ with $P+D$. In his weight experiments the smallest standard was $300\,\mathrm{g}$. Each comparison ends as Heavier or Lighter. The proportion of Heavier judgments, $p=r/n$, stays between $0$ and $1$, and it does not rise in a straight line with $D$.</p>
-        <p class="stage-note" id="note-1" data-teach="detail" hidden>Fechner treated the felt difference as $D+\varepsilon$, with $\varepsilon$ following Gauss’s law of error. He wrote the density with precision $h$, $f(\varepsilon)=(h/\sqrt{\pi})\exp(-h^{2}\varepsilon^{2})$, so $h=1/(\sigma\sqrt{2})$. The comparison weight is judged Heavier when $D+\varepsilon>0$.</p>
-        <p class="stage-note" id="note-2" data-teach="detail" hidden>The chance of Heavier is the Gaussian area above zero. Fechner’s integral form is $p(D)=\tfrac12+(1/\sqrt{\pi})\int_{0}^{hD}\exp(-u^{2})\,du$, which is the modern $\Phi(D/\sigma)$. As $D$ sweeps, the bell shifts and the psychometric S-curve is traced.</p>
-        <p class="stage-note" id="note-3" data-teach="detail" hidden>Fechner found constant errors from the time and place of the two lifts. A time-order constant error $c$ shifts the curve to $p(D)=\Phi((D+c)/\sigma)=\Phi(c/\sigma+D/\sigma)$. The $50\%$ point of subjective equality then sits at $D=-c$, and identical weights need not give a $50\%$ Heavier rate.</p>
-        <p class="stage-note" id="note-4" data-teach="detail" hidden>Fechner’s Fundamentaltabelle looks up $t=hD$ from the observed proportion $r/n$. In modern units that inverse is $z=\Phi^{-1}(p)$, and $z=\sqrt{2}\,t$. The table on this page is computed from that relation. Chester Bliss later named a shifted form of the same inverse unit a probit, with $50\%$ set to $5$.</p>
+        <p class="stage-note" id="note-0" data-teach="detail">Fechner’s method of right and wrong cases (the method of constant stimuli) compares a standard weight $P$ with $P+D$. In his weight experiments the smallest standard was $300\,\mathrm{g}$. Each comparison ends as Heavier or Lighter. The proportion of Heavier judgments, $p=r/n$, stays between $0$ and $1$, and it does not rise in a straight line with $D$.</p>
+        <p class="stage-note" id="note-1" data-teach="detail" hidden>The judgment varies from trial to trial. That variation can be explained by assuming a Gaussian error. Fechner treated the felt difference as $D+\varepsilon$, with $\varepsilon$ following Gauss’s law of error. He wrote the density with precision $h$, $f(\varepsilon)=(h/\sqrt{\pi})e^{-h^{2}\varepsilon^{2}}$, so $h=1/(\sigma\sqrt{2})$. Spread $\sigma$ is the standard deviation of that Gaussian error: how variable the observer’s judgments are. $D$ is the physical added weight, which the experiment sets. $\sigma$ is not a weight that is set or observed directly; it is inferred from how the proportions change with $D$. The comparison weight is judged Heavier when $D+\varepsilon>0$.</p>
+        <p class="stage-note" id="note-2" data-teach="detail" hidden>The chance of Heavier is the Gaussian area above zero. Fechner’s integral form is $p(D)=\tfrac12+(1/\sqrt{\pi})\int_{0}^{hD}e^{-u^{2}}\,du$, which is the modern $\Phi(D/\sigma)$. As $D$ sweeps, the bell shifts and the psychometric S-curve is traced.</p>
+        <p class="stage-note" id="note-3" data-teach="detail" hidden>The constant error $c$ is Fechner’s systematic time-order and place-order error: a bias from the order or position of the two lifts, distinct from the random trial-to-trial error. It can differ from one observer to another, but it is that systematic order bias. It shifts the curve to $p(D)=\Phi((D+c)/\sigma)=\Phi(c/\sigma+D/\sigma)$. The $50\%$ point of subjective equality then sits at $D=-c$, and identical weights need not give a $50\%$ Heavier rate.</p>
+        <p class="stage-note" id="note-4" data-teach="detail" hidden>The inverse lookup is what lets the next step straighten the S-curve. Fechner’s Fundamentaltabelle turns an observed proportion of Heavier judgments, $r/n$, into $t=hD$, the difference on the scale of the error’s precision. In modern units that is $z=\Phi^{-1}(p)$, and $z=\sqrt{2}\,t$. The table on this page is computed from that relation. Chester Bliss later named a shifted form of the same inverse unit a probit, with $50\%$ set to $5$.</p>
         <p class="stage-note" id="note-5" data-teach="detail" hidden>On the inverse-normal scale the psychometric curve is a line, $\Phi^{-1}(p(D))=c/\sigma+(1/\sigma)D$, with intercept $\beta_0=c/\sigma$ and slope $\beta_1=1/\sigma$. Müller–Urban weights, later the same form as Fisher’s probit weights, $w(z)=\varphi(z)^{2}/(\Phi(z)(1-\Phi(z)))$, give more weight near $p=0.5$.</p>
 
         <p class="howto" id="howto" data-teach="essential">Move the added weight $D$, then lift once or lift twenty times. Left and Right arrow keys change the step.</p>
 
-        <div class="idea-row">
-          <section class="demo-card" data-teach="essential" aria-labelledby="ideaTitle">
-            <h2 id="ideaTitle">Key mathematical idea</h2>
-            <p class="formula" id="formula">$p = r/n$</p>
-          </section>
-          <section class="demo-card thumb-card" data-teach="essential" aria-label="Concept thumbnail">
-            <canvas class="thumb" id="thumb" width="148" height="92"></canvas>
-          </section>
-        </div>
+        <section class="demo-card" data-teach="essential" aria-labelledby="ideaTitle">
+          <h2 id="ideaTitle">Key mathematical idea</h2>
+          <p class="formula" id="formula">$p = r/n$</p>
+        </section>
 
         <section class="demo-card controls-bar" data-teach="essential" aria-labelledby="ctrlTitle">
           <h2 id="ctrlTitle">Controls</h2>
@@ -139,6 +125,7 @@
 
         <figure class="demo-card" data-teach="essential">
           <h2 id="plotTitle">Two weights, then a binary judgment</h2>
+          <p class="plot-caption" id="plotCaption" data-teach="essential">The observer judges whether the comparison weight is heavier or lighter than the standard.</p>
           <canvas class="plot" id="plot" role="img" aria-label="Interactive stage for the current step"></canvas>
           <ul class="legend" id="legend"></ul>
         </figure>
@@ -163,7 +150,7 @@
         </div>
       </div>
 
-      <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
+      <section class="demo-card" id="sourcesPanel" data-teach="detail" aria-labelledby="teachTitle">
         <h2 id="teachTitle">What the sources support</h2>
         <p class="teach-note">Fechner (1860) named the method of right and wrong cases, used a standard weight of $300\,\mathrm{g}$ as the smallest Hauptgewicht, and printed a Fundamentaltabelle that turns $r/n$ into $t=hD$. Dzhafarov and Colonius (2011) read Fechner’s precision $h$ as Gauss’s measure from the law of errors. Hellström (2003) records Fechner’s time-order error. Bliss (1934) named the transformed percentage a probit. Tanaka (1972) writes the Müller–Urban weight as $y^{2}/(pq)$. Fisher (1935) gives each probit observation the large-sample weight $nz^{2}/(pq)$.</p>
       </section>
@@ -204,8 +191,8 @@
   ];
   var FORMULAS = [
     "$p = r/n$",
-    "$f(\\varepsilon)=(h/\\sqrt{\\pi})\\exp(-h^{2}\\varepsilon^{2}),\\quad h=1/(\\sigma\\sqrt{2})$",
-    "$p(D)=\\tfrac12+(1/\\sqrt{\\pi})\\int_{0}^{hD}\\exp(-u^{2})\\,du=\\Phi(D/\\sigma)$",
+    "$f(\\varepsilon)=(h/\\sqrt{\\pi})e^{-h^{2}\\varepsilon^{2}},\\quad h=1/(\\sigma\\sqrt{2})$",
+    "$p(D)=\\tfrac12+(1/\\sqrt{\\pi})\\int_{0}^{hD}e^{-u^{2}}\\,du=\\Phi(D/\\sigma)$",
     "$p(D)=\\Phi((D+c)/\\sigma)=\\Phi(c/\\sigma+D/\\sigma)$",
     "$z=\\Phi^{-1}(p),\\quad t=hD,\\quad z=\\sqrt{2}\\,t$",
     "$\\Phi^{-1}(p(D))=c/\\sigma+(1/\\sigma)D$"
@@ -684,9 +671,17 @@
   }
 
   function drawGaussPanel(ctx, box, D, sigma, samples, shadeZero) {
-    var x0 = D - 4.2 * sigma, x1 = D + 4.2 * sigma;
-    x0 = Math.min(x0, -8); x1 = Math.max(x1, 8);
-    var ymax = dens(D, sigma) * 1.25;
+    var half = 4.2 * sigma;
+    var margin = Math.max(4, 0.35 * sigma);
+    var x0 = Math.min(D - half, 0) - margin;
+    var x1 = Math.max(D + half, 0) + margin;
+    if (samples && samples.length) {
+      samples.forEach(function (v) {
+        if (v < x0) x0 = v - margin;
+        if (v > x1) x1 = v + margin;
+      });
+    }
+    var ymax = dens(0, sigma) * 1.25;
     if (samples && samples.length) {
       var bins = histBins(samples, x0, x1, 28);
       var bw = (x1 - x0) / 28;
@@ -714,6 +709,10 @@
         ctx.fillRect(xa + 1, y, Math.max(1, xb - xa - 2), box.b - y);
       });
     }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.clip();
     ctx.beginPath();
     ctx.strokeStyle = viz("density");
     ctx.lineWidth = 2;
@@ -724,6 +723,7 @@
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.stroke();
+    ctx.restore();
     var zx = xMap(box, 0, x0, x1);
     ctx.strokeStyle = "#000000";
     ctx.setLineDash([4, 3]);
@@ -1041,46 +1041,6 @@
     ]);
   }
 
-  function drawThumb() {
-    var fit = fitCanvas($("thumb"));
-    var ctx = fit.ctx, w = fit.w, h = fit.h;
-    clearPlot(ctx, w, h);
-    ctx.strokeStyle = "#000000";
-    ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
-    if (state.step === 0) {
-      drawWeight(ctx, w * 0.32, 28, 300, viz("group-a"), false);
-      drawWeight(ctx, w * 0.68, 28, 300 + state.D, viz("group-b"), true);
-    } else if (state.step === 1 || state.step === 2) {
-      ctx.beginPath();
-      ctx.strokeStyle = viz("density");
-      for (var i = 0; i <= 60; i++) {
-        var x = 8 + (w - 16) * i / 60;
-        var z = -3 + 6 * i / 60;
-        var y = h - 12 - phi(z) / phi(0) * (h - 24);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    } else if (state.step === 3 || state.step === 5) {
-      ctx.beginPath();
-      ctx.strokeStyle = viz("explained");
-      for (var j = 0; j <= 60; j++) {
-        var px = 8 + (w - 16) * j / 60;
-        var p = Phi(-3 + 6 * j / 60);
-        var py = state.step === 5 && state.morph > 0.5
-          ? h - 12 - ((PhiInv(p) + 3) / 6) * (h - 24)
-          : h - 12 - p * (h - 24);
-        if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-    } else {
-      ctx.strokeStyle = viz("explained");
-      ctx.beginPath();
-      ctx.moveTo(10, h - 14);
-      ctx.lineTo(w - 10, 14);
-      ctx.stroke();
-    }
-  }
-
   function draw() {
     var canvas = $("plot");
     canvas.classList.toggle("tall", state.step === 2);
@@ -1092,7 +1052,6 @@
     else if (state.step === 3) drawStep4(fit.ctx, fit.w, fit.h);
     else if (state.step === 4) drawStep5(fit.ctx, fit.w, fit.h);
     else drawStep6(fit.ctx, fit.w, fit.h);
-    drawThumb();
     $("tableWrap").hidden = state.step !== 4;
   }
 
@@ -1119,6 +1078,8 @@
     typeset($("formula"));
     typeset($("note-" + n));
     $("plotTitle").textContent = TITLES[n];
+    $("plotCaption").hidden = n !== 0;
+    $("sourcesPanel").hidden = n !== 0;
     $("stepCount").textContent = "Step " + (n + 1) + " of 6";
     $("btnPrev").disabled = n === 0;
     $("btnNext").disabled = n === STEP_COUNT - 1;
@@ -1219,6 +1180,10 @@
     if (cq) state.c = clamp(parseFloat(cq[1]), -16, 16);
     var mq = /[?&]morph=(\d+(?:\.\d+)?)(?:&|$)/.exec(location.search);
     if (mq) state.morph = clamp(parseFloat(mq[1]) / 100, 0, 1);
+    var dq = /[?&]D=(-?\d+(?:\.\d+)?)(?:&|$)/.exec(location.search);
+    if (dq) state.D = clamp(parseFloat(dq[1]), -32, 32);
+    var sq = /[?&]sigma=(\d+(?:\.\d+)?)(?:&|$)/.exec(location.search);
+    if (sq) state.sigma = clamp(parseFloat(sq[1]), 6, 26);
     setStep(start);
     requestAnimationFrame(tick);
   }
