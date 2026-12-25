@@ -90,6 +90,22 @@
         .model-note { margin: 1px 0 0; font-size: 0.82rem; line-height: 1.35; color: #333333; }
         .free-params { margin: 0; font-size: 0.9rem; line-height: 1.45; }
         .free-params .katex { font-size: 1.02em; }
+        html:not(.viz-teach) .teach-only { display: none !important; }
+        .deriv-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px; margin: 0 0 8px;
+        }
+        .deriv-bar p { margin: 0; font-size: 0.82rem; font-weight: bold; }
+        .deriv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        #deriv-steps { margin: 0; padding: 0; list-style: none; }
+        .deriv-step {
+            display: none; margin: 0 0 10px; padding: 8px 0 0 10px;
+            border-top: 1px solid #dddddd; border-left: 3px solid transparent;
+        }
+        .deriv-step.is-shown { display: block; }
+        .deriv-step.is-current { border-left-color: #000000; }
+        .deriv-step h3 { margin: 0 0 4px; font-size: 0.82rem; }
+        .deriv-cue { margin: 2px 0 0; font-size: 0.82rem; line-height: 1.35; color: #333333; }
         .symbol-key-title { margin: 12px 0 6px; font-size: 0.78rem; font-weight: bold; }
         .symbol-key {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
@@ -240,6 +256,19 @@
                     <span><i class="block-swatch noise" aria-hidden="true"></i>Criterion noise</span>
                 </p>
                 <div id="eq-body"></div>
+                <div class="teach-only" id="deriv-walk">
+                    <p class="model-subhead">Derivation walkthrough</p>
+                    <div class="deriv-bar">
+                        <p id="deriv-count">Step 1 of 1</p>
+                        <div class="deriv-actions">
+                            <button type="button" class="demo-btn" id="deriv-prev">Prev</button>
+                            <button type="button" class="demo-btn" id="deriv-next">Next</button>
+                            <button type="button" class="demo-btn" id="deriv-all">Show all</button>
+                            <button type="button" class="demo-btn" id="deriv-reset">Reset</button>
+                        </div>
+                    </div>
+                    <ol id="deriv-steps"></ol>
+                </div>
                 <p class="symbol-key-title" id="symbol-key-title">Symbols</p>
                 <ul class="symbol-key" id="symbol-key" aria-labelledby="symbol-key-title"></ul>
                 <p class="plain" id="eq-plain"></p>
@@ -688,7 +717,210 @@
         }
         add("\\mathrm{AUC}", "area under the ROC curve", "s");
         add("k", "number of free parameters in the active model", "s");
+        if (document.documentElement.classList.contains("viz-teach")) {
+            add("X", "evidence value on the current trial", "e");
+            if (noise) add("C", "cutoff on the current trial, equal to the mean cutoff plus criterion jitter", "d");
+            if (ratings) {
+                add("H_k", "hit rate at the k-th confidence cutoff", "s");
+                add("F_k", "false-alarm rate at the k-th confidence cutoff", "s");
+            }
+        }
         return rows;
+    }
+
+    function teachOn() {
+        return document.documentElement.classList.contains("viz-teach");
+    }
+
+    function derivLine(tex) {
+        return '<p class="eq">$$' + tex + "$$</p>";
+    }
+
+    function derivationSteps() {
+        var d = inkE("d^{\\prime}");
+        var ss = inkE("\\sigma_s");
+        var ss2 = inkE("\\sigma_s^2");
+        var lam = inkD("\\lambda");
+        var crit = inkD("c");
+        var mu = inkD("\\mu_c");
+        var sc2 = inkN("\\sigma_c^2");
+        var x = inkE("X");
+        var cut = inkD("C");
+        var noise = sigmaC() > 0;
+        var ratings = state.decision === "ratings";
+        var uvsdt = state.evidence === "uvsdt";
+        var sigSd = uvsdt ? ss : "1";
+        var steps = [];
+        function add(title, lines, cue) {
+            steps.push({ title: title, lines: lines, cue: cue });
+        }
+        add(
+            "Latent evidence",
+            uvsdt
+                ? [inkE("\\text{Noise}") + ":\\ " + x + "\\sim N(0,1)", inkE("\\text{Signal}") + ":\\ " + x + "\\sim N(" + d + "," + ss + ")"]
+                : [inkE("\\text{Noise}") + ":\\ " + x + "\\sim N(0,1)", inkE("\\text{Signal}") + ":\\ " + x + "\\sim N(" + d + ",1)"],
+            "Start from the two evidence distributions. Noise is fixed at mean 0 and SD 1 so the scale is identified."
+        );
+        if (noise) {
+            add(
+                "Criterion noise and variance addition",
+                [
+                    cut + "=" + mu + "+" + inkN("\\varepsilon_c") + ",\\quad " + inkN("\\varepsilon_c") + "\\sim N(0," + sc2 + ")",
+                    "\\mathrm{Var}(" + x + "-" + cut + "\\mid \\text{Noise})=1+" + sc2,
+                    "\\mathrm{Var}(" + x + "-" + cut + "\\mid \\text{Signal})=" + (uvsdt ? ss2 : "1") + "+" + sc2
+                ],
+                "The trial cutoff jitters, so the decision uses the difference X − C and the two variances add."
+            );
+        }
+        add(
+            "Decision rule",
+            ratings
+                ? [lam + "=" + crit + "+" + d + "/2", inkD("\\tau_k") + "=" + lam + "+(k-3)" + inkD("\\Delta"), x + ">" + inkD("\\tau_k")]
+                : [lam + "=" + crit + "+" + d + "/2", x + ">" + (noise ? cut : lam)],
+            ratings
+                ? "A confidence response uses ordered cutoffs. Crossing the k-th cutoff is the same tail rule at τk."
+                : "Say Yes when the evidence clears the cutoff. The SDT criterion c places that cutoff relative to the midpoint."
+        );
+        if (noise) {
+            add(
+                "False-alarm tail",
+                ["F=P(" + x + ">" + cut + "\\mid \\text{Noise})=P(" + x + "-" + inkN("\\varepsilon_c") + ">" + mu + ")"],
+                "A false alarm is a lure whose evidence clears the jittered cutoff."
+            );
+            add(
+                "Standardize the noise tail",
+                ["F=1-\\Phi\\!\\left(\\frac{" + mu + "}{\\sqrt{1+" + sc2 + "}}\\right)"],
+                "Divide by the effective noise SD, which is the square root of 1 plus the criterion-noise variance."
+            );
+            add(
+                "Hit tail",
+                ["H=P(" + x + ">" + cut + "\\mid \\text{Signal})=P((" + x + "-" + d + ")-" + inkN("\\varepsilon_c") + ">" + mu + "-" + d + ")"],
+                "A hit is a target whose evidence clears the same jittered cutoff."
+            );
+            add(
+                "Standardize the signal tail",
+                ["H=1-\\Phi\\!\\left(\\frac{" + mu + "-" + d + "}{\\sqrt{" + (uvsdt ? ss2 : "1") + "+" + sc2 + "}}\\right)"],
+                "Divide by the effective signal SD, again adding the criterion-noise variance."
+            );
+            add(
+                "Invert the two rates",
+                [
+                    "z(F)=-\\frac{" + mu + "}{\\sqrt{1+" + sc2 + "}}",
+                    "z(H)=\\frac{" + d + "-" + mu + "}{\\sqrt{" + (uvsdt ? ss2 : "1") + "+" + sc2 + "}}"
+                ],
+                "Apply the inverse normal to each rate. That turns the two tail probabilities into z scores."
+            );
+            add(
+                "Eliminate the cutoff",
+                ["z(H)=\\frac{" + d + "}{\\sqrt{" + (uvsdt ? ss2 : "1") + "+" + sc2 + "}}+z(F)\\sqrt{\\frac{1+" + sc2 + "}{" + (uvsdt ? ss2 : "1") + "+" + sc2 + "}}"],
+                "Solve the false-alarm equation for the mean cutoff and substitute. The cutoff drops out, leaving the zROC line."
+            );
+        } else {
+            add(
+                "False-alarm tail",
+                ["F=P(" + x + ">" + lam + "\\mid \\text{Noise})=P(" + x + ">" + lam + ")"],
+                "A false alarm is a lure whose evidence clears the cutoff."
+            );
+            add(
+                "Standardize the noise tail",
+                ["F=1-\\Phi(" + lam + ")", "z(F)=\\Phi^{-1}(F)=-" + lam],
+                "Noise is already standard normal, so the cutoff itself is the standardized false-alarm boundary."
+            );
+            add(
+                "Hit tail",
+                ["H=P(" + x + ">" + lam + "\\mid \\text{Signal})=P(" + x + "-" + d + ">" + lam + "-" + d + ")"],
+                "A hit is a target whose evidence clears the same cutoff. Subtract the Signal mean."
+            );
+            add(
+                "Standardize the signal tail",
+                uvsdt
+                    ? ["H=1-\\Phi\\!\\left(\\frac{" + lam + "-" + d + "}{" + ss + "}\\right)", "z(H)=\\frac{" + d + "-" + lam + "}{" + ss + "}"]
+                    : ["H=1-\\Phi(" + lam + "-" + d + ")", "z(H)=" + d + "-" + lam],
+                uvsdt
+                    ? "Divide the signal tail by the Signal spread σs."
+                    : "Signal has SD 1, so subtract the cutoff from d′ and read the standard normal tail."
+            );
+            add(
+                "Invert the two rates",
+                uvsdt
+                    ? ["\\Phi^{-1}(F)=-" + lam, "\\Phi^{-1}(H)=\\frac{" + d + "-" + lam + "}{" + ss + "}"]
+                    : ["\\Phi^{-1}(F)=-" + lam, "\\Phi^{-1}(H)=" + d + "-" + lam],
+                "Invert each rate. The cutoff is still sitting inside both z scores."
+            );
+            add(
+                "Eliminate the cutoff",
+                uvsdt
+                    ? ["z(H)=\\frac{" + d + "}{" + ss + "}+\\frac{1}{" + ss + "}z(F)"]
+                    : ["z(H)=" + d + "+z(F)"],
+                "Replace the cutoff with minus the false-alarm z score. The criterion cancels, and the zROC equation remains."
+            );
+        }
+        if (!noise && !uvsdt) {
+            add(
+                "Recover d′, c, and β",
+                [
+                    d + "=\\Phi^{-1}(H)-\\Phi^{-1}(F)",
+                    crit + "=-\\tfrac12[\\Phi^{-1}(H)+\\Phi^{-1}(F)]",
+                    inkD("\\beta") + "=e^{" + d + crit + "}"
+                ],
+                "With equal spreads, subtract the z scores to recover d′, average them to recover c, and exponentiate to recover β."
+            );
+        }
+        add(
+            "Slope and AUC",
+            noise
+                ? [
+                    "\\text{zROC slope}=\\sqrt{(1+" + sc2 + ")/(" + (uvsdt ? ss2 : "1") + "+" + sc2 + ")}",
+                    "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{1+" + (uvsdt ? ss2 : "1") + "+" + inkN("2\\sigma_c^2") + "}}\\right)"
+                ]
+                : uvsdt
+                    ? ["\\text{zROC slope}=1/" + ss, "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{1+" + ss2 + "}}\\right)"]
+                    : ["\\text{zROC slope}=1", "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{2}}\\right)"],
+            "The zROC slope is the ratio of the effective SDs. AUC is the probability that a target outranks a lure."
+        );
+        if (ratings) {
+            add(
+                "Confidence ratings on the same curve",
+                [
+                    "F_k=P(" + x + ">" + inkD("\\tau_k") + "\\mid \\text{Noise}),\\quad H_k=P(" + x + ">" + inkD("\\tau_k") + "\\mid \\text{Signal})",
+                    uvsdt || noise
+                        ? "z(H_k)\\text{ uses the same intercept and slope as }z(H)"
+                        : "z(H_k)=" + d + "+z(F_k)"
+                ],
+                "Each confidence cutoff repeats the same tail calculation, so the five points lie on the ROC already derived."
+            );
+        }
+        return steps;
+    }
+
+    var derivStep = 1;
+    var derivShowAll = false;
+    var derivSignature = "";
+
+    function renderDerivation(reset) {
+        var steps = derivationSteps();
+        var signature = state.evidence + "|" + state.decision + "|" + (sigmaC() > 0 ? "1" : "0");
+        if (reset || signature !== derivSignature) {
+            derivStep = 1;
+            derivShowAll = false;
+            derivSignature = signature;
+        }
+        if (derivStep > steps.length) derivStep = steps.length;
+        if (derivStep < 1) derivStep = 1;
+        var list = $("deriv-steps");
+        list.innerHTML = steps.map(function (step, index) {
+            var n = index + 1;
+            var shown = derivShowAll || n <= derivStep;
+            var current = derivShowAll ? n === steps.length : n === derivStep;
+            return '<li class="deriv-step' + (shown ? " is-shown" : "") + (current ? " is-current" : "") + '">' +
+                "<h3>Step " + n + ". " + step.title + "</h3>" +
+                step.lines.map(derivLine).join("") +
+                '<p class="deriv-cue">' + step.cue + "</p></li>";
+        }).join("");
+        $("deriv-count").textContent = derivShowAll
+            ? "All " + steps.length + " steps"
+            : "Step " + derivStep + " of " + steps.length;
+        typeset(list);
     }
 
     function renderSymbolKey() {
@@ -704,6 +936,7 @@
         $("eq-body").innerHTML = pack.html;
         $("eq-plain").textContent = pack.plain;
         typeset($("eq-body"));
+        renderDerivation(false);
         renderSymbolKey();
     }
 
@@ -1263,6 +1496,34 @@
         sync(true);
     });
     $("btn-fit").addEventListener("click", function () { fitActive(); });
+    $("deriv-prev").addEventListener("click", function () {
+        derivShowAll = false;
+        derivStep = Math.max(1, derivStep - 1);
+        renderDerivation(false);
+    });
+    $("deriv-next").addEventListener("click", function () {
+        var n = derivationSteps().length;
+        derivShowAll = false;
+        derivStep = Math.min(n, derivStep + 1);
+        renderDerivation(false);
+    });
+    $("deriv-all").addEventListener("click", function () {
+        derivShowAll = true;
+        derivStep = derivationSteps().length;
+        renderDerivation(false);
+    });
+    $("deriv-reset").addEventListener("click", function () {
+        derivShowAll = false;
+        derivStep = 1;
+        renderDerivation(false);
+    });
+    if (window.MutationObserver) {
+        var teachObserver = new MutationObserver(function () {
+            renderDerivation(false);
+            renderSymbolKey();
+        });
+        teachObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    }
 
     var sectionTabs = document.querySelectorAll("[data-section-tab]");
     sectionTabs.forEach(function (tab) {
