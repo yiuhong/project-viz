@@ -47,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Moderation vs Mediation (`statistics/moderation_vs_mediation.html`) writes the general formula above the fitted example in both questions. Moderation shows `Y = b₀ + bX·X + bW·W + bXW·X·W` and the simple slope `bX + bXW·W`, then the Anxiety equation and the simple slope at the current support. Mediation shows `M = m₀ + a·X` and `Y = y₀ + c′·X + b·M` on separate lines, with Indirect and Total c, then the fitted Coping M and Anxiety Y equations and the live path values. The citation version is unchanged.
 
+- The catalog splits Correlation and regression into Correlation and Regression, in that order after ANOVA. Correlation lists Covariance and Correlation, Variance Explained, and Additivity of Variance & SS. Regression lists the twelve regression and moderation demonstrations, from Ordinary Least Squares (OLS) through Moderation Pitfalls Lab. The citation version is unchanged.
+
 - Moderation vs Mediation stacks each slider value under its label and gives each slider a full-width row, so the label and the coefficient stay readable. The mediation diagram no longer stretches into empty space above the coping-skills box. The how-to line follows the current mode. The citation version is unchanged.
 
 - Tasting Soup places the sampling distribution beside the sampling controls, under the latest spoonful, and places the distribution of the test statistic z across the full width under that block. The citation version is unchanged.
