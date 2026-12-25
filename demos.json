@@ -512,7 +512,7 @@
           ]
         },
         {
-          "title": "Correlation and regression",
+          "title": "Correlation",
           "demos": [
             {
               "href": "statistics/covariance_and_correlation.html",
@@ -523,6 +523,29 @@
                 "Explorer"
               ]
             },
+            {
+              "href": "statistics/variance_explained.html",
+              "title": "Variance Explained",
+              "description": "How much of the variation is explained.",
+              "keywords": "Variance Explained",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
+              "href": "statistics/additivity_of_variance.html",
+              "title": "Additivity of Variance & SS",
+              "description": "How correlation enters the variance and sum of squares of a sum or a difference.",
+              "keywords": "Additivity of Variance sum of squares SS sum vs difference",
+              "tags": [
+                "Explorer"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Regression",
+          "demos": [
             {
               "href": "statistics/ols_simple_linear_regression.html",
               "title": "Ordinary Least Squares (OLS)",
@@ -627,24 +650,6 @@
               "title": "Moderation Pitfalls Lab",
               "description": "Three moderation mistakes: a median split of a continuous moderator, the reliability and power cost of a product term, and a quadratic curve that a linear interaction model can mistake for moderation.",
               "keywords": "moderation interaction median split dichotomization statistical power reliability product term curvilinearity spurious moderator quadratic OLS",
-              "tags": [
-                "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/variance_explained.html",
-              "title": "Variance Explained",
-              "description": "How much of the variation is explained.",
-              "keywords": "Variance Explained",
-              "tags": [
-                "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/additivity_of_variance.html",
-              "title": "Additivity of Variance & SS",
-              "description": "How correlation enters the variance and sum of squares of a sum or a difference.",
-              "keywords": "Additivity of Variance sum of squares SS sum vs difference",
               "tags": [
                 "Explorer"
               ]
