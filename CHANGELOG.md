@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Moderation vs Mediation (`statistics/moderation_vs_mediation.html`) keeps the therapy-to-anxiety arrow pointing from X to Y when the simple slope is positive. A rising slope still colours the arrow as anxiety rising, and a near-zero slope is still a flat bar. The citation version is unchanged.
+
 ### Removed
 
 - Noematachograph, EEG Signal Decomposition, EEG Illustration, Event-related potential (ERP), fNIRS Mechanism, Lexical Approach, and NLP in Psychotherapy. Those seven pages were already copied to project-mod. They are no longer in this repository. Catalog cards, Book view, and the statistics demonstrations are unchanged. The citation version is unchanged.
@@ -40,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Book view and the draft PDF group Chapters 1–5 under Part 1, Statistics, and add Part 2, Psychostatistics. Chapter 6, Cognitive models, is a placeholder in that second part: the chapter title, and a line that says learning goals, sections, and demonstrations have not been added. Chapters 1–5 keep their numbers and their text. The Statistics heading is the line above the Chapter 1 title, and each part also opens its own page in the draft PDF. Statistics is a working name. The citation version is unchanged.
 
 ### Changed
+
+- Moderation vs Mediation (`statistics/moderation_vs_mediation.html`) writes the general formula above the fitted example in both questions. Moderation shows `Y = b₀ + bX·X + bW·W + bXW·X·W` and the simple slope `bX + bXW·W`, then the Anxiety equation and the simple slope at the current support. Mediation shows `M = m₀ + a·X` and `Y = y₀ + c′·X + b·M` on separate lines, with Indirect and Total c, then the fitted Coping M and Anxiety Y equations and the live path values. The citation version is unchanged.
 
 - Moderation vs Mediation stacks each slider value under its label and gives each slider a full-width row, so the label and the coefficient stay readable. The mediation diagram no longer stretches into empty space above the coping-skills box. The how-to line follows the current mode. The citation version is unchanged.
 

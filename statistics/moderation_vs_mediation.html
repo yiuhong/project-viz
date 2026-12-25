@@ -141,10 +141,26 @@
       padding: 8px 10px;
       font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
     }
 
     .eq div + div {
       margin-top: 4px;
+    }
+
+    .eq .eq-kicker {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .eq .eq-example {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #000000;
     }
 
     .controls {
@@ -597,11 +613,15 @@ function modDerived(){
 function medDerived(){
   const {a,b,cp}=state.med;
   const ind=a*b, tot=cp+ind;
+  const m0=5-6*a, y0=55-6*tot;
   const denom=Math.abs(cp)+Math.abs(ind);
   let pD=0,pI=0;
   if(denom>1e-9){pD=100*Math.abs(cp)/denom;pI=100*Math.abs(ind)/denom;}
   const opposite = (cp*ind<0) && Math.abs(cp)>=0.1 && Math.abs(ind)>=0.1;
-  return {a,b,cp,ind,tot,pD,pI,opposite,denom};
+  return {a,b,cp,ind,tot,m0,y0,pD,pI,opposite,denom};
+}
+function signedTerm(v,d,unit){
+  return " "+(v<0?MINUS+" ":"+ ")+Math.abs(v).toFixed(d)+unit;
 }
 
 const canvas=$("plot"), ctx=canvas.getContext("2d");
@@ -683,11 +703,9 @@ function drawPlot(){
     ctx.setLineDash([]);
   } else {
     const d=medDerived();
-    const m0=5-6*d.a;
-    const y0=55-6*d.tot;
     const pts=medPeople.map(p=>{
-      const M=clamp(m0+d.a*p.x+p.eM,0,10);
-      const y=clamp(y0+d.cp*p.x+d.b*M+p.eY,0,100);
+      const M=clamp(d.m0+d.a*p.x+p.eM,0,10);
+      const y=clamp(d.y0+d.cp*p.x+d.b*M+p.eY,0,100);
       return {x:p.x,M:M,y:y};
     });
     pts.forEach(p=>{
@@ -749,12 +767,9 @@ function drawXYArrow(slope){
   let d;
   if(mag<0.15){
     d='<rect x="'+x0+'" y="'+(y-th/2)+'" width="'+(x1-x0)+'" height="'+th+'" fill="'+color+'"/>';
-  } else if(slope<0){
+  } else {
     const hx=x1-head;
     d='<polygon points="'+x0+','+(y-th/2)+' '+hx+','+(y-th/2)+' '+hx+','+(y-th/2-head*0.45)+' '+x1+','+y+' '+hx+','+(y+th/2+head*0.45)+' '+hx+','+(y+th/2)+' '+x0+','+(y+th/2)+'" fill="'+color+'"/>';
-  } else {
-    const hx=x0+head;
-    d='<polygon points="'+x1+','+(y-th/2)+' '+hx+','+(y-th/2)+' '+hx+','+(y-th/2-head*0.45)+' '+x0+','+y+' '+hx+','+(y+th/2+head*0.45)+' '+hx+','+(y+th/2)+' '+x1+','+(y+th/2)+'" fill="'+color+'"/>';
   }
   g.innerHTML=d;
 }
@@ -776,7 +791,11 @@ function updateModDiagram(){
   const h=$("ssHigh");h.textContent=mk(1);h.setAttribute("fill",LEVEL_COL[1]);h.setAttribute("font-weight",state.wSel===1?"800":"600");
   const {bX,bW,bXW}=state.mod;
   $("eqBox").innerHTML=
-    "<div>Anxiety = "+d.b0.toFixed(1)+" "+(bX<0?MINUS+" ": "+ ")+Math.abs(bX).toFixed(2)+"·X "+(bW<0?MINUS+" ":"+ ")+Math.abs(bW).toFixed(1)+"·W "+(bXW<0?MINUS+" ":"+ ")+Math.abs(bXW).toFixed(2)+"·X·W</div>"+
+    "<div class=\"eq-kicker\">General formula</div>"+
+    "<div>Y = b₀ + bX·X + bW·W + bXW·X·W</div>"+
+    "<div>Simple slope = bX + bXW·W</div>"+
+    "<div class=\"eq-kicker eq-example\">This example</div>"+
+    "<div>Anxiety = "+d.b0.toFixed(1)+signedTerm(bX,2,"·X")+signedTerm(bW,1,"·W")+signedTerm(bXW,2,"·X·W")+"</div>"+
     "<div>Simple slope at "+LEVEL_NAME[w]+" support = "+fmt(bX,2)+" + ("+fmt(bXW,2)+") × ("+(w>0?"+1":w<0?MINUS+"1":"0")+") = <b>"+fmt(s,2)+"</b> anxiety points per session</div>";
 }
 function animateNeedle(){
@@ -811,8 +830,17 @@ function updateMedDiagram(){
     $("path"+k).setAttribute("opacity", p.n===0 ? "0.35" : "1");
   });
   $("eqBox").innerHTML=
-    "<div>Coping M = m0 + a·X &nbsp;·&nbsp; Anxiety Y = y0 + c′·X + b·M</div>"+
-    "<div>Indirect = a × b = ("+fmt(d.a,2)+") × ("+fmt(d.b,2)+") = <b>"+fmt(d.ind,2)+"</b> &nbsp;·&nbsp; Total c = <b>"+fmt(d.tot,2)+"</b> anxiety points per session</div>";
+    "<div class=\"eq-kicker\">General formula</div>"+
+    "<div>M = m₀ + a·X</div>"+
+    "<div>Y = y₀ + c′·X + b·M</div>"+
+    "<div>Indirect = a × b</div>"+
+    "<div>Total c = c′ + a × b</div>"+
+    "<div class=\"eq-kicker eq-example\">This example</div>"+
+    "<div>Coping M = "+d.m0.toFixed(1)+signedTerm(d.a,2,"·X")+"</div>"+
+    "<div>Anxiety Y = "+d.y0.toFixed(1)+signedTerm(d.cp,2,"·X")+signedTerm(d.b,2,"·M")+"</div>"+
+    "<div>a = "+fmt(d.a,2)+" &nbsp;·&nbsp; b = "+fmt(d.b,2)+" &nbsp;·&nbsp; c′ = "+fmt(d.cp,2)+"</div>"+
+    "<div>Indirect = a × b = ("+fmt(d.a,2)+") × ("+fmt(d.b,2)+") = <b>"+fmt(d.ind,2)+"</b></div>"+
+    "<div>Total c = c′ + a × b = <b>"+fmt(d.tot,2)+"</b> anxiety points per session</div>";
   drawDots(performance.now());
 }
 let lastT=null;
