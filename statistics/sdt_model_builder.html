@@ -83,6 +83,22 @@
         .eq .katex-display { margin: 0.35em 0; max-width: 100%; }
         .eq .katex { max-width: 100%; }
         #eq-body { max-width: 100%; overflow-x: clip; }
+        .symbol-key-title { margin: 12px 0 6px; font-size: 0.78rem; font-weight: bold; }
+        .symbol-key {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+            gap: 4px 16px; margin: 0; padding: 0; list-style: none;
+        }
+        .symbol-key li {
+            display: grid; grid-template-columns: minmax(3.2em, max-content) minmax(0, 1fr);
+            gap: 8px; align-items: baseline; min-width: 0;
+            font-size: 0.82rem; line-height: 1.35;
+        }
+        .symbol-key .sym { font-weight: bold; }
+        .symbol-key .sym.ink-e, .symbol-key .sym.ink-e .katex { color: var(--viz-h0); }
+        .symbol-key .sym.ink-d, .symbol-key .sym.ink-d .katex { color: var(--viz-group-c); }
+        .symbol-key .sym.ink-n, .symbol-key .sym.ink-n .katex { color: var(--viz-median); }
+        .symbol-key .sym.ink-s, .symbol-key .sym.ink-s .katex { color: #000000; }
+        .symbol-key .katex { font-size: 1.05em; }
         .page .katex-mathml {
             position: absolute !important;
             width: 1px !important;
@@ -217,6 +233,8 @@
                     <span><i class="block-swatch noise" aria-hidden="true"></i>Criterion noise</span>
                 </p>
                 <div id="eq-body"></div>
+                <p class="symbol-key-title" id="symbol-key-title">Symbols</p>
+                <ul class="symbol-key" id="symbol-key" aria-labelledby="symbol-key-title"></ul>
                 <p class="plain" id="eq-plain"></p>
             </section>
 
@@ -528,11 +546,72 @@
         return { html: html, plain: plain };
     }
 
+    function symbolRows() {
+        var rows = [];
+        var ratings = state.decision === "ratings";
+        var noise = sigmaC() > 0;
+        var uvsdt = state.evidence === "uvsdt";
+        function add(tex, label, role) {
+            rows.push({ tex: tex, label: label, role: role });
+        }
+        add("\\text{Noise}", "evidence value on a lure trial", "e");
+        add("\\text{Signal}", state.evidence === "evsdt" ? "evidence value on a target trial, spread 1" : "evidence value on a target trial", "e");
+        add("\\sim", "is distributed as", "s");
+        add("N", "normal distribution; Noise is N(0, 1), mean 0 and spread 1", "s");
+        add("d^{\\prime}", "sensitivity: gap between the Signal and Noise means", "e");
+        if (uvsdt) {
+            add("\\sigma_s", "spread of the Signal distribution", "e");
+        }
+        if (uvsdt || noise) {
+            add("\\sigma_s^{2}", uvsdt ? "variance of the Signal distribution" : "variance of the Signal distribution, equal to 1 here", "e");
+        }
+        add("\\lambda", "cutoff on the evidence axis", "d");
+        add("c", "criterion: cutoff relative to the midpoint of the two means", "d");
+        add("H", "hit rate: proportion of targets called old", "s");
+        add("F", "false-alarm rate: proportion of lures called old", "s");
+        add("\\Phi", "standard normal cumulative probability", "s");
+        if (state.evidence === "evsdt") {
+            add("\\Phi^{-1}", "inverse normal: turns a rate back into a z value", "s");
+            add("\\beta", "likelihood ratio of Signal to Noise at the cutoff", "d");
+            add("e", "base of the natural exponential", "s");
+        }
+        if (uvsdt || noise) {
+            add("z(\\cdot)", "inverse-normal transform of a rate", "s");
+            add("z(H)", "inverse-normal hit rate", "s");
+            add("z(F)", "inverse-normal false-alarm rate", "s");
+        }
+        if (ratings) {
+            add("\\tau_1,\\ldots,\\tau_5", "five ordered confidence cutoffs", "d");
+            add("\\tau_k", "the k-th confidence cutoff", "d");
+            add("k", "rating index in the confidence cutoff, from 1 to 5", "d");
+            add("\\Delta", "spacing between neighbouring confidence cutoffs", "d");
+        }
+        if (noise) {
+            add("\\mu_c", "mean cutoff location across trials", "d");
+            add("\\varepsilon_c", "trial-to-trial jitter added to the cutoff", "n");
+            add("\\sigma_c", "spread of that criterion jitter", "n");
+            add("\\sigma_c^{2}", "variance of the criterion jitter", "n");
+            add("2\\sigma_c^{2}", "criterion-noise variance counted once for Noise and once for Signal", "n");
+        }
+        add("\\mathrm{AUC}", "area under the ROC curve", "s");
+        add("k", "number of free parameters in the active model", "s");
+        return rows;
+    }
+
+    function renderSymbolKey() {
+        var list = $("symbol-key");
+        list.innerHTML = symbolRows().map(function (row) {
+            return '<li><span class="sym ink-' + row.role + '">$' + row.tex + '$</span><span>' + row.label + "</span></li>";
+        }).join("");
+        typeset(list);
+    }
+
     function renderFormulas() {
         var pack = formulaHtml();
         $("eq-body").innerHTML = pack.html;
         $("eq-plain").textContent = pack.plain;
         typeset($("eq-body"));
+        renderSymbolKey();
     }
 
     function fitCanvas(canvas, ctx) {
