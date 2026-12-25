@@ -426,8 +426,8 @@
             {
               "href": "statistics/sdt_model_builder.html",
               "title": "SDT Model Builder",
-              "description": "Assemble Signal Detection Theory from swappable evidence, decision, and criterion-noise blocks, then test which combination captures three preset ROC datasets.",
-              "keywords": "Signal detection theory SDT model builder EVSDT UVSDT two-high-threshold 2HT criterion noise ROC zROC d-prime confidence ratings",
+              "description": "Assemble Signal Detection Theory from swappable Gaussian evidence, decision, and criterion-noise blocks, then test which combination captures two preset ROC datasets.",
+              "keywords": "Signal detection theory SDT model builder EVSDT UVSDT criterion noise ROC zROC d-prime confidence ratings",
               "tags": [
                 "Explorer"
               ]
