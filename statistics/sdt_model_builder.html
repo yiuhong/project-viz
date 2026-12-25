@@ -83,6 +83,13 @@
         .eq .katex-display { margin: 0.35em 0; max-width: 100%; }
         .eq .katex { max-width: 100%; }
         #eq-body { max-width: 100%; overflow-x: clip; }
+        .model-subhead { margin: 12px 0 6px; font-size: 0.82rem; font-weight: bold; }
+        .model-subhead:first-child { margin-top: 0; }
+        .model-line { margin: 0 0 8px; }
+        .model-line .eq { margin: 0; }
+        .model-note { margin: 1px 0 0; font-size: 0.82rem; line-height: 1.35; color: #333333; }
+        .free-params { margin: 0; font-size: 0.9rem; line-height: 1.45; }
+        .free-params .katex { font-size: 1.02em; }
         .symbol-key-title { margin: 12px 0 6px; font-size: 0.78rem; font-weight: bold; }
         .symbol-key {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
@@ -499,8 +506,23 @@
     function inkD(tex) { return "\\color{" + col("group-c") + "}{" + tex + "}"; }
     function inkN(tex) { return "\\color{" + col("median") + "}{" + tex + "}"; }
 
+    function modelLine(tex, note) {
+        return '<div class="model-line"><p class="eq">$$' + tex + '$$</p><p class="model-note">' + note + "</p></div>";
+    }
+
+    function freeParamHtml() {
+        var bits = [];
+        bits.push("$" + inkE("d^{\\prime}") + "$ sensitivity");
+        if (state.evidence === "uvsdt") bits.push("$" + inkE("\\sigma_s") + "$ Signal spread");
+        bits.push("$" + inkD("c") + "$ criterion");
+        if (state.decision === "ratings") bits.push("$" + inkD("\\Delta") + "$ cutoff spacing");
+        if (sigmaC() > 0) bits.push("$" + inkN("\\sigma_c") + "$ criterion-noise spread");
+        var fixed = "Noise mean 0 and SD 1 are fixed for identification";
+        if (state.evidence === "evsdt") fixed += ", and Signal SD is fixed at 1";
+        return '<p class="free-params">$k=' + paramCount() + "$ free parameters: " + bits.join("; ") + ". " + fixed + ".</p>";
+    }
+
     function formulaHtml() {
-        var k = paramCount();
         var html = "";
         var plain = "";
         var d = inkE("d^{\\prime}");
@@ -510,39 +532,112 @@
         var crit = inkD("c");
         var mu = inkD("\\mu_c");
         var sc2 = inkN("\\sigma_c^2");
+        var noise = sigmaC() > 0;
+        var ratings = state.decision === "ratings";
+        html += '<p class="model-subhead">Foundational assumptions</p>';
         if (state.evidence === "evsdt") {
-            html += '<p class="eq">$$' + inkE("\\text{Noise}") + "\\sim N(0,1),\\quad " + inkE("\\text{Signal}") + "\\sim N(" + d + ',1)$$</p>';
-            html += '<p class="eq">$$' + lam + "=" + crit + "+" + d + '/2$$</p>';
-            html += '<p class="eq">$$H=1-\\Phi(' + lam + "-" + d + "),\\quad F=1-\\Phi(" + lam + ')$$</p>';
-            html += '<p class="eq">$$' + d + "=\\Phi^{-1}(H)-\\Phi^{-1}(F)$$</p>";
-            html += '<p class="eq">$$' + crit + "=-\\tfrac12[\\Phi^{-1}(H)+\\Phi^{-1}(F)]$$</p>";
-            html += '<p class="eq">$$' + inkD("\\beta") + "=e^{" + d + crit + "}$$</p>";
+            html += modelLine(
+                inkE("\\text{Noise}") + "\\sim N(0,1),\\quad " + inkE("\\text{Signal}") + "\\sim N(" + d + ",1)",
+                "Internal evidence on lure and target trials. Noise mean 0 and SD 1 identify the scale; Signal has the same SD."
+            );
             plain = "Equal-variance Gaussian evidence uses two unit-spread curves. Sensitivity d′ is the gap between the means. Criterion c = 0 sits halfway between those means.";
         } else {
-            html += '<p class="eq">$$' + inkE("\\text{Noise}") + "\\sim N(0,1),\\quad " + inkE("\\text{Signal}") + "\\sim N(" + d + "," + ss + ')$$</p>';
-            html += '<p class="eq">$$' + lam + "=" + crit + "+" + d + '/2$$</p>';
-            html += '<p class="eq">$$H=1-\\Phi\\!\\left(\\frac{' + lam + "-" + d + "}{" + ss + "}\\right),\\quad F=1-\\Phi(" + lam + ')$$</p>';
-            html += '<p class="eq">$$z(H)=\\frac{' + d + "}{" + ss + "}+\\frac{1}{" + ss + '}z(F)$$</p>';
+            html += modelLine(
+                inkE("\\text{Noise}") + "\\sim N(0,1),\\quad " + inkE("\\text{Signal}") + "\\sim N(" + d + "," + ss + ")",
+                "Internal evidence on lure and target trials. Noise mean 0 and SD 1 identify the scale; Signal spread may differ."
+            );
             plain = "Unequal-variance Gaussian evidence adds signal spread σs. The zROC slope is 1/σs, so a wider signal curve tilts the zROC below 1.";
         }
-        if (state.decision === "ratings") {
-            html += '<p class="eq">$$' + inkD("\\tau_1") + " \\lt \\dots \\lt " + inkD("\\tau_5") + ",\\quad " + inkD("\\tau_k") + "=" + lam + "+(k-3)" + inkD("\\Delta") + "$$</p>";
+        html += modelLine(
+            lam + "=" + crit + "+" + d + "/2",
+            ratings
+                ? "The center cutoff sits at criterion c relative to the midpoint of the two means."
+                : "The yes/no cutoff sits at criterion c relative to the midpoint of the two means."
+        );
+        if (ratings) {
+            html += modelLine(
+                inkD("\\tau_1") + " \\lt \\dots \\lt " + inkD("\\tau_5") + ",\\quad " + inkD("\\tau_k") + "=" + lam + "+(k-3)" + inkD("\\Delta"),
+                "Five ordered confidence cutoffs, centered at λ and spaced by Δ."
+            );
             plain += " Five ordered criteria, set by center c and spacing Δ, trace five points along the ROC.";
         }
-        if (sigmaC() > 0) {
-            html += '<p class="eq">$$' + inkN("\\varepsilon_c") + "\\sim N(0," + sc2 + ")$$</p>";
-            html += '<p class="eq">$$F=1-\\Phi\\!\\left(\\frac{' + mu + "}{\\sqrt{1+" + sc2 + "}}\\right)$$</p>";
-            html += '<p class="eq">$$H=1-\\Phi\\!\\left(\\frac{' + mu + "-" + d + "}{\\sqrt{" + ss2 + "+" + sc2 + "}}\\right)$$</p>";
-            html += '<p class="eq">$$z(H)=\\frac{' + d + "}{\\sqrt{" + ss2 + "+" + sc2 + "}}+z(F)\\sqrt{\\frac{1+" + sc2 + "}{" + ss2 + "+" + sc2 + "}}$$</p>";
-            html += '<p class="eq">$$\\text{zROC slope }=\\sqrt{(1+' + sc2 + ")/(" + ss2 + "+" + sc2 + ")}$$</p>";
-            html += '<p class="eq">$$\\mathrm{AUC}=\\Phi\\!\\left(\\frac{' + d + "}{\\sqrt{1+" + ss2 + "+" + inkN("2\\sigma_c^2") + "}}\\right)$$</p>";
+        if (noise) {
+            html += modelLine(
+                inkN("\\varepsilon_c") + "\\sim N(0," + sc2 + ")",
+                "On each trial the cutoff is jittered by criterion noise with mean 0 and spread σc."
+            );
             plain += " Criterion noise blurs each cutoff, which lowers the ROC. Equal-variance zROC slope stays 1.";
-        } else if (state.evidence === "evsdt") {
-            html += '<p class="eq">$$\\mathrm{AUC}=\\Phi\\!\\left(\\frac{' + d + "}{\\sqrt{2}}\\right)$$</p>";
-        } else {
-            html += '<p class="eq">$$\\mathrm{AUC}=\\Phi\\!\\left(\\frac{' + d + "}{\\sqrt{1+" + ss2 + "}}\\right)$$</p>";
         }
-        html += '<p class="eq">Active parameter count $k=' + k + "$.</p>";
+        html += '<p class="model-subhead">Free parameters</p>';
+        html += freeParamHtml();
+        html += '<p class="model-subhead">Derived predictions and summary measures</p>';
+        if (noise) {
+            html += modelLine(
+                "H=1-\\Phi\\!\\left(\\frac{" + mu + "-" + d + "}{\\sqrt{" + ss2 + "+" + sc2 + "}}\\right),\\quad F=1-\\Phi\\!\\left(\\frac{" + mu + "}{\\sqrt{1+" + sc2 + "}}\\right)",
+                "Predicted hit rate and false-alarm rate after criterion noise inflates both spreads."
+            );
+            html += modelLine(
+                "z(H)=\\frac{" + d + "}{\\sqrt{" + ss2 + "+" + sc2 + "}}+z(F)\\sqrt{\\frac{1+" + sc2 + "}{" + ss2 + "+" + sc2 + "}}",
+                "zROC equation after criterion noise is added to both distributions."
+            );
+            html += modelLine(
+                "\\text{zROC slope}=\\sqrt{(1+" + sc2 + ")/(" + ss2 + "+" + sc2 + ")}",
+                "zROC slope. Equal-variance evidence keeps slope 1; unequal-variance evidence moves toward 1."
+            );
+            html += modelLine(
+                "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{1+" + ss2 + "+" + inkN("2\\sigma_c^2") + "}}\\right)",
+                "Area under the ROC: the probability that a target outranks a lure."
+            );
+        } else if (state.evidence === "evsdt") {
+            html += modelLine(
+                "H=1-\\Phi(" + lam + "-" + d + "),\\quad F=1-\\Phi(" + lam + ")",
+                "Predicted hit rate and false-alarm rate at the current cutoff."
+            );
+            html += modelLine(
+                d + "=\\Phi^{-1}(H)-\\Phi^{-1}(F)",
+                "Equal-variance sensitivity recovered from the two rates."
+            );
+            html += modelLine(
+                crit + "=-\\tfrac12[\\Phi^{-1}(H)+\\Phi^{-1}(F)]",
+                "Equal-variance criterion recovered from the two rates."
+            );
+            html += modelLine(
+                inkD("\\beta") + "=e^{" + d + crit + "}",
+                "Likelihood ratio of Signal to Noise at the cutoff."
+            );
+            html += modelLine(
+                "z(H)=" + d + "+z(F)",
+                "Equal-variance zROC is a straight line with intercept d′."
+            );
+            html += modelLine(
+                "\\text{zROC slope}=1",
+                "Equal spreads give a zROC slope of 1."
+            );
+            html += modelLine(
+                "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{2}}\\right)",
+                "Area under the ROC: the probability that a target outranks a lure."
+            );
+        } else {
+            html += modelLine(
+                "H=1-\\Phi\\!\\left(\\frac{" + lam + "-" + d + "}{" + ss + "}\\right),\\quad F=1-\\Phi(" + lam + ")",
+                "Predicted hit rate and false-alarm rate at the current cutoff."
+            );
+            html += modelLine(
+                "z(H)=\\frac{" + d + "}{" + ss + "}+\\frac{1}{" + ss + "}z(F)",
+                "Unequal-variance zROC is a straight line with slope 1/σs."
+            );
+            html += modelLine(
+                "\\text{zROC slope}=1/" + ss,
+                "A wider Signal curve tilts the zROC below 1."
+            );
+            html += modelLine(
+                "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{1+" + ss2 + "}}\\right)",
+                "Area under the ROC: the probability that a target outranks a lure."
+            );
+        }
+        if (ratings) {
+            plain += " The five confidence cutoffs trace five points on the same ROC.";
+        }
         return { html: html, plain: plain };
     }
 
@@ -570,16 +665,14 @@
         add("H", "hit rate: proportion of targets called old", "s");
         add("F", "false-alarm rate: proportion of lures called old", "s");
         add("\\Phi", "standard normal cumulative probability", "s");
-        if (state.evidence === "evsdt") {
+        if (state.evidence === "evsdt" && !noise) {
             add("\\Phi^{-1}", "inverse normal: turns a rate back into a z value", "s");
             add("\\beta", "likelihood ratio of Signal to Noise at the cutoff", "d");
             add("e", "base of the natural exponential", "s");
         }
-        if (uvsdt || noise) {
-            add("z(\\cdot)", "inverse-normal transform of a rate", "s");
-            add("z(H)", "inverse-normal hit rate", "s");
-            add("z(F)", "inverse-normal false-alarm rate", "s");
-        }
+        add("z(\\cdot)", "inverse-normal transform of a rate", "s");
+        add("z(H)", "inverse-normal hit rate", "s");
+        add("z(F)", "inverse-normal false-alarm rate", "s");
         if (ratings) {
             add("\\tau_1,\\ldots,\\tau_5", "five ordered confidence cutoffs", "d");
             add("\\tau_k", "the k-th confidence cutoff", "d");
