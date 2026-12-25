@@ -43,7 +43,19 @@
         .demo-card h2 { margin: 0 0 8px; font-size: 1.05rem; }
         .block-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.05fr) minmax(0, 0.85fr); gap: 12px 16px; }
         .block .demo-chip { white-space: nowrap; }
-        .block h3 { margin: 0 0 6px; font-size: 0.78rem; }
+        .block h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 0.78rem; }
+        .block-swatch {
+            width: 10px; height: 10px; border-radius: 50%; border: 1px solid #000000;
+            display: inline-block; flex: 0 0 auto; background: #ffffff;
+        }
+        .block-swatch.evidence { background: var(--viz-h0); }
+        .block-swatch.decision { background: var(--viz-group-c); }
+        .block-swatch.noise { background: var(--viz-median); }
+        .eq-key {
+            display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 10px;
+            font-size: 0.82rem; line-height: 1.3;
+        }
+        .eq-key span { display: inline-flex; align-items: center; gap: 6px; }
         .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
         .slider-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; margin-top: 12px; }
         .control-label { display: block; margin: 0 0 4px; font-size: 0.78rem; font-weight: bold; }
@@ -135,7 +147,7 @@
                 <h2 id="blocks-title">Building blocks</h2>
                 <div class="block-row">
                     <div class="block">
-                        <h3>Block 1 — Evidence</h3>
+                        <h3><span class="block-swatch evidence" aria-hidden="true"></span>Block 1 — Evidence</h3>
                         <div class="chip-row demo-chip-group" role="group" aria-label="Evidence block">
                             <button type="button" class="demo-chip is-active" data-evidence="evsdt" aria-pressed="true">Equal-variance Gaussian</button>
                             <button type="button" class="demo-chip" data-evidence="uvsdt" aria-pressed="false">Unequal-variance Gaussian</button>
@@ -143,7 +155,7 @@
                         <p class="option-note" id="evidence-note" data-teach="detail">Noise sits at N(0, 1) and Signal at N(d′, 1) with equal spread, giving a symmetric ROC and a straight zROC of slope 1; H, F, d′, and c follow standard inverse-normal calculations (Stanislaw &amp; Todorov, 1999).</p>
                     </div>
                     <div class="block">
-                        <h3>Block 2 — Decision</h3>
+                        <h3><span class="block-swatch decision" aria-hidden="true"></span>Block 2 — Decision</h3>
                         <div class="chip-row demo-chip-group" role="group" aria-label="Decision block">
                             <button type="button" class="demo-chip is-active" data-decision="yn" aria-pressed="true">Single criterion</button>
                             <button type="button" class="demo-chip" data-decision="ratings" aria-pressed="false">Confidence ratings</button>
@@ -151,7 +163,7 @@
                         <p class="option-note" id="decision-note" data-teach="detail">One cutoff λ = c + d′/2 splits the continuum into Yes vs. No, giving a single (F, H) operating point (Stanislaw &amp; Todorov, 1999).</p>
                     </div>
                     <div class="block">
-                        <h3>Block 3 — Criterion noise</h3>
+                        <h3><span class="block-swatch noise" aria-hidden="true"></span>Block 3 — Criterion noise</h3>
                         <div class="chip-row">
                             <button type="button" class="demo-chip" id="chip-noise" aria-pressed="false">Criterion noise off</button>
                         </div>
@@ -199,6 +211,11 @@
 
             <section class="demo-card pad" data-teach="essential" aria-labelledby="eq-title">
                 <h2 id="eq-title">Live mathematical model</h2>
+                <p class="eq-key" aria-label="Formula colour key">
+                    <span><i class="block-swatch evidence" aria-hidden="true"></i>Evidence</span>
+                    <span><i class="block-swatch decision" aria-hidden="true"></i>Decision</span>
+                    <span><i class="block-swatch noise" aria-hidden="true"></i>Criterion noise</span>
+                </p>
                 <div id="eq-body"></div>
                 <p class="plain" id="eq-plain"></p>
             </section>
@@ -460,40 +477,52 @@
         });
     }
 
+    function inkE(tex) { return "\\color{" + col("h0") + "}{" + tex + "}"; }
+    function inkD(tex) { return "\\color{" + col("group-c") + "}{" + tex + "}"; }
+    function inkN(tex) { return "\\color{" + col("median") + "}{" + tex + "}"; }
+
     function formulaHtml() {
         var k = paramCount();
         var html = "";
         var plain = "";
+        var d = inkE("d^{\\prime}");
+        var ss = inkE("\\sigma_s");
+        var ss2 = inkE("\\sigma_s^2");
+        var lam = inkD("\\lambda");
+        var crit = inkD("c");
+        var mu = inkD("\\mu_c");
+        var sc2 = inkN("\\sigma_c^2");
         if (state.evidence === "evsdt") {
-            html += '<p class="eq">$$\\text{Noise}\\sim N(0,1),\\quad \\text{Signal}\\sim N(d^{\\prime},1)$$</p>';
-            html += '<p class="eq">$$\\lambda=c+d^{\\prime}/2$$</p>';
-            html += '<p class="eq">$$H=1-\\Phi(\\lambda-d^{\\prime}),\\quad F=1-\\Phi(\\lambda)$$</p>';
-            html += '<p class="eq">$$d^{\\prime}=\\Phi^{-1}(H)-\\Phi^{-1}(F)$$</p>';
-            html += '<p class="eq">$$c=-\\tfrac12[\\Phi^{-1}(H)+\\Phi^{-1}(F)]$$</p>';
-            html += '<p class="eq">$$\\beta=e^{d^{\\prime}c}$$</p>';
+            html += '<p class="eq">$$' + inkE("\\text{Noise}") + "\\sim N(0,1),\\quad " + inkE("\\text{Signal}") + "\\sim N(" + d + ',1)$$</p>';
+            html += '<p class="eq">$$' + lam + "=" + crit + "+" + d + '/2$$</p>';
+            html += '<p class="eq">$$H=1-\\Phi(' + lam + "-" + d + "),\\quad F=1-\\Phi(" + lam + ')$$</p>';
+            html += '<p class="eq">$$' + d + "=\\Phi^{-1}(H)-\\Phi^{-1}(F)$$</p>";
+            html += '<p class="eq">$$' + crit + "=-\\tfrac12[\\Phi^{-1}(H)+\\Phi^{-1}(F)]$$</p>";
+            html += '<p class="eq">$$' + inkD("\\beta") + "=e^{" + d + crit + "}$$</p>";
             plain = "Equal-variance Gaussian evidence uses two unit-spread curves. Sensitivity d′ is the gap between the means. Criterion c = 0 sits halfway between those means.";
         } else {
-            html += '<p class="eq">$$\\text{Noise}\\sim N(0,1),\\quad \\text{Signal}\\sim N(d^{\\prime},\\sigma_s)$$</p>';
-            html += '<p class="eq">$$\\lambda=c+d^{\\prime}/2$$</p>';
-            html += '<p class="eq">$$H=1-\\Phi\\!\\left(\\frac{\\lambda-d^{\\prime}}{\\sigma_s}\\right),\\quad F=1-\\Phi(\\lambda)$$</p>';
-            html += '<p class="eq">$$z(H)=\\frac{d^{\\prime}}{\\sigma_s}+\\frac{1}{\\sigma_s}z(F)$$</p>';
+            html += '<p class="eq">$$' + inkE("\\text{Noise}") + "\\sim N(0,1),\\quad " + inkE("\\text{Signal}") + "\\sim N(" + d + "," + ss + ')$$</p>';
+            html += '<p class="eq">$$' + lam + "=" + crit + "+" + d + '/2$$</p>';
+            html += '<p class="eq">$$H=1-\\Phi\\!\\left(\\frac{' + lam + "-" + d + "}{" + ss + "}\\right),\\quad F=1-\\Phi(" + lam + ')$$</p>';
+            html += '<p class="eq">$$z(H)=\\frac{' + d + "}{" + ss + "}+\\frac{1}{" + ss + '}z(F)$$</p>';
             plain = "Unequal-variance Gaussian evidence adds signal spread σs. The zROC slope is 1/σs, so a wider signal curve tilts the zROC below 1.";
         }
         if (state.decision === "ratings") {
-            html += '<p class="eq">$$\\tau_1 \\lt \\dots \\lt \\tau_5,\\quad \\tau_k=\\lambda+(k-3)\\Delta$$</p>';
+            html += '<p class="eq">$$' + inkD("\\tau_1") + " \\lt \\dots \\lt " + inkD("\\tau_5") + ",\\quad " + inkD("\\tau_k") + "=" + lam + "+(k-3)" + inkD("\\Delta") + "$$</p>";
             plain += " Five ordered criteria, set by center c and spacing Δ, trace five points along the ROC.";
         }
         if (sigmaC() > 0) {
-            html += '<p class="eq">$$F=1-\\Phi\\!\\left(\\frac{\\mu_c}{\\sqrt{1+\\sigma_c^2}}\\right)$$</p>';
-            html += '<p class="eq">$$H=1-\\Phi\\!\\left(\\frac{\\mu_c-d^{\\prime}}{\\sqrt{\\sigma_s^2+\\sigma_c^2}}\\right)$$</p>';
-            html += '<p class="eq">$$z(H)=\\frac{d^{\\prime}}{\\sqrt{\\sigma_s^2+\\sigma_c^2}}+z(F)\\sqrt{\\frac{1+\\sigma_c^2}{\\sigma_s^2+\\sigma_c^2}}$$</p>';
-            html += '<p class="eq">$$\\text{zROC slope }=\\sqrt{(1+\\sigma_c^2)/(\\sigma_s^2+\\sigma_c^2)}$$</p>';
-            html += '<p class="eq">$$\\mathrm{AUC}=\\Phi\\!\\left(\\frac{d^{\\prime}}{\\sqrt{1+\\sigma_s^2+2\\sigma_c^2}}\\right)$$</p>';
+            html += '<p class="eq">$$' + inkN("\\varepsilon_c") + "\\sim N(0," + sc2 + ")$$</p>";
+            html += '<p class="eq">$$F=1-\\Phi\\!\\left(\\frac{' + mu + "}{\\sqrt{1+" + sc2 + "}}\\right)$$</p>";
+            html += '<p class="eq">$$H=1-\\Phi\\!\\left(\\frac{' + mu + "-" + d + "}{\\sqrt{" + ss2 + "+" + sc2 + "}}\\right)$$</p>";
+            html += '<p class="eq">$$z(H)=\\frac{' + d + "}{\\sqrt{" + ss2 + "+" + sc2 + "}}+z(F)\\sqrt{\\frac{1+" + sc2 + "}{" + ss2 + "+" + sc2 + "}}$$</p>";
+            html += '<p class="eq">$$\\text{zROC slope }=\\sqrt{(1+' + sc2 + ")/(" + ss2 + "+" + sc2 + ")}$$</p>";
+            html += '<p class="eq">$$\\mathrm{AUC}=\\Phi\\!\\left(\\frac{' + d + "}{\\sqrt{1+" + ss2 + "+" + inkN("2\\sigma_c^2") + "}}\\right)$$</p>";
             plain += " Criterion noise blurs each cutoff, which lowers the ROC. Equal-variance zROC slope stays 1.";
         } else if (state.evidence === "evsdt") {
-            html += '<p class="eq">$$\\mathrm{AUC}=\\Phi\\!\\left(\\frac{d^{\\prime}}{\\sqrt{2}}\\right)$$</p>';
+            html += '<p class="eq">$$\\mathrm{AUC}=\\Phi\\!\\left(\\frac{' + d + "}{\\sqrt{2}}\\right)$$</p>";
         } else {
-            html += '<p class="eq">$$\\mathrm{AUC}=\\Phi\\!\\left(\\frac{d^{\\prime}}{\\sqrt{1+\\sigma_s^2}}\\right)$$</p>';
+            html += '<p class="eq">$$\\mathrm{AUC}=\\Phi\\!\\left(\\frac{' + d + "}{\\sqrt{1+" + ss2 + "}}\\right)$$</p>";
         }
         html += '<p class="eq">Active parameter count $k=' + k + "$.</p>";
         return { html: html, plain: plain };
