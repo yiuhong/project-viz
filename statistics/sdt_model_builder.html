@@ -90,7 +90,7 @@
         .model-note { margin: 1px 0 0; font-size: 0.82rem; line-height: 1.35; color: #333333; }
         .free-params { margin: 0; font-size: 0.9rem; line-height: 1.45; }
         .free-params .katex { font-size: 1.02em; }
-        html:not(.viz-teach) .teach-only { display: none !important; }
+        html.viz-teach .learn-only { display: none !important; }
         .deriv-bar {
             display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
             gap: 8px; margin: 0 0 8px;
@@ -256,7 +256,7 @@
                     <span><i class="block-swatch noise" aria-hidden="true"></i>Criterion noise</span>
                 </p>
                 <div id="eq-body"></div>
-                <div class="teach-only" id="deriv-walk">
+                <div class="learn-only" id="deriv-walk">
                     <p class="model-subhead">Derivation walkthrough</p>
                     <div class="deriv-bar">
                         <p id="deriv-count">Step 1 of 1</p>
@@ -717,7 +717,7 @@
         }
         add("\\mathrm{AUC}", "area under the ROC curve", "s");
         add("k", "number of free parameters in the active model", "s");
-        if (document.documentElement.classList.contains("viz-teach")) {
+        if (!document.documentElement.classList.contains("viz-teach")) {
             add("X", "evidence value on the current trial", "e");
             if (noise) add("C", "cutoff on the current trial, equal to the mean cutoff plus criterion jitter", "d");
             if (ratings) {
