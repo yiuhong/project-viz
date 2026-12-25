@@ -47,6 +47,7 @@
     .plot-caption { margin: 0; font-size: 0.92rem; }
     canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: pan-y; }
     canvas.plot.tall { height: 460px; }
+    canvas.plot.lift { height: 560px; }
     .controls-bar { display: flex; flex-direction: column; gap: 10px; }
     .ctrl-row, .btn-row, .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
     .ctl { display: flex; flex-direction: column; gap: 2px; flex: 1 1 180px; min-width: 0; }
@@ -78,6 +79,7 @@
     [hidden] { display: none !important; }
     @media (max-width: 760px) {
       canvas.plot, canvas.plot.tall { height: 320px; }
+      canvas.plot.lift { height: 540px; }
       .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
@@ -116,7 +118,7 @@
         <p class="stage-note" id="note-4" data-teach="detail" hidden>The inverse lookup is what lets the next step straighten the S-curve. Fechner’s Fundamentaltabelle turns an observed proportion of Heavier judgments, $r/n$, into $t=hD$, the difference on the scale of the error’s precision. In modern units that is $z=\Phi^{-1}(p)$, and $z=\sqrt{2}\,t$. The table on this page is computed from that relation. Chester Bliss later named a shifted form of the same inverse unit a probit, with $50\%$ set to $5$.</p>
         <p class="stage-note" id="note-5" data-teach="detail" hidden>On the inverse-normal scale the psychometric curve is a line, $\Phi^{-1}(p(D))=c/\sigma+(1/\sigma)D$, with intercept $\beta_0=c/\sigma$ and slope $\beta_1=1/\sigma$. Müller–Urban weights, later the same form as Fisher’s probit weights, $w(z)=\varphi(z)^{2}/(\Phi(z)(1-\Phi(z)))$, give more weight near $p=0.5$.</p>
 
-        <p class="howto" id="howto" data-teach="essential">Move the added weight $D$, then lift once or lift twenty times. Left and Right arrow keys change the step.</p>
+        <p class="howto" id="howto" data-teach="essential">Move the added weight $D$ and the spread $\sigma$, then lift once or lift twenty times. Each lift draws a normal noise $\varepsilon$. Left and Right arrow keys change the step.</p>
 
         <section class="demo-card" data-teach="essential" aria-labelledby="ideaTitle">
           <h2 id="ideaTitle">Key mathematical idea</h2>
@@ -130,7 +132,7 @@
 
         <figure class="demo-card" data-teach="essential">
           <h2 id="plotTitle">Two weights, then a binary judgment</h2>
-          <p class="plot-caption" id="plotCaption" data-teach="essential">The observer judges whether the comparison weight is heavier or lighter than the standard.</p>
+          <p class="plot-caption" id="plotCaption" data-teach="essential">The observer judges whether the comparison weight is heavier or lighter than the standard. Each lift draws a simulated normal noise $\varepsilon$. The judgment is Heavier when the perceived difference $D+\varepsilon$ is above $0$, and Lighter when it is below $0$.</p>
           <p class="plot-caption" id="lawEmpty" data-teach="essential" hidden>Lift on the Weight lifting tab to record judgments at this D.</p>
           <canvas class="plot" id="plot" role="img" aria-label="Interactive stage for the current step"></canvas>
           <ul class="legend" id="legend"></ul>
@@ -188,7 +190,7 @@
   var EMP_D = [-24, -16, -8, 0, 8, 16, 24];
 
   var HOWTO = [
-    "Move the added weight D, then lift once or lift twenty times. Left and Right arrow keys change the step.",
+    "Move the added weight D and the spread σ, then lift once or lift twenty times. Each lift draws a normal noise ε. Left and Right arrow keys change the step.",
     "Move D and the spread σ. The bell is the model of the judgment error. The shaded area is the model probability, and r/n estimates it.",
     "Move D and σ, or play the sweep. The upper bell and the lower S-curve stay locked together.",
     "Move the constant error c and σ, or choose a scenario. The dashed curve is the unbiased comparison.",
@@ -222,7 +224,9 @@
     weightsOn: false,
     trials: [],
     lastJudgment: null,
+    lastTrial: null,
     autoLift: false,
+    liftQueue: 0,
     sweep: false,
     sweepDir: 1,
     liftAnim: null,
@@ -240,6 +244,11 @@
     if (!isFinite(v)) return "—";
     var n = Number(v).toFixed(d);
     return n.replace("-", "−");
+  }
+  function signedFmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var text = fmt(v, d);
+    return v > 0 ? "+" + text : text;
   }
 
   function erf(x) {
@@ -414,7 +423,8 @@
   function renderControls() {
     var html = "";
     if (state.step === 0) {
-      html = '<div class="ctrl-row">' + slider("D", "Added weight D", -25, 25, 1, state.D, " g") + "</div>" +
+      html = '<div class="ctrl-row">' + slider("D", "Added weight D", -25, 25, 1, state.D, " g") +
+        slider("sigma", "Spread σ", 6, 26, 0.5, state.sigma, " g") + "</div>" +
         '<div class="btn-row">' +
         '<button type="button" class="demo-btn" id="lift1">Lift once</button>' +
         '<button type="button" class="demo-btn" id="lift20">Lift 20 times</button>' +
@@ -461,7 +471,10 @@
     el.addEventListener("input", function () {
       state[key] = isFloat ? parseFloat(el.value) : parseInt(el.value, 10);
       if (id === "morph") state.morph = parseInt(el.value, 10) / 100;
-      if (id === "D" && state.step === 0) state.lastJudgment = null;
+      if (id === "D" && state.step === 0) {
+        state.lastJudgment = null;
+        state.lastTrial = null;
+      }
       if (id === "c" || id === "sigma") state.emp = [];
       if (id === "p") state.lookupT = 0;
       refreshLabels();
@@ -490,7 +503,9 @@
     if (reset1) reset1.addEventListener("click", function () {
       state.trials = [];
       state.lastJudgment = null;
+      state.lastTrial = null;
       state.autoLift = false;
+      state.liftQueue = 0;
       state.liftAnim = null;
       renderControls();
       draw();
@@ -551,12 +566,32 @@
     var m = $("morphOut"); if (m) m.textContent = Math.round(state.morph * 100) + "%";
   }
 
-  function startLift() {
-    state.liftAnim = { t: 0, judged: false, heavier: felt(state.D, state.sigma, 0) > 0 };
+  function drawTrial() {
+    var eps = state.sigma * randn();
+    var perceived = state.D + eps;
+    return { D: state.D, sigma: state.sigma, eps: eps, felt: perceived, heavier: perceived > 0 };
   }
-  function commitLift(heavier) {
-    state.trials.push({ D: state.D, heavier: heavier });
-    state.lastJudgment = heavier;
+  function trialOutcome(trial) {
+    if (!trial) return "—";
+    var judgment = trial.heavier ? "Heavier" : "Lighter";
+    if (trial.D === 0) return judgment + ", equal weights";
+    var correct = trial.D > 0 ? trial.heavier : !trial.heavier;
+    return (correct ? "Correct" : "Error") + ", " + judgment;
+  }
+  function startLift() {
+    var trial = drawTrial();
+    state.liftAnim = { t: 0, judged: false, heavier: trial.heavier, trial: trial, fast: state.liftQueue > 0 };
+  }
+  function commitLift(trial) {
+    state.trials.push(trial);
+    state.lastJudgment = trial.heavier;
+    state.lastTrial = trial;
+  }
+  function shownTrial() {
+    if (state.liftAnim && state.liftAnim.t >= 0.9) return state.liftAnim.trial;
+    var lifts = liftsAtD(state.D);
+    if (!lifts.length) return null;
+    return lifts[lifts.length - 1];
   }
   function liftsAtD(D) {
     return state.trials.filter(function (trial) { return trial.D === D; });
@@ -568,8 +603,14 @@
     return { n: n, r: r, p: n ? r / n : 0 };
   }
   function runLifts(n) {
-    for (var i = 0; i < n; i++) commitLift(felt(state.D, state.sigma, 0) > 0);
-    state.liftAnim = null;
+    state.autoLift = false;
+    if (state.liftAnim) state.liftQueue += n;
+    else {
+      state.liftQueue = Math.max(0, n - 1);
+      startLift();
+    }
+    var auto = $("autoLift");
+    if (auto) auto.textContent = "Start auto-lift";
     draw();
   }
   function drawWeight(ctx, x, y, grams, fill, lifted) {
@@ -599,35 +640,167 @@
     var phase = lift ? lift.t : 0;
     var leftUp = lift && phase < 0.45;
     var rightUp = lift && phase >= 0.45 && phase < 0.9;
-    drawWeight(ctx, w * 0.28, 78, P_STD, viz("group-a"), leftUp);
-    drawWeight(ctx, w * 0.72, 78, P_STD + state.D, viz("group-b"), rightUp);
+    drawWeight(ctx, w * 0.28, 70, P_STD, viz("group-a"), leftUp);
+    drawWeight(ctx, w * 0.72, 70, P_STD + state.D, viz("group-b"), rightUp);
     ctx.fillStyle = "#000000";
     ctx.font = "13px Arial, Helvetica, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Standard P = 300 g", w * 0.28, 36);
-    ctx.fillText("Comparison P + D", w * 0.72, 36);
+    ctx.fillText("Standard P = 300 g", w * 0.28, 28);
+    ctx.fillText("Comparison P + D", w * 0.72, 28);
+    var trial = shownTrial();
     var judgment = "Lift the two weights";
     var judgedHeavier = null;
     if (lift && phase >= 0.9) judgedHeavier = lift.heavier;
-    else if (!lift && state.lastJudgment !== null) judgedHeavier = state.lastJudgment;
+    else if (!lift && trial) judgedHeavier = trial.heavier;
     if (judgedHeavier !== null) judgment = judgedHeavier ? "Judgment: Heavier" : "Judgment: Lighter";
     ctx.font = "bold 16px Arial, Helvetica, sans-serif";
     ctx.fillStyle = judgedHeavier === null ? "#000000" : (judgedHeavier ? heavierCol : lighterCol);
-    ctx.fillText(judgment, w / 2, 158);
+    ctx.fillText(judgment, w / 2, 148);
+
+    var noiseBox = { l: 56, r: w - 16, t: 168, b: 292 };
+    drawNoiseStrip(ctx, noiseBox, trial);
 
     var counts = liftCounts(state.D);
-    var box = { l: 56, r: w - 16, t: 176, b: h - 58 };
+    var box = { l: 56, r: w - 16, t: 332, b: h - 52 };
     drawCountBars(ctx, box, counts);
     setReadouts([
       ["Trials n", String(counts.n)],
       ["Heavier r", String(counts.r)],
       ["Proportion p", counts.n ? fmt(counts.p, 3) : "—"],
-      ["Added weight D", fmt(state.D, 0) + " g"]
+      ["Added weight D", fmt(state.D, 0) + " g"],
+      ["Spread σ", fmt(state.sigma, 1) + " g"],
+      ["Noise ε", trial ? signedFmt(trial.eps, 1) + " g" : "—"],
+      ["Perceived D + ε", trial ? signedFmt(trial.felt, 1) + " g" : "—"],
+      ["Outcome", trialOutcome(trial)]
     ]);
     setLegend([
       { color: lighterCol, label: "Lighter" },
-      { color: heavierCol, label: "Heavier" }
+      { color: heavierCol, label: "Heavier" },
+      { color: viz("mean"), label: "True difference D", line: true },
+      { color: viz("residual"), label: "This trial, D shifted by ε", line: true },
+      { color: viz("null"), label: "Earlier Lighter trials" },
+      { color: viz("significant"), label: "Earlier Heavier trials" }
     ]);
+  }
+
+  function drawNoiseStrip(ctx, box, trial) {
+    var lifts = liftsAtD(state.D);
+    var feltValues = lifts.map(function (item) { return item.felt; });
+    if (trial) feltValues.push(trial.felt);
+    var range = feltRange(state.D, state.sigma, feltValues);
+    var x0 = range.x0;
+    var x1 = range.x1;
+    var zeroX = xMap(box, 0, x0, x1);
+    ctx.fillStyle = rgba("null", 0.16);
+    ctx.fillRect(box.l, box.t, Math.max(0, zeroX - box.l), box.b - box.t);
+    ctx.fillStyle = rgba("significant", 0.16);
+    ctx.fillRect(zeroX, box.t, Math.max(0, box.r - zeroX), box.b - box.t);
+    axisBox(ctx, box, "Perceived difference D + ε (g)", "");
+    var span = x1 - x0;
+    var step = span > 80 ? 20 : (span > 40 ? 10 : 5);
+    var ticks = [];
+    var tick = Math.ceil(x0 / step) * step;
+    while (tick <= x1) {
+      ticks.push(tick);
+      tick += step;
+    }
+    drawTicksX(ctx, box, x0, x1, ticks);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.clip();
+    ctx.strokeStyle = "#000000";
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(zeroX, box.t);
+    ctx.lineTo(zeroX, box.b);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    var dX = xMap(box, state.D, x0, x1);
+    ctx.strokeStyle = viz("mean");
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dX, box.t + 8);
+    ctx.lineTo(dX, box.b);
+    ctx.stroke();
+    ctx.fillStyle = viz("mean");
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("D", dX, box.t + 16);
+
+    var mid = (box.t + box.b) / 2 + 8;
+    lifts.forEach(function (item, i) {
+      if (trial && item === trial) return;
+      var x = xMap(box, item.felt, x0, x1);
+      var y = mid + ((i % 5) - 2) * 7;
+      ctx.fillStyle = item.heavier ? viz("significant") : viz("null");
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      var wrong = item.D !== 0 && ((item.D > 0 && !item.heavier) || (item.D < 0 && item.heavier));
+      if (wrong) {
+        ctx.strokeStyle = viz("residual");
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    });
+
+    if (trial) {
+      var feltX = xMap(box, trial.felt, x0, x1);
+      ctx.strokeStyle = viz("residual");
+      ctx.fillStyle = viz("residual");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(dX, mid);
+      ctx.lineTo(feltX, mid);
+      ctx.stroke();
+      var dir = feltX >= dX ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(feltX, mid);
+      ctx.lineTo(feltX - dir * 8, mid - 4);
+      ctx.lineTo(feltX - dir * 8, mid + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(feltX, mid, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = trial.heavier ? viz("significant") : viz("null");
+      ctx.fill();
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#000000";
+      ctx.font = "12px Arial, Helvetica, sans-serif";
+      var label = "D + ε";
+      var labelW = ctx.measureText(label).width;
+      var labelX = clamp(feltX, box.l + labelW / 2 + 4, box.r - labelW / 2 - 4);
+      if (Math.abs(labelX - zeroX) < labelW / 2 + 8) {
+        labelX = feltX >= zeroX
+          ? Math.min(box.r - labelW / 2 - 4, zeroX + labelW / 2 + 12)
+          : Math.max(box.l + labelW / 2 + 4, zeroX - labelW / 2 - 12);
+      }
+      if (Math.abs(labelX - dX) < labelW / 2 + 8) {
+        labelX = feltX >= dX
+          ? Math.min(box.r - labelW / 2 - 4, dX + labelW / 2 + 12)
+          : Math.max(box.l + labelW / 2 + 4, dX - labelW / 2 - 12);
+      }
+      ctx.textAlign = "center";
+      ctx.fillText(label, labelX, box.t + 32);
+    }
+    ctx.restore();
+
+    ctx.fillStyle = "#000000";
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    if (!trial) {
+      ctx.textAlign = "center";
+      ctx.fillText("Lift to draw the noise ε", (box.l + box.r) / 2, box.t + 18);
+    } else {
+      ctx.textAlign = "left";
+      ctx.fillText("ε " + signedFmt(trial.eps, 1) + " g", box.l + 6, box.b - 8);
+      ctx.textAlign = "right";
+      ctx.fillText(trialOutcome(trial), box.r - 6, box.b - 8);
+    }
   }
 
   function drawCountBars(ctx, box, counts) {
@@ -1086,6 +1259,7 @@
   function draw() {
     var canvas = $("plot");
     canvas.classList.toggle("tall", state.step === 2);
+    canvas.classList.toggle("lift", state.step === 0);
     var fit = fitCanvas(canvas);
     clearPlot(fit.ctx, fit.w, fit.h);
     if (state.step === 0) drawStep1(fit.ctx, fit.w, fit.h);
@@ -1101,6 +1275,7 @@
     n = clamp(n, 0, STEP_COUNT - 1);
     state.step = n;
     state.autoLift = false;
+    state.liftQueue = 0;
     state.sweep = false;
     state.liftAnim = null;
     state.morphAnim = 0;
@@ -1133,13 +1308,18 @@
     state.lastTs = ts;
     var dirty = false;
     if (state.liftAnim) {
-      state.liftAnim.t += dt / 0.9;
+      state.liftAnim.t += dt / (state.liftAnim.fast ? 0.28 : 0.9);
       if (state.liftAnim.t >= 1) {
-        commitLift(state.liftAnim.heavier);
+        commitLift(state.liftAnim.trial);
         state.liftAnim = null;
+        if (state.liftQueue > 0 && state.step === 0) {
+          state.liftQueue -= 1;
+          startLift();
+        }
       }
       dirty = true;
-    } else if (state.autoLift && state.step === 0) {
+    } else if ((state.autoLift || state.liftQueue > 0) && state.step === 0) {
+      if (state.liftQueue > 0) state.liftQueue -= 1;
       startLift();
       dirty = true;
     }

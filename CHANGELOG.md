@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- How Gustav Fechner Invented the Probit (`statistics/fechner_invented_probit.html`) shows the Weight lifting counts of Lighter and Heavier judgments and the calculated proportion p = r/n, instead of proportion blocks on the felt-difference axis. The Law of error tab now starts from those same counts and shows the bell as the model whose area the observed proportion estimates, instead of a separate sample histogram. The Weight lifting tab adds a short Learn note: some judgments are wrong, Fechner attributed that to random normal noise, a large enough noise reverses the judgment, and the average accuracy is therefore less than perfect. The citation version is unchanged.
+- How Gustav Fechner Invented the Probit (`statistics/fechner_invented_probit.html`) shows the Weight lifting counts of Lighter and Heavier judgments and the calculated proportion p = r/n, instead of proportion blocks on the felt-difference axis. The Law of error tab now starts from those same counts and shows the bell as the model whose area the observed proportion estimates, instead of a separate sample histogram. The Weight lifting tab adds a short Learn note: some judgments are wrong, Fechner attributed that to random normal noise, a large enough noise reverses the judgment, and the average accuracy is therefore less than perfect. Each Weight lifting trial now draws a normal noise ε and shows D, ε, and the perceived difference D + ε, with the noise shift drawn against the zero threshold. The citation version is unchanged.
 
 ### Added
 
