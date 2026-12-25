@@ -51,7 +51,9 @@
         .slider-grid input[type="range"] { width: 100%; margin: 4px 0 0; }
         .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
         .actions .demo-btn, .actions .demo-btn-primary { flex: 0 1 auto; }
-        .note-inline { margin: 8px 0 0; font-size: 0.82rem; line-height: 1.4; }
+        .note-inline, .option-note { margin: 8px 0 0; font-size: 0.82rem; line-height: 1.4; }
+        .block { min-width: 0; }
+        .option-note { color: #333333; }
         .demo-chip:disabled, .demo-chip:disabled:hover, .demo-chip:disabled:focus {
             opacity: 0.45; cursor: not-allowed; background: #ffffff !important; color: #000000 !important;
         }
@@ -80,7 +82,7 @@
             overflow: hidden !important;
             clip: rect(1px, 1px, 1px, 1px) !important;
         }
-        #btn-fit[hidden], #fit-card[hidden], #noise-note[hidden], #panel-test[hidden], #panel-build[hidden] { display: none !important; }
+        #btn-fit[hidden], #fit-card[hidden], #panel-test[hidden] { display: none !important; }
         .plain { margin-top: 8px; }
         .readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
         .readout dt { margin: 0; font-size: 0.72rem; font-weight: bold; }
@@ -93,7 +95,6 @@
         .ref-list li { margin: 0 0 0.55em; padding-left: 2em; text-indent: -2em; font-size: 0.92rem; line-height: 1.45; }
         .ref-list li:last-child { margin-bottom: 0; }
         .ref-list a { overflow-wrap: anywhere; }
-        .learn-note { margin: 0; font-size: 0.92rem; line-height: 1.45; }
         @media (max-width: 900px) {
             .block-row, .figures, .slider-grid, .readout, .fit-readout { grid-template-columns: minmax(0, 1fr); }
             .plot canvas { height: 260px; }
@@ -142,6 +143,7 @@
                             <button type="button" class="demo-chip" data-evidence="uvsdt" aria-pressed="false">Unequal-variance Gaussian</button>
                             <button type="button" class="demo-chip" data-evidence="ht2" aria-pressed="false">Two-high-threshold</button>
                         </div>
+                        <p class="option-note" id="evidence-note" data-teach="detail">Noise sits at N(0, 1) and Signal at N(d′, 1) with equal spread, giving a symmetric ROC and a straight zROC of slope 1; H, F, d′, and c follow standard inverse-normal calculations (Stanislaw &amp; Todorov, 1999).</p>
                     </div>
                     <div class="block">
                         <h3>Block 2 — Decision</h3>
@@ -149,13 +151,14 @@
                             <button type="button" class="demo-chip is-active" data-decision="yn" aria-pressed="true">Single criterion</button>
                             <button type="button" class="demo-chip" data-decision="ratings" aria-pressed="false">Confidence ratings</button>
                         </div>
+                        <p class="option-note" id="decision-note" data-teach="detail">One cutoff λ = c + d′/2 splits the continuum into Yes vs. No, giving a single (F, H) operating point (Stanislaw &amp; Todorov, 1999).</p>
                     </div>
                     <div class="block">
                         <h3>Block 3 — Criterion noise</h3>
                         <div class="chip-row">
                             <button type="button" class="demo-chip" id="chip-noise" aria-pressed="false">Criterion noise off</button>
                         </div>
-                        <p class="note-inline" id="noise-note" hidden>Criterion noise is a Gaussian-cutoff idea. Two-high-threshold guessing does not use a noisy continuum criterion.</p>
+                        <p class="option-note" id="noise-note" data-teach="detail">Cutoff stays fixed from trial to trial (σc = 0), so only evidence variability shapes the ROC.</p>
                     </div>
                 </div>
                 <div class="slider-grid" id="slider-grid"></div>
@@ -173,6 +176,7 @@
                         <button type="button" class="demo-chip" data-dataset="B" aria-pressed="false">Dataset B — Asymmetric recognition memory</button>
                         <button type="button" class="demo-chip" data-dataset="C" aria-pressed="false">Dataset C — Linear threshold</button>
                     </div>
+                    <p class="option-note" id="dataset-note" data-teach="detail">Dataset A: symmetric equal-variance Gaussian points with zROC slope 1.</p>
                     <p class="howto" data-teach="essential" style="margin-top:10px">Each dataset has five operating points, with 100 signal trials and 100 noise trials at each point. Observed points sit on the ROC. Fit active model, or move the sliders, then read ROC RMSE.</p>
                 </section>
             </section>
@@ -225,12 +229,7 @@
                 <p class="fit-note" id="fit-note">Choose a dataset, then fit or slide the active blocks.</p>
             </section>
 
-            <section class="section-page" id="panel-build" role="tabpanel" aria-labelledby="tab-build" data-section="build">
-                <section class="demo-card pad" data-teach="detail">
-                    <h2>How the blocks change the curve</h2>
-                    <p class="learn-note">Equal-variance Gaussian evidence puts Noise at N(0, 1) and Signal at N(d′, 1). The ROC is symmetric, and the zROC is a straight line of slope 1. Unequal-variance Gaussian evidence lets the Signal spread σs grow. Recognition-memory curves often have σs near 1.25, so the zROC slope is about 0.80 (Wixted, 2007). Two-high-threshold evidence replaces the continuum with detect states plus guessing, and the ROC is a straight line (Dube &amp; Rotello, 2012). Ordered confidence criteria trace several points along that same curve. On two-high-threshold, those points are guessing levels b1 &lt; … &lt; b5, not Gaussian cutoffs on a continuum (Kellen &amp; Klauer, 2015). Criterion noise σc lowers the effective ROC. For equal-variance evidence the zROC slope stays 1 (Benjamin, Diaz, &amp; Wee, 2009). Hit rate, false-alarm rate, d′, and c follow the usual inverse-normal calculations (Stanislaw &amp; Todorov, 1999).</p>
-                </section>
-            </section>
+            <div id="panel-build" role="tabpanel" aria-labelledby="tab-build" hidden></div>
 
             <section class="demo-card pad refs" data-teach="detail" aria-label="References">
                 <h2>References</h2>
@@ -1021,17 +1020,51 @@
             state.noiseOn = false;
             chip.textContent = "Criterion noise unavailable";
             setChip(chip, false);
-            $("noise-note").hidden = false;
         } else {
             chip.textContent = state.noiseOn ? "Criterion noise on" : "Criterion noise off";
             setChip(chip, state.noiseOn);
-            $("noise-note").hidden = true;
         }
+    }
+
+    function renderOptionNotes() {
+        var evidence = {
+            evsdt: "Noise sits at N(0, 1) and Signal at N(d′, 1) with equal spread, giving a symmetric ROC and a straight zROC of slope 1; H, F, d′, and c follow standard inverse-normal calculations (Stanislaw & Todorov, 1999).",
+            uvsdt: "Lets Signal spread σs differ from Noise. Recognition-memory curves often have σs near 1.25, giving an asymmetric ROC and a zROC slope around 0.80 (Wixted, 2007).",
+            ht2: "Replaces the continuum with discrete detect-old (po) and detect-new (pn) states plus guessing, producing a straight-line ROC (Dube & Rotello, 2012)."
+        };
+        var decision;
+        if (state.decision === "yn" && state.evidence !== "ht2") {
+            decision = "One cutoff λ = c + d′/2 splits the continuum into Yes vs. No, giving a single (F, H) operating point (Stanislaw & Todorov, 1999).";
+        } else if (state.decision === "yn") {
+            decision = "One guessing bias b governs uncertain trials, placing one (F, H) operating point on the straight ROC (Dube & Rotello, 2012).";
+        } else if (state.evidence !== "ht2") {
+            decision = "Five ordered cutoffs λ1 < … < λ5 trace five points along the same ROC (Wixted, 2007; Kellen & Klauer, 2015).";
+        } else {
+            decision = "Five ordered guessing levels b1 < … < b5 trace five points along the straight ROC—these are guessing probabilities, not Gaussian cutoffs on a continuum (Kellen & Klauer, 2015).";
+        }
+        var noise;
+        if (state.evidence === "ht2") {
+            noise = "Criterion noise is a Gaussian-cutoff idea. Two-high-threshold guessing does not use a noisy continuum criterion.";
+        } else if (state.noiseOn) {
+            noise = "Trial-to-trial cutoff jitter σc > 0 lowers the effective ROC. With equal-variance evidence the zROC slope stays 1; with unequal-variance evidence it shifts toward 1 (Benjamin, Diaz, & Wee, 2009).";
+        } else {
+            noise = "Cutoff stays fixed from trial to trial (σc = 0), so only evidence variability shapes the ROC.";
+        }
+        var dataset = {
+            A: "Dataset A: symmetric equal-variance Gaussian points with zROC slope 1.",
+            B: "Dataset B: asymmetric recognition-memory UVSDT points with σs = 1.25 and zROC slope 0.80 (Wixted, 2007).",
+            C: "Dataset C: linear two-high-threshold points with po = pn = 0.40 (Dube & Rotello, 2012)."
+        };
+        $("evidence-note").textContent = evidence[state.evidence];
+        $("decision-note").textContent = decision;
+        $("noise-note").textContent = noise;
+        $("dataset-note").textContent = dataset[state.dataset];
     }
 
     function sync(rebuildSliders) {
         if (rebuildSliders !== false) renderSliders();
         syncNoiseChip();
+        renderOptionNotes();
         renderFormulas();
         renderReadout();
         renderLegend();
@@ -1040,7 +1073,6 @@
         $("btn-fit").hidden = state.section !== "test";
         $("fit-card").hidden = state.section !== "test";
         $("panel-test").hidden = state.section !== "test";
-        $("panel-build").hidden = state.section !== "build";
     }
 
     function showSection(name) {
