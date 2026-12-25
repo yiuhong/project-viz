@@ -35,6 +35,8 @@
     .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
     .hist-tag { margin: 0 0 8px; font-size: 0.88rem; letter-spacing: 0.02em; }
     .lede, .note, .howto, .stage-note, .teach-note { margin: 0; font-size: 0.98rem; }
+    .stage-note p { margin: 0; }
+    .stage-note p + p { margin-top: 8px; }
     .page a { color: #000000; }
     .demo-header a { color: #ffffff; }
     .page .demo-tablist { margin: 0; }
@@ -104,7 +106,10 @@
       </div>
 
       <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
-        <p class="stage-note" id="note-0" data-teach="detail">Fechner’s method of right and wrong cases (the method of constant stimuli) compares a standard weight $P$ with $P+D$. In his weight experiments the smallest standard was $300\,\mathrm{g}$. Each comparison ends as Heavier or Lighter. The page counts the Lighter and Heavier judgments and calculates the proportion of Heavier judgments, $p=r/n$. That proportion stays between $0$ and $1$, and it does not rise in a straight line with $D$.</p>
+        <div class="stage-note" id="note-0" data-teach="detail">
+          <p>Fechner’s method of right and wrong cases (the method of constant stimuli) compares a standard weight $P$ with $P+D$. In his weight experiments the smallest standard was $300\,\mathrm{g}$. Each comparison ends as Heavier or Lighter. The page counts the Lighter and Heavier judgments and calculates the proportion of Heavier judgments, $p=r/n$. That proportion stays between $0$ and $1$, and it does not rise in a straight line with $D$.</p>
+          <p>One does not always judge the heavier weight as heavier: on some trials the judgment is wrong. Fechner supposed that each trial carries random, normally distributed noise. When that noise is large enough to offset the true weight difference, the perceived difference $D+\varepsilon$ falls below $0$, and the heavier weight is judged lighter. Averaging across trials therefore gives less-than-perfect accuracy.</p>
+        </div>
         <p class="stage-note" id="note-1" data-teach="detail" hidden>The proportion $r/n$ is not itself the sensitivity measure. The judgment varies across trials, and Gauss’s law of error describes that variation. Fechner treated the felt difference as $D+\varepsilon$, with $\varepsilon$ following that law. He wrote the density with precision $h$, $f(\varepsilon)=(h/\sqrt{\pi})e^{-h^{2}\varepsilon^{2}}$, so $h=1/(\sigma\sqrt{2})$. The bell is the model of the judgment error across repeated comparisons. It is not plotted from measured felt differences: each trial records only Heavier or Lighter. The probability of Heavier is the area under the bell on the Heavier side of $0$. Over many trials, $r/n$ estimates that area, which relates $r/n$ to $hD$. Spread $\sigma$ is the standard deviation of that Gaussian error: how variable the observer’s judgments are. $D$ is the physical added weight, which the experiment sets. $\sigma$ is not a weight that is set or observed directly; it is inferred from how the proportions change with $D$.</p>
         <p class="stage-note" id="note-2" data-teach="detail" hidden>The chance of Heavier is the Gaussian area above zero. Fechner’s integral form is $p(D)=\tfrac12+(1/\sqrt{\pi})\int_{0}^{hD}e^{-u^{2}}\,du$, which is the modern $\Phi(D/\sigma)$. As $D$ sweeps, the bell shifts and the psychometric S-curve is traced.</p>
         <p class="stage-note" id="note-3" data-teach="detail" hidden>The constant error $c$ is Fechner’s systematic time-order and place-order error: a bias from the order or position of the two lifts, distinct from the random trial-to-trial error. It can differ from one observer to another, but it is that systematic order bias. It shifts the curve to $p(D)=\Phi((D+c)/\sigma)=\Phi(c/\sigma+D/\sigma)$. The $50\%$ point of subjective equality then sits at $D=-c$, and identical weights need not give a $50\%$ Heavier rate.</p>
