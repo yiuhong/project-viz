@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" class="viz-notebook">
+<head>
+    <script src="../assets/notebook.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book view · Chapter 7 – Cognitive models - Project Viz</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/book/chapter-7.html">
+    <meta name="description" content="Book view for Chapter 7, Cognitive models: signal detection, the ROC, and the probit reading of a yes.">
+    <meta property="og:title" content="Book view · Chapter 7 – Cognitive models - Project Viz">
+    <meta property="og:description" content="Book view for Chapter 7, Cognitive models: signal detection, the ROC, and the probit reading of a yes.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/book/chapter-7.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Book view · Chapter 7 – Cognitive models - Project Viz">
+    <meta name="twitter:description" content="Book view for Chapter 7, Cognitive models: signal detection, the ROC, and the probit reading of a yes.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/book/chapter-7.html">
+    <!-- /site-share -->
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/foundation.css">
+    <link rel="stylesheet" href="../assets/library-nav.css">
+    <link rel="stylesheet" href="../assets/shell.css">
+    <link rel="stylesheet" href="../assets/teach.css">
+    <link rel="stylesheet" href="../assets/connection-page.css">
+    <link rel="stylesheet" href="../assets/notebook.css">
+    <link rel="stylesheet" href="book.css">
+    <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+    <script>
+        (function () {
+            try {
+                var params = new URLSearchParams(window.location.search);
+                if (!params.has("teach") && !params.has("learn")) {
+                    params.set("teach", "1");
+                    history.replaceState(null, "", window.location.pathname + "?" + params.toString() + window.location.hash);
+                }
+            } catch (err) {}
+        })();
+    </script>
+    <script src="../assets/teach.js"></script>
+</head>
+<body class="book-page">
+    <header class="viz-topbar">
+        <nav aria-label="Library">
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../catalog.html">Catalog</a></li>
+                <li><a href="./">Book view</a></li>
+                <li><a class="about-yiu" rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">About Yiu Hong</a></li>
+            </ul>
+        </nav>
+    </header>
+    <div class="book-shell">
+<nav class="book-menu" aria-label="Table of contents">
+<button type="button" class="book-menu-toggle" id="book-menu-toggle" aria-expanded="true" aria-controls="book-menu-panel" aria-label="Hide table of contents"><span class="book-menu-label">Table of contents</span><span class="book-menu-arrow" aria-hidden="true"></span></button>
+<div id="book-menu-panel"></div>
+</nav>
+<script>
+    (function () {
+        var topbar = document.querySelector(".viz-topbar");
+        if (topbar) {
+            var topbarHeight = topbar.getBoundingClientRect().height;
+            if (topbarHeight > 0) document.documentElement.style.setProperty("--book-menu-top", topbarHeight + "px");
+        }
+        var menu = document.querySelector(".book-menu");
+        var button = document.getElementById("book-menu-toggle");
+        var open = window.matchMedia("(min-width: 960px)").matches;
+        if (!menu || !button) return;
+        menu.classList.toggle("is-collapsed", !open);
+        var shell = document.querySelector(".book-shell");
+        if (shell) shell.classList.toggle("is-menu-collapsed", !open);
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        button.setAttribute("aria-label", open ? "Hide table of contents" : "Show table of contents");
+    })();
+</script>
+<script src="book.js"></script>
+    <article class="book-doc" aria-label="Book view, Chapter 7, Cognitive models">
+<p class="book-part" id="part-psychostatistics">Part 2 – Psychostatistics</p>
+<header id="cognitive-models" data-book-section>
+<h1>Chapter 7 – Cognitive models</h1>
+<h2 class="book-goals">Chapter learning goals</h2>
+<p class="book-goals">By the end of this chapter, you should be able to:</p>
+<ul class="book-goals"><li>Separate a yes on a noisy display into a distance between signal and noise and a cutoff, and read a hit rate and a false-alarm rate from the counts.</li><li>Read a curve of hit rate against false-alarm rate, and say what the area under the equal-variance curve corresponds to when signal and noise are shown together.</li><li>Read that same yes as a probit: the slope is the distance between the curves, and the intercept depends on how the stimulus is coded.</li><li>Say why a straight line is the wrong picture for a pass or a fail, and how a probit keeps the fitted chance between 0 and 1.</li></ul>
+</header>
+<section class="book-section" id="signal-detection" data-book-section>
+<h2>Signal detection</h2>
+<p>This section is for a yes or a no on a noisy display. How far apart the signal and the noise sit is one number. Where the cutoff sits is another. Moving that cutoff traces hit rate against false-alarm rate. The same yes is then a <em class="key-term">probit</em>: a slope for how far apart the curves are, and an intercept for the cutoff. By the end the outcome is a pass or a fail, and both weights are estimated.</p>
+<section class="book-demo" id="demo-signal-detection-theory" data-book-section>
+<h3>Signal Detection Theory (SDT)</h3>
+<p class="book-subhead">A distance, and a cutoff</p>
+<p class="book-label">Why</p>
+<p>The earlier chapters asked whether means differ, or whether two measurements move together. A detection task asks something else: on this trial, was the signal there? A radar watch, a recognition test, and a diagnostic cutoff all face the same overlap. Signal and noise are not fully apart, so a yes is never certain. Percent correct is a poor summary of that decision, because a willingness to say yes and a real separation of the two curves can hide inside the same percent.</p>
+<p class="book-label">How</p>
+<p>Stanislaw and Todorov (1999) separate the decision into a distance and a cutoff. Noise evidence is a normal curve with mean 0. Signal-plus-noise evidence is a normal curve with the same spread and mean d′. The <em class="key-term">criterion</em> is the cutoff on the evidence axis. A yes is a value past that cutoff. The hit rate is the share of the signal curve past the cutoff. The false-alarm rate is the share of the noise curve past it.</p>
+<p>d′ is the z score of the hit rate minus the z score of the false-alarm rate, when the two curves are normal and share a spread. c is minus half the sum of those two z scores. A negative c is a cutoff set toward yes. β is the height of the signal curve at the cutoff, divided by the height of the noise curve. For these equal-variance curves that ratio equals exp(d′ c). A rate of 0 or 1 makes the z score infinite. Hautus (1995) adds 0.5 to every cell of the count table before the z scores are taken, the log-linear rule. Those corrected estimates of d′ fall short of the population value.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$d^{\prime} = Z(\mathrm{HR}) - Z(\mathrm{FAR})$$</span><span class="connection-gloss-line">how far apart the signal curve and the noise curve are.</span><span class="connection-symbols-line">HR is the hit rate, FAR the false-alarm rate, and Z is the z score of a rate. The two curves are normal and share a spread.</span></li>
+<li><span class="connection-formula-line">$$c = -\frac{1}{2}\left[Z(\mathrm{HR}) + Z(\mathrm{FAR})\right]$$</span><span class="connection-gloss-line">the cutoff, measured from the point halfway between the two means.</span><span class="connection-symbols-line">A negative c sits toward yes. A positive c sits toward no.</span></li>
+<li><span class="connection-formula-line">$$\beta = \exp(d^{\prime} c)$$</span><span class="connection-gloss-line">the likelihood ratio at the cutoff, for equal-variance curves.</span><span class="connection-symbols-line">β is the height of the signal curve at the cutoff, divided by the height of the noise curve. d′ is the distance between the means, and c is the cutoff.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) the noise curve sits at mean 0 and the signal-plus-noise curve sits at mean d′, with the criterion drawn across them. The area of the signal curve past the line is the hit rate. The area of the noise curve past the line is the false-alarm rate. In (b) the same watch is four counts: hits, false alarms, misses, and correct rejections. One percent correct can pair a high hit rate with many false alarms, or a lower hit rate with almost none. The distance between the curves and the place of the line are two different facts. Open the live demonstration from the figure and try a more liberal cutoff, or the two sample watches, and watch the hit rate and the false-alarm rate come apart from the percent correct.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/signal_detection_theory.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Noise and signal, with the cutoff">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/sdt-curves.png" width="1500" height="814" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The four counts">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/sdt-matrix.png" width="1372" height="453" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 7.1.1. Signal Detection Theory (SDT). (a) Noise and signal, with the cutoff. (b) The four counts.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 1</p>
+<ol class="book-check"><li>A single percent correct can hide two different watches. What do the hit rate and the false-alarm rate keep separate?</li><li>When the two evidence curves are normal and share a spread, how is d′ read from those two rates?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-7-1">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-7-1">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>One cutoff gave one hit rate and one false-alarm rate. Moving the cutoff traces the rest of those pairs. That curve is hit rate against false-alarm rate.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-signal-detection-roc" data-book-section>
+<h3>Receiver Operating Characteristic (ROC) Curves and Decisions</h3>
+<p class="book-subhead">Hit rate against the false-alarm rate</p>
+<p class="book-label">Why</p>
+<p>The two rates from one cutoff are one operating point. A second cutoff on the same pair of curves gives a second pair of rates. The curve through those pairs is how the decision changes when the willingness to say yes changes and the separation of signal and noise does not. You use the curve when the question is that trade, not a single percent.</p>
+<p class="book-label">How</p>
+<p>Stanislaw and Todorov (1999) plot the hit rate against the false-alarm rate for every place the criterion can sit. When the signal and the noise have the same spread, the curve bows toward the upper left as d′ grows, and the diagonal is chance. The area under that equal-variance curve is the proportion of trials on which the signal would be picked if the signal and the noise were shown together. For two alternatives that proportion is Φ(d′ / √2). The comparison does not use the yes/no cutoff. A payoff point is a different claim. It picks the place on the curve that maximises expected value, from the base rates and from what a hit, a miss, a false alarm, and a correct rejection are worth.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$A_{d^{\prime}} = \Phi\left(\frac{d^{\prime}}{\sqrt{2}}\right)$$</span><span class="connection-gloss-line">the area under the equal-variance curve, and the proportion correct when signal and noise are shown together.</span><span class="connection-symbols-line">d′ is the distance between the two means. Φ is the standard normal cumulative distribution. The yes/no cutoff does not enter.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) hit rate is plotted against false-alarm rate. A dashed diagonal is chance, and curves bow above it. Two marked points are two watches, one cutoff each. In (b) a tangent meets the curve at the payoff point, the place that maximises expected value for the base rates and the four payoffs. Moving along the curve spends false alarms to buy hits. The payoff point is one place on that trade, not a new distance between the curves. Open the live demonstration from the figure and try a rarer signal, or the two-alternative comparison, and watch the yes/no cutoff move while the forced-choice proportion stays with d′.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/signal_detection_roc.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Hit rate against the false-alarm rate">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/roc-curve.png" width="1108" height="1108" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The payoff point on the curve">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/roc-payoff.png" width="1108" height="1108" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 7.1.2. Receiver Operating Characteristic (ROC) Curves and Decisions. (a) Hit rate against the false-alarm rate. (b) The payoff point on the curve.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 2</p>
+<ol class="book-check"><li>What does one point on this curve stand for?</li><li>For equal variance and two alternatives, what does the area under the curve correspond to, and does that proportion use the yes/no cutoff?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-7-2">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-7-2">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The curve is still a picture of two rates. Those rates are two probabilities of saying yes, one for noise and one for signal. The same decision can be written as a regression on a code for the stimulus.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-sdt-as-regression" data-book-section>
+<h3>Signal Detection Theory as Probit Regression</h3>
+<p class="book-subhead">The same yes, as a slope and an intercept</p>
+<p class="book-label">Why</p>
+<p>Hit rate and false-alarm rate were two areas past one cutoff. They are also two probabilities of saying yes, one when the stimulus was noise and one when it was signal. A regression for that probability is the same decision, written as a slope and an intercept, so the distance and the cutoff can be read as weights.</p>
+<p class="book-label">How</p>
+<p>DeCarlo (1998) obtains the normal-theory detection model from the inverse-normal link. A probit is the inverse of the standard normal cumulative distribution. It turns a probability into an unbounded score, and the inverse of the link is the standard normal cumulative distribution. On this page the link is Φ⁻¹(P(Yes | X)) = β₀ + β₁ X. X is a code for the stimulus. The codes stay one unit apart, so the slope β₁ is d′ either way. Centered coding sets noise to −0.5 and signal to +0.5, and the intercept is −c. Dummy coding sets noise to 0 and signal to +1, and the intercept is the z score of the false-alarm rate, the cutoff measured from the noise mean. The height of the curve at the noise code is the false-alarm rate. The height at the signal code is the hit rate.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$\Phi^{-1}\!\left(P(\mathrm{Yes}\mid X)\right) = \beta_0 + \beta_1 X$$</span><span class="connection-gloss-line">the probit of saying yes, as a straight line in the stimulus code.</span><span class="connection-symbols-line">Φ⁻¹ is the inverse of the standard normal cumulative distribution. X is the stimulus code, β₀ the intercept, and β₁ the slope.</span></li>
+<li><span class="connection-formula-line">$$\beta_1 = d^{\prime}$$</span><span class="connection-gloss-line">the slope, when the noise code and the signal code are one unit apart.</span><span class="connection-symbols-line">d′ is the distance between the noise mean and the signal mean. The slope does not change when the coding changes.</span></li>
+<li><span class="connection-formula-line">$$\beta_0 = -c$$</span><span class="connection-gloss-line">the intercept under centered coding, noise at −0.5 and signal at +0.5.</span><span class="connection-symbols-line">c is the cutoff. Dummy coding, noise at 0 and signal at +1, puts the z score of the false-alarm rate in the intercept instead.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) the noise curve and the signal-plus-noise curve carry the criterion, and the false-alarm area is marked on the noise curve. In (b) P(Yes) is a probit curve against the stimulus code, with the noise point and the signal point on the curve. The false-alarm rate in (a) is the height of the curve at the noise code in (b). A steeper curve is a larger d′. Sliding both points along the curve is the criterion, and the intercept changes with the coding while the slope does not. Open the live demonstration from the figure and try the other coding, or a larger d′, and watch the slope stay d′ while the intercept changes.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/sdt-as-regression.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="The two evidence curves">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/sdt-probit-evidence.png" width="1296" height="880" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The probit of saying yes">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/sdt-probit-curve.png" width="956" height="880" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 7.1.3. Signal Detection Theory as Probit Regression. (a) The two evidence curves. (b) The probit of saying yes.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 3</p>
+<ol class="book-check"><li>The noise code and the signal code stay one unit apart. What is the slope, and what changes when the coding changes?</li><li>Under centered coding, what is the intercept?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-7-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-7-3">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>Here the slope was the sensitivity, and the stimulus took only two codes. A pass or a fail can sit on a measured predictor, hours of study, and both weights are then estimated.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-probit-regression" data-book-section>
+<h3>Probit Regression</h3>
+<p class="book-subhead">A chance that stays between 0 and 1</p>
+<p class="book-label">Why</p>
+<p>The detection model used two stimulus codes and a slope fixed by how far apart the curves were. A pass or a fail on hours of study is the same kind of outcome, and the predictor is now a measurement. A straight line through those points is the wrong picture. The line’s fitted value can fall below 0 or rise above 1, and a probability cannot.</p>
+<p class="book-label">How</p>
+<p>The probit writes an unbounded score, η = β₀ + β₁ x, and the probability of a pass is the standard normal cumulative distribution at that score (Faraway, 2016). For one student the score is the intercept plus the slope times the hours. A pass contributes that probability to the likelihood. A fail contributes one minus it. The likelihood of the table is the product of those terms, and the fitted weights are the ones that make the product as large as it can be. On the detection page the slope was d′. Here both weights are free.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$P(y = 1 \mid x) = \Phi(\beta_0 + \beta_1 x)$$</span><span class="connection-gloss-line">the probability of a pass, read from the standard normal curve at the linear score.</span><span class="connection-symbols-line">y is 1 for a pass and 0 for a fail. x is hours of study, β₀ the intercept, β₁ the slope, and Φ the standard normal cumulative distribution.</span></li>
+<li><span class="connection-formula-line">$$L_i = p_i^{y_i}(1 - p_i)^{1 - y_i}$$</span><span class="connection-gloss-line">one row’s contribution to the likelihood.</span><span class="connection-symbols-line">pᵢ is the predicted probability for that row. A pass uses pᵢ. A fail uses 1 − pᵢ. The table’s likelihood is the product of the rows.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) study hours are plotted against pass or fail, with a straight line through the points. The line leaves the range from 0 to 1. In (b) the same points carry the probit curve, which stays inside that range. A student with more hours sits higher on the curve. The curve is the chance of a pass, not a fitted score that can sit at 1.4 or at −0.2. Open the live demonstration from the figure and try a steeper slope, or one student’s hours, and watch the chance of a pass stay between 0 and 1.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/probit-regression.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A straight line through pass and fail">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/probit-line.png" width="1500" height="905" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The probit curve">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/probit-curve.png" width="1500" height="905" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 7.1.4. Probit Regression. (a) A straight line through pass and fail. (b) The probit curve.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 4</p>
+<ol class="book-check"><li>Why can a straight line through pass and fail not be read as a probability?</li><li>A fail contributes what to that row’s likelihood?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-7-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-7-4">Suggested answers are at the end of the book.</a></span></p>
+</section>
+<a class="book-selftest" id="self-test-signal-detection" href="../statistics/signal_detection_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Signal detection</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
+</section>
+<section class="book-section" id="chapter-wrap" data-book-section>
+<h2>Chapter wrap</h2>
+<p>You can now separate a yes into how far apart signal and noise are and where the cutoff sits, and you can read those two facts as a hit rate and a false-alarm rate. Moving the cutoff traces hit rate against false-alarm rate. The area under the equal-variance curve is the proportion correct when signal and noise are shown together, and that proportion does not use the yes/no cutoff. The same yes is a probit: the slope is the distance between the curves when the codes are one unit apart, and the intercept depends on the coding. When the outcome is a pass or a fail on a measured predictor, the probit keeps the fitted chance between 0 and 1, and both weights are estimated.</p>
+<p>The live demonstrations remain there when you want to move a control yourself.</p>
+</section>
+<section class="book-references">
+<h2 id="references" data-book-section>References</h2>
+<ul class="book-ref-list">
+<li>DeCarlo, L. T. (1998). Signal detection theory and generalized linear models. <em>Psychological Methods, 3</em>(2), 186–205. https://doi.org/10.1037/1082-989X.3.2.186</li>
+<li>Faraway, J. J. (2016). <em>Extending the linear model with R: Generalized linear, mixed effects and nonparametric regression models</em> (2nd ed.). Chapman and Hall/CRC. https://doi.org/10.1201/9781315382722</li>
+<li>Hautus, M. J. (1995). Corrections for extreme proportions and their biasing effects on estimated values of d′. <em>Behavior Research Methods, Instruments, &amp; Computers, 27</em>(1), 46–51. https://doi.org/10.3758/BF03203619</li>
+<li>Stanislaw, H., &amp; Todorov, N. (1999). Calculation of signal detection theory measures. <em>Behavior Research Methods, Instruments, &amp; Computers, 31</em>(1), 137–149. https://doi.org/10.3758/BF03207704</li>
+</ul>
+</section>
+    </article>
+    </div>
+
+    <footer id="footer" class="viz-section viz-section--alt">
+        <div class="inner">
+            <ul class="menu">
+                <li><a rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">Yiu Hong Ko</a> · <a href="mailto:yiuhong.ko@gmail.com">yiuhong.ko@gmail.com</a> · <a href="https://orcid.org/0000-0003-4436-0166" aria-label="ORCID iD 0000-0003-4436-0166">ORCID</a></li>
+                <li>Content <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="../LICENSE-CODE">MIT</a></li>
+                <li><a href="../cite.html">Cite & reuse</a></li>
+                <li><a class="book-pdf-link" href="visual-demonstrations.pdf">Download PDF</a></li>
+                <li><a href="../license.html">Licenses</a></li>
+                <li><a href="../CHANGELOG.md">Changelog</a></li>
+                <li><a href="../CONTRIBUTING.md">Contribute</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
+                <li>Version <span data-site-field="version">0.1.17</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+</body>
+</html>
