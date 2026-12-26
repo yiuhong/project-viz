@@ -118,7 +118,7 @@
     <div class="flow">
       <header class="page-head demo-header">
         <h1>From binary decisions to proportion correct to precision</h1>
-        <p class="lede" data-teach="detail">Fechner ran repeated weight-comparison trials by the method of constant stimuli, and each comparison ended in a simple binary call, heavier or lighter. This page lets you run those comparisons, see how the resulting proportion correct is transformed, and recover sensory precision and order bias in grams.</p>
+        <p class="lede" data-teach="detail">Fechner ran repeated weight-comparison trials by the method of constant stimuli, which he called the method of right and wrong cases, and each comparison ended in a simple binary call, heavier or lighter. This page lets you run those comparisons, see how the resulting proportion correct is transformed, and recover sensory precision and order bias in grams.</p>
         <p class="note" data-teach="detail"><a href="probit-regression.html">Probit Regression</a> fits a pass or a fail with the standard normal curve. <a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> writes a yes or no as the same link. <a href="logistic-regression.html">Logistic Regression</a> reads a binary outcome as log-odds.</p>
       </header>
 
@@ -130,7 +130,7 @@
 
       <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
         <div class="stage-note" data-teach="detail" id="stageNote">
-          <p id="note0">Fechner’s method of constant stimuli repeats one comparison: a fixed standard weight against a comparison weight that differs by the physical weight difference $D$. The observed proportion correct $p$ is jointly affected by three sources: sensory precision $h$, which is the inverse of trial-to-trial noise $\sigma$; the physical weight difference $D$; and the order or spatial bias $c$. Across trials, the perceived difference is centered at $D \pm c$, with spread $\sigma$. The call is heavier when that perceived difference is above 0, and lighter otherwise. Order 1 adds the bias. Order 2 subtracts it.</p>
+          <p id="note0">Fechner’s method of constant stimuli, which he called the method of right and wrong cases, repeats one comparison: a fixed standard weight against a comparison weight that differs by the physical weight difference $D$. The observed proportion correct $p$ is jointly affected by three sources: sensory precision $h$, which is the inverse of trial-to-trial noise $\sigma$; the physical weight difference $D$; and the order or spatial bias $c$. On each trial the within-trial perceived difference $Y^*$ is centered at $D \pm c$, with spread $\sigma$. The call is heavier when $Y^*$ is above 0, and lighter otherwise. Across trials, $t$ is the measure of perceived difference. Order 1 adds the bias. Order 2 subtracts it.</p>
           <div id="note1" hidden>
             <p>Raw $p$ already mixes precision $h$, physical weight difference $D$, and bias $c$, and it traps all three inside an S-curve bounded by 0 and 1. To separate those three sources, Fechner transformed $p$ into $t$, a measure of perceived difference across trials. That transform unbends the S-curve into a straight line, and it does not need $\sigma$ or $h$ beforehand.</p>
             <p class="formula">$t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$</p>
@@ -143,7 +143,7 @@
         <section class="demo-card">
           <h2 id="formulaTitle">The weighting experiment</h2>
           <div class="formula-stack" id="formula">
-            <p class="formula">perceived difference $= D \pm c + \Delta$</p>
+            <p class="formula">$Y^* = D \pm c + \Delta$</p>
             <p class="formula">$\Delta \sim \mathcal{N}(0, \sigma^2)$</p>
             <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
           </div>
@@ -203,7 +203,7 @@
             </div>
           </div>
           <canvas class="plot lift" id="plot" width="960" height="560" aria-label="The weighting experiment, inverse normal, or recovered noise and bias"></canvas>
-          <p class="plot-caption" id="plotCaption">The bell is the perceived-difference distribution, centered at $D \pm c$. The shaded sides are the heavier and lighter calls.</p>
+          <p class="plot-caption" id="plotCaption">The bell is the distribution of $Y^*$, centered at $D \pm c$. The shaded sides are the heavier and lighter calls.</p>
           <div class="readouts" id="readouts"></div>
           <ul class="legend" id="legend"></ul>
         </section>
@@ -509,7 +509,7 @@
     ctx.fillRect(box.l, box.t, Math.max(0, zeroX - box.l), box.b - box.t);
     ctx.fillStyle = rgba("significant", 0.14);
     ctx.fillRect(zeroX, box.t, Math.max(0, box.r - zeroX), box.b - box.t);
-    axisBox(ctx, box, "Perceived difference (g)", "density");
+    axisBox(ctx, box, "Within-trial perceived difference Y* (g)", "density");
     var step = (x1 - x0) > 80 ? 20 : 10;
     var ticks = [];
     var tick = Math.ceil(x0 / step) * step;
@@ -579,7 +579,7 @@
       ctx.stroke();
       ctx.fillStyle = ink();
       ctx.font = "12px Arial, Helvetica, sans-serif";
-      ctx.fillText("perceived", feltX, mid - 10);
+      ctx.fillText("Y*", feltX, mid - 10);
     }
     ctx.restore();
 
@@ -608,14 +608,14 @@
       ["Precision h", fmt(1 / (state.sigma * Math.SQRT2), 3)],
       ["Order", state.order === 1 ? "D + c" : "D − c"],
       ["Noise Δ", trial ? signedFmt(trial.delta, 1) + " g" : "—"],
-      ["Perceived difference", trial ? signedFmt(trial.perceived, 1) + " g" : "—"],
+      ["Within-trial Y*", trial ? signedFmt(trial.perceived, 1) + " g" : "—"],
       ["Trials n", String(counts.n)],
       ["Correct r", String(counts.r)],
       ["Proportion correct p", counts.n ? fmt(counts.p, 3) : "—"]
     ]);
     setLegend([
-      { color: lighterCol, label: "Lighter, perceived difference ≤ 0" },
-      { color: heavierCol, label: "Heavier, perceived difference > 0" },
+      { color: lighterCol, label: "Lighter, Y* ≤ 0" },
+      { color: heavierCol, label: "Heavier, Y* > 0" },
       { color: viz("mean"), label: "Center D ± c", line: true },
       { color: viz("residual"), label: "This trial’s noise shift", line: true }
     ]);
@@ -924,7 +924,7 @@
     var titles = ["The weighting experiment", "Transforming p into t", "Recover σ and c"];
     var formulas = [
       [
-        "perceived difference $= D \\pm c + \\Delta$",
+        "$Y^* = D \\pm c + \\Delta$",
         "$\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$",
         "$h = 1/(\\sigma\\sqrt{2})$"
       ],
@@ -940,11 +940,12 @@
     ];
     var legends = [
       [
+        ["$Y^*$", "within-trial perceived difference, grams"],
         ["$p$", "proportion correct"],
         ["$h$", "sensory precision, $1/(\\sigma\\sqrt{2})$"],
         ["$D$", "physical difference, grams"],
         ["$c$", "order or spatial bias, grams"],
-        ["$\\sigma$", "SD of the perceived difference, grams"],
+        ["$\\sigma$", "SD of $Y^*$, grams"],
         ["$\\Delta$", "trial-to-trial noise, grams"]
       ],
       [
@@ -968,12 +969,12 @@
       ]
     ];
     var howtos = [
-      "Lift the weights, or change D, σ, c, and the order. The perceived difference is cut at 0 into heavier and lighter calls.",
+      "Lift the weights, or change D, σ, c, and the order. The within-trial perceived difference Y* is cut at 0 into heavier and lighter calls.",
       "Change D, σ, c, or the order, and move the probe p. The S-curve and the straight t line stay paired.",
       "Set the true D, σ, c, and n, then simulate a sample. The two orders recover σ, h, and c."
     ];
     var captions = [
-      "The bell is the perceived-difference distribution, centered at D ± c. The shaded sides are the heavier and lighter calls.",
+      "The bell is the distribution of Y*, centered at D ± c. The shaded sides are the heavier and lighter calls.",
       "The upper plot is the bounded S-curve for p. The lower plot is the straight line for t.",
       "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
     ];
