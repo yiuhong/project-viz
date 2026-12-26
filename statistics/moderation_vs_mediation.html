@@ -435,8 +435,8 @@
               <rect x="242" y="353" width="156" height="30" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
               <text x="320" y="374" text-anchor="middle" fill="#2563eb" id="labC">c′ = −1.00</text>
             </g>
-            <text x="320" y="248" text-anchor="middle" font-size="17" font-weight="700" fill="#000000" id="labInd">Indirect a × b = −2.00</text>
-            <text x="320" y="274" text-anchor="middle" font-size="17" font-weight="700" fill="#000000" id="labTot">Total c = c′ + a × b = −3.00</text>
+            <text x="320" y="248" text-anchor="middle" font-size="17" font-weight="700" fill="#000000" id="labInd">Indirect a·b = −2.00</text>
+            <text x="320" y="274" text-anchor="middle" font-size="17" font-weight="700" fill="#000000" id="labTot">Total c = c′ + a·b = −3.00</text>
           </svg>
 
           <div class="levels" id="levelRow">
@@ -517,7 +517,7 @@
 
       <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
         <h2 id="teachTitle">Reading the two questions</h2>
-        <p class="teach-note">A moderator changes the direction or strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds. A mediator sits in the causal chain and answers how or why the predictor reaches the outcome (Baron &amp; Kenny, 1986; Frazier, Tix, &amp; Barron, 2004). In the single-mediator model the indirect effect is the product a × b, and in ordinary least squares that product equals the total effect c minus the direct effect c′ (MacKinnon, Fairchild, &amp; Fritz, 2007). The simulated people on this page are a teaching sample, not a clinical trial.</p>
+        <p class="teach-note">A moderator changes the direction or strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds. A mediator sits in the causal chain and answers how or why the predictor reaches the outcome (Baron &amp; Kenny, 1986; Frazier, Tix, &amp; Barron, 2004). In the single-mediator model the indirect effect is the product a·b, and in ordinary least squares that product equals the total effect c minus the direct effect c′ (MacKinnon, Fairchild, &amp; Fritz, 2007).</p>
       </section>
 
       <section class="demo-card refs" data-teach="detail" aria-label="References">
@@ -789,7 +789,7 @@ function updateModDiagram(){
   const dir = Math.abs(s)<0.15 ? "≈ flat" : s<0 ? "anxiety falls" : "anxiety rises";
   $("slopeLabel").textContent="Slope "+fmt(s,2)+" · "+dir;
   $("slopeLabel").setAttribute("fill", Math.abs(s)<0.15 ? COL.flat : s<0 ? COL.fall : COL.rise);
-  $("slopeFormula").innerHTML="Slope at "+LEVEL_NAME[w]+" support = b<tspan baseline-shift=\"sub\" font-size=\"11\">X</tspan> + b<tspan baseline-shift=\"sub\" font-size=\"11\">XW</tspan> × W";
+  $("slopeFormula").innerHTML="Slope at "+LEVEL_NAME[w]+" support = b<tspan baseline-shift=\"sub\" font-size=\"11\">X</tspan> + b<tspan baseline-shift=\"sub\" font-size=\"11\">XW</tspan>·W";
   const mk=(lv)=>{const v=d.slopes[lv];return LEVEL_NAME[lv]+": "+fmt(v,2);};
   const set=(id,lv)=>{const el=$(id);el.textContent=mk(lv);el.setAttribute("fill",LEVEL_COL[lv]);el.setAttribute("font-weight",lv===state.wSel?"800":"600");};
   set("ssLow",-1);set("ssMed",0);
@@ -802,7 +802,7 @@ function updateModDiagram(){
     "<div class=\"eq-kicker eq-example\">This example</div>"+
     "<div>Anxiety = b<sub>0</sub> + b<sub>X</sub>·X + b<sub>W</sub>·W + b<sub>XW</sub>·X·W</div>"+
     "<div>Anxiety = "+d.b0.toFixed(1)+signedTerm(bX,2,"·X")+signedTerm(bW,1,"·W")+signedTerm(bXW,2,"·X·W")+"</div>"+
-    "<div>Simple slope at "+LEVEL_NAME[w]+" support = b<sub>X</sub> + b<sub>XW</sub>·W = "+fmt(bX,2)+" + ("+fmt(bXW,2)+") × ("+(w>0?"+1":w<0?MINUS+"1":"0")+") = <b>"+fmt(s,2)+"</b> anxiety points per session</div>";
+    "<div>Simple slope at "+LEVEL_NAME[w]+" support = b<sub>X</sub> + b<sub>XW</sub>·W = "+fmt(bX,2)+" + ("+fmt(bXW,2)+")·("+(w>0?"+1":w<0?MINUS+"1":"0")+") = <b>"+fmt(s,2)+"</b> anxiety points per session</div>";
 }
 function animateNeedle(){
   const diff=needleTarget-needleAngle;
@@ -827,8 +827,8 @@ function updateMedDiagram(){
   $("labA").textContent="a = "+fmt(d.a,2);
   $("labB").textContent="b = "+fmt(d.b,2);
   $("labC").textContent="c′ = "+fmt(d.cp,2);
-  $("labInd").textContent="Indirect a × b = "+fmt(d.ind,2);
-  $("labTot").textContent="Total c = c′ + a × b = "+fmt(d.tot,2);
+  $("labInd").textContent="Indirect a·b = "+fmt(d.ind,2);
+  $("labTot").textContent="Total c = c′ + a·b = "+fmt(d.tot,2);
   [["A",d.a,0.8],["B",d.b,8],["C",d.cp,5]].forEach(([k,v,mx])=>{
     const p=flowParams(v,mx);flow[k].n=p.n;flow[k].sp=p.sp;
     const thick = 2+6*clamp(Math.abs(v)/mx,0,1);
@@ -839,16 +839,16 @@ function updateMedDiagram(){
     "<div class=\"eq-kicker\">General formula</div>"+
     "<div>M = m<sub>0</sub> + a·X</div>"+
     "<div>Y = y<sub>0</sub> + c′·X + b·M</div>"+
-    "<div>Indirect = a × b</div>"+
-    "<div>Total c = c′ + a × b</div>"+
+    "<div>Indirect = a·b</div>"+
+    "<div>Total c = c′ + a·b</div>"+
     "<div class=\"eq-kicker eq-example\">This example</div>"+
     "<div>Coping M = m<sub>0</sub> + a·X</div>"+
     "<div>Coping M = "+d.m0.toFixed(1)+signedTerm(d.a,2,"·X")+"</div>"+
     "<div>Anxiety Y = y<sub>0</sub> + c′·X + b·M</div>"+
     "<div>Anxiety Y = "+d.y0.toFixed(1)+signedTerm(d.cp,2,"·X")+signedTerm(d.b,2,"·M")+"</div>"+
     "<div>a = "+fmt(d.a,2)+" &nbsp;·&nbsp; b = "+fmt(d.b,2)+" &nbsp;·&nbsp; c′ = "+fmt(d.cp,2)+"</div>"+
-    "<div>Indirect = a × b = ("+fmt(d.a,2)+") × ("+fmt(d.b,2)+") = <b>"+fmt(d.ind,2)+"</b></div>"+
-    "<div>Total c = c′ + a × b = <b>"+fmt(d.tot,2)+"</b> anxiety points per session</div>";
+    "<div>Indirect = a·b = ("+fmt(d.a,2)+")·("+fmt(d.b,2)+") = <b>"+fmt(d.ind,2)+"</b></div>"+
+    "<div>Total c = c′ + a·b = <b>"+fmt(d.tot,2)+"</b> anxiety points per session</div>";
   drawDots(performance.now());
 }
 let lastT=null;
@@ -879,7 +879,7 @@ function updateBar(){
   const pd=Math.round(d.pD), pi=100-pd;
   const lab=(p,name)=> p>=14 ? p+"% "+name : (p>=6 ? p+"%" : "");
   bar.innerHTML='<span class="d" style="width:'+d.pD+'%">'+lab(pd,"direct")+'</span><span class="i" style="width:'+d.pI+'%">'+lab(pi,"indirect")+'</span>';
-  $("barNote").textContent="Direct c′ = "+fmt(d.cp,2)+" ("+pd+"%) · Indirect a × b = "+fmt(d.ind,2)+" ("+pi+"%) · Total c = "+fmt(d.tot,2)+
+  $("barNote").textContent="Direct c′ = "+fmt(d.cp,2)+" ("+pd+"%) · Indirect a·b = "+fmt(d.ind,2)+" ("+pi+"%) · Total c = "+fmt(d.tot,2)+
     (d.opposite ? " · Direct and indirect pull in opposite directions, so the shares compare sizes, not parts of the total." : "");
 }
 
