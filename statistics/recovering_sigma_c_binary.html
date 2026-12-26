@@ -88,6 +88,8 @@
     .swatch-line { width: 18px; height: 0; border-top: 2.5px solid #000000; }
     .eq-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
     .eq-list li + li { margin-top: 8px; }
+    .obs-list { margin: 0; padding-left: 1.3em; }
+    .obs-list li + li { margin-top: 6px; }
     .ref-list { margin: 0; padding: 0; list-style: none; }
     .ref-list li { margin: 0 0 0.55em; padding-left: 2em; text-indent: -2em; }
     .ref-list li:last-child { margin-bottom: 0; }
@@ -210,6 +212,16 @@
           <p class="plot-caption" id="plotCaption">The bell is the distribution of $Y^*$, centered at $D \pm c$. The shaded sides are the heavier and lighter calls.</p>
           <div class="readouts" id="readouts"></div>
           <ul class="legend" id="legend"></ul>
+        </section>
+
+        <section class="demo-card" id="observationsCard">
+          <h2>Important observations from the experiment</h2>
+          <ol class="obs-list">
+            <li>Making the physical weight difference $D$ larger changes $p$.</li>
+            <li>Keeping the exact same weights and only flipping order or hands changes $p$.</li>
+            <li>Keeping $D$, order, and hands completely identical across repeated trials still does not give $p = 100\%$ or $0\%$, suggesting trial-by-trial noise.</li>
+          </ol>
+          <p class="note">Together, these observations support the idea that $p$ is influenced by different sources, showing the need for a decomposition through transformation.</p>
         </section>
 
         <section class="demo-card" id="recoverCard" hidden>
@@ -909,6 +921,7 @@
     $("orderChips").hidden = step === 2;
     $("invertControls").hidden = step !== 1;
     $("recoverControls").hidden = step !== 2;
+    $("observationsCard").hidden = step !== 0;
     $("recoverCard").hidden = step !== 2;
     $("conclusionCard").hidden = step !== 2;
     $("sourcesCard").hidden = step !== 0;
