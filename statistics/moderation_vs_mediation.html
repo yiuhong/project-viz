@@ -32,14 +32,14 @@
       line-height: 1.45;
       overflow-x: clip;
       --var-x: var(--viz-group-a);
-      --var-w: var(--viz-group-c);
-      --var-m: var(--viz-group-c);
-      --var-y: var(--viz-median);
-      --var-xw: var(--viz-group-b);
+      --var-w: var(--viz-mean);
+      --var-m: var(--viz-mean);
+      --var-y: var(--viz-group-b);
+      --var-xw: var(--viz-median);
       --var-x-soft: var(--viz-group-a-soft);
-      --var-w-soft: var(--viz-group-c-soft);
-      --var-m-soft: var(--viz-group-c-soft);
-      --var-y-soft: var(--viz-median-soft);
+      --var-w-soft: var(--viz-mean-soft);
+      --var-m-soft: var(--viz-mean-soft);
+      --var-y-soft: var(--viz-group-b-soft);
     }
 
     .page {
@@ -225,6 +225,15 @@
     .eq .eq-lhs.var-y { color: var(--var-y); }
     .eq .var-xw,
     .eq .eq-lhs.var-xw { color: var(--var-xw); }
+    .ctl .var-x, .path-title .var-x { color: var(--var-x); }
+    .ctl .var-w, .path-title .var-w { color: var(--var-w); }
+    .ctl .var-m, .path-title .var-m { color: var(--var-m); }
+    .ctl .var-y, .path-title .var-y { color: var(--var-y); }
+    .ctl .var-xw, .path-title .var-xw { color: var(--var-xw); }
+    .ctl output.var-x { color: var(--var-x); }
+    .ctl output.var-w { color: var(--var-w); }
+    .ctl output.var-m { color: var(--var-m); }
+    .ctl output.var-xw { color: var(--var-xw); }
 
     svg.diagram .node-x { fill: var(--var-x-soft); stroke: var(--var-x); }
     svg.diagram .node-w { fill: var(--var-w-soft); stroke: var(--var-w); }
@@ -315,7 +324,7 @@
     }
 
     .bar .d { background: var(--viz-group-a); }
-    .bar .i { background: var(--viz-group-b); }
+    .bar .i { background: var(--viz-median); }
     .path-plots {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -554,34 +563,34 @@
 
           <div class="controls" id="ctlMod">
             <div class="ctl">
-              <label for="sBX"><span>Main effect of X (b<sub>X</sub>)</span> <output id="oBX"></output></label>
+              <label for="sBX"><span>Main effect of <span class="var-x">X</span> (<span class="var-x">b<sub>X</sub></span>)</span> <output id="oBX" class="var-x"></output></label>
               <input type="range" id="sBX" min="-4" max="4" step="0.1">
               <div class="ends"><span>−4</span><span>+4</span></div>
             </div>
             <div class="ctl">
-              <label for="sBW"><span>Main effect of W (b<sub>W</sub>)</span> <output id="oBW"></output></label>
+              <label for="sBW"><span>Main effect of <span class="var-w">W</span> (<span class="var-w">b<sub>W</sub></span>)</span> <output id="oBW" class="var-w"></output></label>
               <input type="range" id="sBW" min="-15" max="15" step="0.5">
               <div class="ends"><span>−15</span><span>+15</span></div>
             </div>
             <div class="ctl">
-              <label for="sBXW"><span>Interaction X × W (b<sub>XW</sub>)</span> <output id="oBXW"></output></label>
+              <label for="sBXW"><span>Interaction <span class="var-x">X</span> × <span class="var-w">W</span> (<span class="var-xw">b<sub>XW</sub></span>)</span> <output id="oBXW" class="var-xw"></output></label>
               <input type="range" id="sBXW" min="-2.5" max="2.5" step="0.05">
               <div class="ends"><span>−2.5</span><span>+2.5</span></div>
             </div>
           </div>
           <div class="controls" id="ctlMed" hidden>
             <div class="ctl">
-              <label for="sA"><span>Path a (X → M)</span> <output id="oA"></output></label>
+              <label for="sA"><span><span class="var-x">Path a</span> (<span class="var-x">X</span> → <span class="var-m">M</span>)</span> <output id="oA" class="var-x"></output></label>
               <input type="range" id="sA" min="-0.6" max="0.8" step="0.02">
               <div class="ends"><span>−0.6</span><span>+0.8</span></div>
             </div>
             <div class="ctl">
-              <label for="sB"><span>Path b (M → Y)</span> <output id="oB"></output></label>
+              <label for="sB"><span><span class="var-m">Path b</span> (<span class="var-m">M</span> → <span class="var-y">Y</span>)</span> <output id="oB" class="var-m"></output></label>
               <input type="range" id="sB" min="-8" max="4" step="0.25">
               <div class="ends"><span>−8</span><span>+4</span></div>
             </div>
             <div class="ctl">
-              <label for="sCp"><span>Direct path c′ (X → Y)</span> <output id="oCp"></output></label>
+              <label for="sCp"><span>Direct path <span class="var-x">c′</span> (<span class="var-x">X</span> → <span class="var-y">Y</span>)</span> <output id="oCp" class="var-x"></output></label>
               <input type="range" id="sCp" min="-5" max="3" step="0.1">
               <div class="ends"><span>−5</span><span>+3</span></div>
             </div>
@@ -713,12 +722,12 @@ function palette(){
     pts: viz("--viz-reference"),
     total: viz("--viz-total"),
     direct: viz("--viz-group-a"),
-    indirect: viz("--viz-group-b"),
+    indirect: viz("--viz-median"),
     x: viz("--viz-group-a"),
-    y: viz("--viz-median"),
-    w: viz("--viz-group-c"),
-    m: viz("--viz-group-c"),
-    xw: viz("--viz-group-b"),
+    y: viz("--viz-group-b"),
+    w: viz("--viz-mean"),
+    m: viz("--viz-mean"),
+    xw: viz("--viz-median"),
     ink: "#000000"
   };
 }
@@ -1033,8 +1042,8 @@ function drawPathPlots(){
   const COL=palette();
   const d=medDerived();
   const pts=medSample(d);
-  $("pathATitle").textContent="Path a: Therapy → Coping (slope "+fmt(d.a,2)+")";
-  $("pathBTitle").textContent="Path b: Coping → Anxiety, controlling for therapy (slope "+fmt(d.b,2)+")";
+  $("pathATitle").innerHTML='<span class="var-x">Path a</span>: <span class="var-x">Therapy</span> → <span class="var-m">Coping</span> (slope '+fmt(d.a,2)+')';
+  $("pathBTitle").innerHTML='<span class="var-m">Path b</span>: <span class="var-m">Coping</span> → <span class="var-y">Anxiety</span>, controlling for <span class="var-x">therapy</span> (slope '+fmt(d.b,2)+')';
   drawMiniPlot($("plotA"), {
     x0:0, x1:12, y0:0, y1:10,
     xTicks:[0,4,8,12], yTicks:[0,2,4,6,8,10],
