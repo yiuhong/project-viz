@@ -433,10 +433,10 @@
               ]
             },
             {
-              "href": "statistics/fechner_invented_probit.html",
-              "title": "How Gustav Fechner Invented the Probit",
-              "description": "Six steps from Fechner’s 1860 weight-lifting judgments to a straight probit line: binary trials, Gauss’s error curve, the psychometric S, constant error, the inverse lookup, and the unbent line.",
-              "keywords": "Fechner psychophysics probit psychometric function method of right and wrong cases Fundamentaltabelle Gauss error constant error time-order Müller Urban weights Bliss",
+              "href": "statistics/recovering_sigma_c_binary.html",
+              "title": "Recovering σ and c from Binary Calls",
+              "description": "When an observer only says heavier or lighter, this page turns the accuracy rates from two counterbalanced orders into sensory noise σ and order bias c, both in grams.",
+              "keywords": "Fechner psychophysics probit psychometric function binary judgment sensory noise constant error time-order counterbalancing inverse normal Fundamentaltabelle",
               "tags": [
                 "Simulation"
               ]

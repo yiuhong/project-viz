@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../assets/theme.js"></script>
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Recovering σ and c from Binary Calls</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
+    <meta name="description" content="When an observer only says heavier or lighter, this page turns the accuracy rates from two counterbalanced orders into sensory noise σ and order bias c, both in grams.">
+    <meta property="og:title" content="Recovering σ and c from Binary Calls">
+    <meta property="og:description" content="When an observer only says heavier or lighter, this page turns the accuracy rates from two counterbalanced orders into sensory noise σ and order bias c, both in grams.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Recovering σ and c from Binary Calls">
+    <meta name="twitter:description" content="When an observer only says heavier or lighter, this page turns the accuracy rates from two counterbalanced orders into sensory noise σ and order bias c, both in grams.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+  <style>
+    body.demo-page { margin: 0; overflow-x: clip; line-height: 1.45; }
+    .page { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 16px 16px 36px; }
+    .page *, .page *::before, .page *::after { box-sizing: border-box; }
+    .page .katex, .page .katex * { box-sizing: content-box; }
+    html.viz-embedded .demo-topbar { display: none; }
+    .flow { display: flex; flex-direction: column; gap: 16px; }
+    .page-head.demo-header { margin: 0; }
+    .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
+    .lede, .note, .howto, .stage-note, .teach-note { margin: 0; font-size: 0.98rem; }
+    .stage-note p { margin: 0; }
+    .stage-note p + p { margin-top: 8px; }
+    .page a { color: #000000; }
+    .demo-header a { color: #ffffff; }
+    .page .demo-tablist { margin: 0; }
+    .stage-panel { display: flex; flex-direction: column; gap: 16px; }
+    .demo-card { margin: 0; padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .demo-card h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+    .formula { margin: 0; overflow-wrap: anywhere; }
+    .plot-caption { margin: 0; font-size: 0.92rem; }
+    canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: pan-y; }
+    canvas.plot.lift { height: 560px; }
+    canvas.plot.tall { height: 440px; }
+    .controls-bar { display: flex; flex-direction: column; gap: 10px; }
+    .ctrl-row, .btn-row, .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .ctl { display: flex; flex-direction: column; gap: 2px; flex: 1 1 180px; min-width: 0; }
+    .ctl label { font-weight: bold; font-size: 0.95rem; display: flex; justify-content: space-between; gap: 8px; }
+    .ctl output { font-variant-numeric: tabular-nums; }
+    .ends { display: flex; justify-content: space-between; font-size: 0.78rem; margin-top: -2px; }
+    .readouts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .readouts div { min-width: 0; }
+    .readouts strong { display: block; font-size: 0.78rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 0; list-style: none; font-size: 0.82rem; }
+    .legend li { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
+    .swatch-line { width: 18px; height: 0; border-top: 2.5px solid #000000; }
+    .eq-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .fechner-note { margin: 0; }
+    .fechner-note summary { cursor: pointer; font-weight: bold; }
+    .fechner-note p { margin: 8px 0 0; }
+    .ref-list { margin: 0; padding: 0; list-style: none; }
+    .ref-list li { margin: 0 0 0.55em; padding-left: 2em; text-indent: -2em; }
+    .ref-list li:last-child { margin-bottom: 0; }
+    .ref-list a { overflow-wrap: anywhere; }
+    html.dark .page a { color: #eceef1 !important; }
+    html.dark canvas.plot { background: #22262c; }
+    html.dark .swatch { border-color: #c5cdd8; }
+    html.dark .swatch-line { border-top-color: #c5cdd8; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      canvas.plot, canvas.plot.tall { height: 320px; }
+      canvas.plot.lift { height: 540px; }
+      .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+  <link rel="stylesheet" href="../assets/theme-overrides.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+    <div class="flow">
+      <header class="page-head demo-header">
+        <h1>Recovering σ and c from Binary Calls</h1>
+        <p class="lede" data-teach="detail">A weight comparison often ends in only two words, heavier or lighter, even though the felt difference is continuous. This page lets you lift those weights, unbend the resulting proportion with the inverse normal, and recover the sensory noise σ and the order bias c in grams from two counterbalanced orders.</p>
+        <p class="note" data-teach="detail"><a href="probit-regression.html">Probit Regression</a> fits a pass or a fail with the standard normal curve. <a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> writes a yes or no as the same link. <a href="logistic-regression.html">Logistic Regression</a> reads a binary outcome as log-odds.</p>
+      </header>
+
+      <div class="demo-tablist" role="tablist" aria-label="Sections">
+        <button type="button" class="demo-tab" role="tab" id="tab-0" data-step="0" aria-selected="true" aria-controls="stage">Hidden difference</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-1" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Inverting Φ</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-2" data-step="2" aria-selected="false" aria-controls="stage" tabindex="-1">Recover σ and c</button>
+      </div>
+
+      <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
+        <div class="stage-note" data-teach="detail" id="stageNote">
+          <p id="note0">A pair of lifted weights leaves a hidden continuous gap $Y^* = D \pm c + \Delta$, with trial noise $\Delta \sim \mathcal{N}(0, \sigma^2)$. That is the same structure as a paired Cohen’s $d_z$, kept only as its sign: heavier if $Y^* &gt; 0$, lighter if $Y^* \le 0$. Order 1 adds the bias, $D + c$. Order 2 subtracts it, $D - c$.</p>
+          <p id="note1" hidden>The proportion $p$ already mixes the gap $D$, the noise $\sigma$, and the bias $c$, but it traps all three inside an S-curve bounded by 0 and 1. The inverse standard normal, $\Phi^{-1}$, unbends that proportion into the straight signal-to-noise ratio $z = \Phi^{-1}(p) = (D \pm c)/\sigma$. The inversion does not need $\sigma$ in advance.</p>
+          <p id="note2" hidden>One order cannot separate $\sigma$ from $c$. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The mean of the two $z$ values cancels $c$ and recovers $\sigma = D/\bar{z}$. The half-difference recovers $c$. Both come back in grams because the physical gap $D$ is known.</p>
+        </div>
+        <p class="howto" data-teach="essential" id="howto">Lift the weights, or change $D$, $\sigma$, $c$, and the order. The continuous difference is cut at 0 into heavier and lighter calls.</p>
+
+        <section class="demo-card">
+          <h2 id="formulaTitle">Hidden difference</h2>
+          <p class="formula" id="formula">$Y^* = D \pm c + \Delta,\quad \Delta \sim \mathcal{N}(0, \sigma^2)$</p>
+          <div class="controls-bar" id="sharedControls">
+            <div class="ctrl-row">
+              <div class="ctl">
+                <label for="dSlider">Gap $D$ <output id="dOut">12 g</output></label>
+                <input id="dSlider" type="range" min="4" max="24" step="1" value="12">
+                <div class="ends"><span>4 g</span><span>24 g</span></div>
+              </div>
+              <div class="ctl">
+                <label for="sigmaSlider">Noise $\sigma$ <output id="sigmaOut">10 g</output></label>
+                <input id="sigmaSlider" type="range" min="4" max="20" step="0.5" value="10">
+                <div class="ends"><span>4 g</span><span>20 g</span></div>
+              </div>
+              <div class="ctl">
+                <label for="cSlider">Bias $c$ <output id="cOut">+4 g</output></label>
+                <input id="cSlider" type="range" min="-10" max="10" step="1" value="4">
+                <div class="ends"><span>−10 g</span><span>+10 g</span></div>
+              </div>
+            </div>
+            <div class="chip-row" id="orderChips" role="group" aria-label="Order">
+              <button type="button" class="demo-chip is-active" id="order1" aria-pressed="true">Order 1: D + c</button>
+              <button type="button" class="demo-chip" id="order2" aria-pressed="false">Order 2: D − c</button>
+            </div>
+          </div>
+          <div class="controls-bar" id="liftControls">
+            <div class="btn-row">
+              <button type="button" class="demo-btn" id="liftOnce">Lift once</button>
+              <button type="button" class="demo-btn" id="liftMany">Lift 20 times</button>
+              <button type="button" class="demo-btn" id="autoLift">Auto-lift</button>
+              <button type="button" class="demo-btn demo-btn-primary" id="resetLift">Reset</button>
+            </div>
+          </div>
+          <div class="controls-bar" id="invertControls" hidden>
+            <div class="ctrl-row">
+              <div class="ctl">
+                <label for="probeP">Probe $p$ <output id="probeOut">0.75</output></label>
+                <input id="probeP" type="range" min="0.05" max="0.95" step="0.01" value="0.75">
+                <div class="ends"><span>0.05</span><span>0.95</span></div>
+              </div>
+            </div>
+            <p class="plot-caption" data-teach="detail">The gap, noise, bias, and order sliders above stay live. The probe reads any proportion on the S-curve and returns its $z$.</p>
+          </div>
+          <div class="controls-bar" id="recoverControls" hidden>
+            <div class="ctrl-row">
+              <div class="ctl">
+                <label for="nSlider">Trials per order $n$ <output id="nOut">24</output></label>
+                <input id="nSlider" type="range" min="8" max="200" step="1" value="24">
+                <div class="ends"><span>8</span><span>200</span></div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="demo-btn" id="simulate">Simulate sample</button>
+              <button type="button" class="demo-btn demo-btn-primary" id="resetRecover">Reset</button>
+            </div>
+          </div>
+          <canvas class="plot lift" id="plot" width="960" height="560" aria-label="Hidden difference, inverse normal, or recovered noise and bias"></canvas>
+          <p class="plot-caption" id="plotCaption">The bell is the model for $Y^*$. The shaded sides are the heavier and lighter calls.</p>
+          <div class="readouts" id="readouts"></div>
+          <ul class="legend" id="legend"></ul>
+        </section>
+
+        <section class="demo-card" id="recoverCard" hidden>
+          <h2>Counterbalanced recovery</h2>
+          <ul class="eq-list">
+            <li>$z_1 = \Phi^{-1}(p_1) = (D + c)/\sigma,\quad z_2 = \Phi^{-1}(p_2) = (D - c)/\sigma$</li>
+            <li>$\bar{z} = (z_1 + z_2)/2 = D/\sigma \implies \sigma = D/\bar{z}$ (grams)</li>
+            <li>$(z_1 - z_2)/2 = c/\sigma \implies c = \sigma \cdot (z_1 - z_2)/2 = D \cdot (z_1 - z_2)/(z_1 + z_2)$ (grams)</li>
+          </ul>
+          <p class="note">(Here $\sigma$ is the SD of the difference score; if each single weight carries independent noise $\sigma_X$, then $\sigma = \sigma_X\sqrt{2}$ and SDT’s $d' = D/\sigma_X = \bar{z}\sqrt{2}$.)</p>
+          <p class="note" id="ceilingNote">A small sample makes $p$ jump from one draw to the next, so the recovered $\sigma$ and $c$ jump too. If either order gives $p = 1.00$ or $p = 0.00$, then $\Phi^{-1}(1) = +\infty$ or $\Phi^{-1}(0) = -\infty$, and that sample cannot recover $\sigma$ or $c$.</p>
+        </section>
+
+        <section class="demo-card" id="conclusionCard" data-teach="detail" hidden>
+          <h2>Conclusion</h2>
+          <p class="stage-note">$\Phi^{-1}(p)$ does not solve the problem by itself. It only puts $D$, $\sigma$, and $c$ on a straight line. Counterbalancing the two orders, then dividing by the known gap $D$, is what pulls the noise and the bias apart, back into grams.</p>
+        </section>
+
+        <details class="demo-card fechner-note" data-teach="detail" open>
+          <summary>Fechner’s notation</summary>
+          <p>Fechner worked with Gauss’s older precision ruler $h = 1/(\sigma\sqrt{2})$ and read $t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$ backward from Encke’s error-integral table (his <em>Fundamentaltabelle</em>). Every formula stays identical—just scaled by $\sqrt{2}$.</p>
+        </details>
+
+        <section class="demo-card" data-teach="detail" id="sourcesCard">
+          <h2>What the sources support</h2>
+          <p class="teach-note">Fechner (1860) named the method of right and wrong cases and printed a Fundamentaltabelle that turns a proportion into $t = hD$. Dzhafarov and Colonius (2011) read Fechner’s precision $h$ as Gauss’s measure from the law of errors. Hellström (2003) records Fechner’s time-order error, the bias written here as $c$.</p>
+        </section>
+
+        <section class="demo-card" data-teach="detail" aria-label="References">
+          <h2>References</h2>
+          <ul class="ref-list">
+            <li>Dzhafarov, E. N., &amp; Colonius, H. (2011). The Fechnerian idea. <em>The American Journal of Psychology, 124</em>(2), 127–140. <a href="https://doi.org/10.5406/amerjpsyc.124.2.0127">https://doi.org/10.5406/amerjpsyc.124.2.0127</a></li>
+            <li>Fechner, G. T. (1860). <em>Elemente der Psychophysik</em> (Vol. 1). Breitkopf und Härtel. <a href="https://doi.org/10.3931/e-rara-10879">https://doi.org/10.3931/e-rara-10879</a></li>
+            <li>Hellström, Å. (2003). Comparison is not just subtraction: Effects of time- and space-order on subjective stimulus difference. <em>Perception &amp; Psychophysics, 65</em>(8), 1161–1177. <a href="https://doi.org/10.3758/BF03194842">https://doi.org/10.3758/BF03194842</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+  <script>
+(function () {
+  "use strict";
+
+  var P_STD = 300;
+  var LIFT_SECONDS = 2.4;
+  var LIFT_BATCH_SECONDS = 0.84;
+  var LIFT_JUDGE_AT = 0.5;
+
+  var state = {
+    step: 0,
+    D: 12,
+    sigma: 10,
+    c: 4,
+    order: 1,
+    n: 24,
+    probe: 0.75,
+    trials: [],
+    liftAnim: null,
+    auto: false,
+    batchLeft: 0,
+    sample: null,
+    lastTs: 0
+  };
+
+  function viz(token) { return window.statsViz ? statsViz.color(token) : "#000000"; }
+  function rgba(token, a) { return window.statsViz ? statsViz.rgba(token, a) : "rgba(0,0,0," + a + ")"; }
+  function darkTheme() { return document.documentElement.classList.contains("dark"); }
+  function ink() { return darkTheme() && window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"; }
+  function paper() { return darkTheme() && window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff"; }
+  function axisInk() { return darkTheme() && window.statsViz && statsViz.axis ? statsViz.axis() : "#000000"; }
+  function mutedInk() { return darkTheme() && window.statsViz && statsViz.muted ? statsViz.muted() : "#000000"; }
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    return Number(v).toFixed(d).replace("-", "−");
+  }
+  function signedFmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var text = fmt(v, d);
+    return v > 0 ? "+" + text : text;
+  }
+  function signedZ(p) {
+    if (p <= 0) return -Infinity;
+    if (p >= 1) return Infinity;
+    return PhiInv(p);
+  }
+
+  function erf(x) {
+    if (x === 0) return 0;
+    var ax = Math.abs(x);
+    if (ax > 6.2) return x > 0 ? 1 : -1;
+    var sum = 0, term = ax, n = 0;
+    while (n < 80) {
+      sum += term / (2 * n + 1);
+      n += 1;
+      term *= -ax * ax / n;
+      if (Math.abs(term) < 1e-18) break;
+    }
+    var val = (2 / Math.sqrt(Math.PI)) * sum;
+    return x > 0 ? val : -val;
+  }
+  function phi(z) { return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); }
+  function Phi(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+  function PhiInv(p) {
+    p = clamp(p, 1e-12, 1 - 1e-12);
+    var a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];
+    var b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+    var c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+    var d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+    var plow = 0.02425, phigh = 1 - plow, q, r, x;
+    if (p < plow) {
+      q = Math.sqrt(-2 * Math.log(p));
+      x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    } else if (p > phigh) {
+      q = Math.sqrt(-2 * Math.log(1 - p));
+      x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    } else {
+      q = p - 0.5;
+      r = q * q;
+      x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+        (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    }
+    var e = Phi(x) - p;
+    var u = e * Math.sqrt(2 * Math.PI) * Math.exp(0.5 * x * x);
+    return x - u / (1 + 0.5 * x * u);
+  }
+  function randn() {
+    var u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function signedBias() { return state.order === 1 ? state.c : -state.c; }
+  function center() { return state.D + signedBias(); }
+  function modelP() { return Phi(center() / state.sigma); }
+  function modelZ() { return center() / state.sigma; }
+
+  function fitCanvas(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width));
+    var h = Math.max(1, Math.round(rect.height));
+    var tw = Math.round(w * dpr);
+    var th = Math.round(h * dpr);
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+    }
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function xMap(box, v, x0, x1) { return box.l + (v - x0) / (x1 - x0) * (box.r - box.l); }
+  function yMap(box, v, y0, y1) { return box.b - (v - y0) / (y1 - y0) * (box.b - box.t); }
+
+  function axisBox(ctx, box, xlabel, ylabel) {
+    ctx.strokeStyle = axisInk();
+    ctx.lineWidth = 1.25;
+    ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    if (xlabel) ctx.fillText(xlabel, (box.l + box.r) / 2, box.b + 28);
+    if (ylabel) {
+      ctx.save();
+      ctx.translate(14, (box.t + box.b) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(ylabel, 0, 0);
+      ctx.restore();
+    }
+  }
+  function drawTicksX(ctx, box, x0, x1, ticks) {
+    ctx.fillStyle = mutedInk();
+    ctx.strokeStyle = axisInk();
+    ctx.font = "11px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ticks.forEach(function (tick) {
+      var x = xMap(box, tick, x0, x1);
+      ctx.beginPath();
+      ctx.moveTo(x, box.b);
+      ctx.lineTo(x, box.b + 4);
+      ctx.stroke();
+      ctx.fillText(String(tick).replace("-", "−"), x, box.b + 16);
+    });
+  }
+  function drawTicksY(ctx, box, y0, y1, ticks, digits) {
+    ctx.fillStyle = mutedInk();
+    ctx.strokeStyle = axisInk();
+    ctx.font = "11px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "right";
+    ticks.forEach(function (tick) {
+      var y = yMap(box, tick, y0, y1);
+      ctx.beginPath();
+      ctx.moveTo(box.l - 4, y);
+      ctx.lineTo(box.l, y);
+      ctx.stroke();
+      ctx.fillText(fmt(tick, digits), box.l - 6, y + 4);
+    });
+  }
+
+  function conditionTrials() {
+    return state.trials.filter(function (item) {
+      return item.D === state.D && item.sigma === state.sigma && item.c === state.c && item.order === state.order;
+    });
+  }
+  function countsNow() {
+    var lifts = conditionTrials();
+    var r = 0;
+    lifts.forEach(function (item) { if (item.heavier) r += 1; });
+    return { n: lifts.length, r: r, p: lifts.length ? r / lifts.length : null, lifts: lifts };
+  }
+  function shownTrial() {
+    var lift = state.liftAnim;
+    if (lift && lift.t >= LIFT_JUDGE_AT) return lift.trial;
+    var lifts = conditionTrials();
+    return lifts.length ? lifts[lifts.length - 1] : null;
+  }
+
+  function drawWeight(ctx, x, y, grams, fill, lifted) {
+    var h = 28 + Math.max(0, grams - 280) * 0.18;
+    var top = lifted ? y - 18 : y;
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = axisInk();
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 22, top);
+    ctx.lineTo(x + 22, top);
+    ctx.lineTo(x + 28, top + h);
+    ctx.lineTo(x - 28, top + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(Math.round(grams) + " g", x, top + h + 16);
+  }
+
+  function feltRange() {
+    var mu = center();
+    var span = Math.max(28, 3.2 * state.sigma, Math.abs(mu) + 2.4 * state.sigma);
+    return { x0: -span, x1: span };
+  }
+
+  function drawHidden(ctx, w, h) {
+    var heavierCol = viz("significant");
+    var lighterCol = viz("null");
+    var lift = state.liftAnim;
+    var phase = lift ? lift.t : 0;
+    var leftUp = lift && phase < 0.28;
+    var rightUp = lift && phase >= 0.28 && phase < LIFT_JUDGE_AT;
+    drawWeight(ctx, w * 0.28, 58, P_STD, viz("group-a"), leftUp);
+    drawWeight(ctx, w * 0.72, 58, P_STD + state.D, viz("group-b"), rightUp);
+    ctx.fillStyle = ink();
+    ctx.font = "13px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Standard 300 g", w * 0.28, 24);
+    ctx.fillText("Comparison 300 + D", w * 0.72, 24);
+    var trial = shownTrial();
+    var call = "Lift the two weights";
+    var judged = null;
+    if (lift && phase >= LIFT_JUDGE_AT) judged = lift.trial.heavier;
+    else if (trial) judged = trial.heavier;
+    if (judged !== null) call = judged ? "Call: Heavier" : "Call: Lighter";
+    ctx.font = "bold 16px Arial, Helvetica, sans-serif";
+    ctx.fillStyle = judged === null ? ink() : (judged ? heavierCol : lighterCol);
+    ctx.fillText(call, w / 2, 132);
+
+    var box = { l: 52, r: w - 16, t: 156, b: 300 };
+    var range = feltRange();
+    var x0 = range.x0, x1 = range.x1;
+    var zeroX = xMap(box, 0, x0, x1);
+    ctx.fillStyle = rgba("null", 0.14);
+    ctx.fillRect(box.l, box.t, Math.max(0, zeroX - box.l), box.b - box.t);
+    ctx.fillStyle = rgba("significant", 0.14);
+    ctx.fillRect(zeroX, box.t, Math.max(0, box.r - zeroX), box.b - box.t);
+    axisBox(ctx, box, "Hidden difference Y* (g)", "density");
+    var step = (x1 - x0) > 80 ? 20 : 10;
+    var ticks = [];
+    var tick = Math.ceil(x0 / step) * step;
+    while (tick <= x1) { ticks.push(tick); tick += step; }
+    drawTicksX(ctx, box, x0, x1, ticks);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.clip();
+    var mu = center();
+    var peak = phi(0) / state.sigma;
+    ctx.beginPath();
+    for (var i = 0; i <= 160; i++) {
+      var yv = x0 + (x1 - x0) * i / 160;
+      var dens = phi((yv - mu) / state.sigma) / state.sigma;
+      var px = xMap(box, yv, x0, x1);
+      var py = yMap(box, dens / peak, 0, 1.15);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = viz("mean");
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = axisInk();
+    ctx.beginPath();
+    ctx.moveTo(zeroX, box.t);
+    ctx.lineTo(zeroX, box.b);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    var muX = xMap(box, mu, x0, x1);
+    ctx.strokeStyle = viz("mean");
+    ctx.beginPath();
+    ctx.moveTo(muX, box.t + 6);
+    ctx.lineTo(muX, box.b);
+    ctx.stroke();
+    ctx.fillStyle = viz("mean");
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(state.order === 1 ? "D + c" : "D − c", muX, box.t + 14);
+
+    var counts = countsNow();
+    counts.lifts.forEach(function (item, idx) {
+      if (trial && item === trial && lift) return;
+      var x = xMap(box, item.ystar, x0, x1);
+      var y = (box.t + box.b) / 2 + ((idx % 5) - 2) * 6;
+      ctx.fillStyle = item.heavier ? heavierCol : lighterCol;
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    if (trial && (!lift || phase >= LIFT_JUDGE_AT)) {
+      var feltX = clamp(xMap(box, trial.ystar, x0, x1), box.l + 8, box.r - 8);
+      var mid = (box.t + box.b) / 2;
+      ctx.strokeStyle = viz("residual");
+      ctx.fillStyle = viz("residual");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(muX, mid);
+      ctx.lineTo(feltX, mid);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(feltX, mid, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = trial.heavier ? heavierCol : lighterCol;
+      ctx.fill();
+      ctx.strokeStyle = axisInk();
+      ctx.stroke();
+      ctx.fillStyle = ink();
+      ctx.font = "12px Arial, Helvetica, sans-serif";
+      ctx.fillText("Y*", feltX, mid - 10);
+    }
+    ctx.restore();
+
+    var bar = { l: 52, r: w - 16, t: 348, b: h - 48 };
+    axisBox(ctx, bar, "", "count");
+    var maxCount = Math.max(4, counts.n);
+    var barW = Math.min(90, (bar.r - bar.l) * 0.22);
+    var lighterN = counts.n - counts.r;
+    [[lighterN, lighterCol, "Lighter", 0.32], [counts.r, heavierCol, "Heavier", 0.68]].forEach(function (row) {
+      var cx = bar.l + (bar.r - bar.l) * row[3];
+      var top = yMap(bar, row[0], 0, maxCount * 1.15);
+      ctx.fillStyle = row[1];
+      ctx.fillRect(cx - barW / 2, top, barW, bar.b - top);
+      ctx.strokeStyle = axisInk();
+      ctx.strokeRect(cx - barW / 2, top, barW, bar.b - top);
+      ctx.fillStyle = ink();
+      ctx.font = "12px Arial, Helvetica, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(row[0]), cx, Math.max(bar.t + 12, top - 6));
+      ctx.fillText(row[2], cx, bar.b + 16);
+    });
+
+    setReadouts([
+      ["Gap D", fmt(state.D, 0) + " g"],
+      ["Bias c", signedFmt(state.c, 0) + " g"],
+      ["Order", state.order === 1 ? "D + c" : "D − c"],
+      ["Noise Δ", trial ? signedFmt(trial.delta, 1) + " g" : "—"],
+      ["Hidden Y*", trial ? signedFmt(trial.ystar, 1) + " g" : "—"],
+      ["Trials n", String(counts.n)],
+      ["Heavier r", String(counts.r)],
+      ["Proportion p", counts.n ? fmt(counts.p, 3) : "—"]
+    ]);
+    setLegend([
+      { color: lighterCol, label: "Lighter, Y* ≤ 0" },
+      { color: heavierCol, label: "Heavier, Y* > 0" },
+      { color: viz("mean"), label: "Center D ± c", line: true },
+      { color: viz("residual"), label: "This trial’s noise shift", line: true }
+    ]);
+  }
+
+  function drawInvert(ctx, w, h) {
+    var top = { l: 58, r: w - 16, t: 36, b: h * 0.44 };
+    var bot = { l: 58, r: w - 16, t: h * 0.60, b: h - 52 };
+    var d0 = -28, d1 = 28;
+    axisBox(ctx, top, "", "");
+    axisBox(ctx, bot, "Gap D (g)", "");
+    drawTicksX(ctx, top, d0, d1, [-24, -12, 0, 12, 24]);
+    drawTicksX(ctx, bot, d0, d1, [-24, -12, 0, 12, 24]);
+    drawTicksY(ctx, top, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
+    drawTicksY(ctx, bot, -4, 4, [-4, -2, 0, 2, 4], 0);
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("S-curve   p = Φ((D ± c) / σ)", top.l, 18);
+    ctx.fillText("Unbent line   z = (D ± c) / σ", bot.l, bot.t - 10);
+
+    function curve(orderSign, color, dash) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(top.l, top.t, top.r - top.l, top.b - top.t);
+      ctx.clip();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (var i = 0; i <= 180; i++) {
+        var D = d0 + (d1 - d0) * i / 180;
+        var p = Phi((D + orderSign * state.c) / state.sigma);
+        var x = xMap(top, D, d0, d1);
+        var y = yMap(top, p, 0, 1);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bot.l, bot.t, bot.r - bot.l, bot.b - bot.t);
+      ctx.clip();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (var j = 0; j <= 180; j++) {
+        var Dj = d0 + (d1 - d0) * j / 180;
+        var z = (Dj + orderSign * state.c) / state.sigma;
+        var xj = xMap(bot, Dj, d0, d1);
+        var yj = yMap(bot, clamp(z, -4, 4), -4, 4);
+        if (j === 0) ctx.moveTo(xj, yj); else ctx.lineTo(xj, yj);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    curve(1, viz("group-a"), []);
+    curve(-1, viz("group-b"), [5, 4]);
+
+    var sign = state.order === 1 ? 1 : -1;
+    var pNow = Phi((state.D + sign * state.c) / state.sigma);
+    var zNow = (state.D + sign * state.c) / state.sigma;
+    var xNow = xMap(top, state.D, d0, d1);
+    ctx.fillStyle = viz("mean");
+    ctx.beginPath();
+    ctx.arc(xNow, yMap(top, pNow, 0, 1), 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(xMap(bot, state.D, d0, d1), yMap(bot, clamp(zNow, -4, 4), -4, 4), 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    var zProbe = PhiInv(state.probe);
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = viz("residual");
+    ctx.beginPath();
+    ctx.moveTo(top.l, yMap(top, state.probe, 0, 1));
+    ctx.lineTo(top.r, yMap(top, state.probe, 0, 1));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bot.l, yMap(bot, clamp(zProbe, -4, 4), -4, 4));
+    ctx.lineTo(bot.r, yMap(bot, clamp(zProbe, -4, 4), -4, 4));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    setReadouts([
+      ["Model p", fmt(pNow, 3)],
+      ["Model z", fmt(zNow, 2)],
+      ["Probe p", fmt(state.probe, 2)],
+      ["Probe z = Φ⁻¹(p)", fmt(zProbe, 2)],
+      ["Gap D", fmt(state.D, 0) + " g"],
+      ["Noise σ", fmt(state.sigma, 1) + " g"],
+      ["Bias c", signedFmt(state.c, 0) + " g"],
+      ["Order", state.order === 1 ? "D + c" : "D − c"]
+    ]);
+    setLegend([
+      { color: viz("group-a"), label: "Order 1, D + c", line: true },
+      { color: viz("group-b"), label: "Order 2, D − c", line: true },
+      { color: viz("mean"), label: "Current gap" },
+      { color: viz("residual"), label: "Probe p and its z", line: true }
+    ]);
+  }
+
+  function drawRecover(ctx, w, h) {
+    var sample = state.sample;
+    var box = { l: 52, r: w - 16, t: 36, b: h - 48 };
+    axisBox(ctx, box, "", "proportion p");
+    drawTicksY(ctx, box, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
+    var labels = ["Order 1", "Order 2"];
+    var values = sample ? [sample.p1, sample.p2] : [Phi((state.D + state.c) / state.sigma), Phi((state.D - state.c) / state.sigma)];
+    var colors = [viz("group-a"), viz("group-b")];
+    values.forEach(function (p, i) {
+      var cx = box.l + (box.r - box.l) * (i === 0 ? 0.32 : 0.68);
+      var barW = Math.min(80, (box.r - box.l) * 0.18);
+      var top = yMap(box, p, 0, 1);
+      ctx.fillStyle = colors[i];
+      ctx.fillRect(cx - barW / 2, top, barW, box.b - top);
+      ctx.strokeStyle = axisInk();
+      ctx.strokeRect(cx - barW / 2, top, barW, box.b - top);
+      ctx.fillStyle = ink();
+      ctx.font = "12px Arial, Helvetica, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(labels[i] + "  p = " + fmt(p, 3), cx, box.b + 18);
+    });
+    ctx.fillStyle = mutedInk();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(sample ? "Observed proportions from the simulated sample" : "Model proportions before a sample is drawn", box.l, 22);
+
+    var rows;
+    if (!sample) {
+      rows = [
+        ["True σ", fmt(state.sigma, 1) + " g"],
+        ["True c", signedFmt(state.c, 1) + " g"],
+        ["Model p1", fmt(values[0], 3)],
+        ["Model p2", fmt(values[1], 3)],
+        ["Recovered σ", "—"],
+        ["Recovered c", "—"],
+        ["z1", "—"],
+        ["z2", "—"]
+      ];
+    } else if (sample.broken) {
+      rows = [
+        ["Observed p1", fmt(sample.p1, 3)],
+        ["Observed p2", fmt(sample.p2, 3)],
+        ["z1", sample.z1 === Infinity ? "+∞" : (sample.z1 === -Infinity ? "−∞" : fmt(sample.z1, 2))],
+        ["z2", sample.z2 === Infinity ? "+∞" : (sample.z2 === -Infinity ? "−∞" : fmt(sample.z2, 2))],
+        ["Recovered σ", "cannot recover"],
+        ["Recovered c", "cannot recover"],
+        ["True σ", fmt(state.sigma, 1) + " g"],
+        ["True c", signedFmt(state.c, 1) + " g"]
+      ];
+    } else {
+      rows = [
+        ["Observed p1", fmt(sample.p1, 3)],
+        ["Observed p2", fmt(sample.p2, 3)],
+        ["z1", fmt(sample.z1, 2)],
+        ["z2", fmt(sample.z2, 2)],
+        ["Recovered σ", fmt(sample.sigmaHat, 1) + " g"],
+        ["Recovered c", signedFmt(sample.cHat, 1) + " g"],
+        ["True σ", fmt(state.sigma, 1) + " g"],
+        ["True c", signedFmt(state.c, 1) + " g"]
+      ];
+    }
+    setReadouts(rows);
+    setLegend([
+      { color: viz("group-a"), label: "Order 1, bias helps" },
+      { color: viz("group-b"), label: "Order 2, bias hurts" }
+    ]);
+    var note = $("ceilingNote");
+    if (sample && sample.broken) {
+      note.textContent = "This sample hit p = 1.00 or p = 0.00 on at least one order. Φ⁻¹(1) = +∞ and Φ⁻¹(0) = −∞, so σ and c cannot be recovered from these calls. A larger n, or a gap that is not far above the noise, usually leaves both proportions inside (0, 1).";
+    } else {
+      note.textContent = "A small sample makes p jump from one draw to the next, so the recovered σ and c jump too. If either order gives p = 1.00 or p = 0.00, then Φ⁻¹(1) = +∞ or Φ⁻¹(0) = −∞, and that sample cannot recover σ or c.";
+    }
+  }
+
+  function setReadouts(rows) {
+    $("readouts").innerHTML = rows.map(function (row) {
+      return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
+    }).join("");
+  }
+  function setLegend(items) {
+    $("legend").innerHTML = items.map(function (item) {
+      var mark = item.line
+        ? '<span class="swatch-line" style="border-top-color:' + item.color + '"></span>'
+        : '<span class="swatch" style="background:' + item.color + '"></span>';
+      return "<li>" + mark + item.label + "</li>";
+    }).join("");
+  }
+
+  function draw() {
+    var canvas = $("plot");
+    canvas.classList.toggle("lift", state.step === 0);
+    canvas.classList.toggle("tall", state.step !== 0);
+    var fit = fitCanvas(canvas);
+    var ctx = fit.ctx;
+    ctx.fillStyle = paper();
+    ctx.fillRect(0, 0, fit.w, fit.h);
+    if (state.step === 0) drawHidden(ctx, fit.w, fit.h);
+    else if (state.step === 1) drawInvert(ctx, fit.w, fit.h);
+    else drawRecover(ctx, fit.w, fit.h);
+  }
+
+  function makeTrial() {
+    var delta = state.sigma * randn();
+    var ystar = center() + delta;
+    return {
+      D: state.D, sigma: state.sigma, c: state.c, order: state.order,
+      delta: delta, ystar: ystar, heavier: ystar > 0
+    };
+  }
+  function startLift(batch) {
+    if (state.liftAnim) return;
+    var trial = makeTrial();
+    state.liftAnim = { t: 0, trial: trial, seconds: batch ? LIFT_BATCH_SECONDS : LIFT_SECONDS, committed: false };
+    state.batchLeft = batch ? 19 : 0;
+    requestAnimationFrame(tick);
+  }
+  function commitTrial(trial) {
+    state.trials.push(trial);
+  }
+  function tick(ts) {
+    if (!state.lastTs) state.lastTs = ts;
+    var dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+    state.lastTs = ts;
+    if (state.liftAnim) {
+      state.liftAnim.t += dt / state.liftAnim.seconds;
+      if (!state.liftAnim.committed && state.liftAnim.t >= LIFT_JUDGE_AT) {
+        commitTrial(state.liftAnim.trial);
+        state.liftAnim.committed = true;
+      }
+      if (state.liftAnim.t >= 1) {
+        state.liftAnim = null;
+        if (state.batchLeft > 0) {
+          state.batchLeft -= 1;
+          startLift(true);
+        } else if (state.auto) {
+          startLift(false);
+        }
+      }
+      draw();
+      if (state.liftAnim || state.auto || state.batchLeft > 0) requestAnimationFrame(tick);
+      else state.lastTs = 0;
+    }
+  }
+
+  function simulateSample() {
+    var n = state.n;
+    function run(order) {
+      var r = 0;
+      var bias = order === 1 ? state.c : -state.c;
+      for (var i = 0; i < n; i++) {
+        var ystar = state.D + bias + state.sigma * randn();
+        if (ystar > 0) r += 1;
+      }
+      return r / n;
+    }
+    var p1 = run(1);
+    var p2 = run(2);
+    var z1 = signedZ(p1);
+    var z2 = signedZ(p2);
+    var broken = !isFinite(z1) || !isFinite(z2) || (z1 + z2) === 0;
+    var zbar = (z1 + z2) / 2;
+    state.sample = {
+      p1: p1, p2: p2, z1: z1, z2: z2, broken: broken,
+      sigmaHat: broken ? NaN : state.D / zbar,
+      cHat: broken ? NaN : state.D * (z1 - z2) / (z1 + z2)
+    };
+    draw();
+  }
+
+  function syncOutputs() {
+    $("dOut").textContent = state.D + " g";
+    $("sigmaOut").textContent = fmt(state.sigma, 1) + " g";
+    $("cOut").textContent = signedFmt(state.c, 0) + " g";
+    $("nOut").textContent = String(state.n);
+    $("probeOut").textContent = fmt(state.probe, 2);
+    $("order1").classList.toggle("is-active", state.order === 1);
+    $("order2").classList.toggle("is-active", state.order === 2);
+    $("order1").setAttribute("aria-pressed", state.order === 1 ? "true" : "false");
+    $("order2").setAttribute("aria-pressed", state.order === 2 ? "true" : "false");
+  }
+
+  function showStep(step) {
+    state.step = step;
+    state.auto = false;
+    state.batchLeft = 0;
+    state.liftAnim = null;
+    $("autoLift").textContent = "Auto-lift";
+    $("autoLift").classList.remove("demo-btn-primary");
+    for (var i = 0; i < 3; i++) {
+      var tab = $("tab-" + i);
+      tab.setAttribute("aria-selected", i === step ? "true" : "false");
+      tab.tabIndex = i === step ? 0 : -1;
+      $("note" + i).hidden = i !== step;
+    }
+    $("stage").setAttribute("aria-labelledby", "tab-" + step);
+    $("liftControls").hidden = step !== 0;
+    $("orderChips").hidden = step === 2;
+    $("invertControls").hidden = step !== 1;
+    $("recoverControls").hidden = step !== 2;
+    $("recoverCard").hidden = step !== 2;
+    $("conclusionCard").hidden = step !== 2;
+    $("sourcesCard").hidden = step !== 0;
+    var titles = ["Hidden difference", "Inverting Φ", "Recover σ and c"];
+    var formulas = [
+      "$Y^* = D \\pm c + \\Delta,\\quad \\Delta \\sim \\mathcal{N}(0, \\sigma^2)$",
+      "$z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma$",
+      "$\\sigma = D/\\bar{z},\\quad c = D \\cdot (z_1 - z_2)/(z_1 + z_2)$"
+    ];
+    var howtos = [
+      "Lift the weights, or change D, σ, c, and the order. The continuous difference is cut at 0 into heavier and lighter calls.",
+      "Change D, σ, c, or the order, and move the probe p. The S-curve and the straight z line stay paired.",
+      "Set the true D, σ, c, and n, then simulate a sample. The two orders recover σ and c in grams."
+    ];
+    var captions = [
+      "The bell is the model for Y*. The shaded sides are the heavier and lighter calls.",
+      "The upper plot is the bounded S-curve. The lower plot is the same relation after Φ⁻¹.",
+      "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
+    ];
+    $("formulaTitle").textContent = titles[step];
+    $("formula").textContent = formulas[step];
+    $("howto").textContent = howtos[step];
+    $("plotCaption").textContent = captions[step];
+    if (window.renderMathInElement) {
+      window.renderMathInElement($("formula"), { delimiters: [{ left: "$", right: "$", display: false }] });
+    }
+    draw();
+  }
+
+  function bindSlider(id, key, parse) {
+    $(id).addEventListener("input", function () {
+      state[key] = parse(this.value);
+      state.sample = null;
+      syncOutputs();
+      draw();
+    });
+  }
+
+  bindSlider("dSlider", "D", function (v) { return Number(v); });
+  bindSlider("sigmaSlider", "sigma", function (v) { return Number(v); });
+  bindSlider("cSlider", "c", function (v) { return Number(v); });
+  bindSlider("nSlider", "n", function (v) { return Number(v); });
+  bindSlider("probeP", "probe", function (v) { return Number(v); });
+  $("order1").addEventListener("click", function () { state.order = 1; syncOutputs(); draw(); });
+  $("order2").addEventListener("click", function () { state.order = 2; syncOutputs(); draw(); });
+  $("liftOnce").addEventListener("click", function () { state.auto = false; $("autoLift").textContent = "Auto-lift"; startLift(false); });
+  $("liftMany").addEventListener("click", function () { state.auto = false; $("autoLift").textContent = "Auto-lift"; startLift(true); });
+  $("autoLift").addEventListener("click", function () {
+    state.auto = !state.auto;
+    this.textContent = state.auto ? "Stop" : "Auto-lift";
+    this.classList.toggle("demo-btn-primary", state.auto);
+    if (state.auto && !state.liftAnim) startLift(false);
+  });
+  $("resetLift").addEventListener("click", function () {
+    state.trials = [];
+    state.liftAnim = null;
+    state.auto = false;
+    state.batchLeft = 0;
+    $("autoLift").textContent = "Auto-lift";
+    $("autoLift").classList.remove("demo-btn-primary");
+    draw();
+  });
+  $("simulate").addEventListener("click", simulateSample);
+  $("resetRecover").addEventListener("click", function () {
+    state.D = 12; state.sigma = 10; state.c = 4; state.n = 24; state.sample = null;
+    $("dSlider").value = "12";
+    $("sigmaSlider").value = "10";
+    $("cSlider").value = "4";
+    $("nSlider").value = "24";
+    syncOutputs();
+    draw();
+  });
+
+  document.querySelectorAll(".demo-tab").forEach(function (tab) {
+    tab.addEventListener("click", function () { showStep(Number(tab.getAttribute("data-step"))); });
+    tab.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      event.stopPropagation();
+      var next = state.step + (event.key === "ArrowRight" ? 1 : -1);
+      if (next < 0) next = 2;
+      if (next > 2) next = 0;
+      showStep(next);
+      $("tab-" + next).focus();
+    });
+  });
+
+  window.addEventListener("resize", draw);
+  window.addEventListener("vizthemechange", draw);
+  syncOutputs();
+  showStep(0);
+})();
+  </script>
+  <script src="../assets/theme-redraw.js"></script>
+</body>
+</html>
