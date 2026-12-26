@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Adaptive dark mode across the library. Auto follows the browser or OS colour scheme, including a live change while a page is open. A compact Auto / Light / Dark switcher sits in the shared top bar and on a demonstration opened on its own. Light and Dark stay in this browser until the visitor returns to Auto. Dark surfaces are charcoal, plot colours lift for contrast and colour-vision deficiency, and Book view stills keep a light frame. Home Features, the colophon, and the featured-plate R² readout use the dark ink and card tokens. Book view Key points boxes use the charcoal card, with ink for the equation and gloss, muted symbol lines, and light KaTeX. A dark-mode primary command such as Reset stays outlined at rest, so it does not match a selected chip. The citation version is unchanged.
+
+### Changed
+
+- Book view and the draft PDF keep Chapter 4, Association, for covariance and correlation, variance explained, and additivity of variance and sums of squares. The eight regression demonstrations that followed covariance in that chapter now form Chapter 5, Regression, in the same order. Assumption tests is Chapter 6, and Cognitive models is Chapter 7. Part 1, Statistics, holds Chapters 1–6. Part 2, Psychostatistics, holds Chapter 7. The Book view contents menu sets Part 1 and Part 2 as small uppercase labels, so those rows read as section dividers rather than chapters. The catalog grouping is unchanged. The citation version is unchanged.
+
 ### Removed
 
 - Noematachograph, EEG Signal Decomposition, EEG Illustration, Event-related potential (ERP), fNIRS Mechanism, Lexical Approach, and NLP in Psychotherapy. Those seven pages were already copied to project-mod. They are no longer in this repository. Catalog cards, Book view, and the statistics demonstrations are unchanged. The citation version is unchanged.
@@ -42,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Book view and the draft PDF group Chapters 1–5 under Part 1, Statistics, and add Part 2, Psychostatistics. Chapter 6, Cognitive models, is a placeholder in that second part: the chapter title, and a line that says learning goals, sections, and demonstrations have not been added. Chapters 1–5 keep their numbers and their text. The Statistics heading is the line above the Chapter 1 title, and each part also opens its own page in the draft PDF. Statistics is a working name. The citation version is unchanged.
 
 ### Changed
+
+- The catalog splits Correlation and regression into Correlation and Regression, in that order after ANOVA. Correlation lists Covariance and Correlation, Variance Explained, and Additivity of Variance & SS. Regression lists the twelve regression and moderation demonstrations, from Ordinary Least Squares (OLS) through Moderation Pitfalls Lab. The citation version is unchanged.
 
 - Moderation vs Mediation stacks each slider value under its label and gives each slider a full-width row, so the label and the coefficient stay readable. The mediation diagram no longer stretches into empty space above the coping-skills box. The how-to line follows the current mode. The citation version is unchanged.
 

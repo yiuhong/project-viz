@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -293,8 +296,17 @@
         flex: 1 1 auto;
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .plot-box { background: #22262c !important; background-color: #22262c !important; }
+        html.dark #threeCanvas { background: #22262c !important; background-color: #22262c !important; }
+        html.dark svg.plot { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .readout div { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .eq { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .swatch { border-color: #4a5160 !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -812,8 +824,8 @@ function drawSlice(fit){
   const y=d3.scaleLinear().domain([d3.min(yVals)-3, d3.max(yVals)+3]).nice().range([ih,0]);
   g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(6));
   g.append("g").call(d3.axisLeft(y).ticks(6));
-  g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill","#000").text("Hours of study (X)");
-  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -40).attr("text-anchor","middle").attr("fill","#000").text("Exam score (Y)");
+  g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("Hours of study (X)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -40).attr("text-anchor","middle").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("Exam score (Y)");
 
   g.selectAll("circle.pt").data(people).enter().append("circle")
     .attr("class","pt")
@@ -898,15 +910,15 @@ function drawJN(fit){
         .attr("fill", viz("--viz-group-c")).attr("stroke", "#000");
       g.append("text").attr("class","pick-pin")
         .attr("x", xs(p.w)).attr("y", ys(s.slope)-12).attr("text-anchor","middle")
-        .attr("fill", "#000").attr("font-size", 12).attr("font-weight","bold")
+        .attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).attr("font-size", 12).attr("font-weight","bold")
         .text(p.label);
     });
   }
 
   g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(xs).ticks(8));
   g.append("g").call(d3.axisLeft(ys).ticks(6));
-  g.append("text").attr("x", iw/2).attr("y", ih+40).attr("text-anchor","middle").attr("fill","#000").text("Prior knowledge (W)");
-  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -44).attr("text-anchor","middle").attr("fill","#000").text("Simple slope of X");
+  g.append("text").attr("x", iw/2).attr("y", ih+40).attr("text-anchor","middle").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("Prior knowledge (W)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -44).attr("text-anchor","middle").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("Simple slope of X");
 }
 
 function updateReadouts(fit){
@@ -1043,7 +1055,24 @@ window.JNDemo={
 resize3d();
 redraw(true);
 tick3d();
+
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
 })();
   </script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" class="viz-notebook">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script src="../assets/notebook.js"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,6 +26,7 @@
     <link rel="stylesheet" href="../assets/shell.css">
     <link rel="stylesheet" href="../assets/notebook.css">
     <link rel="stylesheet" href="book.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="book-page">
     <header class="viz-topbar">
@@ -66,9 +70,10 @@
 <p>Chapter 1 starts where honest analysis starts: with description. Before a test or a model, you need to know where the values sit, how spread out they are, and what shape they make. The chapter works through center and spread, pictures of shape, including a skew pile poured by proportional splits, a check against a reference curve, and a closing caution that matching summaries can still hide a different graph.</p>
 <p>Chapter 2 turns from this sample to the process behind it. It builds a statistical claim in levels, from a parameter to a distribution to an inference, reads probability as a bar, an area, or a cumulative curve, and places the normal curve among the models it connects to. Counts, arrivals, and a Galton board show how those models arise. Repeated sample means settle toward a normal curve; a confidence interval’s percentage is the long-run coverage of the procedure, not a chance for one interval. The chapter then tells a goodness-of-fit test from a test of independence, and it ends on those two readings of a chi-square.</p>
 <p>Chapter 3 compares means. When the spread is estimated from the same data, the reference curve has heavier tails than z — that t curve is used for two groups, or for one difference per person. A rank comparison is there for pairwise order when the means are the wrong summary. Power is the chance of detecting an effect that is really there, and it rises with a larger effect or a larger sample. The same question then extends past two groups: variation is partitioned across factors, repeated measures, and mixed designs, and read as one linear model.</p>
-<p>Chapter 4 asks how variables move together. Covariance records shared movement in the units of both variables; correlation puts that movement on a scale from −1 to 1. Ordinary least squares chooses the line, then the plane, that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. The same line can be written as one matrix equation, read from a covariance matrix, and drawn from the summaries alone. For heights the line pulls a child back toward the generation mean. A made or missed shot is a chance between 0 and 1. Coding a predictor as 0 or 1 turns that same linear model into an analysis of covariance or an ANOVA. Squaring a correlation turns it into a share of variance; a positive association widens a sum and narrows a difference.</p>
-<p>Chapter 5 is for the checks those earlier readings leave open. A straight line on a Q–Q plot becomes a ratio, and that ratio is set beside the largest vertical gap between step curves. The gap’s null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, and the same sample can also be read by a chi-square on bins. The chapter then states the usual conditions for reading an F test, and turns a difference in spread into an F on the distances from a group center.</p>
-<p>Chapter 6 is a cognitive model of a yes or a no. Sensitivity is how far apart signal and noise are. The criterion is where the cutoff sits. Moving that cutoff traces hit rate against false-alarm rate, and the area under the equal-variance curve is the proportion correct when signal and noise are shown together. The same yes is a probit, and a pass or a fail on a measured predictor keeps the fitted chance between 0 and 1.</p>
+<p>Chapter 4 asks how variables move together. Covariance records shared movement in the units of both variables; correlation puts that movement on a scale from −1 to 1. Squaring a correlation turns it into a share of variance; a positive association widens a sum and narrows a difference.</p>
+<p>Chapter 5 fits the line, then the plane, that those associations invite. Ordinary least squares chooses the line, then the plane, that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. The same line can be written as one matrix equation, read from a covariance matrix, and drawn from the summaries alone. For heights the line pulls a child back toward the generation mean. A made or missed shot is a chance between 0 and 1. Coding a predictor as 0 or 1 turns that same linear model into an analysis of covariance or an ANOVA.</p>
+<p>Chapter 6 is for the checks those earlier readings leave open. A straight line on a Q–Q plot becomes a ratio, and that ratio is set beside the largest vertical gap between step curves. The gap’s null distribution depends only on the sample size and the significance level when the reference is fully specified and continuous, and the same sample can also be read by a chi-square on bins. The chapter then states the usual conditions for reading an F test, and turns a difference in spread into an F on the distances from a group center.</p>
+<p>Chapter 7 is a cognitive model of a yes or a no. Sensitivity is how far apart signal and noise are. The criterion is where the cutoff sits. Moving that cutoff traces hit rate against false-alarm rate, and the area under the equal-variance curve is the proportion correct when signal and noise are shown together. The same yes is a probit, and a pass or a fail on a measured predictor keeps the fitted chance between 0 and 1.</p>
 </header>
     </article>
     </div>
@@ -92,5 +97,6 @@
 
     <script src="../assets/site-meta.js"></script>
     <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -69,6 +72,7 @@
     </style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page min-h-screen p-4 md:p-8">
 
@@ -1026,7 +1030,7 @@
 
         // Render the entire Galton Board scene
         function drawScene() {
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#ffffff');
             ctx.fillRect(0, 0, width, height);
 
             // 1. Subtle Light Technical Grid
@@ -1143,7 +1147,7 @@
                     ctx.arc(peg.x, peg.y, pegRadius, 0, Math.PI * 2);
                     ctx.fill();
 
-                    ctx.fillStyle = '#ffffff';
+                    ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#ffffff');
                     ctx.beginPath();
                     ctx.arc(peg.x - pegRadius * 0.22, peg.y - pegRadius * 0.22, pegRadius * 0.3, 0, Math.PI * 2);
                     ctx.fill();
@@ -1157,7 +1161,7 @@
                         ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
                         ctx.lineWidth = 2.8;
                         ctx.strokeText(peg.pascalCount, peg.x, textY);
-                        ctx.fillStyle = '#000000';
+                        ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
                         ctx.fillText(peg.pascalCount, peg.x, textY);
                     }
                 }
@@ -1703,11 +1707,11 @@
             ctx.textBaseline = 'top';
 
             ctx.font = `700 10.5px ${UI_FONT}`;
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#ffffff');
             ctx.fillText(line1, boxX + 10, boxY + 7);
 
             ctx.font = `600 10px ${UI_FONT}`;
-            ctx.fillStyle = '#f6f6f6';
+            ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#f6f6f6');
             ctx.fillText(line2, boxX + 10, boxY + 22);
 
             ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
@@ -1919,5 +1923,22 @@
 
 <script src="../assets/site-meta.js"></script>
 <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js">
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+</script>
 </body>
 </html>

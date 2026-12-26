@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css">
@@ -86,8 +89,17 @@
             .plot canvas, .stage-single .plot canvas { aspect-ratio: auto; height: 240px; }
             .readout { grid-template-columns: 1fr 1fr; }
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .plot { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .plot canvas { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .swatch { border-color: #4a5160 !important; }
+        html.dark .pay-row input[type="number"] { border-color: #4a5160 !important; }
+        html.dark .bar { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+</style>
     <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
     <div class="page">
@@ -401,14 +413,14 @@
             if (left + boxW > w - 6) left = Math.max(6, w - boxW - 6);
             if (top < 6) top = ay + 14;
             if (top + boxH > h - 6) top = Math.max(6, h - boxH - 6);
-            ctx.fillStyle = "#ffffff";
-            ctx.strokeStyle = "#000000";
+            ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff");
+            ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.rect(left + 0.5, top + 0.5, boxW, boxH);
             ctx.fill();
             ctx.stroke();
-            ctx.fillStyle = "#000000";
+            ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
             for (i = 0; i < lines.length; i++) ctx.fillText(lines[i], left + padX, top + 5 + lineH * i + lineH / 2);
@@ -1161,7 +1173,23 @@
                 ctx.stroke();
             }
             return { resize: resize, draw: draw };
-        })();
+        
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
 
         function syncAfc() {
             var d = app.afcD;
@@ -1348,5 +1376,6 @@
             if (app.section === "roc") rocLab.resize();
         });
     </script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

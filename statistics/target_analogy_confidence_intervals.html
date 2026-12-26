@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");if(/[?&]plate=1(?:&|$)/.test(location.search)){document.documentElement.classList.add("viz-plate","viz-plate-target");document.write('<link rel="stylesheet" href="../assets/plate.css">');}</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -164,9 +167,15 @@
                 min-height: 0;
             }
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .multiplier-btn { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .shooter-btn { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .shooter-btn.active { border-color: #4a5160 !important; }
+</style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page p-4 md:p-6 h-screen flex flex-col overflow-hidden">
 <div class="target-shell max-w-[1600px] mx-auto w-full h-full flex flex-col">
@@ -869,5 +878,22 @@
 </div>
 <script src="../assets/site-meta.js"></script>
 <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js">
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+</script>
 </body>
 </html>

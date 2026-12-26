@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -278,9 +281,17 @@
             white-space: nowrap;
             border: 0;
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .machine-stage { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .machine-stage canvas { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .tip { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .callout { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .step-pill { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+</style>
     <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page min-h-screen p-4 md:p-8">
 
@@ -1216,7 +1227,7 @@
         ctx.fillStyle = C.paper;
         ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = '#f6f6f6';
+        ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#f6f6f6');
         ctx.fillRect(layout.plotLeft, layout.wedgeTop - 10, layout.plotWidth, layout.histBottom - (layout.wedgeTop - 10));
 
         const ticks = getAxisTicks();
@@ -2340,9 +2351,26 @@
 
 
       init();
-    })();
+    
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
 </script>
 <script src="../assets/site-meta.js"></script>
 <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

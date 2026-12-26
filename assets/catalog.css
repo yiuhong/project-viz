@@ -40,6 +40,21 @@
     opacity: 1 !important;
 }
 
+html.dark #searchInput::placeholder {
+    color: #b7bec8 !important;
+    opacity: 1 !important;
+}
+
+html.dark #searchInput::-webkit-input-placeholder {
+    color: #b7bec8 !important;
+    opacity: 1 !important;
+}
+
+html.dark #searchInput::-moz-placeholder {
+    color: #b7bec8 !important;
+    opacity: 1 !important;
+}
+
 #searchInput::-webkit-input-placeholder {
     color: rgba(0, 0, 0, 0.45) !important;
     opacity: 1 !important;
