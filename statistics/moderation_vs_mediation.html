@@ -467,8 +467,9 @@
             </g>
 
             <text x="320" y="278" text-anchor="middle" font-size="18" font-weight="700" id="slopeLabel" fill="#000000"></text>
-            <text x="320" y="304" text-anchor="middle" font-size="15" id="slopeFormula" fill="#000000"></text>
-            <text x="320" y="328" text-anchor="middle" font-size="15" id="slopePlug" fill="#000000"></text>
+            <text x="250" y="304" text-anchor="end" font-size="15" id="slopeLhs" fill="#000000">Simple slope</text>
+            <text x="258" y="304" text-anchor="start" font-size="15" id="slopeFormula" fill="#000000"></text>
+            <text x="258" y="328" text-anchor="start" font-size="15" id="slopePlug" fill="#000000"></text>
           </svg>
 
           <svg class="diagram" id="svgMed" viewBox="0 0 640 408" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Mediation diagram: therapy time affects anxiety directly and indirectly through coping skills" hidden>
@@ -850,6 +851,16 @@ function drawXYArrow(slope){
   }
   g.innerHTML=d;
 }
+function alignSlopeEquals(){
+  const lhs=$("slopeLhs"), rhs1=$("slopeFormula"), rhs2=$("slopePlug");
+  const gap=8;
+  const lhsW=lhs.getComputedTextLength();
+  const rhsW=Math.max(rhs1.getComputedTextLength(), rhs2.getComputedTextLength());
+  const eqX=320-(lhsW+gap+rhsW)/2+lhsW+gap;
+  lhs.setAttribute("x",(eqX-gap).toFixed(1));
+  rhs1.setAttribute("x",eqX.toFixed(1));
+  rhs2.setAttribute("x",eqX.toFixed(1));
+}
 function updateModDiagram(){
   const COL=palette();
   const d=modDerived();
@@ -863,8 +874,9 @@ function updateModDiagram(){
   const dir = Math.abs(s)<0.15 ? "≈ flat" : s<0 ? "anxiety falls" : "anxiety rises";
   $("slopeLabel").textContent="Slope "+fmt(s,2)+" · "+dir;
   $("slopeLabel").setAttribute("fill", COL.x);
-  $("slopeFormula").innerHTML="Simple slope = <tspan fill=\""+COL.x+"\">b<tspan baseline-shift=\"sub\" font-size=\"11\">X</tspan></tspan> + <tspan fill=\""+COL.xw+"\">b<tspan baseline-shift=\"sub\" font-size=\"11\">XW</tspan></tspan>·<tspan fill=\""+COL.w+"\">W</tspan>";
+  $("slopeFormula").innerHTML="= <tspan fill=\""+COL.x+"\">b<tspan baseline-shift=\"sub\" font-size=\"11\">X</tspan></tspan> + <tspan fill=\""+COL.xw+"\">b<tspan baseline-shift=\"sub\" font-size=\"11\">XW</tspan></tspan>·<tspan fill=\""+COL.w+"\">W</tspan>";
   $("slopePlug").innerHTML="= <tspan fill=\""+COL.x+"\">"+fmt(bX,2)+"</tspan> + <tspan fill=\""+COL.xw+"\">("+fmt(bXW,2)+")</tspan>·<tspan fill=\""+COL.w+"\">("+wPlug+")</tspan>";
+  alignSlopeEquals();
   $("eqBox").innerHTML=
     "<div class=\"eq-kicker\">General formula</div>"+
     eqLine("Y",'<span class="eq-term">b<sub>0</sub></span> + '+tint("var-x","b<sub>X</sub>·X")+' + '+tint("var-w","b<sub>W</sub>·W")+' + '+tint("var-xw","b<sub>XW</sub>·X·W"),"var-y")+
