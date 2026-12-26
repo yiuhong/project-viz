@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -653,8 +656,16 @@
         height: 400px;
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .mx.cell { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .mx.tie { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .swatch { border-color: #4a5160 !important; }
+        html.dark .card { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -1428,7 +1439,7 @@
               width: barW,
               height: blockH,
               fill: fill,
-              stroke: "#000000",
+              stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"),
               "stroke-width": "1"
             });
             if (latest) {
@@ -1482,11 +1493,11 @@
       function paintAxes(svg, xScale, yScale, m, plotW, plotH, x0, x1, yMax, yName, density, xName) {
         svg.appendChild(svgEl("line", {
           x1: m.left, y1: m.top, x2: m.left, y2: m.top + plotH,
-          stroke: "#000000", "stroke-width": "1"
+          stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1"
         }));
         svg.appendChild(svgEl("line", {
           x1: m.left, y1: m.top + plotH, x2: m.left + plotW, y2: m.top + plotH,
-          stroke: "#000000", "stroke-width": "1"
+          stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1"
         }));
         var yTicks = niceTicks(yMax, 4);
         yTicks.forEach(function (tick) {
@@ -1502,7 +1513,7 @@
             text: tickText(tick, density),
             "text-anchor": "end",
             "font-size": "11",
-            fill: "#000000"
+            fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
           }));
         });
         var ticks = xName === "theta" ? [0, 0.5, 1] : null;
@@ -1523,7 +1534,7 @@
             text: xName === "theta" ? axisTick(shown) : String(shown),
             "text-anchor": "middle",
             "font-size": "11",
-            fill: "#000000"
+            fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
           }));
         });
         svg.appendChild(svgEl("text", {
@@ -1532,7 +1543,7 @@
           text: xName === "theta" ? "θ̂" : "U",
           "text-anchor": "middle",
           "font-size": "12",
-          fill: "#000000"
+          fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
         }));
         var yLabel = svgEl("text", {
           x: 14,
@@ -1540,7 +1551,7 @@
           text: yName,
           "text-anchor": "middle",
           "font-size": "12",
-          fill: "#000000"
+          fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
         });
         yLabel.setAttribute("transform", "rotate(-90 14 " + (m.top + plotH / 2) + ")");
         svg.appendChild(yLabel);
@@ -1776,7 +1787,7 @@
             width: barW,
             height: Math.max(0, m.top + plotH - y),
             fill: extremeBar ? color("null") : color("h0"),
-            stroke: "#000000",
+            stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"),
             "stroke-width": "1"
           }));
         });
@@ -1935,9 +1946,26 @@
       } else {
         window.addEventListener("resize", function () { render(); });
       }
-    })();
+    
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

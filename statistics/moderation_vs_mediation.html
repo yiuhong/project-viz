@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -395,8 +398,23 @@
         flex: 1 1 auto;
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark svg.diagram { background: #22262c !important; background-color: #22262c !important; }
+        html.dark canvas { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .eq { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; color: var(--viz-ink); }
+        html.dark .eq .eq-example { border-top-color: #4a5160; }
+        html.dark .bar { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .bar .none { color: #eceef1 !important; }
+        html.dark svg.diagram text[fill="#000000"] { fill: var(--viz-ink); }
+        html.dark svg.diagram text[fill="#334155"] { fill: var(--viz-muted); }
+        html.dark svg.diagram circle[fill="#ffffff"] { fill: var(--viz-paper); }
+        html.dark svg.diagram circle[stroke="#000000"] { stroke: var(--viz-ink); }
+        html.dark svg.diagram g[stroke="#334155"] { stroke: var(--viz-muted); }
+        html.dark svg.diagram rect[fill="#ffffff"] { fill: var(--viz-paper); }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -613,6 +631,8 @@ const MINUS="\u2212";
 function fmt(v,d){ if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0; const s=Math.abs(v).toFixed(d); return (v<0?MINUS:"+")+s; }
 function fmtAbs(v,d){ return Math.abs(v).toFixed(d); }
 function viz(token){ return window.statsViz ? statsViz.color(token) : "#000000"; }
+function plotInk(){ return document.documentElement.classList.contains("dark") && window.statsViz ? statsViz.ink() : "#000000"; }
+function plotGrid(){ return document.documentElement.classList.contains("dark") && window.statsViz ? statsViz.grid() : "#e2e8f0"; }
 
 const MOD_LEVELS=[-1,0,1];
 const modPeople=[];
@@ -743,14 +763,14 @@ function drawPlot(){
   ctx.font=fs+"px Arial, Helvetica, sans-serif";
   ctx.lineWidth=1;
   for(let y=0;y<=100;y+=20){
-    ctx.strokeStyle="#e2e8f0";ctx.beginPath();ctx.moveTo(m.l,Y(y));ctx.lineTo(m.l+pw,Y(y));ctx.stroke();
-    ctx.fillStyle="#000000";ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(String(y),m.l-8,Y(y));
+    ctx.strokeStyle=plotGrid();ctx.beginPath();ctx.moveTo(m.l,Y(y));ctx.lineTo(m.l+pw,Y(y));ctx.stroke();
+    ctx.fillStyle=plotInk();ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(String(y),m.l-8,Y(y));
   }
   for(let x=0;x<=12;x+=2){
-    ctx.strokeStyle="#e2e8f0";ctx.beginPath();ctx.moveTo(X(x),m.t);ctx.lineTo(X(x),m.t+ph);ctx.stroke();
-    ctx.fillStyle="#000000";ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(String(x),X(x),m.t+ph+8);
+    ctx.strokeStyle=plotGrid();ctx.beginPath();ctx.moveTo(X(x),m.t);ctx.lineTo(X(x),m.t+ph);ctx.stroke();
+    ctx.fillStyle=plotInk();ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(String(x),X(x),m.t+ph+8);
   }
-  ctx.strokeStyle="#000000";ctx.lineWidth=2;
+  ctx.strokeStyle=plotInk();ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(m.l,m.t);ctx.lineTo(m.l,m.t+ph);ctx.lineTo(m.l+pw,m.t+ph);ctx.stroke();
   ctx.fillStyle=COL.x;ctx.font="700 "+(fs+2)+"px Arial, Helvetica, sans-serif";
   ctx.textAlign="center";ctx.textBaseline="bottom";
@@ -807,7 +827,7 @@ function drawPlot(){
 function legendItem(x,y,color,dash,text,fs,lw){
   ctx.strokeStyle=color;ctx.lineWidth=lw||4;ctx.setLineDash(dash||[]);
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+34,y);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle="#000000";ctx.font="600 "+fs+"px Arial, Helvetica, sans-serif";
+  ctx.fillStyle=plotInk();ctx.font="600 "+fs+"px Arial, Helvetica, sans-serif";
   ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(text,x+42,y);
   return 42+ctx.measureText(text).width+22;
 }
@@ -1081,7 +1101,24 @@ render();
 requestAnimationFrame(loop);
 
 window.__demo={state,modDerived,medDerived,PRESETS};
+
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
 })();
   </script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

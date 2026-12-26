@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -116,7 +119,17 @@
       .top-grid, .main-vis-grid, .sliders-grid { grid-template-columns: 1fr; }
     }
 
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .demo-page .preset-btn.active, html.dark .demo-page .btn.primary { border-color: #4a5160 !important; }
+        html.dark .formula-display { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .metric-value { color: #eceef1 !important; }
+        html.dark .canvas-wrapper { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark canvas { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .swatch { border-color: #4a5160 !important; }
+        html.dark .swatch-empirical { background: #22262c !important; background-color: #22262c !important; }
+</style>
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="container">
@@ -646,9 +659,9 @@
       ctx.save();
       ctx.beginPath();
       traceRoundedRect(ctx, z1.x, z1.y, z1.w, z1.h, 8);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#ffffff');
       ctx.fill();
-      ctx.strokeStyle = '#000000';
+      ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.clip();
@@ -813,7 +826,7 @@
           ctx.fill();
 
           // Windshield highlight
-          ctx.fillStyle = '#000000';
+          ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
           ctx.beginPath();
           traceRoundedRect(ctx, carX - 2, laneY - carH / 2 + 2, 7, carH - 4, 1.5);
           ctx.fill();
@@ -856,12 +869,12 @@
       });
 
       // Stage Title Header inside Zone 1
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#ffffff');
       ctx.fillRect(z1.x + 6, z1.y + 5, 430, 18);
-      ctx.strokeStyle = '#000000';
+      ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.lineWidth = 1;
       ctx.strokeRect(z1.x + 6, z1.y + 5, 430, 18);
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.font = 'bold 10.5px sans-serif';
       ctx.fillText(scenarioTitles[state.scenario], z1.x + 10, z1.y + 17);
       ctx.restore();
@@ -869,13 +882,13 @@
       // -----------------------------------------------------------------------
       // ZONE 2: COUNTING PROCESS STEP PATH N(tau)
       // -----------------------------------------------------------------------
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.font = 'bold 10.5px sans-serif';
       ctx.fillText('COUNTING PROCESS STEP PATH N(τ)', z2.x, z2.y - 4);
 
       // Axes for Zone 2
       const maxKAxis = Math.max(8, state.arrivals.length + 2, Math.ceil(state.rate * state.timeWindow * 1.4));
-      ctx.strokeStyle = '#000000';
+      ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(z2.x, z2.y);
@@ -885,7 +898,7 @@
 
       // Horizontal grid lines for counts
       const yStepTick = Math.max(1, Math.ceil(maxKAxis / 5));
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.font = '10px monospace';
       ctx.textAlign = 'right';
       for (let kVal = 0; kVal <= maxKAxis; kVal += yStepTick) {
@@ -940,7 +953,7 @@
       // ZONE 3: 1D TIMELINE SCANNER & INTER-ARRIVAL GAPS
       // -----------------------------------------------------------------------
       const axisY = z3.y + 32;
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.font = 'bold 10.5px sans-serif';
       ctx.fillText('1D ARRIVAL TIMELINE & EXPONENTIAL WAITING TIMES Δτᵢ', z3.x, z3.y + 4);
 
@@ -991,7 +1004,7 @@
         ctx.arc(ax, axisY, 4.5, 0, Math.PI * 2);
         ctx.fillStyle = statsViz.color('--viz-group-b');
         ctx.fill();
-        ctx.strokeStyle = '#000000';
+        ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
@@ -1007,7 +1020,7 @@
       });
 
       // Timeline ticks (0 to timeWindow)
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.font = '10px monospace';
       ctx.textAlign = 'center';
       const numTicks = 5;
@@ -1066,10 +1079,10 @@
       const maxY = Math.max(...probs, ...empProbs, ...binomProbs, 0.12) * 1.15;
 
       // Axes & horizontal gridlines
-      ctx.strokeStyle = '#000000';
+      ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.lineWidth = 1;
       const yTicks = 4;
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.font = '10px monospace';
       ctx.textAlign = 'right';
 
@@ -1231,8 +1244,8 @@
         // Cell background color:
         // 0 arrivals = dark slate, 1 arrival = emerald Bernoulli '1', >=2 arrivals = rose collision
         if (count === 0) {
-          ctx.fillStyle = '#ffffff';
-          ctx.strokeStyle = '#000000';
+          ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#ffffff');
+          ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
         } else if (count === 1) {
           ctx.fillStyle = statsViz.rgba('--viz-group-b', 0.28);
           ctx.strokeStyle = statsViz.color('--viz-group-b');
@@ -1268,7 +1281,7 @@
       }
 
       // Labels & Legend inside Bernoulli canvas
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.font = '11px sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(
@@ -1277,7 +1290,7 @@
         22
       );
 
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
       ctx.font = '10px monospace';
       ctx.fillText('t = 0.00s', padX, gridY + cellH + 18);
       ctx.textAlign = 'right';
@@ -1449,5 +1462,22 @@
 
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js">
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+</script>
 </body>
 </html>

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -176,9 +179,16 @@
                 height: 16rem;
             }
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark body { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; }
+        html.dark .tab-btn { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .tab-active { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark canvas { background: #22262c !important; background-color: #22262c !important; }
+</style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page min-h-screen flex flex-col">
 
@@ -1182,7 +1192,7 @@
                     ctx.fillText(cfg.key, subCx, pad.top - 6);
                 });
 
-                ctx.fillStyle = '#000000';
+                ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
                 ctx.font = 'bold 11px Arial, Helvetica, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(`${labels[g]} (n=${state.groupsH0[g].length})`, cx, h - 21);
@@ -1274,7 +1284,7 @@
                     ctx.fill();
                 }
 
-                ctx.fillStyle = '#000000';
+                ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
                 ctx.font = 'bold 11px Arial, Helvetica, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(`${labels[g]} (n=${arr.length})`, cx, h - 20);
@@ -1455,7 +1465,7 @@
                 ctx.arc(cxs[g], yToPx(sd), 5, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = '#000000';
+                ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
                 ctx.font = 'bold 11px Arial, Helvetica, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(`Group ${String.fromCharCode(65 + g)}`, cxs[g], h - 20);
@@ -1880,7 +1890,7 @@
         const textX = xCrit + 6;
         let lineY = pad.top + 13;
 
-        ctx.fillStyle = '#000000';
+        ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
         fillFWithCrit(ctx, textX, lineY, ` = ${fCrit.toFixed(2)} (nominal alpha = 5%)`);
 
         if (state.showH0) {
@@ -2404,5 +2414,22 @@
 
 <script src="../assets/site-meta.js"></script>
 <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js">
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+</script>
 </body>
 </html>

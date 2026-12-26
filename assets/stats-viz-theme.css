@@ -74,6 +74,11 @@
  */
 
 :root {
+    --viz-paper: #ffffff;
+    --viz-ink: #111111;
+    --viz-grid: #e2e8f0;
+    --viz-axis: #334155;
+    --viz-muted: #64748b;
     --viz-group-a: #2563eb;
     --viz-sample: var(--viz-group-a);
     --viz-group-b: #0f766e;
@@ -176,6 +181,144 @@
     --viz-level-f-line: color-mix(in srgb, var(--viz-level-f) 42%, #ffffff);
     --viz-level-m-soft: color-mix(in srgb, var(--viz-level-m) 12%, #ffffff);
     --viz-level-m-line: color-mix(in srgb, var(--viz-level-m) 42%, #ffffff);
+}
+
+/*
+ * Dark plot palette. Light hexes stay above. These lifts keep the same
+ * roles on charcoal paper: brighter marks, colour-blind-safe spacing
+ * (blue / teal / amber / vermillion / violet, with Okabe–Ito subjects),
+ * and washes mixed into the dark card rather than into white.
+ */
+html.dark {
+    --viz-paper: #22262c;
+    --viz-ink: #eceef1;
+    --viz-grid: #4a5160;
+    --viz-axis: #c5cdd8;
+    --viz-muted: #b7bec8;
+
+    --viz-group-a: #56b4e9;
+    --viz-sample: var(--viz-group-a);
+    --viz-group-b: #3dcea8;
+    --viz-group-c: #e6b325;
+    --viz-before: #56b4e9;
+    --viz-after: #3dcea8;
+    --viz-density: #9ec9f5;
+
+    --viz-mean: #f07178;
+    --viz-median: #c4a0ff;
+    --viz-mode: #3dcea8;
+
+    --viz-explained: #5fbf8a;
+    --viz-residual: #f0a0b0;
+    --viz-total: #c5cdd8;
+    --viz-reference: #b7bec8;
+
+    --viz-difference: #f07178;
+    --viz-se: #d4b0ff;
+    --viz-highlight: #f0c14a;
+
+    --viz-significant: #3dcea8;
+    --viz-null: #f0a0b0;
+    --viz-remove: #ff8a9a;
+
+    --viz-assoc-none: #b7bec8;
+    --viz-assoc-low: #7dba9a;
+    --viz-assoc-mid: #5fbf8a;
+    --viz-assoc-high: #8fd4ae;
+
+    --viz-level-f: #d4a0cc;
+    --viz-level-m: #9aa4f0;
+
+    --viz-subject-1: #56b4e9;
+    --viz-subject-2: #e69f00;
+    --viz-subject-3: #2ec99a;
+    --viz-subject-4: #cc79a7;
+    --viz-subject-5: #f0e442;
+    --viz-subject-6: #7ec8f0;
+
+    --viz-group-a-soft: color-mix(in srgb, var(--viz-group-a) 18%, #22262c);
+    --viz-group-a-mid: color-mix(in srgb, var(--viz-group-a) 32%, #22262c);
+    --viz-group-a-line: color-mix(in srgb, var(--viz-group-a) 55%, #22262c);
+
+    --viz-group-b-soft: color-mix(in srgb, var(--viz-group-b) 18%, #22262c);
+    --viz-group-b-mid: color-mix(in srgb, var(--viz-group-b) 32%, #22262c);
+    --viz-group-b-line: color-mix(in srgb, var(--viz-group-b) 55%, #22262c);
+
+    --viz-explained-soft: color-mix(in srgb, var(--viz-explained) 18%, #22262c);
+    --viz-explained-mid: color-mix(in srgb, var(--viz-explained) 32%, #22262c);
+    --viz-explained-line: color-mix(in srgb, var(--viz-explained) 55%, #22262c);
+
+    --viz-residual-soft: color-mix(in srgb, var(--viz-residual) 18%, #22262c);
+    --viz-residual-mid: color-mix(in srgb, var(--viz-residual) 32%, #22262c);
+    --viz-residual-line: color-mix(in srgb, var(--viz-residual) 55%, #22262c);
+
+    --viz-difference-soft: color-mix(in srgb, var(--viz-difference) 20%, #22262c);
+    --viz-difference-line: color-mix(in srgb, var(--viz-difference) 55%, #22262c);
+
+    --viz-total-soft: color-mix(in srgb, var(--viz-total) 12%, #22262c);
+    --viz-total-mid: color-mix(in srgb, var(--viz-total) 22%, #22262c);
+    --viz-total-line: color-mix(in srgb, var(--viz-total) 38%, #22262c);
+
+    --viz-reference-line: color-mix(in srgb, var(--viz-reference) 45%, #22262c);
+
+    --viz-group-c-soft: color-mix(in srgb, var(--viz-group-c) 18%, #22262c);
+    --viz-group-c-mid: color-mix(in srgb, var(--viz-group-c) 32%, #22262c);
+    --viz-group-c-line: color-mix(in srgb, var(--viz-group-c) 55%, #22262c);
+
+    --viz-mean-soft: color-mix(in srgb, var(--viz-mean) 18%, #22262c);
+    --viz-median-soft: color-mix(in srgb, var(--viz-median) 18%, #22262c);
+    --viz-mode-soft: color-mix(in srgb, var(--viz-mode) 18%, #22262c);
+    --viz-density-soft: color-mix(in srgb, var(--viz-density) 18%, #22262c);
+    --viz-se-soft: color-mix(in srgb, var(--viz-se) 18%, #22262c);
+    --viz-se-line: color-mix(in srgb, var(--viz-se) 55%, #22262c);
+    --viz-significant-soft: color-mix(in srgb, var(--viz-significant) 18%, #22262c);
+    --viz-significant-mid: color-mix(in srgb, var(--viz-significant) 30%, #22262c);
+    --viz-significant-line: color-mix(in srgb, var(--viz-significant) 55%, #22262c);
+    --viz-null-soft: color-mix(in srgb, var(--viz-null) 18%, #22262c);
+    --viz-null-mid: color-mix(in srgb, var(--viz-null) 30%, #22262c);
+    --viz-null-line: color-mix(in srgb, var(--viz-null) 55%, #22262c);
+
+    --viz-h0-soft: color-mix(in srgb, var(--viz-h0) 18%, #22262c);
+    --viz-h0-line: color-mix(in srgb, var(--viz-h0) 55%, #22262c);
+    --viz-h1-soft: color-mix(in srgb, var(--viz-h1) 18%, #22262c);
+    --viz-h1-line: color-mix(in srgb, var(--viz-h1) 55%, #22262c);
+    --viz-beta-soft: color-mix(in srgb, var(--viz-beta) 20%, #22262c);
+    --viz-beta-line: color-mix(in srgb, var(--viz-beta) 55%, #22262c);
+    --viz-within-soft: color-mix(in srgb, var(--viz-within) 18%, #22262c);
+    --viz-within-line: color-mix(in srgb, var(--viz-within) 55%, #22262c);
+    --viz-subjects-soft: color-mix(in srgb, var(--viz-subjects) 18%, #22262c);
+    --viz-subjects-line: color-mix(in srgb, var(--viz-subjects) 55%, #22262c);
+    --viz-level-f-soft: color-mix(in srgb, var(--viz-level-f) 18%, #22262c);
+    --viz-level-f-line: color-mix(in srgb, var(--viz-level-f) 55%, #22262c);
+    --viz-level-m-soft: color-mix(in srgb, var(--viz-level-m) 18%, #22262c);
+    --viz-level-m-line: color-mix(in srgb, var(--viz-level-m) 55%, #22262c);
+}
+
+html.dark .viz-bg-group-a,
+html.dark .viz-bg-sample,
+html.dark .viz-bg-group-b,
+html.dark .viz-bg-group-c,
+html.dark .viz-bg-before,
+html.dark .viz-bg-after,
+html.dark .viz-bg-mean,
+html.dark .viz-bg-median,
+html.dark .viz-bg-mode,
+html.dark .viz-bg-explained,
+html.dark .viz-bg-residual,
+html.dark .viz-bg-difference,
+html.dark .viz-bg-significant,
+html.dark .viz-bg-null,
+html.dark .viz-bg-density,
+html.dark .viz-bg-se,
+html.dark .viz-bg-highlight,
+html.dark .viz-bg-h0,
+html.dark .viz-bg-h1,
+html.dark .viz-bg-beta,
+html.dark .viz-bg-within,
+html.dark .viz-bg-subjects,
+html.dark .viz-bg-level-f,
+html.dark .viz-bg-level-m {
+    color: #1c1e22 !important;
 }
 
 .viz-ink-group-a { color: var(--viz-group-a) !important; }
