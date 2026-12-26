@@ -201,6 +201,12 @@
   var STEP_COUNT = 6;
   var TABLE_P = [0.01, 0.05, 0.10, 0.16, 0.20, 0.25, 0.30, 0.40, 0.50, 0.60, 0.70, 0.75, 0.80, 0.84, 0.90, 0.95, 0.99];
   var EMP_D = [-24, -16, -8, 0, 8, 16, 24];
+  var LIFT_SECONDS = 2.4;
+  var LIFT_BATCH_SECONDS = 0.84;
+  var LIFT_JUDGE_AT = 0.5;
+  var SWEEP_SPEED = 8;
+  var LOOKUP_SECONDS = 1.6;
+  var MORPH_SECONDS = 2.2;
 
   var HOWTO = [
     "Move the added weight D and the spread σ, then lift once or lift twenty times. Each lift draws a normal noise ε. Left and Right arrow keys change the step.",
@@ -606,7 +612,7 @@
     state.lastTrial = trial;
   }
   function shownTrial() {
-    if (state.liftAnim && state.liftAnim.t >= 0.9) return state.liftAnim.trial;
+    if (state.liftAnim && state.liftAnim.t >= LIFT_JUDGE_AT) return state.liftAnim.trial;
     var lifts = liftsAtD(state.D);
     if (!lifts.length) return null;
     return lifts[lifts.length - 1];
@@ -656,8 +662,8 @@
     var lighterCol = viz("null");
     var lift = state.liftAnim;
     var phase = lift ? lift.t : 0;
-    var leftUp = lift && phase < 0.45;
-    var rightUp = lift && phase >= 0.45 && phase < 0.9;
+    var leftUp = lift && phase < 0.28;
+    var rightUp = lift && phase >= 0.28 && phase < LIFT_JUDGE_AT;
     drawWeight(ctx, w * 0.28, 70, P_STD, viz("group-a"), leftUp);
     drawWeight(ctx, w * 0.72, 70, P_STD + state.D, viz("group-b"), rightUp);
     ctx.fillStyle = ink();
@@ -668,7 +674,7 @@
     var trial = shownTrial();
     var judgment = "Lift the two weights";
     var judgedHeavier = null;
-    if (lift && phase >= 0.9) judgedHeavier = lift.heavier;
+    if (lift && phase >= LIFT_JUDGE_AT) judgedHeavier = lift.heavier;
     else if (!lift && trial) judgedHeavier = trial.heavier;
     if (judgedHeavier !== null) judgment = judgedHeavier ? "Judgment: Heavier" : "Judgment: Lighter";
     ctx.font = "bold 16px Arial, Helvetica, sans-serif";
@@ -1326,9 +1332,13 @@
     state.lastTs = ts;
     var dirty = false;
     if (state.liftAnim) {
-      state.liftAnim.t += dt / (state.liftAnim.fast ? 0.28 : 0.9);
-      if (state.liftAnim.t >= 1) {
+      state.liftAnim.t += dt / (state.liftAnim.fast ? LIFT_BATCH_SECONDS : LIFT_SECONDS);
+      if (!state.liftAnim.judged && state.liftAnim.t >= LIFT_JUDGE_AT) {
+        state.liftAnim.judged = true;
         commitLift(state.liftAnim.trial);
+      }
+      if (state.liftAnim.t >= 1) {
+        if (!state.liftAnim.judged) commitLift(state.liftAnim.trial);
         state.liftAnim = null;
         if (state.liftQueue > 0 && state.step === 0) {
           state.liftQueue -= 1;
@@ -1342,7 +1352,7 @@
       dirty = true;
     }
     if (state.sweep && state.step === 2) {
-      state.D += state.sweepDir * 18 * dt;
+      state.D += state.sweepDir * SWEEP_SPEED * dt;
       if (state.D >= 32) { state.D = 32; state.sweepDir = -1; }
       if (state.D <= -32) { state.D = -32; state.sweepDir = 1; }
       var dEl = $("D");
@@ -1351,11 +1361,11 @@
       dirty = true;
     }
     if (state.step === 4 && state.lookupT < 1) {
-      state.lookupT = Math.min(1, state.lookupT + dt / 0.8);
+      state.lookupT = Math.min(1, state.lookupT + dt / LOOKUP_SECONDS);
       dirty = true;
     }
     if (state.morphAnim && state.step === 5) {
-      state.morph = clamp(state.morph + state.morphAnim * dt / 1.1, 0, 1);
+      state.morph = clamp(state.morph + state.morphAnim * dt / MORPH_SECONDS, 0, 1);
       if (state.morph === 0 || state.morph === 1) state.morphAnim = 0;
       var mEl = $("morph");
       if (mEl) mEl.value = String(Math.round(state.morph * 100));
