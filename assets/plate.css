@@ -315,3 +315,29 @@ html.viz-plate-target #ci-container svg {
         transition: none !important;
     }
 }
+
+/* Home plates follow the resolved theme. Light rules above stay the
+   shipped white frame. Dark plates use the plot card, and the R² / r
+   readout keeps a charcoal badge so the lifted accent stays readable. */
+html.dark.viz-plate,
+html.dark.viz-plate body,
+html.dark.viz-plate body.demo-page,
+html.dark.viz-plate .ve-stage,
+html.dark.viz-plate .ve-plot,
+html.dark.viz-plate #scatterplot,
+html.dark.viz-plate #chart-wrapper,
+html.dark.viz-plate #chart-container,
+html.dark.viz-plate-clt #sample-canvas,
+html.dark.viz-plate-box,
+html.dark.viz-plate-box body.demo-page,
+html.dark.viz-plate-box .demo-card {
+    background: var(--viz-paper, #22262c) !important;
+    background-color: var(--viz-paper, #22262c) !important;
+}
+
+html.dark.viz-plate #stat-r2,
+html.dark.viz-plate #stat-cor {
+    background: var(--theme-card, #22262c);
+    border-color: var(--theme-border, #c5cdd8);
+    color: var(--theme-ink, #eceef1);
+}

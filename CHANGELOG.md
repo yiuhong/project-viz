@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Adaptive dark mode across the library. Auto follows the browser or OS colour scheme, including a live change while a page is open. A compact Auto / Light / Dark switcher sits in the shared top bar and on a demonstration opened on its own. Light and Dark stay in this browser until the visitor returns to Auto. Dark surfaces are charcoal, plot colours lift for contrast and colour-vision deficiency, and Book view stills keep a light frame. Home Features, the colophon, and the featured-plate R² readout use the dark ink and card tokens. Book view Key points boxes use the charcoal card, with ink for the equation and gloss, muted symbol lines, and light KaTeX. A dark-mode primary command such as Reset stays outlined at rest, so it does not match a selected chip. The citation version is unchanged.
+
 ### Changed
 
 - Book view and the draft PDF keep Chapter 4, Association, for covariance and correlation, variance explained, and additivity of variance and sums of squares. The eight regression demonstrations that followed covariance in that chapter now form Chapter 5, Regression, in the same order. Assumption tests is Chapter 6, and Cognitive models is Chapter 7. Part 1, Statistics, holds Chapters 1–6. Part 2, Psychostatistics, holds Chapter 7. The Book view contents menu sets Part 1 and Part 2 as small uppercase labels, so those rows read as section dividers rather than chapters. The catalog grouping is unchanged. The citation version is unchanged.

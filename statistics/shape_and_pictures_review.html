@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -387,8 +390,16 @@
                 align-items: center;
             }
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .choice { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .choice input { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .choice.is-selected input { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .answer-block { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .source a { color: #eceef1 !important; }
+</style>
     <link rel="stylesheet" href="../assets/completion-card.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
     <div class="page">
@@ -1016,9 +1027,26 @@
             buildSizers();
             render(false);
             if (window.ShapeCompletePdf) window.ShapeCompletePdf.load();
-        })();
+        
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
     </script>
     <script src="../assets/site-meta.js"></script>
     <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

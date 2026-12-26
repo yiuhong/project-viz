@@ -689,6 +689,29 @@ a.book-selftest > .book-still-arrow {
     font-size: 1em;
 }
 
+html.dark .book-page .book-doc .connection-formulae {
+    background: var(--theme-card, #22262c);
+    border-color: var(--theme-border, #c5cdd8);
+    color: var(--theme-ink, #eceef1);
+}
+
+html.dark .book-page .book-doc .connection-formula-line,
+html.dark .book-page .book-doc .connection-gloss-line,
+html.dark .book-page .katex,
+html.dark .book-page .katex-display {
+    color: var(--theme-ink, #eceef1);
+}
+
+html.dark .book-page .book-doc .connection-symbols-line {
+    color: var(--theme-muted, #b7bec8);
+}
+
+html.dark .book-draft-banner {
+    background: var(--theme-card, #22262c);
+    border-color: var(--theme-border, #c5cdd8);
+    color: var(--theme-ink, #eceef1);
+}
+
 /* KaTeX 0.19.1 draws a fraction bar as a 0.04em border on .frac-line,
    in a box whose min-height is 1px. The parent vlist span has height 0.
    foundation.css gives every element border-box, so that border sits

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -456,8 +459,16 @@
         height: 400px;
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .swatch { border-color: #4a5160 !important; }
+        html.dark .swatch-tie { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .pair { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .pair.tie { background: #22262c !important; background-color: #22262c !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -1064,14 +1075,14 @@
             var x2 = state.geo.padL + state.geo.innerW;
             svg.appendChild(svgEl("line", {
               x1: x1, x2: x2, y1: axis.y, y2: axis.y,
-              stroke: "#000000", "stroke-width": "1.25", opacity: String(opacity)
+              stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.25", opacity: String(opacity)
             }));
             var v;
             for (v = 1; v <= 10; v++) {
               var x = state.geo.padL + ((v - 1) / 9) * state.geo.innerW;
               svg.appendChild(svgEl("line", {
                 x1: x, x2: x, y1: axis.y, y2: axis.y + 5,
-                stroke: "#000000", "stroke-width": "1", opacity: String(opacity)
+                stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1", opacity: String(opacity)
               }));
             }
             if (axis.name) {
@@ -1097,7 +1108,7 @@
             x: state.geo.padL + ((v - 1) / 9) * state.geo.innerW,
             y: scene.yLabel,
             "text-anchor": "middle",
-            fill: "#000000",
+            fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"),
             "font-size": "11"
           });
           label.textContent = String(v);
@@ -1144,7 +1155,7 @@
                 y: (y0 + y1) / 2,
                 dy: "0.35em",
                 "text-anchor": side > 0 ? "start" : "end",
-                fill: "#000000",
+                fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"),
                 "font-size": "12",
                 "font-weight": "700"
               });
@@ -1448,9 +1459,26 @@
       } else {
         window.addEventListener("resize", function () { draw(performance.now()); });
       }
-    })();
+    
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

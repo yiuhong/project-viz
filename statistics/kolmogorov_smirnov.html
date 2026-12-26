@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -618,8 +621,16 @@
         overflow-wrap: break-word;
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .swatch.is-dot { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .plot { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .mini-field input { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .custom-panel textarea { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -1719,7 +1730,7 @@
         var plotH = rugHeight - topPad - botPad;
         rugSvg.appendChild(svgEl('text', {
           x: margin.left - 8, y: rugHeight / 2 + 4, 'text-anchor': 'end',
-          fill: '#000000', 'font-size': 11, 'font-weight': 700,
+          fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 11, 'font-weight': 700,
           'font-family': 'Arial, Helvetica, sans-serif'
         }, analysis.mode === 'one' ? 'Density' : 'Samples'));
         rugSvg.appendChild(svgEl('line', {
@@ -1857,7 +1868,7 @@
         tx = Math.max(CHART.margin.left + 4, Math.min(CHART.width - CHART.margin.right - tipW - 4, tx));
         cdfOverlay.appendChild(svgEl('rect', {
           x: tx, y: tipTop, width: tipW, height: tipH, rx: 3,
-          fill: '#000000'
+          fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
         }));
         cdfOverlay.appendChild(svgEl('text', {
           x: tx + tipW / 2, y: tipTop + 15, 'text-anchor': 'middle',
@@ -2573,9 +2584,26 @@
       });
 
       renderAll();
-    })();
+    
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

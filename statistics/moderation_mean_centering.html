@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -404,8 +407,17 @@
         padding: 5px 3px;
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark canvas { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .w-bar { border-color: #4a5160 !important; }
+        html.dark .fit-meta div { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .changed { color: #eceef1 !important; }
+        html.dark .tracker { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .track-box { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -813,18 +825,18 @@ function drawPlot(fit){
     const yv=yr.lo+(yr.hi-yr.lo)*i/yTicks;
     ctx.strokeStyle="#e2e8f0"; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(m.l, Y(yv)); ctx.lineTo(m.l+pw, Y(yv)); ctx.stroke();
-    ctx.fillStyle="#000000"; ctx.textAlign="right"; ctx.textBaseline="middle";
+    ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.textAlign="right"; ctx.textBaseline="middle";
     ctx.fillText(String(Math.round(yv)), m.l-8, Y(yv));
   }
   for(let x=1;x<=10;x++){
     ctx.strokeStyle="#e2e8f0";
     ctx.beginPath(); ctx.moveTo(X(x), m.t); ctx.lineTo(X(x), m.t+ph); ctx.stroke();
-    ctx.fillStyle="#000000"; ctx.textAlign="center"; ctx.textBaseline="top";
+    ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.textAlign="center"; ctx.textBaseline="top";
     ctx.fillText(String(x), X(x), m.t+ph+8);
   }
-  ctx.strokeStyle="#000000"; ctx.lineWidth=2;
+  ctx.strokeStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(m.l,m.t); ctx.lineTo(m.l,m.t+ph); ctx.lineTo(m.l+pw,m.t+ph); ctx.stroke();
-  ctx.fillStyle="#000000"; ctx.font="700 "+(fs+1)+"px Arial, Helvetica, sans-serif";
+  ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.font="700 "+(fs+1)+"px Arial, Helvetica, sans-serif";
   ctx.textAlign="center"; ctx.textBaseline="bottom";
   ctx.fillText("Hours of Study (1 to 10)", m.l+pw/2, h-4);
   ctx.save(); ctx.translate(narrow?14:18, m.t+ph/2); ctx.rotate(-Math.PI/2); ctx.textBaseline="middle";
@@ -872,7 +884,7 @@ function drawPlot(fit){
     items.forEach(it=>{
       ctx.strokeStyle=it[0]; ctx.lineWidth=3; ctx.setLineDash(it[1]);
       ctx.beginPath(); ctx.moveTo(x, 16); ctx.lineTo(x+28, 16); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle="#000000"; ctx.textAlign="left"; ctx.textBaseline="middle";
+      ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.textAlign="left"; ctx.textBaseline="middle";
       ctx.fillText(it[2], x+34, 16);
       x += 36 + ctx.measureText(it[2]).width + 16;
     });
@@ -882,7 +894,7 @@ function drawPlot(fit){
       const y=12+Math.floor(i/2)*18;
       ctx.strokeStyle=it[0]; ctx.lineWidth=3; ctx.setLineDash(it[1]);
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x+22, y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle="#000000"; ctx.textAlign="left"; ctx.textBaseline="middle";
+      ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.textAlign="left"; ctx.textBaseline="middle";
       ctx.fillText(it[2], x+26, y);
     });
   }
@@ -1107,7 +1119,24 @@ window.__demo={
   state, people, PRESETS, W_MEAN, W_SD, W_MIN, W_MAX,
   fitModel, currentY, snapValue
 };
+
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
 })();
   </script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

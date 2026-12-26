@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -346,8 +349,13 @@
           "part-plot";
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .split { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -720,11 +728,11 @@
             .attr("stroke", "#e5e5e5").attr("stroke-width", 1);
           gridLayer.append("text")
             .attr("x", xScale(tick)).attr("y", sHeight - sMargin.bottom + 18)
-            .attr("text-anchor", "middle").attr("font-size", 12).attr("fill", "#000000")
+            .attr("text-anchor", "middle").attr("font-size", 12).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
             .text(String(tick));
           gridLayer.append("text")
             .attr("x", sMargin.left - 8).attr("y", yScale(tick) + 4)
-            .attr("text-anchor", "end").attr("font-size", 12).attr("fill", "#000000")
+            .attr("text-anchor", "end").attr("font-size", 12).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
             .text(String(tick));
         });
         gridLayer.append("line")
@@ -749,12 +757,12 @@
           .attr("stroke", "#000000").attr("stroke-width", 1.5);
         gridLayer.append("text")
           .attr("x", (sMargin.left + sWidth - sMargin.right) / 2).attr("y", sHeight - 12)
-          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
           .text("Father’s height (inches)");
         gridLayer.append("text")
           .attr("transform", "rotate(-90)")
           .attr("x", -(sMargin.top + sHeight - sMargin.bottom) / 2).attr("y", 16)
-          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
           .text("Son’s height (inches)");
         lineLayer.append("line").attr("class", "identity")
           .attr("stroke", ink.median).attr("stroke-width", 2).attr("stroke-dasharray", "6 5");
@@ -1134,7 +1142,7 @@
         [56, 64, 72, 80].forEach(function (tick) {
           spreadSvg.append("text")
             .attr("x", xMap(tick)).attr("y", baseY + 16)
-            .attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#000000")
+            .attr("text-anchor", "middle").attr("font-size", 11).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
             .text(String(tick));
         });
         spreadSvg.append("text")
@@ -1143,7 +1151,7 @@
           .text("68.2");
         spreadSvg.append("text")
           .attr("x", padL + width / 2).attr("y", 332)
-          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
           .text("Height (inches)");
 
         var rugTop = 214;
@@ -1311,7 +1319,7 @@
             .attr("stroke", "#e5e5e5");
           partSvg.append("text")
             .attr("x", xMap(tick)).attr("y", 186)
-            .attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#000000")
+            .attr("text-anchor", "middle").attr("font-size", 11).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
             .text(String(tick));
         });
         partSvg.append("line")
@@ -1329,7 +1337,7 @@
         rows.forEach(function (row) {
           partSvg.append("text")
             .attr("x", left - 8).attr("y", row.y + 16)
-            .attr("text-anchor", "end").attr("font-size", 12).attr("font-weight", 700).attr("fill", "#000000")
+            .attr("text-anchor", "end").attr("font-size", 12).attr("font-weight", 700).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
             .text(row.label);
         });
         var meanX = xMap(MEAN);
@@ -1349,7 +1357,7 @@
           .attr("fill", ink.total).attr("stroke", "#ffffff").attr("stroke-width", 1.25);
         partSvg.append("text")
           .attr("x", (left + 460) / 2).attr("y", 204)
-          .attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 700).attr("fill", "#000000")
+          .attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 700).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
           .text("Height (inches)");
         var sign = clamped > 0 ? "+" : "";
         document.getElementById("part-sentence").textContent =
@@ -1395,11 +1403,11 @@
             : (z > 0 ? "+" : "") + z + (z === 0 ? "" : " SD");
           unitsSvg.append("text")
             .attr("x", mapX(z)).attr("y", padT + plotH + 16)
-            .attr("text-anchor", "middle").attr("font-size", 11).attr("fill", "#000000")
+            .attr("text-anchor", "middle").attr("font-size", 11).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
             .text(xLbl);
           unitsSvg.append("text")
             .attr("x", padL - 8).attr("y", mapY(z) + 4)
-            .attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#000000")
+            .attr("text-anchor", "end").attr("font-size", 11).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
             .text(yLbl);
         });
         unitsSvg.append("line")
@@ -1445,12 +1453,12 @@
         var yTitle = unitMode === "raw" ? "Son’s height (centimetres)" : "Son’s height (z-score)";
         unitsSvg.append("text")
           .attr("x", padL + plotW / 2).attr("y", 308)
-          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
           .text(xTitle);
         unitsSvg.append("text")
           .attr("transform", "rotate(-90)")
           .attr("x", -(padT + plotH / 2)).attr("y", 16)
-          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", "#000000")
+          .attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 700).attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"))
           .text(yTitle);
         var rawSlope = frozen.r * (frozen.sdY * 2.54) / frozen.sdX;
         if (unitMode === "raw") {
@@ -1528,9 +1536,26 @@
       renderSpread(1, false);
       drawPart();
       drawUnits();
-    })();
+    
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>
