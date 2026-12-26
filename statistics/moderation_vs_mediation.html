@@ -1055,7 +1055,7 @@ function render(){
   hide("preMod",!mod); hide("preMed",mod);
   hide("stackBox",mod);
   setChipActive($("btnMod").parentElement, btn => (btn.id==="btnMod")===mod);
-  $("leftHeading").textContent = mod ? "How the effect of therapy on anxiety depends on social support" : "How therapy reaches anxiety, through coping skills";
+  $("leftHeading").textContent = mod ? "How the effect of therapy on anxiety depends on social support" : "How therapy affects anxiety through coping skills";
   $("rightHeading").textContent = mod ? "Anxiety across therapy time, by social support" : "Total vs. direct effect of therapy on anxiety";
   $("rightHint").textContent = mod ? "Thick line = current support level" : "";
   $("howto").textContent = mod
