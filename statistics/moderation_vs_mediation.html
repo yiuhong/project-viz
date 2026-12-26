@@ -659,9 +659,6 @@ function palette(){
     pts: viz("--viz-reference"),
     total: viz("--viz-total"),
     direct: viz("--viz-group-a"),
-    fall: viz("--viz-group-b"),
-    rise: viz("--viz-mean"),
-    flat: viz("--viz-reference"),
     x: viz("--viz-group-a"),
     y: viz("--viz-group-b"),
     w: viz("--viz-group-c"),
@@ -842,7 +839,7 @@ function drawXYArrow(slope){
   const g=$("xyArrow");
   const mag=Math.abs(slope);
   const th = mag<0.15 ? 3 : 4+Math.min(mag,6)*3.2;
-  const color = mag<0.15 ? COL.flat : slope<0 ? COL.fall : COL.rise;
+  const color = COL.x;
   const y=207, x0=162, x1=478, head=Math.max(16,th*1.6);
   let d;
   if(mag<0.15){
@@ -865,7 +862,7 @@ function updateModDiagram(){
   needleTarget = w*60;
   const dir = Math.abs(s)<0.15 ? "≈ flat" : s<0 ? "anxiety falls" : "anxiety rises";
   $("slopeLabel").textContent="Slope "+fmt(s,2)+" · "+dir;
-  $("slopeLabel").setAttribute("fill", Math.abs(s)<0.15 ? COL.flat : s<0 ? COL.fall : COL.rise);
+  $("slopeLabel").setAttribute("fill", COL.x);
   $("slopeFormula").innerHTML="Simple slope = <tspan fill=\""+COL.x+"\">b<tspan baseline-shift=\"sub\" font-size=\"11\">X</tspan></tspan> + <tspan fill=\""+COL.xw+"\">b<tspan baseline-shift=\"sub\" font-size=\"11\">XW</tspan></tspan>·<tspan fill=\""+COL.w+"\">W</tspan>";
   $("slopePlug").innerHTML="= <tspan fill=\""+COL.x+"\">"+fmt(bX,2)+"</tspan> + <tspan fill=\""+COL.xw+"\">("+fmt(bXW,2)+")</tspan>·<tspan fill=\""+COL.w+"\">("+wPlug+")</tspan>";
   $("eqBox").innerHTML=
