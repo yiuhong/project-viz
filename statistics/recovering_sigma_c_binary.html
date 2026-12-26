@@ -49,6 +49,8 @@
     .demo-card > * + * { margin-top: 10px; }
     .demo-card h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
     .formula { margin: 0; overflow-wrap: anywhere; }
+    .formula-stack { display: flex; flex-direction: column; }
+    .formula-stack .formula + .formula { margin-top: 6px; }
     .symbols {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -85,7 +87,7 @@
     .swatch { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
     .swatch-line { width: 18px; height: 0; border-top: 2.5px solid #000000; }
     .eq-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
-    .eq-list li + li { margin-top: 6px; }
+    .eq-list li + li { margin-top: 8px; }
     .fechner-note { margin: 0; }
     .fechner-note summary { cursor: pointer; font-weight: bold; }
     .fechner-note p { margin: 8px 0 0; }
@@ -136,7 +138,11 @@
 
         <section class="demo-card">
           <h2 id="formulaTitle">The weighting experiment</h2>
-          <p class="formula" id="formula">$\text{perceived difference} = D \pm c + \Delta,\quad \Delta \sim \mathcal{N}(0, \sigma^2),\quad h = 1/(\sigma\sqrt{2})$</p>
+          <div class="formula-stack" id="formula">
+            <p class="formula">perceived difference $= D \pm c + \Delta$</p>
+            <p class="formula">$\Delta \sim \mathcal{N}(0, \sigma^2)$</p>
+            <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
+          </div>
           <dl class="symbols" id="symbolLegend"></dl>
           <div class="controls-bar" id="sharedControls">
             <div class="ctrl-row">
@@ -201,7 +207,8 @@
         <section class="demo-card" id="recoverCard" hidden>
           <h2>Counterbalanced recovery</h2>
           <ul class="eq-list">
-            <li>$z_1 = \Phi^{-1}(p_1) = (D + c)/\sigma,\quad z_2 = \Phi^{-1}(p_2) = (D - c)/\sigma$</li>
+            <li>$z_1 = \Phi^{-1}(p_1) = (D + c)/\sigma$</li>
+            <li>$z_2 = \Phi^{-1}(p_2) = (D - c)/\sigma$</li>
             <li>$\bar{z} = (z_1 + z_2)/2 = D/\sigma \implies \sigma = D/\bar{z}$ (grams)</li>
             <li>$(z_1 - z_2)/2 = c/\sigma \implies c = \sigma \cdot (z_1 - z_2)/2 = D \cdot (z_1 - z_2)/(z_1 + z_2)$ (grams)</li>
           </ul>
@@ -912,9 +919,20 @@
     $("sourcesCard").hidden = step !== 0;
     var titles = ["The weighting experiment", "Transforming p into t", "Recover σ and c"];
     var formulas = [
-      "perceived difference $= D \\pm c + \\Delta$, $\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$, $h = 1/(\\sigma\\sqrt{2})$",
-      "$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D \\pm c)$, $z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma = t\\sqrt{2}$",
-      "$\\sigma = D/\\bar{z}$, $h = 1/(\\sigma\\sqrt{2})$, $c = D \\cdot (z_1 - z_2)/(z_1 + z_2)$"
+      [
+        "perceived difference $= D \\pm c + \\Delta$",
+        "$\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$",
+        "$h = 1/(\\sigma\\sqrt{2})$"
+      ],
+      [
+        "$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D \\pm c)$",
+        "$z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma = t\\sqrt{2}$"
+      ],
+      [
+        "$\\sigma = D/\\bar{z}$",
+        "$h = 1/(\\sigma\\sqrt{2})$",
+        "$c = D \\cdot (z_1 - z_2)/(z_1 + z_2)$"
+      ]
     ];
     var legends = [
       [
@@ -956,7 +974,9 @@
       "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
     ];
     $("formulaTitle").textContent = titles[step];
-    $("formula").innerHTML = formulas[step];
+    $("formula").innerHTML = formulas[step].map(function (line) {
+      return "<p class=\"formula\">" + line + "</p>";
+    }).join("");
     $("symbolLegend").innerHTML = legends[step].map(function (row) {
       return "<div><dt>" + row[0] + "</dt><dd>" + row[1] + "</dd></div>";
     }).join("");
