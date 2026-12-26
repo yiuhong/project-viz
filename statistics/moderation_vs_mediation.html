@@ -83,17 +83,6 @@
       font-size: 0.98rem;
     }
 
-    .mode-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 12px;
-    }
-
-    .mode-bar .demo-chip-group {
-      margin: 0;
-    }
-
     .stage {
       display: grid;
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -419,10 +408,6 @@
         padding: 12px 10px 24px;
       }
 
-      .mode-bar .demo-chip {
-        flex: 1 1 auto;
-      }
-
       .path-plots {
         grid-template-columns: 1fr;
       }
@@ -460,15 +445,13 @@
         <p class="note" data-teach="detail"><a href="multiple_regression_anova_equivalence.html">Multiple Regression and ANOVA Equivalence</a> already draws an interaction as a change in slope. <a href="multiple_regression_sst_ssm_sse.html">Multiple Regression</a> is the two-predictor plane behind both questions.</p>
       </header>
 
-      <div class="mode-bar" data-teach="essential">
-        <div class="demo-chip-group" role="group" aria-label="Choose the question">
-          <button type="button" class="demo-chip is-active" id="btnMod" aria-pressed="true">Moderation (When / For Whom?)</button>
-          <button type="button" class="demo-chip" id="btnMed" aria-pressed="false">Mediation (How / Why?)</button>
-        </div>
+      <div class="demo-tablist" role="tablist" aria-label="Choose the question" data-teach="essential">
+        <button type="button" class="demo-tab" role="tab" id="btnMod" aria-selected="true" aria-controls="questionPanel" tabindex="0">Moderation (When / For Whom?)</button>
+        <button type="button" class="demo-tab" role="tab" id="btnMed" aria-selected="false" aria-controls="questionPanel" tabindex="-1">Mediation (How / Why?)</button>
       </div>
       <p class="howto" id="howto" data-teach="essential">Switch the question, move the sliders, or choose a scenario. Low, Medium, and High set the valve on the therapy-to-anxiety arrow.</p>
 
-      <main class="stage">
+      <main class="stage" id="questionPanel" role="tabpanel" aria-labelledby="btnMod">
         <section class="demo-card" data-teach="essential" aria-labelledby="leftTitle">
           <h2 id="leftTitle"><span id="leftHeading">How the effect of therapy on anxiety depends on social support</span></h2>
 
@@ -1272,7 +1255,11 @@ function render(){
   hide("preMod",!mod); hide("preMed",mod);
   hide("stackBox",mod);
   hide("pathPlots",mod);
-  setChipActive($("btnMod").parentElement, btn => (btn.id==="btnMod")===mod);
+  $("btnMod").setAttribute("aria-selected", mod ? "true" : "false");
+  $("btnMed").setAttribute("aria-selected", mod ? "false" : "true");
+  $("btnMod").tabIndex = mod ? 0 : -1;
+  $("btnMed").tabIndex = mod ? -1 : 0;
+  $("questionPanel").setAttribute("aria-labelledby", mod ? "btnMod" : "btnMed");
   $("leftHeading").textContent = mod ? "How the effect of therapy on anxiety depends on social support" : "How therapy affects anxiety through coping skills";
   $("rightHeading").textContent = mod ? "Anxiety across therapy time, by social support" : "Total, direct, and indirect effects of therapy on anxiety";
   $("rightHint").textContent = mod ? "Thick line = current support level" : "";
@@ -1290,6 +1277,22 @@ function render(){
 
 $("btnMod").addEventListener("click",()=>{state.mode="mod";render();});
 $("btnMed").addEventListener("click",()=>{state.mode="med";render();});
+[$("btnMod"), $("btnMed")].forEach(tab=>{
+  tab.addEventListener("keydown", event=>{
+    const keys=["ArrowRight","ArrowLeft","Home","End"];
+    if(keys.indexOf(event.key)===-1) return;
+    event.preventDefault();
+    const list=[$("btnMod"), $("btnMed")];
+    let index=list.indexOf(tab);
+    if(event.key==="Home") index=0;
+    else if(event.key==="End") index=list.length-1;
+    else if(event.key==="ArrowRight") index=(index+1)%list.length;
+    else index=(index-1+list.length)%list.length;
+    state.mode=index===0?"mod":"med";
+    render();
+    list[index].focus();
+  });
+});
 document.querySelectorAll("#levelRow .demo-chip").forEach(b=>{
   b.addEventListener("click",()=>{
     state.wSel=Number(b.dataset.w);
