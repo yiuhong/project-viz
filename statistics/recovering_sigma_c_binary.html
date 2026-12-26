@@ -13,14 +13,14 @@
   <title>Recovering σ and c from Binary Calls</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
-    <meta name="description" content="When an observer only says heavier or lighter, this page turns the accuracy rates from two counterbalanced orders into sensory noise σ and order bias c, both in grams.">
+    <meta name="description" content="Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.">
     <meta property="og:title" content="Recovering σ and c from Binary Calls">
-    <meta property="og:description" content="When an observer only says heavier or lighter, this page turns the accuracy rates from two counterbalanced orders into sensory noise σ and order bias c, both in grams.">
+    <meta property="og:description" content="Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Recovering σ and c from Binary Calls">
-    <meta name="twitter:description" content="When an observer only says heavier or lighter, this page turns the accuracy rates from two counterbalanced orders into sensory noise σ and order bias c, both in grams.">
+    <meta name="twitter:description" content="Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
     <!-- /site-share -->
   <link rel="stylesheet" href="../assets/stats-demo-theme.css">
@@ -33,7 +33,8 @@
     .page *, .page *::before, .page *::after { box-sizing: border-box; }
     .page .katex, .page .katex * { box-sizing: content-box; }
     html.viz-embedded .demo-topbar { display: none; }
-    .flow { display: flex; flex-direction: column; gap: 16px; }
+    .flow { display: flex; flex-direction: column; }
+    .flow > * + * { margin-top: 16px; }
     .page-head.demo-header { margin: 0; }
     .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
     .lede, .note, .howto, .stage-note, .teach-note { margin: 0; font-size: 0.98rem; }
@@ -42,43 +43,49 @@
     .page a { color: #000000; }
     .demo-header a { color: #ffffff; }
     .page .demo-tablist { margin: 0; }
-    .stage-panel { display: flex; flex-direction: column; gap: 16px; }
-    .demo-card { margin: 0; padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .stage-panel { display: flex; flex-direction: column; }
+    .stage-panel > * + * { margin-top: 16px; }
+    .demo-card { margin: 0; padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; }
+    .demo-card > * + * { margin-top: 10px; }
     .demo-card h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
     .formula { margin: 0; overflow-wrap: anywhere; }
     .symbols {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 3px 18px;
       margin: 0;
       font-size: 0.86rem;
     }
-    .symbols div { display: flex; gap: 8px; min-width: 0; align-items: baseline; }
-    .symbols dt { margin: 0; font-weight: bold; flex: 0 0 auto; min-width: 5.2em; }
+    .symbols div { display: flex; min-width: 0; align-items: baseline; padding: 2px 9px 2px 0; }
+    .symbols dt { margin: 0 8px 0 0; font-weight: bold; flex: 0 0 auto; min-width: 5.2em; }
     .symbols dd { margin: 0; }
     .plot-caption { margin: 0; font-size: 0.92rem; }
-    canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: pan-y; }
+    canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: manipulation; }
     canvas.plot.lift { height: 560px; }
     canvas.plot.tall { height: 440px; }
-    .controls-bar { display: flex; flex-direction: column; gap: 10px; }
-    .ctrl-row, .btn-row, .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-    .ctl { display: flex; flex-direction: column; gap: 2px; flex: 1 1 180px; min-width: 0; }
-    .ctl label { font-weight: bold; font-size: 0.95rem; display: flex; justify-content: space-between; gap: 8px; }
+    .controls-bar { display: flex; flex-direction: column; }
+    .controls-bar > * + * { margin-top: 10px; }
+    .ctrl-row, .btn-row, .chip-row { display: flex; flex-wrap: wrap; align-items: center; }
+    .ctrl-row > *, .btn-row > *, .chip-row > * { margin: 4px 12px 4px 0; }
+    .ctl { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; }
+    .ctl > * + * { margin-top: 2px; }
+    .ctl label { font-weight: bold; font-size: 0.95rem; display: flex; justify-content: space-between; }
+    .ctl label output { margin-left: 8px; }
     .ctl output { font-variant-numeric: tabular-nums; }
     .ends { display: flex; justify-content: space-between; font-size: 0.78rem; margin-top: -2px; }
     .readouts {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px 12px;
       font-variant-numeric: tabular-nums;
     }
-    .readouts div { min-width: 0; }
+    .readouts div { min-width: 0; padding: 4px 12px 4px 0; }
     .readouts strong { display: block; font-size: 0.78rem; }
-    .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 0; list-style: none; font-size: 0.82rem; }
-    .legend li { display: inline-flex; align-items: center; gap: 6px; }
+    .legend { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 0.82rem; }
+    .legend li { display: inline-flex; align-items: center; margin: 4px 14px 4px 0; }
+    .legend .swatch, .legend .swatch-line { margin-right: 6px; }
     .swatch { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
     .swatch-line { width: 18px; height: 0; border-top: 2.5px solid #000000; }
-    .eq-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .eq-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+    .eq-list li + li { margin-top: 6px; }
     .fechner-note { margin: 0; }
     .fechner-note summary { cursor: pointer; font-weight: bold; }
     .fechner-note p { margin: 8px 0 0; }
@@ -109,32 +116,32 @@
     <div class="flow">
       <header class="page-head demo-header">
         <h1>Recovering σ and c from Binary Calls</h1>
-        <p class="lede" data-teach="detail">A weight comparison often ends in only two words, heavier or lighter, even though the felt difference is continuous. This page lets you lift those weights, unbend the resulting proportion with the inverse normal, and recover the sensory noise σ and the order bias c in grams from two counterbalanced orders.</p>
+        <p class="lede" data-teach="detail">Fechner used the method of constant stimuli: he repeatedly compared a fixed standard weight with comparison weights that differed from it by a constant physical difference $D$. The proportion correct $p$ depends on three sources at once: sensory precision $h$, the inverse of trial-to-trial noise, $h = 1/(\sigma\sqrt{2})$; the physical difference $D$ in grams; and the order or spatial bias $c$ in grams. To decompose $p$, he transformed it into $t$, a measure of perceived difference across trials, $t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$, with the modern score $z = \Phi^{-1}(p) = (D \pm c)/\sigma = t\sqrt{2}$. This page lets you run those comparisons, watch $h$, $D$, and $c$ move $p$, and recover $\sigma$ and $c$ in grams from two counterbalanced orders.</p>
         <p class="note" data-teach="detail"><a href="probit-regression.html">Probit Regression</a> fits a pass or a fail with the standard normal curve. <a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> writes a yes or no as the same link. <a href="logistic-regression.html">Logistic Regression</a> reads a binary outcome as log-odds.</p>
       </header>
 
       <div class="demo-tablist" role="tablist" aria-label="Sections">
         <button type="button" class="demo-tab" role="tab" id="tab-0" data-step="0" aria-selected="true" aria-controls="stage">The weighting experiment</button>
-        <button type="button" class="demo-tab" role="tab" id="tab-1" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Inverting Φ</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-1" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Transforming p into t</button>
         <button type="button" class="demo-tab" role="tab" id="tab-2" data-step="2" aria-selected="false" aria-controls="stage" tabindex="-1">Recover σ and c</button>
       </div>
 
       <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
         <div class="stage-note" data-teach="detail" id="stageNote">
-          <p id="note0">A pair of lifted weights leaves a hidden continuous gap $Y^* = D \pm c + \Delta$, with trial noise $\Delta \sim \mathcal{N}(0, \sigma^2)$. That is the same structure as a paired Cohen’s $d_z$, the standardized mean of those continuous differences, kept only as its sign: heavier if $Y^* &gt; 0$, lighter if $Y^* \le 0$. Order 1 adds the bias, $D + c$. Order 2 subtracts it, $D - c$.</p>
-          <p id="note1" hidden>The proportion $p$ already mixes the gap $D$, the noise $\sigma$, and the bias $c$, but it traps all three inside an S-curve bounded by 0 and 1. The inverse standard normal, $\Phi^{-1}$, unbends that proportion into the straight signal-to-noise ratio $z = \Phi^{-1}(p) = (D \pm c)/\sigma$. The inversion does not need $\sigma$ in advance.</p>
-          <p id="note2" hidden>One order cannot separate $\sigma$ from $c$. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The mean of the two $z$ values cancels $c$ and recovers $\sigma = D/\bar{z}$. The half-difference recovers $c$. Both come back in grams because the physical gap $D$ is known.</p>
+          <p id="note0">The method of constant stimuli repeats one comparison: a fixed standard weight against a comparison weight that differs by the physical difference $D$. On each trial the perceived difference is centered at $D \pm c$, with SD $\sigma$, or precision $h = 1/(\sigma\sqrt{2})$. The call is heavier when that perceived difference is above 0, and lighter otherwise. The proportion correct $p$ therefore moves when $h$, $D$, or $c$ changes. Order 1 adds the bias, $D + c$. Order 2 subtracts it, $D - c$.</p>
+          <p id="note1" hidden>Raw $p$ already mixes precision $h$, physical difference $D$, and bias $c$, but it traps all three inside an S-curve bounded by 0 and 1. Transforming $p$ into $t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$ unbends that curve into a straight line. The modern score is the same line scaled by $\sqrt{2}$: $z = \Phi^{-1}(p) = (D \pm c)/\sigma = t\sqrt{2}$. The transform does not need $\sigma$ or $h$ in advance.</p>
+          <p id="note2" hidden>One order cannot separate precision from bias. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The mean of the two $z$ values cancels $c$ and recovers $\sigma = D/\bar{z}$, and then $h = 1/(\sigma\sqrt{2})$. The half-difference recovers $c$. Both $\sigma$ and $c$ come back in grams because the physical difference $D$ is known.</p>
         </div>
         <p class="howto" data-teach="essential" id="howto">Lift the weights, or change $D$, $\sigma$, $c$, and the order. The continuous difference is cut at 0 into heavier and lighter calls.</p>
 
         <section class="demo-card">
           <h2 id="formulaTitle">The weighting experiment</h2>
-          <p class="formula" id="formula">$Y^* = D \pm c + \Delta,\quad \Delta \sim \mathcal{N}(0, \sigma^2)$</p>
+          <p class="formula" id="formula">$\text{perceived difference} = D \pm c + \Delta,\quad \Delta \sim \mathcal{N}(0, \sigma^2),\quad h = 1/(\sigma\sqrt{2})$</p>
           <dl class="symbols" id="symbolLegend"></dl>
           <div class="controls-bar" id="sharedControls">
             <div class="ctrl-row">
               <div class="ctl">
-                <label for="dSlider">Gap $D$ <output id="dOut">12 g</output></label>
+                <label for="dSlider">Weight difference $D$ <output id="dOut">12 g</output></label>
                 <input id="dSlider" type="range" min="4" max="24" step="1" value="12">
                 <div class="ends"><span>4 g</span><span>24 g</span></div>
               </div>
@@ -170,7 +177,7 @@
                 <div class="ends"><span>0.05</span><span>0.95</span></div>
               </div>
             </div>
-            <p class="plot-caption" data-teach="detail">The gap, noise, bias, and order sliders above stay live. The probe reads any proportion on the S-curve and returns its $z$.</p>
+            <p class="plot-caption" data-teach="detail">The weight-difference, noise, bias, and order sliders above stay live. The probe reads any proportion correct on the S-curve and returns its $t$ and $z$.</p>
           </div>
           <div class="controls-bar" id="recoverControls" hidden>
             <div class="ctrl-row">
@@ -186,7 +193,7 @@
             </div>
           </div>
           <canvas class="plot lift" id="plot" width="960" height="560" aria-label="The weighting experiment, inverse normal, or recovered noise and bias"></canvas>
-          <p class="plot-caption" id="plotCaption">The bell is the model for $Y^*$. The shaded sides are the heavier and lighter calls.</p>
+          <p class="plot-caption" id="plotCaption">The bell is the perceived-difference distribution, centered at $D \pm c$. The shaded sides are the heavier and lighter calls.</p>
           <div class="readouts" id="readouts"></div>
           <ul class="legend" id="legend"></ul>
         </section>
@@ -203,7 +210,7 @@
             <div><dt>$z_1, z_2$</dt><dd>inverse-normal scores of $p_1$ and $p_2$</dd></div>
             <div><dt>$\bar{z}$</dt><dd>mean of $z_1$ and $z_2$</dd></div>
             <div><dt>$\Phi^{-1}$</dt><dd>inverse standard normal</dd></div>
-            <div><dt>$D$</dt><dd>known gap, grams</dd></div>
+            <div><dt>$D$</dt><dd>known weight difference, grams</dd></div>
             <div><dt>$\sigma$</dt><dd>difference SD, grams</dd></div>
             <div><dt>$c$</dt><dd>order or hand bias, grams</dd></div>
           </dl>
@@ -217,7 +224,7 @@
 
         <section class="demo-card" id="conclusionCard" data-teach="detail" hidden>
           <h2>Conclusion</h2>
-          <p class="stage-note">$\Phi^{-1}(p)$ does not solve the problem by itself. It only puts $D$, $\sigma$, and $c$ on a straight line. Counterbalancing the two orders, then dividing by the known gap $D$, is what pulls the noise and the bias apart, back into grams.</p>
+          <p class="stage-note">Transforming $p$ into $t$ or $z$ does not solve the problem by itself. It only puts $h$, $D$, and $c$ on a straight line. Counterbalancing the two orders, then dividing by the known weight difference $D$, is what pulls precision and bias apart, back into grams.</p>
         </section>
 
         <details class="demo-card fechner-note" data-teach="detail" open>
@@ -227,15 +234,15 @@
             <div><dt>$h$</dt><dd>Gauss’s precision, $1/(\sigma\sqrt{2})$</dd></div>
             <div><dt>$t$</dt><dd>Fechner’s standardized score, $\Phi^{-1}(p)/\sqrt{2}$</dd></div>
             <div><dt>$\sigma$</dt><dd>SD of the difference score, grams</dd></div>
-            <div><dt>$p$</dt><dd>proportion of heavier calls</dd></div>
-            <div><dt>$D$</dt><dd>physical gap, grams</dd></div>
+            <div><dt>$p$</dt><dd>proportion correct</dd></div>
+            <div><dt>$D$</dt><dd>physical difference, grams</dd></div>
             <div><dt>$c$</dt><dd>order or hand bias, grams</dd></div>
           </dl>
         </details>
 
         <section class="demo-card" data-teach="detail" id="sourcesCard">
           <h2>What the sources support</h2>
-          <p class="teach-note">Fechner (1860) named the method of right and wrong cases and printed a Fundamentaltabelle that turns a proportion into $t = hD$. Dzhafarov and Colonius (2011) read Fechner’s precision $h$ as Gauss’s measure from the law of errors. Hellström (2003) records Fechner’s time-order error, the bias written here as $c$.</p>
+          <p class="teach-note">Fechner (1860) named the method of right and wrong cases, used constant weight differences, and printed a Fundamentaltabelle that turns a proportion into $t = hD$. Dzhafarov and Colonius (2011) read Fechner’s precision $h$ as Gauss’s measure from the law of errors. Hellström (2003) records Fechner’s time-order error, the bias written here as $c$.</p>
         </section>
 
         <section class="demo-card" data-teach="detail" aria-label="References">
@@ -406,12 +413,12 @@
     ctx.font = "11px Arial, Helvetica, sans-serif";
     ctx.textAlign = "right";
     ticks.forEach(function (tick) {
-      var y = yMap(box, tick, y0, y1);
+      var yy = yMap(box, tick, y0, y1);
       ctx.beginPath();
-      ctx.moveTo(box.l - 4, y);
-      ctx.lineTo(box.l, y);
+      ctx.moveTo(box.l - 4, yy);
+      ctx.lineTo(box.l, yy);
       ctx.stroke();
-      ctx.fillText(fmt(tick, digits), box.l - 6, y + 4);
+      ctx.fillText(fmt(tick, digits), box.l - 6, yy + 4);
     });
   }
 
@@ -433,9 +440,9 @@
     return lifts.length ? lifts[lifts.length - 1] : null;
   }
 
-  function drawWeight(ctx, x, y, grams, fill, lifted) {
+  function drawWeight(ctx, x, yy, grams, fill, lifted) {
     var h = 28 + Math.max(0, grams - 280) * 0.18;
-    var top = lifted ? y - 18 : y;
+    var top = lifted ? yy - 18 : yy;
     ctx.fillStyle = fill;
     ctx.strokeStyle = axisInk();
     ctx.lineWidth = 1.5;
@@ -491,7 +498,7 @@
     ctx.fillRect(box.l, box.t, Math.max(0, zeroX - box.l), box.b - box.t);
     ctx.fillStyle = rgba("significant", 0.14);
     ctx.fillRect(zeroX, box.t, Math.max(0, box.r - zeroX), box.b - box.t);
-    axisBox(ctx, box, "Hidden difference Y* (g)", "density");
+    axisBox(ctx, box, "Perceived difference (g)", "density");
     var step = (x1 - x0) > 80 ? 20 : 10;
     var ticks = [];
     var tick = Math.ceil(x0 / step) * step;
@@ -536,15 +543,15 @@
     var counts = countsNow();
     counts.lifts.forEach(function (item, idx) {
       if (trial && item === trial && lift) return;
-      var x = xMap(box, item.ystar, x0, x1);
-      var y = (box.t + box.b) / 2 + ((idx % 5) - 2) * 6;
+      var x = xMap(box, item.perceived, x0, x1);
+      var yy = (box.t + box.b) / 2 + ((idx % 5) - 2) * 6;
       ctx.fillStyle = item.heavier ? heavierCol : lighterCol;
       ctx.beginPath();
-      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.arc(x, yy, 3, 0, Math.PI * 2);
       ctx.fill();
     });
     if (trial && (!lift || phase >= LIFT_JUDGE_AT)) {
-      var feltX = clamp(xMap(box, trial.ystar, x0, x1), box.l + 8, box.r - 8);
+      var feltX = clamp(xMap(box, trial.perceived, x0, x1), box.l + 8, box.r - 8);
       var mid = (box.t + box.b) / 2;
       ctx.strokeStyle = viz("residual");
       ctx.fillStyle = viz("residual");
@@ -561,7 +568,7 @@
       ctx.stroke();
       ctx.fillStyle = ink();
       ctx.font = "12px Arial, Helvetica, sans-serif";
-      ctx.fillText("Y*", feltX, mid - 10);
+      ctx.fillText("perceived", feltX, mid - 10);
     }
     ctx.restore();
 
@@ -585,18 +592,19 @@
     });
 
     setReadouts([
-      ["Gap D", fmt(state.D, 0) + " g"],
+      ["Weight difference D", fmt(state.D, 0) + " g"],
       ["Bias c", signedFmt(state.c, 0) + " g"],
+      ["Precision h", fmt(1 / (state.sigma * Math.SQRT2), 3)],
       ["Order", state.order === 1 ? "D + c" : "D − c"],
       ["Noise Δ", trial ? signedFmt(trial.delta, 1) + " g" : "—"],
-      ["Hidden Y*", trial ? signedFmt(trial.ystar, 1) + " g" : "—"],
+      ["Perceived difference", trial ? signedFmt(trial.perceived, 1) + " g" : "—"],
       ["Trials n", String(counts.n)],
-      ["Heavier r", String(counts.r)],
-      ["Proportion p", counts.n ? fmt(counts.p, 3) : "—"]
+      ["Correct r", String(counts.r)],
+      ["Proportion correct p", counts.n ? fmt(counts.p, 3) : "—"]
     ]);
     setLegend([
-      { color: lighterCol, label: "Lighter, Y* ≤ 0" },
-      { color: heavierCol, label: "Heavier, Y* > 0" },
+      { color: lighterCol, label: "Lighter, perceived difference ≤ 0" },
+      { color: heavierCol, label: "Heavier, perceived difference > 0" },
       { color: viz("mean"), label: "Center D ± c", line: true },
       { color: viz("residual"), label: "This trial’s noise shift", line: true }
     ]);
@@ -607,16 +615,16 @@
     var bot = { l: 58, r: w - 16, t: h * 0.60, b: h - 52 };
     var d0 = -28, d1 = 28;
     axisBox(ctx, top, "", "");
-    axisBox(ctx, bot, "Gap D (g)", "");
+    axisBox(ctx, bot, "Weight difference D (g)", "");
     drawTicksX(ctx, top, d0, d1, [-24, -12, 0, 12, 24]);
     drawTicksX(ctx, bot, d0, d1, [-24, -12, 0, 12, 24]);
     drawTicksY(ctx, top, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
-    drawTicksY(ctx, bot, -4, 4, [-4, -2, 0, 2, 4], 0);
+    drawTicksY(ctx, bot, -3, 3, [-3, -1.5, 0, 1.5, 3], 1);
     ctx.fillStyle = ink();
     ctx.font = "12px Arial, Helvetica, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText("S-curve   p = Φ((D ± c) / σ)", top.l, 18);
-    ctx.fillText("Unbent line   z = (D ± c) / σ", bot.l, bot.t - 10);
+    ctx.fillText("Unbent line   t = h(D ± c)", bot.l, bot.t - 10);
 
     function curve(orderSign, color, dash) {
       ctx.save();
@@ -631,8 +639,8 @@
         var D = d0 + (d1 - d0) * i / 180;
         var p = Phi((D + orderSign * state.c) / state.sigma);
         var x = xMap(top, D, d0, d1);
-        var y = yMap(top, p, 0, 1);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        var yy = yMap(top, p, 0, 1);
+        if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
       }
       ctx.stroke();
       ctx.restore();
@@ -646,9 +654,9 @@
       ctx.beginPath();
       for (var j = 0; j <= 180; j++) {
         var Dj = d0 + (d1 - d0) * j / 180;
-        var z = (Dj + orderSign * state.c) / state.sigma;
+        var tScore = ((Dj + orderSign * state.c) / state.sigma) / Math.SQRT2;
         var xj = xMap(bot, Dj, d0, d1);
-        var yj = yMap(bot, clamp(z, -4, 4), -4, 4);
+        var yj = yMap(bot, clamp(tScore, -3, 3), -3, 3);
         if (j === 0) ctx.moveTo(xj, yj); else ctx.lineTo(xj, yj);
       }
       ctx.stroke();
@@ -666,7 +674,7 @@
     ctx.arc(xNow, yMap(top, pNow, 0, 1), 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(xMap(bot, state.D, d0, d1), yMap(bot, clamp(zNow, -4, 4), -4, 4), 5, 0, Math.PI * 2);
+    ctx.arc(xMap(bot, state.D, d0, d1), yMap(bot, clamp(zNow / Math.SQRT2, -3, 3), -3, 3), 5, 0, Math.PI * 2);
     ctx.fill();
 
     var zProbe = PhiInv(state.probe);
@@ -677,33 +685,33 @@
     ctx.lineTo(top.r, yMap(top, state.probe, 0, 1));
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(bot.l, yMap(bot, clamp(zProbe, -4, 4), -4, 4));
-    ctx.lineTo(bot.r, yMap(bot, clamp(zProbe, -4, 4), -4, 4));
+    ctx.moveTo(bot.l, yMap(bot, clamp(zProbe / Math.SQRT2, -3, 3), -3, 3));
+    ctx.lineTo(bot.r, yMap(bot, clamp(zProbe / Math.SQRT2, -3, 3), -3, 3));
     ctx.stroke();
     ctx.setLineDash([]);
 
     setReadouts([
       ["Model p", fmt(pNow, 3)],
+      ["Model t", fmt(zNow / Math.SQRT2, 2)],
       ["Model z", fmt(zNow, 2)],
       ["Probe p", fmt(state.probe, 2)],
+      ["Probe t", fmt(zProbe / Math.SQRT2, 2)],
       ["Probe z = Φ⁻¹(p)", fmt(zProbe, 2)],
-      ["Gap D", fmt(state.D, 0) + " g"],
-      ["Noise σ", fmt(state.sigma, 1) + " g"],
-      ["Bias c", signedFmt(state.c, 0) + " g"],
-      ["Order", state.order === 1 ? "D + c" : "D − c"]
+      ["Weight difference D", fmt(state.D, 0) + " g"],
+      ["Precision h", fmt(1 / (state.sigma * Math.SQRT2), 3)]
     ]);
     setLegend([
       { color: viz("group-a"), label: "Order 1, D + c", line: true },
       { color: viz("group-b"), label: "Order 2, D − c", line: true },
-      { color: viz("mean"), label: "Current gap" },
-      { color: viz("residual"), label: "Probe p and its z", line: true }
+      { color: viz("mean"), label: "Current weight difference" },
+      { color: viz("residual"), label: "Probe p and its t", line: true }
     ]);
   }
 
   function drawRecover(ctx, w, h) {
     var sample = state.sample;
     var box = { l: 52, r: w - 16, t: 36, b: h - 48 };
-    axisBox(ctx, box, "", "proportion p");
+    axisBox(ctx, box, "", "proportion correct p");
     drawTicksY(ctx, box, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
     var labels = ["Order 1", "Order 2"];
     var values = sample ? [sample.p1, sample.p2] : [Phi((state.D + state.c) / state.sigma), Phi((state.D - state.c) / state.sigma)];
@@ -768,7 +776,7 @@
     ]);
     var note = $("ceilingNote");
     if (sample && sample.broken) {
-      note.textContent = "This sample hit p = 1.00 or p = 0.00 on at least one order. Φ⁻¹(1) = +∞ and Φ⁻¹(0) = −∞, so σ and c cannot be recovered from these calls. A larger n, or a gap that is not far above the noise, usually leaves both proportions inside (0, 1).";
+      note.textContent = "This sample hit p = 1.00 or p = 0.00 on at least one order. Φ⁻¹(1) = +∞ and Φ⁻¹(0) = −∞, so σ and c cannot be recovered from these calls. A larger n, or a weight difference that is not far above the noise, usually leaves both proportions inside (0, 1).";
     } else {
       note.textContent = "A small sample makes p jump from one draw to the next, so the recovered σ and c jump too. If either order gives p = 1.00 or p = 0.00, then Φ⁻¹(1) = +∞ or Φ⁻¹(0) = −∞, and that sample cannot recover σ or c.";
     }
@@ -803,10 +811,10 @@
 
   function makeTrial() {
     var delta = state.sigma * randn();
-    var ystar = center() + delta;
+    var perceived = center() + delta;
     return {
       D: state.D, sigma: state.sigma, c: state.c, order: state.order,
-      delta: delta, ystar: ystar, heavier: ystar > 0
+      delta: delta, perceived: perceived, heavier: perceived > 0
     };
   }
   function startLift(batch) {
@@ -850,8 +858,8 @@
       var r = 0;
       var bias = order === 1 ? state.c : -state.c;
       for (var i = 0; i < n; i++) {
-        var ystar = state.D + bias + state.sigma * randn();
-        if (ystar > 0) r += 1;
+        var perceived = state.D + bias + state.sigma * randn();
+        if (perceived > 0) r += 1;
       }
       return r / n;
     }
@@ -902,49 +910,49 @@
     $("recoverCard").hidden = step !== 2;
     $("conclusionCard").hidden = step !== 2;
     $("sourcesCard").hidden = step !== 0;
-    var titles = ["The weighting experiment", "Inverting Φ", "Recover σ and c"];
+    var titles = ["The weighting experiment", "Transforming p into t", "Recover σ and c"];
     var formulas = [
-      "$Y^* = D \\pm c + \\Delta,\\quad \\Delta \\sim \\mathcal{N}(0, \\sigma^2)$",
-      "$p = P(Y^* &gt; 0) = \\Phi((D \\pm c)/\\sigma),\\quad z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma$",
-      "$\\sigma = D/\\bar{z},\\quad c = D \\cdot (z_1 - z_2)/(z_1 + z_2)$"
+      "perceived difference $= D \\pm c + \\Delta$, $\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$, $h = 1/(\\sigma\\sqrt{2})$",
+      "$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D \\pm c)$, $z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma = t\\sqrt{2}$",
+      "$\\sigma = D/\\bar{z}$, $h = 1/(\\sigma\\sqrt{2})$, $c = D \\cdot (z_1 - z_2)/(z_1 + z_2)$"
     ];
     var legends = [
       [
-        ["$Y^*$", "hidden difference, grams"],
-        ["$D$", "physical gap, grams"],
-        ["$c$", "order or hand bias, grams"],
-        ["$\\Delta$", "trial noise, grams"],
-        ["$\\sigma$", "SD of the trial noise, grams"],
-        ["$\\mathcal{N}(0, \\sigma^2)$", "normal, mean 0, variance $\\sigma^2$"]
+        ["$p$", "proportion correct"],
+        ["$h$", "sensory precision, $1/(\\sigma\\sqrt{2})$"],
+        ["$D$", "physical difference, grams"],
+        ["$c$", "order or spatial bias, grams"],
+        ["$\\sigma$", "SD of the perceived difference, grams"],
+        ["$\\Delta$", "trial-to-trial noise, grams"]
       ],
       [
-        ["$p$", "proportion of heavier calls"],
-        ["$P(Y^* &gt; 0)$", "chance $Y^*$ is positive"],
-        ["$Y^*$", "hidden difference, grams"],
-        ["$\\Phi$", "standard normal curve"],
-        ["$D$", "physical gap, grams"],
-        ["$c$", "order or hand bias, grams"],
-        ["$\\sigma$", "difference SD, grams"],
-        ["$z$", "score $(D \\pm c)/\\sigma$"],
-        ["$\\Phi^{-1}$", "inverse of $\\Phi$"]
+        ["$p$", "proportion correct"],
+        ["$t$", "perceived difference across trials"],
+        ["$h$", "sensory precision"],
+        ["$D$", "physical difference, grams"],
+        ["$c$", "order or spatial bias, grams"],
+        ["$\\Phi^{-1}$", "inverse standard normal"],
+        ["$z$", "modern score, $t\\sqrt{2}$"],
+        ["$\\sigma$", "SD of the perceived difference, grams"]
       ],
       [
-        ["$\\sigma$", "difference SD, grams"],
-        ["$D$", "known gap, grams"],
+        ["$\\sigma$", "SD of the perceived difference, grams"],
+        ["$h$", "precision recovered from $\\sigma$"],
+        ["$D$", "known weight difference, grams"],
         ["$\\bar{z}$", "mean of $z_1$ and $z_2$"],
-        ["$c$", "order or hand bias, grams"],
+        ["$c$", "order or spatial bias, grams"],
         ["$z_1$", "Order 1 score"],
         ["$z_2$", "Order 2 score"]
       ]
     ];
     var howtos = [
-      "Lift the weights, or change D, σ, c, and the order. The continuous difference is cut at 0 into heavier and lighter calls.",
-      "Change D, σ, c, or the order, and move the probe p. The S-curve and the straight z line stay paired.",
-      "Set the true D, σ, c, and n, then simulate a sample. The two orders recover σ and c in grams."
+      "Lift the weights, or change D, σ, c, and the order. The perceived difference is cut at 0 into heavier and lighter calls.",
+      "Change D, σ, c, or the order, and move the probe p. The S-curve and the straight t line stay paired.",
+      "Set the true D, σ, c, and n, then simulate a sample. The two orders recover σ, h, and c."
     ];
     var captions = [
-      "The bell is the model for Y*. The shaded sides are the heavier and lighter calls.",
-      "The upper plot is the bounded S-curve. The lower plot is the same relation after Φ⁻¹.",
+      "The bell is the perceived-difference distribution, centered at D ± c. The shaded sides are the heavier and lighter calls.",
+      "The upper plot is the bounded S-curve for p. The lower plot is the straight line for t.",
       "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
     ];
     $("formulaTitle").textContent = titles[step];

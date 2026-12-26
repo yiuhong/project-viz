@@ -435,8 +435,8 @@
             {
               "href": "statistics/recovering_sigma_c_binary.html",
               "title": "Recovering σ and c from Binary Calls",
-              "description": "When an observer only says heavier or lighter, this page turns the accuracy rates from two counterbalanced orders into sensory noise σ and order bias c, both in grams.",
-              "keywords": "Fechner psychophysics probit psychometric function binary judgment sensory noise constant error time-order counterbalancing inverse normal Fundamentaltabelle",
+              "description": "Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.",
+              "keywords": "Fechner psychophysics method of constant stimuli proportion correct precision h weight difference order bias transforming p into t inverse normal Fundamentaltabelle",
               "tags": [
                 "Simulation"
               ]
