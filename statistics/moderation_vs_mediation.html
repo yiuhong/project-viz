@@ -423,10 +423,13 @@
         <section class="demo-card" data-teach="essential" aria-labelledby="leftTitle">
           <h2 id="leftTitle"><span id="leftHeading">How the effect of therapy on anxiety depends on social support</span></h2>
 
-          <svg class="diagram" id="svgMod" viewBox="0 0 640 348" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Moderation diagram: social support points to the arrow from therapy time to anxiety">
+          <svg class="diagram" id="svgMod" viewBox="0 0 640 348" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Moderation diagram: social support turns the valve on the therapy-to-anxiety arrow and also has a dashed main-effect arrow to anxiety">
             <defs>
               <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path class="ink-xw" d="M0,0 L10,5 L0,10 z"/>
+              </marker>
+              <marker id="arrBW" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path class="ink-w" d="M0,0 L10,5 L0,10 z"/>
               </marker>
             </defs>
             <rect class="node-w" x="210" y="8" width="220" height="58" rx="4" stroke-width="2.5"/>
@@ -434,6 +437,8 @@
             <text x="320" y="54" text-anchor="middle" font-size="16" fill="#000000" id="wLevelText">High (W = +1)</text>
             <line class="stroke-xw" x1="320" y1="66" x2="320" y2="108" stroke-width="3.5" marker-end="url(#arrW)"/>
             <text class="ink-xw" x="332" y="92" font-size="15" font-weight="700">turns the valve</text>
+            <line class="stroke-w" x1="430" y1="58" x2="528" y2="164" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#arrBW)"/>
+            <text class="ink-w" id="labBW" x="548" y="112" font-size="15" font-weight="700">b<tspan baseline-shift="sub" font-size="11">W</tspan></text>
 
             <rect class="node-x" x="12" y="168" width="150" height="78" rx="4" stroke-width="2.5"/>
             <text class="ink-x" x="87" y="200" text-anchor="middle" font-size="20" font-weight="700">X</text>
@@ -856,6 +861,7 @@ function updateModDiagram(){
   const wPlug = w>0 ? "+1" : w<0 ? MINUS+"1" : "0";
   drawXYArrow(s);
   $("wLevelText").textContent=LEVEL_NAME[w]+" (W = "+(w>0?"+1":w<0?MINUS+"1":"0")+")";
+  $("labBW").innerHTML='b<tspan baseline-shift="sub" font-size="11">W</tspan> = '+fmt(bW,1);
   needleTarget = w*60;
   const dir = Math.abs(s)<0.15 ? "≈ flat" : s<0 ? "anxiety falls" : "anxiety rises";
   $("slopeLabel").textContent="Slope "+fmt(s,2)+" · "+dir;
