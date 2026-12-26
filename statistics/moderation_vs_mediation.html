@@ -966,13 +966,13 @@ function updateMedDiagram(){
   drawMedArrow("pathC", MED_PATHS.C, d.cp);
   $("eqBox").innerHTML=
     "<div class=\"eq-kicker\">General formula</div>"+
-    eqLine("M",'<span class="eq-term">m<sub>0</sub></span> + '+tint("var-x","a·X"),"var-m")+
     eqLine("Y",'<span class="eq-term">y<sub>0</sub></span> + '+tint("var-x","c′·X")+' + '+tint("var-m","b·M"),"var-y")+
+    eqLine("M",'<span class="eq-term">m<sub>0</sub></span> + '+tint("var-x","a·X"),"var-m")+
     eqLine("Indirect",tint("var-x","a")+'·'+tint("var-m","b"))+
     eqLine("Total c",tint("var-x","c′")+' + '+tint("var-x","a")+'·'+tint("var-m","b"),"var-y")+
     "<div class=\"eq-kicker eq-example\">This example</div>"+
-    eqLine("Coping",'<span class="eq-term">'+d.m0.toFixed(1)+'</span>'+signedTerm(d.a,2,"·Therapy","var-x"),"var-m")+
     eqLine("Anxiety",'<span class="eq-term">'+d.y0.toFixed(1)+'</span>'+signedTerm(d.cp,2,"·Therapy","var-x")+signedTerm(d.b,2,"·Coping","var-m"),"var-y")+
+    eqLine("Coping",'<span class="eq-term">'+d.m0.toFixed(1)+'</span>'+signedTerm(d.a,2,"·Therapy","var-x"),"var-m")+
     eqLine("a",fmt(d.a,2),"var-x")+
     eqLine("b",fmt(d.b,2),"var-m")+
     eqLine("c′",fmt(d.cp,2),"var-x")+
