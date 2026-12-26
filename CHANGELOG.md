@@ -23,11 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Recovering σ and c from Binary Calls (`statistics/recovering_sigma_c_binary.html`) opens with Fechner’s method of constant stimuli and the three sources of the proportion correct: precision h, weight difference D, and bias c. The second tab is Transforming p into t. The page refers to the perceived difference and the physical difference D. The first tab is The weighting experiment, and each formula labels its symbols where they are first introduced. Each display equation sits on its own line. The citation version is unchanged.
+- From binary decisions to proportion correct to precision (`statistics/recovering_sigma_c_binary.html`) opens with Fechner’s method of constant stimuli and the three sources of the proportion correct: precision h, weight difference D, and bias c. The second tab is Transforming p into t. The page refers to the perceived difference and the physical difference D. The first tab is The weighting experiment, and each formula labels its symbols where they are first introduced. Each display equation sits on its own line. The citation version is unchanged.
 
 ### Added
 
-- Recovering σ and c from Binary Calls (`statistics/recovering_sigma_c_binary.html`) is in the catalog under Statistical power, after Probit Regression. Three tabs turn heavier and lighter calls into sensory noise σ and order bias c. The page heading is Recovering σ and c from Binary Calls. The citation version is unchanged.
+- From binary decisions to proportion correct to precision (`statistics/recovering_sigma_c_binary.html`) is in the catalog under Statistical power, after Probit Regression. Three tabs turn heavier and lighter calls into sensory noise σ and order bias c. The page heading is From binary decisions to proportion correct to precision. The citation version is unchanged.
 
 - Moderation Pitfalls Lab (`statistics/moderation_pitfalls_lab.html`) is in the catalog under Correlation and regression, after Moderation: Simple Slopes and Johnson-Neyman and before Variance Explained. Three tabs show a median split of a continuous moderator, the reliability and required-N cost of a product term, and a quadratic curve that a linear interaction model can mistake for moderation. The page heading is Moderation Pitfalls Lab. The citation version is unchanged.
 

@@ -10,16 +10,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
-  <title>Recovering σ and c from Binary Calls</title>
+  <title>From binary decisions to proportion correct to precision</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
     <meta name="description" content="Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.">
-    <meta property="og:title" content="Recovering σ and c from Binary Calls">
+    <meta property="og:title" content="From binary decisions to proportion correct to precision">
     <meta property="og:description" content="Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Recovering σ and c from Binary Calls">
+    <meta name="twitter:title" content="From binary decisions to proportion correct to precision">
     <meta name="twitter:description" content="Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
     <!-- /site-share -->
@@ -117,7 +117,7 @@
     </div>
     <div class="flow">
       <header class="page-head demo-header">
-        <h1>Recovering σ and c from Binary Calls</h1>
+        <h1>From binary decisions to proportion correct to precision</h1>
         <p class="lede" data-teach="detail">Fechner used the method of constant stimuli: he repeatedly compared a fixed standard weight with comparison weights that differed from it by a constant physical difference $D$. The proportion correct $p$ depends on three sources at once: sensory precision $h$, the inverse of trial-to-trial noise, $h = 1/(\sigma\sqrt{2})$; the physical difference $D$ in grams; and the order or spatial bias $c$ in grams. To decompose $p$, he transformed it into $t$, a measure of perceived difference across trials, $t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$, with the modern score $z = \Phi^{-1}(p) = (D \pm c)/\sigma = t\sqrt{2}$. This page lets you run those comparisons, watch $h$, $D$, and $c$ move $p$, and recover $\sigma$ and $c$ in grams from two counterbalanced orders.</p>
         <p class="note" data-teach="detail"><a href="probit-regression.html">Probit Regression</a> fits a pass or a fail with the standard normal curve. <a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> writes a yes or no as the same link. <a href="logistic-regression.html">Logistic Regression</a> reads a binary outcome as log-odds.</p>
       </header>
