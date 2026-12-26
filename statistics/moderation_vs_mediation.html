@@ -190,7 +190,8 @@
       max-width: 100%;
     }
 
-    .eq .eq-term {
+    .eq .eq-term,
+    .eq .eq-group {
       white-space: nowrap;
     }
 
@@ -708,6 +709,9 @@ function eqLine(lhs,rhs,lhsClass){
 function tint(cls,html){
   return '<span class="eq-term '+cls+'">'+html+'</span>';
 }
+function group(html){
+  return '<span class="eq-group">'+html+'</span>';
+}
 
 const canvas=$("plot"), ctx=canvas.getContext("2d");
 const LEVEL_NAME={"-1":"Low","0":"Medium","1":"High"};
@@ -879,10 +883,12 @@ function updateModDiagram(){
   $("eqBox").innerHTML=
     "<div class=\"eq-kicker\">General formula</div>"+
     eqLine("Y",'<span class="eq-term">b<sub>0</sub></span> + '+tint("var-x","b<sub>X</sub>·X")+' + '+tint("var-w","b<sub>W</sub>·W")+' + '+tint("var-xw","b<sub>XW</sub>·X·W"),"var-y")+
+    eqLine("",group('(<span class="eq-term">b<sub>0</sub></span> + '+tint("var-w","b<sub>W</sub>·W")+')')+' + '+group('('+tint("var-x","b<sub>X</sub>")+' + '+tint("var-xw","b<sub>XW</sub>·W")+')·'+tint("var-x","X")))+
     eqLine("Simple slope",tint("var-x","b<sub>X</sub>")+' + '+tint("var-xw","b<sub>XW</sub>·W"))+
     "<div class=\"eq-kicker eq-example\">This example</div>"+
     eqLine("Anxiety",'<span class="eq-term">b<sub>0</sub></span> + '+tint("var-x","b<sub>X</sub>·X")+' + '+tint("var-w","b<sub>W</sub>·W")+' + '+tint("var-xw","b<sub>XW</sub>·X·W"),"var-y")+
     eqLine("",'<span class="eq-term">'+d.b0.toFixed(1)+'</span>'+signedTerm(bX,2,"·X","var-x")+signedTerm(bW,1,"·W","var-w")+signedTerm(bXW,2,"·X·W","var-xw"))+
+    eqLine("",group('(<span class="eq-term">'+d.b0.toFixed(1)+'</span>'+signedTerm(bW,1,"·W","var-w")+')')+' + '+group('('+tint("var-x",fmt(bX,2))+signedTerm(bXW,2,"·W","var-xw")+')·'+tint("var-x","X")))+
     "<div class=\"eq-label\">Simple slope at "+LEVEL_NAME[w]+" support</div>"+
     eqLine("",tint("var-x","b<sub>X</sub>")+' + '+tint("var-xw","b<sub>XW</sub>·W"))+
     eqLine("",tint("var-x",fmt(bX,2))+' + '+tint("var-xw","("+fmt(bXW,2)+")")+'·'+tint("var-w","("+(w>0?"+1":w<0?MINUS+"1":"0")+")"))+
