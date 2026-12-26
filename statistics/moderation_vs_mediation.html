@@ -367,7 +367,6 @@
     .takeaway .tag {
       font-weight: bold;
       letter-spacing: 0.04em;
-      text-transform: uppercase;
       font-size: 0.82rem;
       white-space: nowrap;
     }
@@ -632,7 +631,7 @@
       </main>
 
       <footer class="takeaway" data-teach="detail" aria-live="polite">
-        <span class="tag">Plain-English Takeaway</span>
+        <span class="tag">Conclusion</span>
         <p id="takeawayText"></p>
       </footer>
 
@@ -818,7 +817,7 @@ function drawPlot(){
   ctx.fillText("Therapy Time (0 to 12 hours)", m.l+pw/2, h-4);
   ctx.save();ctx.translate(narrow?16:20, m.t+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline="middle";
   ctx.fillStyle=COL.y;
-  ctx.fillText("Anxiety Score (0 to 100)",0,0);ctx.restore();
+  ctx.fillText("Anxiety Score",0,0);ctx.restore();
 
   ctx.save();
   ctx.beginPath();ctx.rect(m.l,m.t-2,pw,ph+2);ctx.clip();
@@ -1194,9 +1193,6 @@ function updateMedDiagram(){
     "<div class=\"eq-kicker eq-example\">This example</div>"+
     eqLine("Anxiety",'<span class="eq-term">'+d.y0.toFixed(1)+'</span>'+signedTerm(d.cp,2,"·Therapy","var-x")+signedTerm(d.b,2,"·Coping","var-m"),"var-y")+
     eqLine("Coping",'<span class="eq-term">'+d.m0.toFixed(1)+'</span>'+signedTerm(d.a,2,"·Therapy","var-x"),"var-m")+
-    eqLine("a",fmt(d.a,2),"var-x")+
-    eqLine("b",fmt(d.b,2),"var-m")+
-    eqLine("c′",fmt(d.cp,2),"var-x")+
     eqLine("Indirect",tint("var-x","("+fmt(d.a,2)+")")+'·'+tint("var-m","("+fmt(d.b,2)+")"),"var-xw")+
     eqLine("",'<span class="eq-term var-xw"><b>'+fmt(d.ind,2)+'</b></span>')+
     eqLine("Total c",tint("var-x","("+fmt(d.cp,2)+")")+" + "+tint("var-xw","("+fmt(d.ind,2)+")"),"var-y")+
