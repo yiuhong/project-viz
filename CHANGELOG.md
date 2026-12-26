@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Recovering σ and c from Binary Calls (`statistics/recovering_sigma_c_binary.html`) replaces the unmerged six-step Fechner page. Three tabs show the hidden difference Y* = D ± c + Δ, the inverse normal that unbends p into z, and the counterbalanced recovery of σ and c in grams. A note keeps Fechner’s precision h and the Fundamentaltabelle beside the σ, c, and z equations. The citation version is unchanged.
+- Recovering σ and c from Binary Calls (`statistics/recovering_sigma_c_binary.html`) names the first tab The weighting experiment and labels each symbol beside the formula where it is first introduced. The same page replaces the unmerged six-step Fechner page. Three tabs show the hidden difference Y* = D ± c + Δ, the inverse normal that unbends p into z, and the counterbalanced recovery of σ and c in grams. A note keeps Fechner’s precision h and the Fundamentaltabelle beside the σ, c, and z equations. The citation version is unchanged.
 
 ### Added
 

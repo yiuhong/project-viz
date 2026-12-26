@@ -46,6 +46,16 @@
     .demo-card { margin: 0; padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
     .demo-card h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
     .formula { margin: 0; overflow-wrap: anywhere; }
+    .symbols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px 18px;
+      margin: 0;
+      font-size: 0.86rem;
+    }
+    .symbols div { display: flex; gap: 8px; min-width: 0; align-items: baseline; }
+    .symbols dt { margin: 0; font-weight: bold; flex: 0 0 auto; min-width: 5.2em; }
+    .symbols dd { margin: 0; }
     .plot-caption { margin: 0; font-size: 0.92rem; }
     canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: pan-y; }
     canvas.plot.lift { height: 560px; }
@@ -85,6 +95,7 @@
       canvas.plot, canvas.plot.tall { height: 320px; }
       canvas.plot.lift { height: 540px; }
       .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .symbols { grid-template-columns: 1fr; }
     }
   </style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
@@ -103,22 +114,23 @@
       </header>
 
       <div class="demo-tablist" role="tablist" aria-label="Sections">
-        <button type="button" class="demo-tab" role="tab" id="tab-0" data-step="0" aria-selected="true" aria-controls="stage">Hidden difference</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-0" data-step="0" aria-selected="true" aria-controls="stage">The weighting experiment</button>
         <button type="button" class="demo-tab" role="tab" id="tab-1" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Inverting Φ</button>
         <button type="button" class="demo-tab" role="tab" id="tab-2" data-step="2" aria-selected="false" aria-controls="stage" tabindex="-1">Recover σ and c</button>
       </div>
 
       <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
         <div class="stage-note" data-teach="detail" id="stageNote">
-          <p id="note0">A pair of lifted weights leaves a hidden continuous gap $Y^* = D \pm c + \Delta$, with trial noise $\Delta \sim \mathcal{N}(0, \sigma^2)$. That is the same structure as a paired Cohen’s $d_z$, kept only as its sign: heavier if $Y^* &gt; 0$, lighter if $Y^* \le 0$. Order 1 adds the bias, $D + c$. Order 2 subtracts it, $D - c$.</p>
+          <p id="note0">A pair of lifted weights leaves a hidden continuous gap $Y^* = D \pm c + \Delta$, with trial noise $\Delta \sim \mathcal{N}(0, \sigma^2)$. That is the same structure as a paired Cohen’s $d_z$, the standardized mean of those continuous differences, kept only as its sign: heavier if $Y^* &gt; 0$, lighter if $Y^* \le 0$. Order 1 adds the bias, $D + c$. Order 2 subtracts it, $D - c$.</p>
           <p id="note1" hidden>The proportion $p$ already mixes the gap $D$, the noise $\sigma$, and the bias $c$, but it traps all three inside an S-curve bounded by 0 and 1. The inverse standard normal, $\Phi^{-1}$, unbends that proportion into the straight signal-to-noise ratio $z = \Phi^{-1}(p) = (D \pm c)/\sigma$. The inversion does not need $\sigma$ in advance.</p>
           <p id="note2" hidden>One order cannot separate $\sigma$ from $c$. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The mean of the two $z$ values cancels $c$ and recovers $\sigma = D/\bar{z}$. The half-difference recovers $c$. Both come back in grams because the physical gap $D$ is known.</p>
         </div>
         <p class="howto" data-teach="essential" id="howto">Lift the weights, or change $D$, $\sigma$, $c$, and the order. The continuous difference is cut at 0 into heavier and lighter calls.</p>
 
         <section class="demo-card">
-          <h2 id="formulaTitle">Hidden difference</h2>
+          <h2 id="formulaTitle">The weighting experiment</h2>
           <p class="formula" id="formula">$Y^* = D \pm c + \Delta,\quad \Delta \sim \mathcal{N}(0, \sigma^2)$</p>
+          <dl class="symbols" id="symbolLegend"></dl>
           <div class="controls-bar" id="sharedControls">
             <div class="ctrl-row">
               <div class="ctl">
@@ -173,7 +185,7 @@
               <button type="button" class="demo-btn demo-btn-primary" id="resetRecover">Reset</button>
             </div>
           </div>
-          <canvas class="plot lift" id="plot" width="960" height="560" aria-label="Hidden difference, inverse normal, or recovered noise and bias"></canvas>
+          <canvas class="plot lift" id="plot" width="960" height="560" aria-label="The weighting experiment, inverse normal, or recovered noise and bias"></canvas>
           <p class="plot-caption" id="plotCaption">The bell is the model for $Y^*$. The shaded sides are the heavier and lighter calls.</p>
           <div class="readouts" id="readouts"></div>
           <ul class="legend" id="legend"></ul>
@@ -186,7 +198,20 @@
             <li>$\bar{z} = (z_1 + z_2)/2 = D/\sigma \implies \sigma = D/\bar{z}$ (grams)</li>
             <li>$(z_1 - z_2)/2 = c/\sigma \implies c = \sigma \cdot (z_1 - z_2)/2 = D \cdot (z_1 - z_2)/(z_1 + z_2)$ (grams)</li>
           </ul>
+          <dl class="symbols" id="recoverLegend">
+            <div><dt>$p_1, p_2$</dt><dd>heavier proportions, Orders 1 and 2</dd></div>
+            <div><dt>$z_1, z_2$</dt><dd>inverse-normal scores of $p_1$ and $p_2$</dd></div>
+            <div><dt>$\bar{z}$</dt><dd>mean of $z_1$ and $z_2$</dd></div>
+            <div><dt>$\Phi^{-1}$</dt><dd>inverse standard normal</dd></div>
+            <div><dt>$D$</dt><dd>known gap, grams</dd></div>
+            <div><dt>$\sigma$</dt><dd>difference SD, grams</dd></div>
+            <div><dt>$c$</dt><dd>order or hand bias, grams</dd></div>
+          </dl>
           <p class="note">(Here $\sigma$ is the SD of the difference score; if each single weight carries independent noise $\sigma_X$, then $\sigma = \sigma_X\sqrt{2}$ and SDT’s $d' = D/\sigma_X = \bar{z}\sqrt{2}$.)</p>
+          <dl class="symbols">
+            <div><dt>$\sigma_X$</dt><dd>noise SD of one weight, grams</dd></div>
+            <div><dt>$d'$</dt><dd>SDT sensitivity, $D/\sigma_X$</dd></div>
+          </dl>
           <p class="note" id="ceilingNote">A small sample makes $p$ jump from one draw to the next, so the recovered $\sigma$ and $c$ jump too. If either order gives $p = 1.00$ or $p = 0.00$, then $\Phi^{-1}(1) = +\infty$ or $\Phi^{-1}(0) = -\infty$, and that sample cannot recover $\sigma$ or $c$.</p>
         </section>
 
@@ -198,6 +223,14 @@
         <details class="demo-card fechner-note" data-teach="detail" open>
           <summary>Fechner’s notation</summary>
           <p>Fechner worked with Gauss’s older precision ruler $h = 1/(\sigma\sqrt{2})$ and read $t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$ backward from Encke’s error-integral table (his <em>Fundamentaltabelle</em>). Every formula stays identical—just scaled by $\sqrt{2}$.</p>
+          <dl class="symbols">
+            <div><dt>$h$</dt><dd>Gauss’s precision, $1/(\sigma\sqrt{2})$</dd></div>
+            <div><dt>$t$</dt><dd>Fechner’s standardized score, $\Phi^{-1}(p)/\sqrt{2}$</dd></div>
+            <div><dt>$\sigma$</dt><dd>SD of the difference score, grams</dd></div>
+            <div><dt>$p$</dt><dd>proportion of heavier calls</dd></div>
+            <div><dt>$D$</dt><dd>physical gap, grams</dd></div>
+            <div><dt>$c$</dt><dd>order or hand bias, grams</dd></div>
+          </dl>
         </details>
 
         <section class="demo-card" data-teach="detail" id="sourcesCard">
@@ -869,11 +902,40 @@
     $("recoverCard").hidden = step !== 2;
     $("conclusionCard").hidden = step !== 2;
     $("sourcesCard").hidden = step !== 0;
-    var titles = ["Hidden difference", "Inverting Φ", "Recover σ and c"];
+    var titles = ["The weighting experiment", "Inverting Φ", "Recover σ and c"];
     var formulas = [
       "$Y^* = D \\pm c + \\Delta,\\quad \\Delta \\sim \\mathcal{N}(0, \\sigma^2)$",
-      "$z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma$",
+      "$p = P(Y^* &gt; 0) = \\Phi((D \\pm c)/\\sigma),\\quad z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma$",
       "$\\sigma = D/\\bar{z},\\quad c = D \\cdot (z_1 - z_2)/(z_1 + z_2)$"
+    ];
+    var legends = [
+      [
+        ["$Y^*$", "hidden difference, grams"],
+        ["$D$", "physical gap, grams"],
+        ["$c$", "order or hand bias, grams"],
+        ["$\\Delta$", "trial noise, grams"],
+        ["$\\sigma$", "SD of the trial noise, grams"],
+        ["$\\mathcal{N}(0, \\sigma^2)$", "normal, mean 0, variance $\\sigma^2$"]
+      ],
+      [
+        ["$p$", "proportion of heavier calls"],
+        ["$P(Y^* &gt; 0)$", "chance $Y^*$ is positive"],
+        ["$Y^*$", "hidden difference, grams"],
+        ["$\\Phi$", "standard normal curve"],
+        ["$D$", "physical gap, grams"],
+        ["$c$", "order or hand bias, grams"],
+        ["$\\sigma$", "difference SD, grams"],
+        ["$z$", "score $(D \\pm c)/\\sigma$"],
+        ["$\\Phi^{-1}$", "inverse of $\\Phi$"]
+      ],
+      [
+        ["$\\sigma$", "difference SD, grams"],
+        ["$D$", "known gap, grams"],
+        ["$\\bar{z}$", "mean of $z_1$ and $z_2$"],
+        ["$c$", "order or hand bias, grams"],
+        ["$z_1$", "Order 1 score"],
+        ["$z_2$", "Order 2 score"]
+      ]
     ];
     var howtos = [
       "Lift the weights, or change D, σ, c, and the order. The continuous difference is cut at 0 into heavier and lighter calls.",
@@ -886,11 +948,16 @@
       "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
     ];
     $("formulaTitle").textContent = titles[step];
-    $("formula").textContent = formulas[step];
+    $("formula").innerHTML = formulas[step];
+    $("symbolLegend").innerHTML = legends[step].map(function (row) {
+      return "<div><dt>" + row[0] + "</dt><dd>" + row[1] + "</dd></div>";
+    }).join("");
     $("howto").textContent = howtos[step];
     $("plotCaption").textContent = captions[step];
     if (window.renderMathInElement) {
-      window.renderMathInElement($("formula"), { delimiters: [{ left: "$", right: "$", display: false }] });
+      var mathOpts = { delimiters: [{ left: "$", right: "$", display: false }] };
+      window.renderMathInElement($("formula"), mathOpts);
+      window.renderMathInElement($("symbolLegend"), mathOpts);
     }
     draw();
   }
