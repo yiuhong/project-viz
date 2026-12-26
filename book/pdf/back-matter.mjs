@@ -197,46 +197,79 @@ export const CHAPTERS = [
     },
     {
         file: "book/chapter-5.html",
-        title: "Chapter 5 – Regression",
+        title: "Chapter 5 – Simple Linear Regression",
         terms: [
             { term: "ordinary least squares", pattern: "ordinary least squares", flags: "i", definition: "Ordinary least squares chooses the intercept and the slope that make the squared vertical gaps as small as they can be (Diez, Barr, and Çetinkaya-Rundel, 2012)." },
             { term: "intercept", pattern: "\\bintercepts?\\b", flags: "i", definition: "The intercept is the outcome the line gives when the predictor is 0." },
-            { term: "dummy code", pattern: "dummy codes?", flags: "i", definition: "Dummy codes are 0 or 1 labels for group membership." },
             { term: "error sum of squares", pattern: "error sum of squares", flags: "i", definition: "The error sum of squares is the smallest sum of squared vertical gaps between the outcomes and the line." },
-            { term: "analysis of covariance", pattern: "analysis of covariance", flags: "i", definition: "Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes." },
-            { term: "odds", pattern: "(?<!log-)\\bodds\\b", flags: "i", definition: "Odds compare the chance of making the shot with the chance of missing it." },
-            { term: "log-odds", pattern: "log-odds", definition: "The log-odds are the natural log of the odds." },
         ],
         symbols: [
-            ["$b_0$", "The intercept of a fitted line or plane. For one predictor it is the intercept that accompanies the least-squares slope."],
-            ["$b_1$", "The slope on a predictor: how the outcome changes with that predictor. A second predictor has its own slope, b₂."],
+            ["$b_0$", "The intercept of a fitted line. For one predictor it is the intercept that accompanies the least-squares slope."],
+            ["$b_1$", "The slope on a predictor: how the outcome changes with that predictor."],
             ["$\\mathrm{SST}$", "The total sum of squares. For an outcome it is the sum of squared deviations from the mean of that outcome."],
             ["$\\mathrm{SSR}$", "The regression sum of squares: the part of the total that a fitted line accounts for."],
-            ["$\\mathrm{SSE}$", "The error sum of squares: the sum of squared vertical gaps that the line or the plane does not close. The least-squares fit makes this sum as small as it can be."],
-            ["$\\mathrm{SSM}$", "The model sum of squares for a plane: squared distances from the fitted values to the mean of the outcome, the part the plane accounts for."],
-            ["$X$", "The design matrix for a line with an intercept. One column is a 1 for every row, so the intercept has a column, and the next column is the predictor."],
-            ["$\\beta$", "The coefficient vector: the intercept and the slope, or the intercept and one slope for each predictor. $\\hat{\\beta}$ is the vector that makes the squared vertical gaps as small as they can be."],
-            ["$\\varepsilon$", "The column of residuals, the vertical gaps the line does not close. One entry is one row’s gap."],
-            ["$p$", "The probability that a shot goes in. Odds are that probability divided by one minus it, and the fitted probability stays between 0 and 1."],
+            ["$\\mathrm{SSE}$", "The error sum of squares: the sum of squared vertical gaps that the line does not close. The least-squares fit makes this sum as small as it can be."],
         ],
         formulas: [
             ["$$\\hat{\\beta}_1 = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2}$$", "The slope that makes the squared vertical gaps as small as they can be. xᵢ and yᵢ are one pair, and x̄ and ȳ are the two means. The intercept that goes with this slope is ȳ − β̂₁ x̄."],
             ["$$\\text{offspring deviate} \\approx \\tfrac{2}{3} \\times \\text{mid-parent deviate}$$", "Galton’s ratio for heights. The height-deviate of the offspring is, on the average, two-thirds of the height-deviate of the mid-parent, toward a level of mediocrity of 68¼ inches. A deviate is height minus that level. The teaching sample uses fathers and sons with a slope near that fraction."],
             ["$$\\mathrm{SST} = \\mathrm{SSR} + \\mathrm{SSE}$$", "The total sum of squares splits into the part the line accounts for and the part left over. SSR is the regression sum of squares and SSE is the error sum of squares, the minimum of the squared vertical gaps."],
             ["$$R^2 = \\frac{\\mathrm{SSR}}{\\mathrm{SST}}$$", "The share of the total that the line accounts for. It is the proportion of variance in the outcome that the straight line explains."],
+        ],
+    },
+    {
+        file: "book/chapter-6.html",
+        title: "Chapter 6 – Multiple Regression",
+        terms: [
+            { term: "dummy code", pattern: "dummy codes?", flags: "i", definition: "Dummy codes are 0 or 1 labels for group membership." },
+            { term: "analysis of covariance", pattern: "analysis of covariance", flags: "i", definition: "Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes." },
+        ],
+        symbols: [
+            ["$b_0$", "The intercept of a fitted plane. A second predictor has its own slope, b₂."],
+            ["$b_1$", "The slope on a predictor: how the outcome changes with that predictor. A second predictor has its own slope, b₂."],
+            ["$\\mathrm{SST}$", "The total sum of squares. For an outcome it is the sum of squared deviations from the mean of that outcome."],
+            ["$\\mathrm{SSE}$", "The error sum of squares: the sum of squared vertical gaps that the plane does not close. The least-squares fit makes this sum as small as it can be."],
+            ["$\\mathrm{SSM}$", "The model sum of squares for a plane: squared distances from the fitted values to the mean of the outcome, the part the plane accounts for."],
+        ],
+        formulas: [
             ["$$\\hat{Y} = b_0 + b_1 X_1 + b_2 X_2$$", "The fitted plane for two predictors. Ŷ is a fitted value, b₀ the intercept, and b₁ and b₂ the slopes on the predictors. The least-squares plane is the choice of intercept and slopes that makes the vertical gaps as small as they can be."],
             ["$$\\mathrm{SST} = \\mathrm{SSM} + \\mathrm{SSE}$$", "The same split, lifted from a line to a plane. SSM is the part the plane accounts for, the sum of squared distances from the fitted values to the mean of the outcome, and SSE is the sum of squared vertical gaps the plane does not close."],
             ["$$\\hat{Y} = b_0 + b_1 D_1 + b_2 D_2$$", "Dummy codes for three groups. D₁ and D₂ are 0 or 1, b₀ is the reference group’s mean, and each other coefficient is a difference from that mean. The fit is the same as a one-way ANOVA."],
+        ],
+    },
+    {
+        file: "book/chapter-7.html",
+        title: "Chapter 7 – Regression in Matrix & Summary Form",
+        terms: [],
+        symbols: [
+            ["$X$", "The design matrix for a line with an intercept. One column is a 1 for every row, so the intercept has a column, and the next column is the predictor."],
+            ["$\\beta$", "The coefficient vector: the intercept and the slope, or the intercept and one slope for each predictor. $\\hat{\\beta}$ is the vector that makes the squared vertical gaps as small as they can be."],
+            ["$\\varepsilon$", "The column of residuals, the vertical gaps the line does not close. One entry is one row’s gap."],
+        ],
+        formulas: [
             ["$$y = X\\beta + \\varepsilon$$", "One equation per row, stacked. y is the column of outcomes, X the design matrix, β the intercept and the slopes, and ε the column of residuals. The normal equation $\\hat{\\beta} = (X^{\\mathrm{T}} X)^{-1} X^{\\mathrm{T}} y$ chooses the coefficient vector that makes the squared gaps as small as they can be."],
             ["$$\\hat{\\beta}_1 = \\frac{\\mathrm{Cov}(x, y)}{\\mathrm{Var}(x)} = \\frac{\\mathrm{SS}_{xy}}{\\mathrm{SS}_{xx}}$$", "The slope from the covariance of the predictor and the outcome, divided by the variance of the predictor. The sums of squares are those entries times n − 1, so the factor cancels and the slope is unchanged."],
             ["$$\\hat{\\beta}_1 = r\\frac{s_y}{s_x}$$", "The same slope from the summaries alone: the correlation times the spread of the outcome, divided by the spread of the predictor. The sample size does not move this slope. It changes the width of the band around the mean outcome."],
+        ],
+    },
+    {
+        file: "book/chapter-8.html",
+        title: "Chapter 8 – Binary Outcomes (GLM)",
+        terms: [
+            { term: "odds", pattern: "(?<!log-)\\bodds\\b", flags: "i", definition: "Odds compare the chance of making the shot with the chance of missing it." },
+            { term: "log-odds", pattern: "log-odds", definition: "The log-odds are the natural log of the odds." },
+        ],
+        symbols: [
+            ["$p$", "The probability that a shot goes in. Odds are that probability divided by one minus it, and the fitted probability stays between 0 and 1."],
+        ],
+        formulas: [
             ["$$\\mathrm{odds} = \\frac{p}{1 - p}$$", "Odds compare the chance of the event with the chance it does not happen. p is the probability. Odds are never negative. The log of the odds can be negative or positive, so a straight line can fit it, and the probability read back from that line stays between 0 and 1."],
             ["$$p = \\frac{1}{1 + e^{-(\\beta_0 + \\beta_1 x)}}$$", "The fitted log-odds read back as a probability. β₀ + β₁ x is the straight line in the log-odds, e is the base of the natural log, and p stays between 0 and 1. One extra unit of x multiplies the odds by e to the power β₁."],
         ],
     },
     {
-        file: "book/chapter-6.html",
-        title: "Chapter 6 – Assumption tests",
+        file: "book/chapter-9.html",
+        title: "Chapter 9 – Assumption tests",
         terms: [
             { term: "Kolmogorov–Smirnov test", pattern: "Kolmogorov–Smirnov tests?", flags: "i", definition: "The Kolmogorov–Smirnov test takes D as the largest vertical gap between a sample’s step curve and the curve it is compared with (Massey, 1951)." },
         ],
@@ -256,8 +289,8 @@ export const CHAPTERS = [
         ],
     },
     {
-        file: "book/chapter-7.html",
-        title: "Chapter 7 – Cognitive models",
+        file: "book/chapter-10.html",
+        title: "Chapter 10 – Cognitive models",
         terms: [
             { term: "probit", pattern: "\\bprobits?\\b", flags: "i", definition: "A probit is the inverse of the standard normal cumulative distribution." },
             { term: "criterion", pattern: "\\bcriteri(?:a|on)\\b", flags: "i", definition: "The criterion is the cutoff on the evidence axis." },
@@ -329,6 +362,7 @@ export function backMatterBlocks() {
         html: "<p>Selected terms, grouped under the chapter that introduces them, in that chapter’s wording.</p>",
     });
     for (const chapter of CHAPTERS) {
+        if (!chapter.terms.length) continue;
         push(blocks, {
             kind: "h2",
             keep: true,

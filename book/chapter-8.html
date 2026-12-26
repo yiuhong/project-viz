@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" class="viz-notebook">
+<head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <script src="../assets/notebook.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book view · Chapter 8 – Binary Outcomes (GLM) - Project Viz</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/book/chapter-8.html">
+    <meta name="description" content="Book view for Volume 1, Chapter 8, Binary Outcomes (GLM).">
+    <meta property="og:title" content="Book view · Chapter 8 – Binary Outcomes (GLM) - Project Viz">
+    <meta property="og:description" content="Book view for Volume 1, Chapter 8, Binary Outcomes (GLM).">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/book/chapter-8.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Book view · Chapter 8 – Binary Outcomes (GLM) - Project Viz">
+    <meta name="twitter:description" content="Book view for Volume 1, Chapter 8, Binary Outcomes (GLM).">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/book/chapter-8.html">
+    <!-- /site-share -->
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/foundation.css">
+    <link rel="stylesheet" href="../assets/library-nav.css">
+    <link rel="stylesheet" href="../assets/shell.css">
+    <link rel="stylesheet" href="../assets/teach.css">
+    <link rel="stylesheet" href="../assets/connection-page.css">
+    <link rel="stylesheet" href="../assets/notebook.css">
+    <link rel="stylesheet" href="book.css">
+    <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+    <script>
+        (function () {
+            try {
+                var params = new URLSearchParams(window.location.search);
+                if (!params.has("teach") && !params.has("learn")) {
+                    params.set("teach", "1");
+                    history.replaceState(null, "", window.location.pathname + "?" + params.toString() + window.location.hash);
+                }
+            } catch (err) {}
+        })();
+    </script>
+    <script src="../assets/teach.js"></script>
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
+</head>
+<body class="book-page">
+    <header class="viz-topbar">
+        <nav aria-label="Library">
+            <ul>
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../catalog.html">Catalog</a></li>
+                <li><a href="./">Book view</a></li>
+                <li><a class="about-yiu" rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">About Yiu Hong</a></li>
+            </ul>
+        </nav>
+    </header>
+    <div class="book-shell">
+<nav class="book-menu" aria-label="Table of contents">
+<button type="button" class="book-menu-toggle" id="book-menu-toggle" aria-expanded="true" aria-controls="book-menu-panel" aria-label="Hide table of contents"><span class="book-menu-label">Table of contents</span><span class="book-menu-arrow" aria-hidden="true"></span></button>
+<div id="book-menu-panel"></div>
+</nav>
+<script>
+    (function () {
+        var topbar = document.querySelector(".viz-topbar");
+        if (topbar) {
+            var topbarHeight = topbar.getBoundingClientRect().height;
+            if (topbarHeight > 0) document.documentElement.style.setProperty("--book-menu-top", topbarHeight + "px");
+        }
+        var menu = document.querySelector(".book-menu");
+        var button = document.getElementById("book-menu-toggle");
+        var open = window.matchMedia("(min-width: 960px)").matches;
+        if (!menu || !button) return;
+        menu.classList.toggle("is-collapsed", !open);
+        var shell = document.querySelector(".book-shell");
+        if (shell) shell.classList.toggle("is-menu-collapsed", !open);
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        button.setAttribute("aria-label", open ? "Hide table of contents" : "Show table of contents");
+    })();
+</script>
+<script src="book.js"></script>
+    <article class="book-doc" aria-label="Book view, Chapter 8, Binary Outcomes (GLM)">
+<header id="binary-outcomes" data-book-section>
+<h1>Chapter 8 – Binary Outcomes (GLM)</h1>
+<h2 class="book-goals">Chapter learning goals</h2>
+<p class="book-goals">By the end of this chapter, you should be able to:</p>
+<ul class="book-goals"><li>Read a made or missed outcome as odds and as log-odds, and say why the fitted chance stays between 0 and 1.</li></ul>
+</header>
+<section class="book-section" id="binary-outcomes" data-book-section>
+<h2>Binary Outcomes (GLM)</h2>
+<p>The earlier regression chapters fitted a score. This chapter fits a made or missed outcome. A made or missed outcome is read as a chance that stays between 0 and 1.</p>
+<section class="book-demo" id="demo-logistic-regression" data-book-section>
+<h3>Logistic Regression</h3>
+<p class="book-subhead">The chance a shot goes in</p>
+<p class="book-label">Why</p>
+<p>A fitted score can sit anywhere. A basketball shot is made or missed. Two shots from the same distance need not agree, and the question is the chance the shot goes in. That chance has to stay between 0 and 1. A fitted score does not.</p>
+<p class="book-label">How</p>
+<p><em class="key-term">Odds</em> compare the chance of making the shot with the chance of missing it. They are the probability divided by one minus the probability, so they are never negative, and they can sit below 1 or well above it. The <em class="key-term">log-odds</em> are the natural log of the odds. The value can then be negative or positive, and a straight line can fit it. On these eight shots, two at each of four distances, the fitted line is about 3.77 minus 1.16 times the distance in metres. Reading that line back as a probability turns it into an S-curve that stays between 0 and 1 (Faraway, 2016). A one-metre change in the log-odds is a constant multiplier on the odds. Each extra metre multiplies the odds of making the shot by about 0.31.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$\mathrm{odds} = \frac{p}{1 - p}$$</span><span class="connection-gloss-line">the chance of making the shot, compared with the chance of missing it.</span><span class="connection-symbols-line">p is the probability the shot goes in. Odds are never negative.</span></li>
+<li><span class="connection-formula-line">$$\text{log-odds} = \beta_0 + \beta_1 x$$</span><span class="connection-gloss-line">a straight line for the log of the odds, against distance to the hoop.</span><span class="connection-symbols-line">x is the distance in metres, β₀ the intercept, and β₁ the change in log-odds per metre. On these eight shots the line is about 3.77 − 1.16 x.</span></li>
+<li><span class="connection-formula-line">$$p = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x)}}$$</span><span class="connection-gloss-line">the line read back as a probability. The result stays between 0 and 1.</span><span class="connection-symbols-line">e is the base of the natural log. β₀ + β₁ x is the fitted log-odds.</span></li>
+<li><span class="connection-formula-line">$$e^{\beta_1}$$</span><span class="connection-gloss-line">what one extra metre does to the odds: it multiplies them.</span><span class="connection-symbols-line">β₁ is the slope of the log-odds. On this page that multiplier is about 0.31, so a longer shot is less likely to go in.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) eight shots are drawn, two at each of four distances, each one made or missed. In (b) the probability of making the shot is an S-curve against distance. Farther from the hoop, the curve is lower, and it stays between 0 and 1. The straight line lives in the log-odds. The curve is that line read back as a chance. Open the live demonstration from the figure and try the log-odds view, or one distance in the table, and watch the straight line in the log-odds become that curve.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/logistic-regression.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Eight shots, made or missed">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/logistic-shots.png" width="2196" height="509" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The chance the shot goes in">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/logistic-curve.png" width="2196" height="1020" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 8.1.1. Logistic Regression. (a) Eight shots, made or missed. (b) The chance the shot goes in.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 1</p>
+<ol class="book-check"><li>Odds compare which two chances, and why does taking their log let a straight line fit?</li><li>What does one extra metre do to the odds of making the shot, on this fitted line?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-8-1">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-8-1">Suggested answers are at the end of the book.</a></span></p>
+</section>
+</section>
+<section class="book-section" id="chapter-wrap" data-book-section>
+<h2>Chapter wrap</h2>
+<p>You can now read a made or missed shot as a chance between 0 and 1, fitted as log-odds.</p>
+<p>When you are ready, move toward Chapter 9 on assumption tests: a ratio for a Q–Q line, the largest vertical gap between step curves, and the conditions an F test wants before the usual reading. The live demonstrations remain there when you want to move a control yourself.</p>
+</section>
+<section class="book-references">
+<h2 id="references" data-book-section>References</h2>
+<ul class="book-ref-list">
+<li>Faraway, J. J. (2016). <em>Extending the linear model with R: Generalized linear, mixed effects and nonparametric regression models</em> (2nd ed.). Chapman and Hall/CRC. https://doi.org/10.1201/9781315382722</li>
+</ul>
+</section>
+    </article>
+    </div>
+
+    <footer id="footer" class="viz-section viz-section--alt">
+        <div class="inner">
+            <ul class="menu">
+                <li><a rel="author noopener noreferrer" href="https://yiuhong.github.io/" target="_blank">Yiu Hong Ko</a> · <a href="mailto:yiuhong.ko@gmail.com">yiuhong.ko@gmail.com</a> · <a href="https://orcid.org/0000-0003-4436-0166" aria-label="ORCID iD 0000-0003-4436-0166">ORCID</a></li>
+                <li>Content <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code <a href="../LICENSE-CODE">MIT</a></li>
+                <li><a href="../cite.html">Cite & reuse</a></li>
+                <li><a class="book-pdf-link" href="visual-demonstrations.pdf">Download PDF</a></li>
+                <li><a href="../license.html">Licenses</a></li>
+                <li><a href="../CHANGELOG.md">Changelog</a></li>
+                <li><a href="../CONTRIBUTING.md">Contribute</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz/issues">Spotted a mistake?</a></li>
+                <li><a href="https://github.com/yiuhong/project-viz">View source on GitHub</a></li>
+                <li>Version <span data-site-field="version">0.1.17</span> · Updated <time datetime="2026-12-15" data-site-field="updatedDisplay" data-site-datetime="updated">15 December 2026</time></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
+</body>
+</html>

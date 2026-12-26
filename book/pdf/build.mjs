@@ -33,6 +33,9 @@ const CHAPTERS = [
     "book/chapter-5.html",
     "book/chapter-6.html",
     "book/chapter-7.html",
+    "book/chapter-8.html",
+    "book/chapter-9.html",
+    "book/chapter-10.html",
 ];
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
@@ -224,7 +227,7 @@ function answersBlocks() {
     if (blocks.some((block) => block.html.includes("key-term"))) {
         throw new Error("Suggested answers italicises a glossary term");
     }
-    const counts = [10, 16, 13, 3, 8, 8, 4];
+    const counts = [10, 16, 13, 3, 2, 2, 3, 1, 8, 4];
     counts.forEach((count, chapterIndex) => {
         const chapter = chapterIndex + 1;
         const file = readFileSync(path.join(ROOT, `book/chapter-${chapter}.html`), "utf8");
@@ -248,7 +251,7 @@ function answersBlocks() {
 }
 
 function expectedCheckAnchors() {
-    const counts = [10, 16, 13, 3, 8, 8, 4];
+    const counts = [10, 16, 13, 3, 2, 2, 3, 1, 8, 4];
     const ids = [];
     counts.forEach((count, chapterIndex) => {
         const chapter = chapterIndex + 1;
@@ -446,7 +449,7 @@ function walkFlow(nodes, ctx, blocks, figures, extras) {
             if (chapter) {
                 ctx.chapterNum = chapter[1];
                 ctx.chapterTitle = title;
-                /* Chapters 1–3 and 5–7 put the h1 in the header, before any
+                /* Chapters 1–3 and 5–10 put the h1 in the header, before any
                    numbered section. Chapter 4's h1 sits inside
                    section#association, which has already taken 4.1.
                    Resetting here would leave that section at 4.0. */
@@ -1319,7 +1322,7 @@ function assertBackMatterPrint(layout, blocks, figures) {
     if (layout.glossTerms !== glossCount) throw new Error(`Printed ${layout.glossTerms} glossary terms, expected ${glossCount}`);
     if (layout.symbolItems !== symbolCount) throw new Error(`Printed ${layout.symbolItems} symbols, expected ${symbolCount}`);
     if (layout.formulaNotes !== formulaCount) throw new Error(`Printed ${layout.formulaNotes} formulas, expected ${formulaCount}`);
-    if (layout.backChapters !== 21) throw new Error(`Printed ${layout.backChapters} back-matter chapter groups, expected 21`);
+    if (layout.backChapters !== 29) throw new Error(`Printed ${layout.backChapters} back-matter chapter groups, expected 29`);
     if (!layout.answers) throw new Error("Suggested answers was not printed");
     const expectPointers = expectedCheckAnchors().map((id) => `#${id}`);
     if (layout.answerItems !== expectPointers.length * 2) {

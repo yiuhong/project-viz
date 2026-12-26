@@ -544,7 +544,7 @@
           ]
         },
         {
-          "title": "Regression",
+          "title": "Simple Linear Regression",
           "demos": [
             {
               "href": "statistics/ols_simple_linear_regression.html",
@@ -555,6 +555,43 @@
                 "Explorer"
               ]
             },
+            {
+              "href": "statistics/galton_regression_to_the_mean.html",
+              "title": "Galton’s Regression to the Mean",
+              "description": "A teaching sample of father and son heights. Sons of extreme fathers land closer to the generation mean, and the spread stays put only when that pull balances a fresh error.",
+              "keywords": "Galton regression to the mean father son height slope correlation teaching sample variance z-score",
+              "tags": [
+                "Explorer"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Multiple Regression",
+          "demos": [
+            {
+              "href": "statistics/multiple_regression_sst_ssm_sse.html",
+              "title": "Multiple Regression",
+              "description": "A 3D partition of the total sum of squares into the part a regression plane explains and the part left as error.",
+              "keywords": "Multiple regression SST SSM SSE sum of squares R-squared regression plane two predictors OLS residuals explained error",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
+              "href": "statistics/multiple_regression_anova_equivalence.html",
+              "title": "Multiple Regression and ANOVA Equivalence",
+              "description": "The same linear model, from two continuous predictors through ANCOVA and a 2×2 ANOVA to dummy-coded one-way ANOVA.",
+              "keywords": "Multiple regression ANOVA equivalence ANCOVA interaction dummy coding one-way two-way moderation simple slopes OLS",
+              "tags": [
+                "Walkthrough"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Regression in Matrix & Summary Form",
+          "demos": [
             {
               "href": "statistics/regression-data-to-matrices.html",
               "title": "Linear Regression in Matrix Form",
@@ -581,43 +618,12 @@
               "tags": [
                 "Explorer"
               ]
-            },
-            {
-              "href": "statistics/galton_regression_to_the_mean.html",
-              "title": "Galton’s Regression to the Mean",
-              "description": "A teaching sample of father and son heights. Sons of extreme fathers land closer to the generation mean, and the spread stays put only when that pull balances a fresh error.",
-              "keywords": "Galton regression to the mean father son height slope correlation teaching sample variance z-score",
-              "tags": [
-                "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/multiple_regression_sst_ssm_sse.html",
-              "title": "Multiple Regression",
-              "description": "A 3D partition of the total sum of squares into the part a regression plane explains and the part left as error.",
-              "keywords": "Multiple regression SST SSM SSE sum of squares R-squared regression plane two predictors OLS residuals explained error",
-              "tags": [
-                "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/logistic-regression.html",
-              "title": "Logistic Regression",
-              "description": "Eight basketball shots from four distances to the hoop. Logistic regression describes the chance of making the shot with odds, log-odds, an S-curve, and an odds ratio for a longer shot.",
-              "keywords": "logistic regression binomial odds log-odds odds ratio S-curve basketball shot distance hoop made missed",
-              "tags": [
-                "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/multiple_regression_anova_equivalence.html",
-              "title": "Multiple Regression and ANOVA Equivalence",
-              "description": "The same linear model, from two continuous predictors through ANCOVA and a 2×2 ANOVA to dummy-coded one-way ANOVA.",
-              "keywords": "Multiple regression ANOVA equivalence ANCOVA interaction dummy coding one-way two-way moderation simple slopes OLS",
-              "tags": [
-                "Walkthrough"
-              ]
-            },
+            }
+          ]
+        },
+        {
+          "title": "Moderation",
+          "demos": [
             {
               "href": "statistics/moderation_vs_mediation.html",
               "title": "Moderation vs Mediation",
@@ -650,6 +656,20 @@
               "title": "Moderation Pitfalls Lab",
               "description": "Three moderation mistakes: a median split of a continuous moderator, the reliability and power cost of a product term, and a quadratic curve that a linear interaction model can mistake for moderation.",
               "keywords": "moderation interaction median split dichotomization statistical power reliability product term curvilinearity spurious moderator quadratic OLS",
+              "tags": [
+                "Explorer"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Binary Outcomes (GLM)",
+          "demos": [
+            {
+              "href": "statistics/logistic-regression.html",
+              "title": "Logistic Regression",
+              "description": "Eight basketball shots from four distances to the hoop. Logistic regression describes the chance of making the shot with odds, log-odds, an S-curve, and an odds ratio for a longer shot.",
+              "keywords": "logistic regression binomial odds log-odds odds ratio S-curve basketball shot distance hoop made missed",
               "tags": [
                 "Explorer"
               ]

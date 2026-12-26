@@ -21,7 +21,7 @@
         psychostatistics: {
             id: "part-psychostatistics",
             title: "Part 2 – Psychostatistics",
-            file: "chapter-7.html"
+            file: "chapter-10.html"
         }
     };
 
@@ -189,22 +189,16 @@
         },
         {
             file: "chapter-5.html",
-            id: "regression",
-            title: "Chapter 5 – Regression",
+            id: "simple-linear-regression",
+            title: "Chapter 5 – Simple Linear Regression",
             part: "statistics",
             sections: [
                 {
-                    id: "fitting-a-line-and-a-plane",
-                    title: "Fitting a line and a plane",
+                    id: "simple-linear-regression",
+                    title: "Simple Linear Regression",
                     items: [
                         ["demo", "demo-ols-simple-linear-regression", "Ordinary Least Squares (OLS)"],
-                        ["demo", "demo-regression-data-to-matrices", "Linear Regression in Matrix Form"],
-                        ["demo", "demo-matrix-partitioning-variation", "Partitioning variation with variance-covariance matrix"],
-                        ["demo", "demo-regression-without-raw-data", "Regression Without Raw Data: Power and Pitfalls"],
-                        ["demo", "demo-galton-regression-to-the-mean", "Galton’s Regression to the Mean"],
-                        ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
-                        ["demo", "demo-logistic-regression", "Logistic Regression"],
-                        ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"]
+                        ["demo", "demo-galton-regression-to-the-mean", "Galton’s Regression to the Mean"]
                     ]
                 }
             ],
@@ -212,8 +206,59 @@
         },
         {
             file: "chapter-6.html",
+            id: "multiple-regression",
+            title: "Chapter 6 – Multiple Regression",
+            part: "statistics",
+            sections: [
+                {
+                    id: "multiple-regression",
+                    title: "Multiple Regression",
+                    items: [
+                        ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
+                        ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"]
+                    ]
+                }
+            ],
+            references: "references"
+        },
+        {
+            file: "chapter-7.html",
+            id: "regression-matrix-summary",
+            title: "Chapter 7 – Regression in Matrix & Summary Form",
+            part: "statistics",
+            sections: [
+                {
+                    id: "regression-matrix-summary",
+                    title: "Regression in Matrix & Summary Form",
+                    items: [
+                        ["demo", "demo-regression-data-to-matrices", "Linear Regression in Matrix Form"],
+                        ["demo", "demo-matrix-partitioning-variation", "Partitioning variation with variance-covariance matrix"],
+                        ["demo", "demo-regression-without-raw-data", "Regression Without Raw Data: Power and Pitfalls"]
+                    ]
+                }
+            ],
+            references: "references"
+        },
+        {
+            file: "chapter-8.html",
+            id: "binary-outcomes",
+            title: "Chapter 8 – Binary Outcomes (GLM)",
+            part: "statistics",
+            sections: [
+                {
+                    id: "binary-outcomes",
+                    title: "Binary Outcomes (GLM)",
+                    items: [
+                        ["demo", "demo-logistic-regression", "Logistic Regression"]
+                    ]
+                }
+            ],
+            references: "references"
+        },
+        {
+            file: "chapter-9.html",
             id: "assumption-tests",
-            title: "Chapter 6 – Assumption tests",
+            title: "Chapter 9 – Assumption tests",
             part: "statistics",
             sections: [
                 {
@@ -242,9 +287,9 @@
             references: "references"
         },
         {
-            file: "chapter-7.html",
+            file: "chapter-10.html",
             id: "cognitive-models",
-            title: "Chapter 7 – Cognitive models",
+            title: "Chapter 10 – Cognitive models",
             part: "psychostatistics",
             sections: [
                 {
@@ -308,24 +353,45 @@
                 },
                 {
                     id: "answers-chapter-5",
-                    title: "Chapter 5 – Regression",
+                    title: "Chapter 5 – Simple Linear Regression",
                     sections: [
-                        ["answers-5-1", "5.1 Fitting a line and a plane"]
+                        ["answers-5-1", "5.1 Simple Linear Regression"]
                     ]
                 },
                 {
                     id: "answers-chapter-6",
-                    title: "Chapter 6 – Assumption tests",
+                    title: "Chapter 6 – Multiple Regression",
                     sections: [
-                        ["answers-6-1", "6.1 Normality and fit"],
-                        ["answers-6-2", "6.2 Conditions for an F"]
+                        ["answers-6-1", "6.1 Multiple Regression"]
                     ]
                 },
                 {
                     id: "answers-chapter-7",
-                    title: "Chapter 7 – Cognitive models",
+                    title: "Chapter 7 – Regression in Matrix & Summary Form",
                     sections: [
-                        ["answers-7-1", "7.1 Signal detection"]
+                        ["answers-7-1", "7.1 Regression in Matrix & Summary Form"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-8",
+                    title: "Chapter 8 – Binary Outcomes (GLM)",
+                    sections: [
+                        ["answers-8-1", "8.1 Binary Outcomes (GLM)"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-9",
+                    title: "Chapter 9 – Assumption tests",
+                    sections: [
+                        ["answers-9-1", "9.1 Normality and fit"],
+                        ["answers-9-2", "9.2 Conditions for an F"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-10",
+                    title: "Chapter 10 – Cognitive models",
+                    sections: [
+                        ["answers-10-1", "10.1 Signal detection"]
                     ]
                 }
             ]
