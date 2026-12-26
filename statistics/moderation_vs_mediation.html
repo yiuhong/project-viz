@@ -682,6 +682,7 @@ function palette(){
     pts: viz("--viz-reference"),
     total: viz("--viz-total"),
     direct: viz("--viz-group-a"),
+    indirect: viz("--viz-median"),
     x: viz("--viz-group-a"),
     y: viz("--viz-group-b"),
     w: viz("--viz-group-c"),
@@ -753,10 +754,10 @@ function drawPlot(){
     if(tw>w-8) legendRows=2;
   } else {
     const dm=medDerived();
-    const tw=["Total effect (slope "+fmt(dm.tot,2)+")","Direct effect, controlling for coping (slope "+fmt(dm.cp,2)+")"].reduce((s,t)=>s+42+ctx.measureText(t).width+22,0);
-    if(tw>w-8) legendRows=2;
+    const tw=["Total effect (slope "+fmt(dm.tot,2)+")","Direct effect, controlling for coping (slope "+fmt(dm.cp,2)+")","Indirect effect, through coping (slope "+fmt(dm.ind,2)+")"].reduce((s,t)=>s+42+ctx.measureText(t).width+22,0);
+    if(tw>w-8) legendRows=3;
   }
-  const legendH = legendRows===2 ? 58 : 34;
+  const legendH = legendRows===3 ? 82 : legendRows===2 ? 58 : 34;
   const m={l:narrow?52:68, r:narrow?14:22, t:legendH+8, b:narrow?58:66};
   const pw=w-m.l-m.r, ph=h-m.t-m.b;
   const X=x=>m.l+pw*x/12;
@@ -814,21 +815,23 @@ function drawPlot(){
     });
     const mx=pts.reduce((s,p)=>s+p.x,0)/pts.length;
     const my=pts.reduce((s,p)=>s+p.y,0)/pts.length;
-    const drawLine=(slope,color,dash,lw)=>{
-      ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.setLineDash(dash);
-      ctx.beginPath();ctx.moveTo(X(0),Y(my+slope*(0-mx)));ctx.lineTo(X(12),Y(my+slope*(12-mx)));ctx.stroke();ctx.setLineDash([]);
+    const drawLine=(slope,color,dash,lw,cap)=>{
+      ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.setLineDash(dash);ctx.lineCap=cap||"butt";
+      ctx.beginPath();ctx.moveTo(X(0),Y(my+slope*(0-mx)));ctx.lineTo(X(12),Y(my+slope*(12-mx)));ctx.stroke();
+      ctx.setLineDash([]);ctx.lineCap="butt";
     };
     drawLine(d.tot,COL.total,[],narrow?5:6);
     drawLine(d.cp,COL.direct,[12,7],narrow?4:5);
-    canvas._cHat=d.tot; canvas._cpHat=d.cp;
+    drawLine(d.ind,COL.indirect,[1.2,9],narrow?3.8:4.4,"round");
+    canvas._cHat=d.tot; canvas._cpHat=d.cp; canvas._indHat=d.ind;
   }
   ctx.restore();
-  if(state.mode==="mod") drawLegendMod(w,fs,COL); else drawLegendMed(w,fs,COL,canvas._cHat,canvas._cpHat);
+  if(state.mode==="mod") drawLegendMod(w,fs,COL); else drawLegendMed(w,fs,COL,canvas._cHat,canvas._cpHat,canvas._indHat);
 }
 
-function legendItem(x,y,color,dash,text,fs,lw){
-  ctx.strokeStyle=color;ctx.lineWidth=lw||4;ctx.setLineDash(dash||[]);
-  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+34,y);ctx.stroke();ctx.setLineDash([]);
+function legendItem(x,y,color,dash,text,fs,lw,cap){
+  ctx.strokeStyle=color;ctx.lineWidth=lw||4;ctx.setLineDash(dash||[]);ctx.lineCap=cap||"butt";
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+34,y);ctx.stroke();ctx.setLineDash([]);ctx.lineCap="butt";
   ctx.fillStyle=plotInk();ctx.font="600 "+fs+"px Arial, Helvetica, sans-serif";
   ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(text,x+42,y);
   return 42+ctx.measureText(text).width+22;
@@ -844,16 +847,31 @@ function drawLegendMod(w,fs,COL){
     let x=8; items.forEach((it,i)=>{ if(i===2){x=8;} const y=i<2?14:38; x+=legendItem(x,y,it[0],it[1],it[2],fs,5);});
   }
 }
-function drawLegendMed(w,fs,COL,cHat,cpHat){
+function drawLegendMed(w,fs,COL,cHat,cpHat,indHat){
   const t1="Total effect (slope "+fmt(cHat,2)+")";
   const t2="Direct effect, controlling for coping (slope "+fmt(cpHat,2)+")";
+  const t3="Indirect effect, through coping (slope "+fmt(indHat,2)+")";
+  const dotted=[1.2,9];
+  let useFs=fs;
+  const rowFits=size=>{
+    ctx.font="600 "+size+"px Arial, Helvetica, sans-serif";
+    return [t1,t2,t3].every(t=>8+42+ctx.measureText(t).width<=w-6);
+  };
+  while(useFs>11 && !rowFits(useFs)) useFs-=1;
   if(legendRows===1){
-    ctx.font="600 "+fs+"px Arial, Helvetica, sans-serif";
-    const total=42+ctx.measureText(t1).width+22+42+ctx.measureText(t2).width+22;
-    if(total<w){let x=(w-total)/2;x+=legendItem(x,18,COL.total,[],t1,fs,6);legendItem(x,18,COL.direct,[12,7],t2,fs,5);return;}
+    ctx.font="600 "+useFs+"px Arial, Helvetica, sans-serif";
+    const total=42+ctx.measureText(t1).width+22+42+ctx.measureText(t2).width+22+42+ctx.measureText(t3).width+22;
+    if(total<w){
+      let x=(w-total)/2;
+      x+=legendItem(x,18,COL.total,[],t1,useFs,6);
+      x+=legendItem(x,18,COL.direct,[12,7],t2,useFs,5);
+      legendItem(x,18,COL.indirect,dotted,t3,useFs,4.4,"round");
+      return;
+    }
   }
-  legendItem(8,14,COL.total,[],t1,fs,6);
-  legendItem(8,38,COL.direct,[12,7],t2,fs,5);
+  legendItem(8,14,COL.total,[],t1,useFs,6);
+  legendItem(8,38,COL.direct,[12,7],t2,useFs,5);
+  legendItem(8,62,COL.indirect,dotted,t3,useFs,4.4,"round");
 }
 
 let needleAngle=60, needleTarget=60;
