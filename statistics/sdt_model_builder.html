@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css">
@@ -122,6 +125,19 @@
         .symbol-key .sym.ink-n, .symbol-key .sym.ink-n .katex { color: var(--viz-median); }
         .symbol-key .sym.ink-s, .symbol-key .sym.ink-s .katex { color: #000000; }
         .symbol-key .katex { font-size: 1.05em; }
+        html.dark .page a { color: var(--viz-ink); }
+        html.dark .block-swatch { border-color: var(--viz-axis); }
+        html.dark .option-note,
+        html.dark .model-note,
+        html.dark .deriv-cue { color: var(--viz-muted); }
+        html.dark .plot,
+        html.dark .plot canvas { background: var(--viz-paper); }
+        html.dark .swatch { border-color: var(--viz-axis); }
+        html.dark .swatch.dot { background: var(--viz-paper); }
+        html.dark .deriv-step { border-top-color: var(--viz-grid); }
+        html.dark .deriv-step.is-current { border-left-color: var(--viz-ink); }
+        html.dark .symbol-key .sym.ink-s,
+        html.dark .symbol-key .sym.ink-s .katex { color: var(--viz-ink); }
         .page .katex-mathml {
             position: absolute !important;
             width: 1px !important;
@@ -156,6 +172,7 @@
         }
     </style>
     <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
     <div class="page">
@@ -369,7 +386,10 @@
     function fmt(x, n) { return Number(x).toFixed(n == null ? 3 : n); }
     function col(name) { return statsViz.color("--viz-" + name); }
     function wash(name, a) { return statsViz.rgba("--viz-" + name, a); }
-    function ink() { return "#000000"; }
+    function darkTheme() { return document.documentElement.classList.contains("dark"); }
+    function ink() { return darkTheme() ? statsViz.ink() : "#000000"; }
+    function paper() { return darkTheme() ? statsViz.paper() : "#ffffff"; }
+    function gridInk() { return darkTheme() ? statsViz.grid() : wash("reference", 0.45); }
     function sigmaS() { return state.evidence === "uvsdt" ? state.sigmaS : 1; }
     function sigmaC() { return state.noiseOn ? state.sigmaC : 0; }
     function lambdaCenter() { return state.c + state.d / 2; }
@@ -957,6 +977,8 @@
         var w = canvas.clientWidth;
         var h = canvas.clientHeight;
         ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = paper();
+        ctx.fillRect(0, 0, w, h);
         drawGauss(ctx, w, h);
     }
 
@@ -1073,6 +1095,8 @@
         var h = canvas.clientHeight;
         if (w < 10 || h < 10) return;
         ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = paper();
+        ctx.fillRect(0, 0, w, h);
         if (state.scale === "zroc") drawZroc(ctx, w, h);
         else drawProbRoc(ctx, w, h);
         $("roc-title").textContent = state.scale === "zroc" ? "Predicted zROC" : "Predicted ROC";
@@ -1080,7 +1104,7 @@
 
     function drawProbRoc(ctx, w, h) {
         var box = rocBox(w, h);
-        ctx.strokeStyle = wash("reference", 0.45);
+        ctx.strokeStyle = gridInk();
         ctx.lineWidth = 1;
         var i;
         for (i = 0; i <= 4; i++) {
@@ -1143,7 +1167,7 @@
 
         if (state.section === "test") {
             DATASETS[state.dataset].points.forEach(function (p) {
-                ctx.fillStyle = "#ffffff";
+                ctx.fillStyle = paper();
                 ctx.beginPath();
                 ctx.arc(box.ox + p.F * box.size, box.oy + (1 - p.H) * box.size, 5, 0, Math.PI * 2);
                 ctx.fill();
@@ -1166,7 +1190,7 @@
         var z1 = 3;
         function xPx(z) { return box.ox + ((z - z0) / (z1 - z0)) * box.size; }
         function yPx(z) { return box.oy + (1 - (z - z0) / (z1 - z0)) * box.size; }
-        ctx.strokeStyle = wash("reference", 0.45);
+        ctx.strokeStyle = gridInk();
         ctx.lineWidth = 1;
         var t;
         for (t = -2; t <= 2; t++) {
@@ -1230,7 +1254,7 @@
         if (state.section === "test") {
             DATASETS[state.dataset].points.forEach(function (p) {
                 var z = toZ(p);
-                ctx.fillStyle = "#ffffff";
+                ctx.fillStyle = paper();
                 ctx.beginPath();
                 ctx.arc(xPx(clamp(z.zF, z0, z1)), yPx(clamp(z.zH, z0, z1)), 5, 0, Math.PI * 2);
                 ctx.fill();
@@ -1544,6 +1568,11 @@
     });
 
     window.addEventListener("resize", function () { drawMech(); drawRoc(); });
+    window.addEventListener("vizthemechange", function () {
+        renderFormulas();
+        drawMech();
+        drawRoc();
+    });
     if (window.ResizeObserver) {
         var observer = new ResizeObserver(function () { drawMech(); drawRoc(); });
         observer.observe($("mech-canvas"));
@@ -1585,5 +1614,6 @@
     sync(true);
 })();
     </script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>
