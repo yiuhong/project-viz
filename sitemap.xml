@@ -31,6 +31,15 @@
     <loc>https://yiuhong.github.io/project-viz/book/chapter-7.html</loc>
   </url>
   <url>
+    <loc>https://yiuhong.github.io/project-viz/book/chapter-8.html</loc>
+  </url>
+  <url>
+    <loc>https://yiuhong.github.io/project-viz/book/chapter-9.html</loc>
+  </url>
+  <url>
+    <loc>https://yiuhong.github.io/project-viz/book/chapter-10.html</loc>
+  </url>
+  <url>
     <loc>https://yiuhong.github.io/project-viz/book/suggested-answers.html</loc>
   </url>
   <url>
@@ -202,6 +211,15 @@
     <loc>https://yiuhong.github.io/project-viz/statistics/ols_simple_linear_regression.html</loc>
   </url>
   <url>
+    <loc>https://yiuhong.github.io/project-viz/statistics/galton_regression_to_the_mean.html</loc>
+  </url>
+  <url>
+    <loc>https://yiuhong.github.io/project-viz/statistics/multiple_regression_sst_ssm_sse.html</loc>
+  </url>
+  <url>
+    <loc>https://yiuhong.github.io/project-viz/statistics/multiple_regression_anova_equivalence.html</loc>
+  </url>
+  <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/regression-data-to-matrices.html</loc>
   </url>
   <url>
@@ -209,18 +227,6 @@
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/regression-without-raw-data.html</loc>
-  </url>
-  <url>
-    <loc>https://yiuhong.github.io/project-viz/statistics/galton_regression_to_the_mean.html</loc>
-  </url>
-  <url>
-    <loc>https://yiuhong.github.io/project-viz/statistics/multiple_regression_sst_ssm_sse.html</loc>
-  </url>
-  <url>
-    <loc>https://yiuhong.github.io/project-viz/statistics/logistic-regression.html</loc>
-  </url>
-  <url>
-    <loc>https://yiuhong.github.io/project-viz/statistics/multiple_regression_anova_equivalence.html</loc>
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/moderation_vs_mediation.html</loc>
@@ -233,6 +239,9 @@
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/moderation_pitfalls_lab.html</loc>
+  </url>
+  <url>
+    <loc>https://yiuhong.github.io/project-viz/statistics/logistic-regression.html</loc>
   </url>
   <url>
     <loc>https://yiuhong.github.io/project-viz/statistics/center_and_spread_review.html</loc>

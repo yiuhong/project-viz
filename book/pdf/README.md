@@ -16,7 +16,7 @@ node book/pdf/build.mjs
 
 That writes `book/visual-demonstrations.pdf`. The script loads KaTeX 0.19.1 through [`assets/vendor-loader.js`](../../assets/vendor-loader.js) and waits until the formulas are typeset and the KaTeX fonts are ready before it measures or prints. The script:
 
-1. Reads `book/index.html`, `book/chapter-1.html` through `book/chapter-7.html`, and `book/suggested-answers.html`. A `p.book-part` in that HTML is a part heading. It is listed in the contents and opens a part page. A chapter with no demonstrations is left out of the list of demonstrations.
+1. Reads `book/index.html`, `book/chapter-1.html` through `book/chapter-10.html`, and `book/suggested-answers.html`. A `p.book-part` in that HTML is a part heading. It is listed in the contents and opens a part page. A chapter with no demonstrations is left out of the list of demonstrations.
 2. Uses the stills already in `book/stills/`. Each demonstration is one figure. A second view is panels (a) and (b) of that figure, read from the chapter HTML.
 3. Prints the cover from `book/pdf/sources/cover.html`. The density hills are inline SVG in that file.
 4. Prints the front matter in `book/pdf/sources/front-matter.html`, inserts a list of figures with the body page numbers, and sets the preface, acknowledgements, and about-the-author folios to match.

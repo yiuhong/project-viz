@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The catalog splits Regression into Simple Linear Regression, Multiple Regression, Regression in Matrix & Summary Form, Moderation, and Logistic Regression. Simple Linear Regression lists Ordinary Least Squares (OLS) and Galton’s Regression to the Mean. Multiple Regression lists Multiple Regression and Multiple Regression and ANOVA Equivalence. Regression in Matrix & Summary Form lists Linear Regression in Matrix Form, Partitioning variation with variance-covariance matrix, and Regression Without Raw Data: Power and Pitfalls. Moderation lists Moderation vs Mediation, Moderation and Mean-Centering, Moderation: Simple Slopes and Johnson-Neyman, and Moderation Pitfalls Lab. Logistic Regression lists Logistic Regression. Probit Regression stays under Statistical power. Book view and the draft PDF match those groups for the demonstrations already in the book: Chapter 5 is Simple Linear Regression, Chapter 6 is Multiple Regression, Chapter 7 is Regression in Matrix & Summary Form, and Chapter 8 is Logistic Regression. Assumption tests is Chapter 9, and Cognitive models is Chapter 10. Probit Regression stays in Chapter 10 with signal detection. The four moderation demonstrations stay in the catalog and are not yet Book view chapters. The citation version is unchanged.
+
 ### Fixed
+
+- Book view’s contents menu wraps a long chapter title onto further lines, so a title such as Regression in Matrix & Summary Form is no longer clipped at the right edge of the column. The current-row marker still stays selected on hover and focus. The citation version is unchanged.
 
 - Moderation vs Mediation (`statistics/moderation_vs_mediation.html`) keeps the therapy-to-anxiety arrow pointing from X to Y when the simple slope is positive. A rising slope still colours the arrow as anxiety rising, and a near-zero slope is still a flat bar. The citation version is unchanged.
 
