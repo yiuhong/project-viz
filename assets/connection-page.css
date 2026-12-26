@@ -49,6 +49,20 @@
     border-radius: var(--demo-radius, 4px);
 }
 
+html.dark .connection-formulae {
+    background: var(--theme-card, #22262c);
+    border-color: var(--theme-border, #c5cdd8);
+    color: var(--theme-ink, #eceef1);
+}
+
+html.dark .connection-gloss-line {
+    color: var(--theme-ink, #eceef1);
+}
+
+html.dark .connection-symbols-line {
+    color: var(--theme-muted, #b7bec8);
+}
+
 .connection-formulae li {
     margin: 0;
     padding: 0.38rem 0;

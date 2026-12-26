@@ -339,3 +339,47 @@ html.dark.viz-plate #stat-cor {
     background: var(--theme-card, #22262c) !important;
     border-color: var(--theme-border, #c5cdd8) !important;
 }
+
+/* Book view Key points sit in .connection-formulae. The light sheet
+   keeps a white card and black KaTeX. Dark mode uses the charcoal
+   card, ink for the equation and gloss, and muted symbol lines. */
+html.dark .connection-formulae,
+html.dark .book-page .book-doc .connection-formulae,
+html.dark .book-draft-banner {
+    background: var(--theme-card, #22262c) !important;
+    border-color: var(--theme-border, #c5cdd8) !important;
+    color: var(--theme-ink, #eceef1) !important;
+}
+
+html.dark .connection-formula-line,
+html.dark .connection-gloss-line,
+html.dark .book-page .book-doc .connection-formula-line,
+html.dark .book-page .katex,
+html.dark .book-page .katex-display {
+    color: var(--theme-ink, #eceef1) !important;
+}
+
+html.dark .connection-symbols-line,
+html.dark .book-page .book-doc .connection-symbols-line {
+    color: var(--theme-muted, #b7bec8) !important;
+}
+
+html.dark .book-doc p.answer-item,
+html.dark .book-doc ol.book-check,
+html.dark .book-doc p.book-check-title,
+html.dark .book-doc p.book-check-pointer {
+    color: var(--theme-ink, #eceef1);
+}
+
+html.dark .book-page a:hover,
+html.dark .book-page a.book-selftest:hover,
+html.dark .book-page a.book-selftest:focus,
+html.dark .book-page a.book-selftest:focus-visible {
+    color: var(--theme-ink, #eceef1);
+}
+
+html.dark .book-page a.book-selftest {
+    background: var(--theme-card, #22262c);
+    border-color: var(--theme-border, #c5cdd8);
+    color: var(--theme-ink, #eceef1);
+}
