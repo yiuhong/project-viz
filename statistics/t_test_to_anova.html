@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -70,9 +73,14 @@
             z-index: 100;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .slider { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .slider::-webkit-slider-thumb { border-color: #4a5160 !important; }
+</style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page antialiased min-h-screen pb-20">
 
@@ -652,6 +660,23 @@
     </script>
 <script src="../assets/site-meta.js"></script>
 <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js">
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+</script>
 </body>
 </html>
 ```

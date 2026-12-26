@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css">
@@ -114,8 +117,15 @@
         @media (prefers-reduced-motion: reduce) {
             .shot-group, .plot-card svg * { transition: none; }
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .key { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .key-open { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .plot-card svg { background: #22262c !important; background-color: #22262c !important; }
+</style>
     <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
     <div class="page">
@@ -323,14 +333,14 @@
                     "M8 31 C18 26 30 26 40 31"
                 ].forEach(function (d) {
                     g.appendChild(svgEl("path", {
-                        d: d, fill: "none", stroke: "#000000",
+                        d: d, fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"),
                         "stroke-width": "1.6", "stroke-linecap": "round"
                     }));
                 });
                 svg.appendChild(g);
                 svg.appendChild(svgEl("circle", {
                     cx: "24", cy: "24", r: "16",
-                    fill: "none", stroke: "#000000", "stroke-width": "1.75"
+                    fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.75"
                 }));
                 if (!made) {
                     svg.appendChild(svgEl("path", {
@@ -362,11 +372,11 @@
                 hoop.setAttribute("aria-hidden", "true");
                 hoop.appendChild(svgEl("rect", {
                     x: "16", y: "1", width: "36", height: "22",
-                    fill: "#ffffff", stroke: "#000000", "stroke-width": "1.75"
+                    fill: "#ffffff", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.75"
                 }));
                 hoop.appendChild(svgEl("rect", {
                     x: "26", y: "5", width: "16", height: "12",
-                    fill: "none", stroke: "#000000", "stroke-width": "1.25"
+                    fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.25"
                 }));
                 [
                     "M18 28 C22 38 26 46 29 52",
@@ -378,13 +388,13 @@
                     "M23 44 Q34 47 45 44"
                 ].forEach(function (d) {
                     hoop.appendChild(svgEl("path", {
-                        d: d, fill: "none", stroke: "#000000",
+                        d: d, fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"),
                         "stroke-width": "1.25", "stroke-linecap": "round"
                     }));
                 });
                 hoop.appendChild(svgEl("ellipse", {
                     cx: "34", cy: "26", rx: "17", ry: "6.5",
-                    fill: "#ffffff", stroke: "#000000", "stroke-width": "2.25"
+                    fill: "#ffffff", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "2.25"
                 }));
                 var pair = document.createElement("div");
                 pair.className = "pair";
@@ -431,7 +441,7 @@
             function addText(parent, x, y, text, anchor) {
                 var node = svgEl("text", {
                     x: x, y: y, "text-anchor": anchor || "middle",
-                    "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
+                    "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
                 });
                 node.textContent = text;
                 parent.appendChild(node);
@@ -543,14 +553,14 @@
                 plot.appendChild(defs);
                 var base = yBase();
                 plot.appendChild(svgEl("path", {
-                    fill: "none", stroke: "#000000", "stroke-width": "1.5",
+                    fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.5",
                     d: "M" + BOX.l + " " + base + "H" + (BOX.w - BOX.r) + "M" + BOX.l + " " + BOX.t + "V" + base
                 }));
                 [1, 2.5, 4, 5.5].forEach(function (m) {
                     var x = xPix(m);
                     plot.appendChild(svgEl("line", {
                         x1: x, x2: x, y1: base, y2: base + 6,
-                        stroke: "#000000", "stroke-width": "1.25"
+                        stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.25"
                     }));
                     addText(plot, x, base + 20, m % 1 ? m.toFixed(1) : String(m), "middle");
                 });
@@ -562,7 +572,7 @@
                         var y = yOf(view, tick.value);
                         g.appendChild(svgEl("line", {
                             x1: BOX.l, x2: BOX.l - 6, y1: y, y2: y,
-                            stroke: "#000000", "stroke-width": "1.25"
+                            stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.25"
                         }));
                         addText(g, BOX.l - 8, y + 4, tick.label, "end");
                         if (tick.guide) {
@@ -590,8 +600,8 @@
                 layer.rows = DROPS.map(function () {
                     return {
                         ring: svgEl("circle", { r: "11", fill: "none", stroke: ink.ring, "stroke-width": "2.5" }),
-                        obs: svgEl("circle", { r: "5.5", fill: "#ffffff", stroke: "#000000", "stroke-width": "1.5" }),
-                        fit: svgEl("circle", { r: "5", stroke: "#000000", "stroke-width": "1.5" })
+                        obs: svgEl("circle", { r: "5.5", fill: "#ffffff", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.5" }),
+                        fit: svgEl("circle", { r: "5", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.5" })
                     };
                 });
                 layer.rows.forEach(function (marks) {
@@ -604,13 +614,13 @@
                 var bx2 = xPix(3.9);
                 var by = yLog(2.2);
                 layer.bracket.appendChild(svgEl("line", {
-                    x1: bx1, x2: bx2, y1: by, y2: by, stroke: "#000000", "stroke-width": "1.75"
+                    x1: bx1, x2: bx2, y1: by, y2: by, stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.75"
                 }));
                 layer.bracket.appendChild(svgEl("line", {
-                    x1: bx1, x2: bx1, y1: by - 5, y2: by + 5, stroke: "#000000", "stroke-width": "1.75"
+                    x1: bx1, x2: bx1, y1: by - 5, y2: by + 5, stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.75"
                 }));
                 layer.bracket.appendChild(svgEl("line", {
-                    x1: bx2, x2: bx2, y1: by - 5, y2: by + 5, stroke: "#000000", "stroke-width": "1.75"
+                    x1: bx2, x2: bx2, y1: by - 5, y2: by + 5, stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.75"
                 }));
                 addText(layer.bracket, (bx1 + bx2) / 2, by - 8, "1 m", "middle");
                 plot.appendChild(layer.bracket);
@@ -878,7 +888,24 @@
             };
             buildPlot();
             setStep(0);
-        })();
+        
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
     </script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

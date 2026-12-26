@@ -1,0 +1,285 @@
+/*
+ * Dark-mode remaps for demonstration utilities and leftover light
+ * surfaces. Loaded last in <head> so a Tailwind utility or a page
+ * rule cannot keep a white card on charcoal paper.
+ *
+ * Light mode is untouched. html.dark is the resolved dark theme.
+ */
+
+html.dark .bg-white,
+html.dark .bg-gray-50,
+html.dark .bg-slate-50,
+html.dark .bg-neutral-100,
+html.dark .bg-gray-100,
+html.dark .bg-slate-100 {
+    background-color: var(--theme-card, #22262c) !important;
+}
+
+html.dark .bg-gray-200,
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/70,
+html.dark .bg-neutral-200,
+html.dark .bg-slate-300 {
+    background-color: var(--theme-subtle, #262a30) !important;
+}
+
+html.dark .text-black,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-neutral-800,
+html.dark .text-indigo-950,
+html.dark .text-indigo-900 {
+    color: var(--theme-ink, #eceef1) !important;
+}
+
+html.dark .text-gray-700,
+html.dark .text-gray-600,
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-neutral-700,
+html.dark .text-neutral-600,
+html.dark .text-gray-500,
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-gray-400,
+html.dark .text-neutral-500 {
+    color: var(--theme-muted, #b7bec8) !important;
+}
+
+html.dark .border-black,
+html.dark .border-gray-300,
+html.dark .border-gray-200,
+html.dark .border-slate-300,
+html.dark .border-slate-200,
+html.dark .border-neutral-300,
+html.dark .border-slate-100 {
+    border-color: var(--theme-border, #c5cdd8) !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-sky-100,
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-100 {
+    background-color: color-mix(in srgb, var(--viz-group-a, #56b4e9) 18%, #22262c) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100,
+html.dark .bg-teal-50 {
+    background-color: color-mix(in srgb, var(--viz-group-b, #3dcea8) 18%, #22262c) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-100 {
+    background-color: color-mix(in srgb, var(--viz-group-c, #e6b325) 18%, #22262c) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-100,
+html.dark .bg-red-50,
+html.dark .bg-purple-50,
+html.dark .bg-purple-100 {
+    background-color: color-mix(in srgb, var(--viz-residual, #f0a0b0) 16%, #22262c) !important;
+}
+
+html.dark .text-blue-600,
+html.dark .text-blue-700,
+html.dark .text-blue-800,
+html.dark .text-sky-700,
+html.dark .text-sky-800,
+html.dark .text-indigo-600,
+html.dark .text-indigo-700,
+html.dark .text-indigo-800 {
+    color: var(--viz-group-a, #56b4e9) !important;
+}
+
+html.dark .text-emerald-600,
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+    color: var(--viz-significant, #3dcea8) !important;
+}
+
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800 {
+    color: var(--viz-group-c, #e6b325) !important;
+}
+
+html.dark .text-rose-600,
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-red-600,
+html.dark .text-red-800 {
+    color: var(--viz-mean, #f07178) !important;
+}
+
+html.dark .text-purple-600,
+html.dark .text-purple-700,
+html.dark .text-purple-800 {
+    color: var(--viz-se, #d4b0ff) !important;
+}
+
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-gray-100:hover {
+    background-color: var(--theme-subtle, #262a30) !important;
+}
+
+html.dark .katex,
+html.dark .katex-display {
+    color: inherit;
+}
+
+html.dark body.demo-page,
+html.dark body.demo-page .page,
+html.dark body.connection-page {
+    color: var(--demo-text, #eceef1);
+}
+
+html.dark body.demo-page table,
+html.dark body.demo-page th,
+html.dark body.demo-page td {
+    color: inherit;
+    border-color: var(--demo-border, #c5cdd8);
+}
+
+html.dark body.demo-page input[type="text"],
+html.dark body.demo-page input[type="number"],
+html.dark body.demo-page input[type="search"],
+html.dark body.demo-page select,
+html.dark body.demo-page textarea {
+    background: var(--demo-card, #22262c);
+    color: var(--demo-text, #eceef1);
+    border-color: var(--demo-border, #c5cdd8);
+}
+
+html.dark .choice,
+html.dark .review-card,
+html.dark .completion-card {
+    background: var(--theme-card, #22262c);
+    color: var(--theme-ink, #eceef1);
+    border-color: var(--theme-border, #c5cdd8);
+}
+
+html.dark .choice input {
+    background: var(--theme-card, #22262c);
+}
+
+html.dark .choice.is-selected {
+    background: var(--theme-selected-fill, #eceef1);
+    color: var(--theme-selected-ink, #1c1e22);
+}
+
+html.dark .choice.is-selected input {
+    border-color: #1c1e22;
+    background: #eceef1;
+    box-shadow: inset 0 0 0 0.28rem #1c1e22;
+}
+
+html.dark .choice:focus-within {
+    outline-color: var(--theme-focus, #eceef1);
+}
+
+/* These sheets load after theme.css, so the last dark chrome rules live here. */
+html.dark #searchInput,
+html.dark input#searchInput[type="search"] {
+    background: var(--theme-card, #22262c) !important;
+    border-color: var(--theme-border, #c5cdd8) !important;
+    color: var(--theme-ink, #eceef1) !important;
+}
+
+html.dark button.catalog-menu-toggle,
+html.dark .catalog-menu-label,
+html.dark .catalog-menu-arrow {
+    color: var(--theme-ink, #eceef1) !important;
+    background: var(--theme-paper, #1c1e22) !important;
+    border-color: var(--theme-border, #c5cdd8) !important;
+}
+
+html.dark svg text[fill="#000"],
+html.dark svg text[fill="#000000"],
+html.dark svg text[fill="#111"],
+html.dark svg text[fill="#111111"],
+html.dark svg text[fill="#0f172a"],
+html.dark svg text[fill="#1e293b"] {
+    fill: #eceef1 !important;
+}
+
+html.dark svg text[fill="#64748b"],
+html.dark svg text[fill="#475569"],
+html.dark svg text[fill="#334155"],
+html.dark svg text[fill="#94a3b8"] {
+    fill: #b7bec8 !important;
+}
+
+html.dark svg line[stroke="#000"],
+html.dark svg line[stroke="#000000"],
+html.dark svg path[stroke="#000"],
+html.dark svg path[stroke="#000000"],
+html.dark svg .tick line,
+html.dark svg .domain {
+    stroke: #c5cdd8 !important;
+}
+
+html.dark .toggle-label {
+    background-color: #4a5160 !important;
+}
+
+html.dark .toggle-checkbox:checked + .toggle-label {
+    background-color: #eceef1 !important;
+}
+
+html.dark .toggle-circle {
+    background-color: #eceef1 !important;
+}
+
+html.dark .toggle-checkbox:checked ~ .toggle-circle {
+    background-color: #1c1e22 !important;
+}
+
+html.dark #searchInput::placeholder {
+    color: #b7bec8 !important;
+    opacity: 1 !important;
+}
+
+html.dark #searchInput::-webkit-input-placeholder {
+    color: #b7bec8 !important;
+    opacity: 1 !important;
+}
+
+html.dark #footer,
+html.dark #footer a,
+html.dark #footer .menu,
+html.dark #footer .menu a {
+    color: var(--theme-ink, #eceef1) !important;
+}
+
+html.dark #footer a {
+    border-bottom-color: rgba(236, 238, 241, 0.4);
+}
+
+html.dark body.demo-page .demo-card,
+html.dark body.demo-page .demo-panel {
+    background: var(--demo-card, #22262c) !important;
+    color: var(--demo-text, #eceef1) !important;
+    border-color: var(--demo-border, #c5cdd8) !important;
+}
+
+html.dark body.demo-page h2,
+html.dark body.demo-page h3,
+html.dark body.demo-page h4,
+html.dark body.demo-page label,
+html.dark body.demo-page .howto {
+    color: var(--demo-text, #eceef1);
+}
+
+html.dark .demo-header,
+html.dark .demo-header a,
+html.dark .demo-header a:hover {
+    color: #1c1e22 !important;
+}
+
+html.dark .demo-header {
+    background: #eceef1 !important;
+}

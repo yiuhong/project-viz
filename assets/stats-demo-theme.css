@@ -510,6 +510,141 @@ body.demo-page svg[id] {
     }
 }
 
+html.dark {
+    --demo-bg: #1c1e22;
+    --demo-card: #22262c;
+    --demo-text: #eceef1;
+    --demo-border: #c5cdd8;
+    --demo-panel: #262a30;
+}
+
+html.dark .demo-header {
+    background: #eceef1 !important;
+    color: #1c1e22 !important;
+    border-color: #eceef1 !important;
+}
+
+html.dark .demo-card > .demo-header {
+    border-bottom-color: #c5cdd8 !important;
+}
+
+html.dark .demo-header h1,
+html.dark .demo-header h2,
+html.dark .demo-header p,
+html.dark .demo-header strong,
+html.dark .demo-header a,
+html.dark .demo-header a:hover,
+html.dark .demo-header .katex,
+html.dark .demo-page .demo-header :is(h1, h2, h3, p, span, strong) {
+    color: #1c1e22 !important;
+}
+
+html.dark .demo-back,
+html.dark .demo-btn,
+html.dark .demo-chip {
+    border-color: #c5cdd8 !important;
+    background: #22262c !important;
+    color: #eceef1 !important;
+}
+
+html.dark .demo-back:hover,
+html.dark .demo-btn:hover,
+html.dark .demo-chip:hover {
+    background: #eceef1 !important;
+    color: #1c1e22 !important;
+}
+
+html.dark .demo-btn-primary,
+html.dark .demo-chip.is-active,
+html.dark .demo-btn.is-active {
+    background: #eceef1 !important;
+    border-color: #eceef1 !important;
+    color: #1c1e22 !important;
+}
+
+html.dark .demo-btn-primary:hover {
+    background: #22262c !important;
+    color: #eceef1 !important;
+}
+
+html.dark .demo-chip.is-active:hover,
+html.dark .demo-chip.is-active:focus,
+html.dark .demo-chip.is-active:focus-visible,
+html.dark .demo-btn.is-active:hover,
+html.dark .demo-btn.is-active:focus,
+html.dark .demo-btn.is-active:focus-visible {
+    background: #eceef1 !important;
+    color: #1c1e22 !important;
+}
+
+html.dark .demo-btn:focus-visible,
+html.dark .demo-chip:focus-visible,
+html.dark .demo-back:focus-visible,
+html.dark .demo-tab:focus-visible,
+html.dark .demo-select:focus {
+    outline-color: #eceef1;
+}
+
+html.dark .demo-tablist {
+    border-bottom-color: #c5cdd8;
+    background: #262a30;
+}
+
+html.dark .demo-tab {
+    border-bottom-color: #c5cdd8;
+    color: #eceef1;
+}
+
+html.dark .demo-tab:not(:last-child)::after {
+    background: #c5cdd8;
+}
+
+html.dark .demo-tab:hover,
+html.dark .demo-tab[aria-selected="true"],
+html.dark .demo-tab[aria-selected="true"]:hover,
+html.dark .demo-tab[aria-selected="true"]:focus,
+html.dark .demo-tab[aria-selected="true"]:focus-visible {
+    background: #eceef1;
+    color: #1c1e22;
+    border-bottom-color: #c5cdd8;
+}
+
+html.dark .demo-page input[type="range"] {
+    accent-color: #eceef1 !important;
+}
+
+html.dark .demo-value {
+    color: #eceef1 !important;
+    background: #22262c !important;
+    border-color: #c5cdd8;
+}
+
+html.dark body.demo-page:not(.connection-page) {
+    background-color: #1c1e22 !important;
+    background-image:
+        linear-gradient(to right, rgba(126, 168, 214, 0.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(126, 168, 214, 0.10) 1px, transparent 1px) !important;
+    box-shadow: inset 1px 0 0 rgba(214, 128, 128, 0.62);
+}
+
+html.dark body.demo-page canvas,
+html.dark body.demo-page svg[id] {
+    background-color: #22262c;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+    html.dark body.demo-page input[type="range"]::-webkit-slider-runnable-track,
+    html.dark body.demo-page input[type="range"]::-moz-range-track {
+        background: #4a5160;
+    }
+
+    html.dark ::-webkit-slider-thumb,
+    html.dark ::-moz-range-thumb {
+        background-color: #eceef1;
+        border-color: #1c1e22;
+    }
+}
+
 @media (forced-colors: active) {
     body.demo-page:not(.connection-page) {
         background-color: Canvas !important;

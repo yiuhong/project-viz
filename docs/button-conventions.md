@@ -6,7 +6,7 @@ This file is the record of how a statistics demonstration paints a control. The 
 
 ## Current mode
 
-A control that shows the current mode, page, section, preset, or on/off state stays black, with white text, while the pointer or the keyboard focus is on it.
+A control that shows the current mode, page, section, preset, or on/off state stays filled with the selected ink, with contrasting text, while the pointer or the keyboard focus is on it. In light mode that fill is black with white text. In dark mode it is light with charcoal text. It does not invert on hover or focus.
 
 In a chip group, that control is `.demo-chip.is-active`.
 
@@ -68,7 +68,9 @@ Show a panel only on the view that needs it. A live readout follows the current 
 
 ## Teach and Learn
 
-The selected Teach or Learn name stays black, with white text, on hover. The rule is in [`assets/teach.css`](../assets/teach.css), inside `@media (hover: hover) and (pointer: fine)`. Do not invent a second Teach / Learn theme. Leave [`assets/teach.css`](../assets/teach.css) and [`assets/teach.js`](../assets/teach.js) as they are.
+The selected Teach or Learn name stays filled, with contrasting text, on hover. The rule is in [`assets/teach.css`](../assets/teach.css), inside `@media (hover: hover) and (pointer: fine)`. Dark-mode fills for that pair live in [`assets/theme.css`](../assets/theme.css). Do not invent a second Teach / Learn theme. Leave [`assets/teach.js`](../assets/teach.js) as it is.
+
+The Auto / Light / Dark switcher uses the same selected-fill rule. The current choice stays filled on hover and focus.
 
 ## Site chrome
 

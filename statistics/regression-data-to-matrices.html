@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
 <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
 <script src="../assets/teach.js"></script>
 <link rel="stylesheet" href="../assets/teach.css">
@@ -702,7 +705,20 @@
       animation-duration: 0.01ms !important;
     }
   }
+
+        /* viz-dark-page-overrides */
+        html.dark .plot-card svg.plot { background: #22262c !important; background-color: #22262c !important; }
+        html.dark table.data th { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .brk { border-color: #4a5160 !important; }
+        html.dark .mcell.mix { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .mlabel .dim { color: #eceef1 !important; }
+        html.dark .mul-band { border-color: #4a5160 !important; }
+        html.dark .mcell.mul-pair, html.dark .mcell.mul-focus { border-color: #4a5160 !important; }
+        html.dark .proof-box { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .fly { background: #22262c !important; background-color: #22262c !important; }
+        html.dark tr.row-active td { background: #22262c !important; background-color: #22262c !important; }
 </style>
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
 <div class="page">
@@ -2199,9 +2215,26 @@
     setMode,
     selectTab
   };
+
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
 })();
 </script>
 <script src="../assets/site-meta.js"></script>
 <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

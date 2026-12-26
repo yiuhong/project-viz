@@ -51,9 +51,17 @@
                 parseInt(h.slice(4, 6), 16)
             ];
         }
-        var rgb = value.match(/^rgba?\((\d+),(\d+),(\d+)/i);
+        var rgb = value.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
         if (rgb) {
             return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+        }
+        var srgb = value.match(/^color\(\s*srgb\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)/i);
+        if (srgb) {
+            return [
+                Math.round(Number(srgb[1]) * 255),
+                Math.round(Number(srgb[2]) * 255),
+                Math.round(Number(srgb[3]) * 255)
+            ];
         }
         throw new Error('statsViz.rgba: cannot parse ' + value);
     }
@@ -95,5 +103,21 @@
         return color('--viz-subject-' + n);
     }
 
-    global.statsViz = { color: color, rgba: rgba, series: series, subject: subject };
+    function paper() { return color('--viz-paper'); }
+    function ink() { return color('--viz-ink'); }
+    function grid() { return color('--viz-grid'); }
+    function axis() { return color('--viz-axis'); }
+    function muted() { return color('--viz-muted'); }
+
+    global.statsViz = {
+        color: color,
+        rgba: rgba,
+        series: series,
+        subject: subject,
+        paper: paper,
+        ink: ink,
+        grid: grid,
+        axis: axis,
+        muted: muted
+    };
 })(window);

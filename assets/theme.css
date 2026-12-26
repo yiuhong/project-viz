@@ -1,0 +1,612 @@
+/*
+ * Site-wide colour theme tokens and the Auto / Light / Dark switcher.
+ *
+ * Light values match the shipped monochrome editorial chrome: white
+ * paper, black ink, black borders. Dark values are charcoal surfaces
+ * with a clear hierarchy, muted light text, and visible rules. They
+ * are not pure black or pure white glare.
+ *
+ * html.dark is the resolved dark theme. data-theme-choice is Auto,
+ * Light, or Dark. color-scheme is set here and again by theme.js so
+ * native controls follow the resolved theme and the browser does not
+ * invert the page on its own.
+ */
+
+:root {
+    color-scheme: light dark;
+    --theme-paper: #ffffff;
+    --theme-ink: #000000;
+    --theme-muted: #555555;
+    --theme-subtle: #f6f6f6;
+    --theme-card: #ffffff;
+    --theme-border: #000000;
+    --theme-border-soft: #dedede;
+    --theme-code: #f5f5f5;
+    --theme-link-hover: #555555;
+    --theme-focus: #000000;
+    --theme-selected-fill: #000000;
+    --theme-selected-ink: #ffffff;
+    --theme-chip-fill: #ffffff;
+    --theme-chip-ink: #000000;
+    --theme-header-fill: #000000;
+    --theme-header-ink: #ffffff;
+    --theme-still: #ffffff;
+    --theme-plot: #ffffff;
+    --theme-grid: #e2e8f0;
+    --theme-axis: #334155;
+    --theme-placeholder: rgba(0, 0, 0, 0.45);
+}
+
+html.light {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+    --theme-paper: #1c1e22;
+    --theme-ink: #eceef1;
+    --theme-muted: #b7bec8;
+    --theme-subtle: #262a30;
+    --theme-card: #22262c;
+    --theme-border: #c5cdd8;
+    --theme-border-soft: #4a5160;
+    --theme-code: #2a2f36;
+    --theme-link-hover: #d5dbe3;
+    --theme-focus: #eceef1;
+    --theme-selected-fill: #eceef1;
+    --theme-selected-ink: #1c1e22;
+    --theme-chip-fill: #22262c;
+    --theme-chip-ink: #eceef1;
+    --theme-header-fill: #eceef1;
+    --theme-header-ink: #1c1e22;
+    --theme-still: #f4f5f7;
+    --theme-plot: #22262c;
+    --theme-grid: #4a5160;
+    --theme-axis: #c5cdd8;
+    --theme-placeholder: rgba(236, 238, 241, 0.55);
+}
+
+.viz-theme-switch {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 0.12rem;
+    margin: 0 0 0 auto;
+    padding: 0.12rem;
+    border: 1px solid var(--theme-border);
+    border-radius: 3em;
+    background: var(--theme-chip-fill);
+    color: var(--theme-chip-ink);
+    box-shadow: none;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.78rem;
+    font-weight: bold;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    vertical-align: middle;
+}
+
+.viz-topbar .viz-theme-switch {
+    margin-left: auto;
+}
+
+.viz-topbar nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.85rem;
+}
+
+.viz-theme-switch button {
+    margin: 0;
+    padding: 0.28rem 0.7rem;
+    border: 0;
+    border-radius: 3em;
+    background: transparent;
+    color: var(--theme-chip-ink);
+    box-shadow: none;
+    font: inherit;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.viz-theme-switch button:focus {
+    outline: none;
+}
+
+.viz-theme-switch button:focus-visible {
+    outline: 2px solid var(--theme-focus);
+    outline-offset: 2px;
+}
+
+.viz-theme-switch button[aria-pressed="true"],
+.viz-theme-switch button[aria-pressed="true"]:hover,
+.viz-theme-switch button[aria-pressed="true"]:focus,
+.viz-theme-switch button[aria-pressed="true"]:focus-visible {
+    background: var(--theme-selected-fill);
+    color: var(--theme-selected-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .viz-theme-switch button:hover {
+        background: var(--theme-selected-fill);
+        color: var(--theme-selected-ink);
+    }
+
+    .viz-theme-switch button[aria-pressed="true"]:hover {
+        background: var(--theme-selected-fill);
+        color: var(--theme-selected-ink);
+    }
+}
+
+html.viz-embedded .viz-theme-switch,
+html.viz-embed .viz-theme-switch {
+    display: none !important;
+}
+
+.demo-topbar > .viz-theme-switch,
+.demo-teach-bar > .viz-theme-switch {
+    align-self: center;
+    margin-left: auto;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+    .viz-theme-switch button {
+        min-height: 2.75rem;
+        padding-left: 0.7rem;
+        padding-right: 0.7rem;
+    }
+}
+
+/* Dark chrome. Light rules stay in the existing sheets, so the
+   shipped light site is unchanged. These overrides follow those
+   sheets and use the same !important where the light rules do. */
+
+html.dark,
+html.dark body {
+    background: var(--theme-paper) !important;
+    color: var(--theme-ink) !important;
+}
+
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark h5,
+html.dark h6 {
+    color: var(--theme-ink);
+}
+
+html.dark a {
+    color: var(--theme-ink);
+    border-bottom-color: rgba(236, 238, 241, 0.4);
+}
+
+html.dark a:hover {
+    color: var(--theme-link-hover);
+}
+
+html.dark code {
+    border-color: var(--theme-border);
+    background: var(--theme-code);
+    color: var(--theme-ink);
+}
+
+html.dark .viz-section,
+html.dark #footer {
+    background: var(--theme-paper);
+    color: var(--theme-ink);
+}
+
+html.dark input[type="text"],
+html.dark input[type="search"],
+html.dark input[type="email"],
+html.dark input[type="tel"],
+html.dark input[type="password"],
+html.dark select,
+html.dark textarea {
+    border-color: var(--theme-border);
+    background: var(--theme-card);
+    color: var(--theme-ink);
+}
+
+html.dark .viz-app,
+html.dark .viz-topbar,
+html.dark .viz-workspace,
+html.dark .viz-rail,
+html.dark .viz-pane,
+html.dark .viz-pane-chrome,
+html.dark .viz-pane-stage {
+    background: var(--theme-subtle) !important;
+    color: var(--theme-ink) !important;
+}
+
+html.dark .viz-topbar {
+    border-bottom-color: var(--theme-border);
+}
+
+html.dark .viz-topbar nav a {
+    color: var(--theme-ink) !important;
+}
+
+html.dark .viz-topbar nav a:not(.about-yiu)[aria-current="page"],
+html.dark .viz-topbar nav a:not(.about-yiu):hover,
+html.dark .viz-topbar nav a:not(.about-yiu):focus-visible {
+    border-bottom-color: var(--theme-ink) !important;
+}
+
+html.dark .viz-topbar nav a:focus-visible,
+html.dark a.about-yiu:focus-visible,
+html.dark a.home-cta:focus-visible,
+html.dark a.home-open:focus-visible,
+html.dark button.filter-chip:focus-visible,
+html.dark button.home-control:focus-visible,
+html.dark button.home-dot:focus-visible {
+    outline-color: var(--theme-focus);
+}
+
+html.dark a.about-yiu,
+html.dark a.home-cta,
+html.dark a.home-open,
+html.dark button.track-rail-back,
+html.dark button.catalog-rail-back,
+html.dark button.filter-chip {
+    border-color: var(--theme-border) !important;
+    background: var(--theme-chip-fill) !important;
+    color: var(--theme-chip-ink) !important;
+}
+
+html.dark a.about-yiu:hover,
+html.dark a.about-yiu:focus-visible,
+html.dark a.home-cta:hover,
+html.dark a.home-cta:focus-visible,
+html.dark a.home-open:hover,
+html.dark a.home-open:focus-visible,
+html.dark button.track-rail-back:hover,
+html.dark button.catalog-rail-back:hover {
+    background: var(--theme-selected-fill) !important;
+    border-color: var(--theme-selected-fill) !important;
+    color: var(--theme-selected-ink) !important;
+}
+
+html.dark a.home-cta.is-primary {
+    background: var(--theme-selected-fill) !important;
+    color: var(--theme-selected-ink) !important;
+    border-color: var(--theme-selected-fill) !important;
+}
+
+html.dark a.home-cta.is-primary:hover,
+html.dark a.home-cta.is-primary:focus-visible {
+    background: var(--theme-chip-fill) !important;
+    color: var(--theme-chip-ink) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html.dark .viz-rail {
+    border-right-color: var(--theme-border);
+}
+
+html.dark #searchInput {
+    background: var(--theme-card) !important;
+    border-color: var(--theme-border) !important;
+    color: var(--theme-ink) !important;
+}
+
+html.dark #searchInput::placeholder {
+    color: var(--theme-placeholder) !important;
+}
+
+html.dark #searchInput::-webkit-input-placeholder {
+    color: var(--theme-placeholder) !important;
+}
+
+html.dark button.filter-chip:hover {
+    background: var(--theme-subtle) !important;
+    color: var(--theme-ink) !important;
+}
+
+html.dark button.filter-chip.is-active,
+html.dark button.filter-chip.is-active:hover {
+    background: var(--theme-selected-fill) !important;
+    border-color: var(--theme-selected-fill) !important;
+    color: var(--theme-selected-ink) !important;
+}
+
+html.dark .sub-category-section,
+html.dark .catalog-panel,
+html.dark .home-frame,
+html.dark .home-frame iframe {
+    background: var(--theme-card);
+    border-color: var(--theme-border-soft);
+}
+
+html.dark p.home-hook,
+html.dark .hub-edition,
+html.dark .hub-edition a {
+    color: var(--theme-ink) !important;
+}
+
+html.dark .hub-edition a {
+    border-bottom-color: var(--theme-ink);
+}
+
+html.dark button.home-dot.is-active,
+html.dark button.home-dot.is-active:hover,
+html.dark button.home-dot.is-active:focus-visible {
+    background: var(--theme-paper) !important;
+    color: var(--theme-ink) !important;
+    box-shadow: 0 0 0 2px var(--theme-ink) !important;
+}
+
+html.dark button.home-control,
+html.dark button.home-dot {
+    border-color: var(--theme-border) !important;
+    background: var(--theme-chip-fill) !important;
+    color: var(--theme-chip-ink) !important;
+}
+
+html.dark button.home-control:hover,
+html.dark button.home-control:focus-visible,
+html.dark button.home-dot:not(.is-active):hover,
+html.dark button.home-dot:not(.is-active):focus-visible {
+    background: var(--theme-selected-fill) !important;
+    color: var(--theme-selected-ink) !important;
+}
+
+html.dark body.book-page,
+html.dark .book-menu,
+html.dark .book-doc,
+html.dark button.book-menu-toggle {
+    background: var(--theme-paper);
+    color: var(--theme-ink);
+}
+
+html.dark .book-menu,
+html.dark button.book-menu-toggle,
+html.dark .book-menu:not(.is-collapsed) button.book-menu-toggle,
+html.dark .book-bridge,
+html.dark a.book-selftest {
+    border-color: var(--theme-border);
+}
+
+html.dark a.book-selftest {
+    background: var(--theme-card);
+    color: var(--theme-ink);
+}
+
+html.dark .book-still {
+    background: var(--theme-still);
+    border-color: var(--theme-border);
+    color: #1c1e22;
+    padding: 0.55rem;
+}
+
+html.dark .book-still img,
+html.dark .book-still-media {
+    background: var(--theme-still);
+}
+
+html.dark .book-still-open {
+    border-color: #1c1e22;
+    background: #1c1e22;
+    color: #f4f5f7;
+}
+
+html.dark .viz-mode-switch,
+html.dark .demo-embed {
+    border-color: var(--theme-border);
+    background: var(--theme-chip-fill);
+    color: var(--theme-chip-ink);
+}
+
+html.dark .viz-mode-switch button {
+    color: var(--theme-chip-ink);
+}
+
+html.dark .viz-mode-switch button:focus-visible,
+html.dark .demo-embed:focus-visible {
+    background: var(--theme-selected-fill);
+    color: var(--theme-selected-ink);
+    outline-color: var(--theme-focus);
+}
+
+html.dark html.viz-teach .viz-mode-switch [data-viz-teach-choice="teach"],
+html.dark html:not(.viz-teach) .viz-mode-switch [data-viz-teach-choice="learn"],
+html.dark.viz-teach .viz-mode-switch [data-viz-teach-choice="teach"],
+html.dark:not(.viz-teach) .viz-mode-switch [data-viz-teach-choice="learn"] {
+    background: var(--theme-selected-fill);
+    color: var(--theme-selected-ink);
+}
+
+html.dark.viz-teach .viz-mode-switch [data-viz-teach-choice="learn"],
+html.dark:not(.viz-teach) .viz-mode-switch [data-viz-teach-choice="teach"] {
+    background: transparent;
+    color: var(--theme-chip-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html.dark .viz-mode-switch button:hover,
+    html.dark .demo-embed:hover,
+    html.dark.viz-teach .viz-mode-switch [data-viz-teach-choice="learn"]:hover,
+    html.dark:not(.viz-teach) .viz-mode-switch [data-viz-teach-choice="teach"]:hover,
+    html.dark.viz-teach .viz-mode-switch [data-viz-teach-choice="teach"]:hover,
+    html.dark:not(.viz-teach) .viz-mode-switch [data-viz-teach-choice="learn"]:hover {
+        background: var(--theme-selected-fill);
+        color: var(--theme-selected-ink);
+    }
+}
+
+html.dark a.demo-card {
+    background: var(--theme-card);
+    border-color: var(--theme-border) !important;
+    color: var(--theme-ink) !important;
+}
+
+html.dark .demo-card-title,
+html.dark p.demo-card-desc,
+html.dark .demo-tag {
+    color: var(--theme-ink) !important;
+}
+
+html.dark .demo-tag {
+    border-color: var(--theme-border);
+}
+
+html.dark a.demo-card:not(.is-current):hover,
+html.dark a.demo-card:not(.is-current):focus-visible {
+    background: var(--theme-selected-fill);
+    color: var(--theme-selected-ink) !important;
+}
+
+html.dark a.demo-card:not(.is-current):hover .demo-card-title,
+html.dark a.demo-card:not(.is-current):hover p.demo-card-desc,
+html.dark a.demo-card:not(.is-current):focus-visible .demo-card-title,
+html.dark a.demo-card:not(.is-current):focus-visible p.demo-card-desc,
+html.dark a.demo-card:not(.is-current):hover .demo-tag,
+html.dark a.demo-card:not(.is-current):focus-visible .demo-tag {
+    color: var(--theme-selected-ink) !important;
+    border-color: var(--theme-selected-ink);
+}
+
+html.dark a.demo-card.is-current,
+html.dark a.demo-card.is-current:hover,
+html.dark a.demo-card.is-current:focus-visible {
+    background: var(--theme-subtle);
+    box-shadow: inset 3px 0 0 var(--theme-ink);
+    color: var(--theme-ink) !important;
+}
+
+html.dark .demo-tag.is-draft {
+    background: var(--theme-selected-fill);
+    border-color: var(--theme-selected-fill);
+    color: var(--theme-selected-ink) !important;
+}
+
+html.dark a.demo-card:focus-visible {
+    outline-color: var(--theme-focus);
+}
+
+html.dark .viz-pane-chrome {
+    border-bottom-color: var(--theme-border);
+}
+
+html.dark button.viz-chrome-btn,
+html.dark button.catalog-retry {
+    border-color: var(--theme-border) !important;
+    background: var(--theme-chip-fill) !important;
+    color: var(--theme-chip-ink) !important;
+}
+
+html.dark button.viz-chrome-btn:hover,
+html.dark button.viz-chrome-btn:focus-visible,
+html.dark button.catalog-retry:hover,
+html.dark button.catalog-retry:focus-visible {
+    background: var(--theme-selected-fill) !important;
+    color: var(--theme-selected-ink) !important;
+}
+
+html.dark button.viz-chrome-btn:disabled {
+    background: var(--theme-chip-fill) !important;
+    color: var(--theme-chip-ink) !important;
+}
+
+html.dark .viz-empty,
+html.dark .overview-tree,
+html.dark p.overview-root {
+    color: var(--theme-ink) !important;
+}
+
+html.dark p.overview-root {
+    border-color: var(--theme-border);
+}
+
+html.dark .viz-rail a,
+html.dark .book-menu a,
+html.dark .viz-rail a.topic-choice,
+html.dark .viz-rail a.catalog-choice,
+html.dark .viz-rail a.catalog-demo {
+    color: var(--theme-ink) !important;
+}
+
+html.dark .viz-rail a.topic-choice {
+    border-color: var(--theme-border) !important;
+    background: var(--theme-card) !important;
+}
+
+html.dark .viz-rail a.topic-choice.is-current,
+html.dark .viz-rail a.topic-choice.is-current:hover,
+html.dark .viz-rail a.topic-choice.is-current:focus-visible {
+    background: var(--theme-subtle) !important;
+    box-shadow: inset 3px 0 0 var(--theme-ink) !important;
+    color: var(--theme-ink) !important;
+}
+
+html.dark .viz-rail a.topic-choice:not(.is-current):hover,
+html.dark .viz-rail a.topic-choice:not(.is-current):focus-visible,
+html.dark .viz-rail a.catalog-choice:not(.is-current):focus-visible,
+html.dark .viz-rail a.catalog-demo:not(.is-current):focus-visible {
+    background: var(--theme-selected-fill) !important;
+    color: var(--theme-selected-ink) !important;
+}
+
+html.dark .viz-rail a.catalog-choice.is-current,
+html.dark .viz-rail a.catalog-choice.is-current:hover,
+html.dark .viz-rail a.catalog-choice.is-current:focus-visible,
+html.dark .viz-rail a.catalog-demo.is-current,
+html.dark .viz-rail a.catalog-demo.is-current:hover,
+html.dark .viz-rail a.catalog-demo.is-current:focus-visible {
+    background: transparent !important;
+    box-shadow: inset 3px 0 0 var(--theme-ink) !important;
+    color: var(--theme-ink) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html.dark .viz-rail a.catalog-choice:not(.is-current):hover,
+    html.dark .viz-rail a.catalog-demo:not(.is-current):hover {
+        background: var(--theme-selected-fill) !important;
+        color: var(--theme-selected-ink) !important;
+    }
+}
+
+html.dark .viz-rail .catalog-topic.is-compact + .catalog-topic.is-compact,
+html.dark .viz-rail .catalog-group + .catalog-topic.is-compact,
+html.dark .viz-rail .catalog-topic.is-compact + .catalog-group,
+html.dark .viz-rail .catalog-group + .catalog-group {
+    border-top-color: var(--theme-border);
+}
+
+html.dark .book-menu a[aria-current="true"],
+html.dark .book-menu a[aria-current="page"],
+html.dark .book-menu a[aria-current="true"]:hover,
+html.dark .book-menu a[aria-current="true"]:focus-visible,
+html.dark .book-menu a[aria-current="page"]:hover,
+html.dark .book-menu a[aria-current="page"]:focus-visible {
+    color: var(--theme-ink);
+    box-shadow: inset 3px 0 0 var(--theme-ink);
+}
+
+html.dark .book-toc-chapter + .book-toc-chapter,
+html.dark .book-menu-part {
+    border-top-color: var(--theme-border);
+}
+
+html.dark .site-oer-strip {
+    background: #14161a;
+    color: #eceef1;
+    border-top-color: var(--theme-border);
+}
+
+html.dark .site-oer-strip p,
+html.dark .site-oer-strip a {
+    color: #eceef1;
+}
+
+@media (forced-colors: active) {
+    html.dark,
+    html.dark body,
+    html.light,
+    html.light body {
+        background: Canvas !important;
+        color: CanvasText !important;
+    }
+}

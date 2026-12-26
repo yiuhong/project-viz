@@ -884,6 +884,16 @@ def check_site_chrome(problems: list[str], demo_hrefs: list[str], catalog: objec
             "viz-notebook" in text or "assets/notebook.css" in text or "assets/notebook.js" in text
         ):
             problems.append(f"{rel}: notebook sheet stays on Home, Catalog, tracks.html, and Book view")
+        if not rel.startswith("book/pdf/"):
+            for needle in (
+                "assets/theme.js",
+                "assets/theme.css",
+                "assets/theme-overrides.css",
+                "assets/theme-redraw.js",
+                'name="color-scheme"',
+            ):
+                if needle not in text:
+                    problems.append(f"{rel}: missing adaptive theme ({needle})")
 
     license_text = read_text(ROOT / "LICENSE")
     if license_text is None:
