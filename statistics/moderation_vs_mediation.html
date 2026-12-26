@@ -337,7 +337,7 @@
     <div class="stack">
       <header class="demo-header">
         <h1>Moderation vs Mediation</h1>
-        <p class="lede" data-teach="detail">A third variable can change when or for whom a relation holds, or it can carry how or why that relation occurs. This page uses one therapy example: therapy sessions and anxiety, with social support as a moderator and coping skills as a mediator. You can switch the question, change the path strengths, and watch the diagram and the fitted lines update together.</p>
+        <p class="lede" data-teach="detail">A third variable can change when or for whom a relation holds, or it can carry how or why that relation occurs. This page uses one therapy example: therapy time and anxiety, with social support as a moderator and coping skills as a mediator. You can switch the question, change the path strengths, and watch the diagram and the fitted lines update together.</p>
         <p class="note" data-teach="detail"><a href="multiple_regression_anova_equivalence.html">Multiple Regression and ANOVA Equivalence</a> already draws an interaction as a change in slope. <a href="multiple_regression_sst_ssm_sse.html">Multiple Regression</a> is the two-predictor plane behind both questions.</p>
       </header>
 
@@ -353,7 +353,7 @@
         <section class="demo-card" data-teach="essential" aria-labelledby="leftTitle">
           <h2 id="leftTitle"><span id="leftHeading">How social support changes the therapy → anxiety link</span></h2>
 
-          <svg class="diagram" id="svgMod" viewBox="0 0 640 468" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Moderation diagram: social support points to the arrow from therapy sessions to anxiety">
+          <svg class="diagram" id="svgMod" viewBox="0 0 640 468" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Moderation diagram: social support points to the arrow from therapy time to anxiety">
             <defs>
               <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
@@ -367,7 +367,7 @@
 
             <rect x="12" y="168" width="150" height="78" rx="4" fill="#e8eefc" stroke="#2563eb" stroke-width="2.5"/>
             <text x="87" y="200" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">X</text>
-            <text x="87" y="226" text-anchor="middle" font-size="16" fill="#000000">Therapy Sessions</text>
+            <text x="87" y="226" text-anchor="middle" font-size="16" fill="#000000">Therapy Time</text>
             <rect x="478" y="168" width="150" height="78" rx="4" fill="#efeaf8" stroke="#6d28d9" stroke-width="2.5"/>
             <text x="553" y="200" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">Y</text>
             <text x="553" y="226" text-anchor="middle" font-size="16" fill="#000000">Anxiety Score</text>
@@ -395,14 +395,14 @@
             <text x="320" y="316" text-anchor="middle" font-size="15" id="slopeFormula" fill="#000000"></text>
 
             <g font-size="16" id="slopeTable">
-              <text x="16" y="360" font-weight="700" fill="#000000">Simple slope of sessions at each support level:</text>
+              <text x="16" y="360" font-weight="700" fill="#000000">Simple slope of therapy time at each support level:</text>
               <text x="16" y="390" id="ssLow"></text>
               <text x="230" y="390" id="ssMed"></text>
               <text x="444" y="390" id="ssHigh"></text>
             </g>
           </svg>
 
-          <svg class="diagram" id="svgMed" viewBox="0 0 640 408" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Mediation diagram: therapy sessions affect anxiety directly and indirectly through coping skills" hidden>
+          <svg class="diagram" id="svgMed" viewBox="0 0 640 408" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Mediation diagram: therapy time affects anxiety directly and indirectly through coping skills" hidden>
             <defs>
               <marker id="mA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
               <marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker>
@@ -422,7 +422,7 @@
 
             <rect x="12" y="318" width="156" height="78" rx="4" fill="#e8eefc" stroke="#2563eb" stroke-width="2.5"/>
             <text x="90" y="350" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">X</text>
-            <text x="90" y="376" text-anchor="middle" font-size="16" fill="#000000">Therapy Sessions</text>
+            <text x="90" y="376" text-anchor="middle" font-size="16" fill="#000000">Therapy Time</text>
             <rect x="472" y="318" width="156" height="78" rx="4" fill="#efeaf8" stroke="#6d28d9" stroke-width="2.5"/>
             <text x="550" y="350" text-anchor="middle" font-size="20" font-weight="700" fill="#000000">Y</text>
             <text x="550" y="376" text-anchor="middle" font-size="16" fill="#000000">Anxiety Score</text>
@@ -500,8 +500,8 @@
         </section>
 
         <section class="demo-card" data-teach="essential" aria-labelledby="rightTitle">
-          <h2 id="rightTitle"><span id="rightHeading">Anxiety across therapy sessions, by social support</span> <span class="hint" id="rightHint">Thick line = current support level</span></h2>
-          <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of anxiety score against therapy sessions"></canvas></div>
+          <h2 id="rightTitle"><span id="rightHeading">Anxiety across therapy time, by social support</span> <span class="hint" id="rightHint">Thick line = current support level</span></h2>
+          <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of anxiety score against therapy time"></canvas></div>
           <div class="stack-bar" id="stackBox" hidden>
             <p class="lbl">Share of the effect: direct versus indirect (mediated), from absolute sizes</p>
             <div class="bar" id="bar" role="img" aria-label="Stacked bar of direct and indirect shares"></div>
@@ -539,8 +539,8 @@
 
 /* Moderation: Anxiety = b0 + bX*X + bW*W + bXW*(X*W) + e,
    with social support coded Low = -1, Medium = 0, High = +1.
-   Simple slope of sessions at support W: bX + bXW*W.
-   b0 is chosen so the Medium line equals 62 at 6 sessions.
+   Simple slope of therapy time at support W: bX + bXW*W.
+   b0 is chosen so the Medium line equals 62 at 6 hours.
    Mediation: M = m0 + a*X + eM ; Y = y0 + c'*X + b*M + eY.
    Indirect effect = a*b ; total effect c = c' + a*b.
    Simulated people use a fixed seed, so a slider never reshuffles the sample. */
@@ -682,7 +682,7 @@ function drawPlot(){
   ctx.beginPath();ctx.moveTo(m.l,m.t);ctx.lineTo(m.l,m.t+ph);ctx.lineTo(m.l+pw,m.t+ph);ctx.stroke();
   ctx.fillStyle="#000000";ctx.font="700 "+(fs+2)+"px Arial, Helvetica, sans-serif";
   ctx.textAlign="center";ctx.textBaseline="bottom";
-  ctx.fillText("Therapy Sessions (0 to 12)", m.l+pw/2, h-4);
+  ctx.fillText("Therapy Time (0 to 12 hours)", m.l+pw/2, h-4);
   ctx.save();ctx.translate(narrow?16:20, m.t+ph/2);ctx.rotate(-Math.PI/2);ctx.textBaseline="middle";
   ctx.fillText("Anxiety Score (0 to 100)",0,0);ctx.restore();
 
@@ -802,7 +802,7 @@ function updateModDiagram(){
     "<div class=\"eq-kicker eq-example\">This example</div>"+
     "<div>Anxiety = b<sub>0</sub> + b<sub>X</sub>·X + b<sub>W</sub>·W + b<sub>XW</sub>·X·W</div>"+
     "<div>Anxiety = "+d.b0.toFixed(1)+signedTerm(bX,2,"·X")+signedTerm(bW,1,"·W")+signedTerm(bXW,2,"·X·W")+"</div>"+
-    "<div>Simple slope at "+LEVEL_NAME[w]+" support = b<sub>X</sub> + b<sub>XW</sub>·W = "+fmt(bX,2)+" + ("+fmt(bXW,2)+")·("+(w>0?"+1":w<0?MINUS+"1":"0")+") = <b>"+fmt(s,2)+"</b> anxiety points per session</div>";
+    "<div>Simple slope at "+LEVEL_NAME[w]+" support = b<sub>X</sub> + b<sub>XW</sub>·W = "+fmt(bX,2)+" + ("+fmt(bXW,2)+")·("+(w>0?"+1":w<0?MINUS+"1":"0")+") = <b>"+fmt(s,2)+"</b> anxiety points per hour</div>";
 }
 function animateNeedle(){
   const diff=needleTarget-needleAngle;
@@ -848,7 +848,7 @@ function updateMedDiagram(){
     "<div>Anxiety Y = "+d.y0.toFixed(1)+signedTerm(d.cp,2,"·X")+signedTerm(d.b,2,"·M")+"</div>"+
     "<div>a = "+fmt(d.a,2)+" &nbsp;·&nbsp; b = "+fmt(d.b,2)+" &nbsp;·&nbsp; c′ = "+fmt(d.cp,2)+"</div>"+
     "<div>Indirect = a·b = ("+fmt(d.a,2)+")·("+fmt(d.b,2)+") = <b>"+fmt(d.ind,2)+"</b></div>"+
-    "<div>Total c = c′ + a·b = <b>"+fmt(d.tot,2)+"</b> anxiety points per session</div>";
+    "<div>Total c = c′ + a·b = <b>"+fmt(d.tot,2)+"</b> anxiety points per hour</div>";
   drawDots(performance.now());
 }
 let lastT=null;
@@ -888,17 +888,17 @@ function modTakeaway(){
   const lo=s[-1], me=s[0], hi=s[1];
   const f=v=>fmtAbs(v,1);
   const eps=0.15;
-  const desc=v=> Math.abs(v)<eps ? "stays about flat" : (v<0 ? "falls by about "+f(v) : "rises by about "+f(v))+" points per extra session";
+  const desc=v=> Math.abs(v)<eps ? "stays about flat" : (v<0 ? "falls by about "+f(v) : "rises by about "+f(v))+" points per extra hour";
   let lead;
   if(Math.abs(hi-lo)<0.1){
-    lead="Social support does not change how therapy sessions relate to anxiety: with low, medium, or high support, anxiety "+desc(me)+", so the three lines are parallel";
+    lead="Social support does not change how therapy time relates to anxiety: with low, medium, or high support, anxiety "+desc(me)+", so the three lines are parallel";
   } else if(Math.sign(lo)!==Math.sign(hi) && Math.abs(lo)>=eps && Math.abs(hi)>=eps){
-    lead="Social support reverses how therapy sessions relate to anxiety: with low support, anxiety "+desc(lo)+", but with high support it "+desc(hi)+", so the support lines cross";
+    lead="Social support reverses how therapy time relates to anxiety: with low support, anxiety "+desc(lo)+", but with high support it "+desc(hi)+", so the support lines cross";
   } else if(hi<lo){
     lead="Social support strengthens the benefit of therapy: with low support, anxiety "+desc(lo)+", but with high support it "+desc(hi)+", so the support lines "+(d.cross!==null && d.cross>0.5 && d.cross<11.5 ? "fan apart after crossing" : "fan apart");
   } else {
     lead="Social support buffers the link between therapy and anxiety: with low support, anxiety "+desc(lo)+", but with high support it "+desc(hi)+", so the high-support line is flatter";
-    if(d.cross!==null && d.cross>0.5 && d.cross<11.5) lead+=" and the lines meet near "+d.cross.toFixed(1)+" sessions";
+    if(d.cross!==null && d.cross>0.5 && d.cross<11.5) lead+=" and the lines meet near "+d.cross.toFixed(1)+" hours";
   }
   return lead+".";
 }
@@ -906,14 +906,14 @@ function medTakeaway(){
   const d=medDerived();
   const pi=Math.round(d.pI);
   const indZero=Math.abs(d.ind)<0.1, dirZero=Math.abs(d.cp)<0.1;
-  if(indZero && dirZero) return "In this setting, therapy sessions have almost no effect on anxiety, either directly or through coping skills.";
-  if(d.opposite) return "Therapy sessions affect anxiety in opposite ways: the direct path ("+fmt(d.cp,2)+" per session) and the indirect path through coping skills ("+fmt(d.ind,2)+" per session) pull against each other, so the total effect is "+fmt(d.tot,2)+" per session.";
-  const dirWord = d.tot<0 || (Math.abs(d.tot)<0.1 && d.cp<0) ? "lower" : "raise";
-  if(indZero) return "Coping skills do not carry the effect here: the change in anxiety with more therapy sessions ("+fmt(d.tot,2)+" points per session) is almost entirely direct, with about "+pi+"% working indirectly through coping skills.";
-  if(dirZero) return "Therapy sessions "+dirWord+" anxiety almost entirely by building coping skills: the direct path is about zero, so about "+pi+"% of the effect is indirect (mediated).";
+  if(indZero && dirZero) return "In this setting, therapy time has almost no effect on anxiety, either directly or through coping skills.";
+  if(d.opposite) return "Therapy time affects anxiety in opposite ways: the direct path ("+fmt(d.cp,2)+" per hour) and the indirect path through coping skills ("+fmt(d.ind,2)+" per hour) pull against each other, so the total effect is "+fmt(d.tot,2)+" per hour.";
+  const dirWord = d.tot<0 || (Math.abs(d.tot)<0.1 && d.cp<0) ? "lowers" : "raises";
+  if(indZero) return "Coping skills do not carry the effect here: the change in anxiety with more therapy time ("+fmt(d.tot,2)+" points per hour) is almost entirely direct, with about "+pi+"% working indirectly through coping skills.";
+  if(dirZero) return "Therapy time "+dirWord+" anxiety almost entirely by building coping skills: the direct path is about zero, so about "+pi+"% of the effect is indirect (mediated).";
   const same = Math.sign(d.cp)===Math.sign(d.ind);
-  if(same) return "Therapy sessions "+dirWord+" anxiety partly directly and partly through coping skills: about "+pi+"% of the effect is indirect (mediated) and about "+(100-pi)+"% is direct.";
-  return "Therapy sessions change anxiety by "+fmt(d.tot,2)+" points per session.";
+  if(same) return "Therapy time "+dirWord+" anxiety partly directly and partly through coping skills: about "+pi+"% of the effect is indirect (mediated) and about "+(100-pi)+"% is direct.";
+  return "Therapy time changes anxiety by "+fmt(d.tot,2)+" points per hour.";
 }
 
 function syncInputs(){
@@ -942,7 +942,7 @@ function render(){
   hide("stackBox",mod);
   setChipActive($("btnMod").parentElement, btn => (btn.id==="btnMod")===mod);
   $("leftHeading").textContent = mod ? "How social support changes the therapy → anxiety link" : "How therapy reaches anxiety, through coping skills";
-  $("rightHeading").textContent = mod ? "Anxiety across therapy sessions, by social support" : "Total vs. direct effect of therapy on anxiety";
+  $("rightHeading").textContent = mod ? "Anxiety across therapy time, by social support" : "Total vs. direct effect of therapy on anxiety";
   $("rightHint").textContent = mod ? "Thick line = current support level" : "";
   $("howto").textContent = mod
     ? "Switch the question, move the sliders, or choose a scenario. Low, Medium, and High set the valve on the therapy-to-anxiety arrow."
