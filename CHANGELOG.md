@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- From binary decisions to proportion correct to precision (`statistics/recovering_sigma_c_binary.html`) opens with Fechner’s method of constant stimuli and the three sources of the proportion correct: precision h, weight difference D, and bias c. The second tab is Transforming p into t. The page refers to the perceived difference and the physical difference D. The first tab is The weighting experiment, and each formula labels its symbols where they are first introduced. Each display equation sits on its own line. The citation version is unchanged.
+- From binary decisions to proportion correct to precision (`statistics/recovering_sigma_c_binary.html`) opens with Fechner’s method of constant stimuli and the three sources of the proportion correct: precision h, weight difference D, and bias c. The second tab is Transforming p into t. The page refers to the perceived difference and the physical difference D. The first tab is The weighting experiment, and each formula labels its symbols where they are first introduced. Each display equation sits on its own line. The top intro is formula-free, and the formulae for each beat sit in that tab’s intro. The citation version is unchanged.
 
 ### Added
 

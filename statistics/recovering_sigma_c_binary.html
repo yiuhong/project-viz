@@ -118,7 +118,7 @@
     <div class="flow">
       <header class="page-head demo-header">
         <h1>From binary decisions to proportion correct to precision</h1>
-        <p class="lede" data-teach="detail">Fechner used the method of constant stimuli: he repeatedly compared a fixed standard weight with comparison weights that differed from it by a constant physical difference $D$. The proportion correct $p$ depends on three sources at once: sensory precision $h$, the inverse of trial-to-trial noise, $h = 1/(\sigma\sqrt{2})$; the physical difference $D$ in grams; and the order or spatial bias $c$ in grams. To decompose $p$, he transformed it into $t$, a measure of perceived difference across trials, $t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$, with the modern score $z = \Phi^{-1}(p) = (D \pm c)/\sigma = t\sqrt{2}$. This page lets you run those comparisons, watch $h$, $D$, and $c$ move $p$, and recover $\sigma$ and $c$ in grams from two counterbalanced orders.</p>
+        <p class="lede" data-teach="detail">Fechner ran repeated weight-comparison trials by the method of constant stimuli, and each comparison ended in a simple binary call, heavier or lighter. This page lets you run those comparisons, see how the resulting proportion correct is transformed, and recover sensory precision and order bias in grams.</p>
         <p class="note" data-teach="detail"><a href="probit-regression.html">Probit Regression</a> fits a pass or a fail with the standard normal curve. <a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> writes a yes or no as the same link. <a href="logistic-regression.html">Logistic Regression</a> reads a binary outcome as log-odds.</p>
       </header>
 
@@ -130,9 +130,13 @@
 
       <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
         <div class="stage-note" data-teach="detail" id="stageNote">
-          <p id="note0">The method of constant stimuli repeats one comparison: a fixed standard weight against a comparison weight that differs by the physical difference $D$. On each trial the perceived difference is centered at $D \pm c$, with SD $\sigma$, or precision $h = 1/(\sigma\sqrt{2})$. The call is heavier when that perceived difference is above 0, and lighter otherwise. The proportion correct $p$ therefore moves when $h$, $D$, or $c$ changes. Order 1 adds the bias, $D + c$. Order 2 subtracts it, $D - c$.</p>
-          <p id="note1" hidden>Raw $p$ already mixes precision $h$, physical difference $D$, and bias $c$, but it traps all three inside an S-curve bounded by 0 and 1. Transforming $p$ into $t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$ unbends that curve into a straight line. The modern score is the same line scaled by $\sqrt{2}$: $z = \Phi^{-1}(p) = (D \pm c)/\sigma = t\sqrt{2}$. The transform does not need $\sigma$ or $h$ in advance.</p>
-          <p id="note2" hidden>One order cannot separate precision from bias. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The mean of the two $z$ values cancels $c$ and recovers $\sigma = D/\bar{z}$, and then $h = 1/(\sigma\sqrt{2})$. The half-difference recovers $c$. Both $\sigma$ and $c$ come back in grams because the physical difference $D$ is known.</p>
+          <p id="note0">Fechner’s method of constant stimuli repeats one comparison: a fixed standard weight against a comparison weight that differs by the physical weight difference $D$. The observed proportion correct $p$ is jointly affected by three sources: sensory precision $h$, which is the inverse of trial-to-trial noise $\sigma$; the physical weight difference $D$; and the order or spatial bias $c$. Across trials, the perceived difference is centered at $D \pm c$, with spread $\sigma$. The call is heavier when that perceived difference is above 0, and lighter otherwise. Order 1 adds the bias. Order 2 subtracts it.</p>
+          <div id="note1" hidden>
+            <p>Raw $p$ already mixes precision $h$, physical weight difference $D$, and bias $c$, and it traps all three inside an S-curve bounded by 0 and 1. To separate those three sources, Fechner transformed $p$ into $t$, a measure of perceived difference across trials. That transform unbends the S-curve into a straight line, and it does not need $\sigma$ or $h$ beforehand.</p>
+            <p class="formula">$t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$</p>
+            <p class="formula">$z = \Phi^{-1}(p) = (D \pm c)/\sigma = t\sqrt{2}$</p>
+          </div>
+          <p id="note2" hidden>One order cannot separate precision from bias. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The two orders cancel $c$. Dividing by the known physical weight difference $D$ recovers $\sigma$ and $h$, and the half-difference recovers $c$, both in grams.</p>
         </div>
         <p class="howto" data-teach="essential" id="howto">Lift the weights, or change $D$, $\sigma$, $c$, and the order. The continuous difference is cut at 0 into heavier and lighter calls.</p>
 
