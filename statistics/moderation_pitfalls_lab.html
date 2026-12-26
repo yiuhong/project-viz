@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -359,8 +362,16 @@
         padding: 4px 3px;
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .plot-box { background: #22262c !important; background-color: #22262c !important; }
+        html.dark canvas.plot { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .swatch { border-color: #4a5160 !important; }
+        html.dark .drop-grid div, html.dark .n-grid div, html.dark .rel-grid div, html.dark .stat-box { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .decay-track { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -849,8 +860,8 @@ function niceRange(vals, pad){
 }
 
 function drawAxes(ctx, plot, xLo, xHi, yLo, yHi, xTitle, yTitle){
-  ctx.strokeStyle="#000000";
-  ctx.fillStyle="#000000";
+  ctx.strokeStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
+  ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
   ctx.lineWidth=1;
   ctx.beginPath();
   ctx.moveTo(plot.l, plot.t);
@@ -872,7 +883,7 @@ function drawAxes(ctx, plot, xLo, xHi, yLo, yHi, xTitle, yTitle){
     ctx.fillText(fmt(yv,1), plot.l-6, y+4);
     ctx.strokeStyle="#dddddd";
     ctx.beginPath(); ctx.moveTo(plot.l, y); ctx.lineTo(plot.r, y); ctx.stroke();
-    ctx.strokeStyle="#000000";
+    ctx.strokeStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
   }
   ctx.textAlign="center";
   for(let i=0;i<=4;i++){
@@ -1187,7 +1198,24 @@ window.__demo={
   fitSplit, fitCurve, curvePeople, drawSplitSample, drawCurveSample,
   ols, requiredN, observedF2, fPower, ncfCdf, studentP
 };
+
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
 })();
   </script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

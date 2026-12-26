@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -143,8 +146,17 @@
     #ciSampleMeanDot { background: var(--viz-mean) !important; }
     .demo-top { max-width: 1600px; margin: 0 auto; padding: 16px 16px 0; }
 
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark body.demo-page { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; }
+        html.dark body.demo-page [class*="bg-slate"], html.dark body.demo-page [class*="bg-indigo-500"], html.dark body.demo-page [class*="bg-indigo-600"] { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark body.demo-page [class*="border-slate"], html.dark body.demo-page [class*="border-indigo"], html.dark body.demo-page [class*="border-cyan"], html.dark body.demo-page [class*="border-emerald"], html.dark body.demo-page [class*="border-amber"], html.dark body.demo-page [class*="border-rose"], html.dark body.demo-page [class*="border-violet"] { border-color: #4a5160 !important; }
+        html.dark body.demo-page [class*="text-slate"], html.dark body.demo-page [class*="text-white"] { color: #eceef1 !important; }
+        html.dark body.demo-page section.demo-card { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark #distributionChart, html.dark .demo-page canvas { background: #22262c !important; background-color: #22262c !important; }
+</style>
     <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page min-h-screen pb-12">
   <div class="demo-top">
@@ -960,7 +972,7 @@
         ctx.lineWidth = 1;
         const yTicks = [-N, -Math.round(N / 2), 0, Math.round(N / 2), N];
         ctx.font = '10px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#000000';
+        ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
 
@@ -1057,7 +1069,7 @@
 
           // Live coordinate badge near particle
           ctx.font = 'bold 11px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#000000';
+          ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
           ctx.textAlign = headX > W - 90 ? 'right' : 'left';
           const offsetX = headX > W - 90 ? -10 : 10;
           const posVal = state.activeWalk[maxT];
@@ -1120,8 +1132,8 @@
             ctx.fillStyle = isHeads ? statsViz.color('--viz-group-b') : statsViz.color('--viz-null');
             ctx.fillText(isHeads ? '1' : '0', x + size / 2, y + size / 2);
           } else {
-            ctx.fillStyle = '#ffffff';
-            ctx.strokeStyle = '#000000';
+            ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#ffffff');
+            ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.roundRect(x, y, size, size, 6);
@@ -1139,8 +1151,8 @@
         const barX = (W - barW) / 2;
         const barH = 12;
 
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#000000';
+        ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : '#ffffff');
+        ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
         ctx.beginPath();
         ctx.roundRect(barX, barY, barW, barH, 6);
         ctx.fill();
@@ -1167,7 +1179,7 @@
         }
 
         ctx.font = '11px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#000000';
+        ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : '#000000');
         ctx.textAlign = 'center';
         ctx.fillText(
           `Running Tally (${revealed}/${N}): Heads (1) = ${headsCount}  |  Tails (0) = ${tailsCount}`,
@@ -1701,10 +1713,27 @@
         syncDistributionChart();
         resizeAndRenderProcessCanvas();
       });
-    })();
+    
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 
 </html>

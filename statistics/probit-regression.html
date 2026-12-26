@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css">
@@ -216,8 +219,15 @@
             .fit-table tbody tr { border-top: 1px solid #000000; }
             .fit-table td::before { content: attr(data-label); display: block; font-size: 0.72rem; font-weight: bold; }
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .plot-card svg, html.dark .bell-card svg { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .inset-card svg { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .key { border-color: #4a5160 !important; }
+</style>
     <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
     <div class="page">
@@ -553,14 +563,14 @@
             guides.appendChild(guide0);
             guides.appendChild(guide1);
             scatter.appendChild(guides);
-            var axis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1.5" });
+            var axis = svgEl("path", { fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.5" });
             scatter.appendChild(axis);
             var xTicks = svgEl("g", {});
             var yTicks = svgEl("g", {});
             scatter.appendChild(xTicks);
             scatter.appendChild(yTicks);
-            var xTitle = svgEl("text", { "text-anchor": "middle", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
-            var yTitle = svgEl("text", { "text-anchor": "middle", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            var xTitle = svgEl("text", { "text-anchor": "middle", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") });
+            var yTitle = svgEl("text", { "text-anchor": "middle", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") });
             scatter.appendChild(xTitle);
             scatter.appendChild(yTitle);
             var plotG = svgEl("g", { "clip-path": "url(#plot-clip)" });
@@ -582,8 +592,8 @@
             curveLabel.style.pointerEvents = "none";
             plotG.appendChild(scoreLabel);
             plotG.appendChild(curveLabel);
-            var mainHalfV = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: "#000000" });
-            var mainHalfH = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var mainHalfV = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") });
+            var mainHalfH = svgEl("line", { "stroke-width": "1.5", "stroke-dasharray": "3 2", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") });
             var mainDot = svgEl("circle", { r: "5", fill: "#ffffff", "stroke-width": "2.5" });
             mainHalfV.style.pointerEvents = "none";
             mainHalfH.style.pointerEvents = "none";
@@ -602,10 +612,10 @@
             insetDefs.appendChild(insetClip);
             insetPlot.appendChild(insetDefs);
             var insetBand = svgEl("rect", { fill: "#e6e6e6" });
-            var insetAxis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1" });
+            var insetAxis = svgEl("path", { fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1" });
             var insetCurve = svgEl("path", { fill: "none", "stroke-width": "2", "clip-path": "url(#inset-clip)" });
-            var insetHalf = svgEl("line", { "stroke-width": "1.25", "stroke-dasharray": "3 2", stroke: "#000000" });
-            var insetHalfH = svgEl("line", { "stroke-width": "1.25", "stroke-dasharray": "3 2", stroke: "#000000" });
+            var insetHalf = svgEl("line", { "stroke-width": "1.25", "stroke-dasharray": "3 2", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") });
+            var insetHalfH = svgEl("line", { "stroke-width": "1.25", "stroke-dasharray": "3 2", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") });
             var insetDot = svgEl("circle", { r: "3.5", fill: "#ffffff", "stroke-width": "2" });
             insetHalf.style.pointerEvents = "none";
             insetHalfH.style.pointerEvents = "none";
@@ -624,7 +634,7 @@
                     "text-anchor": "middle",
                     "font-size": "8",
                     "font-family": "Arial, Helvetica, sans-serif",
-                    fill: "#000000"
+                    fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
                 });
                 tx.textContent = fmt(v, 0);
                 insetTicks.appendChild(tx);
@@ -635,7 +645,7 @@
                     "text-anchor": "end",
                     "font-size": "8",
                     "font-family": "Arial, Helvetica, sans-serif",
-                    fill: "#000000"
+                    fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
                 });
                 ty.textContent = String(v);
                 insetTicks.appendChild(ty);
@@ -665,8 +675,8 @@
                 var mark = svgEl("circle", { r: "4.5" });
                 var markHit = svgEl("circle", { r: "12", fill: "transparent", "data-i": String(i), "data-kind": "mark" });
                 var ring = svgEl("circle", { r: "11", fill: "none", "stroke-width": "2.5" });
-                var dot = svgEl("circle", { r: "7", "stroke-width": "1.5", stroke: "#000000", "data-i": String(i), "data-kind": "dot" });
-                var label = svgEl("text", { "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", "font-weight": "bold", fill: "#000000" });
+                var dot = svgEl("circle", { r: "7", "stroke-width": "1.5", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "data-i": String(i), "data-kind": "dot" });
+                var label = svgEl("text", { "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", "font-weight": "bold", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") });
                 label.textContent = student.name;
                 bar.style.pointerEvents = "none";
                 mark.style.pointerEvents = "none";
@@ -699,11 +709,11 @@
 
             var bellShade = svgEl("path", {});
             var bellCurve = svgEl("path", { fill: "none", "stroke-width": "2.25" });
-            var bellAxis = svgEl("path", { fill: "none", stroke: "#000000", "stroke-width": "1.25" });
+            var bellAxis = svgEl("path", { fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.25" });
             var bellMarker = svgEl("line", { "stroke-width": "2" });
             var bellTickG = svgEl("g", {});
-            var bellXTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
-            var bellYTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: "#000000" });
+            var bellXTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") });
+            var bellYTitle = svgEl("text", { "text-anchor": "middle", "font-size": "12", "font-family": "Arial, Helvetica, sans-serif", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") });
             bellXTitle.textContent = "η";
             bellYTitle.textContent = "Density";
             bell.appendChild(bellShade);
@@ -1224,14 +1234,14 @@
                     var tick = svgEl("line", {
                         x1: at.x, x2: at.x + (at.axis === "y" ? -6 : 0),
                         y1: at.y, y2: at.y + (at.axis === "x" ? 6 : 0),
-                        stroke: "#000000", "stroke-width": "1.25"
+                        stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1.25"
                     });
                     var text = svgEl("text", {
                         x: at.x + at.dx, y: at.y + at.dy,
                         "text-anchor": at.anchor,
                         "font-size": "12",
                         "font-family": "Arial, Helvetica, sans-serif",
-                        fill: "#000000"
+                        fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
                     });
                     text.textContent = at.label;
                     group.appendChild(tick);
@@ -1280,20 +1290,20 @@
                 for (var tick = Math.ceil(zLo); tick <= Math.floor(zHi); tick += tickStep) ticks.push(tick);
                 ticks.forEach(function (tick) {
                     var x = zxLocal(tick);
-                    bellTickG.appendChild(svgEl("line", { x1: x, x2: x, y1: base, y2: base + 5, stroke: "#000000" }));
+                    bellTickG.appendChild(svgEl("line", { x1: x, x2: x, y1: base, y2: base + 5, stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") }));
                     var label = svgEl("text", {
                         x: x, y: base + 16, "text-anchor": "middle", "font-size": "11",
-                        "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
+                        "font-family": "Arial, Helvetica, sans-serif", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
                     });
                     label.textContent = fmt(tick, 0);
                     bellTickG.appendChild(label);
                 });
                 [0, 0.4].forEach(function (tick) {
                     var y = zy(tick);
-                    bellTickG.appendChild(svgEl("line", { x1: left, x2: left - 5, y1: y, y2: y, stroke: "#000000" }));
+                    bellTickG.appendChild(svgEl("line", { x1: left, x2: left - 5, y1: y, y2: y, stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000") }));
                     var label = svgEl("text", {
                         x: left - 7, y: y + 4, "text-anchor": "end", "font-size": "11",
-                        "font-family": "Arial, Helvetica, sans-serif", fill: "#000000"
+                        "font-family": "Arial, Helvetica, sans-serif", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")
                     });
                     label.textContent = tick.toFixed(1);
                     bellTickG.appendChild(label);
@@ -1383,7 +1393,24 @@
                 if (window.katex) katex.render(el.getAttribute("data-tex"), el, { throwOnError: false });
             });
             setStep(0);
-        })();
+        
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
     </script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

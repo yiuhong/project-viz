@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -813,8 +816,23 @@
         min-height: 44px;
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .chip { color: #eceef1 !important; }
+        html.dark .crosstab th, html.dark .crosstab td { border-color: #4a5160 !important; }
+        html.dark .crosstab th { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .swatch { border-color: #4a5160 !important; }
+        html.dark .tag { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .margin-cell, html.dark .grand-cell { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .term { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .decision-badge { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .comp { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .plot-well { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .takeaway-math { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -1371,7 +1389,7 @@
       var ctx = prepareCanvas(canvas, 310, 310);
       var cx = 155;
       var cy = 155;
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff");
       ctx.fillRect(0, 0, 310, 310);
 
       var rim = ctx.createRadialGradient(cx, cy, 115, cx, cy, 150);
@@ -1461,7 +1479,7 @@
       ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
       ctx.fillStyle = ball;
       ctx.fill();
-      ctx.strokeStyle = "#111111";
+      ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -1508,7 +1526,7 @@
       function sx(x) { return padL + (Math.min(x, maxX) / maxX) * plotW; }
       function sy(y) { return padT + plotH - (Math.min(y, maxY) / maxY) * plotH; }
 
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff");
       ctx.fillRect(0, 0, cssW, cssH);
       ctx.strokeStyle = statsViz.rgba("reference", 0.45);
       ctx.lineWidth = 1;
@@ -1617,12 +1635,12 @@
         if (boxX + textW > cssW - padR) boxX = cssW - padR - textW;
         var boxY = padT + 24;
         roundBox(ctx, boxX, boxY, textW, 22, 4);
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff");
         ctx.fill();
         ctx.strokeStyle = mark;
         ctx.lineWidth = 1.5;
         ctx.stroke();
-        ctx.fillStyle = "#111111";
+        ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
         ctx.textAlign = "center";
         ctx.fillText(label, boxX + textW / 2, boxY + 15);
       }
@@ -2178,5 +2196,22 @@
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js">
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+</script>
 </body>
 </html>

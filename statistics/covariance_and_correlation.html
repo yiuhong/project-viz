@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");if(/[?&]plate=1(?:&|$)/.test(location.search)){document.documentElement.classList.add("viz-plate");document.write('<link rel="stylesheet" href="../assets/plate.css">');}</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -444,9 +447,19 @@
                 min-width: 0;
             }
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .toggle-checkbox:checked { border-color: #4a5160 !important; }
+        html.dark .toggle-checkbox { border-color: #4a5160 !important; }
+        html.dark .math-eq { color: #eceef1 !important; }
+        html.dark .math-result { color: #eceef1 !important; }
+        html.dark .math-terms { color: #eceef1 !important; }
+        html.dark .std-math { color: #eceef1 !important; }
+        html.dark .std-track { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+</style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page h-screen w-screen overflow-hidden flex flex-col text-slate-800">
 
@@ -821,9 +834,9 @@
             const xLabel = formatCoord(d.x);
             const yLabel = formatCoord(d.y);
             tipText.selectAll("tspan").remove();
-            tipText.append("tspan").attr("fill", "#000").text("x = ");
+            tipText.append("tspan").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("x = ");
             tipText.append("tspan").attr("fill", statsViz.color("--viz-group-a")).text(xLabel);
-            tipText.append("tspan").attr("fill", "#000").text("  ·  y = ");
+            tipText.append("tspan").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("  ·  y = ");
             tipText.append("tspan").attr("fill", statsViz.color("--viz-group-c")).text(yLabel);
             tipText.attr("x", 8).attr("y", 13).attr("dominant-baseline", "middle");
 
@@ -1648,20 +1661,20 @@
                 
             xAxisGroup.select(".domain").attr("stroke", "#94a3b8").attr("stroke-width", 2);
             xAxisGroup.selectAll(".tick line").attr("stroke", "#cbd5e1");
-            xAxisGroup.selectAll(".tick text").attr("fill", "#64748b").attr("font-family", "Inter").attr("font-size", "11px");
+            xAxisGroup.selectAll(".tick text").attr("fill", (window.statsViz && statsViz.muted ? statsViz.muted() : "#64748b")).attr("font-family", "Inter").attr("font-size", "11px");
 
             const yAxisGroup = gAxes.append("g")
                 .call(yAxis);
                 
             yAxisGroup.select(".domain").attr("stroke", "#94a3b8").attr("stroke-width", 2);
             yAxisGroup.selectAll(".tick line").attr("stroke", "#cbd5e1");
-            yAxisGroup.selectAll(".tick text").attr("fill", "#64748b").attr("font-family", "Inter").attr("font-size", "11px");
+            yAxisGroup.selectAll(".tick text").attr("fill", (window.statsViz && statsViz.muted ? statsViz.muted() : "#64748b")).attr("font-family", "Inter").attr("font-size", "11px");
                 
             // Axis Labels
             gAxes.append("text")
                 .attr("x", innerWidth / 2)
                 .attr("y", innerHeight + margin.bottom - 15)
-                .attr("fill", "#475569")
+                .attr("fill", (window.statsViz && statsViz.muted ? statsViz.muted() : "#475569"))
                 .attr("text-anchor", "middle")
                 .attr("font-size", "13px")
                 .attr("font-weight", "600")
@@ -1672,7 +1685,7 @@
                 .attr("transform", "rotate(-90)")
                 .attr("y", -margin.left + 15)
                 .attr("x", -innerHeight / 2)
-                .attr("fill", "#475569")
+                .attr("fill", (window.statsViz && statsViz.muted ? statsViz.muted() : "#475569"))
                 .attr("text-anchor", "middle")
                 .attr("font-size", "13px")
                 .attr("font-weight", "600")
@@ -2148,5 +2161,22 @@
     </script>
 <script src="../assets/site-meta.js"></script>
 <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js">
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+</script>
 </body>
 </html>

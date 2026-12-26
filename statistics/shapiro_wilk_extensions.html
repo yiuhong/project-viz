@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -369,8 +372,13 @@
         grid-template-columns: minmax(0, 1fr);
       }
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .ss-bar { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -832,7 +840,7 @@
         defs.appendChild(clip);
         svg.appendChild(defs);
 
-        var axis = svgEl("g", { fill: "none", stroke: "#000000", "stroke-width": "1" });
+        var axis = svgEl("g", { fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1" });
         axis.appendChild(svgEl("line", {
           x1: g.padL, y1: g.padT, x2: g.padL, y2: g.padT + plotH
         }));
@@ -846,7 +854,7 @@
           if (x < g.padL - 1 || x > g.padL + plotW + 1) return;
           svg.appendChild(svgEl("text", {
             x: x, y: g.padT + plotH + 16, "text-anchor": "middle",
-            fill: "#000000", "font-size": "11", "font-family": "Arial, Helvetica, sans-serif"
+            fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "11", "font-family": "Arial, Helvetica, sans-serif"
           }, tickText(tick)));
         });
         niceTicks(yLo, yHi, 4).forEach(function (tick) {
@@ -854,19 +862,19 @@
           if (y < g.padT - 1 || y > g.padT + plotH + 1) return;
           svg.appendChild(svgEl("text", {
             x: g.padL - 6, y: y + 4, "text-anchor": "end",
-            fill: "#000000", "font-size": "11", "font-family": "Arial, Helvetica, sans-serif"
+            fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "11", "font-family": "Arial, Helvetica, sans-serif"
           }, tickText(tick)));
         });
 
         svg.appendChild(svgEl("text", {
           x: g.padL + plotW / 2, y: g.h - 6, "text-anchor": "middle",
-          fill: "#000000", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif"
+          fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "13", "font-family": "Arial, Helvetica, sans-serif"
         }, xName));
         var yMid = g.padT + plotH / 2;
         svg.appendChild(svgEl("text", {
           x: 14, y: yMid, "text-anchor": "middle",
           transform: "rotate(-90 14 " + yMid + ")",
-          fill: "#000000", "font-size": "13", "font-family": "Arial, Helvetica, sans-serif"
+          fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "13", "font-family": "Arial, Helvetica, sans-serif"
         }, yName));
 
         return { xOf: xOf, yOf: yOf, plotW: plotW, plotH: plotH };
@@ -1326,9 +1334,26 @@
       } else {
         window.addEventListener("resize", render);
       }
-    })();
+    
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

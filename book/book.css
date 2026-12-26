@@ -299,15 +299,34 @@ body.book-page #footer a.book-pdf-link .book-pdf-icon {
 }
 
 /* A part groups the chapters under it. The rule sits on the part,
-   and the first chapter in that part does not add a second rule. */
+   and the first chapter in that part does not add a second rule.
+   The part row is a small uppercase tracked label, not a chapter
+   title, so Part 1 and Part 2 read as section dividers. */
 .book-menu-part {
-    margin: 0.85rem 0 0.15rem;
-    padding-top: 0.85rem;
+    margin: 1.05rem 0 0.2rem;
+    padding-top: 0.95rem;
     border-top: 1px solid #000000;
 }
 
+.book-menu .book-menu-part a,
+.book-menu .book-menu-part a.book-menu-chapter-split {
+    min-height: 36px;
+    padding: 0.45rem 0.2rem 0.2rem 0.75rem;
+    color: #555555;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.book-menu .book-menu-part .book-menu-chapter-number,
+.book-menu .book-menu-part .book-menu-chapter-name {
+    letter-spacing: 0.12em;
+}
+
 .book-menu-part + .book-toc-chapter {
-    margin-top: 0.35rem;
+    margin-top: 0.2rem;
     padding-top: 0;
     border-top: 0;
 }
@@ -668,6 +687,29 @@ a.book-selftest > .book-still-arrow {
 .book-page .katex {
     color: #000000;
     font-size: 1em;
+}
+
+html.dark .book-page .book-doc .connection-formulae {
+    background: var(--theme-card, #22262c);
+    border-color: var(--theme-border, #c5cdd8);
+    color: var(--theme-ink, #eceef1);
+}
+
+html.dark .book-page .book-doc .connection-formula-line,
+html.dark .book-page .book-doc .connection-gloss-line,
+html.dark .book-page .katex,
+html.dark .book-page .katex-display {
+    color: var(--theme-ink, #eceef1);
+}
+
+html.dark .book-page .book-doc .connection-symbols-line {
+    color: var(--theme-muted, #b7bec8);
+}
+
+html.dark .book-draft-banner {
+    background: var(--theme-card, #22262c);
+    border-color: var(--theme-border, #c5cdd8);
+    color: var(--theme-ink, #eceef1);
 }
 
 /* KaTeX 0.19.1 draws a fraction bar as a 0.04em border on .frac-line,

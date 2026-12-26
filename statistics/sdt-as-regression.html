@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css">
@@ -144,8 +147,18 @@
             .coef-grid { grid-template-columns: minmax(0, 1fr); }
             .eq { font-size: 0.82rem; }
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .plot-pair canvas { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .swatch { border-color: #4a5160 !important; }
+        html.dark .swatch.dot { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .coding-grid { border-color: #4a5160 !important; }
+        html.dark .coding-grid[data-coding="dummy"] .col-dummy, html.dark .coding-grid[data-coding="centered"] .col-centered { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .coef-table th, html.dark .coef-table td { border-color: #4a5160 !important; }
+</style>
     <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
     <div class="page">
@@ -505,7 +518,7 @@
             canvas.width = Math.floor(w * dpr);
             canvas.height = Math.floor(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff");
             ctx.fillRect(0, 0, w, h);
             return { ctx: ctx, w: w, h: h };
         }
@@ -607,7 +620,7 @@
         function drawDot(ctx, x, y, color) {
             ctx.beginPath();
             ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff");
             ctx.fill();
             ctx.lineWidth = 2.5;
             ctx.strokeStyle = color;
@@ -710,7 +723,7 @@
         }
         function paintTag(ctx, lines, x, y) {
             var size = tagSize(ctx, lines);
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff");
             ctx.strokeStyle = col("null");
             ctx.lineWidth = 1;
             ctx.fillRect(x, y, size.w, size.h);
@@ -865,7 +878,7 @@
         function drawConditionChip(ctx, x, y, text) {
             ctx.font = "bold 12px Arial, sans-serif";
             var w = ctx.measureText(text).width + 10;
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff");
             ctx.strokeStyle = ink();
             ctx.lineWidth = 1;
             ctx.fillRect(x, y, w, 18);
@@ -1135,7 +1148,23 @@
                 drag = null;
             });
             canvas.addEventListener("pointercancel", function () { drag = null; });
-        })();
+        
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
 
         var sectionTabs = document.querySelectorAll("[data-section-tab]");
         sectionTabs.forEach(function (tab) {
@@ -1189,5 +1218,6 @@
             load: function () { loadFixed(SCENARIOS[state.scenario].trials); syncAll(); }
         };
     </script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

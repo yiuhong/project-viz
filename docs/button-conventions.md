@@ -6,7 +6,7 @@ This file is the record of how a statistics demonstration paints a control. The 
 
 ## Current mode
 
-A control that shows the current mode, page, section, preset, or on/off state stays black, with white text, while the pointer or the keyboard focus is on it.
+A control that shows the current mode, page, section, preset, or on/off state stays filled with the selected ink, with contrasting text, while the pointer or the keyboard focus is on it. In light mode that fill is black with white text. In dark mode it is light with charcoal text. It does not invert on hover or focus.
 
 In a chip group, that control is `.demo-chip.is-active`.
 
@@ -24,13 +24,13 @@ A click-or-tap action is not a status control. [Actions](#actions) is that rule.
 
 ## Actions
 
-A click-or-tap action, such as Resample or Run 500 samples, is not a status control. It stays white at rest and must not look selected after a tap, or after a nearby chip is pressed. Keep the always-black primary style (`.demo-btn-primary`) for a clearly prominent command such as Reset. Do not use `.demo-btn-primary` to mean the current selection. A running command can be pressed and is still a command. Levene’s Test is a live example: Resample and Run 500 samples stay white at rest, and Reset is the primary command. Leave the shared sheet as it is. [Demo interface](../CONTRIBUTING.md#demo-interface) is the same rule. Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
+A click-or-tap action, such as Resample or Run 500 samples, is not a status control. It stays white at rest and must not look selected after a tap, or after a nearby chip is pressed. Keep the always-black primary style (`.demo-btn-primary`) for a clearly prominent command such as Reset. In dark mode a primary command stays outlined at rest, with a brighter rule than the other actions, so it does not take the selected-chip fill. Do not use `.demo-btn-primary` to mean the current selection. A running command can be pressed and is still a command. Levene’s Test is a live example: Resample and Run 500 samples stay white at rest, and Reset is the primary command. Leave the shared sheet as it is. [Demo interface](../CONTRIBUTING.md#demo-interface) is the same rule. Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
 ## Hover that may change
 
 An unselected `.demo-chip` may turn black on hover. A plain `.demo-btn` may turn black on hover. The Back link, `.demo-back`, may turn black on hover.
 
-A primary command uses `.demo-btn-primary` and may invert on hover: white fill, black text. Draw a sample and Reset are primary commands when they carry that class. Auto, while it is running and the label is Stop, keeps `.demo-btn-primary`. Leave that hover alone.
+A primary command uses `.demo-btn-primary` and may invert on hover: white fill, black text. In dark mode that hover is the light fill with charcoal text. Draw a sample and Reset are primary commands when they carry that class. Auto, while it is running and the label is Stop, keeps `.demo-btn-primary`. Leave that hover alone.
 
 A click-or-tap action that is not a clearly prominent command stays white at rest. [Actions](#actions) is that rule.
 
@@ -68,7 +68,9 @@ Show a panel only on the view that needs it. A live readout follows the current 
 
 ## Teach and Learn
 
-The selected Teach or Learn name stays black, with white text, on hover. The rule is in [`assets/teach.css`](../assets/teach.css), inside `@media (hover: hover) and (pointer: fine)`. Do not invent a second Teach / Learn theme. Leave [`assets/teach.css`](../assets/teach.css) and [`assets/teach.js`](../assets/teach.js) as they are.
+The selected Teach or Learn name stays filled, with contrasting text, on hover. The rule is in [`assets/teach.css`](../assets/teach.css), inside `@media (hover: hover) and (pointer: fine)`. Dark-mode fills for that pair live in [`assets/theme.css`](../assets/theme.css). Do not invent a second Teach / Learn theme. Leave [`assets/teach.js`](../assets/teach.js) as it is.
+
+The Auto / Light / Dark switcher uses the same selected-fill rule. The current choice stays filled on hover and focus.
 
 ## Site chrome
 

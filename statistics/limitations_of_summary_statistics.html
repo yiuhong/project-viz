@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -250,8 +253,14 @@
       text-indent: -1.4rem;
       line-height: 1.45;
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .shape-btn { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark canvas#mainCanvas { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .helper-caption { color: #eceef1 !important; }
+</style>
     <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="app-shell">
@@ -1113,11 +1122,11 @@
         const yMin = cfg.domainY[0], yMax = cfg.domainY[1];
 
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = "#f6f6f6";
+        ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#f6f6f6");
         ctx.fillRect(0, 0, W, H);
 
         // Plot interior background
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = (window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff");
         ctx.fillRect(PAD.left, PAD.top, plotW, plotH);
 
         // Gridlines
@@ -1262,7 +1271,7 @@
         ctx.restore();
 
         // Axes L-Frame and Ticks (drawn over clipped interior)
-        ctx.strokeStyle = "#000000";
+        ctx.strokeStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(PAD.left, PAD.top);
@@ -1270,7 +1279,7 @@
         ctx.lineTo(PAD.left + plotW, PAD.top + plotH);
         ctx.stroke();
 
-        ctx.fillStyle = "#000000";
+        ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
         ctx.font = "13px Arial, Helvetica, sans-serif";
         for (let vx = xMin; vx <= xMax; vx += cfg.tickStepX) {
           const p = dataToPx(vx, yMin, W, H, cfg);
@@ -1295,7 +1304,7 @@
         }
 
         // Dataset Title inside plot header
-        ctx.fillStyle = "#000000";
+        ctx.fillStyle = (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000");
         ctx.font = "bold 15px Arial, Helvetica, sans-serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "bottom";
@@ -1441,10 +1450,27 @@
       renderShapeSelectorButtons();
       renderMainCanvas();
       updateStatsPanel();
-    })();
+    
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
   
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

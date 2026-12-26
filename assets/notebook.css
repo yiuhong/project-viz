@@ -334,6 +334,34 @@ html.viz-notebook body.viz-app .viz-pane:-webkit-full-screen .viz-pane-chrome {
     }
 }
 
+html.dark.viz-notebook {
+    --notebook-paper: #1c1e22;
+    --notebook-ink: rgba(126, 168, 214, 0.16);
+    --notebook-margin: rgba(214, 128, 128, 0.78);
+    --notebook-tick: rgba(236, 238, 241, 0.22);
+    --notebook-tick-strong: rgba(236, 238, 241, 0.42);
+}
+
+html.dark.viz-notebook body.book-page .book-still,
+html.dark.viz-notebook body.book-page .book-still-media,
+html.dark.viz-notebook body.book-page .book-still img {
+    background-color: var(--theme-still, #f4f5f7) !important;
+}
+
+html.dark.viz-notebook body.book-page .book-figure .book-live,
+html.dark.viz-notebook body.book-page .book-figure .viz-pane,
+html.dark.viz-notebook body.book-page .book-figure iframe,
+html.dark.viz-notebook body.book-page .connection-note {
+    background-color: var(--theme-paper, #1c1e22) !important;
+}
+
+html.dark.viz-notebook body.viz-app .viz-pane-stage,
+html.dark.viz-notebook body.viz-app .viz-pane-stage iframe,
+html.dark.viz-notebook body.viz-app .viz-pane:fullscreen,
+html.dark.viz-notebook body.viz-app .viz-pane:-webkit-full-screen {
+    background-color: var(--theme-paper, #1c1e22) !important;
+}
+
 @media (forced-colors: active) {
     html.viz-notebook,
     html.viz-notebook .viz-topbar,

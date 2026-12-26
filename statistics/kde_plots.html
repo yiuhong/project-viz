@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
     <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
     <script src="../assets/teach.js"></script>
     <link rel="stylesheet" href="../assets/teach.css" />
@@ -241,9 +244,25 @@
             padding-top: 0.35rem;
             padding-bottom: 0.35rem;
         }
-    </style>
+    
+        /* viz-dark-page-overrides */
+        html.dark .kde-canvas { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .kde-swatch-hist { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .kde-swatch-violin { background: #22262c !important; background-color: #22262c !important; }
+        html.dark #floating-tooltip { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark #floating-tooltip :is(.text-white, html.dark .text-slate-200, html.dark .text-slate-300, html.dark .text-slate-400, html.dark .text-emerald-300, html.dark .text-emerald-400, html.dark .text-amber-300, html.dark .text-indigo-300, html.dark .text-sky-300, html.dark .text-sky-400) { color: #eceef1 !important; }
+        html.dark #floating-tooltip :is(.border-slate-700, html.dark .border-slate-800) { border-color: #4a5160 !important; }
+        html.dark .kde-app input[type="range"]::-webkit-slider-runnable-track { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .kde-app input[type="range"]::-moz-range-track { background: #22262c !important; background-color: #22262c !important; }
+        html.dark #hover-readout-top { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+        html.dark .kde-app :is(h2, html.dark h3, html.dark label, html.dark p, html.dark .text-slate-800, html.dark .text-slate-700, html.dark .text-slate-600, html.dark .text-slate-500, html.dark .text-indigo-950, html.dark .text-indigo-900, html.dark .text-indigo-800, html.dark .text-indigo-700, html.dark .text-indigo-600, html.dark .text-sky-700, html.dark .text-sky-600, html.dark .text-purple-700, html.dark .text-purple-600) { color: #eceef1 !important; }
+        html.dark .kde-app aside > div { border-color: #4a5160 !important; }
+        html.dark .kde-app aside :is(.bg-white, html.dark .border-indigo-100, html.dark .border-slate-200, html.dark .border-indigo-200) { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .kde-app select { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+</style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page kde-app min-h-screen flex flex-col lg:h-screen lg:overflow-hidden p-3 md:p-4 gap-3">
 
@@ -2047,5 +2066,22 @@
     </script>
 <script src="../assets/site-meta.js"></script>
 <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js">
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+</script>
 </body>
 </html>

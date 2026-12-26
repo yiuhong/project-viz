@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -431,8 +434,12 @@
       }
 
     }
-  </style>
+  
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -1098,7 +1105,7 @@
         svg.setAttribute("viewBox", "0 0 " + geo.width + " " + geo.height);
         svg.setAttribute("aria-label", STAGE_TITLE[state.stage] + ". Groups " + GROUP_NAMES.slice(0, state.k).join(", ") + ".");
 
-        var axis = svgEl("g", { fill: "none", stroke: "#000000", "stroke-width": "1" });
+        var axis = svgEl("g", { fill: "none", stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1" });
         axis.appendChild(svgEl("line", {
           x1: geo.pad.l, x2: geo.pad.l + geo.innerW,
           y1: geo.pad.t + geo.innerH, y2: geo.pad.t + geo.innerH
@@ -1113,11 +1120,11 @@
           var yy = geo.yAt(v);
           svg.appendChild(svgEl("line", {
             x1: geo.pad.l - 4, x2: geo.pad.l, y1: yy, y2: yy,
-            stroke: "#000000", "stroke-width": "1"
+            stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1"
           }));
           var label = svgEl("text", {
             x: geo.pad.l - 6, y: yy + 4, "text-anchor": "end",
-            fill: "#000000", "font-size": "11"
+            fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "11"
           });
           label.textContent = fmt(v, Math.abs(v) >= 10 ? 1 : 2);
           svg.appendChild(label);
@@ -1207,13 +1214,13 @@
             svg.appendChild(svgEl("circle", {
               class: "drag-point",
               cx: px, cy: py, r: radius,
-              fill: groupColor(g), stroke: "#000000", "stroke-width": "1",
+              fill: groupColor(g), stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1",
               opacity: dim ? "0.32" : "0.95"
             }));
           }
           var name = svgEl("text", {
             x: xc, y: geo.pad.t + geo.innerH + 16, "text-anchor": "middle",
-            fill: "#000000", "font-size": "12", "font-weight": "700"
+            fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "12", "font-weight": "700"
           });
           name.textContent = GROUP_NAMES[g];
           svg.appendChild(name);
@@ -1375,21 +1382,21 @@
         var axisY = pad.t + innerH;
         fsvg.appendChild(svgEl("line", {
           x1: pad.l, x2: pad.l + innerW, y1: axisY, y2: axisY,
-          stroke: "#000000", "stroke-width": "1"
+          stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1"
         }));
         fsvg.appendChild(svgEl("line", {
           x1: pad.l, x2: pad.l, y1: pad.t, y2: axisY,
-          stroke: "#000000", "stroke-width": "1"
+          stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1"
         }));
         xTicks.forEach(function (tick) {
           var tx = xAt(tick);
           fsvg.appendChild(svgEl("line", {
             x1: tx, x2: tx, y1: axisY, y2: axisY + 5,
-            stroke: "#000000", "stroke-width": "1"
+            stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1"
           }));
           var label = svgEl("text", {
             x: tx, y: axisY + 18,
-            "text-anchor": "middle", fill: "#000000", "font-size": "11"
+            "text-anchor": "middle", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "11"
           });
           label.textContent = tickLabel(tick, xStep);
           fsvg.appendChild(label);
@@ -1399,25 +1406,25 @@
           var ty = yAt(tick);
           fsvg.appendChild(svgEl("line", {
             x1: pad.l - 5, x2: pad.l, y1: ty, y2: ty,
-            stroke: "#000000", "stroke-width": "1"
+            stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1"
           }));
           var label = svgEl("text", {
             x: pad.l - 8, y: ty + 4,
-            "text-anchor": "end", fill: "#000000", "font-size": "11"
+            "text-anchor": "end", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "11"
           });
           label.textContent = tickLabel(tick, yStep);
           fsvg.appendChild(label);
         });
         var xTitle = svgEl("text", {
           x: pad.l + innerW / 2, y: height - 8,
-          "text-anchor": "middle", fill: "#000000", "font-size": "13", "font-weight": "700"
+          "text-anchor": "middle", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "13", "font-weight": "700"
         });
         xTitle.textContent = "F";
         fsvg.appendChild(xTitle);
         var yMid = pad.t + innerH / 2;
         var yTitle = svgEl("text", {
           x: 16, y: yMid,
-          "text-anchor": "middle", fill: "#000000", "font-size": "13", "font-weight": "700",
+          "text-anchor": "middle", fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "13", "font-weight": "700",
           transform: "rotate(-90 16 " + yMid + ")"
         });
         yTitle.textContent = "Density";
@@ -1450,7 +1457,7 @@
         var critLabelY = axisY - 8;
         var critLabel = svgEl("text", {
           x: critLabelX, y: critLabelY,
-          "text-anchor": critAnchor, fill: "#000000", "font-size": "11", "font-weight": "700"
+          "text-anchor": critAnchor, fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "11", "font-weight": "700"
         });
         critLabel.textContent = critText;
         fsvg.appendChild(critLabel);
@@ -1481,7 +1488,7 @@
         }
         var fLabel = svgEl("text", {
           x: fX, y: fY,
-          "text-anchor": fAnchor, fill: "#000000", "font-size": "12", "font-weight": "700"
+          "text-anchor": fAnchor, fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "12", "font-weight": "700"
         });
         fLabel.textContent = fText;
         fsvg.appendChild(fLabel);
@@ -1683,7 +1690,7 @@
         }));
         var five = svgEl("text", {
           x: pad.l + innerW, y: y5 - 4, "text-anchor": "end",
-          fill: "#000000", "font-size": "11"
+          fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "11"
         });
         five.textContent = "5%";
         lsvg.appendChild(five);
@@ -1694,11 +1701,11 @@
           var bw = slot * 0.56;
           lsvg.appendChild(svgEl("rect", {
             x: x, y: yAt(rates[i]), width: bw, height: Math.max(0, bh),
-            fill: colorOf(tones[i]), stroke: "#000000", "stroke-width": "1"
+            fill: colorOf(tones[i]), stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1"
           }));
           var lab = svgEl("text", {
             x: x + bw / 2, y: pad.t + innerH + 16, "text-anchor": "middle",
-            fill: "#000000", "font-size": "12", "font-weight": "700"
+            fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "12", "font-weight": "700"
           });
           lab.textContent = names[i];
           lsvg.appendChild(lab);
@@ -1708,7 +1715,7 @@
             if (labelY < pad.t + 11) labelY = pad.t + 11;
             var pct = svgEl("text", {
               x: x + bw / 2, y: labelY, "text-anchor": "middle",
-              fill: "#000000", "font-size": "11"
+              fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "font-size": "11"
             });
             pct.textContent = (100 * rates[i]).toFixed(1) + "%";
             lsvg.appendChild(pct);
@@ -1716,7 +1723,7 @@
         }
         lsvg.appendChild(svgEl("line", {
           x1: pad.l, x2: pad.l + innerW, y1: pad.t + innerH, y2: pad.t + innerH,
-          stroke: "#000000", "stroke-width": "1"
+          stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), "stroke-width": "1"
         }));
         var list = document.getElementById("lab-legend");
         clearNode(list);
@@ -2001,9 +2008,26 @@
       } else {
         window.addEventListener("resize", render);
       }
-    })();
+    
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+})();
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js"></script>
 </body>
 </html>

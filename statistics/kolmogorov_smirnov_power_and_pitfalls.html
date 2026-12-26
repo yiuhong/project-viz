@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
   <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
   <script src="../assets/teach.js"></script>
   <link rel="stylesheet" href="../assets/teach.css">
@@ -425,8 +428,13 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
+
+        /* viz-dark-page-overrides */
+        html.dark .page a { color: #eceef1 !important; }
+        html.dark .metric { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
 </style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
 <body class="demo-page">
   <div class="page">
@@ -1089,7 +1097,7 @@
       svg.replaceChildren();
       svg.appendChild(svgEl('rect', {
         x: padL, y: padT, width: plotW, height: plotH,
-        fill: '#ffffff', stroke: '#000000', 'stroke-width': 1
+        fill: '#ffffff', stroke: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'stroke-width': 1
       }));
       function xScale(x) {
         return padL + ((x - spec.xMin) / (spec.xMax - spec.xMin)) * plotW;
@@ -1104,7 +1112,7 @@
           stroke: c.ref, 'stroke-width': 1
         }));
         svg.appendChild(svgEl('text', {
-          x: padL - 6, y: sy + 4, 'text-anchor': 'end', fill: '#000000', 'font-size': 11
+          x: padL - 6, y: sy + 4, 'text-anchor': 'end', fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 11
         }, tick.label));
       });
       (spec.xTicks || []).forEach(function (tick) {
@@ -1115,19 +1123,19 @@
           stroke: c.ref, 'stroke-width': 1
         }));
         svg.appendChild(svgEl('text', {
-          x: sx, y: plotBottom + 15, 'text-anchor': 'middle', fill: '#000000', 'font-size': 11
+          x: sx, y: plotBottom + 15, 'text-anchor': 'middle', fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 11
         }, tick.label));
       });
       if (spec.xLabel) {
         svg.appendChild(svgEl('text', {
           x: padL + plotW / 2, y: H - 8, 'text-anchor': 'middle',
-          fill: '#000000', 'font-size': 13, 'font-weight': 700
+          fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 13, 'font-weight': 700
         }, spec.xLabel));
       }
       if (spec.yLabel) {
         svg.appendChild(svgEl('text', {
           x: 14, y: padT + plotH / 2, 'text-anchor': 'middle',
-          fill: '#000000', 'font-size': 12, 'font-weight': 700,
+          fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 12, 'font-weight': 700,
           transform: 'rotate(-90 14 ' + (padT + plotH / 2) + ')'
         }, spec.yLabel));
       }
@@ -1175,7 +1183,7 @@
     function drawRug(frame, sorted, xMin, xMax, colorFn) {
       var top = frame.rugTop;
       frame.svg.appendChild(svgEl('text', {
-        x: frame.padL - 6, y: top + 12, 'text-anchor': 'end', fill: '#000000', 'font-size': 11
+        x: frame.padL - 6, y: top + 12, 'text-anchor': 'end', fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 11
       }, 'Scores'));
       sorted.forEach(function (v) {
         var rx = frame.xScale(Math.max(xMin, Math.min(xMax, v)));
@@ -1432,7 +1440,7 @@
       rows.forEach(function (row, i) {
         var y = padT + i * rowH + 6;
         svg.appendChild(svgEl('text', {
-          x: padL - 8, y: y + 16, 'text-anchor': 'end', fill: '#000000', 'font-size': 12
+          x: padL - 8, y: y + 16, 'text-anchor': 'end', fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 12
         }, row.name));
         svg.appendChild(svgEl('rect', {
           x: padL, y: y, width: plotW, height: 18,
@@ -1443,19 +1451,19 @@
           x: padL, y: y, width: Math.max(0, plotW * rate), height: 18, fill: row.color
         }));
         svg.appendChild(svgEl('text', {
-          x: padL + plotW + 6, y: y + 14, fill: '#000000', 'font-size': 12
+          x: padL + plotW + 6, y: y + 14, fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 12
         }, row.rate == null ? '—' : percentText(row.rate)));
       });
       var axisY = padT + rows.length * rowH + 10;
       [0, 25, 50, 75, 100].forEach(function (tick) {
         var x = padL + (tick / 100) * plotW;
         svg.appendChild(svgEl('text', {
-          x: x, y: axisY + 12, 'text-anchor': 'middle', fill: '#000000', 'font-size': 11
+          x: x, y: axisY + 12, 'text-anchor': 'middle', fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 11
         }, String(tick)));
       });
       svg.appendChild(svgEl('text', {
         x: padL + plotW / 2, y: H - 6, 'text-anchor': 'middle',
-        fill: '#000000', 'font-size': 13, 'font-weight': 700
+        fill: (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"), 'font-size': 13, 'font-weight': 700
       }, 'Rejection rate'));
       document.getElementById('pin-compare-legend').textContent = tailShort();
       document.getElementById('pin-right-mean-label').textContent = tailShort() + ', mean D';
@@ -1971,5 +1979,22 @@
   </script>
   <script src="../assets/site-meta.js"></script>
   <script src="../assets/site-oer-footer.js"></script>
+    <script src="../assets/theme-redraw.js">
+      window.addEventListener("vizthemechange", function () {
+        if (typeof render === "function") { try { render(); } catch (err) {} }
+        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
+        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
+        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
+        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
+        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
+        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
+        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
+        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
+        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
+        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
+        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
+      });
+</script>
 </body>
 </html>

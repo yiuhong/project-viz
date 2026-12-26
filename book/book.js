@@ -21,7 +21,7 @@
         psychostatistics: {
             id: "part-psychostatistics",
             title: "Part 2 – Psychostatistics",
-            file: "chapter-6.html"
+            file: "chapter-7.html"
         }
     };
 
@@ -179,14 +179,6 @@
                     title: "Association",
                     items: [
                         ["demo", "demo-covariance-and-correlation", "Covariance and Correlation"],
-                        ["demo", "demo-ols-simple-linear-regression", "Ordinary Least Squares (OLS)"],
-                        ["demo", "demo-regression-data-to-matrices", "Linear Regression in Matrix Form"],
-                        ["demo", "demo-matrix-partitioning-variation", "Partitioning variation with variance-covariance matrix"],
-                        ["demo", "demo-regression-without-raw-data", "Regression Without Raw Data: Power and Pitfalls"],
-                        ["demo", "demo-galton-regression-to-the-mean", "Galton’s Regression to the Mean"],
-                        ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
-                        ["demo", "demo-logistic-regression", "Logistic Regression"],
-                        ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"],
                         ["demo", "demo-variance-explained", "Variance Explained"],
                         ["demo", "demo-additivity-of-variance", "Additivity of Variance & SS"],
                         ["selftest", "self-test-association", "Self-test: Association"]
@@ -197,8 +189,31 @@
         },
         {
             file: "chapter-5.html",
+            id: "regression",
+            title: "Chapter 5 – Regression",
+            part: "statistics",
+            sections: [
+                {
+                    id: "fitting-a-line-and-a-plane",
+                    title: "Fitting a line and a plane",
+                    items: [
+                        ["demo", "demo-ols-simple-linear-regression", "Ordinary Least Squares (OLS)"],
+                        ["demo", "demo-regression-data-to-matrices", "Linear Regression in Matrix Form"],
+                        ["demo", "demo-matrix-partitioning-variation", "Partitioning variation with variance-covariance matrix"],
+                        ["demo", "demo-regression-without-raw-data", "Regression Without Raw Data: Power and Pitfalls"],
+                        ["demo", "demo-galton-regression-to-the-mean", "Galton’s Regression to the Mean"],
+                        ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
+                        ["demo", "demo-logistic-regression", "Logistic Regression"],
+                        ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"]
+                    ]
+                }
+            ],
+            references: "references"
+        },
+        {
+            file: "chapter-6.html",
             id: "assumption-tests",
-            title: "Chapter 5 – Assumption tests",
+            title: "Chapter 6 – Assumption tests",
             part: "statistics",
             sections: [
                 {
@@ -227,9 +242,9 @@
             references: "references"
         },
         {
-            file: "chapter-6.html",
+            file: "chapter-7.html",
             id: "cognitive-models",
-            title: "Chapter 6 – Cognitive models",
+            title: "Chapter 7 – Cognitive models",
             part: "psychostatistics",
             sections: [
                 {
@@ -293,17 +308,24 @@
                 },
                 {
                     id: "answers-chapter-5",
-                    title: "Chapter 5 – Assumption tests",
+                    title: "Chapter 5 – Regression",
                     sections: [
-                        ["answers-5-1", "5.1 Normality and fit"],
-                        ["answers-5-2", "5.2 Conditions for an F"]
+                        ["answers-5-1", "5.1 Fitting a line and a plane"]
                     ]
                 },
                 {
                     id: "answers-chapter-6",
-                    title: "Chapter 6 – Cognitive models",
+                    title: "Chapter 6 – Assumption tests",
                     sections: [
-                        ["answers-6-1", "6.1 Signal detection"]
+                        ["answers-6-1", "6.1 Normality and fit"],
+                        ["answers-6-2", "6.2 Conditions for an F"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-7",
+                    title: "Chapter 7 – Cognitive models",
+                    sections: [
+                        ["answers-7-1", "7.1 Signal detection"]
                     ]
                 }
             ]
