@@ -88,9 +88,6 @@
     .swatch-line { width: 18px; height: 0; border-top: 2.5px solid #000000; }
     .eq-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
     .eq-list li + li { margin-top: 8px; }
-    .fechner-note { margin: 0; }
-    .fechner-note summary { cursor: pointer; font-weight: bold; }
-    .fechner-note p { margin: 8px 0 0; }
     .ref-list { margin: 0; padding: 0; list-style: none; }
     .ref-list li { margin: 0 0 0.55em; padding-left: 2em; text-indent: -2em; }
     .ref-list li:last-child { margin-bottom: 0; }
@@ -148,6 +145,13 @@
             <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
           </div>
           <dl class="symbols" id="symbolLegend"></dl>
+          <div id="fechnerNote" data-teach="detail">
+            <p class="note">Fechner used Gauss’s precision ruler and read his score backward from Encke’s error-integral table, his <em>Fundamentaltabelle</em>. Every formula stays identical, scaled by $\sqrt{2}$.</p>
+            <div class="formula-stack">
+              <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
+              <p class="formula">$t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$</p>
+            </div>
+          </div>
           <div class="controls-bar" id="sharedControls">
             <div class="ctrl-row">
               <div class="ctl">
@@ -237,19 +241,6 @@
           <h2>Conclusion</h2>
           <p class="stage-note">Transforming $p$ into $t$ or $z$ does not solve the problem by itself. It only puts $h$, $D$, and $c$ on a straight line. Counterbalancing the two orders, then dividing by the known weight difference $D$, is what pulls precision and bias apart, back into grams.</p>
         </section>
-
-        <details class="demo-card fechner-note" data-teach="detail" open>
-          <summary>Fechner’s notation</summary>
-          <p>Fechner worked with Gauss’s older precision ruler $h = 1/(\sigma\sqrt{2})$ and read $t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$ backward from Encke’s error-integral table (his <em>Fundamentaltabelle</em>). Every formula stays identical—just scaled by $\sqrt{2}$.</p>
-          <dl class="symbols">
-            <div><dt>$h$</dt><dd>Gauss’s precision, $1/(\sigma\sqrt{2})$</dd></div>
-            <div><dt>$t$</dt><dd>Fechner’s standardized score, $\Phi^{-1}(p)/\sqrt{2}$</dd></div>
-            <div><dt>$\sigma$</dt><dd>SD of the difference score, grams</dd></div>
-            <div><dt>$p$</dt><dd>proportion correct</dd></div>
-            <div><dt>$D$</dt><dd>physical difference, grams</dd></div>
-            <div><dt>$c$</dt><dd>order or hand bias, grams</dd></div>
-          </dl>
-        </details>
 
         <section class="demo-card" data-teach="detail" id="sourcesCard">
           <h2>What the sources support</h2>
@@ -921,6 +912,7 @@
     $("recoverCard").hidden = step !== 2;
     $("conclusionCard").hidden = step !== 2;
     $("sourcesCard").hidden = step !== 0;
+    $("fechnerNote").hidden = step === 2;
     var titles = ["The weighting experiment", "Transforming p into t", "Recover σ and c"];
     var formulas = [
       [
