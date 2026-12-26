@@ -163,6 +163,11 @@
       border-top: 1px solid #000000;
     }
 
+    .eq sub,
+    .ctl label sub {
+      font-size: 0.75em;
+    }
+
     .controls {
       display: flex;
       flex-direction: column;
@@ -447,17 +452,17 @@
 
           <div class="controls" id="ctlMod">
             <div class="ctl">
-              <label for="sBX"><span>Main effect of X</span> <output id="oBX"></output></label>
+              <label for="sBX"><span>Main effect of X (b<sub>X</sub>)</span> <output id="oBX"></output></label>
               <input type="range" id="sBX" min="-4" max="4" step="0.1">
               <div class="ends"><span>−4</span><span>+4</span></div>
             </div>
             <div class="ctl">
-              <label for="sBW"><span>Main effect of W</span> <output id="oBW"></output></label>
+              <label for="sBW"><span>Main effect of W (b<sub>W</sub>)</span> <output id="oBW"></output></label>
               <input type="range" id="sBW" min="-15" max="15" step="0.5">
               <div class="ends"><span>−15</span><span>+15</span></div>
             </div>
             <div class="ctl">
-              <label for="sBXW"><span>Interaction X × W</span> <output id="oBXW"></output></label>
+              <label for="sBXW"><span>Interaction X × W (b<sub>XW</sub>)</span> <output id="oBXW"></output></label>
               <input type="range" id="sBXW" min="-2.5" max="2.5" step="0.05">
               <div class="ends"><span>−2.5</span><span>+2.5</span></div>
             </div>
@@ -784,7 +789,7 @@ function updateModDiagram(){
   const dir = Math.abs(s)<0.15 ? "≈ flat" : s<0 ? "anxiety falls" : "anxiety rises";
   $("slopeLabel").textContent="Slope "+fmt(s,2)+" · "+dir;
   $("slopeLabel").setAttribute("fill", Math.abs(s)<0.15 ? COL.flat : s<0 ? COL.fall : COL.rise);
-  $("slopeFormula").textContent="Slope at "+LEVEL_NAME[w]+" support = bX + bXW × W";
+  $("slopeFormula").innerHTML="Slope at "+LEVEL_NAME[w]+" support = b<tspan baseline-shift=\"sub\" font-size=\"11\">X</tspan> + b<tspan baseline-shift=\"sub\" font-size=\"11\">XW</tspan> × W";
   const mk=(lv)=>{const v=d.slopes[lv];return LEVEL_NAME[lv]+": "+fmt(v,2);};
   const set=(id,lv)=>{const el=$(id);el.textContent=mk(lv);el.setAttribute("fill",LEVEL_COL[lv]);el.setAttribute("font-weight",lv===state.wSel?"800":"600");};
   set("ssLow",-1);set("ssMed",0);
@@ -792,11 +797,12 @@ function updateModDiagram(){
   const {bX,bW,bXW}=state.mod;
   $("eqBox").innerHTML=
     "<div class=\"eq-kicker\">General formula</div>"+
-    "<div>Y = b₀ + bX·X + bW·W + bXW·X·W</div>"+
-    "<div>Simple slope = bX + bXW·W</div>"+
+    "<div>Y = b<sub>0</sub> + b<sub>X</sub>·X + b<sub>W</sub>·W + b<sub>XW</sub>·X·W</div>"+
+    "<div>Simple slope = b<sub>X</sub> + b<sub>XW</sub>·W</div>"+
     "<div class=\"eq-kicker eq-example\">This example</div>"+
+    "<div>Anxiety = b<sub>0</sub> + b<sub>X</sub>·X + b<sub>W</sub>·W + b<sub>XW</sub>·X·W</div>"+
     "<div>Anxiety = "+d.b0.toFixed(1)+signedTerm(bX,2,"·X")+signedTerm(bW,1,"·W")+signedTerm(bXW,2,"·X·W")+"</div>"+
-    "<div>Simple slope at "+LEVEL_NAME[w]+" support = "+fmt(bX,2)+" + ("+fmt(bXW,2)+") × ("+(w>0?"+1":w<0?MINUS+"1":"0")+") = <b>"+fmt(s,2)+"</b> anxiety points per session</div>";
+    "<div>Simple slope at "+LEVEL_NAME[w]+" support = b<sub>X</sub> + b<sub>XW</sub>·W = "+fmt(bX,2)+" + ("+fmt(bXW,2)+") × ("+(w>0?"+1":w<0?MINUS+"1":"0")+") = <b>"+fmt(s,2)+"</b> anxiety points per session</div>";
 }
 function animateNeedle(){
   const diff=needleTarget-needleAngle;
@@ -831,12 +837,14 @@ function updateMedDiagram(){
   });
   $("eqBox").innerHTML=
     "<div class=\"eq-kicker\">General formula</div>"+
-    "<div>M = m₀ + a·X</div>"+
-    "<div>Y = y₀ + c′·X + b·M</div>"+
+    "<div>M = m<sub>0</sub> + a·X</div>"+
+    "<div>Y = y<sub>0</sub> + c′·X + b·M</div>"+
     "<div>Indirect = a × b</div>"+
     "<div>Total c = c′ + a × b</div>"+
     "<div class=\"eq-kicker eq-example\">This example</div>"+
+    "<div>Coping M = m<sub>0</sub> + a·X</div>"+
     "<div>Coping M = "+d.m0.toFixed(1)+signedTerm(d.a,2,"·X")+"</div>"+
+    "<div>Anxiety Y = y<sub>0</sub> + c′·X + b·M</div>"+
     "<div>Anxiety Y = "+d.y0.toFixed(1)+signedTerm(d.cp,2,"·X")+signedTerm(d.b,2,"·M")+"</div>"+
     "<div>a = "+fmt(d.a,2)+" &nbsp;·&nbsp; b = "+fmt(d.b,2)+" &nbsp;·&nbsp; c′ = "+fmt(d.cp,2)+"</div>"+
     "<div>Indirect = a × b = ("+fmt(d.a,2)+") × ("+fmt(d.b,2)+") = <b>"+fmt(d.ind,2)+"</b></div>"+
