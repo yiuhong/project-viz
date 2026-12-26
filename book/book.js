@@ -241,13 +241,13 @@
         },
         {
             file: "chapter-8.html",
-            id: "binary-outcomes",
-            title: "Chapter 8 – Binary Outcomes (GLM)",
+            id: "logistic-regression",
+            title: "Chapter 8 – Logistic Regression",
             part: "statistics",
             sections: [
                 {
-                    id: "binary-outcomes",
-                    title: "Binary Outcomes (GLM)",
+                    id: "logistic-regression",
+                    title: "Logistic Regression",
                     items: [
                         ["demo", "demo-logistic-regression", "Logistic Regression"]
                     ]
@@ -374,9 +374,9 @@
                 },
                 {
                     id: "answers-chapter-8",
-                    title: "Chapter 8 – Binary Outcomes (GLM)",
+                    title: "Chapter 8 – Logistic Regression",
                     sections: [
-                        ["answers-8-1", "8.1 Binary Outcomes (GLM)"]
+                        ["answers-8-1", "8.1 Logistic Regression"]
                     ]
                 },
                 {

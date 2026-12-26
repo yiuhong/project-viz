@@ -93,7 +93,7 @@ Each category has:
 * `domId` — optional element id. `catalog.html#stats-category` still opens the catalog. Older home links for `cognitive-category`, `neuro-category`, and `personality-category` are not redirected.
 * `subcategories` — ordered curriculum groups. The catalog shows these groups and their cards.
 
-Each subcategory has `title`, `demos`, and an optional `group`. Subcategories with the same `group` render under one topic heading. Omit `group` for a normal subcategory. Statistics topics are flat headings. The catalog side menu, in order, is Averages and variance, Distribution shape, Normality and Q–Q plots, Probability distributions, Count distributions, Sampling distributions and intervals, Chi-square and goodness-of-fit, Kolmogorov–Smirnov, t-test, Statistical power, ANOVA, Correlation, Simple Linear Regression, Multiple Regression, Regression in Matrix & Summary Form, Moderation, and Binary Outcomes (GLM).
+Each subcategory has `title`, `demos`, and an optional `group`. Subcategories with the same `group` render under one topic heading. Omit `group` for a normal subcategory. Statistics topics are flat headings. The catalog side menu, in order, is Averages and variance, Distribution shape, Normality and Q–Q plots, Probability distributions, Count distributions, Sampling distributions and intervals, Chi-square and goodness-of-fit, Kolmogorov–Smirnov, t-test, Statistical power, ANOVA, Correlation, Simple Linear Regression, Multiple Regression, Regression in Matrix & Summary Form, Moderation, and Logistic Regression.
 
 Each demo has:
 

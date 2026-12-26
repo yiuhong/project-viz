@@ -663,7 +663,7 @@
           ]
         },
         {
-          "title": "Binary Outcomes (GLM)",
+          "title": "Logistic Regression",
           "demos": [
             {
               "href": "statistics/logistic-regression.html",

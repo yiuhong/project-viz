@@ -254,7 +254,7 @@ export const CHAPTERS = [
     },
     {
         file: "book/chapter-8.html",
-        title: "Chapter 8 – Binary Outcomes (GLM)",
+        title: "Chapter 8 – Logistic Regression",
         terms: [
             { term: "odds", pattern: "(?<!log-)\\bodds\\b", flags: "i", definition: "Odds compare the chance of making the shot with the chance of missing it." },
             { term: "log-odds", pattern: "log-odds", definition: "The log-odds are the natural log of the odds." },
