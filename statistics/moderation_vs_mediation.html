@@ -886,11 +886,9 @@ function updateModDiagram(){
     eqLine("",group('(<span class="eq-term">b<sub>0</sub></span> + '+tint("var-w","b<sub>W</sub>·W")+')')+' + '+group('('+tint("var-x","b<sub>X</sub>")+' + '+tint("var-xw","b<sub>XW</sub>·W")+')·'+tint("var-x","X")))+
     eqLine("Simple slope",tint("var-x","b<sub>X</sub>")+' + '+tint("var-xw","b<sub>XW</sub>·W"))+
     "<div class=\"eq-kicker eq-example\">This example</div>"+
-    eqLine("Anxiety",'<span class="eq-term">b<sub>0</sub></span> + '+tint("var-x","b<sub>X</sub>·X")+' + '+tint("var-w","b<sub>W</sub>·W")+' + '+tint("var-xw","b<sub>XW</sub>·X·W"),"var-y")+
-    eqLine("",'<span class="eq-term">'+d.b0.toFixed(1)+'</span>'+signedTerm(bX,2,"·X","var-x")+signedTerm(bW,1,"·W","var-w")+signedTerm(bXW,2,"·X·W","var-xw"))+
-    eqLine("",group('(<span class="eq-term">'+d.b0.toFixed(1)+'</span>'+signedTerm(bW,1,"·W","var-w")+')')+' + '+group('('+tint("var-x",fmt(bX,2))+signedTerm(bXW,2,"·W","var-xw")+')·'+tint("var-x","X")))+
+    eqLine("Anxiety",'<span class="eq-term">'+d.b0.toFixed(1)+'</span>'+signedTerm(bX,2,"·Therapy","var-x")+signedTerm(bW,1,"·Support","var-w")+signedTerm(bXW,2,"·Therapy·Support","var-xw"),"var-y")+
+    eqLine("",group('(<span class="eq-term">'+d.b0.toFixed(1)+'</span>'+signedTerm(bW,1,"·Support","var-w")+')')+' + '+group('('+tint("var-x",fmt(bX,2))+signedTerm(bXW,2,"·Support","var-xw")+')·'+tint("var-x","Therapy")))+
     "<div class=\"eq-label\">Simple slope at "+LEVEL_NAME[w]+" support</div>"+
-    eqLine("",tint("var-x","b<sub>X</sub>")+' + '+tint("var-xw","b<sub>XW</sub>·W"))+
     eqLine("",tint("var-x",fmt(bX,2))+' + '+tint("var-xw","("+fmt(bXW,2)+")")+'·'+tint("var-w","("+(w>0?"+1":w<0?MINUS+"1":"0")+")"))+
     eqLine("",'<span class="eq-term"><b>'+fmt(s,2)+'</b> anxiety points per hour</span>');
 }
@@ -932,17 +930,14 @@ function updateMedDiagram(){
     eqLine("Indirect",tint("var-x","a")+'·'+tint("var-m","b"))+
     eqLine("Total c",tint("var-x","c′")+' + '+tint("var-x","a")+'·'+tint("var-m","b"),"var-y")+
     "<div class=\"eq-kicker eq-example\">This example</div>"+
-    eqLine("Coping M",'<span class="eq-term">m<sub>0</sub></span> + '+tint("var-x","a·X"),"var-m")+
-    eqLine("",'<span class="eq-term">'+d.m0.toFixed(1)+'</span>'+signedTerm(d.a,2,"·X","var-x"))+
-    eqLine("Anxiety Y",'<span class="eq-term">y<sub>0</sub></span> + '+tint("var-x","c′·X")+' + '+tint("var-m","b·M"),"var-y")+
-    eqLine("",'<span class="eq-term">'+d.y0.toFixed(1)+'</span>'+signedTerm(d.cp,2,"·X","var-x")+signedTerm(d.b,2,"·M","var-m"))+
+    eqLine("Coping",'<span class="eq-term">'+d.m0.toFixed(1)+'</span>'+signedTerm(d.a,2,"·Therapy","var-x"),"var-m")+
+    eqLine("Anxiety",'<span class="eq-term">'+d.y0.toFixed(1)+'</span>'+signedTerm(d.cp,2,"·Therapy","var-x")+signedTerm(d.b,2,"·Coping","var-m"),"var-y")+
     eqLine("a",fmt(d.a,2),"var-x")+
     eqLine("b",fmt(d.b,2),"var-m")+
     eqLine("c′",fmt(d.cp,2),"var-x")+
-    eqLine("Indirect",tint("var-x","a")+'·'+tint("var-m","b"))+
-    eqLine("",tint("var-x","("+fmt(d.a,2)+")")+'·'+tint("var-m","("+fmt(d.b,2)+")"))+
+    eqLine("Indirect",tint("var-x","("+fmt(d.a,2)+")")+'·'+tint("var-m","("+fmt(d.b,2)+")"))+
     eqLine("","<b>"+fmt(d.ind,2)+"</b>")+
-    eqLine("Total c",tint("var-x","c′")+' + '+tint("var-x","a")+'·'+tint("var-m","b"),"var-y")+
+    eqLine("Total c",tint("var-x","("+fmt(d.cp,2)+")")+" + "+tint("var-y","("+fmt(d.ind,2)+")"),"var-y")+
     eqLine("",'<span class="eq-term"><b>'+fmt(d.tot,2)+'</b> anxiety points per hour</span>');
   drawDots(performance.now());
 }
