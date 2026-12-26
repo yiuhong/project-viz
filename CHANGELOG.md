@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Adaptive dark mode across the library. Auto follows the browser or OS colour scheme, including a live change while a page is open. A compact Auto / Light / Dark switcher sits in the shared top bar and on a demonstration opened on its own. Light and Dark stay in this browser until the visitor returns to Auto. Dark surfaces are charcoal, plot colours lift for contrast and colour-vision deficiency, and Book view stills keep a light frame. The citation version is unchanged.
+- Adaptive dark mode across the library. Auto follows the browser or OS colour scheme, including a live change while a page is open. A compact Auto / Light / Dark switcher sits in the shared top bar and on a demonstration opened on its own. Light and Dark stay in this browser until the visitor returns to Auto. Dark surfaces are charcoal, plot colours lift for contrast and colour-vision deficiency, and Book view stills keep a light frame. Home Features, the colophon, and the featured-plate R² readout use the dark ink and card tokens. A dark-mode primary command such as Reset stays outlined at rest, so it does not match a selected chip. The citation version is unchanged.
 
 ### Changed
 

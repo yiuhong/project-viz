@@ -554,7 +554,6 @@ html.dark .demo-chip:hover {
     color: #1c1e22 !important;
 }
 
-html.dark .demo-btn-primary,
 html.dark .demo-chip.is-active,
 html.dark .demo-btn.is-active {
     background: #eceef1 !important;
@@ -562,9 +561,21 @@ html.dark .demo-btn.is-active {
     color: #1c1e22 !important;
 }
 
-html.dark .demo-btn-primary:hover {
+/* A primary command stays a command. In dark mode it keeps the
+   outlined rest of the other actions, with a brighter rule so it
+   still reads as the prominent command. It does not take the
+   selected-chip fill. Hover may invert. */
+html.dark .demo-btn-primary {
     background: #22262c !important;
+    border-color: #eceef1 !important;
     color: #eceef1 !important;
+}
+
+html.dark .demo-btn-primary:hover,
+html.dark .demo-btn-primary:focus-visible {
+    background: #eceef1 !important;
+    border-color: #eceef1 !important;
+    color: #1c1e22 !important;
 }
 
 html.dark .demo-chip.is-active:hover,

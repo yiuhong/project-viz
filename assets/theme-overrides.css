@@ -259,6 +259,56 @@ html.dark #footer a {
     border-bottom-color: rgba(236, 238, 241, 0.4);
 }
 
+/* Home Features and the colophon pin black ink with !important.
+   Those sheets load before this one, so the dark tokens live here. */
+html.dark #intro .home-features h3,
+html.dark #intro .home-features h3 a,
+html.dark #intro .home-features .home-features-note a {
+    color: var(--theme-ink, #eceef1) !important;
+}
+
+html.dark #intro .home-features p,
+html.dark p.hub-cite-label,
+html.dark p.hub-colophon-lead,
+html.dark p.hub-colophon-note {
+    color: var(--theme-muted, #b7bec8) !important;
+}
+
+html.dark p.hub-cite-label a,
+html.dark #colophon .hub-colophon-links a,
+html.dark #colophon p.hub-colophon-note a,
+html.dark a.hub-inline-link,
+html.dark a.library-full-cite {
+    color: var(--theme-ink, #eceef1) !important;
+    border-bottom-color: var(--theme-ink, #eceef1) !important;
+}
+
+html.dark p.hub-cite-label a:hover,
+html.dark p.hub-cite-label a:focus-visible,
+html.dark #colophon .hub-colophon-links a:hover,
+html.dark #colophon .hub-colophon-links a:focus-visible,
+html.dark #colophon p.hub-colophon-note a:hover,
+html.dark #colophon p.hub-colophon-note a:focus-visible,
+html.dark a.hub-inline-link:hover,
+html.dark a.hub-inline-link:focus-visible,
+html.dark #intro .home-features .home-features-note a:hover,
+html.dark #intro .home-features .home-features-note a:focus-visible {
+    background: var(--theme-selected-fill, #eceef1) !important;
+    color: var(--theme-selected-ink, #1c1e22) !important;
+}
+
+html.dark p.library-preferred-cite,
+html.dark p.library-preferred-cite em,
+html.dark p.library-preferred-cite a {
+    background: var(--theme-card, #22262c) !important;
+    color: var(--theme-ink, #eceef1) !important;
+    border-color: var(--theme-border, #c5cdd8) !important;
+}
+
+html.dark a.hub-book-cover img {
+    border-color: var(--theme-border, #c5cdd8);
+}
+
 html.dark body.demo-page .demo-card,
 html.dark body.demo-page .demo-panel {
     background: var(--demo-card, #22262c) !important;
@@ -282,4 +332,10 @@ html.dark .demo-header a:hover {
 
 html.dark .demo-header {
     background: #eceef1 !important;
+}
+
+html.dark.viz-plate #stat-r2,
+html.dark.viz-plate #stat-cor {
+    background: var(--theme-card, #22262c) !important;
+    border-color: var(--theme-border, #c5cdd8) !important;
 }
