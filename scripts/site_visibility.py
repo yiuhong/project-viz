@@ -43,6 +43,7 @@ LIBRARY_PAGES = (
     "book/chapter-4.html",
     "book/chapter-5.html",
     "book/chapter-6.html",
+    "book/chapter-7.html",
     "book/suggested-answers.html",
     "cite.html",
     "license.html",

@@ -299,15 +299,34 @@ body.book-page #footer a.book-pdf-link .book-pdf-icon {
 }
 
 /* A part groups the chapters under it. The rule sits on the part,
-   and the first chapter in that part does not add a second rule. */
+   and the first chapter in that part does not add a second rule.
+   The part row is a small uppercase tracked label, not a chapter
+   title, so Part 1 and Part 2 read as section dividers. */
 .book-menu-part {
-    margin: 0.85rem 0 0.15rem;
-    padding-top: 0.85rem;
+    margin: 1.05rem 0 0.2rem;
+    padding-top: 0.95rem;
     border-top: 1px solid #000000;
 }
 
+.book-menu .book-menu-part a,
+.book-menu .book-menu-part a.book-menu-chapter-split {
+    min-height: 36px;
+    padding: 0.45rem 0.2rem 0.2rem 0.75rem;
+    color: #555555;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.book-menu .book-menu-part .book-menu-chapter-number,
+.book-menu .book-menu-part .book-menu-chapter-name {
+    letter-spacing: 0.12em;
+}
+
 .book-menu-part + .book-toc-chapter {
-    margin-top: 0.35rem;
+    margin-top: 0.2rem;
     padding-top: 0;
     border-top: 0;
 }
