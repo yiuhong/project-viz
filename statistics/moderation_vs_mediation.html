@@ -516,8 +516,8 @@
       </footer>
 
       <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
-        <h2 id="teachTitle">Reading the two questions</h2>
-        <p class="teach-note">A moderator changes the direction or strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds. A mediator sits in the causal chain and answers how or why the predictor reaches the outcome (Baron &amp; Kenny, 1986; Frazier, Tix, &amp; Barron, 2004). In the single-mediator model the indirect effect is the product a·b, and in ordinary least squares that product equals the total effect c minus the direct effect c′ (MacKinnon, Fairchild, &amp; Fritz, 2007).</p>
+        <h2 id="teachTitle">Reading moderation</h2>
+        <p class="teach-note" id="teachNote">A moderator changes the direction or strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds (Baron &amp; Kenny, 1986; Frazier, Tix, &amp; Barron, 2004).</p>
       </section>
 
       <section class="demo-card refs" data-teach="detail" aria-label="References">
@@ -947,6 +947,10 @@ function render(){
   $("howto").textContent = mod
     ? "Switch the question, move the sliders, or choose a scenario. Low, Medium, and High set the valve on the therapy-to-anxiety arrow."
     : "Switch the question, move the sliders, or choose a scenario. The dots follow the direct path and the path through coping skills.";
+  $("teachTitle").textContent = mod ? "Reading moderation" : "Reading mediation";
+  $("teachNote").textContent = mod
+    ? "A moderator changes the direction or strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds (Baron & Kenny, 1986; Frazier, Tix, & Barron, 2004)."
+    : "A mediator sits in the causal chain and answers how or why the predictor reaches the outcome (Baron & Kenny, 1986; Frazier, Tix, & Barron, 2004). In the single-mediator model the indirect effect is the product a·b, and in ordinary least squares that product equals the total effect c minus the direct effect c′ (MacKinnon, Fairchild, & Fritz, 2007).";
   if(mod){ updateModDiagram(); $("takeawayText").textContent=modTakeaway(); }
   else { updateMedDiagram(); updateBar(); $("takeawayText").textContent=medTakeaway(); }
   drawPlot();
