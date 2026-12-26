@@ -34,12 +34,12 @@
       --var-x: var(--viz-group-a);
       --var-w: var(--viz-group-c);
       --var-m: var(--viz-group-c);
-      --var-y: var(--viz-group-b);
-      --var-xw: var(--viz-median);
+      --var-y: var(--viz-median);
+      --var-xw: var(--viz-group-b);
       --var-x-soft: var(--viz-group-a-soft);
       --var-w-soft: var(--viz-group-c-soft);
       --var-m-soft: var(--viz-group-c-soft);
-      --var-y-soft: var(--viz-group-b-soft);
+      --var-y-soft: var(--viz-median-soft);
     }
 
     .page {
@@ -98,7 +98,7 @@
       display: grid;
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: 16px;
-      align-items: stretch;
+      align-items: start;
     }
 
     .demo-card {
@@ -134,7 +134,7 @@
     .canvas-box {
       position: relative;
       width: 100%;
-      flex: 1 1 auto;
+      flex: 0 0 auto;
       min-height: 280px;
     }
 
@@ -315,7 +315,24 @@
     }
 
     .bar .d { background: var(--viz-group-a); }
-    .bar .i { background: var(--viz-median); }
+    .bar .i { background: var(--viz-group-b); }
+    .path-plots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .path-plot { min-width: 0; }
+    .path-title {
+      margin: 0 0 2px;
+      min-height: 2.5em;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .path-plot canvas {
+      width: 100%;
+      height: auto;
+    }
     .bar .none {
       color: #000000;
       width: 100%;
@@ -396,6 +413,10 @@
 
       .mode-bar .demo-chip {
         flex: 1 1 auto;
+      }
+
+      .path-plots {
+        grid-template-columns: 1fr;
       }
     }
   
@@ -583,6 +604,16 @@
         <section class="demo-card" data-teach="essential" aria-labelledby="rightTitle">
           <h2 id="rightTitle"><span id="rightHeading">Anxiety across therapy time, by social support</span> <span class="hint" id="rightHint">Thick line = current support level</span></h2>
           <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of anxiety score against therapy time"></canvas></div>
+          <div class="path-plots" id="pathPlots" hidden>
+            <div class="path-plot">
+              <p class="path-title" id="pathATitle">Path a: Therapy → Coping (slope +0.50)</p>
+              <canvas id="plotA" role="img" aria-label="Path a scatter plot of coping skills against therapy time"></canvas>
+            </div>
+            <div class="path-plot">
+              <p class="path-title" id="pathBTitle">Path b: Coping → Anxiety, controlling for therapy (slope −4.00)</p>
+              <canvas id="plotB" role="img" aria-label="Path b scatter plot of anxiety against coping skills, controlling for therapy time"></canvas>
+            </div>
+          </div>
           <div class="stack-bar" id="stackBox" hidden>
             <p class="lbl">Share of the effect: direct versus indirect (mediated), from absolute sizes</p>
             <div class="bar" id="bar" role="img" aria-label="Stacked bar of direct and indirect shares"></div>
@@ -682,12 +713,12 @@ function palette(){
     pts: viz("--viz-reference"),
     total: viz("--viz-total"),
     direct: viz("--viz-group-a"),
-    indirect: viz("--viz-median"),
+    indirect: viz("--viz-group-b"),
     x: viz("--viz-group-a"),
-    y: viz("--viz-group-b"),
+    y: viz("--viz-median"),
     w: viz("--viz-group-c"),
     m: viz("--viz-group-c"),
-    xw: viz("--viz-median"),
+    xw: viz("--viz-group-b"),
     ink: "#000000"
   };
 }
@@ -731,9 +762,7 @@ function sizeCanvas(){
   const box=canvas.parentElement;
   const w=Math.max(260,box.clientWidth);
   const narrow=w<520;
-  const boxH=box.clientHeight;
-  const wide=window.innerWidth>960;
-  const h=Math.round(narrow ? w*0.95 : (wide && boxH>200 ? boxH : clamp(w*0.62, 360, 560)));
+  const h=Math.round(narrow ? w*0.95 : clamp(w*0.62, 360, 520));
   const dpr=window.devicePixelRatio||1;
   canvas.style.height=h+"px";
   canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
@@ -804,11 +833,7 @@ function drawPlot(){
     ctx.setLineDash([]);
   } else {
     const d=medDerived();
-    const pts=medPeople.map(p=>{
-      const M=clamp(d.m0+d.a*p.x+p.eM,0,10);
-      const y=clamp(d.y0+d.cp*p.x+d.b*M+p.eY,0,100);
-      return {x:p.x,M:M,y:y};
-    });
+    const pts=medSample(d);
     pts.forEach(p=>{
       ctx.beginPath();ctx.arc(X(p.x),Y(p.y),narrow?3.5:4.5,0,Math.PI*2);
       ctx.fillStyle=COL.pts;ctx.globalAlpha=0.5;ctx.fill();ctx.globalAlpha=1;
@@ -823,12 +848,82 @@ function drawPlot(){
     drawLine(d.tot,COL.total,[],narrow?5:6);
     drawLine(d.cp,COL.direct,[12,7],narrow?4:5);
     drawLine(d.ind,COL.indirect,[1.2,9],narrow?3.8:4.4,"round");
+    drawMedStep(X,Y,mx,my,d,COL,narrow,m.l+pw);
     canvas._cHat=d.tot; canvas._cpHat=d.cp; canvas._indHat=d.ind;
   }
   ctx.restore();
   if(state.mode==="mod") drawLegendMod(w,fs,COL); else drawLegendMed(w,fs,COL,canvas._cHat,canvas._cpHat,canvas._indHat);
 }
 
+function drawMedStep(X,Y,mx,my,d,COL,narrow,right){
+  const x0=mx, x1=mx+4;
+  const yDirect=my+d.cp*4;
+  const yTotal=my+d.tot*4;
+  const showDirect=Math.abs(d.cp)>=0.05;
+  const showIndirect=Math.abs(d.ind)>=0.05;
+  if(!showDirect && !showIndirect) return;
+  ctx.save();
+  ctx.strokeStyle=plotInk();
+  ctx.globalAlpha=0.45;
+  ctx.lineWidth=1.4;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath();
+  ctx.moveTo(X(x0),Y(my));
+  ctx.lineTo(X(x1),Y(my));
+  ctx.stroke();
+  ctx.globalAlpha=1;
+  ctx.setLineDash([]);
+  const opposite=showDirect && showIndirect && d.cp*d.ind<0;
+  const xDirect=X(x1);
+  const xIndirect=xDirect+(opposite?8:0);
+  const fs=narrow?11:12;
+  ctx.font="700 "+fs+"px Arial, Helvetica, sans-serif";
+  ctx.textBaseline="middle";
+  function vArrow(x,yA,yB,color){
+    const top=Y(yA), bot=Y(yB);
+    const dir=bot>=top?1:-1;
+    const head=Math.min(8, Math.max(5, Math.abs(bot-top)*0.35));
+    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=narrow?2.2:2.6;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot-dir*head); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, bot);
+    ctx.lineTo(x-4.5, bot-dir*head);
+    ctx.lineTo(x+4.5, bot-dir*head);
+    ctx.closePath(); ctx.fill();
+  }
+  const labels=[];
+  function place(text,x,yA,yB,color){
+    const tw=ctx.measureText(text).width;
+    let align="left", tx=x+7;
+    if(tx+tw>right-2){ align="right"; tx=x-7; }
+    labels.push({text:text, tx:tx, ty:(Y(yA)+Y(yB))/2, align:align, color:color, tw:tw});
+  }
+  if(showDirect){
+    vArrow(xDirect, my, yDirect, COL.direct);
+    place("Direct", xDirect, my, yDirect, COL.direct);
+  }
+  if(showIndirect){
+    const from=showDirect?yDirect:my;
+    vArrow(xIndirect, from, yTotal, COL.indirect);
+    place("Indirect", xIndirect, from, yTotal, COL.indirect);
+  }
+  if(labels.length===2 && Math.abs(labels[0].ty-labels[1].ty)<fs+2){
+    const mid=(labels[0].ty+labels[1].ty)/2;
+    const gap=(fs+4)/2;
+    if(labels[0].ty<=labels[1].ty){ labels[0].ty=mid-gap; labels[1].ty=mid+gap; }
+    else { labels[1].ty=mid-gap; labels[0].ty=mid+gap; }
+  }
+  const halo=document.documentElement.classList.contains("dark")?"#22262c":"#ffffff";
+  labels.forEach(lab=>{
+    ctx.textAlign=lab.align;
+    ctx.lineWidth=3;
+    ctx.strokeStyle=halo;
+    ctx.strokeText(lab.text, lab.tx, lab.ty);
+    ctx.fillStyle=lab.color;
+    ctx.fillText(lab.text, lab.tx, lab.ty);
+  });
+  ctx.restore();
+}
 function legendItem(x,y,color,dash,text,fs,lw,cap){
   ctx.strokeStyle=color;ctx.lineWidth=lw||4;ctx.setLineDash(dash||[]);ctx.lineCap=cap||"butt";
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+34,y);ctx.stroke();ctx.setLineDash([]);ctx.lineCap="butt";
@@ -872,6 +967,105 @@ function drawLegendMed(w,fs,COL,cHat,cpHat,indHat){
   legendItem(8,14,COL.total,[],t1,useFs,6);
   legendItem(8,38,COL.direct,[12,7],t2,useFs,5);
   legendItem(8,62,COL.indirect,dotted,t3,useFs,4.4,"round");
+}
+
+function medSample(d){
+  return medPeople.map(p=>{
+    const M=clamp(d.m0+d.a*p.x+p.eM,0,10);
+    const y=clamp(d.y0+d.cp*p.x+d.b*M+p.eY,0,100);
+    return {x:p.x,M:M,y:y};
+  });
+}
+
+function sizeMini(canvas){
+  const w=Math.max(140, canvas.parentElement.clientWidth);
+  const h=Math.round(clamp(w*0.78, 158, 208));
+  const dpr=window.devicePixelRatio||1;
+  canvas.style.height=h+"px";
+  canvas.width=Math.round(w*dpr);
+  canvas.height=Math.round(h*dpr);
+  const c=canvas.getContext("2d");
+  c.setTransform(dpr,0,0,dpr,0,0);
+  return {w,h,c};
+}
+
+function drawMiniPlot(canvas, spec){
+  const {w,h,c}=sizeMini(canvas);
+  c.clearRect(0,0,w,h);
+  const narrow=w<280;
+  const fs=narrow?11:12;
+  const m={l:narrow?36:42, r:10, t:8, b:narrow?36:40};
+  const pw=w-m.l-m.r, ph=h-m.t-m.b;
+  const X=x=>m.l+pw*(x-spec.x0)/(spec.x1-spec.x0);
+  const Y=y=>m.t+ph*(1-(y-spec.y0)/(spec.y1-spec.y0));
+  c.font=fs+"px Arial, Helvetica, sans-serif";
+  c.lineWidth=1;
+  spec.yTicks.forEach(y=>{
+    c.strokeStyle=plotGrid(); c.beginPath(); c.moveTo(m.l,Y(y)); c.lineTo(m.l+pw,Y(y)); c.stroke();
+    c.fillStyle=plotInk(); c.textAlign="right"; c.textBaseline="middle"; c.fillText(String(y), m.l-5, Y(y));
+  });
+  spec.xTicks.forEach(x=>{
+    c.strokeStyle=plotGrid(); c.beginPath(); c.moveTo(X(x),m.t); c.lineTo(X(x),m.t+ph); c.stroke();
+    c.fillStyle=plotInk(); c.textAlign="center"; c.textBaseline="top"; c.fillText(String(x), X(x), m.t+ph+4);
+  });
+  c.strokeStyle=plotInk(); c.lineWidth=1.5;
+  c.beginPath(); c.moveTo(m.l,m.t); c.lineTo(m.l,m.t+ph); c.lineTo(m.l+pw,m.t+ph); c.stroke();
+  c.fillStyle=spec.xColor; c.font="700 "+fs+"px Arial, Helvetica, sans-serif";
+  c.textAlign="center"; c.textBaseline="bottom";
+  c.fillText(spec.xLabel, m.l+pw/2, h-2);
+  c.save(); c.translate(narrow?11:13, m.t+ph/2); c.rotate(-Math.PI/2); c.textBaseline="middle";
+  c.fillStyle=spec.yColor; c.fillText(spec.yLabel, 0, 0); c.restore();
+  c.save();
+  c.beginPath(); c.rect(m.l, m.t-1, pw, ph+1); c.clip();
+  spec.points.forEach(p=>{
+    c.beginPath(); c.arc(X(p.x), Y(p.y), narrow?2.4:2.8, 0, Math.PI*2);
+    c.fillStyle=spec.pointColor; c.globalAlpha=0.55; c.fill(); c.globalAlpha=1;
+  });
+  c.strokeStyle=spec.lineColor; c.lineWidth=narrow?2.4:3; c.setLineDash([]);
+  c.beginPath();
+  c.moveTo(X(spec.x0), Y(spec.line(spec.x0)));
+  c.lineTo(X(spec.x1), Y(spec.line(spec.x1)));
+  c.stroke();
+  c.restore();
+}
+
+function drawPathPlots(){
+  const COL=palette();
+  const d=medDerived();
+  const pts=medSample(d);
+  $("pathATitle").textContent="Path a: Therapy → Coping (slope "+fmt(d.a,2)+")";
+  $("pathBTitle").textContent="Path b: Coping → Anxiety, controlling for therapy (slope "+fmt(d.b,2)+")";
+  drawMiniPlot($("plotA"), {
+    x0:0, x1:12, y0:0, y1:10,
+    xTicks:[0,4,8,12], yTicks:[0,2,4,6,8,10],
+    xLabel:"Therapy Time (hours)", yLabel:"Coping Skills",
+    xColor:COL.x, yColor:COL.m, pointColor:COL.pts, lineColor:COL.x,
+    points:pts.map(p=>({x:p.x,y:p.M})),
+    line:x=>d.m0+d.a*x
+  });
+  const mx=pts.reduce((s,p)=>s+p.x,0)/pts.length;
+  const adj=pts.map(p=>({x:p.M, y:p.y-d.cp*(p.x-mx)}));
+  const mM=adj.reduce((s,p)=>s+p.x,0)/adj.length;
+  const mY=adj.reduce((s,p)=>s+p.y,0)/adj.length;
+  const line=M=>mY+d.b*(M-mM);
+  let y0=0, y1=100;
+  const ys=adj.map(p=>p.y).concat([line(0), line(10)]);
+  const lo=Math.min.apply(null, ys), hi=Math.max.apply(null, ys);
+  if(lo<0 || hi>100){
+    y0=Math.floor((lo-4)/10)*10;
+    y1=Math.ceil((hi+4)/10)*10;
+  }
+  const step=(y1-y0)>140?40:20;
+  const yTicks=[];
+  for(let y=Math.ceil(y0/step)*step; y<=y1; y+=step) yTicks.push(y);
+  drawMiniPlot($("plotB"), {
+    x0:0, x1:10, y0:y0, y1:y1,
+    xTicks:[0,2,4,6,8,10], yTicks:yTicks,
+    xLabel:"Coping Skills", yLabel:"Anxiety Score",
+    xColor:COL.m, yColor:COL.y, pointColor:COL.pts, lineColor:COL.m,
+    points:adj,
+    line:line
+  });
 }
 
 let needleAngle=60, needleTarget=60;
@@ -977,7 +1171,7 @@ function updateMedDiagram(){
   $("labA").textContent="a = "+fmt(d.a,2);
   $("labB").textContent="b = "+fmt(d.b,2);
   $("labC").textContent="c′ = "+fmt(d.cp,2);
-  $("labInd").innerHTML="Indirect <tspan class=\"ink-x\">a</tspan>·<tspan class=\"ink-m\">b</tspan> = "+fmt(d.ind,2);
+  $("labInd").innerHTML="<tspan class=\"ink-xw\">Indirect</tspan> <tspan class=\"ink-x\">a</tspan>·<tspan class=\"ink-m\">b</tspan> = <tspan class=\"ink-xw\">"+fmt(d.ind,2)+"</tspan>";
   $("labTot").innerHTML="<tspan class=\"ink-y\">Total c</tspan> = <tspan class=\"ink-x\">c′</tspan> + <tspan class=\"ink-x\">a</tspan>·<tspan class=\"ink-m\">b</tspan> = "+fmt(d.tot,2);
   drawMedArrow("pathA", MED_PATHS.A, d.a);
   drawMedArrow("pathB", MED_PATHS.B, d.b);
@@ -986,17 +1180,17 @@ function updateMedDiagram(){
     "<div class=\"eq-kicker\">General formula</div>"+
     eqLine("Y",'<span class="eq-term">y<sub>0</sub></span> + '+tint("var-x","c′·X")+' + '+tint("var-m","b·M"),"var-y")+
     eqLine("M",'<span class="eq-term">m<sub>0</sub></span> + '+tint("var-x","a·X"),"var-m")+
-    eqLine("Indirect",tint("var-x","a")+'·'+tint("var-m","b"))+
-    eqLine("Total c",tint("var-x","c′")+' + '+tint("var-x","a")+'·'+tint("var-m","b"),"var-y")+
+    eqLine("Indirect",tint("var-x","a")+'·'+tint("var-m","b"),"var-xw")+
+    eqLine("Total c",tint("var-x","c′")+' + '+tint("var-xw","a·b"),"var-y")+
     "<div class=\"eq-kicker eq-example\">This example</div>"+
     eqLine("Anxiety",'<span class="eq-term">'+d.y0.toFixed(1)+'</span>'+signedTerm(d.cp,2,"·Therapy","var-x")+signedTerm(d.b,2,"·Coping","var-m"),"var-y")+
     eqLine("Coping",'<span class="eq-term">'+d.m0.toFixed(1)+'</span>'+signedTerm(d.a,2,"·Therapy","var-x"),"var-m")+
     eqLine("a",fmt(d.a,2),"var-x")+
     eqLine("b",fmt(d.b,2),"var-m")+
     eqLine("c′",fmt(d.cp,2),"var-x")+
-    eqLine("Indirect",tint("var-x","("+fmt(d.a,2)+")")+'·'+tint("var-m","("+fmt(d.b,2)+")"))+
-    eqLine("","<b>"+fmt(d.ind,2)+"</b>")+
-    eqLine("Total c",tint("var-x","("+fmt(d.cp,2)+")")+" + "+tint("var-y","("+fmt(d.ind,2)+")"),"var-y")+
+    eqLine("Indirect",tint("var-x","("+fmt(d.a,2)+")")+'·'+tint("var-m","("+fmt(d.b,2)+")"),"var-xw")+
+    eqLine("",'<span class="eq-term var-xw"><b>'+fmt(d.ind,2)+'</b></span>')+
+    eqLine("Total c",tint("var-x","("+fmt(d.cp,2)+")")+" + "+tint("var-xw","("+fmt(d.ind,2)+")"),"var-y")+
     eqLine("",'<span class="eq-term"><b>'+fmt(d.tot,2)+'</b> anxiety points per hour</span>');
 }
 
@@ -1072,9 +1266,10 @@ function render(){
   hide("ctlMod",!mod); hide("ctlMed",mod);
   hide("preMod",!mod); hide("preMed",mod);
   hide("stackBox",mod);
+  hide("pathPlots",mod);
   setChipActive($("btnMod").parentElement, btn => (btn.id==="btnMod")===mod);
   $("leftHeading").textContent = mod ? "How the effect of therapy on anxiety depends on social support" : "How therapy affects anxiety through coping skills";
-  $("rightHeading").textContent = mod ? "Anxiety across therapy time, by social support" : "Total vs. direct effect of therapy on anxiety";
+  $("rightHeading").textContent = mod ? "Anxiety across therapy time, by social support" : "Total, direct, and indirect effects of therapy on anxiety";
   $("rightHint").textContent = mod ? "Thick line = current support level" : "";
   $("howto").textContent = mod
     ? "Switch the question, move the sliders, or choose a scenario. Low, Medium, and High set the valve on the therapy-to-anxiety arrow."
@@ -1084,7 +1279,7 @@ function render(){
     ? "A moderator changes the direction or strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds (Baron & Kenny, 1986; Frazier, Tix, & Barron, 2004)."
     : "A mediator sits in the causal chain and answers how or why the predictor reaches the outcome (Baron & Kenny, 1986; Frazier, Tix, & Barron, 2004). In the single-mediator model the indirect effect is the product a·b, and in ordinary least squares that product equals the total effect c minus the direct effect c′ (MacKinnon, Fairchild, & Fritz, 2007).";
   if(mod){ updateModDiagram(); $("takeawayText").textContent=modTakeaway(); }
-  else { updateMedDiagram(); updateBar(); $("takeawayText").textContent=medTakeaway(); }
+  else { updateMedDiagram(); updateBar(); drawPathPlots(); $("takeawayText").textContent=medTakeaway(); }
   drawPlot();
 }
 
@@ -1111,7 +1306,7 @@ document.querySelectorAll(".scenarios .demo-btn").forEach(b=>{
     b.blur();
   });
 });
-window.addEventListener("resize",()=>drawPlot());
+window.addEventListener("resize",()=>{drawPlot(); if(state.mode==="med") drawPathPlots();});
 
 function loop(){
   if(state.mode==="mod") animateNeedle();
