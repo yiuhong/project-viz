@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- SDT Model Builder (`statistics/sdt_model_builder.html`) is in the catalog under Statistical power, after Signal Detection Theory as Probit Regression and before Probit Regression. Two tabs assemble equal-variance or unequal-variance Gaussian evidence, a yes/no cutoff or ordered confidence criteria, and optional criterion noise, then test which blocks capture two preset ROC datasets. The page heading is SDT Model Builder. The citation version is unchanged.
+
 - Moderation Pitfalls Lab (`statistics/moderation_pitfalls_lab.html`) is in the catalog under Correlation and regression, after Moderation: Simple Slopes and Johnson-Neyman and before Variance Explained. Three tabs show a median split of a continuous moderator, the reliability and required-N cost of a product term, and a quadratic curve that a linear interaction model can mistake for moderation. The page heading is Moderation Pitfalls Lab. The citation version is unchanged.
 
 - Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) is in the catalog under Correlation and regression, after Moderation and Mean-Centering and before Variance Explained. A teaching sample of 150 students fits exam score from hours of study, prior knowledge, and their product. A rotatable 3D surface, a simple-slope slice at the current W, and a Johnson-Neyman plot stay locked together. The page heading is Moderation: Simple Slopes and Johnson-Neyman. The citation version is unchanged.

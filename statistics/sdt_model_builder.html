@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
+    <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+    <script src="../assets/teach.js"></script>
+    <link rel="stylesheet" href="../assets/teach.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+    <title>SDT Model Builder</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/sdt_model_builder.html">
+    <meta name="description" content="Assemble Signal Detection Theory from swappable Gaussian evidence, decision, and criterion-noise blocks, then test which combination captures two preset ROC datasets.">
+    <meta property="og:title" content="SDT Model Builder">
+    <meta property="og:description" content="Assemble Signal Detection Theory from swappable Gaussian evidence, decision, and criterion-noise blocks, then test which combination captures two preset ROC datasets.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/sdt_model_builder.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="SDT Model Builder">
+    <meta name="twitter:description" content="Assemble Signal Detection Theory from swappable Gaussian evidence, decision, and criterion-noise blocks, then test which combination captures two preset ROC datasets.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/sdt_model_builder.html">
+    <!-- /site-share -->
+    <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+    <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+    <script src="../assets/stats-viz-theme.js"></script>
+    <script src="../assets/vendor-loader.js" data-libs="katex"></script>
+    <style>
+        html, body.demo-page { overflow-x: clip; }
+        body.demo-page { margin: 0; }
+        .page { box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: 16px 16px 40px; }
+        .page *, .page *::before, .page *::after { box-sizing: border-box; }
+        .page .katex, .page .katex * { box-sizing: content-box; }
+        figure { margin: 0; }
+        .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
+        .page-head h2 { font-size: 0.92rem; margin: 0.7rem 0 0.2rem; }
+        .lede, .note, .howto, .plain, .fit-note { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+        .note { margin-top: 8px; }
+        .howto, .plain, .fit-note { font-size: 0.92rem; }
+        .page a { color: #000000; }
+        .stack, .section-page { display: flex; flex-direction: column; gap: 16px; }
+        .section-page[hidden] { display: none !important; }
+        .pad { padding: 16px; min-width: 0; }
+        .demo-card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+        .block-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.05fr) minmax(0, 0.85fr); gap: 12px 16px; }
+        .block .demo-chip { white-space: nowrap; }
+        .block h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 0.78rem; }
+        .block-swatch {
+            width: 10px; height: 10px; border-radius: 50%; border: 1px solid #000000;
+            display: inline-block; flex: 0 0 auto; background: #ffffff;
+        }
+        .block-swatch.evidence { background: var(--viz-h0); }
+        .block-swatch.decision { background: var(--viz-group-c); }
+        .block-swatch.noise { background: var(--viz-median); }
+        .eq-key {
+            display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 10px;
+            font-size: 0.82rem; line-height: 1.3;
+        }
+        .eq-key span { display: inline-flex; align-items: center; gap: 6px; }
+        .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .slider-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; margin-top: 12px; }
+        .control-label { display: block; margin: 0 0 4px; font-size: 0.78rem; font-weight: bold; }
+        .slider-line, .ends { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+        .ends { margin-top: 2px; font-size: 0.75rem; }
+        .slider-grid input[type="range"] { width: 100%; margin: 4px 0 0; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .actions .demo-btn, .actions .demo-btn-primary { flex: 0 1 auto; }
+        .note-inline, .option-note { margin: 8px 0 0; font-size: 0.82rem; line-height: 1.4; }
+        .block { min-width: 0; }
+        .option-note { color: #333333; }
+        .figures { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+        .plot { display: flex; flex-direction: column; min-width: 0; background: #ffffff; touch-action: pan-y; }
+        .plot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 0; }
+        .plot figcaption, .plot-title { margin: 0; font-size: 0.78rem; font-weight: bold; line-height: 1.3; }
+        .plot canvas { display: block; width: 100%; height: 320px; background: #ffffff; touch-action: pan-y; }
+        .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 10px 10px 12px; padding: 0; list-style: none; font-size: 0.82rem; }
+        .legend li { display: inline-flex; align-items: center; gap: 6px; }
+        .swatch { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
+        .swatch.line { height: 0; width: 18px; border-width: 2.5px 0 0; background: transparent; }
+        .swatch.dashed { border-top-style: dashed; }
+        .swatch.dot { width: 10px; height: 10px; border-radius: 50%; background: #ffffff; border-width: 2.5px; }
+        .eq { margin: 0 0 8px; font-size: 0.95rem; line-height: 1.5; overflow-wrap: anywhere; max-width: 100%; }
+        .eq:last-child { margin-bottom: 0; }
+        .eq .katex-display { margin: 0.35em 0; max-width: 100%; }
+        .eq .katex { max-width: 100%; }
+        #eq-body { max-width: 100%; overflow-x: clip; }
+        .model-subhead { margin: 12px 0 6px; font-size: 0.82rem; font-weight: bold; }
+        .model-subhead:first-child { margin-top: 0; }
+        .model-line { margin: 0 0 8px; }
+        .model-line .eq { margin: 0; }
+        .model-note { margin: 1px 0 0; font-size: 0.82rem; line-height: 1.35; color: #333333; }
+        .free-params { margin: 0; font-size: 0.9rem; line-height: 1.45; }
+        .free-params .katex { font-size: 1.02em; }
+        html.viz-teach .learn-only { display: none !important; }
+        .deriv-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px; margin: 0 0 8px;
+        }
+        .deriv-bar p { margin: 0; font-size: 0.82rem; font-weight: bold; }
+        .deriv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        #deriv-steps { margin: 0; padding: 0; list-style: none; }
+        .deriv-step {
+            display: none; margin: 0 0 10px; padding: 8px 0 0 10px;
+            border-top: 1px solid #dddddd; border-left: 3px solid transparent;
+        }
+        .deriv-step.is-shown { display: block; }
+        .deriv-step.is-current { border-left-color: #000000; }
+        .deriv-step h3 { margin: 0 0 4px; font-size: 0.82rem; }
+        .deriv-cue { margin: 2px 0 0; font-size: 0.82rem; line-height: 1.35; color: #333333; }
+        .symbol-key-title { margin: 12px 0 6px; font-size: 0.78rem; font-weight: bold; }
+        .symbol-key {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+            gap: 4px 16px; margin: 0; padding: 0; list-style: none;
+        }
+        .symbol-key li {
+            display: grid; grid-template-columns: minmax(3.2em, max-content) minmax(0, 1fr);
+            gap: 8px; align-items: baseline; min-width: 0;
+            font-size: 0.82rem; line-height: 1.35;
+        }
+        .symbol-key .sym { font-weight: bold; }
+        .symbol-key .sym.ink-e, .symbol-key .sym.ink-e .katex { color: var(--viz-h0); }
+        .symbol-key .sym.ink-d, .symbol-key .sym.ink-d .katex { color: var(--viz-group-c); }
+        .symbol-key .sym.ink-n, .symbol-key .sym.ink-n .katex { color: var(--viz-median); }
+        .symbol-key .sym.ink-s, .symbol-key .sym.ink-s .katex { color: #000000; }
+        .symbol-key .katex { font-size: 1.05em; }
+        html.dark .page a { color: var(--viz-ink); }
+        html.dark .block-swatch { border-color: var(--viz-axis); }
+        html.dark .option-note,
+        html.dark .model-note,
+        html.dark .deriv-cue { color: var(--viz-muted); }
+        html.dark .plot,
+        html.dark .plot canvas { background: var(--viz-paper); }
+        html.dark .swatch { border-color: var(--viz-axis); }
+        html.dark .swatch.dot { background: var(--viz-paper); }
+        html.dark .deriv-step { border-top-color: var(--viz-grid); }
+        html.dark .deriv-step.is-current { border-left-color: var(--viz-ink); }
+        html.dark .symbol-key .sym.ink-s,
+        html.dark .symbol-key .sym.ink-s .katex { color: var(--viz-ink); }
+        .page .katex-mathml {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            overflow: hidden !important;
+            clip: rect(1px, 1px, 1px, 1px) !important;
+        }
+        #btn-fit[hidden], #fit-card[hidden], #panel-test[hidden] { display: none !important; }
+        .plain { margin-top: 8px; }
+        .readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+        .readout dt { margin: 0; font-size: 0.72rem; font-weight: bold; }
+        .readout dd { margin: 2px 0 0; font-size: 1.05rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+        .fit-readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 8px; }
+        .fit-readout dt { margin: 0; font-size: 0.72rem; font-weight: bold; }
+        .fit-readout dd { margin: 2px 0 0; font-size: 1.05rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+        .refs h2 { margin: 0 0 8px; font-size: 1.05rem; }
+        .ref-list { margin: 0; padding: 0; list-style: none; }
+        .ref-list li { margin: 0 0 0.55em; padding-left: 2em; text-indent: -2em; font-size: 0.92rem; line-height: 1.45; }
+        .ref-list li:last-child { margin-bottom: 0; }
+        .ref-list a { overflow-wrap: anywhere; }
+        @media (max-width: 900px) {
+            .block-row, .figures, .slider-grid, .readout, .fit-readout { grid-template-columns: minmax(0, 1fr); }
+            .plot canvas { height: 260px; }
+        }
+        @media (max-width: 420px) {
+            .page { padding: 12px 12px 32px; }
+            .plot canvas { height: 240px; }
+            .eq { font-size: 0.82rem; }
+            .demo-chip { max-width: 100%; }
+        }
+    </style>
+    <link rel="stylesheet" href="../assets/site-oer-footer.css">
+    <link rel="stylesheet" href="../assets/theme-overrides.css">
+</head>
+<body class="demo-page">
+    <div class="page">
+        <div class="demo-topbar">
+            <a class="demo-back" href="../index.html">← Project Viz</a>
+        </div>
+
+        <header class="page-head demo-header">
+            <h1>SDT Model Builder</h1>
+            <div data-teach="detail">
+            <h2>Context</h2>
+            <p class="lede">A computational model of a yes/no or confidence judgment is a small set of building blocks: how evidence is generated, how a cutoff turns that evidence into a response, and whether the cutoff jitters from trial to trial.</p>
+            <h2>What this demonstration does</h2>
+            <p class="lede">Swap equal-variance or unequal-variance Gaussian evidence, add one criterion or ordered confidence criteria, and optionally add criterion noise. Then test which combination captures two preset ROC datasets.</p>
+            <p class="note"><a href="signal_detection_theory.html">Signal Detection Theory (SDT)</a> reads yes and no counts as hit rate, false-alarm rate, d′, c, and β. <a href="signal_detection_roc.html">Receiver Operating Characteristic (ROC) Curves and Decisions</a> traces hit rate against false-alarm rate as the cutoff moves. <a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> writes the same yes/no model as a probit.</p>
+            </div>
+        </header>
+
+        <div class="stack">
+            <div class="demo-tablist" role="tablist" aria-label="Section">
+                <button type="button" class="demo-tab" role="tab" id="tab-build" data-section-tab="build" aria-selected="true" aria-controls="panel-build" tabindex="0">Build the model</button>
+                <button type="button" class="demo-tab" role="tab" id="tab-test" data-section-tab="test" aria-selected="false" aria-controls="panel-test" tabindex="-1">Test against data</button>
+            </div>
+
+            <p class="howto" data-teach="essential">Choose one evidence block and one decision block. Slide the active parameters. The left panel is the mechanism; the right panel is the predicted ROC. Switch that panel to zROC to read the slope.</p>
+
+            <section class="demo-card pad" data-teach="essential" aria-labelledby="blocks-title">
+                <h2 id="blocks-title">Building blocks</h2>
+                <div class="block-row">
+                    <div class="block">
+                        <h3><span class="block-swatch evidence" aria-hidden="true"></span>Block 1 — Evidence</h3>
+                        <div class="chip-row demo-chip-group" role="group" aria-label="Evidence block">
+                            <button type="button" class="demo-chip is-active" data-evidence="evsdt" aria-pressed="true">Equal-variance Gaussian</button>
+                            <button type="button" class="demo-chip" data-evidence="uvsdt" aria-pressed="false">Unequal-variance Gaussian</button>
+                        </div>
+                        <p class="option-note" id="evidence-note" data-teach="detail">Noise sits at N(0, 1) and Signal at N(d′, 1) with equal spread, giving a symmetric ROC and a straight zROC of slope 1; H, F, d′, and c follow standard inverse-normal calculations (Stanislaw &amp; Todorov, 1999).</p>
+                    </div>
+                    <div class="block">
+                        <h3><span class="block-swatch decision" aria-hidden="true"></span>Block 2 — Decision</h3>
+                        <div class="chip-row demo-chip-group" role="group" aria-label="Decision block">
+                            <button type="button" class="demo-chip is-active" data-decision="yn" aria-pressed="true">Single criterion</button>
+                            <button type="button" class="demo-chip" data-decision="ratings" aria-pressed="false">Confidence ratings</button>
+                        </div>
+                        <p class="option-note" id="decision-note" data-teach="detail">One cutoff λ = c + d′/2 splits the continuum into Yes vs. No, giving a single (F, H) operating point (Stanislaw &amp; Todorov, 1999).</p>
+                    </div>
+                    <div class="block">
+                        <h3><span class="block-swatch noise" aria-hidden="true"></span>Block 3 — Criterion noise</h3>
+                        <div class="chip-row">
+                            <button type="button" class="demo-chip" id="chip-noise" aria-pressed="false">Criterion noise off</button>
+                        </div>
+                        <p class="option-note" id="noise-note" data-teach="detail">Cutoff stays fixed from trial to trial (σc = 0), so only evidence variability shapes the ROC.</p>
+                    </div>
+                </div>
+                <div class="slider-grid" id="slider-grid"></div>
+                <div class="actions">
+                    <button type="button" class="demo-btn" id="btn-fit" hidden>Fit active model</button>
+                    <button type="button" class="demo-btn demo-btn-primary" id="btn-reset">Reset</button>
+                </div>
+            </section>
+
+            <section class="section-page" id="panel-test" role="tabpanel" aria-labelledby="tab-test" data-section="test" hidden>
+                <section class="demo-card pad" data-teach="essential" aria-labelledby="data-title">
+                    <h2 id="data-title">Preset dataset</h2>
+                    <div class="chip-row demo-chip-group" role="group" aria-label="Dataset">
+                        <button type="button" class="demo-chip is-active" data-dataset="A" aria-pressed="true">Dataset A — Classic symmetric</button>
+                        <button type="button" class="demo-chip" data-dataset="B" aria-pressed="false">Dataset B — Asymmetric recognition memory</button>
+                    </div>
+                    <p class="option-note" id="dataset-note" data-teach="detail">Dataset A: symmetric equal-variance Gaussian points with zROC slope 1.</p>
+                    <p class="howto" data-teach="essential" style="margin-top:10px">Each dataset has five operating points, with 100 signal trials and 100 noise trials at each point. Observed points sit on the ROC. Fit active model, or move the sliders, then read ROC RMSE.</p>
+                </section>
+            </section>
+
+            <figure class="demo-card plot" data-teach="essential">
+                <div class="figures">
+                    <div>
+                        <div class="plot-head"><p class="plot-title" id="mech-title">Internal mechanism</p></div>
+                        <canvas id="mech-canvas" aria-label="Internal mechanism of the active model: Gaussian densities with criteria."></canvas>
+                    </div>
+                    <div>
+                        <div class="plot-head">
+                            <p class="plot-title" id="roc-title">Predicted ROC</p>
+                            <div class="chip-row demo-chip-group" role="group" aria-label="ROC scale">
+                                <button type="button" class="demo-chip is-active" data-scale="roc" aria-pressed="true">ROC</button>
+                                <button type="button" class="demo-chip" data-scale="zroc" aria-pressed="false">zROC</button>
+                            </div>
+                        </div>
+                        <canvas id="roc-canvas" aria-label="Predicted ROC or zROC with the chance line and the active operating points."></canvas>
+                    </div>
+                </div>
+                <ul class="legend" id="legend"></ul>
+            </figure>
+
+            <section class="demo-card pad" data-teach="essential" aria-labelledby="eq-title">
+                <h2 id="eq-title">Live mathematical model</h2>
+                <p class="eq-key" aria-label="Formula colour key">
+                    <span><i class="block-swatch evidence" aria-hidden="true"></i>Evidence</span>
+                    <span><i class="block-swatch decision" aria-hidden="true"></i>Decision</span>
+                    <span><i class="block-swatch noise" aria-hidden="true"></i>Criterion noise</span>
+                </p>
+                <div id="eq-body"></div>
+                <div class="learn-only" id="deriv-walk">
+                    <p class="model-subhead">Derivation walkthrough</p>
+                    <div class="deriv-bar">
+                        <p id="deriv-count">Step 1 of 1</p>
+                        <div class="deriv-actions">
+                            <button type="button" class="demo-btn" id="deriv-prev">Prev</button>
+                            <button type="button" class="demo-btn" id="deriv-next">Next</button>
+                            <button type="button" class="demo-btn" id="deriv-all">Show all</button>
+                            <button type="button" class="demo-btn" id="deriv-reset">Reset</button>
+                        </div>
+                    </div>
+                    <ol id="deriv-steps"></ol>
+                </div>
+                <p class="symbol-key-title" id="symbol-key-title">Symbols</p>
+                <ul class="symbol-key" id="symbol-key" aria-labelledby="symbol-key-title"></ul>
+                <p class="plain" id="eq-plain"></p>
+            </section>
+
+            <section class="demo-card pad" data-teach="essential" aria-labelledby="readout-title">
+                <h2 id="readout-title">Live readout</h2>
+                <dl class="readout">
+                    <div><dt>Active model</dt><dd id="out-model">EVSDT</dd></div>
+                    <div><dt>Parameters k</dt><dd id="out-k">2</dd></div>
+                    <div><dt>Hit rate H</dt><dd id="out-h">0.773</dd></div>
+                    <div><dt>False-alarm rate F</dt><dd id="out-f">0.227</dd></div>
+                    <div><dt id="out-slope-label">zROC slope</dt><dd id="out-slope">1.00</dd></div>
+                    <div><dt>AUC</dt><dd id="out-auc">0.856</dd></div>
+                </dl>
+            </section>
+
+            <section class="demo-card pad" id="fit-card" data-teach="essential" hidden aria-labelledby="fit-title">
+                <h2 id="fit-title">Fit to the selected dataset</h2>
+                <dl class="fit-readout">
+                    <div><dt>ROC RMSE</dt><dd id="out-rmse">—</dd></div>
+                    <div><dt>Parameters (k)</dt><dd id="out-fit-k">—</dd></div>
+                    <div><dt>Dataset</dt><dd id="out-dataset">A</dd></div>
+                </dl>
+                <p class="fit-note" id="fit-note">Choose a dataset, then fit or slide the active blocks.</p>
+            </section>
+
+            <div id="panel-build" role="tabpanel" aria-labelledby="tab-build" hidden></div>
+
+            <section class="demo-card pad refs" data-teach="detail" aria-label="References">
+                <h2>References</h2>
+                <ul class="ref-list">
+                    <li>Benjamin, A. S., Diaz, M., &amp; Wee, S. (2009). Signal detection with criterion noise: Applications to recognition memory. <em>Psychological Review, 116</em>(1), 84–115. <a href="https://doi.org/10.1037/a0014351">https://doi.org/10.1037/a0014351</a></li>
+                    <li>Kellen, D., &amp; Klauer, K. C. (2015). Signal detection and threshold modeling of confidence-rating ROCs: A critical test with minimal assumptions. <em>Psychological Review, 122</em>(3), 542–557. <a href="https://doi.org/10.1037/a0039251">https://doi.org/10.1037/a0039251</a></li>
+                    <li>Stanislaw, H., &amp; Todorov, N. (1999). Calculation of signal detection theory measures. <em>Behavior Research Methods, Instruments, &amp; Computers, 31</em>(1), 137–149. <a href="https://doi.org/10.3758/BF03207704">https://doi.org/10.3758/BF03207704</a></li>
+                    <li>Wixted, J. T. (2007). Dual-process theory and signal-detection theory of recognition memory. <em>Psychological Review, 114</em>(1), 152–176. <a href="https://doi.org/10.1037/0033-295X.114.1.152">https://doi.org/10.1037/0033-295X.114.1.152</a></li>
+                </ul>
+            </section>
+        </div>
+    </div>
+
+    <script src="sdt_math.js"></script>
+    <script src="../assets/site-meta.js"></script>
+    <script src="../assets/site-oer-footer.js"></script>
+    <script>
+(function () {
+    "use strict";
+
+    var $ = function (id) { return document.getElementById(id); };
+    var M = SDTMath;
+    var DATASETS = {
+        A: {
+            name: "Dataset A",
+            short: "Classic symmetric",
+            points: [
+                { F: 0.655, H: 0.971, hits: 97, fas: 66 },
+                { F: 0.421, H: 0.903, hits: 90, fas: 42 },
+                { F: 0.227, H: 0.773, hits: 77, fas: 23 },
+                { F: 0.097, H: 0.579, hits: 58, fas: 10 },
+                { F: 0.029, H: 0.345, hits: 34, fas: 3 }
+            ]
+        },
+        B: {
+            name: "Dataset B",
+            short: "Asymmetric recognition memory",
+            points: [
+                { F: 0.726, H: 0.961, hits: 96, fas: 73 },
+                { F: 0.460, H: 0.885, hits: 88, fas: 46 },
+                { F: 0.212, H: 0.739, hits: 74, fas: 21 },
+                { F: 0.067, H: 0.532, hits: 53, fas: 7 },
+                { F: 0.011, H: 0.288, hits: 29, fas: 1 }
+            ]
+        }
+    };
+
+    var DEFAULTS = {
+        evidence: "evsdt",
+        decision: "yn",
+        noiseOn: false,
+        d: 1.5,
+        sigmaS: 1.25,
+        c: 0,
+        delta: 0.45,
+        sigmaC: 0.6,
+        scale: "roc",
+        dataset: "A",
+        section: "build"
+    };
+
+    var state = clone(DEFAULTS);
+
+    function clone(obj) {
+        var out = {};
+        Object.keys(obj).forEach(function (k) { out[k] = obj[k]; });
+        return out;
+    }
+    function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+    function fmt(x, n) { return Number(x).toFixed(n == null ? 3 : n); }
+    function col(name) { return statsViz.color("--viz-" + name); }
+    function wash(name, a) { return statsViz.rgba("--viz-" + name, a); }
+    function darkTheme() { return document.documentElement.classList.contains("dark"); }
+    function ink() { return darkTheme() ? statsViz.ink() : "#000000"; }
+    function paper() { return darkTheme() ? statsViz.paper() : "#ffffff"; }
+    function gridInk() { return darkTheme() ? statsViz.grid() : wash("reference", 0.45); }
+    function sigmaS() { return state.evidence === "uvsdt" ? state.sigmaS : 1; }
+    function sigmaC() { return state.noiseOn ? state.sigmaC : 0; }
+    function lambdaCenter() { return state.c + state.d / 2; }
+
+    function gaussPoint(lambda) {
+        var sc = sigmaC();
+        var ss = sigmaS();
+        var noiseSd = Math.sqrt(1 + sc * sc);
+        var sigSd = Math.sqrt(ss * ss + sc * sc);
+        return {
+            far: 1 - M.normalCDF(lambda / noiseSd, 0, 1),
+            hr: 1 - M.normalCDF((lambda - state.d) / sigSd, 0, 1)
+        };
+    }
+
+    function ratingLambdas() {
+        var mid = lambdaCenter();
+        var out = [];
+        var i;
+        for (i = 0; i < 5; i++) out.push(mid + (i - 2) * state.delta);
+        return out;
+    }
+
+    function operatingPoints() {
+        if (state.decision === "yn") return [gaussPoint(lambdaCenter())];
+        return ratingLambdas().map(gaussPoint);
+    }
+
+    function centerPoint() {
+        var pts = operatingPoints();
+        return pts[Math.floor(pts.length / 2)];
+    }
+
+    function zrocSlope() {
+        var sc = sigmaC();
+        var ss = sigmaS();
+        return Math.sqrt((1 + sc * sc) / (ss * ss + sc * sc));
+    }
+
+    function auc() {
+        var sc = sigmaC();
+        var ss = sigmaS();
+        return M.normalCDF(state.d / Math.sqrt(1 + ss * ss + 2 * sc * sc), 0, 1);
+    }
+
+    function paramCount() {
+        var k = 1;
+        if (state.evidence === "uvsdt") k += 1;
+        k += state.decision === "ratings" ? 2 : 1;
+        if (sigmaC() > 0) k += 1;
+        return k;
+    }
+
+    function modelName() {
+        var bits = [];
+        bits.push(state.evidence === "uvsdt" ? "UVSDT" : "EVSDT");
+        bits.push(state.decision === "ratings" ? "ratings" : "yes/no");
+        if (sigmaC() > 0) bits.push("criterion noise");
+        return bits.join(" · ");
+    }
+
+    function rocPath() {
+        var pts = [];
+        var i;
+        var ss = sigmaS();
+        var sc = sigmaC();
+        var lamMin = Math.min(-4.8, state.d - 4.8 * Math.sqrt(ss * ss + sc * sc));
+        var lamMax = Math.max(5.6, state.d + 4.8 * Math.sqrt(ss * ss + sc * sc));
+        pts.push({ far: 0, hr: 0 });
+        for (i = 0; i <= 160; i++) {
+            var lam = lamMax - ((lamMax - lamMin) * i) / 160;
+            pts.push(gaussPoint(lam));
+        }
+        pts.push({ far: 1, hr: 1 });
+        return pts;
+    }
+
+    function predictedH(F) {
+        F = clamp(F, 0, 1);
+        if (F <= 0) return 0;
+        if (F >= 1) return 1;
+        var sc = sigmaC();
+        var noiseSd = Math.sqrt(1 + sc * sc);
+        var lambda = M.invNormalCDF(1 - F) * noiseSd;
+        return gaussPoint(lambda).hr;
+    }
+
+    function rocRmse(dataset) {
+        var pts = DATASETS[dataset].points;
+        var sse = 0;
+        pts.forEach(function (p) {
+            var err = p.H - predictedH(p.F);
+            sse += err * err;
+        });
+        return Math.sqrt(sse / pts.length);
+    }
+
+    function fitNote(rmse) {
+        var ds = state.dataset;
+        if (rmse < 0.025) {
+            if (ds === "A") return "The current blocks follow Dataset A closely. A symmetric Gaussian ROC is enough; extra blocks are not required.";
+            return "The current blocks follow Dataset B closely. The unequal signal spread captures the recognition-memory asymmetry.";
+        }
+        if (rmse < 0.06) return "The current blocks come close, but a few observed points still sit off the predicted curve.";
+        if (ds === "A") return "The current blocks miss Dataset A. These points lie on a symmetric equal-variance curve.";
+        return "The current blocks miss Dataset B. Equal-variance Gaussian evidence cannot follow this asymmetric recognition-memory curve.";
+    }
+
+    function typeset(el) {
+        if (window.renderMathInElement) {
+            renderMathInElement(el, {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false }
+                ],
+                throwOnError: false
+            });
+        }
+    }
+
+    function setChip(button, on) {
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+
+    function sliderSpec() {
+        var rows = [];
+        rows.push({ id: "d", label: "Sensitivity d′", min: 0, max: 3, step: 0.05, value: state.d, ends: ["0.00", "3.00"] });
+        if (state.evidence === "uvsdt") {
+            rows.push({ id: "sigmaS", label: "Signal spread σs", min: 0.6, max: 2, step: 0.05, value: state.sigmaS, ends: ["0.60", "2.00"] });
+        }
+        rows.push({ id: "c", label: "Criterion center c", min: -1.5, max: 1.5, step: 0.05, value: state.c, ends: ["−1.50, liberal", "+1.50, conservative"] });
+        if (state.decision === "ratings") {
+            rows.push({ id: "delta", label: "Criterion spacing Δ", min: 0.15, max: 1.1, step: 0.05, value: state.delta, ends: ["0.15", "1.10"] });
+        }
+        if (state.noiseOn) {
+            rows.push({ id: "sigmaC", label: "Criterion noise σc", min: 0, max: 1.5, step: 0.05, value: state.sigmaC, ends: ["0.00", "1.50"] });
+        }
+        return rows;
+    }
+
+    function renderSliders() {
+        var grid = $("slider-grid");
+        grid.innerHTML = "";
+        sliderSpec().forEach(function (row) {
+            var wrap = document.createElement("div");
+            wrap.innerHTML =
+                '<div class="slider-line"><label class="control-label" for="slider-' + row.id + '">' + row.label +
+                '</label><strong id="val-' + row.id + '">' + fmt(row.value, 2) + "</strong></div>" +
+                '<input id="slider-' + row.id + '" type="range" min="' + row.min + '" max="' + row.max +
+                '" step="' + row.step + '" value="' + row.value + '">' +
+                '<div class="ends"><span>' + row.ends[0] + "</span><span>" + row.ends[1] + "</span></div>";
+            grid.appendChild(wrap);
+            wrap.querySelector("input").addEventListener("input", function (event) {
+                state[row.id] = parseFloat(event.target.value);
+                $("val-" + row.id).textContent = fmt(state[row.id], 2);
+                sync(false);
+            });
+        });
+    }
+
+    function inkE(tex) { return "\\color{" + col("h0") + "}{" + tex + "}"; }
+    function inkD(tex) { return "\\color{" + col("group-c") + "}{" + tex + "}"; }
+    function inkN(tex) { return "\\color{" + col("median") + "}{" + tex + "}"; }
+
+    function modelLine(tex, note) {
+        return '<div class="model-line"><p class="eq">$$' + tex + '$$</p><p class="model-note">' + note + "</p></div>";
+    }
+
+    function freeParamHtml() {
+        var bits = [];
+        bits.push("$" + inkE("d^{\\prime}") + "$ sensitivity");
+        if (state.evidence === "uvsdt") bits.push("$" + inkE("\\sigma_s") + "$ Signal spread");
+        bits.push("$" + inkD("c") + "$ criterion");
+        if (state.decision === "ratings") bits.push("$" + inkD("\\Delta") + "$ cutoff spacing");
+        if (sigmaC() > 0) bits.push("$" + inkN("\\sigma_c") + "$ criterion-noise spread");
+        var fixed = "Noise mean 0 and SD 1 are fixed for identification";
+        if (state.evidence === "evsdt") fixed += ", and Signal SD is fixed at 1";
+        return '<p class="free-params">$k=' + paramCount() + "$ free parameters: " + bits.join("; ") + ". " + fixed + ".</p>";
+    }
+
+    function formulaHtml() {
+        var html = "";
+        var plain = "";
+        var d = inkE("d^{\\prime}");
+        var ss = inkE("\\sigma_s");
+        var ss2 = inkE("\\sigma_s^2");
+        var lam = inkD("\\lambda");
+        var crit = inkD("c");
+        var mu = inkD("\\mu_c");
+        var sc2 = inkN("\\sigma_c^2");
+        var noise = sigmaC() > 0;
+        var ratings = state.decision === "ratings";
+        html += '<p class="model-subhead">Foundational assumptions</p>';
+        if (state.evidence === "evsdt") {
+            html += modelLine(
+                inkE("\\text{Noise}") + "\\sim N(0,1),\\quad " + inkE("\\text{Signal}") + "\\sim N(" + d + ",1)",
+                "Internal evidence on lure and target trials. Noise mean 0 and SD 1 identify the scale; Signal has the same SD."
+            );
+            plain = "Equal-variance Gaussian evidence uses two unit-spread curves. Sensitivity d′ is the gap between the means. Criterion c = 0 sits halfway between those means.";
+        } else {
+            html += modelLine(
+                inkE("\\text{Noise}") + "\\sim N(0,1),\\quad " + inkE("\\text{Signal}") + "\\sim N(" + d + "," + ss + ")",
+                "Internal evidence on lure and target trials. Noise mean 0 and SD 1 identify the scale; Signal spread may differ."
+            );
+            plain = "Unequal-variance Gaussian evidence adds signal spread σs. The zROC slope is 1/σs, so a wider signal curve tilts the zROC below 1.";
+        }
+        html += modelLine(
+            lam + "=" + crit + "+" + d + "/2",
+            ratings
+                ? "The center cutoff sits at criterion c relative to the midpoint of the two means."
+                : "The yes/no cutoff sits at criterion c relative to the midpoint of the two means."
+        );
+        if (ratings) {
+            html += modelLine(
+                inkD("\\tau_1") + " \\lt \\dots \\lt " + inkD("\\tau_5") + ",\\quad " + inkD("\\tau_k") + "=" + lam + "+(k-3)" + inkD("\\Delta"),
+                "Five ordered confidence cutoffs, centered at λ and spaced by Δ."
+            );
+            plain += " Five ordered criteria, set by center c and spacing Δ, trace five points along the ROC.";
+        }
+        if (noise) {
+            html += modelLine(
+                inkN("\\varepsilon_c") + "\\sim N(0," + sc2 + ")",
+                "On each trial the cutoff is jittered by criterion noise with mean 0 and spread σc."
+            );
+            plain += " Criterion noise blurs each cutoff, which lowers the ROC. Equal-variance zROC slope stays 1.";
+        }
+        html += '<p class="model-subhead">Free parameters</p>';
+        html += freeParamHtml();
+        html += '<p class="model-subhead">Derived predictions and summary measures</p>';
+        if (noise) {
+            html += modelLine(
+                "H=1-\\Phi\\!\\left(\\frac{" + mu + "-" + d + "}{\\sqrt{" + ss2 + "+" + sc2 + "}}\\right),\\quad F=1-\\Phi\\!\\left(\\frac{" + mu + "}{\\sqrt{1+" + sc2 + "}}\\right)",
+                "Predicted hit rate and false-alarm rate after criterion noise inflates both spreads."
+            );
+            html += modelLine(
+                "z(H)=\\frac{" + d + "}{\\sqrt{" + ss2 + "+" + sc2 + "}}+z(F)\\sqrt{\\frac{1+" + sc2 + "}{" + ss2 + "+" + sc2 + "}}",
+                "zROC equation after criterion noise is added to both distributions."
+            );
+            html += modelLine(
+                "\\text{zROC slope}=\\sqrt{(1+" + sc2 + ")/(" + ss2 + "+" + sc2 + ")}",
+                "zROC slope. Equal-variance evidence keeps slope 1; unequal-variance evidence moves toward 1."
+            );
+            html += modelLine(
+                "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{1+" + ss2 + "+" + inkN("2\\sigma_c^2") + "}}\\right)",
+                "Area under the ROC: the probability that a target outranks a lure."
+            );
+        } else if (state.evidence === "evsdt") {
+            html += modelLine(
+                "H=1-\\Phi(" + lam + "-" + d + "),\\quad F=1-\\Phi(" + lam + ")",
+                "Predicted hit rate and false-alarm rate at the current cutoff."
+            );
+            html += modelLine(
+                d + "=\\Phi^{-1}(H)-\\Phi^{-1}(F)",
+                "Equal-variance sensitivity recovered from the two rates."
+            );
+            html += modelLine(
+                crit + "=-\\tfrac12[\\Phi^{-1}(H)+\\Phi^{-1}(F)]",
+                "Equal-variance criterion recovered from the two rates."
+            );
+            html += modelLine(
+                inkD("\\beta") + "=e^{" + d + crit + "}",
+                "Likelihood ratio of Signal to Noise at the cutoff."
+            );
+            html += modelLine(
+                "z(H)=" + d + "+z(F)",
+                "Equal-variance zROC is a straight line with intercept d′."
+            );
+            html += modelLine(
+                "\\text{zROC slope}=1",
+                "Equal spreads give a zROC slope of 1."
+            );
+            html += modelLine(
+                "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{2}}\\right)",
+                "Area under the ROC: the probability that a target outranks a lure."
+            );
+        } else {
+            html += modelLine(
+                "H=1-\\Phi\\!\\left(\\frac{" + lam + "-" + d + "}{" + ss + "}\\right),\\quad F=1-\\Phi(" + lam + ")",
+                "Predicted hit rate and false-alarm rate at the current cutoff."
+            );
+            html += modelLine(
+                "z(H)=\\frac{" + d + "}{" + ss + "}+\\frac{1}{" + ss + "}z(F)",
+                "Unequal-variance zROC is a straight line with slope 1/σs."
+            );
+            html += modelLine(
+                "\\text{zROC slope}=1/" + ss,
+                "A wider Signal curve tilts the zROC below 1."
+            );
+            html += modelLine(
+                "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{1+" + ss2 + "}}\\right)",
+                "Area under the ROC: the probability that a target outranks a lure."
+            );
+        }
+        if (ratings) {
+            plain += " The five confidence cutoffs trace five points on the same ROC.";
+        }
+        return { html: html, plain: plain };
+    }
+
+    function symbolRows() {
+        var rows = [];
+        var ratings = state.decision === "ratings";
+        var noise = sigmaC() > 0;
+        var uvsdt = state.evidence === "uvsdt";
+        function add(tex, label, role) {
+            rows.push({ tex: tex, label: label, role: role });
+        }
+        add("\\text{Noise}", "evidence value on a lure trial", "e");
+        add("\\text{Signal}", state.evidence === "evsdt" ? "evidence value on a target trial, spread 1" : "evidence value on a target trial", "e");
+        add("\\sim", "is distributed as", "s");
+        add("N", "normal distribution; Noise is N(0, 1), mean 0 and spread 1", "s");
+        add("d^{\\prime}", "sensitivity: gap between the Signal and Noise means", "e");
+        if (uvsdt) {
+            add("\\sigma_s", "spread of the Signal distribution", "e");
+        }
+        if (uvsdt || noise) {
+            add("\\sigma_s^{2}", uvsdt ? "variance of the Signal distribution" : "variance of the Signal distribution, equal to 1 here", "e");
+        }
+        add("\\lambda", "cutoff on the evidence axis", "d");
+        add("c", "criterion: cutoff relative to the midpoint of the two means", "d");
+        add("H", "hit rate: proportion of targets called old", "s");
+        add("F", "false-alarm rate: proportion of lures called old", "s");
+        add("\\Phi", "standard normal cumulative probability", "s");
+        if (state.evidence === "evsdt" && !noise) {
+            add("\\Phi^{-1}", "inverse normal: turns a rate back into a z value", "s");
+            add("\\beta", "likelihood ratio of Signal to Noise at the cutoff", "d");
+            add("e", "base of the natural exponential", "s");
+        }
+        add("z(\\cdot)", "inverse-normal transform of a rate", "s");
+        add("z(H)", "inverse-normal hit rate", "s");
+        add("z(F)", "inverse-normal false-alarm rate", "s");
+        if (ratings) {
+            add("\\tau_1,\\ldots,\\tau_5", "five ordered confidence cutoffs", "d");
+            add("\\tau_k", "the k-th confidence cutoff", "d");
+            add("k", "rating index in the confidence cutoff, from 1 to 5", "d");
+            add("\\Delta", "spacing between neighbouring confidence cutoffs", "d");
+        }
+        if (noise) {
+            add("\\mu_c", "mean cutoff location across trials", "d");
+            add("\\varepsilon_c", "trial-to-trial jitter added to the cutoff", "n");
+            add("\\sigma_c", "spread of that criterion jitter", "n");
+            add("\\sigma_c^{2}", "variance of the criterion jitter", "n");
+            add("2\\sigma_c^{2}", "criterion-noise variance counted once for Noise and once for Signal", "n");
+        }
+        add("\\mathrm{AUC}", "area under the ROC curve", "s");
+        add("k", "number of free parameters in the active model", "s");
+        if (!document.documentElement.classList.contains("viz-teach")) {
+            add("X", "evidence value on the current trial", "e");
+            if (noise) add("C", "cutoff on the current trial, equal to the mean cutoff plus criterion jitter", "d");
+            if (ratings) {
+                add("H_k", "hit rate at the k-th confidence cutoff", "s");
+                add("F_k", "false-alarm rate at the k-th confidence cutoff", "s");
+            }
+        }
+        return rows;
+    }
+
+    function teachOn() {
+        return document.documentElement.classList.contains("viz-teach");
+    }
+
+    function derivLine(tex) {
+        return '<p class="eq">$$' + tex + "$$</p>";
+    }
+
+    function derivationSteps() {
+        var d = inkE("d^{\\prime}");
+        var ss = inkE("\\sigma_s");
+        var ss2 = inkE("\\sigma_s^2");
+        var lam = inkD("\\lambda");
+        var crit = inkD("c");
+        var mu = inkD("\\mu_c");
+        var sc2 = inkN("\\sigma_c^2");
+        var x = inkE("X");
+        var cut = inkD("C");
+        var noise = sigmaC() > 0;
+        var ratings = state.decision === "ratings";
+        var uvsdt = state.evidence === "uvsdt";
+        var sigSd = uvsdt ? ss : "1";
+        var steps = [];
+        function add(title, lines, cue) {
+            steps.push({ title: title, lines: lines, cue: cue });
+        }
+        add(
+            "Latent evidence",
+            uvsdt
+                ? [inkE("\\text{Noise}") + ":\\ " + x + "\\sim N(0,1)", inkE("\\text{Signal}") + ":\\ " + x + "\\sim N(" + d + "," + ss + ")"]
+                : [inkE("\\text{Noise}") + ":\\ " + x + "\\sim N(0,1)", inkE("\\text{Signal}") + ":\\ " + x + "\\sim N(" + d + ",1)"],
+            "Start from the two evidence distributions. Noise is fixed at mean 0 and SD 1 so the scale is identified."
+        );
+        if (noise) {
+            add(
+                "Criterion noise and variance addition",
+                [
+                    cut + "=" + mu + "+" + inkN("\\varepsilon_c") + ",\\quad " + inkN("\\varepsilon_c") + "\\sim N(0," + sc2 + ")",
+                    "\\mathrm{Var}(" + x + "-" + cut + "\\mid \\text{Noise})=1+" + sc2,
+                    "\\mathrm{Var}(" + x + "-" + cut + "\\mid \\text{Signal})=" + (uvsdt ? ss2 : "1") + "+" + sc2
+                ],
+                "The trial cutoff jitters, so the decision uses the difference X − C and the two variances add."
+            );
+        }
+        add(
+            "Decision rule",
+            ratings
+                ? [lam + "=" + crit + "+" + d + "/2", inkD("\\tau_k") + "=" + lam + "+(k-3)" + inkD("\\Delta"), x + ">" + inkD("\\tau_k")]
+                : [lam + "=" + crit + "+" + d + "/2", x + ">" + (noise ? cut : lam)],
+            ratings
+                ? "A confidence response uses ordered cutoffs. Crossing the k-th cutoff is the same tail rule at τk."
+                : "Say Yes when the evidence clears the cutoff. The SDT criterion c places that cutoff relative to the midpoint."
+        );
+        if (noise) {
+            add(
+                "False-alarm tail",
+                ["F=P(" + x + ">" + cut + "\\mid \\text{Noise})=P(" + x + "-" + inkN("\\varepsilon_c") + ">" + mu + ")"],
+                "A false alarm is a lure whose evidence clears the jittered cutoff."
+            );
+            add(
+                "Standardize the noise tail",
+                ["F=1-\\Phi\\!\\left(\\frac{" + mu + "}{\\sqrt{1+" + sc2 + "}}\\right)"],
+                "Divide by the effective noise SD, which is the square root of 1 plus the criterion-noise variance."
+            );
+            add(
+                "Hit tail",
+                ["H=P(" + x + ">" + cut + "\\mid \\text{Signal})=P((" + x + "-" + d + ")-" + inkN("\\varepsilon_c") + ">" + mu + "-" + d + ")"],
+                "A hit is a target whose evidence clears the same jittered cutoff."
+            );
+            add(
+                "Standardize the signal tail",
+                ["H=1-\\Phi\\!\\left(\\frac{" + mu + "-" + d + "}{\\sqrt{" + (uvsdt ? ss2 : "1") + "+" + sc2 + "}}\\right)"],
+                "Divide by the effective signal SD, again adding the criterion-noise variance."
+            );
+            add(
+                "Invert the two rates",
+                [
+                    "z(F)=-\\frac{" + mu + "}{\\sqrt{1+" + sc2 + "}}",
+                    "z(H)=\\frac{" + d + "-" + mu + "}{\\sqrt{" + (uvsdt ? ss2 : "1") + "+" + sc2 + "}}"
+                ],
+                "Apply the inverse normal to each rate. That turns the two tail probabilities into z scores."
+            );
+            add(
+                "Eliminate the cutoff",
+                ["z(H)=\\frac{" + d + "}{\\sqrt{" + (uvsdt ? ss2 : "1") + "+" + sc2 + "}}+z(F)\\sqrt{\\frac{1+" + sc2 + "}{" + (uvsdt ? ss2 : "1") + "+" + sc2 + "}}"],
+                "Solve the false-alarm equation for the mean cutoff and substitute. The cutoff drops out, leaving the zROC line."
+            );
+        } else {
+            add(
+                "False-alarm tail",
+                ["F=P(" + x + ">" + lam + "\\mid \\text{Noise})=P(" + x + ">" + lam + ")"],
+                "A false alarm is a lure whose evidence clears the cutoff."
+            );
+            add(
+                "Standardize the noise tail",
+                ["F=1-\\Phi(" + lam + ")", "z(F)=\\Phi^{-1}(F)=-" + lam],
+                "Noise is already standard normal, so the cutoff itself is the standardized false-alarm boundary."
+            );
+            add(
+                "Hit tail",
+                ["H=P(" + x + ">" + lam + "\\mid \\text{Signal})=P(" + x + "-" + d + ">" + lam + "-" + d + ")"],
+                "A hit is a target whose evidence clears the same cutoff. Subtract the Signal mean."
+            );
+            add(
+                "Standardize the signal tail",
+                uvsdt
+                    ? ["H=1-\\Phi\\!\\left(\\frac{" + lam + "-" + d + "}{" + ss + "}\\right)", "z(H)=\\frac{" + d + "-" + lam + "}{" + ss + "}"]
+                    : ["H=1-\\Phi(" + lam + "-" + d + ")", "z(H)=" + d + "-" + lam],
+                uvsdt
+                    ? "Divide the signal tail by the Signal spread σs."
+                    : "Signal has SD 1, so subtract the cutoff from d′ and read the standard normal tail."
+            );
+            add(
+                "Invert the two rates",
+                uvsdt
+                    ? ["\\Phi^{-1}(F)=-" + lam, "\\Phi^{-1}(H)=\\frac{" + d + "-" + lam + "}{" + ss + "}"]
+                    : ["\\Phi^{-1}(F)=-" + lam, "\\Phi^{-1}(H)=" + d + "-" + lam],
+                "Invert each rate. The cutoff is still sitting inside both z scores."
+            );
+            add(
+                "Eliminate the cutoff",
+                uvsdt
+                    ? ["z(H)=\\frac{" + d + "}{" + ss + "}+\\frac{1}{" + ss + "}z(F)"]
+                    : ["z(H)=" + d + "+z(F)"],
+                "Replace the cutoff with minus the false-alarm z score. The criterion cancels, and the zROC equation remains."
+            );
+        }
+        if (!noise && !uvsdt) {
+            add(
+                "Recover d′, c, and β",
+                [
+                    d + "=\\Phi^{-1}(H)-\\Phi^{-1}(F)",
+                    crit + "=-\\tfrac12[\\Phi^{-1}(H)+\\Phi^{-1}(F)]",
+                    inkD("\\beta") + "=e^{" + d + crit + "}"
+                ],
+                "With equal spreads, subtract the z scores to recover d′, average them to recover c, and exponentiate to recover β."
+            );
+        }
+        add(
+            "Slope and AUC",
+            noise
+                ? [
+                    "\\text{zROC slope}=\\sqrt{(1+" + sc2 + ")/(" + (uvsdt ? ss2 : "1") + "+" + sc2 + ")}",
+                    "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{1+" + (uvsdt ? ss2 : "1") + "+" + inkN("2\\sigma_c^2") + "}}\\right)"
+                ]
+                : uvsdt
+                    ? ["\\text{zROC slope}=1/" + ss, "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{1+" + ss2 + "}}\\right)"]
+                    : ["\\text{zROC slope}=1", "\\mathrm{AUC}=\\Phi\\!\\left(\\frac{" + d + "}{\\sqrt{2}}\\right)"],
+            "The zROC slope is the ratio of the effective SDs. AUC is the probability that a target outranks a lure."
+        );
+        if (ratings) {
+            add(
+                "Confidence ratings on the same curve",
+                [
+                    "F_k=P(" + x + ">" + inkD("\\tau_k") + "\\mid \\text{Noise}),\\quad H_k=P(" + x + ">" + inkD("\\tau_k") + "\\mid \\text{Signal})",
+                    uvsdt || noise
+                        ? "z(H_k)\\text{ uses the same intercept and slope as }z(H)"
+                        : "z(H_k)=" + d + "+z(F_k)"
+                ],
+                "Each confidence cutoff repeats the same tail calculation, so the five points lie on the ROC already derived."
+            );
+        }
+        return steps;
+    }
+
+    var derivStep = 1;
+    var derivShowAll = false;
+    var derivSignature = "";
+
+    function renderDerivation(reset) {
+        var steps = derivationSteps();
+        var signature = state.evidence + "|" + state.decision + "|" + (sigmaC() > 0 ? "1" : "0");
+        if (reset || signature !== derivSignature) {
+            derivStep = 1;
+            derivShowAll = false;
+            derivSignature = signature;
+        }
+        if (derivStep > steps.length) derivStep = steps.length;
+        if (derivStep < 1) derivStep = 1;
+        var list = $("deriv-steps");
+        list.innerHTML = steps.map(function (step, index) {
+            var n = index + 1;
+            var shown = derivShowAll || n <= derivStep;
+            var current = derivShowAll ? n === steps.length : n === derivStep;
+            return '<li class="deriv-step' + (shown ? " is-shown" : "") + (current ? " is-current" : "") + '">' +
+                "<h3>Step " + n + ". " + step.title + "</h3>" +
+                step.lines.map(derivLine).join("") +
+                '<p class="deriv-cue">' + step.cue + "</p></li>";
+        }).join("");
+        $("deriv-count").textContent = derivShowAll
+            ? "All " + steps.length + " steps"
+            : "Step " + derivStep + " of " + steps.length;
+        typeset(list);
+    }
+
+    function renderSymbolKey() {
+        var list = $("symbol-key");
+        list.innerHTML = symbolRows().map(function (row) {
+            return '<li><span class="sym ink-' + row.role + '">$' + row.tex + '$</span><span>' + row.label + "</span></li>";
+        }).join("");
+        typeset(list);
+    }
+
+    function renderFormulas() {
+        var pack = formulaHtml();
+        $("eq-body").innerHTML = pack.html;
+        $("eq-plain").textContent = pack.plain;
+        typeset($("eq-body"));
+        renderDerivation(false);
+        renderSymbolKey();
+    }
+
+    function fitCanvas(canvas, ctx) {
+        var rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return false;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return true;
+    }
+
+    function drawMech() {
+        var canvas = $("mech-canvas");
+        var ctx = canvas.getContext("2d");
+        if (!fitCanvas(canvas, ctx) && canvas.clientWidth < 10) return;
+        var w = canvas.clientWidth;
+        var h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = paper();
+        ctx.fillRect(0, 0, w, h);
+        drawGauss(ctx, w, h);
+    }
+
+    function drawGauss(ctx, w, h) {
+        var pad = w < 380 ? { l: 28, r: 10, t: 22, b: 34 } : { l: 36, r: 12, t: 24, b: 38 };
+        var ss = sigmaS();
+        var sc = sigmaC();
+        var X0 = -3.6;
+        var X1 = Math.max(6.2, state.d + 3.4 * ss);
+        var Y1 = 0.52;
+        var base = h - pad.b;
+        var xPx = function (x) { return pad.l + ((x - X0) / (X1 - X0)) * (w - pad.l - pad.r); };
+        var yPx = function (y) { return base - (Math.min(y, Y1) / Y1) * (base - pad.t); };
+        var lambdas = state.decision === "ratings" ? ratingLambdas() : [lambdaCenter()];
+        var center = lambdas[Math.floor(lambdas.length / 2)];
+
+        function tail(mu, sig, fill) {
+            var start = Math.max(center, X0);
+            if (start >= X1) return;
+            ctx.beginPath();
+            ctx.moveTo(xPx(start), base);
+            var i;
+            for (i = 0; i <= 80; i++) {
+                var x = start + ((X1 - start) * i) / 80;
+                ctx.lineTo(xPx(x), yPx(M.normalPDF(x, mu, sig)));
+            }
+            ctx.lineTo(xPx(X1), base);
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+        }
+        tail(state.d, ss, wash("significant", 0.26));
+        tail(0, 1, wash("null", 0.26));
+
+        function curve(mu, sig, stroke) {
+            ctx.beginPath();
+            var i;
+            for (i = 0; i <= 180; i++) {
+                var x = X0 + ((X1 - X0) * i) / 180;
+                var px = xPx(x);
+                var py = yPx(M.normalPDF(x, mu, sig));
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 2.3;
+            ctx.stroke();
+        }
+        curve(0, 1, col("h0"));
+        curve(state.d, ss, col("h1"));
+
+        if (sc > 0) {
+            lambdas.forEach(function (lam) {
+                var x1 = xPx(lam - sc);
+                var x2 = xPx(lam + sc);
+                ctx.fillStyle = wash("group-c", 0.18);
+                ctx.fillRect(Math.min(x1, x2), pad.t, Math.abs(x2 - x1), base - pad.t);
+            });
+        }
+
+        ctx.strokeStyle = ink();
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, base);
+        ctx.lineTo(w - pad.r, base);
+        ctx.stroke();
+        ctx.fillStyle = ink();
+        ctx.font = "11px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        var tick;
+        for (tick = -3; tick <= Math.floor(X1); tick += (w < 380 ? 2 : 1)) {
+            ctx.fillText(String(tick), xPx(tick), base + 4);
+        }
+        ctx.fillText("Evidence", (pad.l + w - pad.r) / 2, Math.min(h - 14, base + 18));
+
+        lambdas.forEach(function (lam, idx) {
+            var crit = clamp(xPx(lam), pad.l, w - pad.r);
+            var mid = idx === Math.floor(lambdas.length / 2);
+            ctx.strokeStyle = col("group-c");
+            ctx.lineWidth = mid ? 2.6 : 1.5;
+            ctx.beginPath();
+            ctx.moveTo(crit, pad.t);
+            ctx.lineTo(crit, base);
+            ctx.stroke();
+        });
+        ctx.fillStyle = ink();
+        ctx.font = "bold 11px Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("λ = " + fmt(center, 2), clamp(xPx(center) + 6, pad.l, w - 70), pad.t + 2);
+        ctx.font = "11px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = col("h0");
+        ctx.fillText("Noise", xPx(0), Math.max(2, yPx(M.normalPDF(0, 0, 1)) - 14));
+        ctx.fillStyle = col("h1");
+        ctx.fillText("Signal", xPx(state.d), Math.max(2, yPx(M.normalPDF(state.d, state.d, ss)) - 14));
+        $("mech-title").textContent = "Internal mechanism — Gaussian evidence";
+    }
+
+    function rocBox(w, h) {
+        var padL = w < 360 ? 34 : 44;
+        var padR = 12;
+        var padT = 14;
+        var padB = 38;
+        var size = Math.max(80, Math.min(w - padL - padR, h - padT - padB));
+        return { ox: padL + (w - padL - padR - size) / 2, oy: padT, size: size };
+    }
+
+    function drawRoc() {
+        var canvas = $("roc-canvas");
+        var ctx = canvas.getContext("2d");
+        fitCanvas(canvas, ctx);
+        var w = canvas.clientWidth;
+        var h = canvas.clientHeight;
+        if (w < 10 || h < 10) return;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = paper();
+        ctx.fillRect(0, 0, w, h);
+        if (state.scale === "zroc") drawZroc(ctx, w, h);
+        else drawProbRoc(ctx, w, h);
+        $("roc-title").textContent = state.scale === "zroc" ? "Predicted zROC" : "Predicted ROC";
+    }
+
+    function drawProbRoc(ctx, w, h) {
+        var box = rocBox(w, h);
+        ctx.strokeStyle = gridInk();
+        ctx.lineWidth = 1;
+        var i;
+        for (i = 0; i <= 4; i++) {
+            var f = i / 4;
+            ctx.beginPath();
+            ctx.moveTo(box.ox + f * box.size, box.oy);
+            ctx.lineTo(box.ox + f * box.size, box.oy + box.size);
+            ctx.moveTo(box.ox, box.oy + (1 - f) * box.size);
+            ctx.lineTo(box.ox + box.size, box.oy + (1 - f) * box.size);
+            ctx.stroke();
+        }
+        ctx.strokeStyle = ink();
+        ctx.lineWidth = 1.25;
+        ctx.strokeRect(box.ox, box.oy, box.size, box.size);
+        ctx.fillStyle = ink();
+        ctx.font = "11px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (i = 0; i <= 4; i++) ctx.fillText((i / 4).toFixed(1), box.ox + (i / 4) * box.size, box.oy + box.size + 4);
+        ctx.fillText("False-alarm rate F", box.ox + box.size / 2, box.oy + box.size + 18);
+        ctx.save();
+        ctx.translate(12, box.oy + box.size / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Hit rate H", 0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = col("reference");
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(box.ox, box.oy + box.size);
+        ctx.lineTo(box.ox + box.size, box.oy);
+        ctx.stroke();
+        ctx.restore();
+
+        var path = rocPath();
+        ctx.beginPath();
+        path.forEach(function (p, index) {
+            var px = box.ox + p.far * box.size;
+            var py = box.oy + (1 - p.hr) * box.size;
+            if (index === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = col("density");
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        operatingPoints().forEach(function (p) {
+            ctx.fillStyle = col("highlight");
+            ctx.beginPath();
+            ctx.arc(box.ox + p.far * box.size, box.oy + (1 - p.hr) * box.size, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = ink();
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        });
+
+        if (state.section === "test") {
+            DATASETS[state.dataset].points.forEach(function (p) {
+                ctx.fillStyle = paper();
+                ctx.beginPath();
+                ctx.arc(box.ox + p.F * box.size, box.oy + (1 - p.H) * box.size, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = col("sample");
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+            });
+        }
+    }
+
+    function toZ(p) {
+        var F = clamp(p.far != null ? p.far : p.F, 0.001, 0.999);
+        var H = clamp(p.hr != null ? p.hr : p.H, 0.001, 0.999);
+        return { zF: M.invNormalCDF(F), zH: M.invNormalCDF(H) };
+    }
+
+    function drawZroc(ctx, w, h) {
+        var box = rocBox(w, h);
+        var z0 = -3;
+        var z1 = 3;
+        function xPx(z) { return box.ox + ((z - z0) / (z1 - z0)) * box.size; }
+        function yPx(z) { return box.oy + (1 - (z - z0) / (z1 - z0)) * box.size; }
+        ctx.strokeStyle = gridInk();
+        ctx.lineWidth = 1;
+        var t;
+        for (t = -2; t <= 2; t++) {
+            ctx.beginPath();
+            ctx.moveTo(xPx(t), box.oy);
+            ctx.lineTo(xPx(t), box.oy + box.size);
+            ctx.moveTo(box.ox, yPx(t));
+            ctx.lineTo(box.ox + box.size, yPx(t));
+            ctx.stroke();
+        }
+        ctx.strokeStyle = ink();
+        ctx.lineWidth = 1.25;
+        ctx.strokeRect(box.ox, box.oy, box.size, box.size);
+        ctx.fillStyle = ink();
+        ctx.font = "11px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (t = -3; t <= 3; t++) ctx.fillText(String(t), xPx(t), box.oy + box.size + 4);
+        ctx.fillText("z(F)", box.ox + box.size / 2, box.oy + box.size + 18);
+        ctx.save();
+        ctx.translate(12, box.oy + box.size / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("z(H)", 0, 0);
+        ctx.restore();
+
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = col("reference");
+        ctx.beginPath();
+        ctx.moveTo(xPx(-3), yPx(-3));
+        ctx.lineTo(xPx(3), yPx(3));
+        ctx.stroke();
+        ctx.restore();
+
+        var path = rocPath().filter(function (p) {
+            return p.far > 0.002 && p.far < 0.998 && p.hr > 0.002 && p.hr < 0.998;
+        });
+        ctx.beginPath();
+        path.forEach(function (p, index) {
+            var z = toZ(p);
+            var px = xPx(clamp(z.zF, z0, z1));
+            var py = yPx(clamp(z.zH, z0, z1));
+            if (index === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        });
+        ctx.strokeStyle = col("density");
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        operatingPoints().forEach(function (p) {
+            var z = toZ(p);
+            ctx.fillStyle = col("highlight");
+            ctx.beginPath();
+            ctx.arc(xPx(clamp(z.zF, z0, z1)), yPx(clamp(z.zH, z0, z1)), 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = ink();
+            ctx.stroke();
+        });
+        if (state.section === "test") {
+            DATASETS[state.dataset].points.forEach(function (p) {
+                var z = toZ(p);
+                ctx.fillStyle = paper();
+                ctx.beginPath();
+                ctx.arc(xPx(clamp(z.zF, z0, z1)), yPx(clamp(z.zH, z0, z1)), 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = col("sample");
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+            });
+        }
+    }
+
+    function renderLegend() {
+        var items = [
+            '<li><span class="swatch line" style="border-top-color:var(--viz-h0)"></span> Noise</li>',
+            '<li><span class="swatch line" style="border-top-color:var(--viz-h1)"></span> Signal</li>',
+            '<li><span class="swatch line" style="border-top-color:var(--viz-group-c)"></span> Criterion</li>',
+            '<li><span class="swatch line" style="border-top-color:var(--viz-density)"></span> Predicted curve</li>',
+            '<li><span class="swatch" style="background:var(--viz-highlight);border-radius:50%"></span> Operating point</li>'
+        ];
+        if (state.section === "test") {
+            items.push('<li><span class="swatch dot" style="border-color:var(--viz-sample)"></span> Observed data</li>');
+        }
+        $("legend").innerHTML = items.join("");
+    }
+
+    function renderReadout() {
+        var pt = centerPoint();
+        $("out-model").textContent = modelName();
+        $("out-k").textContent = String(paramCount());
+        $("out-h").textContent = fmt(pt.hr, 3);
+        $("out-f").textContent = fmt(pt.far, 3);
+        $("out-slope-label").textContent = "zROC slope";
+        $("out-slope").textContent = fmt(zrocSlope(), 2);
+        $("out-auc").textContent = fmt(auc(), 3);
+        if (state.section === "test") {
+            var rmse = rocRmse(state.dataset);
+            $("out-rmse").textContent = fmt(rmse, 3);
+            $("out-fit-k").textContent = String(paramCount());
+            $("out-dataset").textContent = state.dataset;
+            $("fit-note").textContent = fitNote(rmse);
+        }
+    }
+
+    function syncNoiseChip() {
+        var chip = $("chip-noise");
+        chip.textContent = state.noiseOn ? "Criterion noise on" : "Criterion noise off";
+        setChip(chip, state.noiseOn);
+    }
+
+    function renderOptionNotes() {
+        var evidence = {
+            evsdt: "Noise sits at N(0, 1) and Signal at N(d′, 1) with equal spread, giving a symmetric ROC and a straight zROC of slope 1; H, F, d′, and c follow standard inverse-normal calculations (Stanislaw & Todorov, 1999).",
+            uvsdt: "Lets Signal spread σs differ from Noise. Recognition-memory curves often have σs near 1.25, giving an asymmetric ROC and a zROC slope around 0.80 (Wixted, 2007)."
+        };
+        var decision = state.decision === "yn"
+            ? "One cutoff λ = c + d′/2 splits the continuum into Yes vs. No, giving a single (F, H) operating point (Stanislaw & Todorov, 1999)."
+            : "Five ordered cutoffs λ1 < … < λ5 trace five points along the same ROC (Wixted, 2007; Kellen & Klauer, 2015).";
+        var noise = state.noiseOn
+            ? "Trial-to-trial cutoff jitter σc > 0 lowers the effective ROC. With equal-variance evidence the zROC slope stays 1; with unequal-variance evidence it shifts toward 1 (Benjamin, Diaz, & Wee, 2009)."
+            : "Cutoff stays fixed from trial to trial (σc = 0), so only evidence variability shapes the ROC.";
+        var dataset = {
+            A: "Dataset A: symmetric equal-variance Gaussian points with zROC slope 1.",
+            B: "Dataset B: asymmetric recognition-memory UVSDT points with σs = 1.25 and zROC slope 0.80 (Wixted, 2007)."
+        };
+        $("evidence-note").textContent = evidence[state.evidence];
+        $("decision-note").textContent = decision;
+        $("noise-note").textContent = noise;
+        $("dataset-note").textContent = dataset[state.dataset];
+    }
+
+    function sync(rebuildSliders) {
+        if (rebuildSliders !== false) renderSliders();
+        syncNoiseChip();
+        renderOptionNotes();
+        renderFormulas();
+        renderReadout();
+        renderLegend();
+        drawMech();
+        drawRoc();
+        $("btn-fit").hidden = state.section !== "test";
+        $("fit-card").hidden = state.section !== "test";
+        $("panel-test").hidden = state.section !== "test";
+    }
+
+    function showSection(name) {
+        state.section = name;
+        document.querySelectorAll("[data-section-tab]").forEach(function (tab) {
+            var on = tab.getAttribute("data-section-tab") === name;
+            tab.setAttribute("aria-selected", on ? "true" : "false");
+            tab.tabIndex = on ? 0 : -1;
+        });
+        if (name === "test" && state.decision !== "ratings") {
+            state.decision = "ratings";
+            document.querySelectorAll("[data-decision]").forEach(function (chip) {
+                setChip(chip, chip.getAttribute("data-decision") === "ratings");
+            });
+        }
+        sync(true);
+    }
+
+    function objective(vec, keys) {
+        var saved = {};
+        keys.forEach(function (k, i) { saved[k] = state[k]; state[k] = vec[i]; });
+        var sse = 0;
+        if (state.section === "test") {
+            DATASETS[state.dataset].points.forEach(function (p) {
+                var err = p.H - predictedH(p.F);
+                sse += err * err;
+            });
+            var ops = operatingPoints();
+            DATASETS[state.dataset].points.forEach(function (p, i) {
+                var q = ops[Math.min(i, ops.length - 1)];
+                sse += 0.35 * ((p.F - q.far) * (p.F - q.far) + (p.H - q.hr) * (p.H - q.hr));
+            });
+        }
+        keys.forEach(function (k) { state[k] = saved[k]; });
+        return sse;
+    }
+
+    function coordinateSearch(keys, bounds) {
+        var x = keys.map(function (k) { return state[k]; });
+        var steps = keys.map(function (k, i) { return (bounds[i][1] - bounds[i][0]) / 8; });
+        var best = objective(x, keys);
+        var pass, i, dir, trial, val;
+        for (pass = 0; pass < 36; pass++) {
+            var improved = false;
+            for (i = 0; i < keys.length; i++) {
+                for (dir = -1; dir <= 1; dir += 2) {
+                    trial = x.slice();
+                    trial[i] = clamp(trial[i] + dir * steps[i], bounds[i][0], bounds[i][1]);
+                    val = objective(trial, keys);
+                    if (val + 1e-12 < best) {
+                        best = val;
+                        x = trial;
+                        improved = true;
+                    }
+                }
+            }
+            if (!improved) {
+                steps = steps.map(function (s) { return s * 0.5; });
+                if (steps.every(function (s) { return s < 1e-4; })) break;
+            }
+        }
+        keys.forEach(function (k, i) { state[k] = x[i]; });
+        return best;
+    }
+
+    function fitActive() {
+        if (state.decision !== "ratings") {
+            state.decision = "ratings";
+            document.querySelectorAll("[data-decision]").forEach(function (chip) {
+                setChip(chip, chip.getAttribute("data-decision") === "ratings");
+            });
+        }
+        var keys = ["d", "c", "delta"];
+        var bounds = [[0, 3], [-1.5, 1.5], [0.15, 1.1]];
+        if (state.evidence === "uvsdt") {
+            keys.splice(1, 0, "sigmaS");
+            bounds.splice(1, 0, [0.6, 2]);
+        }
+        if (state.noiseOn) {
+            keys.push("sigmaC");
+            bounds.push([0, 1.5]);
+        }
+        var d, s, best = Infinity, bestVec = null;
+        for (d = 0.4; d <= 2.8; d += 0.2) {
+            var sMax = state.evidence === "uvsdt" ? 2 : 1;
+            var sMin = state.evidence === "uvsdt" ? 0.6 : 1;
+            for (s = sMin; s <= sMax + 1e-9; s += 0.1) {
+                state.d = d;
+                if (state.evidence === "uvsdt") state.sigmaS = s;
+                var score = rocRmse(state.dataset);
+                if (score < best) {
+                    best = score;
+                    bestVec = { d: d, sigmaS: s };
+                }
+            }
+        }
+        if (bestVec) {
+            state.d = bestVec.d;
+            if (state.evidence === "uvsdt") state.sigmaS = bestVec.sigmaS;
+        }
+        coordinateSearch(keys, bounds);
+        syncChips();
+        sync(true);
+        return { rmse: rocRmse(state.dataset), k: paramCount(), state: clone(state) };
+    }
+
+    function syncChips() {
+        document.querySelectorAll("[data-evidence]").forEach(function (chip) {
+            setChip(chip, chip.getAttribute("data-evidence") === state.evidence);
+        });
+        document.querySelectorAll("[data-decision]").forEach(function (chip) {
+            setChip(chip, chip.getAttribute("data-decision") === state.decision);
+        });
+        document.querySelectorAll("[data-scale]").forEach(function (chip) {
+            setChip(chip, chip.getAttribute("data-scale") === state.scale);
+        });
+        document.querySelectorAll("[data-dataset]").forEach(function (chip) {
+            setChip(chip, chip.getAttribute("data-dataset") === state.dataset);
+        });
+    }
+
+    document.querySelectorAll("[data-evidence]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            state.evidence = chip.getAttribute("data-evidence");
+            document.querySelectorAll("[data-evidence]").forEach(function (other) {
+                setChip(other, other === chip);
+            });
+            sync(true);
+        });
+    });
+    document.querySelectorAll("[data-decision]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            state.decision = chip.getAttribute("data-decision");
+            document.querySelectorAll("[data-decision]").forEach(function (other) {
+                setChip(other, other === chip);
+            });
+            sync(true);
+        });
+    });
+    document.querySelectorAll("[data-scale]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            state.scale = chip.getAttribute("data-scale");
+            document.querySelectorAll("[data-scale]").forEach(function (other) {
+                setChip(other, other === chip);
+            });
+            sync(false);
+        });
+    });
+    document.querySelectorAll("[data-dataset]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            state.dataset = chip.getAttribute("data-dataset");
+            document.querySelectorAll("[data-dataset]").forEach(function (other) {
+                setChip(other, other === chip);
+            });
+            sync(false);
+        });
+    });
+    $("chip-noise").addEventListener("click", function () {
+        state.noiseOn = !state.noiseOn;
+        if (state.noiseOn && state.sigmaC === 0) state.sigmaC = 0.6;
+        sync(true);
+    });
+    $("btn-reset").addEventListener("click", function () {
+        var section = state.section;
+        var dataset = state.dataset;
+        state = clone(DEFAULTS);
+        state.section = section;
+        state.dataset = dataset;
+        document.querySelectorAll("[data-evidence]").forEach(function (chip) {
+            setChip(chip, chip.getAttribute("data-evidence") === state.evidence);
+        });
+        document.querySelectorAll("[data-decision]").forEach(function (chip) {
+            setChip(chip, chip.getAttribute("data-decision") === state.decision);
+        });
+        document.querySelectorAll("[data-scale]").forEach(function (chip) {
+            setChip(chip, chip.getAttribute("data-scale") === state.scale);
+        });
+        if (section === "test") state.decision = "ratings";
+        document.querySelectorAll("[data-decision]").forEach(function (chip) {
+            setChip(chip, chip.getAttribute("data-decision") === state.decision);
+        });
+        sync(true);
+    });
+    $("btn-fit").addEventListener("click", function () { fitActive(); });
+    $("deriv-prev").addEventListener("click", function () {
+        derivShowAll = false;
+        derivStep = Math.max(1, derivStep - 1);
+        renderDerivation(false);
+    });
+    $("deriv-next").addEventListener("click", function () {
+        var n = derivationSteps().length;
+        derivShowAll = false;
+        derivStep = Math.min(n, derivStep + 1);
+        renderDerivation(false);
+    });
+    $("deriv-all").addEventListener("click", function () {
+        derivShowAll = true;
+        derivStep = derivationSteps().length;
+        renderDerivation(false);
+    });
+    $("deriv-reset").addEventListener("click", function () {
+        derivShowAll = false;
+        derivStep = 1;
+        renderDerivation(false);
+    });
+    if (window.MutationObserver) {
+        var teachObserver = new MutationObserver(function () {
+            renderDerivation(false);
+            renderSymbolKey();
+        });
+        teachObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    var sectionTabs = document.querySelectorAll("[data-section-tab]");
+    sectionTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () { showSection(tab.getAttribute("data-section-tab")); });
+        tab.addEventListener("keydown", function (event) {
+            var keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+            if (keys.indexOf(event.key) === -1) return;
+            event.preventDefault();
+            var list = Array.prototype.slice.call(sectionTabs);
+            var index = list.indexOf(tab);
+            if (event.key === "Home") index = 0;
+            else if (event.key === "End") index = list.length - 1;
+            else if (event.key === "ArrowRight") index = (index + 1) % list.length;
+            else index = (index - 1 + list.length) % list.length;
+            list[index].focus();
+            showSection(list[index].getAttribute("data-section-tab"));
+        });
+    });
+
+    window.addEventListener("resize", function () { drawMech(); drawRoc(); });
+    window.addEventListener("vizthemechange", function () {
+        renderFormulas();
+        drawMech();
+        drawRoc();
+    });
+    if (window.ResizeObserver) {
+        var observer = new ResizeObserver(function () { drawMech(); drawRoc(); });
+        observer.observe($("mech-canvas"));
+        observer.observe($("roc-canvas"));
+    }
+
+    window.__sdtBuilder = {
+        get state() { return state; },
+        defaults: DEFAULTS,
+        datasets: DATASETS,
+        gaussPoint: gaussPoint,
+        operatingPoints: operatingPoints,
+        zrocSlope: zrocSlope,
+        auc: auc,
+        paramCount: paramCount,
+        rocRmse: rocRmse,
+        predictedH: predictedH,
+        fit: fitActive,
+        set: function (patch) {
+            Object.keys(patch).forEach(function (k) { state[k] = patch[k]; });
+            syncChips();
+            sync(true);
+        },
+        show: showSection,
+        snapshot: function () {
+            return {
+                model: modelName(),
+                k: paramCount(),
+                point: centerPoint(),
+                slope: zrocSlope(),
+                auc: auc(),
+                rmse: rocRmse(state.dataset),
+                points: operatingPoints(),
+                lambdas: state.decision === "ratings" ? ratingLambdas() : [lambdaCenter()]
+            };
+        }
+    };
+
+    sync(true);
+})();
+    </script>
+    <script src="../assets/theme-redraw.js"></script>
+</body>
+</html>
