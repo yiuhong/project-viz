@@ -137,7 +137,9 @@
           <p id="note0">Fechner’s method of constant stimuli, which he called the method of right and wrong cases, repeats one comparison: a fixed standard weight against a comparison weight that differs by the physical weight difference $D$. The observed proportion correct $p$ is jointly affected by three sources: sensory precision $h$, which is the inverse of trial-to-trial noise $\sigma$; the physical weight difference $D$; and the order or spatial bias $c$. On each trial the within-trial perceived difference $Y^*$ is centered at $D \pm c$, with spread $\sigma$. The call is heavier when $Y^*$ is above 0, and lighter otherwise. Across trials, $t$ is the measure of perceived difference. Order 1 adds the bias. Order 2 subtracts it.</p>
           <div id="note1" hidden>
             <p>Raw $p$ already mixes precision $h$, physical weight difference $D$, and bias $c$, and it traps all three inside an S-curve bounded by 0 and 1. To separate those three sources, Fechner transformed $p$ into $t$, a measure of perceived difference across trials, based on the assumption of normally distributed noise. This transformation is analogous to the statistical transformation from a $p$-value to a $z$-score. It unbends the S-curve into a straight line, and it does not need $\sigma$ or $h$ beforehand.</p>
-            <p class="formula">$t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$</p>
+            <p class="formula">$p = \Phi\!\left((D \pm c)/\sigma\right)$</p>
+            <p class="formula">$\phantom{p} = \Phi\!\left(h\sqrt{2}\,(D \pm c)\right)$</p>
+            <p class="formula">$t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c) = hD \pm hc$</p>
             <p class="formula">$z = \Phi^{-1}(p) = (D \pm c)/\sigma = t\sqrt{2}$</p>
           </div>
           <p id="note2" hidden>One order cannot separate precision from bias. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The two orders cancel $c$. Dividing by the known physical weight difference $D$ recovers $\sigma$ and $h$, and the half-difference recovers $c$, both in grams.</p>
@@ -1045,7 +1047,9 @@
         "$h = 1/(\\sigma\\sqrt{2})$"
       ],
       [
-        "$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D \\pm c)$",
+        "$p = \\Phi\\!\\left((D \\pm c)/\\sigma\\right)$",
+        "$\\phantom{p} = \\Phi\\!\\left(h\\sqrt{2}\\,(D \\pm c)\\right)$",
+        "$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D \\pm c) = hD \\pm hc$",
         "$z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma = t\\sqrt{2}$"
       ],
       [
@@ -1070,6 +1074,7 @@
         ["$h$", "sensory precision"],
         ["$D$", "physical difference, grams"],
         ["$c$", "order or spatial bias, grams"],
+        ["$\\Phi$", "standard normal CDF"],
         ["$\\Phi^{-1}$", "inverse standard normal"],
         ["$z$", "modern score, $t\\sqrt{2}$"],
         ["$\\sigma$", "SD of the perceived difference, grams"]
