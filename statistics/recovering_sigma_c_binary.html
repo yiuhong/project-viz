@@ -90,6 +90,9 @@
     .eq-list li + li { margin-top: 8px; }
     .obs-list { margin: 0; padding-left: 1.3em; }
     .obs-list li + li { margin-top: 6px; }
+    .demo-card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+    .match-list { margin: 0; padding-left: 1.3em; }
+    .match-list li + li { margin-top: 6px; }
     .ref-list { margin: 0; padding: 0; list-style: none; }
     .ref-list li { margin: 0 0 0.55em; padding-left: 2em; text-indent: -2em; }
     .ref-list li:last-child { margin-bottom: 0; }
@@ -222,6 +225,26 @@
             <li>Keeping $D$, order, and hands completely identical across repeated trials still does not give $p = 100\%$ or $0\%$, suggesting trial-by-trial noise.</li>
           </ol>
           <p class="note">Together, these observations support the idea that $p$ is influenced by different sources, showing the need for a decomposition through transformation.</p>
+        </section>
+
+        <section class="demo-card" id="ztestCard" hidden>
+          <h2>Same bell-curve geometry as a one-tailed z-test, solved in reverse</h2>
+          <p class="note">Fechner’s psychophysical method uses the exact same bell-curve geometry as a standard one-tailed $z$-test—just solved in reverse to uncover an unknown spread ($\sigma$ or $h$) instead of a tail probability.</p>
+          <h3>How the variables match up</h3>
+          <p class="note">Using $D = 6\,\mathrm{g}$, hidden $\sigma = 12\,\mathrm{g}$, unbiased $c = 0$:</p>
+          <ul class="match-list">
+            <li><strong>Mean $\leftrightarrow D$ ($+6\,\mathrm{g}$)</strong>: The center of the perceived-difference curve (shifted to $D \pm c$ when constant bias is present).</li>
+            <li><strong>Score $\leftrightarrow 0\,\mathrm{g}$ cutoff</strong>: The “feels identical” boundary being located relative to the mean.</li>
+            <li><strong>SD $\leftrightarrow \sigma$ ($12\,\mathrm{g}$)</strong>: The unknown internal noise width (Fechner’s table uses the modulus $1/h = \sigma\sqrt{2} \approx 16.97\,\mathrm{g}$, or precision $h \approx 0.0589\,\mathrm{g}^{-1}$).</li>
+            <li><strong>$z$-score $\leftrightarrow z = (0 - D)/\sigma = -0.50$</strong>: Signed distance in SDs from the mean down to the $0\,\mathrm{g}$ cutoff (Fechner’s positive $t = hD \approx 0.3536$ measures this distance in $\sigma\sqrt{2}$ moduli, so $\Phi^{-1}(p) = t\sqrt{2} = 0.50$).</li>
+            <li><strong>One-tailed $p$-value $\leftrightarrow 1 - p$ ($30.9\%$)</strong>: The wrong-trial tail below the $0\,\mathrm{g}$ cutoff; the observer’s observed accuracy $p = r/n$ ($69.1\%$) is the area above it.</li>
+          </ul>
+          <h3>What flips between the two workflows</h3>
+          <ul class="match-list">
+            <li><strong>Standard $z$-test (forward)</strong>: Known score, mean, and SD $\longrightarrow$ compute $z$ $\longrightarrow$ look up the $p$-value.</li>
+            <li><strong>Fechner (backward)</strong>: Known accuracy $p = r/n$ $\longrightarrow$ look up $z$ (or $t$) $\longrightarrow$ match it against known score $= 0\,\mathrm{g}$ and mean $= D$ $\longrightarrow$ solve for the unknown $\sigma = D / \Phi^{-1}(p)$ or $h = t/D$.</li>
+          </ul>
+          <p class="note">In short: a $z$-test starts with the curve’s scale to ask “How unlikely is this score?”—Fechner starts with how often the observer passes the $0\,\mathrm{g}$ line to ask “How wide must the hidden noise curve be?”</p>
         </section>
 
         <section class="demo-card" id="recoverCard" hidden>
@@ -922,6 +945,7 @@
     $("invertControls").hidden = step !== 1;
     $("recoverControls").hidden = step !== 2;
     $("observationsCard").hidden = step !== 0;
+    $("ztestCard").hidden = step !== 1;
     $("recoverCard").hidden = step !== 2;
     $("conclusionCard").hidden = step !== 2;
     $("sourcesCard").hidden = step !== 0;
