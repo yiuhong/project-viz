@@ -51,10 +51,15 @@
     .formula { margin: 0; overflow-wrap: anywhere; }
     .formula-stack { display: flex; flex-direction: column; }
     .formula-stack .formula + .formula { margin-top: 6px; }
+    .formula-caption { margin: 10px 0 0; font-size: 0.86rem; }
+    .formula-stack > .formula-caption:first-child,
+    #note1 > .formula-caption:first-of-type { margin-top: 8px; }
+    .formula-caption + .formula { margin-top: 2px; }
     .plugged-stack { display: flex; flex-direction: column; min-height: 5.6em; }
     .plugged-label { margin: 0 0 4px; font-size: 0.82rem; }
     .plugged-stack .formula { font-variant-numeric: tabular-nums; }
     .plugged-stack[data-lines="4"] { min-height: 7.2em; }
+    .plugged-stack[data-lines="5"] { min-height: 8.8em; }
     .symbols {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -141,9 +146,14 @@
           <p id="note0">Fechner’s method of constant stimuli, which he called the method of right and wrong cases, repeats one comparison: a fixed standard weight against a comparison weight that differs by the physical weight difference $D$. The observed proportion correct $p$ is jointly affected by three sources: sensory precision $h$, which is the inverse of trial-to-trial noise $\sigma$; the physical weight difference $D$; and the order or spatial bias $c$. On each trial the within-trial perceived difference $Y^*$ is centered at $D \pm c$, with spread $\sigma$. The call is heavier when $Y^*$ is above 0, and lighter otherwise. Across trials, $t$ is the measure of perceived difference. Order 1 adds the bias. Order 2 subtracts it.</p>
           <div id="note1" hidden>
             <p>Raw $p$ already mixes precision $h$, physical weight difference $D$, and bias $c$, and it traps all three inside an S-curve bounded by 0 and 1. To separate those three sources, Fechner transformed $p$ into $t$, a measure of perceived difference across trials, based on the assumption of normally distributed noise. This transformation is analogous to the statistical transformation from a $p$-value to a $z$-score. It unbends the S-curve into a straight line, and it does not need $\sigma$ or $h$ beforehand.</p>
+            <p class="formula-caption">Proportion correct mixes all three sources inside $\Phi$:</p>
             <p class="formula">$p = \Phi\!\left((D \pm c)/\sigma\right)$</p>
-            <p class="formula">$\phantom{p} = \Phi\!\left(h\sqrt{2}\,(D \pm c)\right)$</p>
+            <p class="formula-caption">Define sensory precision $h$, the inverse of noise $\sigma$ scaled by $\sqrt{2}$:</p>
+            <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
+            <p class="formula">$p = \Phi\!\left(h\sqrt{2}\,(D \pm c)\right)$</p>
+            <p class="formula-caption">Transform $p$ into $t$ to unwrap $\Phi$ and decompose linearly:</p>
             <p class="formula">$t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c) = hD \pm hc$</p>
+            <p class="formula-caption">Modern $z$-score analogy, the same inverse-normal transform without $1/\sqrt{2}$:</p>
             <p class="formula">$z = \Phi^{-1}(p) = (D \pm c)/\sigma = t\sqrt{2}$</p>
           </div>
           <p id="note2" hidden>One order cannot separate precision from bias. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The two orders cancel $c$. Dividing by the known physical weight difference $D$ recovers $\sigma$ and $h$, and the half-difference recovers $c$, both in grams.</p>
@@ -168,10 +178,6 @@
           <dl class="symbols" id="symbolLegend"></dl>
           <div id="fechnerNote" data-teach="detail">
             <p class="note">Fechner used Gauss’s precision ruler and read his score backward from Encke’s error-integral table, his <em>Fundamentaltabelle</em>. Every formula stays identical, scaled by $\sqrt{2}$.</p>
-            <div class="formula-stack">
-              <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
-              <p class="formula">$t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c)$</p>
-            </div>
           </div>
           <div class="controls-bar" id="sharedControls">
             <div class="ctrl-row">
@@ -1086,6 +1092,8 @@
     } else if (state.step === 1) {
       lines = [
         "p = \\Phi((" + centerExpr + ")/" + sigTex + ") = " + pTex,
+        "h = 1/(" + sigTex + "\\sqrt{2}) = " + hTex,
+        "p = \\Phi(" + hTex + "\\sqrt{2}\\,(" + centerExpr + ")) = " + pTex,
         "t = \\Phi^{-1}(" + pTex + ")/\\sqrt{2} = " + hTex + "(" + dTex + ")" + biasTerm + " = " + tTex,
         "z = \\Phi^{-1}(" + pTex + ") = (" + centerExpr + ")/" + sigTex + " = " + zTex
       ];
@@ -1173,10 +1181,10 @@
         "$h = 1/(\\sigma\\sqrt{2})$"
       ],
       [
-        "$p = \\Phi\\!\\left((D \\pm c)/\\sigma\\right)$",
-        "$\\phantom{p} = \\Phi\\!\\left(h\\sqrt{2}\\,(D \\pm c)\\right)$",
-        "$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D \\pm c) = hD \\pm hc$",
-        "$z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma = t\\sqrt{2}$"
+        { caption: "Proportion correct mixes all three sources inside $\\Phi$:", lines: ["$p = \\Phi\\!\\left((D \\pm c)/\\sigma\\right)$"] },
+        { caption: "Define sensory precision $h$, the inverse of noise $\\sigma$ scaled by $\\sqrt{2}$:", lines: ["$h = 1/(\\sigma\\sqrt{2})$", "$p = \\Phi\\!\\left(h\\sqrt{2}\\,(D \\pm c)\\right)$"] },
+        { caption: "Transform $p$ into $t$ to unwrap $\\Phi$ and decompose linearly:", lines: ["$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D \\pm c) = hD \\pm hc$"] },
+        { caption: "Modern $z$-score analogy, the same inverse-normal transform without $1/\\sqrt{2}$:", lines: ["$z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma = t\\sqrt{2}$"] }
       ],
       [
         "$\\sigma = D/\\bar{z}$",
@@ -1226,8 +1234,11 @@
       "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
     ];
     $("formulaTitle").textContent = titles[step];
-    $("formula").innerHTML = formulas[step].map(function (line) {
-      return "<p class=\"formula\">" + line + "</p>";
+    $("formula").innerHTML = formulas[step].map(function (item) {
+      if (typeof item === "string") return "<p class=\"formula\">" + item + "</p>";
+      return "<p class=\"formula-caption\">" + item.caption + "</p>" + item.lines.map(function (line) {
+        return "<p class=\"formula\">" + line + "</p>";
+      }).join("");
     }).join("");
     $("symbolLegend").innerHTML = legends[step].map(function (row) {
       return "<div><dt>" + row[0] + "</dt><dd>" + row[1] + "</dd></div>";
