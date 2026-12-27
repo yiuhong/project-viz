@@ -64,6 +64,7 @@
     canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: manipulation; }
     canvas.plot.lift { height: 560px; }
     canvas.plot.tall { height: 440px; }
+    canvas.plot.invert { height: 760px; }
     .controls-bar { display: flex; flex-direction: column; }
     .controls-bar > * + * { margin-top: 10px; }
     .ctrl-row, .btn-row, .chip-row { display: flex; flex-wrap: wrap; align-items: center; }
@@ -105,6 +106,7 @@
     @media (max-width: 760px) {
       canvas.plot, canvas.plot.tall { height: 320px; }
       canvas.plot.lift { height: 540px; }
+      canvas.plot.invert { height: 680px; }
       .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .symbols { grid-template-columns: 1fr; }
     }
@@ -647,9 +649,90 @@
     ]);
   }
 
+  function drawBell(ctx, box, mu, pNow) {
+    var range = feltRange();
+    var x0 = range.x0, x1 = range.x1;
+    var zeroX = xMap(box, 0, x0, x1);
+    var meanX = xMap(box, mu, x0, x1);
+    var wrong = 1 - pNow;
+    ctx.fillStyle = rgba("null", 0.22);
+    ctx.fillRect(box.l, box.t, Math.max(0, zeroX - box.l), box.b - box.t);
+    ctx.fillStyle = rgba("significant", 0.22);
+    ctx.fillRect(zeroX, box.t, Math.max(0, box.r - zeroX), box.b - box.t);
+    axisBox(ctx, box, "Within-trial perceived difference (g)", "");
+    var step = (x1 - x0) > 80 ? 20 : 10;
+    var ticks = [];
+    var tick = Math.ceil(x0 / step) * step;
+    while (tick <= x1) { ticks.push(tick); tick += step; }
+    drawTicksX(ctx, box, x0, x1, ticks);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.clip();
+    var peak = phi(0) / state.sigma;
+    ctx.beginPath();
+    for (var i = 0; i <= 180; i++) {
+      var yv = x0 + (x1 - x0) * i / 180;
+      var dens = phi((yv - mu) / state.sigma) / state.sigma;
+      var px = xMap(box, yv, x0, x1);
+      var py = yMap(box, dens / peak, 0, 1.2);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = viz("mean");
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = axisInk();
+    ctx.beginPath();
+    ctx.moveTo(zeroX, box.t);
+    ctx.lineTo(zeroX, box.b);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = viz("mean");
+    ctx.beginPath();
+    ctx.moveTo(meanX, box.t);
+    ctx.lineTo(meanX, box.b);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    var close = Math.abs(meanX - zeroX) < 78;
+    ctx.textAlign = zeroX < box.l + 70 ? "left" : "center";
+    ctx.fillText("0 g cutoff", clamp(zeroX, box.l + 36, box.r - 36), box.t + 14);
+    ctx.textAlign = meanX > box.r - 70 ? "right" : "center";
+    ctx.fillStyle = viz("mean");
+    ctx.fillText("Mean D ± c", clamp(meanX, box.l + 48, box.r - 8), close ? box.b - 8 : box.t + 28);
+
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.fillStyle = ink();
+    if (zeroX - box.l > 88) {
+      ctx.textAlign = "center";
+      ctx.fillText("1 − p = " + fmt(wrong * 100, 1) + "%", (box.l + zeroX) / 2, box.b - 10);
+    }
+    if (box.r - zeroX > 72) {
+      ctx.textAlign = "center";
+      ctx.fillText("p = " + fmt(pNow * 100, 1) + "%", (zeroX + box.r) / 2, box.b - 10);
+    }
+  }
+
   function drawInvert(ctx, w, h) {
-    var top = { l: 58, r: w - 16, t: 36, b: h * 0.44 };
-    var bot = { l: 58, r: w - 16, t: h * 0.60, b: h - 52 };
+    var sign = state.order === 1 ? 1 : -1;
+    var mu = state.D + sign * state.c;
+    var pNow = Phi(mu / state.sigma);
+    var zSigned = (0 - mu) / state.sigma;
+    var tNow = mu / (state.sigma * Math.SQRT2);
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Bell curve   mean D ± c, spread σ", 58, 16);
+    ctx.fillText("z = (0 − (D ± c)) / σ = " + fmt(zSigned, 2) + "    t = h(D ± c) = " + fmt(tNow, 2) + "    1 − p = " + fmt((1 - pNow) * 100, 1) + "%    p = " + fmt(pNow * 100, 1) + "%", 58, 32);
+
+    var bell = { l: 58, r: w - 16, t: 44, b: h * 0.34 };
+    var top = { l: 58, r: w - 16, t: h * 0.46, b: h * 0.68 };
+    var bot = { l: 58, r: w - 16, t: h * 0.78, b: h - 52 };
+    drawBell(ctx, bell, mu, pNow);
     var d0 = -28, d1 = 28;
     axisBox(ctx, top, "", "");
     axisBox(ctx, bot, "Weight difference D (g)", "");
@@ -660,7 +743,10 @@
     ctx.fillStyle = ink();
     ctx.font = "12px Arial, Helvetica, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("S-curve   p = Φ((D ± c) / σ)", top.l, 18);
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("S-curve   p = Φ((D ± c) / σ)", top.l, top.t - 8);
     ctx.fillText("Unbent line   t = h(D ± c)", bot.l, bot.t - 10);
 
     function curve(orderSign, color, dash) {
@@ -702,9 +788,7 @@
     curve(1, viz("group-a"), []);
     curve(-1, viz("group-b"), [5, 4]);
 
-    var sign = state.order === 1 ? 1 : -1;
-    var pNow = Phi((state.D + sign * state.c) / state.sigma);
-    var zNow = (state.D + sign * state.c) / state.sigma;
+    var zNow = mu / state.sigma;
     var xNow = xMap(top, state.D, d0, d1);
     ctx.fillStyle = viz("mean");
     ctx.beginPath();
@@ -738,6 +822,8 @@
       ["Precision h", fmt(1 / (state.sigma * Math.SQRT2), 3)]
     ]);
     setLegend([
+      { color: viz("null"), label: "Wrong-trial tail, 1 − p" },
+      { color: viz("significant"), label: "Proportion correct p" },
       { color: viz("group-a"), label: "Order 1, D + c", line: true },
       { color: viz("group-b"), label: "Order 2, D − c", line: true },
       { color: viz("mean"), label: "Current weight difference" },
@@ -836,7 +922,8 @@
   function draw() {
     var canvas = $("plot");
     canvas.classList.toggle("lift", state.step === 0);
-    canvas.classList.toggle("tall", state.step !== 0);
+    canvas.classList.toggle("invert", state.step === 1);
+    canvas.classList.toggle("tall", state.step === 2);
     var fit = fitCanvas(canvas);
     var ctx = fit.ctx;
     ctx.fillStyle = paper();
@@ -1004,7 +1091,7 @@
     ];
     var captions = [
       "The bell is the distribution of Y*, centered at D ± c. The shaded sides are the heavier and lighter calls.",
-      "The upper plot is the bounded S-curve for p. The lower plot is the straight line for t.",
+      "The top plot is the bell curve, split at 0 g into the proportion correct p and the wrong-trial tail 1 − p. The middle plot is the bounded S-curve for p. The lower plot is the straight line for t.",
       "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
     ];
     $("formulaTitle").textContent = titles[step];
