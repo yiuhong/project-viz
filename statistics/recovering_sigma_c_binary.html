@@ -51,6 +51,10 @@
     .formula { margin: 0; overflow-wrap: anywhere; }
     .formula-stack { display: flex; flex-direction: column; }
     .formula-stack .formula + .formula { margin-top: 6px; }
+    .plugged-stack { display: flex; flex-direction: column; min-height: 5.6em; }
+    .plugged-label { margin: 0 0 4px; font-size: 0.82rem; }
+    .plugged-stack .formula { font-variant-numeric: tabular-nums; }
+    .plugged-stack[data-lines="4"] { min-height: 7.2em; }
     .symbols {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -152,6 +156,14 @@
             <p class="formula">$Y^* = D \pm c + \Delta$</p>
             <p class="formula">$\Delta \sim \mathcal{N}(0, \sigma^2)$</p>
             <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
+          </div>
+          <div class="plugged-stack" id="pluggedFormula" data-lines="3">
+            <p class="plugged-label" id="pluggedLabel">With current slider values:</p>
+            <div class="formula-stack" id="pluggedValues">
+              <p class="formula">$Y^* = 12 + 4 + \Delta = 16 + \Delta$</p>
+              <p class="formula">$\Delta \sim \mathcal{N}(0, 10.0^2)$</p>
+              <p class="formula">$h = 1/(10.0\sqrt{2}) = 0.071$</p>
+            </div>
           </div>
           <dl class="symbols" id="symbolLegend"></dl>
           <div id="fechnerNote" data-teach="detail">
@@ -1000,6 +1012,7 @@
       sigmaHat: broken ? NaN : state.D / zbar,
       cHat: broken ? NaN : state.D * (z1 - z2) / (z1 + z2)
     };
+    updatePluggedFormulas();
     draw();
   }
 
@@ -1013,6 +1026,119 @@
     $("order2").classList.toggle("is-active", state.order === 2);
     $("order1").setAttribute("aria-pressed", state.order === 1 ? "true" : "false");
     $("order2").setAttribute("aria-pressed", state.order === 2 ? "true" : "false");
+    updatePluggedFormulas();
+  }
+
+  function texNum(v, d) {
+    if (!isFinite(v)) return v > 0 ? "\\infty" : "-\\infty";
+    return Number(v).toFixed(d);
+  }
+  function texPlusMinus(signed, d) {
+    var mag = Math.abs(signed);
+    return (signed < 0 ? " - " : " + ") + texNum(mag, d);
+  }
+  function texSum(a, b, d) {
+    return texNum(a, d) + texPlusMinus(b, d);
+  }
+  function texDiff(a, b, d) {
+    return texNum(a, d) + texPlusMinus(-b, d);
+  }
+  function texDenom(v, d) {
+    var text = texNum(v, d);
+    return v < 0 ? "(" + text + ")" : text;
+  }
+  function pluggedLines(lines) {
+    return lines.map(function (line) {
+      return "<p class=\"formula\">$" + line + "$</p>";
+    }).join("");
+  }
+  function renderPluggedMath() {
+    if (!window.renderMathInElement) return;
+    window.renderMathInElement($("pluggedFormula"), {
+      delimiters: [{ left: "$", right: "$", display: false }]
+    });
+  }
+  function updatePluggedFormulas() {
+    var hVal = 1 / (state.sigma * Math.SQRT2);
+    var signedC = signedBias();
+    var absC = Math.abs(state.c);
+    var centerVal = state.D + signedC;
+    var pVal = Phi(centerVal / state.sigma);
+    var zVal = centerVal / state.sigma;
+    var tVal = centerVal * hVal;
+    var dTex = texNum(state.D, 0);
+    var sigTex = texNum(state.sigma, 1);
+    var cTex = texNum(absC, 0);
+    var hTex = texNum(hVal, 3);
+    var pTex = texNum(pVal, 3);
+    var tTex = texNum(tVal, 2);
+    var zTex = texNum(zVal, 2);
+    var centerExpr = dTex + texPlusMinus(signedC, 0);
+    var biasTerm = (signedC < 0 ? " - " : " + ") + hTex + "(" + cTex + ")";
+    var lines;
+    var label = "With current slider values:";
+    if (state.step === 0) {
+      lines = [
+        "Y^* = " + centerExpr + " + \\Delta = " + texNum(centerVal, 0) + " + \\Delta",
+        "\\Delta \\sim \\mathcal{N}(0, " + sigTex + "^2)",
+        "h = 1/(" + sigTex + "\\sqrt{2}) = " + hTex
+      ];
+    } else if (state.step === 1) {
+      lines = [
+        "p = \\Phi((" + centerExpr + ")/" + sigTex + ") = " + pTex,
+        "t = \\Phi^{-1}(" + pTex + ")/\\sqrt{2} = " + hTex + "(" + dTex + ")" + biasTerm + " = " + tTex,
+        "z = \\Phi^{-1}(" + pTex + ") = (" + centerExpr + ")/" + sigTex + " = " + zTex
+      ];
+    } else {
+      var sample = state.sample;
+      var z1;
+      var z2;
+      var zbar;
+      var sigmaHat;
+      var cHat;
+      var hHat;
+      if (sample) {
+        label = "With current sample:";
+        z1 = sample.z1;
+        z2 = sample.z2;
+        if (sample.broken) {
+          lines = [
+            "\\sigma = " + dTex + "/\\bar{z}\\quad\\text{cannot recover}",
+            "h = 1/(\\sigma\\sqrt{2})\\quad\\text{cannot recover}",
+            "c = " + dTex + " \\cdot (z_1 - z_2)/(z_1 + z_2)\\quad\\text{cannot recover}"
+          ];
+          $("pluggedLabel").textContent = label;
+          $("pluggedFormula").setAttribute("data-lines", "3");
+          $("pluggedValues").innerHTML = pluggedLines(lines);
+          renderPluggedMath();
+          return;
+        }
+        zbar = (z1 + z2) / 2;
+        sigmaHat = sample.sigmaHat;
+        cHat = sample.cHat;
+      } else {
+        z1 = (state.D + state.c) / state.sigma;
+        z2 = (state.D - state.c) / state.sigma;
+        zbar = (z1 + z2) / 2;
+        sigmaHat = zbar === 0 ? NaN : state.D / zbar;
+        cHat = (z1 + z2) === 0 ? NaN : state.D * (z1 - z2) / (z1 + z2);
+      }
+      hHat = isFinite(sigmaHat) && sigmaHat !== 0 ? 1 / (sigmaHat * Math.SQRT2) : NaN;
+      var zbarTex = texDenom(zbar, 2);
+      var sigHatTex = isFinite(sigmaHat) ? texNum(sigmaHat, 1) : "\\text{undefined}";
+      var hHatTex = isFinite(hHat) ? texNum(hHat, 3) : "\\text{undefined}";
+      var cHatTex = isFinite(cHat) ? texNum(cHat, 1) : "\\text{undefined}";
+      var sigInH = isFinite(sigmaHat) ? texDenom(sigmaHat, 1) : "\\sigma";
+      lines = [
+        "\\sigma = " + dTex + "/" + zbarTex + " = " + sigHatTex,
+        "h = 1/(" + sigInH + "\\sqrt{2}) = " + hHatTex,
+        "c = " + dTex + " \\cdot (" + texDiff(z1, z2, 2) + ")/(" + texSum(z1, z2, 2) + ") = " + cHatTex
+      ];
+    }
+    $("pluggedLabel").textContent = label;
+    $("pluggedFormula").setAttribute("data-lines", String(lines.length));
+    $("pluggedValues").innerHTML = pluggedLines(lines);
+    renderPluggedMath();
   }
 
   function showStep(step) {
@@ -1113,6 +1239,7 @@
       window.renderMathInElement($("formula"), mathOpts);
       window.renderMathInElement($("symbolLegend"), mathOpts);
     }
+    updatePluggedFormulas();
     draw();
   }
 
@@ -1157,6 +1284,7 @@
     $("cSlider").value = "4";
     $("nSlider").value = "24";
     syncOutputs();
+    updatePluggedFormulas();
     draw();
   });
 
