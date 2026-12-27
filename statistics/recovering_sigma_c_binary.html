@@ -143,7 +143,7 @@
 
       <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
         <div class="stage-note" data-teach="detail" id="stageNote">
-          <p id="note0">Fechner’s method of constant stimuli, which he called the method of right and wrong cases, repeats one comparison: a fixed standard weight against a comparison weight that differs by the physical weight difference $D$. The observed proportion correct $p$ is jointly affected by three sources: sensory precision $h$, which is the inverse of trial-to-trial noise $\sigma$; the physical weight difference $D$; and the order or spatial bias $c$. On each trial the within-trial perceived difference $Y^*$ is centered at $D \pm c$, with spread $\sigma$. The call is heavier when $Y^*$ is above 0, and lighter otherwise. Across trials, $t$ is the measure of perceived difference. Order 1 adds the bias. Order 2 subtracts it.</p>
+          <p id="note0">Fechner’s method of constant stimuli, which he called the method of right and wrong cases, repeats one comparison: a fixed standard weight against a comparison weight. Lift the two weights first. Each trial ends in a simple call, heavier or lighter.</p>
           <div id="note1" hidden>
             <p>Raw $p$ already mixes precision $h$, physical weight difference $D$, and bias $c$, and it traps all three inside an S-curve bounded by 0 and 1. To separate those three sources, Fechner transformed $p$ into $t$, a measure of perceived difference across trials, based on the assumption of normally distributed noise. This transformation is analogous to the statistical transformation from a $p$-value to a $z$-score. It unbends the S-curve into a straight line, and it does not need $\sigma$ or $h$ beforehand.</p>
             <p class="formula-caption">Proportion correct mixes all three sources inside $\Phi$:</p>
@@ -158,27 +158,36 @@
           </div>
           <p id="note2" hidden>One order cannot separate precision from bias. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The two orders cancel $c$. Dividing by the known physical weight difference $D$ recovers $\sigma$ and $h$, and the half-difference recovers $c$, both in grams.</p>
         </div>
-        <p class="howto" data-teach="essential" id="howto">Lift the weights, or change $D$, $\sigma$, $c$, and the order. The continuous difference is cut at 0 into heavier and lighter calls.</p>
+        <p class="howto" data-teach="essential" id="howto">Lift the weights. Each comparison ends as heavier or lighter.</p>
 
-        <section class="demo-card">
-          <h2 id="formulaTitle">The weighting experiment</h2>
-          <div class="formula-stack" id="formula">
-            <p class="formula">$Y^* = D \pm c + \Delta$</p>
-            <p class="formula">$\Delta \sim \mathcal{N}(0, \sigma^2)$</p>
-            <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
-          </div>
-          <div class="plugged-stack" id="pluggedFormula" data-lines="3">
-            <p class="plugged-label" id="pluggedLabel">With current slider values:</p>
-            <div class="formula-stack" id="pluggedValues">
-              <p class="formula">$Y^* = 12 + 4 + \Delta = 16 + \Delta$</p>
-              <p class="formula">$\Delta \sim \mathcal{N}(0, 10.0^2)$</p>
-              <p class="formula">$h = 1/(10.0\sqrt{2}) = 0.071$</p>
+        <section class="demo-card" id="experimentCard">
+          <h2>The weighting experiment</h2>
+          <div class="controls-bar" id="liftControls">
+            <div class="btn-row">
+              <button type="button" class="demo-btn" id="liftOnce">Lift once</button>
+              <button type="button" class="demo-btn" id="liftMany">Lift 20 times</button>
+              <button type="button" class="demo-btn" id="autoLift">Auto-lift</button>
+              <button type="button" class="demo-btn demo-btn-primary" id="resetLift">Reset</button>
             </div>
           </div>
-          <dl class="symbols" id="symbolLegend"></dl>
-          <div id="fechnerNote" data-teach="detail">
-            <p class="note">Fechner used Gauss’s precision ruler and read his score backward from Encke’s error-integral table, his <em>Fundamentaltabelle</em>. Every formula stays identical, scaled by $\sqrt{2}$.</p>
-          </div>
+          <canvas class="plot lift" id="plot" width="960" height="560" aria-label="The weighting experiment, inverse normal, or recovered noise and bias"></canvas>
+          <p class="plot-caption" id="plotCaption">The bell is the distribution of $Y^*$, centered at $D \pm c$. The shaded sides are the heavier and lighter calls.</p>
+          <div class="readouts" id="readouts"></div>
+          <ul class="legend" id="legend"></ul>
+        </section>
+
+        <section class="demo-card" id="observationsCard">
+          <h2>Important observations from the experiment</h2>
+          <ol class="obs-list">
+            <li>Making the physical weight difference $D$ larger changes $p$.</li>
+            <li>Keeping the exact same weights and only flipping order or hands changes $p$.</li>
+            <li>Keeping $D$, order, and hands completely identical across repeated trials still does not give $p = 100\%$ or $0\%$, suggesting trial-by-trial noise.</li>
+          </ol>
+          <p class="note">Together, these observations support the idea that $p$ is influenced by different sources, showing the need for a decomposition through transformation.</p>
+        </section>
+
+        <section class="demo-card" id="parameterCard">
+          <h2>Change parameters and rerun</h2>
           <div class="controls-bar" id="sharedControls">
             <div class="ctrl-row">
               <div class="ctl">
@@ -202,14 +211,40 @@
               <button type="button" class="demo-chip" id="order2" aria-pressed="false">Order 2: D − c</button>
             </div>
           </div>
-          <div class="controls-bar" id="liftControls">
+          <div class="controls-bar" id="liftControlsRerun">
             <div class="btn-row">
-              <button type="button" class="demo-btn" id="liftOnce">Lift once</button>
-              <button type="button" class="demo-btn" id="liftMany">Lift 20 times</button>
-              <button type="button" class="demo-btn" id="autoLift">Auto-lift</button>
-              <button type="button" class="demo-btn demo-btn-primary" id="resetLift">Reset</button>
+              <button type="button" class="demo-btn" id="liftOnceRerun">Lift once</button>
+              <button type="button" class="demo-btn" id="liftManyRerun">Lift 20 times</button>
+              <button type="button" class="demo-btn" id="autoLiftRerun">Auto-lift</button>
+              <button type="button" class="demo-btn demo-btn-primary" id="resetLiftRerun">Reset</button>
             </div>
           </div>
+          <div class="readouts" id="rerunReadouts"></div>
+        </section>
+
+        <section class="demo-card" id="formulaCard">
+          <h2>Formulae for the weighting experiment</h2>
+          <div class="formula-stack" id="formula">
+            <p class="formula">$Y^* = D \pm c + \Delta$</p>
+            <p class="formula">$\Delta \sim \mathcal{N}(0, \sigma^2)$</p>
+            <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
+          </div>
+          <div class="plugged-stack" id="pluggedFormula" data-lines="3">
+            <p class="plugged-label" id="pluggedLabel">With current slider values:</p>
+            <div class="formula-stack" id="pluggedValues">
+              <p class="formula">$Y^* = 12 + 4 + \Delta = 16 + \Delta$</p>
+              <p class="formula">$\Delta \sim \mathcal{N}(0, 10.0^2)$</p>
+              <p class="formula">$h = 1/(10.0\sqrt{2}) = 0.071$</p>
+            </div>
+          </div>
+          <dl class="symbols" id="symbolLegend"></dl>
+          <div id="fechnerNote" data-teach="detail">
+            <p class="note">Fechner used Gauss’s precision ruler and read his score backward from Encke’s error-integral table, his <em>Fundamentaltabelle</em>. Every formula stays identical, scaled by $\sqrt{2}$.</p>
+          </div>
+        </section>
+
+        <section class="demo-card" id="sharedStageCard" hidden>
+          <h2 id="formulaTitle">Transforming p into t</h2>
           <div class="controls-bar" id="invertControls" hidden>
             <div class="ctrl-row">
               <div class="ctl">
@@ -233,20 +268,6 @@
               <button type="button" class="demo-btn demo-btn-primary" id="resetRecover">Reset</button>
             </div>
           </div>
-          <canvas class="plot lift" id="plot" width="960" height="560" aria-label="The weighting experiment, inverse normal, or recovered noise and bias"></canvas>
-          <p class="plot-caption" id="plotCaption">The bell is the distribution of $Y^*$, centered at $D \pm c$. The shaded sides are the heavier and lighter calls.</p>
-          <div class="readouts" id="readouts"></div>
-          <ul class="legend" id="legend"></ul>
-        </section>
-
-        <section class="demo-card" id="observationsCard">
-          <h2>Important observations from the experiment</h2>
-          <ol class="obs-list">
-            <li>Making the physical weight difference $D$ larger changes $p$.</li>
-            <li>Keeping the exact same weights and only flipping order or hands changes $p$.</li>
-            <li>Keeping $D$, order, and hands completely identical across repeated trials still does not give $p = 100\%$ or $0\%$, suggesting trial-by-trial noise.</li>
-          </ol>
-          <p class="note">Together, these observations support the idea that $p$ is influenced by different sources, showing the need for a decomposition through transformation.</p>
         </section>
 
         <section class="demo-card" id="ztestCard" hidden>
@@ -661,6 +682,7 @@
       ["Correct r", String(counts.r)],
       ["Proportion correct p", counts.n ? fmt(counts.p, 3) : "—"]
     ]);
+    setRerunReadouts(counts);
     setLegend([
       { color: lighterCol, label: "Lighter, Y* ≤ 0" },
       { color: heavierCol, label: "Heavier, Y* > 0" },
@@ -930,6 +952,50 @@
       return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
     }).join("");
   }
+  function setRerunReadouts(counts) {
+    var rows = [
+      ["D", fmt(state.D, 0) + " g"],
+      ["σ", fmt(state.sigma, 1) + " g"],
+      ["c", signedFmt(state.c, 0) + " g"],
+      ["Order", state.order === 1 ? "D + c" : "D − c"],
+      ["n", String(counts.n)],
+      ["r", String(counts.r)],
+      ["p", counts.n ? fmt(counts.p, 3) : "—"]
+    ];
+    $("rerunReadouts").innerHTML = rows.map(function (row) {
+      return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
+    }).join("");
+  }
+  function moveNode(node, parent) {
+    if (node && parent) parent.appendChild(node);
+  }
+  function placeSharedNodes(step) {
+    if (step === 0) {
+      ["liftControls", "plot", "plotCaption", "readouts", "legend"].forEach(function (id) {
+        moveNode($(id), $("experimentCard"));
+      });
+      $("parameterCard").insertBefore($("sharedControls"), $("liftControlsRerun"));
+      ["formula", "pluggedFormula", "symbolLegend", "fechnerNote"].forEach(function (id) {
+        moveNode($(id), $("formulaCard"));
+      });
+      return;
+    }
+    var card = $("sharedStageCard");
+    [
+      "formulaTitle", "formula", "pluggedFormula", "symbolLegend", "fechnerNote",
+      "sharedControls", "invertControls", "recoverControls",
+      "plot", "plotCaption", "readouts", "legend"
+    ].forEach(function (id) {
+      moveNode($(id), card);
+    });
+  }
+  function syncLiftButtons() {
+    var label = state.auto ? "Stop" : "Auto-lift";
+    $("autoLift").textContent = label;
+    $("autoLiftRerun").textContent = label;
+    $("autoLift").classList.toggle("demo-btn-primary", state.auto);
+    $("autoLiftRerun").classList.toggle("demo-btn-primary", state.auto);
+  }
   function setLegend(items) {
     $("legend").innerHTML = items.map(function (item) {
       var mark = item.line
@@ -1154,8 +1220,7 @@
     state.auto = false;
     state.batchLeft = 0;
     state.liftAnim = null;
-    $("autoLift").textContent = "Auto-lift";
-    $("autoLift").classList.remove("demo-btn-primary");
+    syncLiftButtons();
     for (var i = 0; i < 3; i++) {
       var tab = $("tab-" + i);
       tab.setAttribute("aria-selected", i === step ? "true" : "false");
@@ -1163,11 +1228,16 @@
       $("note" + i).hidden = i !== step;
     }
     $("stage").setAttribute("aria-labelledby", "tab-" + step);
+    $("experimentCard").hidden = step !== 0;
+    $("parameterCard").hidden = step !== 0;
+    $("formulaCard").hidden = step !== 0;
+    $("sharedStageCard").hidden = step === 0;
     $("liftControls").hidden = step !== 0;
     $("orderChips").hidden = step === 2;
     $("invertControls").hidden = step !== 1;
     $("recoverControls").hidden = step !== 2;
     $("observationsCard").hidden = step !== 0;
+    placeSharedNodes(step);
     $("ztestCard").hidden = step !== 1;
     $("recoverCard").hidden = step !== 2;
     $("conclusionCard").hidden = step !== 2;
@@ -1224,7 +1294,7 @@
       ]
     ];
     var howtos = [
-      "Lift the weights, or change D, σ, c, and the order. The within-trial perceived difference Y* is cut at 0 into heavier and lighter calls.",
+      "Lift the weights. Each comparison ends as heavier or lighter.",
       "Change D, σ, c, or the order, and move the probe p. The S-curve and the straight t line stay paired.",
       "Set the true D, σ, c, and n, then simulate a sample. The two orders recover σ, h, and c."
     ];
@@ -1270,23 +1340,31 @@
   bindSlider("probeP", "probe", function (v) { return Number(v); });
   $("order1").addEventListener("click", function () { state.order = 1; syncOutputs(); draw(); });
   $("order2").addEventListener("click", function () { state.order = 2; syncOutputs(); draw(); });
-  $("liftOnce").addEventListener("click", function () { state.auto = false; $("autoLift").textContent = "Auto-lift"; startLift(false); });
-  $("liftMany").addEventListener("click", function () { state.auto = false; $("autoLift").textContent = "Auto-lift"; startLift(true); });
-  $("autoLift").addEventListener("click", function () {
-    state.auto = !state.auto;
-    this.textContent = state.auto ? "Stop" : "Auto-lift";
-    this.classList.toggle("demo-btn-primary", state.auto);
-    if (state.auto && !state.liftAnim) startLift(false);
-  });
-  $("resetLift").addEventListener("click", function () {
+  function stopAutoLift() {
+    state.auto = false;
+    syncLiftButtons();
+  }
+  function resetLiftTrials() {
     state.trials = [];
     state.liftAnim = null;
     state.auto = false;
     state.batchLeft = 0;
-    $("autoLift").textContent = "Auto-lift";
-    $("autoLift").classList.remove("demo-btn-primary");
+    syncLiftButtons();
     draw();
-  });
+  }
+  function toggleAutoLift() {
+    state.auto = !state.auto;
+    syncLiftButtons();
+    if (state.auto && !state.liftAnim) startLift(false);
+  }
+  $("liftOnce").addEventListener("click", function () { stopAutoLift(); startLift(false); });
+  $("liftMany").addEventListener("click", function () { stopAutoLift(); startLift(true); });
+  $("autoLift").addEventListener("click", toggleAutoLift);
+  $("resetLift").addEventListener("click", resetLiftTrials);
+  $("liftOnceRerun").addEventListener("click", function () { stopAutoLift(); startLift(false); });
+  $("liftManyRerun").addEventListener("click", function () { stopAutoLift(); startLift(true); });
+  $("autoLiftRerun").addEventListener("click", toggleAutoLift);
+  $("resetLiftRerun").addEventListener("click", resetLiftTrials);
   $("simulate").addEventListener("click", simulateSample);
   $("resetRecover").addEventListener("click", function () {
     state.D = 12; state.sigma = 10; state.c = 4; state.n = 24; state.sample = null;
