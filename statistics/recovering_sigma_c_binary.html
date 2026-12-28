@@ -231,7 +231,8 @@
         </section>
 
         <section class="demo-card" id="pluggedCard">
-          <h2 id="pluggedTitle">Current slider values plugged in</h2>
+          <h2 id="pluggedTitle">Current example</h2>
+          <p class="note" id="pExplain" hidden>Because $Y^*$ is normal with mean $D + c$ and SD $\sigma$, the probability that $Y^*$ falls above $0\text{ g}$ is the normal area above $0\text{ g}$. That area equals the standard normal cumulative probability $\Phi\!\left((D + c)/\sigma\right)$, the area within $(D + c)/\sigma$ standard deviations of the mean. Here $\Phi$ is the standard normal cumulative distribution function, giving the area under a standard bell curve up to that value.</p>
           <div class="plugged-stack" id="pluggedFormula" data-lines="3">
             <p class="plugged-label" id="pluggedLabel" hidden>With current sample:</p>
             <div class="formula-stack" id="pluggedValues">
@@ -1183,13 +1184,20 @@
     var biasTerm = (signedC < 0 ? " - " : " + ") + hTex + "(" + cTex + ")";
     var lines;
     var sampleLabel = false;
-    $("pluggedTitle").textContent = "Current slider values plugged in";
+    $("pluggedTitle").textContent = "Current example";
+    if ($("pExplain")) $("pExplain").hidden = state.step !== 0;
     if (state.step === 0) {
       var counts = countsNow();
+      var zTex = texNum(centerVal / state.sigma, 2);
+      var deltaCut = texNum(-centerVal, 0);
       lines = [
         "Y^* = " + centerExpr + " + \\Delta = " + texNum(centerVal, 0) + " + \\Delta",
         "\\Delta \\sim \\mathcal{N}(0, " + sigTex + "^2)",
-        "p = P(Y^* > 0) = " + pTex
+        "p = P(Y^* > 0)",
+        "= P(\\Delta > " + deltaCut + ")",
+        "= \\Phi\\!\\left((" + centerExpr + ")/" + sigTex + "\\right)",
+        "= \\Phi(" + zTex + ")",
+        "= " + pTex
       ];
       if (counts.n) {
         lines.push("\\hat{p} = " + counts.r + "/" + counts.n + " = " + texNum(counts.p, 3));
@@ -1210,7 +1218,7 @@
       var hHat;
       if (sample) {
         sampleLabel = true;
-        $("pluggedTitle").textContent = "Current sample values plugged in";
+        $("pluggedTitle").textContent = "Current example";
         tR = sample.tR;
         tL = sample.tL;
         if (sample.broken) {
@@ -1429,6 +1437,7 @@
       var mathOpts = { delimiters: [{ left: "$", right: "$", display: false }] };
       window.renderMathInElement($("formula"), mathOpts);
       window.renderMathInElement($("symbolLegend"), mathOpts);
+      if (state.step === 0) window.renderMathInElement($("pExplain"), mathOpts);
     }
     updatePluggedFormulas();
     draw();
