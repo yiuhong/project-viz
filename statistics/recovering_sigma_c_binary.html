@@ -47,7 +47,9 @@
     .demo-card { margin: 0; padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; }
     .demo-card > * + * { margin-top: 10px; }
     .demo-card h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
-    .formula { margin: 0; overflow-wrap: anywhere; }
+    .formula { margin: 0; overflow-wrap: anywhere; max-width: 100%; }
+    .formula .katex { max-width: 100%; }
+    .formula .katex-display { margin: 0; }
     .formula-stack { display: flex; flex-direction: column; }
     .formula-stack .formula + .formula { margin-top: 6px; }
     .formula-caption { margin: 10px 0 0; font-size: 0.86rem; }
@@ -288,9 +290,7 @@
             <p class="formula-caption">The perceived difference on one trial combines the true weight difference, the order or hand bias, and normal trial-to-trial noise:</p>
             <p class="formula">$Y^* = D + c + \Delta$</p>
             <p class="formula">$\Delta \sim \mathcal{N}(0, \sigma^2)$</p>
-            <p class="formula-caption">The sample proportion correct is the fraction of trials in which the observer judges the comparison weight as heavier:</p>
-            <p class="formula">$\hat{p} = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}(Y_i^* > 0)$</p>
-            <p class="formula-caption">The long-run proportion correct is the probability that one trial’s perceived difference exceeds $0\,\mathrm{g}$:</p>
+            <p class="formula-caption">The proportion correct is the probability that one trial’s perceived difference exceeds $0\,\mathrm{g}$:</p>
             <p class="formula">$p = P(Y^* > 0)$</p>
           </div>
           <div class="symbol-box" id="symbolBox">
@@ -308,9 +308,9 @@
           <div class="plugged-stack" id="pluggedFormula" data-lines="3">
             <p class="plugged-label" id="pluggedLabel" hidden>With current sample:</p>
             <div class="formula-stack" id="pluggedValues">
-              <p class="formula">$Y^* = 12 + 4 + \Delta = 16 + \Delta$</p>
+              <p class="formula">$\begin{aligned} Y^* &amp;= 12 + 4 + \Delta \\ &amp;= 16 + \Delta \end{aligned}$</p>
               <p class="formula">$\Delta \sim \mathcal{N}(0, 10.0^2)$</p>
-              <p class="formula">$p = P(Y^* > 0) = 0.945$</p>
+              <p class="formula">$\begin{aligned} p &amp;= P(Y^* &gt; 0) \\ &amp;= P(\Delta &gt; -16) \\ &amp;= \Phi\!\left((12 + 4)/10.0\right) \\ &amp;= \Phi(1.60) \\ &amp;= 0.945 \end{aligned}$</p>
             </div>
           </div>
         </section>
@@ -1083,8 +1083,8 @@
       ];
     } else if (sample.broken) {
       rows = [
-        ["p̂<sub>R</sub>", fmt(sample.pR, 3)],
-        ["p̂<sub>L</sub>", fmt(sample.pL, 3)],
+        ["p<sub>R</sub>", fmt(sample.pR, 3)],
+        ["p<sub>L</sub>", fmt(sample.pL, 3)],
         ["t<sub>R</sub>", sample.tR === Infinity ? "+∞" : (sample.tR === -Infinity ? "−∞" : fmt(sample.tR, 2))],
         ["t<sub>L</sub>", sample.tL === Infinity ? "+∞" : (sample.tL === -Infinity ? "−∞" : fmt(sample.tL, 2))],
         ["Recovered σ", "cannot recover"],
@@ -1094,8 +1094,8 @@
       ];
     } else {
       rows = [
-        ["p̂<sub>R</sub>", fmt(sample.pR, 3)],
-        ["p̂<sub>L</sub>", fmt(sample.pL, 3)],
+        ["p<sub>R</sub>", fmt(sample.pR, 3)],
+        ["p<sub>L</sub>", fmt(sample.pL, 3)],
         ["t<sub>R</sub>", fmt(sample.tR, 2)],
         ["t<sub>L</sub>", fmt(sample.tL, 2)],
         ["Recovered σ", fmt(sample.sigmaHat, 1) + " g"],
@@ -1134,7 +1134,7 @@
     ctx.font = "bold " + size + "px Arial, Helvetica, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(hand, cx, y);
-    var pText = hat ? "p\u0302" : "p";
+    var pText = "p";
     var eq = " = " + value;
     ctx.font = size + "px Arial, Helvetica, sans-serif";
     var pW = ctx.measureText(pText).width;
@@ -1329,6 +1329,11 @@
     var text = texNum(v, d);
     return v < 0 ? "(" + text + ")" : text;
   }
+  function alignedEq(lhs, steps) {
+    var rows = [lhs + " &= " + steps[0]];
+    for (var i = 1; i < steps.length; i++) rows.push("&= " + steps[i]);
+    return "\\begin{aligned} " + rows.join(" \\\\ ") + " \\end{aligned}";
+  }
   function pluggedLines(lines) {
     return lines.map(function (line) {
       return "<p class=\"formula\">$" + line + "$</p>";
@@ -1364,23 +1369,32 @@
       var zTex = texNum(centerVal / state.sigma, 2);
       var deltaCut = texNum(-centerVal, 0);
       lines = [
-        "Y^* = " + centerExpr + " + \\Delta = " + texNum(centerVal, 0) + " + \\Delta",
+        alignedEq("Y^*", [centerExpr + " + \\Delta", texNum(centerVal, 0) + " + \\Delta"]),
         "\\Delta \\sim \\mathcal{N}(0, " + sigTex + "^2)",
-        "p = P(Y^* > 0)",
-        "= P(\\Delta > " + deltaCut + ")",
-        "= \\Phi\\!\\left((" + centerExpr + ")/" + sigTex + "\\right)",
-        "= \\Phi(" + zTex + ")",
-        "= " + pTex
+        alignedEq("p", [
+          "P(Y^* > 0)",
+          "P(\\Delta > " + deltaCut + ")",
+          "\\Phi\\!\\left((" + centerExpr + ")/" + sigTex + "\\right)",
+          "\\Phi(" + zTex + ")",
+          pTex
+        ])
       ];
       if (counts.n) {
-        lines.push("\\hat{p} = " + counts.r + "/" + counts.n + " = " + texNum(counts.p, 3));
+        lines.push(alignedEq("\\text{Observed } p", [
+          counts.r + "/" + counts.n,
+          texNum(counts.p, 3)
+        ]));
       }
     } else if (state.step === 1) {
       lines = [
-        "p = \\Phi((" + centerExpr + ")/" + sigTex + ") = " + pTex,
-        "h = 1/(" + sigTex + "\\sqrt{2}) = " + hTex,
-        "p = \\Phi(" + hTex + "\\sqrt{2}\\,(" + centerExpr + ")) = " + pTex,
-        "t = \\Phi^{-1}(" + pTex + ")/\\sqrt{2} = " + hTex + "(" + dTex + ")" + biasTerm + " = " + tTex
+        alignedEq("p", ["\\Phi((" + centerExpr + ")/" + sigTex + ")", pTex]),
+        alignedEq("h", ["1/(" + sigTex + "\\sqrt{2})", hTex]),
+        alignedEq("p", ["\\Phi(" + hTex + "\\sqrt{2}\\,(" + centerExpr + "))", pTex]),
+        alignedEq("t", [
+          "\\Phi^{-1}(" + pTex + ")/\\sqrt{2}",
+          hTex + "(" + dTex + ")" + biasTerm,
+          tTex
+        ])
       ];
     } else {
       var sample = state.sample;
@@ -1430,9 +1444,9 @@
       lines = [
         "t_R = " + tRTex,
         "t_L = " + tLTex,
-        "h = \\frac{" + tSumTex + "}{2\\cdot " + dTex + "} = " + hHatTex,
-        "\\sigma = \\frac{" + dTex + "\\sqrt{2}}{" + tSumTex + "} = " + sigHatTex,
-        "c = " + dTex + "\\,\\frac{" + tDiffTex + "}{" + tSumTex + "} = " + cHatTex
+        alignedEq("h", ["\\frac{" + tSumTex + "}{2\\cdot " + dTex + "}", hHatTex]),
+        alignedEq("\\sigma", ["\\frac{" + dTex + "\\sqrt{2}}{" + tSumTex + "}", sigHatTex]),
+        alignedEq("c", [dTex + "\\,\\frac{" + tDiffTex + "}{" + tSumTex + "}", cHatTex])
       ];
     }
     $("pluggedLabel").hidden = !sampleLabel;
@@ -1532,19 +1546,18 @@
     var formulas = [
       [
         { caption: "The perceived difference on one trial combines the true weight difference, the order or hand bias, and normal trial-to-trial noise:", lines: ["$Y^* = D + c + \\Delta$", "$\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$"] },
-        { caption: "The sample proportion correct is the fraction of trials in which the observer judges the comparison weight as heavier:", lines: ["$\\hat{p} = \\frac{1}{N} \\sum_{i=1}^{N} \\mathbf{1}(Y_i^* > 0)$"] },
-        { caption: "The long-run proportion correct is the probability that one trial’s perceived difference exceeds $0\\,\\mathrm{g}$:", lines: ["$p = P(Y^* > 0)$"] }
+        { caption: "The proportion correct is the probability that one trial’s perceived difference exceeds $0\\,\\mathrm{g}$:", lines: ["$p = P(Y^* > 0)$"] }
       ],
       [
         { caption: "Proportion correct mixes all three sources inside $\\Phi$:", lines: ["$p = \\Phi\\!\\left((D + c)/\\sigma\\right)$"] },
         { caption: "Define sensory precision $h$, the inverse of noise $\\sigma$ scaled by $\\sqrt{2}$:", lines: ["$h = 1/(\\sigma\\sqrt{2})$", "$p = \\Phi\\!\\left(h\\sqrt{2}\\,(D + c)\\right)$"] },
-        { caption: "Transform $p$ into $t$ to unwrap $\\Phi$ and decompose linearly:", lines: ["$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D + c) = hD + hc$"] }
+        { caption: "Transform $p$ into $t$ to unwrap $\\Phi$ and decompose linearly:", lines: ["$\\begin{aligned} t &amp;= \\Phi^{-1}(p)/\\sqrt{2} \\\\ &amp;= h(D + c) \\\\ &amp;= hD + hc \\end{aligned}$"] }
       ],
       [
-        { caption: "Transform each hand’s proportion correct into $t$:", lines: ["$t_R = \\Phi^{-1}(p_R)/\\sqrt{2} = h(D + c)$", "$t_L = \\Phi^{-1}(p_L)/\\sqrt{2} = h(D - c)$"] },
-        { caption: "Add the two equations so the hand bias $c$ cancels, and solve for precision $h$:", lines: ["$t_R + t_L = h(D + c) + h(D - c) = 2hD$", "$h = \\frac{t_R + t_L}{2D}$"] },
-        { caption: "Derive the noise SD $\\sigma$ from $h = 1/(\\sigma\\sqrt{2})$:", lines: ["$\\frac{1}{\\sigma\\sqrt{2}} = \\frac{t_R + t_L}{2D}$", "$\\sigma = \\frac{2D}{(t_R + t_L)\\sqrt{2}} = \\frac{D\\sqrt{2}}{t_R + t_L}$"] },
-        { caption: "Subtract the two equations to isolate the hand bias $c$:", lines: ["$t_R - t_L = h(D + c) - h(D - c) = 2hc$", "$c = \\frac{t_R - t_L}{2h} = D\\,\\frac{t_R - t_L}{t_R + t_L}$"] }
+        { caption: "Transform each hand’s proportion correct into $t$:", lines: ["$\\begin{aligned} t_R &amp;= \\Phi^{-1}(p_R)/\\sqrt{2} \\\\ &amp;= h(D + c) \\end{aligned}$", "$\\begin{aligned} t_L &amp;= \\Phi^{-1}(p_L)/\\sqrt{2} \\\\ &amp;= h(D - c) \\end{aligned}$"] },
+        { caption: "Add the two equations so the hand bias $c$ cancels, and solve for precision $h$:", lines: ["$\\begin{aligned} t_R + t_L &amp;= h(D + c) + h(D - c) \\\\ &amp;= 2hD \\end{aligned}$", "$h = \\frac{t_R + t_L}{2D}$"] },
+        { caption: "Derive the noise SD $\\sigma$ from $h = 1/(\\sigma\\sqrt{2})$:", lines: ["$\\frac{1}{\\sigma\\sqrt{2}} = \\frac{t_R + t_L}{2D}$", "$\\begin{aligned} \\sigma &amp;= \\frac{2D}{(t_R + t_L)\\sqrt{2}} \\\\ &amp;= \\frac{D\\sqrt{2}}{t_R + t_L} \\end{aligned}$"] },
+        { caption: "Subtract the two equations to isolate the hand bias $c$:", lines: ["$\\begin{aligned} t_R - t_L &amp;= h(D + c) - h(D - c) \\\\ &amp;= 2hc \\end{aligned}$", "$\\begin{aligned} c &amp;= \\frac{t_R - t_L}{2h} \\\\ &amp;= D\\,\\frac{t_R - t_L}{t_R + t_L} \\end{aligned}$"] }
       ]
     ];
     var legends = [
@@ -1554,10 +1567,7 @@
         ["$c$", "order or spatial bias, grams"],
         ["$\\Delta$", "trial-to-trial noise, grams"],
         ["$\\sigma$", "SD of $Y^*$, grams"],
-        ["$p$", "probability of a correct heavier call"],
-        ["$\\hat{p}$", "observed proportion correct"],
-        ["$N$", "number of trials"],
-        ["$\\mathbf{1}(Y_i^* > 0)$", "1 if $Y_i^* > 0$, and 0 otherwise"]
+        ["$p$", "probability of a correct heavier call"]
       ],
       [
         ["$p$", "proportion correct"],
