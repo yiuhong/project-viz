@@ -1111,7 +1111,6 @@
     var absC = Math.abs(state.c);
     var centerVal = state.D + signedC;
     var pVal = Phi(centerVal / state.sigma);
-    var zVal = centerVal / state.sigma;
     var tVal = centerVal * hVal;
     var dTex = texNum(state.D, 0);
     var sigTex = texNum(state.sigma, 1);
@@ -1119,7 +1118,6 @@
     var hTex = texNum(hVal, 3);
     var pTex = texNum(pVal, 3);
     var tTex = texNum(tVal, 2);
-    var zTex = texNum(zVal, 2);
     var centerExpr = dTex + texPlusMinus(signedC, 0);
     var biasTerm = (signedC < 0 ? " - " : " + ") + hTex + "(" + cTex + ")";
     var lines;
@@ -1140,8 +1138,7 @@
         "p = \\Phi((" + centerExpr + ")/" + sigTex + ") = " + pTex,
         "h = 1/(" + sigTex + "\\sqrt{2}) = " + hTex,
         "p = \\Phi(" + hTex + "\\sqrt{2}\\,(" + centerExpr + ")) = " + pTex,
-        "t = \\Phi^{-1}(" + pTex + ")/\\sqrt{2} = " + hTex + "(" + dTex + ")" + biasTerm + " = " + tTex,
-        "z = \\Phi^{-1}(" + pTex + ") = (" + centerExpr + ")/" + sigTex + " = " + zTex
+        "t = \\Phi^{-1}(" + pTex + ")/\\sqrt{2} = " + hTex + "(" + dTex + ")" + biasTerm + " = " + tTex
       ];
     } else {
       var sample = state.sample;
@@ -1243,8 +1240,7 @@
       [
         { caption: "Proportion correct mixes all three sources inside $\\Phi$:", lines: ["$p = \\Phi\\!\\left((D + c)/\\sigma\\right)$"] },
         { caption: "Define sensory precision $h$, the inverse of noise $\\sigma$ scaled by $\\sqrt{2}$:", lines: ["$h = 1/(\\sigma\\sqrt{2})$", "$p = \\Phi\\!\\left(h\\sqrt{2}\\,(D + c)\\right)$"] },
-        { caption: "Transform $p$ into $t$ to unwrap $\\Phi$ and decompose linearly:", lines: ["$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D + c) = hD + hc$"] },
-        { caption: "Modern $z$-score analogy, the same inverse-normal transform without $1/\\sqrt{2}$:", lines: ["$z = \\Phi^{-1}(p) = (D + c)/\\sigma = t\\sqrt{2}$"] }
+        { caption: "Transform $p$ into $t$ to unwrap $\\Phi$ and decompose linearly:", lines: ["$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D + c) = hD + hc$"] }
       ],
       [
         "$\\sigma = D/\\bar{z}$",
@@ -1272,7 +1268,6 @@
         ["$c$", "order or spatial bias, grams"],
         ["$\\Phi$", "standard normal CDF"],
         ["$\\Phi^{-1}$", "inverse standard normal"],
-        ["$z$", "modern score, $t\\sqrt{2}$"],
         ["$\\sigma$", "SD of the perceived difference, grams"]
       ],
       [
