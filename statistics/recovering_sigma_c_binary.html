@@ -268,7 +268,7 @@
 
         <section class="demo-card" id="ztestCard" hidden>
           <h2>It is a z-score in reverse!</h2>
-          <p class="note">Fechner’s psychophysical method uses the exact same normal bell-curve geometry as converting a score to a $z$-score and its tail area—just solved in reverse to uncover an unknown spread ($\sigma$ or $h$) instead of a tail area.</p>
+          <p class="note">A standard $z$-score calculation starts with a known SD to turn the distance between a score and the mean into a distance in SD units—and from there, an area (probability). Fechner runs that in reverse: he starts with the area (probability)—how often the observer passes the $0\text{ g}$ line—to recover that distance in SD units, and then matches it against the known distance between the $0\text{ g}$ cutoff and the mean perceived difference ($D$) to solve for how wide one SD ($\sigma$) must be.</p>
           <h3>How the variables match up</h3>
           <p class="note" id="zSetup">Using $D = 12\,\mathrm{g}$, $\sigma = 10.0\,\mathrm{g}$, $c = +4\,\mathrm{g}$, mean $D + c = +16\,\mathrm{g}$:</p>
           <ul class="match-list">
@@ -283,7 +283,6 @@
             <li><strong>Standard $z$-score (forward)</strong>: Known score, mean, and SD $\longrightarrow$ compute $z$ $\longrightarrow$ look up the tail area.</li>
             <li id="zBackward"><strong>Fechner (backward)</strong>: Known proportion correct $p$ $\longrightarrow$ look up $z$ (or $t$) $\longrightarrow$ match it against known score $= 0\,\mathrm{g}$ and mean $= D + c$ $\longrightarrow$ solve for the unknown $\sigma = (D + c)/\Phi^{-1}(p)$ or $h = t/(D + c)$.</li>
           </ul>
-          <p class="note">In short: a standard $z$-score calculation starts with the curve’s scale to ask “How far out is this score, and how much area lies beyond it?”—Fechner starts with how often the observer passes the $0\,\mathrm{g}$ line to ask “How wide must the hidden noise curve be?”</p>
         </section>
 
         <section class="demo-card" id="recoverCard" hidden>
