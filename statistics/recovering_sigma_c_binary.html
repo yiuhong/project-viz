@@ -74,7 +74,8 @@
     canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: manipulation; }
     canvas.plot.lift { height: 560px; }
     canvas.plot.tall { height: 440px; }
-    canvas.plot.invert { height: 760px; }
+    canvas.plot.bell { height: 420px; }
+    canvas.plot.transform { height: 520px; }
     .controls-bar { display: flex; flex-direction: column; }
     .controls-bar > * + * { margin-top: 10px; }
     .ctrl-row, .btn-row, .chip-row { display: flex; flex-wrap: wrap; align-items: center; }
@@ -123,7 +124,8 @@
     @media (max-width: 760px) {
       canvas.plot, canvas.plot.tall { height: 320px; }
       canvas.plot.lift { height: 540px; }
-      canvas.plot.invert { height: 680px; }
+      canvas.plot.bell { height: 380px; }
+      canvas.plot.transform { height: 480px; }
       .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .symbols { grid-template-columns: 1fr; }
     }
@@ -240,6 +242,14 @@
           </div>
         </section>
 
+        <section class="demo-card" id="bellStageCard" hidden>
+          <h2>Calculating t from p</h2>
+          <canvas class="plot bell" id="bellPlot" width="960" height="420" aria-label="Bell curve for calculating t from p"></canvas>
+          <p class="plot-caption" id="bellCaption">The bell curve is split at 0 g into the wrong-trial tail 1 − p and the proportion correct p.</p>
+          <div class="readouts" id="bellReadouts"></div>
+          <ul class="legend" id="bellLegend"></ul>
+        </section>
+
         <section class="demo-card" id="sharedStageCard" hidden>
           <h2 id="stageCardTitle">Bell curve, S-curve, and straight line</h2>
           <div class="controls-bar" id="recoverControls" hidden>
@@ -274,6 +284,15 @@
             <li><strong>Standard $z$-score (forward)</strong>: Known score, mean, and SD $\longrightarrow$ compute $z$ $\longrightarrow$ look up the tail area.</li>
             <li id="zBackward"><strong>Fechner (backward)</strong>: Known proportion correct $p$ $\longrightarrow$ look up $z$ (or $t$) $\longrightarrow$ match it against known score $= 0\,\mathrm{g}$ and mean $= D + c$ $\longrightarrow$ solve for the unknown $\sigma = (D + c)/\Phi^{-1}(p)$ or $h = t/(D + c)$.</li>
           </ul>
+        </section>
+
+        <section class="demo-card" id="transformCard" hidden>
+          <h2>From S-curve to straight line</h2>
+          <p class="note">Raw $p$ is squeezed between 0 and 1, so it compresses near the floor and ceiling: equal steps in physical weight difference $D$ produce unequal steps in $p$, and precision $h$ and bias $c$ stay tangled nonlinearly inside the S-curve.</p>
+          <p class="note">Transforming $p$ into $t = hD + hc$ unbends that S-curve into a straight line with a constant slope $h$ and an additive shift $hc$. Equal steps in $D$ now give equal steps in $t$, which lets Tab 3 separate noise $\sigma$ and bias $c$ by simple addition and subtraction.</p>
+          <canvas class="plot transform" id="transformPlot" width="960" height="520" aria-label="S-curve for p and straight line for t"></canvas>
+          <p class="plot-caption">The upper plot is the S-curve $p = \Phi((D + c)/\sigma)$. The lower plot is the straight line $t = h(D + c)$. Both stay live with $D$, $\sigma$, and $c$.</p>
+          <ul class="legend" id="transformLegend"></ul>
         </section>
 
         <section class="demo-card" id="recoverCard" hidden>
@@ -754,31 +773,55 @@
     drawAreaLabels(ctx, box, zeroX, pNow, labelBand);
   }
 
-  function drawInvert(ctx, w, h) {
+  function invertState() {
     var mu = state.D + state.c;
     var pNow = Phi(mu / state.sigma);
-    var zSigned = (0 - mu) / state.sigma;
-    var tNow = mu / (state.sigma * Math.SQRT2);
+    return {
+      mu: mu,
+      pNow: pNow,
+      zNow: mu / state.sigma,
+      zSigned: (0 - mu) / state.sigma,
+      tNow: mu / (state.sigma * Math.SQRT2)
+    };
+  }
+  function drawBellPanel(ctx, w, h) {
+    var inv = invertState();
+    var pSafe = clamp(inv.pNow, 0, 1);
     ctx.fillStyle = ink();
     ctx.font = "12px Arial, Helvetica, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText("Bell curve   mean D + c, spread σ", 58, 16);
-    var pSafe = clamp(pNow, 0, 1);
-    var readout = "z = (0 − (D + c)) / σ = " + fmt(zSigned, 2) + "    t = h(D + c) = " + fmt(tNow, 2) + "    1 − p = " + fmt((1 - pSafe) * 100, 1) + "%    p = " + fmt(pSafe * 100, 1) + "%";
+    var readout = "z = (0 − (D + c)) / σ = " + fmt(inv.zSigned, 2) + "    t = h(D + c) = " + fmt(inv.tNow, 2) + "    1 − p = " + fmt((1 - pSafe) * 100, 1) + "%    p = " + fmt(pSafe * 100, 1) + "%";
     var bellTop = 44;
     if (ctx.measureText(readout).width <= w - 70) {
       ctx.fillText(readout, 58, 32);
     } else {
-      ctx.fillText("z = (0 − (D + c)) / σ = " + fmt(zSigned, 2) + "    t = h(D + c) = " + fmt(tNow, 2), 58, 32);
+      ctx.fillText("z = (0 − (D + c)) / σ = " + fmt(inv.zSigned, 2) + "    t = h(D + c) = " + fmt(inv.tNow, 2), 58, 32);
       ctx.fillText("1 − p = " + fmt((1 - pSafe) * 100, 1) + "%    p = " + fmt(pSafe * 100, 1) + "%", 58, 46);
       bellTop = 58;
     }
-
-    var bell = { l: 58, r: w - 16, t: bellTop, b: Math.max(bellTop + 120, h * 0.36) };
-    var top = { l: 58, r: w - 16, t: h * 0.46, b: h * 0.68 };
-    var bot = { l: 58, r: w - 16, t: h * 0.78, b: h - 52 };
-    drawBell(ctx, bell, mu, pNow);
+    drawBell(ctx, { l: 58, r: w - 16, t: bellTop, b: h - 48 }, inv.mu, inv.pNow);
+    $("bellReadouts").innerHTML = [
+      ["p", fmt(inv.pNow, 3)],
+      ["t", fmt(inv.tNow, 2)],
+      ["z", fmt(inv.zNow, 2)],
+      ["Weight difference D", fmt(state.D, 0) + " g"],
+      ["Precision h", fmt(1 / (state.sigma * Math.SQRT2), 3)]
+    ].map(function (row) {
+      return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
+    }).join("");
+    $("bellLegend").innerHTML = [
+      { color: viz("null"), label: "Wrong-trial tail, 1 − p" },
+      { color: viz("significant"), label: "Proportion correct p" }
+    ].map(function (item) {
+      return '<li><span class="swatch" style="background:' + item.color + '"></span>' + item.label + "</li>";
+    }).join("");
+  }
+  function drawTransformPanel(ctx, w, h) {
+    var inv = invertState();
     var d0 = -28, d1 = 28;
+    var top = { l: 58, r: w - 16, t: 28, b: h * 0.46 };
+    var bot = { l: 58, r: w - 16, t: h * 0.62, b: h - 52 };
     axisBox(ctx, top, "", "");
     axisBox(ctx, bot, "Weight difference D (g)", "");
     drawTicksX(ctx, top, d0, d1, [-24, -12, 0, 12, 24]);
@@ -788,71 +831,59 @@
     ctx.fillStyle = ink();
     ctx.font = "12px Arial, Helvetica, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillStyle = ink();
-    ctx.font = "12px Arial, Helvetica, sans-serif";
-    ctx.textAlign = "left";
     ctx.fillText("S-curve   p = Φ((D + c) / σ)", top.l, top.t - 8);
     ctx.fillText("Unbent line   t = h(D + c)", bot.l, bot.t - 10);
 
-    function curve() {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(top.l, top.t, top.r - top.l, top.b - top.t);
-      ctx.clip();
-      ctx.strokeStyle = viz("group-a");
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (var i = 0; i <= 180; i++) {
-        var D = d0 + (d1 - d0) * i / 180;
-        var p = Phi((D + state.c) / state.sigma);
-        var x = xMap(top, D, d0, d1);
-        var yy = yMap(top, p, 0, 1);
-        if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
-      }
-      ctx.stroke();
-      ctx.restore();
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(bot.l, bot.t, bot.r - bot.l, bot.b - bot.t);
-      ctx.clip();
-      ctx.strokeStyle = viz("group-a");
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (var j = 0; j <= 180; j++) {
-        var Dj = d0 + (d1 - d0) * j / 180;
-        var tScore = ((Dj + state.c) / state.sigma) / Math.SQRT2;
-        var xj = xMap(bot, Dj, d0, d1);
-        var yj = yMap(bot, clamp(tScore, -3, 3), -3, 3);
-        if (j === 0) ctx.moveTo(xj, yj); else ctx.lineTo(xj, yj);
-      }
-      ctx.stroke();
-      ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(top.l, top.t, top.r - top.l, top.b - top.t);
+    ctx.clip();
+    ctx.strokeStyle = viz("group-a");
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var i = 0; i <= 180; i++) {
+      var D = d0 + (d1 - d0) * i / 180;
+      var p = Phi((D + state.c) / state.sigma);
+      var x = xMap(top, D, d0, d1);
+      var yy = yMap(top, p, 0, 1);
+      if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
     }
-    curve();
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(bot.l, bot.t, bot.r - bot.l, bot.b - bot.t);
+    ctx.clip();
+    ctx.strokeStyle = viz("group-a");
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var j = 0; j <= 180; j++) {
+      var Dj = d0 + (d1 - d0) * j / 180;
+      var tScore = ((Dj + state.c) / state.sigma) / Math.SQRT2;
+      var xj = xMap(bot, Dj, d0, d1);
+      var yj = yMap(bot, clamp(tScore, -3, 3), -3, 3);
+      if (j === 0) ctx.moveTo(xj, yj); else ctx.lineTo(xj, yj);
+    }
+    ctx.stroke();
+    ctx.restore();
 
-    var zNow = mu / state.sigma;
-    var xNow = xMap(top, state.D, d0, d1);
     ctx.fillStyle = viz("mean");
     ctx.beginPath();
-    ctx.arc(xNow, yMap(top, pNow, 0, 1), 5, 0, Math.PI * 2);
+    ctx.arc(xMap(top, state.D, d0, d1), yMap(top, inv.pNow, 0, 1), 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(xMap(bot, state.D, d0, d1), yMap(bot, clamp(zNow / Math.SQRT2, -3, 3), -3, 3), 5, 0, Math.PI * 2);
+    ctx.arc(xMap(bot, state.D, d0, d1), yMap(bot, clamp(inv.tNow, -3, 3), -3, 3), 5, 0, Math.PI * 2);
     ctx.fill();
 
-    setReadouts([
-      ["p", fmt(pNow, 3)],
-      ["t", fmt(zNow / Math.SQRT2, 2)],
-      ["z", fmt(zNow, 2)],
-      ["Weight difference D", fmt(state.D, 0) + " g"],
-      ["Precision h", fmt(1 / (state.sigma * Math.SQRT2), 3)]
-    ]);
-    setLegend([
-      { color: viz("null"), label: "Wrong-trial tail, 1 − p" },
-      { color: viz("significant"), label: "Proportion correct p" },
+    $("transformLegend").innerHTML = [
       { color: viz("group-a"), label: "S-curve and straight line, D + c", line: true },
       { color: viz("mean"), label: "Current weight difference" }
-    ]);
+    ].map(function (item) {
+      var mark = item.line
+        ? '<span class="swatch-line" style="border-top-color:' + item.color + '"></span>'
+        : '<span class="swatch" style="background:' + item.color + '"></span>';
+      return "<li>" + mark + item.label + "</li>";
+    }).join("");
   }
 
   function drawRecover(ctx, w, h) {
@@ -973,6 +1004,11 @@
     ["ctlD", "ctlSigma", "ctlC"].forEach(function (id) {
       moveNode($(id), $("sliderRow"));
     });
+    if (step === 1) {
+      moveNode($("sharedControls"), $("bellStageCard"));
+      $("bellStageCard").insertBefore($("sharedControls"), $("bellPlot"));
+      return;
+    }
     var card = $("sharedStageCard");
     [
       "stageCardTitle", "sharedControls", "recoverControls",
@@ -995,20 +1031,27 @@
     }).join("");
   }
 
-  function draw() {
-    var canvas = $("plot");
-    canvas.classList.toggle("lift", state.step === 0);
-    canvas.classList.toggle("invert", state.step === 1);
-    canvas.classList.toggle("tall", state.step === 2);
+  function paintCanvas(canvas, painter) {
     var fit = fitCanvas(canvas);
     var ctx = fit.ctx;
     ctx.fillStyle = paper();
     ctx.fillRect(0, 0, fit.w, fit.h);
-    if (state.step === 0) drawHidden(ctx, fit.w, fit.h);
-    else if (state.step === 1) {
-      drawInvert(ctx, fit.w, fit.h);
+    painter(ctx, fit.w, fit.h);
+  }
+  function draw() {
+    if (state.step === 1) {
+      paintCanvas($("bellPlot"), drawBellPanel);
+      paintCanvas($("transformPlot"), drawTransformPanel);
       updateZScorePanel();
-    } else drawRecover(ctx, fit.w, fit.h);
+      return;
+    }
+    var canvas = $("plot");
+    canvas.classList.toggle("lift", state.step === 0);
+    canvas.classList.toggle("tall", state.step === 2);
+    paintCanvas(canvas, function (ctx, w, h) {
+      if (state.step === 0) drawHidden(ctx, w, h);
+      else drawRecover(ctx, w, h);
+    });
   }
 
   function makeTrial() {
@@ -1286,7 +1329,9 @@
     $("experimentCard").hidden = step !== 0;
     $("formulaCard").hidden = false;
     $("pluggedCard").hidden = false;
-    $("sharedStageCard").hidden = step === 0;
+    $("bellStageCard").hidden = step !== 1;
+    $("transformCard").hidden = step !== 1;
+    $("sharedStageCard").hidden = step !== 2;
     $("liftControls").hidden = step !== 0;
     $("recoverControls").hidden = step !== 2;
     $("observationsCard").hidden = step !== 0;
@@ -1359,7 +1404,7 @@
     ];
     var howtos = [
       "Lift the weights. Each comparison ends as heavier or lighter.",
-      "Change D, σ, or c. The bell curve, S-curve, and the straight t line stay paired.",
+      "Change D, σ, or c. The bell curve calculates t from p, and the S-curve and the straight t line stay paired.",
       "Set the true D, σ, c, and n, then simulate a sample. The two hands recover σ, h, and c."
     ];
     var captions = [
