@@ -153,6 +153,23 @@
     .z-match tbody td { width: 70%; }
     .z-match tbody th { background: transparent; }
     .z-match .katex { font-size: 1em; }
+    .cue {
+      display: inline-block;
+      width: 16px;
+      height: 0;
+      margin: 0 6px 0 0;
+      vertical-align: middle;
+      border-top: 2.5px solid var(--viz-mean, #dc2626);
+    }
+    .cue-score { border-top-style: dashed; border-top-color: var(--viz-axis, #334155); }
+    .cue-sd { border-top-color: var(--viz-median, #6d28d9); }
+    .cue-z { border-top-color: var(--viz-group-c, #b45309); }
+    .cue-tail {
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--viz-null, #9f1239);
+      background: var(--viz-null-mid, #f3d5db);
+    }
     .ref-list { margin: 0; padding: 0; list-style: none; }
     .ref-list li { margin: 0 0 0.55em; padding-left: 2em; text-indent: -2em; }
     .ref-list li:last-child { margin-bottom: 0; }
@@ -325,23 +342,23 @@
             </thead>
             <tbody>
               <tr>
-                <th scope="row">Mean</th>
+                <th scope="row"><span class="cue cue-mean" aria-hidden="true"></span>Mean</th>
                 <td id="zMean">$D + c$ ($12 + 4 = +16\,\mathrm{g}$), the center of the perceived-difference curve.</td>
               </tr>
               <tr>
-                <th scope="row">Score</th>
+                <th scope="row"><span class="cue cue-score" aria-hidden="true"></span>Score</th>
                 <td>$0\,\mathrm{g}$ cutoff, the “feels identical” boundary.</td>
               </tr>
               <tr>
-                <th scope="row">SD</th>
+                <th scope="row"><span class="cue cue-sd" aria-hidden="true"></span>SD</th>
                 <td id="zSd">$\sigma$ ($10.0\,\mathrm{g}$), the noise width. Fechner’s modulus is $1/h = \sigma\sqrt{2} = 14.14\,\mathrm{g}$, and $h = 0.071\,\mathrm{g}^{-1}$.</td>
               </tr>
               <tr>
-                <th scope="row">$z$-score</th>
+                <th scope="row"><span class="cue cue-z" aria-hidden="true"></span>$z$-score</th>
                 <td id="zScoreLine">$z = (0 - (D + c))/\sigma = -1.60$, the signed distance from the mean to the $0\,\mathrm{g}$ cutoff. Fechner’s $t = h(D + c) = 1.13$, so $\Phi^{-1}(p) = t\sqrt{2} = 1.60$.</td>
               </tr>
               <tr>
-                <th scope="row">Tail area</th>
+                <th scope="row"><span class="cue cue-tail" aria-hidden="true"></span>Tail area</th>
                 <td id="zTail">$1 - p$ ($5.5\%$), the wrong-trial tail below $0\,\mathrm{g}$. The proportion correct is $p = 94.5\%$.</td>
               </tr>
             </tbody>
@@ -827,6 +844,67 @@
 
     drawGuideLabels(ctx, box, zeroX, meanX);
     drawAreaLabels(ctx, box, zeroX, pNow, labelBand);
+    drawBellMatchCues(ctx, box, mu, x0, x1, meanX, zeroX, labelBand);
+  }
+  function drawBracket(ctx, x1, x2, y, color, label, arrows) {
+    var left = Math.min(x1, x2);
+    var right = Math.max(x1, x2);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(left, y - 5);
+    ctx.lineTo(left, y + 5);
+    ctx.moveTo(right, y - 5);
+    ctx.lineTo(right, y + 5);
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    if (arrows && right - left > 14) {
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + 6, y - 3.5);
+      ctx.lineTo(left + 6, y + 3.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(right, y);
+      ctx.lineTo(right - 6, y - 3.5);
+      ctx.lineTo(right - 6, y + 3.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    drawPill(ctx, label, (left + right) / 2, y - 11, "center", color);
+  }
+  function drawBellMatchCues(ctx, box, mu, x0, x1, meanX, zeroX, labelBand) {
+    var peak = phi(0) / state.sigma;
+    var sdEnd = mu + state.sigma;
+    var sdX = xMap(box, sdEnd, x0, x1);
+    if (sdX > box.r - 10) {
+      sdEnd = mu - state.sigma;
+      sdX = xMap(box, sdEnd, x0, x1);
+    }
+    sdX = clamp(sdX, box.l + 4, box.r - 4);
+    var meanClamped = clamp(meanX, box.l + 4, box.r - 4);
+    var zeroClamped = clamp(zeroX, box.l + 4, box.r - 4);
+    var sdY = curveY(box, phi(1) / state.sigma, peak, labelBand);
+    sdY = clamp(sdY, box.t + labelBand + 24, box.b - 64);
+    var zY = box.b - 42;
+    if (zY - sdY < 26) zY = Math.min(box.b - 36, sdY + 28);
+    drawBracket(ctx, meanClamped, sdX, sdY, viz("median"), "σ", false);
+    if (Math.abs(meanClamped - zeroClamped) < 22) {
+      var zLabelX = meanClamped + 12;
+      var zAlign = "left";
+      if (zLabelX > box.r - 22) {
+        zLabelX = meanClamped - 12;
+        zAlign = "right";
+      }
+      drawPill(ctx, "z", zLabelX, zY, zAlign, viz("group-c"));
+    } else {
+      drawBracket(ctx, zeroClamped, meanClamped, zY, viz("group-c"), "z", true);
+    }
   }
 
   function invertState() {
@@ -867,10 +945,17 @@
       return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
     }).join("");
     $("bellLegend").innerHTML = [
+      { color: viz("mean"), label: "Mean D + c", line: true },
+      { color: viz("axis"), label: "0 g cutoff", line: true, dash: true },
+      { color: viz("median"), label: "SD σ", line: true },
+      { color: viz("group-c"), label: "z-score", line: true },
       { color: viz("null"), label: "Wrong-trial tail, 1 − p" },
       { color: viz("significant"), label: "Proportion correct p" }
     ].map(function (item) {
-      return '<li><span class="swatch" style="background:' + item.color + '"></span>' + item.label + "</li>";
+      var mark = item.line
+        ? '<span class="swatch-line" style="border-top-color:' + item.color + (item.dash ? ";border-top-style:dashed" : "") + '"></span>'
+        : '<span class="swatch" style="background:' + item.color + '"></span>';
+      return "<li>" + mark + item.label + "</li>";
     }).join("");
   }
   function drawTransformPanel(ctx, w, h) {
