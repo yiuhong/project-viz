@@ -177,13 +177,13 @@
             </div>
           </div>
           <canvas class="plot lift" id="plot" width="960" height="560" aria-label="The weighting experiment, inverse normal, or recovered noise and bias"></canvas>
-          <p class="plot-caption" id="plotCaption">The bell is the distribution of $Y^*$, centered at $D \pm c$. The shaded sides are the heavier and lighter calls.</p>
+          <p class="plot-caption" id="plotCaption">The bell is the distribution of $Y^*$, centered at $D + c$. The shaded sides are the heavier and lighter calls.</p>
           <div class="readouts" id="readouts"></div>
           <ul class="legend" id="legend"></ul>
         </section>
 
         <section class="demo-card" id="observationsCard">
-          <h2>Important observations from the experiment</h2>
+          <h2>Fechner’s observations</h2>
           <div class="obs-block">
             <p class="note">1. Making the physical weight difference $D$ larger changes $p$.</p>
             <div class="obs-try" id="obsDSlot">
@@ -197,10 +197,6 @@
           <div class="obs-block">
             <p class="note">2. Keeping the exact same weights and only flipping order or hands changes $p$.</p>
             <div class="obs-try" id="obsOrderSlot">
-              <div class="chip-row" id="orderChips" role="group" aria-label="Order">
-                <button type="button" class="demo-chip is-active" id="order1" aria-pressed="true">Order 1: D + c</button>
-                <button type="button" class="demo-chip" id="order2" aria-pressed="false">Order 2: D − c</button>
-              </div>
               <div class="ctl" id="ctlC">
                 <label for="cSlider">Bias $c$ <output id="cOut">+4 g</output></label>
                 <input id="cSlider" type="range" min="-10" max="10" step="1" value="4">
@@ -226,31 +222,32 @@
               </div>
             </div>
           </div>
-          <div class="readouts" id="rerunReadouts"></div>
           <p class="note">Together, these observations support the idea that $p$ is influenced by different sources, showing the need for a decomposition through transformation.</p>
         </section>
 
         <div class="controls-bar" id="sharedControls" hidden>
           <div class="ctrl-row" id="sliderRow"></div>
+          <div class="chip-row" id="orderChips" role="group" aria-label="Order">
+            <button type="button" class="demo-chip is-active" id="order1" aria-pressed="true">Order 1: D + c</button>
+            <button type="button" class="demo-chip" id="order2" aria-pressed="false">Order 2: D − c</button>
+          </div>
         </div>
 
         <section class="demo-card" id="formulaCard">
           <h2>Formulae for the weighting experiment</h2>
           <div class="formula-stack" id="formula">
-            <p class="formula">$Y^* = D \pm c + \Delta$</p>
+            <p class="formula">$Y^* = D + c + \Delta$</p>
             <p class="formula">$\Delta \sim \mathcal{N}(0, \sigma^2)$</p>
-            <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
           </div>
-          <div class="plugged-stack" id="pluggedFormula" data-lines="3">
+          <div class="plugged-stack" id="pluggedFormula" data-lines="2">
             <p class="plugged-label" id="pluggedLabel">With current slider values:</p>
             <div class="formula-stack" id="pluggedValues">
               <p class="formula">$Y^* = 12 + 4 + \Delta = 16 + \Delta$</p>
               <p class="formula">$\Delta \sim \mathcal{N}(0, 10.0^2)$</p>
-              <p class="formula">$h = 1/(10.0\sqrt{2}) = 0.071$</p>
             </div>
           </div>
           <dl class="symbols" id="symbolLegend"></dl>
-          <div id="fechnerNote" data-teach="detail">
+          <div id="fechnerNote" data-teach="detail" hidden>
             <p class="note">Fechner used Gauss’s precision ruler and read his score backward from Encke’s error-integral table, his <em>Fundamentaltabelle</em>. Every formula stays identical, scaled by $\sqrt{2}$.</p>
           </div>
         </section>
@@ -446,7 +443,7 @@
     while (v === 0) v = Math.random();
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   }
-  function signedBias() { return state.order === 1 ? state.c : -state.c; }
+  function signedBias() { return state.step === 0 || state.order === 1 ? state.c : -state.c; }
   function center() { return state.D + signedBias(); }
   function modelP() { return Phi(center() / state.sigma); }
   function modelZ() { return center() / state.sigma; }
@@ -516,7 +513,7 @@
 
   function conditionTrials() {
     return state.trials.filter(function (item) {
-      return item.D === state.D && item.sigma === state.sigma && item.c === state.c && item.order === state.order;
+      return item.D === state.D && item.sigma === state.sigma && item.c === state.c && (state.step === 0 || item.order === state.order);
     });
   }
   function countsNow() {
@@ -630,7 +627,7 @@
     ctx.fillStyle = viz("mean");
     ctx.font = "12px Arial, Helvetica, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(state.order === 1 ? "D + c" : "D − c", muX, box.t + 14);
+    ctx.fillText("D + c", muX, box.t + 14);
 
     var counts = countsNow();
     counts.lifts.forEach(function (item, idx) {
@@ -686,19 +683,16 @@
     setReadouts([
       ["Weight difference D", fmt(state.D, 0) + " g"],
       ["Bias c", signedFmt(state.c, 0) + " g"],
-      ["Precision h", fmt(1 / (state.sigma * Math.SQRT2), 3)],
-      ["Order", state.order === 1 ? "D + c" : "D − c"],
       ["Noise Δ", trial ? signedFmt(trial.delta, 1) + " g" : "—"],
       ["Within-trial Y*", trial ? signedFmt(trial.perceived, 1) + " g" : "—"],
       ["Trials n", String(counts.n)],
       ["Correct r", String(counts.r)],
       ["Proportion correct p", counts.n ? fmt(counts.p, 3) : "—"]
     ]);
-    setRerunReadouts(counts);
     setLegend([
       { color: lighterCol, label: "Lighter, Y* ≤ 0" },
       { color: heavierCol, label: "Heavier, Y* > 0" },
-      { color: viz("mean"), label: "Center D ± c", line: true },
+      { color: viz("mean"), label: "Center D + c", line: true },
       { color: viz("residual"), label: "This trial’s noise shift", line: true }
     ]);
   }
@@ -964,20 +958,6 @@
       return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
     }).join("");
   }
-  function setRerunReadouts(counts) {
-    var rows = [
-      ["D", fmt(state.D, 0) + " g"],
-      ["σ", fmt(state.sigma, 1) + " g"],
-      ["c", signedFmt(state.c, 0) + " g"],
-      ["Order", state.order === 1 ? "D + c" : "D − c"],
-      ["n", String(counts.n)],
-      ["r", String(counts.r)],
-      ["p", counts.n ? fmt(counts.p, 3) : "—"]
-    ];
-    $("rerunReadouts").innerHTML = rows.map(function (row) {
-      return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
-    }).join("");
-  }
   function moveNode(node, parent) {
     if (node && parent) parent.appendChild(node);
   }
@@ -987,17 +967,18 @@
         moveNode($(id), $("experimentCard"));
       });
       $("sharedControls").hidden = true;
+      $("orderChips").hidden = true;
       moveNode($("ctlD"), $("obsDSlot"));
-      moveNode($("orderChips"), $("obsOrderSlot"));
       moveNode($("ctlC"), $("obsOrderSlot"));
       moveNode($("ctlSigma"), $("obsSigmaSlot"));
       $("obsSigmaSlot").insertBefore($("ctlSigma"), $("liftControlsRerun"));
-      ["formula", "pluggedFormula", "symbolLegend", "fechnerNote"].forEach(function (id) {
+      ["formula", "pluggedFormula", "symbolLegend"].forEach(function (id) {
         moveNode($(id), $("formulaCard"));
       });
       return;
     }
     $("sharedControls").hidden = false;
+    $("orderChips").hidden = step === 2;
     ["ctlD", "ctlSigma", "ctlC"].forEach(function (id) {
       moveNode($(id), $("sliderRow"));
     });
@@ -1174,8 +1155,7 @@
     if (state.step === 0) {
       lines = [
         "Y^* = " + centerExpr + " + \\Delta = " + texNum(centerVal, 0) + " + \\Delta",
-        "\\Delta \\sim \\mathcal{N}(0, " + sigTex + "^2)",
-        "h = 1/(" + sigTex + "\\sqrt{2}) = " + hTex
+        "\\Delta \\sim \\mathcal{N}(0, " + sigTex + "^2)"
       ];
     } else if (state.step === 1) {
       lines = [
@@ -1254,7 +1234,7 @@
     $("formulaCard").hidden = step !== 0;
     $("sharedStageCard").hidden = step === 0;
     $("liftControls").hidden = step !== 0;
-    $("orderChips").hidden = step === 2;
+    $("orderChips").hidden = step !== 1;
     $("invertControls").hidden = step !== 1;
     $("recoverControls").hidden = step !== 2;
     $("observationsCard").hidden = step !== 0;
@@ -1263,13 +1243,12 @@
     $("recoverCard").hidden = step !== 2;
     $("conclusionCard").hidden = step !== 2;
     $("sourcesCard").hidden = step !== 0;
-    $("fechnerNote").hidden = step === 2;
+    $("fechnerNote").hidden = step !== 1;
     var titles = ["The weighting experiment", "Transforming p into t", "Recover σ and c"];
     var formulas = [
       [
-        "$Y^* = D \\pm c + \\Delta$",
-        "$\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$",
-        "$h = 1/(\\sigma\\sqrt{2})$"
+        "$Y^* = D + c + \\Delta$",
+        "$\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$"
       ],
       [
         { caption: "Proportion correct mixes all three sources inside $\\Phi$:", lines: ["$p = \\Phi\\!\\left((D \\pm c)/\\sigma\\right)$"] },
@@ -1286,12 +1265,11 @@
     var legends = [
       [
         ["$Y^*$", "within-trial perceived difference, grams"],
-        ["$p$", "proportion correct"],
-        ["$h$", "sensory precision, $1/(\\sigma\\sqrt{2})$"],
         ["$D$", "physical difference, grams"],
         ["$c$", "order or spatial bias, grams"],
+        ["$\\Delta$", "trial-to-trial noise, grams"],
         ["$\\sigma$", "SD of $Y^*$, grams"],
-        ["$\\Delta$", "trial-to-trial noise, grams"]
+        ["$p$", "proportion correct"]
       ],
       [
         ["$p$", "proportion correct"],
@@ -1320,7 +1298,7 @@
       "Set the true D, σ, c, and n, then simulate a sample. The two orders recover σ, h, and c."
     ];
     var captions = [
-      "The bell is the distribution of Y*, centered at D ± c. The shaded sides are the heavier and lighter calls.",
+      "The bell is the distribution of Y*, centered at D + c. The shaded sides are the heavier and lighter calls.",
       "The top plot is the bell curve, split at 0 g into the proportion correct p and the wrong-trial tail 1 − p. The middle plot is the bounded S-curve for p. The lower plot is the straight line for t.",
       "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
     ];
