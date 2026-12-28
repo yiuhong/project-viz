@@ -255,13 +255,6 @@
         <section class="demo-card" id="sharedStageCard" hidden>
           <h2 id="stageCardTitle">Bell curve, S-curve, and straight line</h2>
           <div class="controls-bar" id="recoverControls" hidden>
-            <div class="ctrl-row">
-              <div class="ctl">
-                <label for="nSlider">Trials per hand $n$ <output id="nOut">24</output></label>
-                <input id="nSlider" type="range" min="8" max="200" step="1" value="24">
-                <div class="ends"><span>8</span><span>200</span></div>
-              </div>
-            </div>
             <div class="btn-row">
               <button type="button" class="demo-btn" id="simulate">Simulate sample</button>
               <button type="button" class="demo-btn demo-btn-primary" id="resetRecover">Reset</button>
@@ -318,13 +311,13 @@
   var LIFT_SECONDS = 2.4;
   var LIFT_BATCH_SECONDS = 0.84;
   var LIFT_JUDGE_AT = 0.5;
+  var TRIALS_PER_HAND = 100;
 
   var state = {
     step: 0,
     D: 12,
     sigma: 10,
     c: 4,
-    n: 24,
     trials: [],
     liftAnim: null,
     auto: false,
@@ -1118,7 +1111,7 @@
   }
 
   function simulateSample() {
-    var n = state.n;
+    var n = TRIALS_PER_HAND;
     function run(handSign) {
       var r = 0;
       var bias = handSign * state.c;
@@ -1145,6 +1138,7 @@
       cHat: broken ? NaN : state.D * (tR - tL) / tSum
     };
     updatePluggedFormulas();
+    $("plotCaption").textContent = "Each bar is one hand, from a sample of 100 trials per hand.";
     draw();
   }
 
@@ -1152,7 +1146,6 @@
     $("dOut").textContent = state.D + " g";
     $("sigmaOut").textContent = fmt(state.sigma, 1) + " g";
     $("cOut").textContent = signedFmt(state.c, 0) + " g";
-    $("nOut").textContent = String(state.n);
     updatePluggedFormulas();
   }
 
@@ -1430,7 +1423,7 @@
     var howtos = [
       "Lift the weights. Each comparison ends as heavier or lighter.",
       "Change D, σ, or c. The bell curve calculates t from p, and the S-curve and the straight t line stay paired.",
-      "Set the true D, σ, c, and n, then simulate a sample. The two hands recover σ, h, and c."
+      "Set the true D, σ, and c, then simulate a sample. The two hands recover σ, h, and c."
     ];
     var captions = [
       "The bell is the distribution of Y*, centered at D + c. The shaded sides are the heavier and lighter calls.",
@@ -1449,7 +1442,9 @@
       return "<div><dt>" + row[0] + "</dt><dd>" + row[1] + "</dd></div>";
     }).join("");
     $("howto").textContent = howtos[step];
-    $("plotCaption").textContent = captions[step];
+    $("plotCaption").textContent = step === 2 && state.sample
+      ? "Each bar is one hand, from a sample of 100 trials per hand."
+      : captions[step];
     if (window.renderMathInElement) {
       var mathOpts = { delimiters: [{ left: "$", right: "$", display: false }] };
       window.renderMathInElement($("formula"), mathOpts);
@@ -1472,7 +1467,6 @@
   bindSlider("dSlider", "D", function (v) { return Number(v); });
   bindSlider("sigmaSlider", "sigma", function (v) { return Number(v); });
   bindSlider("cSlider", "c", function (v) { return Number(v); });
-  bindSlider("nSlider", "n", function (v) { return Number(v); });
   function stopAutoLift() {
     state.auto = false;
     syncLiftButtons();
@@ -1497,11 +1491,11 @@
   $("resetLift").addEventListener("click", resetLiftTrials);
   $("simulate").addEventListener("click", simulateSample);
   $("resetRecover").addEventListener("click", function () {
-    state.D = 12; state.sigma = 10; state.c = 4; state.n = 24; state.sample = null;
+    state.D = 12; state.sigma = 10; state.c = 4; state.sample = null;
     $("dSlider").value = "12";
     $("sigmaSlider").value = "10";
     $("cSlider").value = "4";
-    $("nSlider").value = "24";
+    $("plotCaption").textContent = "Each bar is one hand. Simulate to replace the model proportions with a sample.";
     syncOutputs();
     updatePluggedFormulas();
     draw();
