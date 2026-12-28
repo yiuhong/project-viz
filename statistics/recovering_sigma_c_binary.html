@@ -122,7 +122,8 @@
     html.dark .swatch-line { border-top-color: #c5cdd8; }
     [hidden] { display: none !important; }
     @media (max-width: 760px) {
-      canvas.plot, canvas.plot.tall { height: 320px; }
+      canvas.plot { height: 320px; }
+      canvas.plot.tall { height: 368px; }
       canvas.plot.lift { height: 540px; }
       canvas.plot.bell { height: 380px; }
       canvas.plot.transform { height: 480px; }
@@ -878,29 +879,40 @@
 
   function drawRecover(ctx, w, h) {
     var sample = state.sample;
-    var box = { l: 52, r: w - 16, t: 36, b: h - 48 };
+    var narrow = w < 420;
+    var title = sample ? "Observed proportions from the simulated sample" : "Model proportions before a sample is drawn";
+    ctx.font = (narrow ? "13px" : "14px") + " Arial, Helvetica, sans-serif";
+    var titleLines = wrapCanvasText(ctx, title, Math.max(40, w - (narrow ? 58 : 64)));
+    var titleTop = 18;
+    var titleStep = narrow ? 16 : 18;
+    var box = {
+      l: narrow ? 46 : 52,
+      r: w - (narrow ? 12 : 16),
+      t: titleTop + titleLines.length * titleStep + 8,
+      b: h - (narrow ? 62 : 66)
+    };
     axisBox(ctx, box, "", "proportion correct p");
     drawTicksY(ctx, box, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
     var labels = ["Right hand", "Left hand"];
     var values = sample ? [sample.pR, sample.pL] : [Phi((state.D + state.c) / state.sigma), Phi((state.D - state.c) / state.sigma)];
     var colors = [viz("group-a"), viz("group-b")];
+    var plotW = box.r - box.l;
     values.forEach(function (p, i) {
-      var cx = box.l + (box.r - box.l) * (i === 0 ? 0.32 : 0.68);
-      var barW = Math.min(80, (box.r - box.l) * 0.18);
+      var cx = box.l + plotW * (i === 0 ? 0.28 : 0.72);
+      var barW = Math.min(narrow ? 56 : 80, plotW * (narrow ? 0.22 : 0.18));
       var top = yMap(box, p, 0, 1);
       ctx.fillStyle = colors[i];
       ctx.fillRect(cx - barW / 2, top, barW, box.b - top);
       ctx.strokeStyle = axisInk();
       ctx.strokeRect(cx - barW / 2, top, barW, box.b - top);
-      ctx.fillStyle = ink();
-      ctx.font = "12px Arial, Helvetica, sans-serif";
-      ctx.textAlign = "left";
-      drawHandBarLabel(ctx, labels[i], i === 0 ? "R" : "L", fmt(p, 3), cx, box.b + 18);
+      drawHandBarLabel(ctx, labels[i], !!sample, i === 0 ? "R" : "L", fmt(p, 3), cx, box.b + 20, narrow);
     });
-    ctx.fillStyle = mutedInk();
-    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.fillStyle = ink();
+    ctx.font = (narrow ? "13px" : "14px") + " Arial, Helvetica, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(sample ? "Observed proportions from the simulated sample" : "Model proportions before a sample is drawn", box.l, 22);
+    titleLines.forEach(function (line, i) {
+      ctx.fillText(line, narrow ? 46 : 52, titleTop + i * titleStep);
+    });
 
     var rows;
     if (!sample) {
@@ -944,22 +956,45 @@
     ]);
   }
 
-  function drawHandBarLabel(ctx, hand, sub, value, cx, y) {
-    var prefix = hand + "  p";
-    var suffix = " = " + value;
-    ctx.font = "12px Arial, Helvetica, sans-serif";
-    var prefixW = ctx.measureText(prefix).width;
-    ctx.font = "9px Arial, Helvetica, sans-serif";
+  function wrapCanvasText(ctx, text, maxWidth) {
+    var words = text.split(" ");
+    var lines = [];
+    var current = "";
+    words.forEach(function (word) {
+      var next = current ? current + " " + word : word;
+      if (current && ctx.measureText(next).width > maxWidth) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = next;
+      }
+    });
+    if (current) lines.push(current);
+    return lines;
+  }
+  function drawHandBarLabel(ctx, hand, hat, sub, value, cx, y, narrow) {
+    var size = narrow ? 13 : 14;
+    var subSize = narrow ? 10 : 11;
+    ctx.fillStyle = ink();
+    ctx.font = "bold " + size + "px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(hand, cx, y);
+    var pText = hat ? "p\u0302" : "p";
+    var eq = " = " + value;
+    ctx.font = size + "px Arial, Helvetica, sans-serif";
+    var pW = ctx.measureText(pText).width;
+    var eqW = ctx.measureText(eq).width;
+    ctx.font = subSize + "px Arial, Helvetica, sans-serif";
     var subW = ctx.measureText(sub).width;
-    ctx.font = "12px Arial, Helvetica, sans-serif";
-    var suffixW = ctx.measureText(suffix).width;
-    var x = cx - (prefixW + subW + suffixW) / 2;
+    var x = cx - (pW + subW + eqW) / 2;
+    var valueY = y + (narrow ? 18 : 20);
     ctx.textAlign = "left";
-    ctx.fillText(prefix, x, y);
-    ctx.font = "9px Arial, Helvetica, sans-serif";
-    ctx.fillText(sub, x + prefixW, y + 3);
-    ctx.font = "12px Arial, Helvetica, sans-serif";
-    ctx.fillText(suffix, x + prefixW + subW, y);
+    ctx.font = size + "px Arial, Helvetica, sans-serif";
+    ctx.fillText(pText, x, valueY);
+    ctx.font = subSize + "px Arial, Helvetica, sans-serif";
+    ctx.fillText(sub, x + pW, valueY + 3);
+    ctx.font = size + "px Arial, Helvetica, sans-serif";
+    ctx.fillText(eq, x + pW + subW, valueY);
   }
   function setReadouts(rows) {
     $("readouts").innerHTML = rows.map(function (row) {
