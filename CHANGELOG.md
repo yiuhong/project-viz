@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Fechner’s Method: Ruler Calibration (`statistics/fechner_ruler_calibration.html`) is in the catalog under Statistical power, after From binary decisions to proportion correct to precision. Six steps take one weight gap through several gaps, the unbent $t$ or $z$ ruler, a flatness check, extreme-tail error bars, and a weighted probit fit with a goodness-of-fit verdict. The page heading is Fechner’s Method: Ruler Calibration. The citation version is unchanged.
+
 - Adaptive dark mode across the library. Auto follows the browser or OS colour scheme, including a live change while a page is open. A compact Auto / Light / Dark switcher sits in the shared top bar and on a demonstration opened on its own. Light and Dark stay in this browser until the visitor returns to Auto. Dark surfaces are charcoal, plot colours lift for contrast and colour-vision deficiency, and Book view stills keep a light frame. Home Features, the colophon, and the featured-plate R² readout use the dark ink and card tokens. Book view Key points boxes use the charcoal card, with ink for the equation and gloss, muted symbol lines, and light KaTeX. A dark-mode primary command such as Reset stays outlined at rest, so it does not match a selected chip. The citation version is unchanged.
 
 ### Removed
