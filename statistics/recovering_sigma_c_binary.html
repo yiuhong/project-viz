@@ -100,6 +100,12 @@
     .eq-list li + li { margin-top: 8px; }
     .obs-list { margin: 0; padding-left: 1.3em; }
     .obs-list li + li { margin-top: 6px; }
+    .obs-block { display: flex; flex-direction: column; }
+    .obs-block > * + * { margin-top: 8px; }
+    .obs-try { display: flex; flex-wrap: wrap; align-items: flex-end; }
+    .obs-try > * { margin: 4px 12px 4px 0; }
+    .obs-try .ctl { flex: 1 1 220px; }
+    .obs-try .chip-row, .obs-try .btn-row { margin-bottom: 10px; }
     .demo-card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
     .match-list { margin: 0; padding-left: 1.3em; }
     .match-list li + li { margin-top: 6px; }
@@ -178,49 +184,55 @@
 
         <section class="demo-card" id="observationsCard">
           <h2>Important observations from the experiment</h2>
-          <ol class="obs-list">
-            <li>Making the physical weight difference $D$ larger changes $p$.</li>
-            <li>Keeping the exact same weights and only flipping order or hands changes $p$.</li>
-            <li>Keeping $D$, order, and hands completely identical across repeated trials still does not give $p = 100\%$ or $0\%$, suggesting trial-by-trial noise.</li>
-          </ol>
-          <p class="note">Together, these observations support the idea that $p$ is influenced by different sources, showing the need for a decomposition through transformation.</p>
-        </section>
-
-        <section class="demo-card" id="parameterCard">
-          <h2>Change parameters and rerun</h2>
-          <div class="controls-bar" id="sharedControls">
-            <div class="ctrl-row">
-              <div class="ctl">
+          <div class="obs-block">
+            <p class="note">1. Making the physical weight difference $D$ larger changes $p$.</p>
+            <div class="obs-try" id="obsDSlot">
+              <div class="ctl" id="ctlD">
                 <label for="dSlider">Weight difference $D$ <output id="dOut">12 g</output></label>
                 <input id="dSlider" type="range" min="4" max="24" step="1" value="12">
                 <div class="ends"><span>4 g</span><span>24 g</span></div>
               </div>
-              <div class="ctl">
-                <label for="sigmaSlider">Noise $\sigma$ <output id="sigmaOut">10 g</output></label>
-                <input id="sigmaSlider" type="range" min="4" max="20" step="0.5" value="10">
-                <div class="ends"><span>4 g</span><span>20 g</span></div>
+            </div>
+          </div>
+          <div class="obs-block">
+            <p class="note">2. Keeping the exact same weights and only flipping order or hands changes $p$.</p>
+            <div class="obs-try" id="obsOrderSlot">
+              <div class="chip-row" id="orderChips" role="group" aria-label="Order">
+                <button type="button" class="demo-chip is-active" id="order1" aria-pressed="true">Order 1: D + c</button>
+                <button type="button" class="demo-chip" id="order2" aria-pressed="false">Order 2: D − c</button>
               </div>
-              <div class="ctl">
+              <div class="ctl" id="ctlC">
                 <label for="cSlider">Bias $c$ <output id="cOut">+4 g</output></label>
                 <input id="cSlider" type="range" min="-10" max="10" step="1" value="4">
                 <div class="ends"><span>−10 g</span><span>+10 g</span></div>
               </div>
             </div>
-            <div class="chip-row" id="orderChips" role="group" aria-label="Order">
-              <button type="button" class="demo-chip is-active" id="order1" aria-pressed="true">Order 1: D + c</button>
-              <button type="button" class="demo-chip" id="order2" aria-pressed="false">Order 2: D − c</button>
-            </div>
           </div>
-          <div class="controls-bar" id="liftControlsRerun">
-            <div class="btn-row">
-              <button type="button" class="demo-btn" id="liftOnceRerun">Lift once</button>
-              <button type="button" class="demo-btn" id="liftManyRerun">Lift 20 times</button>
-              <button type="button" class="demo-btn" id="autoLiftRerun">Auto-lift</button>
-              <button type="button" class="demo-btn demo-btn-primary" id="resetLiftRerun">Reset</button>
+          <div class="obs-block">
+            <p class="note">3. Keeping $D$, order, and hands completely identical across repeated trials still does not give $p = 100\%$ or $0\%$, suggesting trial-by-trial noise.</p>
+            <div class="obs-try" id="obsSigmaSlot">
+              <div class="ctl" id="ctlSigma">
+                <label for="sigmaSlider">Noise $\sigma$ <output id="sigmaOut">10 g</output></label>
+                <input id="sigmaSlider" type="range" min="4" max="20" step="0.5" value="10">
+                <div class="ends"><span>4 g</span><span>20 g</span></div>
+              </div>
+              <div class="controls-bar" id="liftControlsRerun">
+                <div class="btn-row">
+                  <button type="button" class="demo-btn" id="liftOnceRerun">Lift once</button>
+                  <button type="button" class="demo-btn" id="liftManyRerun">Lift 20 times</button>
+                  <button type="button" class="demo-btn" id="autoLiftRerun">Auto-lift</button>
+                  <button type="button" class="demo-btn demo-btn-primary" id="resetLiftRerun">Reset</button>
+                </div>
+              </div>
             </div>
           </div>
           <div class="readouts" id="rerunReadouts"></div>
+          <p class="note">Together, these observations support the idea that $p$ is influenced by different sources, showing the need for a decomposition through transformation.</p>
         </section>
+
+        <div class="controls-bar" id="sharedControls" hidden>
+          <div class="ctrl-row" id="sliderRow"></div>
+        </div>
 
         <section class="demo-card" id="formulaCard">
           <h2>Formulae for the weighting experiment</h2>
@@ -974,12 +986,22 @@
       ["liftControls", "plot", "plotCaption", "readouts", "legend"].forEach(function (id) {
         moveNode($(id), $("experimentCard"));
       });
-      $("parameterCard").insertBefore($("sharedControls"), $("liftControlsRerun"));
+      $("sharedControls").hidden = true;
+      moveNode($("ctlD"), $("obsDSlot"));
+      moveNode($("orderChips"), $("obsOrderSlot"));
+      moveNode($("ctlC"), $("obsOrderSlot"));
+      moveNode($("ctlSigma"), $("obsSigmaSlot"));
+      $("obsSigmaSlot").insertBefore($("ctlSigma"), $("liftControlsRerun"));
       ["formula", "pluggedFormula", "symbolLegend", "fechnerNote"].forEach(function (id) {
         moveNode($(id), $("formulaCard"));
       });
       return;
     }
+    $("sharedControls").hidden = false;
+    ["ctlD", "ctlSigma", "ctlC"].forEach(function (id) {
+      moveNode($(id), $("sliderRow"));
+    });
+    moveNode($("orderChips"), $("sharedControls"));
     var card = $("sharedStageCard");
     [
       "formulaTitle", "formula", "pluggedFormula", "symbolLegend", "fechnerNote",
@@ -1229,7 +1251,6 @@
     }
     $("stage").setAttribute("aria-labelledby", "tab-" + step);
     $("experimentCard").hidden = step !== 0;
-    $("parameterCard").hidden = step !== 0;
     $("formulaCard").hidden = step !== 0;
     $("sharedStageCard").hidden = step === 0;
     $("liftControls").hidden = step !== 0;
