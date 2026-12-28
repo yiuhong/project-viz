@@ -57,8 +57,10 @@
     .plugged-stack { display: flex; flex-direction: column; min-height: 5.6em; }
     .plugged-label { margin: 0 0 4px; font-size: 0.82rem; }
     .plugged-stack .formula { font-variant-numeric: tabular-nums; }
+    .plugged-stack[data-lines="3"] { min-height: 6.4em; }
     .plugged-stack[data-lines="4"] { min-height: 7.2em; }
     .plugged-stack[data-lines="5"] { min-height: 8.8em; }
+    .plugged-stack[data-lines="6"] { min-height: 10.4em; }
     .symbols {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -202,14 +204,6 @@
                 <input id="sigmaSlider" type="range" min="4" max="20" step="0.5" value="10">
                 <div class="ends"><span>4 g</span><span>20 g</span></div>
               </div>
-              <div class="controls-bar" id="liftControlsRerun">
-                <div class="btn-row">
-                  <button type="button" class="demo-btn" id="liftOnceRerun">Lift once</button>
-                  <button type="button" class="demo-btn" id="liftManyRerun">Lift 20 times</button>
-                  <button type="button" class="demo-btn" id="autoLiftRerun">Auto-lift</button>
-                  <button type="button" class="demo-btn demo-btn-primary" id="resetLiftRerun">Reset</button>
-                </div>
-              </div>
             </div>
           </div>
           <p class="note">Together, these observations support the idea that $p$ is influenced by different sources, showing the need for a decomposition through transformation.</p>
@@ -217,24 +211,15 @@
 
         <div class="controls-bar" id="sharedControls" hidden>
           <div class="ctrl-row" id="sliderRow"></div>
-          <div class="chip-row" id="orderChips" role="group" aria-label="Order">
-            <button type="button" class="demo-chip is-active" id="order1" aria-pressed="true">Order 1: D + c</button>
-            <button type="button" class="demo-chip" id="order2" aria-pressed="false">Order 2: D − c</button>
-          </div>
         </div>
 
         <section class="demo-card" id="formulaCard">
-          <h2>Formulae for the weighting experiment</h2>
+          <h2 id="formulaTitle">Formulae for the weighting experiment</h2>
           <div class="formula-stack" id="formula">
             <p class="formula">$Y^* = D + c + \Delta$</p>
             <p class="formula">$\Delta \sim \mathcal{N}(0, \sigma^2)$</p>
-          </div>
-          <div class="plugged-stack" id="pluggedFormula" data-lines="2">
-            <p class="plugged-label" id="pluggedLabel">With current slider values:</p>
-            <div class="formula-stack" id="pluggedValues">
-              <p class="formula">$Y^* = 12 + 4 + \Delta = 16 + \Delta$</p>
-              <p class="formula">$\Delta \sim \mathcal{N}(0, 10.0^2)$</p>
-            </div>
+            <p class="formula">$\hat{p} = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}(Y_i^* > 0)$</p>
+            <p class="formula">$p = P(Y^* > 0)$</p>
           </div>
           <dl class="symbols" id="symbolLegend"></dl>
           <div id="fechnerNote" data-teach="detail" hidden>
@@ -242,8 +227,20 @@
           </div>
         </section>
 
+        <section class="demo-card" id="pluggedCard">
+          <h2 id="pluggedTitle">Current slider values plugged in</h2>
+          <div class="plugged-stack" id="pluggedFormula" data-lines="3">
+            <p class="plugged-label" id="pluggedLabel" hidden>With current sample:</p>
+            <div class="formula-stack" id="pluggedValues">
+              <p class="formula">$Y^* = 12 + 4 + \Delta = 16 + \Delta$</p>
+              <p class="formula">$\Delta \sim \mathcal{N}(0, 10.0^2)$</p>
+              <p class="formula">$p = P(Y^* > 0) = 0.945$</p>
+            </div>
+          </div>
+        </section>
+
         <section class="demo-card" id="sharedStageCard" hidden>
-          <h2 id="formulaTitle">Transforming p into t</h2>
+          <h2 id="stageCardTitle">Bell curve, S-curve, and straight line</h2>
           <div class="controls-bar" id="invertControls" hidden>
             <div class="ctrl-row">
               <div class="ctl">
@@ -252,7 +249,7 @@
                 <div class="ends"><span>0.05</span><span>0.95</span></div>
               </div>
             </div>
-            <p class="plot-caption" data-teach="detail">The weight-difference, noise, bias, and order sliders above stay live. The probe reads any proportion correct on the S-curve and returns its $t$ and $z$.</p>
+            <p class="plot-caption" data-teach="detail">The weight-difference, noise, and bias sliders above stay live. The probe reads any proportion correct on the S-curve and returns its $t$ and $z$.</p>
           </div>
           <div class="controls-bar" id="recoverControls" hidden>
             <div class="ctrl-row">
@@ -270,12 +267,12 @@
         </section>
 
         <section class="demo-card" id="ztestCard" hidden>
-          <h2>Same bell-curve geometry as a one-tailed z-test, solved in reverse</h2>
+          <h2>It is z-test in reverse!</h2>
           <p class="note">Fechner’s psychophysical method uses the exact same bell-curve geometry as a standard one-tailed $z$-test—just solved in reverse to uncover an unknown spread ($\sigma$ or $h$) instead of a tail probability.</p>
           <h3>How the variables match up</h3>
           <p class="note">Using $D = 6\,\mathrm{g}$, hidden $\sigma = 12\,\mathrm{g}$, unbiased $c = 0$:</p>
           <ul class="match-list">
-            <li><strong>Mean $\leftrightarrow D$ ($+6\,\mathrm{g}$)</strong>: The center of the perceived-difference curve (shifted to $D \pm c$ when constant bias is present).</li>
+            <li><strong>Mean $\leftrightarrow D$ ($+6\,\mathrm{g}$)</strong>: The center of the perceived-difference curve (shifted to $D + c$ when constant bias is present).</li>
             <li><strong>Score $\leftrightarrow 0\,\mathrm{g}$ cutoff</strong>: The “feels identical” boundary being located relative to the mean.</li>
             <li><strong>SD $\leftrightarrow \sigma$ ($12\,\mathrm{g}$)</strong>: The unknown internal noise width (Fechner’s table uses the modulus $1/h = \sigma\sqrt{2} \approx 16.97\,\mathrm{g}$, or precision $h \approx 0.0589\,\mathrm{g}^{-1}$).</li>
             <li><strong>$z$-score $\leftrightarrow z = (0 - D)/\sigma = -0.50$</strong>: Signed distance in SDs from the mean down to the $0\,\mathrm{g}$ cutoff (Fechner’s positive $t = hD \approx 0.3536$ measures this distance in $\sigma\sqrt{2}$ moduli, so $\Phi^{-1}(p) = t\sqrt{2} = 0.50$).</li>
@@ -351,7 +348,6 @@
     D: 12,
     sigma: 10,
     c: 4,
-    order: 1,
     n: 24,
     probe: 0.75,
     trials: [],
@@ -433,7 +429,7 @@
     while (v === 0) v = Math.random();
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   }
-  function signedBias() { return state.step === 0 || state.order === 1 ? state.c : -state.c; }
+  function signedBias() { return state.c; }
   function center() { return state.D + signedBias(); }
   function modelP() { return Phi(center() / state.sigma); }
   function modelZ() { return center() / state.sigma; }
@@ -503,7 +499,7 @@
 
   function conditionTrials() {
     return state.trials.filter(function (item) {
-      return item.D === state.D && item.sigma === state.sigma && item.c === state.c && (state.step === 0 || item.order === state.order);
+      return item.D === state.D && item.sigma === state.sigma && item.c === state.c;
     });
   }
   function countsNow() {
@@ -741,7 +737,7 @@
     ctx.fillText("0 g cutoff", clamp(zeroX, box.l + 36, box.r - 36), box.t + 14);
     ctx.textAlign = meanX > box.r - 70 ? "right" : "center";
     ctx.fillStyle = viz("mean");
-    ctx.fillText("Mean D ± c", clamp(meanX, box.l + 48, box.r - 8), close ? box.b - 8 : box.t + 28);
+    ctx.fillText("Mean D + c", clamp(meanX, box.l + 48, box.r - 8), close ? box.b - 8 : box.t + 28);
 
     ctx.font = "12px Arial, Helvetica, sans-serif";
     ctx.fillStyle = ink();
@@ -756,16 +752,15 @@
   }
 
   function drawInvert(ctx, w, h) {
-    var sign = state.order === 1 ? 1 : -1;
-    var mu = state.D + sign * state.c;
+    var mu = state.D + state.c;
     var pNow = Phi(mu / state.sigma);
     var zSigned = (0 - mu) / state.sigma;
     var tNow = mu / (state.sigma * Math.SQRT2);
     ctx.fillStyle = ink();
     ctx.font = "12px Arial, Helvetica, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("Bell curve   mean D ± c, spread σ", 58, 16);
-    ctx.fillText("z = (0 − (D ± c)) / σ = " + fmt(zSigned, 2) + "    t = h(D ± c) = " + fmt(tNow, 2) + "    1 − p = " + fmt((1 - pNow) * 100, 1) + "%    p = " + fmt(pNow * 100, 1) + "%", 58, 32);
+    ctx.fillText("Bell curve   mean D + c, spread σ", 58, 16);
+    ctx.fillText("z = (0 − (D + c)) / σ = " + fmt(zSigned, 2) + "    t = h(D + c) = " + fmt(tNow, 2) + "    1 − p = " + fmt((1 - pNow) * 100, 1) + "%    p = " + fmt(pNow * 100, 1) + "%", 58, 32);
 
     var bell = { l: 58, r: w - 16, t: 44, b: h * 0.34 };
     var top = { l: 58, r: w - 16, t: h * 0.46, b: h * 0.68 };
@@ -784,21 +779,20 @@
     ctx.fillStyle = ink();
     ctx.font = "12px Arial, Helvetica, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText("S-curve   p = Φ((D ± c) / σ)", top.l, top.t - 8);
-    ctx.fillText("Unbent line   t = h(D ± c)", bot.l, bot.t - 10);
+    ctx.fillText("S-curve   p = Φ((D + c) / σ)", top.l, top.t - 8);
+    ctx.fillText("Unbent line   t = h(D + c)", bot.l, bot.t - 10);
 
-    function curve(orderSign, color, dash) {
+    function curve() {
       ctx.save();
       ctx.beginPath();
       ctx.rect(top.l, top.t, top.r - top.l, top.b - top.t);
       ctx.clip();
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = viz("group-a");
       ctx.lineWidth = 2;
-      ctx.setLineDash(dash);
       ctx.beginPath();
       for (var i = 0; i <= 180; i++) {
         var D = d0 + (d1 - d0) * i / 180;
-        var p = Phi((D + orderSign * state.c) / state.sigma);
+        var p = Phi((D + state.c) / state.sigma);
         var x = xMap(top, D, d0, d1);
         var yy = yMap(top, p, 0, 1);
         if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
@@ -809,13 +803,12 @@
       ctx.beginPath();
       ctx.rect(bot.l, bot.t, bot.r - bot.l, bot.b - bot.t);
       ctx.clip();
-      ctx.strokeStyle = color;
+      ctx.strokeStyle = viz("group-a");
       ctx.lineWidth = 2;
-      ctx.setLineDash(dash);
       ctx.beginPath();
       for (var j = 0; j <= 180; j++) {
         var Dj = d0 + (d1 - d0) * j / 180;
-        var tScore = ((Dj + orderSign * state.c) / state.sigma) / Math.SQRT2;
+        var tScore = ((Dj + state.c) / state.sigma) / Math.SQRT2;
         var xj = xMap(bot, Dj, d0, d1);
         var yj = yMap(bot, clamp(tScore, -3, 3), -3, 3);
         if (j === 0) ctx.moveTo(xj, yj); else ctx.lineTo(xj, yj);
@@ -823,8 +816,7 @@
       ctx.stroke();
       ctx.restore();
     }
-    curve(1, viz("group-a"), []);
-    curve(-1, viz("group-b"), [5, 4]);
+    curve();
 
     var zNow = mu / state.sigma;
     var xNow = xMap(top, state.D, d0, d1);
@@ -862,8 +854,7 @@
     setLegend([
       { color: viz("null"), label: "Wrong-trial tail, 1 − p" },
       { color: viz("significant"), label: "Proportion correct p" },
-      { color: viz("group-a"), label: "Order 1, D + c", line: true },
-      { color: viz("group-b"), label: "Order 2, D − c", line: true },
+      { color: viz("group-a"), label: "S-curve and straight line, D + c", line: true },
       { color: viz("mean"), label: "Current weight difference" },
       { color: viz("residual"), label: "Probe p and its t", line: true }
     ]);
@@ -952,31 +943,27 @@
     if (node && parent) parent.appendChild(node);
   }
   function placeSharedNodes(step) {
+    ["formula", "symbolLegend", "fechnerNote"].forEach(function (id) {
+      moveNode($(id), $("formulaCard"));
+    });
+    moveNode($("pluggedFormula"), $("pluggedCard"));
     if (step === 0) {
       ["liftControls", "plot", "plotCaption", "readouts", "legend"].forEach(function (id) {
         moveNode($(id), $("experimentCard"));
       });
       $("sharedControls").hidden = true;
-      $("orderChips").hidden = true;
       moveNode($("ctlD"), $("obsDSlot"));
       moveNode($("ctlC"), $("obsOrderSlot"));
       moveNode($("ctlSigma"), $("obsSigmaSlot"));
-      $("obsSigmaSlot").insertBefore($("ctlSigma"), $("liftControlsRerun"));
-      ["formula", "pluggedFormula", "symbolLegend"].forEach(function (id) {
-        moveNode($(id), $("formulaCard"));
-      });
       return;
     }
     $("sharedControls").hidden = false;
-    $("orderChips").hidden = step === 2;
     ["ctlD", "ctlSigma", "ctlC"].forEach(function (id) {
       moveNode($(id), $("sliderRow"));
     });
-    moveNode($("orderChips"), $("sharedControls"));
     var card = $("sharedStageCard");
     [
-      "formulaTitle", "formula", "pluggedFormula", "symbolLegend", "fechnerNote",
-      "sharedControls", "invertControls", "recoverControls",
+      "stageCardTitle", "sharedControls", "invertControls", "recoverControls",
       "plot", "plotCaption", "readouts", "legend"
     ].forEach(function (id) {
       moveNode($(id), card);
@@ -985,9 +972,7 @@
   function syncLiftButtons() {
     var label = state.auto ? "Stop" : "Auto-lift";
     $("autoLift").textContent = label;
-    $("autoLiftRerun").textContent = label;
     $("autoLift").classList.toggle("demo-btn-primary", state.auto);
-    $("autoLiftRerun").classList.toggle("demo-btn-primary", state.auto);
   }
   function setLegend(items) {
     $("legend").innerHTML = items.map(function (item) {
@@ -1016,7 +1001,7 @@
     var delta = state.sigma * randn();
     var perceived = center() + delta;
     return {
-      D: state.D, sigma: state.sigma, c: state.c, order: state.order,
+      D: state.D, sigma: state.sigma, c: state.c,
       delta: delta, perceived: perceived, heavier: perceived > 0
     };
   }
@@ -1029,6 +1014,7 @@
   }
   function commitTrial(trial) {
     state.trials.push(trial);
+    if (state.step === 0) updatePluggedFormulas();
   }
   function tick(ts) {
     if (!state.lastTs) state.lastTs = ts;
@@ -1087,10 +1073,6 @@
     $("cOut").textContent = signedFmt(state.c, 0) + " g";
     $("nOut").textContent = String(state.n);
     $("probeOut").textContent = fmt(state.probe, 2);
-    $("order1").classList.toggle("is-active", state.order === 1);
-    $("order2").classList.toggle("is-active", state.order === 2);
-    $("order1").setAttribute("aria-pressed", state.order === 1 ? "true" : "false");
-    $("order2").setAttribute("aria-pressed", state.order === 2 ? "true" : "false");
     updatePluggedFormulas();
   }
 
@@ -1141,12 +1123,18 @@
     var centerExpr = dTex + texPlusMinus(signedC, 0);
     var biasTerm = (signedC < 0 ? " - " : " + ") + hTex + "(" + cTex + ")";
     var lines;
-    var label = "With current slider values:";
+    var sampleLabel = false;
+    $("pluggedTitle").textContent = "Current slider values plugged in";
     if (state.step === 0) {
+      var counts = countsNow();
       lines = [
         "Y^* = " + centerExpr + " + \\Delta = " + texNum(centerVal, 0) + " + \\Delta",
-        "\\Delta \\sim \\mathcal{N}(0, " + sigTex + "^2)"
+        "\\Delta \\sim \\mathcal{N}(0, " + sigTex + "^2)",
+        "p = P(Y^* > 0) = " + pTex
       ];
+      if (counts.n) {
+        lines.push("\\hat{p} = " + counts.r + "/" + counts.n + " = " + texNum(counts.p, 3));
+      }
     } else if (state.step === 1) {
       lines = [
         "p = \\Phi((" + centerExpr + ")/" + sigTex + ") = " + pTex,
@@ -1164,7 +1152,8 @@
       var cHat;
       var hHat;
       if (sample) {
-        label = "With current sample:";
+        sampleLabel = true;
+        $("pluggedTitle").textContent = "Current sample values plugged in";
         z1 = sample.z1;
         z2 = sample.z2;
         if (sample.broken) {
@@ -1173,7 +1162,7 @@
             "h = 1/(\\sigma\\sqrt{2})\\quad\\text{cannot recover}",
             "c = " + dTex + " \\cdot (z_1 - z_2)/(z_1 + z_2)\\quad\\text{cannot recover}"
           ];
-          $("pluggedLabel").textContent = label;
+          $("pluggedLabel").hidden = !sampleLabel;
           $("pluggedFormula").setAttribute("data-lines", "3");
           $("pluggedValues").innerHTML = pluggedLines(lines);
           renderPluggedMath();
@@ -1201,7 +1190,7 @@
         "c = " + dTex + " \\cdot (" + texDiff(z1, z2, 2) + ")/(" + texSum(z1, z2, 2) + ") = " + cHatTex
       ];
     }
-    $("pluggedLabel").textContent = label;
+    $("pluggedLabel").hidden = !sampleLabel;
     $("pluggedFormula").setAttribute("data-lines", String(lines.length));
     $("pluggedValues").innerHTML = pluggedLines(lines);
     renderPluggedMath();
@@ -1221,10 +1210,10 @@
     }
     $("stage").setAttribute("aria-labelledby", "tab-" + step);
     $("experimentCard").hidden = step !== 0;
-    $("formulaCard").hidden = step !== 0;
+    $("formulaCard").hidden = false;
+    $("pluggedCard").hidden = false;
     $("sharedStageCard").hidden = step === 0;
     $("liftControls").hidden = step !== 0;
-    $("orderChips").hidden = step !== 1;
     $("invertControls").hidden = step !== 1;
     $("recoverControls").hidden = step !== 2;
     $("observationsCard").hidden = step !== 0;
@@ -1234,17 +1223,28 @@
     $("conclusionCard").hidden = step !== 2;
     $("sourcesCard").hidden = step !== 0;
     $("fechnerNote").hidden = step !== 1;
-    var titles = ["The weighting experiment", "Transforming p into t", "Recover σ and c"];
+    var titles = [
+      "Formulae for the weighting experiment",
+      "Transforming p into t",
+      "Recover σ and c"
+    ];
+    var stageTitles = [
+      "",
+      "Bell curve, S-curve, and straight line",
+      "Counterbalanced sample"
+    ];
     var formulas = [
       [
         "$Y^* = D + c + \\Delta$",
-        "$\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$"
+        "$\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$",
+        "$\\hat{p} = \\frac{1}{N} \\sum_{i=1}^{N} \\mathbf{1}(Y_i^* > 0)$",
+        "$p = P(Y^* > 0)$"
       ],
       [
-        { caption: "Proportion correct mixes all three sources inside $\\Phi$:", lines: ["$p = \\Phi\\!\\left((D \\pm c)/\\sigma\\right)$"] },
-        { caption: "Define sensory precision $h$, the inverse of noise $\\sigma$ scaled by $\\sqrt{2}$:", lines: ["$h = 1/(\\sigma\\sqrt{2})$", "$p = \\Phi\\!\\left(h\\sqrt{2}\\,(D \\pm c)\\right)$"] },
-        { caption: "Transform $p$ into $t$ to unwrap $\\Phi$ and decompose linearly:", lines: ["$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D \\pm c) = hD \\pm hc$"] },
-        { caption: "Modern $z$-score analogy, the same inverse-normal transform without $1/\\sqrt{2}$:", lines: ["$z = \\Phi^{-1}(p) = (D \\pm c)/\\sigma = t\\sqrt{2}$"] }
+        { caption: "Proportion correct mixes all three sources inside $\\Phi$:", lines: ["$p = \\Phi\\!\\left((D + c)/\\sigma\\right)$"] },
+        { caption: "Define sensory precision $h$, the inverse of noise $\\sigma$ scaled by $\\sqrt{2}$:", lines: ["$h = 1/(\\sigma\\sqrt{2})$", "$p = \\Phi\\!\\left(h\\sqrt{2}\\,(D + c)\\right)$"] },
+        { caption: "Transform $p$ into $t$ to unwrap $\\Phi$ and decompose linearly:", lines: ["$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D + c) = hD + hc$"] },
+        { caption: "Modern $z$-score analogy, the same inverse-normal transform without $1/\\sqrt{2}$:", lines: ["$z = \\Phi^{-1}(p) = (D + c)/\\sigma = t\\sqrt{2}$"] }
       ],
       [
         "$\\sigma = D/\\bar{z}$",
@@ -1259,7 +1259,10 @@
         ["$c$", "order or spatial bias, grams"],
         ["$\\Delta$", "trial-to-trial noise, grams"],
         ["$\\sigma$", "SD of $Y^*$, grams"],
-        ["$p$", "proportion correct"]
+        ["$p$", "probability of a correct heavier call"],
+        ["$\\hat{p}$", "observed proportion correct"],
+        ["$N$", "number of trials"],
+        ["$\\mathbf{1}(Y_i^* > 0)$", "1 if $Y_i^* > 0$, and 0 otherwise"]
       ],
       [
         ["$p$", "proportion correct"],
@@ -1284,7 +1287,7 @@
     ];
     var howtos = [
       "Lift the weights. Each comparison ends as heavier or lighter.",
-      "Change D, σ, c, or the order, and move the probe p. The S-curve and the straight t line stay paired.",
+      "Change D, σ, or c, and move the probe p. The S-curve and the straight t line stay paired.",
       "Set the true D, σ, c, and n, then simulate a sample. The two orders recover σ, h, and c."
     ];
     var captions = [
@@ -1293,6 +1296,7 @@
       "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
     ];
     $("formulaTitle").textContent = titles[step];
+    $("stageCardTitle").textContent = stageTitles[step];
     $("formula").innerHTML = formulas[step].map(function (item) {
       if (typeof item === "string") return "<p class=\"formula\">" + item + "</p>";
       return "<p class=\"formula-caption\">" + item.caption + "</p>" + item.lines.map(function (line) {
@@ -1327,8 +1331,6 @@
   bindSlider("cSlider", "c", function (v) { return Number(v); });
   bindSlider("nSlider", "n", function (v) { return Number(v); });
   bindSlider("probeP", "probe", function (v) { return Number(v); });
-  $("order1").addEventListener("click", function () { state.order = 1; syncOutputs(); draw(); });
-  $("order2").addEventListener("click", function () { state.order = 2; syncOutputs(); draw(); });
   function stopAutoLift() {
     state.auto = false;
     syncLiftButtons();
@@ -1339,6 +1341,7 @@
     state.auto = false;
     state.batchLeft = 0;
     syncLiftButtons();
+    updatePluggedFormulas();
     draw();
   }
   function toggleAutoLift() {
@@ -1350,10 +1353,6 @@
   $("liftMany").addEventListener("click", function () { stopAutoLift(); startLift(true); });
   $("autoLift").addEventListener("click", toggleAutoLift);
   $("resetLift").addEventListener("click", resetLiftTrials);
-  $("liftOnceRerun").addEventListener("click", function () { stopAutoLift(); startLift(false); });
-  $("liftManyRerun").addEventListener("click", function () { stopAutoLift(); startLift(true); });
-  $("autoLiftRerun").addEventListener("click", toggleAutoLift);
-  $("resetLiftRerun").addEventListener("click", resetLiftTrials);
   $("simulate").addEventListener("click", simulateSample);
   $("resetRecover").addEventListener("click", function () {
     state.D = 12; state.sigma = 10; state.c = 4; state.n = 24; state.sample = null;
