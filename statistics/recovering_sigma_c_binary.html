@@ -242,16 +242,6 @@
 
         <section class="demo-card" id="sharedStageCard" hidden>
           <h2 id="stageCardTitle">Bell curve, S-curve, and straight line</h2>
-          <div class="controls-bar" id="invertControls" hidden>
-            <div class="ctrl-row">
-              <div class="ctl">
-                <label for="probeP">Probe $p$ <output id="probeOut">0.75</output></label>
-                <input id="probeP" type="range" min="0.05" max="0.95" step="0.01" value="0.75">
-                <div class="ends"><span>0.05</span><span>0.95</span></div>
-              </div>
-            </div>
-            <p class="plot-caption" data-teach="detail">The weight-difference, noise, and bias sliders above stay live. The probe reads any proportion correct on the S-curve and returns its $t$ and $z$.</p>
-          </div>
           <div class="controls-bar" id="recoverControls" hidden>
             <div class="ctrl-row">
               <div class="ctl">
@@ -297,16 +287,6 @@
           <p class="note" id="ceilingNote">A small sample makes $p$ jump from one draw to the next, so the recovered $\sigma$ and $c$ jump too. If either hand gives $p = 1.00$ or $p = 0.00$, then $\Phi^{-1}(1) = +\infty$ or $\Phi^{-1}(0) = -\infty$, and that sample cannot recover $\sigma$ or $c$.</p>
         </section>
 
-        <section class="demo-card" id="conclusionCard" data-teach="detail" hidden>
-          <h2>Conclusion</h2>
-          <p class="stage-note">Transforming $p$ into $t$ does not solve the problem by itself. It only puts $h$, $D$, and $c$ on a straight line. Counterbalancing the two hands, then using the known weight difference $D$, is what pulls precision and bias apart, back into grams.</p>
-        </section>
-
-        <section class="demo-card" data-teach="detail" id="sourcesCard">
-          <h2>What the sources support</h2>
-          <p class="teach-note">Fechner (1860) named the method of right and wrong cases, used constant weight differences, and printed a Fundamentaltabelle that turns a proportion into $t = hD$. Dzhafarov and Colonius (2011) read Fechner’s precision $h$ as Gauss’s measure from the law of errors. Hellström (2003) records Fechner’s time-order error, the bias written here as $c$.</p>
-        </section>
-
         <section class="demo-card" data-teach="detail" aria-label="References">
           <h2>References</h2>
           <ul class="ref-list">
@@ -335,7 +315,6 @@
     sigma: 10,
     c: 4,
     n: 24,
-    probe: 0.75,
     trials: [],
     liftAnim: null,
     auto: false,
@@ -861,26 +840,10 @@
     ctx.arc(xMap(bot, state.D, d0, d1), yMap(bot, clamp(zNow / Math.SQRT2, -3, 3), -3, 3), 5, 0, Math.PI * 2);
     ctx.fill();
 
-    var zProbe = PhiInv(state.probe);
-    ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = viz("residual");
-    ctx.beginPath();
-    ctx.moveTo(top.l, yMap(top, state.probe, 0, 1));
-    ctx.lineTo(top.r, yMap(top, state.probe, 0, 1));
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(bot.l, yMap(bot, clamp(zProbe / Math.SQRT2, -3, 3), -3, 3));
-    ctx.lineTo(bot.r, yMap(bot, clamp(zProbe / Math.SQRT2, -3, 3), -3, 3));
-    ctx.stroke();
-    ctx.setLineDash([]);
-
     setReadouts([
-      ["Model p", fmt(pNow, 3)],
-      ["Model t", fmt(zNow / Math.SQRT2, 2)],
-      ["Model z", fmt(zNow, 2)],
-      ["Probe p", fmt(state.probe, 2)],
-      ["Probe t", fmt(zProbe / Math.SQRT2, 2)],
-      ["Probe z = Φ⁻¹(p)", fmt(zProbe, 2)],
+      ["p", fmt(pNow, 3)],
+      ["t", fmt(zNow / Math.SQRT2, 2)],
+      ["z", fmt(zNow, 2)],
       ["Weight difference D", fmt(state.D, 0) + " g"],
       ["Precision h", fmt(1 / (state.sigma * Math.SQRT2), 3)]
     ]);
@@ -888,8 +851,7 @@
       { color: viz("null"), label: "Wrong-trial tail, 1 − p" },
       { color: viz("significant"), label: "Proportion correct p" },
       { color: viz("group-a"), label: "S-curve and straight line, D + c", line: true },
-      { color: viz("mean"), label: "Current weight difference" },
-      { color: viz("residual"), label: "Probe p and its t", line: true }
+      { color: viz("mean"), label: "Current weight difference" }
     ]);
   }
 
@@ -1013,7 +975,7 @@
     });
     var card = $("sharedStageCard");
     [
-      "stageCardTitle", "sharedControls", "invertControls", "recoverControls",
+      "stageCardTitle", "sharedControls", "recoverControls",
       "plot", "plotCaption", "readouts", "legend"
     ].forEach(function (id) {
       moveNode($(id), card);
@@ -1129,7 +1091,6 @@
     $("sigmaOut").textContent = fmt(state.sigma, 1) + " g";
     $("cOut").textContent = signedFmt(state.c, 0) + " g";
     $("nOut").textContent = String(state.n);
-    $("probeOut").textContent = fmt(state.probe, 2);
     updatePluggedFormulas();
   }
 
@@ -1327,14 +1288,11 @@
     $("pluggedCard").hidden = false;
     $("sharedStageCard").hidden = step === 0;
     $("liftControls").hidden = step !== 0;
-    $("invertControls").hidden = step !== 1;
     $("recoverControls").hidden = step !== 2;
     $("observationsCard").hidden = step !== 0;
     placeSharedNodes(step);
     $("ztestCard").hidden = step !== 1;
     $("recoverCard").hidden = step !== 2;
-    $("conclusionCard").hidden = step !== 2;
-    $("sourcesCard").hidden = step !== 0;
     $("fechnerNote").hidden = step !== 1;
     var titles = [
       "Formulae for the weighting experiment",
@@ -1401,12 +1359,12 @@
     ];
     var howtos = [
       "Lift the weights. Each comparison ends as heavier or lighter.",
-      "Change D, σ, or c, and move the probe p. The S-curve and the straight t line stay paired.",
+      "Change D, σ, or c. The bell curve, S-curve, and the straight t line stay paired.",
       "Set the true D, σ, c, and n, then simulate a sample. The two hands recover σ, h, and c."
     ];
     var captions = [
       "The bell is the distribution of Y*, centered at D + c. The shaded sides are the heavier and lighter calls.",
-      "The top plot is the bell curve, split at 0 g into the proportion correct p and the wrong-trial tail 1 − p. The middle plot is the bounded S-curve for p. The lower plot is the straight line for t.",
+      "Change D, σ, or c. The bell curve, the S-curve for p, and the straight line for t stay paired.",
       "Each bar is one hand. Simulate to replace the model proportions with a sample."
     ];
     $("formulaTitle").textContent = titles[step];
@@ -1444,7 +1402,6 @@
   bindSlider("sigmaSlider", "sigma", function (v) { return Number(v); });
   bindSlider("cSlider", "c", function (v) { return Number(v); });
   bindSlider("nSlider", "n", function (v) { return Number(v); });
-  bindSlider("probeP", "probe", function (v) { return Number(v); });
   function stopAutoLift() {
     state.auto = false;
     syncLiftButtons();
