@@ -385,21 +385,16 @@
   function erf(x) {
     if (x === 0) return 0;
     var ax = Math.abs(x);
-    if (ax > 6.2) return x > 0 ? 1 : -1;
-    var sum = 0, term = ax, n = 0;
-    while (n < 80) {
-      sum += term / (2 * n + 1);
-      n += 1;
-      term *= -ax * ax / n;
-      if (Math.abs(term) < 1e-18) break;
-    }
-    var val = (2 / Math.sqrt(Math.PI)) * sum;
+    if (ax > 6) return x > 0 ? 1 : -1;
+    var t = 1 / (1 + 0.3275911 * ax);
+    var poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+    var val = 1 - poly * Math.exp(-ax * ax);
     return x > 0 ? val : -val;
   }
   function phi(z) { return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); }
   function Phi(z) {
-    if (z >= 6) return 1;
-    if (z <= -6) return 0;
+    if (z >= 8) return 1;
+    if (z <= -8) return 0;
     return clamp(0.5 * (1 + erf(z / Math.SQRT2)), 0, 1);
   }
   function PhiInv(p) {
