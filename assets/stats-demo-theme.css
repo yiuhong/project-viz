@@ -656,16 +656,19 @@ html.dark .demo-value {
 }
 
 html.dark body.demo-page:not(.connection-page) {
-    background-color: #1c1e22 !important;
+    background-color: var(--theme-paper, #1c1e22) !important;
     background-image:
-        linear-gradient(to right, rgba(126, 168, 214, 0.10) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(126, 168, 214, 0.10) 1px, transparent 1px) !important;
-    box-shadow: inset 1px 0 0 rgba(214, 128, 128, 0.62);
+        linear-gradient(to right, rgba(130, 170, 220, 0.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(130, 170, 220, 0.10) 1px, transparent 1px) !important;
+    background-size: 28px 28px;
+    background-attachment: fixed;
+    box-shadow: inset 1px 0 0 rgba(214, 102, 102, 0.48);
 }
 
 html.dark body.demo-page canvas,
 html.dark body.demo-page svg[id] {
-    background-color: #22262c;
+    background-color: var(--theme-plot, #22262c);
+    background-image: none !important;
 }
 
 @media (max-width: 768px), (pointer: coarse) {

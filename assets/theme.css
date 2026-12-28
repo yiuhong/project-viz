@@ -164,7 +164,7 @@ html.viz-embed .viz-theme-switch {
 
 html.dark,
 html.dark body {
-    background: var(--theme-paper) !important;
+    background-color: var(--theme-paper) !important;
     color: var(--theme-ink) !important;
 }
 
@@ -217,8 +217,50 @@ html.dark .viz-rail,
 html.dark .viz-pane,
 html.dark .viz-pane-chrome,
 html.dark .viz-pane-stage {
-    background: var(--theme-subtle) !important;
+    background-color: var(--theme-subtle) !important;
     color: var(--theme-ink) !important;
+}
+
+/* Notebook sheets keep graph paper on html.dark.viz-notebook.
+   Wrappers stay clear so that sheet shows through. The top bar
+   stays solid paper so the ruler ticks read along its bottom edge.
+   The pane stage, cards, and iframes stay plain charcoal. */
+html.dark.viz-notebook body.viz-home,
+html.dark.viz-notebook body.viz-home #wrapper,
+html.dark.viz-notebook body.viz-home #intro,
+html.dark.viz-notebook body.viz-home #colophon,
+html.dark.viz-notebook body.viz-home .viz-section,
+html.dark.viz-notebook body.viz-home .inner,
+html.dark.viz-notebook body.viz-app,
+html.dark.viz-notebook body.viz-app .viz-workspace,
+html.dark.viz-notebook body.viz-app .viz-rail,
+html.dark.viz-notebook body.viz-app .viz-pane,
+html.dark.viz-notebook body.viz-app .viz-pane-chrome {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+html.dark.viz-notebook .viz-topbar,
+html.dark.viz-notebook body.book-page button.book-menu-toggle {
+    background-color: var(--theme-paper) !important;
+    background-image: none !important;
+}
+
+html.dark.viz-notebook body.viz-app .viz-pane-stage,
+html.dark.viz-notebook body.viz-app .viz-pane-stage iframe,
+html.dark.viz-notebook body.book-page .book-doc {
+    background-color: var(--theme-paper) !important;
+    background-image: none !important;
+}
+
+html.dark.viz-notebook body.viz-home #footer,
+html.dark.viz-notebook body.viz-home #footer .inner,
+html.dark.viz-notebook body.book-page #footer,
+html.dark.viz-notebook body.book-page #footer .inner,
+html.dark.viz-notebook body.viz-app #footer.viz-section,
+html.dark.viz-notebook body.viz-app #footer .inner {
+    background-color: var(--theme-paper) !important;
+    background-image: none !important;
 }
 
 html.dark .viz-topbar {
@@ -357,7 +399,7 @@ html.dark body.book-page,
 html.dark .book-menu,
 html.dark .book-doc,
 html.dark button.book-menu-toggle {
-    background: var(--theme-paper);
+    background-color: var(--theme-paper);
     color: var(--theme-ink);
 }
 
