@@ -52,8 +52,7 @@
     .formula-stack { display: flex; flex-direction: column; }
     .formula-stack .formula + .formula { margin-top: 6px; }
     .formula-caption { margin: 10px 0 0; font-size: 0.86rem; }
-    .formula-stack > .formula-caption:first-child,
-    #note1 > .formula-caption:first-of-type { margin-top: 8px; }
+    .formula-stack > .formula-caption:first-child { margin-top: 8px; }
     .formula-caption + .formula { margin-top: 2px; }
     .plugged-stack { display: flex; flex-direction: column; min-height: 5.6em; }
     .plugged-label { margin: 0 0 4px; font-size: 0.82rem; }
@@ -152,15 +151,6 @@
           <p id="note0">Fechner’s method of constant stimuli, which he called the method of right and wrong cases, repeats one comparison: a fixed standard weight against a comparison weight. Lift the two weights first. Each trial ends in a simple call, heavier or lighter.</p>
           <div id="note1" hidden>
             <p>Raw $p$ already mixes precision $h$, physical weight difference $D$, and bias $c$, and it traps all three inside an S-curve bounded by 0 and 1. To separate those three sources, Fechner transformed $p$ into $t$, a measure of perceived difference across trials, based on the assumption of normally distributed noise. This transformation is analogous to the statistical transformation from a $p$-value to a $z$-score. It unbends the S-curve into a straight line, and it does not need $\sigma$ or $h$ beforehand.</p>
-            <p class="formula-caption">Proportion correct mixes all three sources inside $\Phi$:</p>
-            <p class="formula">$p = \Phi\!\left((D \pm c)/\sigma\right)$</p>
-            <p class="formula-caption">Define sensory precision $h$, the inverse of noise $\sigma$ scaled by $\sqrt{2}$:</p>
-            <p class="formula">$h = 1/(\sigma\sqrt{2})$</p>
-            <p class="formula">$p = \Phi\!\left(h\sqrt{2}\,(D \pm c)\right)$</p>
-            <p class="formula-caption">Transform $p$ into $t$ to unwrap $\Phi$ and decompose linearly:</p>
-            <p class="formula">$t = \Phi^{-1}(p)/\sqrt{2} = h(D \pm c) = hD \pm hc$</p>
-            <p class="formula-caption">Modern $z$-score analogy, the same inverse-normal transform without $1/\sqrt{2}$:</p>
-            <p class="formula">$z = \Phi^{-1}(p) = (D \pm c)/\sigma = t\sqrt{2}$</p>
           </div>
           <p id="note2" hidden>One order cannot separate precision from bias. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The two orders cancel $c$. Dividing by the known physical weight difference $D$ recovers $\sigma$ and $h$, and the half-difference recovers $c$, both in grams.</p>
         </div>
