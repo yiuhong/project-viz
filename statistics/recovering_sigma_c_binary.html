@@ -296,17 +296,6 @@
           <ul class="legend" id="transformLegend"></ul>
         </section>
 
-        <section class="demo-card" id="recoverCard" hidden>
-          <h2>Right hand and left hand</h2>
-          <p class="note">Comparison in the right hand uses $+c$, with proportion correct $p_R$ and score $t_R$. Comparison in the left hand uses $-c$, with proportion correct $p_L$ and score $t_L$.</p>
-          <p class="note">(Here $\sigma$ is the SD of the difference score; if each single weight carries independent noise $\sigma_X$, then $\sigma = \sigma_X\sqrt{2}$ and SDT’s $d' = D/\sigma_X = t_R + t_L$.)</p>
-          <dl class="symbols">
-            <div><dt>$\sigma_X$</dt><dd>noise SD of one weight, grams</dd></div>
-            <div><dt>$d'$</dt><dd>SDT sensitivity, $D/\sigma_X$</dd></div>
-          </dl>
-          <p class="note" id="ceilingNote">A small sample makes $p$ jump from one draw to the next, so the recovered $\sigma$ and $c$ jump too. If either hand gives $p = 1.00$ or $p = 0.00$, then $\Phi^{-1}(1) = +\infty$ or $\Phi^{-1}(0) = -\infty$, and that sample cannot recover $\sigma$ or $c$.</p>
-        </section>
-
         <section class="demo-card" data-teach="detail" aria-label="References">
           <h2>References</h2>
           <ul class="ref-list">
@@ -953,12 +942,6 @@
       { color: viz("group-a"), label: "Right hand, +c" },
       { color: viz("group-b"), label: "Left hand, −c" }
     ]);
-    var note = $("ceilingNote");
-    if (sample && sample.broken) {
-      note.textContent = "This sample hit p = 1.00 or p = 0.00 on at least one hand. Φ⁻¹(1) = +∞ and Φ⁻¹(0) = −∞, so σ and c cannot be recovered from these calls. A larger n, or a weight difference that is not far above the noise, usually leaves both proportions inside (0, 1).";
-    } else {
-      note.textContent = "A small sample makes p jump from one draw to the next, so the recovered σ and c jump too. If either hand gives p = 1.00 or p = 0.00, then Φ⁻¹(1) = +∞ or Φ⁻¹(0) = −∞, and that sample cannot recover σ or c.";
-    }
   }
 
   function drawHandBarLabel(ctx, hand, sub, value, cx, y) {
@@ -1345,7 +1328,6 @@
     $("observationsCard").hidden = step !== 0;
     placeSharedNodes(step);
     $("ztestCard").hidden = step !== 1;
-    $("recoverCard").hidden = step !== 2;
     $("fechnerNote").hidden = step !== 1;
     var titles = [
       "Formulae for the weighting experiment",
