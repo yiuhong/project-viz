@@ -267,8 +267,8 @@
         </section>
 
         <section class="demo-card" id="ztestCard" hidden>
-          <h2>It is z-test in reverse!</h2>
-          <p class="note">Fechner’s psychophysical method uses the exact same bell-curve geometry as a standard one-tailed $z$-test—just solved in reverse to uncover an unknown spread ($\sigma$ or $h$) instead of a tail probability.</p>
+          <h2>It is a z-score in reverse!</h2>
+          <p class="note">Fechner’s psychophysical method uses the exact same normal bell-curve geometry as converting a score to a $z$-score and its tail area—just solved in reverse to uncover an unknown spread ($\sigma$ or $h$) instead of a tail area.</p>
           <h3>How the variables match up</h3>
           <p class="note">Using $D = 6\,\mathrm{g}$, hidden $\sigma = 12\,\mathrm{g}$, unbiased $c = 0$:</p>
           <ul class="match-list">
@@ -276,14 +276,14 @@
             <li><strong>Score $\leftrightarrow 0\,\mathrm{g}$ cutoff</strong>: The “feels identical” boundary being located relative to the mean.</li>
             <li><strong>SD $\leftrightarrow \sigma$ ($12\,\mathrm{g}$)</strong>: The unknown internal noise width (Fechner’s table uses the modulus $1/h = \sigma\sqrt{2} \approx 16.97\,\mathrm{g}$, or precision $h \approx 0.0589\,\mathrm{g}^{-1}$).</li>
             <li><strong>$z$-score $\leftrightarrow z = (0 - D)/\sigma = -0.50$</strong>: Signed distance in SDs from the mean down to the $0\,\mathrm{g}$ cutoff (Fechner’s positive $t = hD \approx 0.3536$ measures this distance in $\sigma\sqrt{2}$ moduli, so $\Phi^{-1}(p) = t\sqrt{2} = 0.50$).</li>
-            <li><strong>One-tailed $p$-value $\leftrightarrow 1 - p$ ($30.9\%$)</strong>: The wrong-trial tail below the $0\,\mathrm{g}$ cutoff; the observer’s observed accuracy $p = r/n$ ($69.1\%$) is the area above it.</li>
+            <li><strong>Tail area $\leftrightarrow 1 - p$ ($30.9\%$)</strong>: The wrong-trial tail below the $0\,\mathrm{g}$ cutoff; the observer’s observed proportion correct $p = r/N$ ($69.1\%$) is the area above it.</li>
           </ul>
           <h3>What flips between the two workflows</h3>
           <ul class="match-list">
-            <li><strong>Standard $z$-test (forward)</strong>: Known score, mean, and SD $\longrightarrow$ compute $z$ $\longrightarrow$ look up the $p$-value.</li>
-            <li><strong>Fechner (backward)</strong>: Known accuracy $p = r/n$ $\longrightarrow$ look up $z$ (or $t$) $\longrightarrow$ match it against known score $= 0\,\mathrm{g}$ and mean $= D$ $\longrightarrow$ solve for the unknown $\sigma = D / \Phi^{-1}(p)$ or $h = t/D$.</li>
+            <li><strong>Standard $z$-score (forward)</strong>: Known score, mean, and SD $\longrightarrow$ compute $z$ $\longrightarrow$ look up the tail area.</li>
+            <li><strong>Fechner (backward)</strong>: Known proportion correct $p = r/N$ $\longrightarrow$ look up $z$ (or $t$) $\longrightarrow$ match it against known score $= 0\,\mathrm{g}$ and mean $= D$ $\longrightarrow$ solve for the unknown $\sigma = D/\Phi^{-1}(p)$ or $h = t/D$.</li>
           </ul>
-          <p class="note">In short: a $z$-test starts with the curve’s scale to ask “How unlikely is this score?”—Fechner starts with how often the observer passes the $0\,\mathrm{g}$ line to ask “How wide must the hidden noise curve be?”</p>
+          <p class="note">In short: a standard $z$-score calculation starts with the curve’s scale to ask “How far out is this score, and how much area lies beyond it?”—Fechner starts with how often the observer passes the $0\,\mathrm{g}$ line to ask “How wide must the hidden noise curve be?”</p>
         </section>
 
         <section class="demo-card" id="recoverCard" hidden>
