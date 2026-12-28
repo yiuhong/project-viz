@@ -105,6 +105,7 @@
                     items: [
                         ["demo", "demo-central-limit-theorem", "Central Limit Theorem (CLT)"],
                         ["demo", "demo-horowitz-1974-simulation-CLT", "Horowitz (1974) CLT Simulation"],
+                        ["demo", "demo-tasting-soup", "A soup analogy of statistical inference"],
                         ["demo", "demo-chi-square-distribution", "Chi-Square Distribution"],
                         ["demo", "demo-target-analogy-confidence-intervals", "Target Analogy of Confidence Intervals"],
                         ["selftest", "self-test-sampling-distributions-and-intervals", "Self-test: Sampling distributions and intervals"]
@@ -217,6 +218,16 @@
                         ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
                         ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"]
                     ]
+                },
+                {
+                    id: "moderation",
+                    title: "Moderation",
+                    items: [
+                        ["demo", "demo-moderation-vs-mediation", "Moderation vs Mediation"],
+                        ["demo", "demo-moderation-mean-centering", "Moderation and Mean-Centering"],
+                        ["demo", "demo-moderation-johnson-neyman", "Moderation: Simple Slopes and Johnson-Neyman"],
+                        ["demo", "demo-moderation-pitfalls-lab", "Moderation Pitfalls Lab"]
+                    ]
                 }
             ],
             references: "references"
@@ -288,8 +299,24 @@
         },
         {
             file: "chapter-10.html",
+            id: "psychophysics",
+            title: "Chapter 10 – Psychophysics",
+            part: "psychostatistics",
+            sections: [
+                {
+                    id: "from-binary-decisions-to-precision",
+                    title: "From binary decisions to precision",
+                    items: [
+                        ["demo", "demo-recovering-sigma-c-binary", "From binary decisions to proportion correct to precision"]
+                    ]
+                }
+            ],
+            references: "references"
+        },
+        {
+            file: "chapter-11.html",
             id: "cognitive-models",
-            title: "Chapter 10 – Cognitive models",
+            title: "Chapter 11 – Cognitive models",
             part: "psychostatistics",
             sections: [
                 {
@@ -362,7 +389,8 @@
                     id: "answers-chapter-6",
                     title: "Chapter 6 – Multiple Regression",
                     sections: [
-                        ["answers-6-1", "6.1 Multiple Regression"]
+                        ["answers-6-1", "6.1 Multiple Regression"],
+                        ["answers-6-2", "6.2 Moderation"]
                     ]
                 },
                 {
@@ -389,9 +417,16 @@
                 },
                 {
                     id: "answers-chapter-10",
-                    title: "Chapter 10 – Cognitive models",
+                    title: "Chapter 10 – Psychophysics",
                     sections: [
-                        ["answers-10-1", "10.1 Signal detection"]
+                        ["answers-10-1", "10.1 From binary decisions to precision"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-11",
+                    title: "Chapter 11 – Cognitive models",
+                    sections: [
+                        ["answers-11-1", "11.1 Signal detection"]
                     ]
                 }
             ]

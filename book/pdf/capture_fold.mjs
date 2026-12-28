@@ -1,9 +1,14 @@
 /*
- * Stills for the eight demonstrations folded in version 0.1.15.
+ * Stills for demonstrations folded into Book view.
  * One crop is the plot, not the controls, with the same white pad
  * the other book stills use.
  *
  *   node book/pdf/capture_fold.mjs
+ *
+ * The default run refreshes the eight stills added in version 0.1.15.
+ * Pass "remaining" to capture only the six demonstrations folded after
+ * that: tasting soup, the four moderation pages, and Fechner’s binary
+ * decisions. Pass "all" to refresh both sets.
  */
 import { spawnSync } from "node:child_process";
 import { writeFile, mkdir } from "node:fs/promises";
@@ -99,50 +104,48 @@ async function shot(cdp, expression, file) {
     await saveBox(cdp, box, path.join(STILLS, file));
 }
 
-async function main() {
-    await mkdir(STILLS, { recursive: true });
-    const http = await serve(ROOT);
-    try {
-        await withChrome(async (cdp) => {
-            await cdp.send("Emulation.setDeviceMetricsOverride", {
-                width: 1280,
-                height: 1400,
-                deviceScaleFactor: 2,
-                mobile: false,
-            });
+async function forceLight(cdp) {
+    await cdp.evaluate(`(() => {
+        try { localStorage.setItem("viz-theme", "light"); } catch (err) {}
+        document.documentElement.classList.remove("dark");
+        document.documentElement.style.colorScheme = "light";
+        return true;
+    })()`);
+}
 
-            await go(cdp, http.origin, "/statistics/signal_detection_theory.html?teach=1");
+async function captureLegacy(cdp, origin) {
+            await go(cdp, origin, "/statistics/signal_detection_theory.html?teach=1");
             await click(cdp, "#tab-model");
             await sleep(300);
             await shot(cdp, `[document.getElementById("gauss-canvas"), document.querySelector("#panel-model .legend")]`, "sdt-curves.png");
             await click(cdp, "#tab-matrix");
             await shot(cdp, `[document.querySelector("#panel-matrix .matrix")]`, "sdt-matrix.png");
 
-            await go(cdp, http.origin, "/statistics/signal_detection_roc.html?teach=1");
+            await go(cdp, origin, "/statistics/signal_detection_roc.html?teach=1");
             await sleep(400);
             await shot(cdp, `[document.getElementById("roc-curve")]`, "roc-curve.png");
             await click(cdp, "#tab-optimal");
             await sleep(300);
             await shot(cdp, `[document.getElementById("opt-roc")]`, "roc-payoff.png");
 
-            await go(cdp, http.origin, "/statistics/sdt-as-regression.html?teach=1");
+            await go(cdp, origin, "/statistics/sdt-as-regression.html?teach=1");
             await sleep(400);
             await shot(cdp, `[document.getElementById("eq-evidence")]`, "sdt-probit-evidence.png");
             await shot(cdp, `[document.getElementById("eq-sigmoid")]`, "sdt-probit-curve.png");
 
-            await go(cdp, http.origin, "/statistics/probit-regression.html?teach=1");
+            await go(cdp, origin, "/statistics/probit-regression.html?teach=1");
             await sleep(500);
             await shot(cdp, `[document.getElementById("scatter-plot")]`, "probit-line.png");
             await click(cdp, "#tab-prob");
             await sleep(400);
             await shot(cdp, `[document.getElementById("scatter-plot")]`, "probit-curve.png");
 
-            await go(cdp, http.origin, "/statistics/regression-data-to-matrices.html?teach=1");
+            await go(cdp, origin, "/statistics/regression-data-to-matrices.html?teach=1");
             await sleep(400);
             await shot(cdp, `[document.getElementById("plot")]`, "matrix-scatter.png");
             await shot(cdp, `[document.getElementById("mateq")]`, "matrix-stack.png");
 
-            await go(cdp, http.origin, "/statistics/matrix-partitioning-variation.html?teach=1");
+            await go(cdp, origin, "/statistics/matrix-partitioning-variation.html?teach=1");
             await sleep(400);
             await shot(cdp, `[document.getElementById("meter").closest("section")]`, "partition-bar.png");
             await shot(
@@ -151,14 +154,14 @@ async function main() {
                 "partition-matrix.png",
             );
 
-            await go(cdp, http.origin, "/statistics/regression-without-raw-data.html?teach=1");
+            await go(cdp, origin, "/statistics/regression-without-raw-data.html?teach=1");
             await sleep(500);
             await shot(cdp, `[document.getElementById("plot")]`, "summaries-line.png");
             await click(cdp, "#viewB");
             await sleep(400);
             await shot(cdp, `[document.getElementById("plot")]`, "summaries-curve.png");
 
-            await go(cdp, http.origin, "/statistics/logistic-regression.html?teach=1");
+            await go(cdp, origin, "/statistics/logistic-regression.html?teach=1");
             await sleep(500);
             await shot(
                 cdp,
@@ -168,6 +171,74 @@ async function main() {
             await click(cdp, "#tab-scurve");
             await sleep(300);
             await shot(cdp, `[document.getElementById("plot")]`, "logistic-curve.png");
+}
+
+async function captureRemaining(cdp, origin) {
+            await go(cdp, origin, "/statistics/tasting_soup.html?teach=1");
+            await forceLight(cdp);
+            await click(cdp, "#btn-scoop-100");
+            await sleep(700);
+            await shot(cdp, `[document.getElementById("chart-sampling")]`, "soup-sampling.png");
+            await shot(cdp, `[document.getElementById("chart-ztest")]`, "soup-z.png");
+
+            await go(cdp, origin, "/statistics/recovering_sigma_c_binary.html?teach=1");
+            await forceLight(cdp);
+            await sleep(500);
+            await shot(cdp, `[document.getElementById("plot")]`, "fechner-weights.png");
+            await click(cdp, "#tab-1");
+            await sleep(500);
+            await shot(cdp, `[document.getElementById("transformPlot")]`, "fechner-transform.png");
+
+            await go(cdp, origin, "/statistics/moderation_vs_mediation.html?teach=1");
+            await forceLight(cdp);
+            await sleep(400);
+            await shot(cdp, `[document.getElementById("svgMod")]`, "moderation-diagram.png");
+            await click(cdp, "#btnMed");
+            await sleep(400);
+            await shot(cdp, `[document.getElementById("svgMed")]`, "mediation-diagram.png");
+
+            await go(cdp, origin, "/statistics/moderation_mean_centering.html?teach=1");
+            await forceLight(cdp);
+            await sleep(400);
+            await shot(cdp, `[document.getElementById("plot")]`, "centering-raw.png");
+            await click(cdp, '[data-snap="mean"]');
+            await sleep(400);
+            await shot(cdp, `[document.getElementById("plot")]`, "centering-mean.png");
+
+            await go(cdp, origin, "/statistics/moderation_johnson_neyman.html?teach=1");
+            await forceLight(cdp);
+            await sleep(600);
+            await shot(cdp, `[document.getElementById("slicePlot")]`, "jn-slice.png");
+            await shot(cdp, `[document.getElementById("jnPlot")]`, "jn-plot.png");
+
+            await go(cdp, origin, "/statistics/moderation_pitfalls_lab.html?teach=1");
+            await forceLight(cdp);
+            await sleep(400);
+            await click(cdp, "#btnSplit");
+            await sleep(400);
+            await shot(cdp, `[document.getElementById("splitCanvas")]`, "pitfalls-split.png");
+            await click(cdp, "#tab-curve");
+            await sleep(400);
+            await shot(cdp, `[document.getElementById("curveCanvas")]`, "pitfalls-curve.png");
+}
+
+async function main() {
+    await mkdir(STILLS, { recursive: true });
+    const mode = process.argv[2] || "legacy";
+    const http = await serve(ROOT);
+    try {
+        await withChrome(async (cdp) => {
+            await cdp.send("Emulation.setDeviceMetricsOverride", {
+                width: 1280,
+                height: 1400,
+                deviceScaleFactor: 2,
+                mobile: false,
+            });
+            if (mode === "legacy" || mode === "all") await captureLegacy(cdp, http.origin);
+            if (mode === "remaining" || mode === "all") await captureRemaining(cdp, http.origin);
+            if (mode !== "legacy" && mode !== "remaining" && mode !== "all") {
+                throw new Error(`Unknown capture mode ${mode}`);
+            }
         }, ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]);
     } finally {
         await http.close();
