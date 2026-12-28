@@ -761,8 +761,8 @@
     var contentsPanel = document.getElementById("book-menu-panel");
     if (contentsPanel) renderContents(contentsPanel);
 
-    /* The top bar wraps on a narrow phone and grows with the notebook
-       ruler. The contents bar sticks just under that measured height. */
+    /* The top bar grows with the notebook ruler. The contents bar
+       sticks just under that measured height. */
     function syncMenuTop() {
         var topbar = document.querySelector(".viz-topbar");
         if (!topbar) return;

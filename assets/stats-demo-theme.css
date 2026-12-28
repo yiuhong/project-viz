@@ -696,3 +696,36 @@ html.dark body.demo-page svg[id] {
         background-color: Canvas;
     }
 }
+
+/* Phone portrait: keep the demonstration top bar on one line.
+   Tablet and desktop keep ← Project Viz and the full theme words. */
+@media screen and (max-width: 640px) {
+    .demo-topbar,
+    .demo-teach-bar {
+        flex-wrap: nowrap;
+        gap: 0.22rem;
+    }
+
+    .demo-topbar > *,
+    .demo-teach-bar > * {
+        flex: 0 0 auto;
+    }
+
+    .demo-topbar > .demo-back,
+    .demo-teach-bar > .demo-back {
+        min-height: 2.25rem;
+        padding: 0.32rem 0.45rem;
+        border-radius: 3rem !important;
+        font-size: 0 !important;
+    }
+
+    .demo-topbar > .demo-back::after,
+    .demo-teach-bar > .demo-back::after {
+        content: "← Back";
+        font-size: 0.75rem;
+        font-weight: bold;
+        letter-spacing: 0.01em;
+        line-height: 1.2;
+        color: inherit;
+    }
+}

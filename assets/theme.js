@@ -131,11 +131,29 @@
     });
 
     function switcherMarkup() {
+        var sun =
+            '<svg class="viz-theme-switch-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
+            '<circle cx="8" cy="8" r="2.6" fill="currentColor"/>' +
+            '<path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.1 3.1l1.1 1.1M11.8 11.8l1.1 1.1M3.1 12.9l1.1-1.1M11.8 4.2l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>' +
+            "</svg>";
+        var moon =
+            '<svg class="viz-theme-switch-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">' +
+            '<path d="M10.7 2.15A5.7 5.7 0 1 0 13.7 11.1 4.7 4.7 0 0 1 10.7 2.15z" fill="currentColor"/>' +
+            "</svg>";
         return (
             '<div class="viz-theme-switch" role="group" aria-label="Colour theme">' +
-            '<button type="button" data-viz-theme-choice="auto">Auto</button>' +
-            '<button type="button" data-viz-theme-choice="light">Light</button>' +
-            '<button type="button" data-viz-theme-choice="dark">Dark</button>' +
+            '<button type="button" data-viz-theme-choice="auto" aria-label="Auto" title="Auto">' +
+            '<span class="viz-theme-switch-full">Auto</span>' +
+            '<span class="viz-theme-switch-compact" aria-hidden="true">A</span>' +
+            "</button>" +
+            '<button type="button" data-viz-theme-choice="light" aria-label="Light" title="Light">' +
+            '<span class="viz-theme-switch-full">Light</span>' +
+            '<span class="viz-theme-switch-compact" aria-hidden="true">' + sun + "</span>" +
+            "</button>" +
+            '<button type="button" data-viz-theme-choice="dark" aria-label="Dark" title="Dark">' +
+            '<span class="viz-theme-switch-full">Dark</span>' +
+            '<span class="viz-theme-switch-compact" aria-hidden="true">' + moon + "</span>" +
+            "</button>" +
             "</div>"
         );
     }

@@ -271,3 +271,21 @@ html:not(.viz-teach) .viz-mode-switch [data-viz-teach-choice="teach"] {
         padding-right: 0.85rem;
     }
 }
+
+/* Phone portrait: keep Back, Teach / Learn, Embed, and the theme
+   switch on one line. Tablet keeps the 44px coarse-pointer targets. */
+@media screen and (max-width: 640px) {
+    .demo-topbar .viz-mode-switch button,
+    .demo-teach-bar .viz-mode-switch button {
+        min-height: 2.25rem;
+        padding-left: 0.32rem;
+        padding-right: 0.32rem;
+    }
+
+    .demo-topbar > .demo-embed,
+    .demo-teach-bar > .demo-embed {
+        min-height: 2.25rem;
+        padding-left: 0.38rem;
+        padding-right: 0.38rem;
+    }
+}
