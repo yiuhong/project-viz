@@ -193,7 +193,7 @@ def main():
         "dest-section-1-1": "Center and spread",
         "dest-demo-1-1-1": "Mean, Median, and Mode",
         "fig-2-3-3": "soup analogy",
-        "fig-2-3-4": "Chi-Square Distribution",
+        "fig-2-4-1": "Chi-Square Distribution",
         "fig-6-1-2": "One binary predictor",
         "fig-6-2-1": "Social support turns the valve",
         "fig-7-1-3": "rows hidden",

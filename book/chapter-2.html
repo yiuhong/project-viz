@@ -83,7 +83,7 @@
 <h1>Chapter 2 – Probability &amp; sampling</h1>
 <h2 class="book-goals">Chapter learning goals</h2>
 <p class="book-goals">By the end of this chapter, you should be able to:</p>
-<ul class="book-goals"><li>Explain a statistical claim in levels from a parameter to inference, read probability as a bar, an area, or a cumulative curve, and place a normal curve, fixed by a center and a spread, among the distributions it connects to.</li><li>Read a binomial count of successes in a fixed number of trials, a Poisson count of arrivals in a stretch of time, and a Galton board that piles binomial sums into a bell.</li><li>Explain how repeated sample means settle toward a normal curve, how one spoonful can stand for a pot, how a chi-square is a sum of squared standard normals, and why a confidence interval’s percentage is long-run coverage for the procedure.</li><li>Read a chi-square as squared distance from a bullseye, follow a count from a z score to Pearson’s χ², and tell a goodness-of-fit test (expected counts from a known model) from a test of independence (expected counts from the sample margins).</li></ul>
+<ul class="book-goals"><li>Explain a statistical claim in levels from a parameter to inference, read probability as a bar, an area, or a cumulative curve, and place a normal curve, fixed by a center and a spread, among the distributions it connects to.</li><li>Read a binomial count of successes in a fixed number of trials, a Poisson count of arrivals in a stretch of time, and a Galton board that piles binomial sums into a bell.</li><li>Explain how repeated sample means settle toward a normal curve, how one spoonful can stand for a pot, and why a confidence interval’s percentage is long-run coverage for the procedure.</li><li>Read a chi-square as a sum of squared standard normals and as squared distance from a bullseye, follow a count from a z score to Pearson’s χ², and tell a goodness-of-fit test (expected counts from a known model) from a test of independence (expected counts from the sample margins).</li></ul>
 </header>
 <section class="book-section" id="from-process-to-distribution" data-book-section>
 <h2>From process to distribution</h2>
@@ -367,7 +367,7 @@
 </section>
 <section class="book-section" id="sampling-distributions-and-intervals" data-book-section>
 <h2>Sampling distributions and intervals</h2>
-<p>This section is for what repeated samples do to a summary. By the end you can see sample means settle toward a normal curve, judge a pot from one spoonful, a <em class="key-term">chi-square</em> as a sum of squared standard normals, and a <em class="key-term">confidence interval</em> as long-run coverage, not a chance for one interval.</p>
+<p>This section is for what repeated samples do to a summary. By the end you can see sample means settle toward a normal curve, judge a pot from one spoonful, and a <em class="key-term">confidence interval</em> as long-run coverage, not a chance for one interval.</p>
 <section class="book-demo" id="demo-central-limit-theorem" data-book-section>
 <h3>Central Limit Theorem (CLT)</h3>
 <p class="book-subhead">Many means, one curve</p>
@@ -478,16 +478,53 @@
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-10">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-10">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
-<p>The spoonful mean has a sampling curve, and a z test uses that curve when the spread is known. The spread has its own sampling story. Independent standard normals, squared and added, follow a chi-square curve, and the number of squares names that curve.</p>
+<p>The spoonful mean has a sampling curve, and a z test uses that curve when the spread is known. A confidence interval is computed from one sample, yet the percentage on it still refers to that repetition: the share of such intervals that cover a value held fixed. Each interval is one shot at that fixed target.</p>
 </div>
 </section>
+<section class="book-demo" id="demo-target-analogy-confidence-intervals" data-book-section>
+<h3>Target Analogy of Confidence Intervals</h3>
+<p class="book-subhead">A percentage for the procedure</p>
+<p class="book-label">Why</p>
+<p>Sample means have a sampling curve. A confidence interval is a range computed from a sample. In the target analogy the unknown value stays fixed and each interval is a shot, so the stated percentage describes the procedure over many samples — not the chance that this one interval covers that value (Neyman, 1937). The analogy is used because it is easy to hear a percentage as a probability for the interval in hand. The percentage belongs to the repetition, the same idea as the pile of means.</p>
+<p class="book-label">How</p>
+<p>Each interval is the sample mean plus and minus a cutoff times the standard error. A new sample builds a new interval around its own mean, so the shot moves even though the target does not. The cutoff is the one that matches the percentage named for the procedure. Most of those shots cross the fixed value. The ones that miss are the share the percentage did not promise.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$\mathrm{CI} = \bar{X} \pm z^* \cdot \frac{\sigma}{\sqrt{n}}$$</span><span class="connection-gloss-line">an interval around the sample mean.</span><span class="connection-symbols-line">X̄ is that mean, z* the normal cutoff for the stated percentage, σ the population standard deviation, and n the sample size.</span></li>
+<li><span class="connection-formula-line">coverage $\approx 1 - \alpha$ over repeated samples</span><span class="connection-gloss-line">the share of repeated intervals that hit the fixed value.</span><span class="connection-symbols-line">α is the share that miss.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>The figure draws many intervals from repeated samples, each a shot at one fixed value. Most cross that value. A few, in red, miss it. The percentage is the share that cross it, taken over the repetition, not a probability attached to any one of the shots. Open the live demonstration from the figure and try a wider range, or a less skilled shooter, and watch how many intervals miss the fixed value.</p>
+<div class="book-figure">
+<button type="button" class="book-still" data-demo="../statistics/target_analogy_confidence_intervals.html">
+<span class="book-still-media">
+<img src="stills/confidence-intervals.png" width="1084" height="1655" alt="">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Target Analogy of Confidence Intervals</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 11</p>
+<ol class="book-check"><li>In the target analogy, what stays fixed, and what is recomputed for each sample?</li><li>The stated percentage is not the chance that this one interval covers the value. What does it describe?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-11">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-11">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The interval earns a percentage for the procedure, the share of repeated shots that cover a value held fixed. Not every sampling story is about a mean. The next section squares independent standard normals and adds them, and the number of squares names the curve that sum follows.</p>
+</div>
+</section>
+<a class="book-selftest" id="self-test-sampling-distributions-and-intervals" href="../statistics/sampling_distributions_and_intervals_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Sampling distributions and intervals</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
+</section>
+<section class="book-section" id="from-chi-square-to-goodness-of-fit" data-book-section>
+<h2>From chi-square to goodness-of-fit</h2>
+<p>This section is for the <em class="key-term">chi-square</em> curve, the <em class="key-term">goodness-of-fit</em> test that uses it, and the same formula read as a <em class="key-term">test of independence</em>. By the end you can read that curve as a sum of squared standard normals, see the sum as squared distance from a bullseye, follow a count from a z score to Pearson’s statistic, test observed counts against the counts a known model expects, and tell that reading from one whose expected counts come from the sample margins.</p>
 <section class="book-demo" id="demo-chi-square-distribution" data-book-section>
 <h3>Chi-Square Distribution</h3>
 <p class="book-subhead">Squared normals, added up</p>
 <p class="book-label">Why</p>
 <p>Not every sampling story is about a mean. Square independent standard normal draws and add them up; the sum follows a chi-square distribution, the usual sampling model for a variance (Pearson, 1900). The live demonstration can drop a sum of squared count residuals onto that curve. That mark is still one draw from the sampling distribution, not a test of a model.</p>
 <p class="book-label">How</p>
-<p>The <em class="key-term">degrees of freedom</em> are how many independent squared standard normals are added. One square spikes at zero, because a single squared standard normal piles up at the origin. Further squares move the curve to the right, and five squares sit their mean farther along the axis. Each draw in the sum is a standard normal, and the draws are independent. The count of squares is why the two panels are not the same reference.</p>
+<p>The <em class="key-term">degrees of freedom</em> are how many independent squared standard normals are added. One square spikes at zero, because a single squared standard normal piles up at the origin. Further squares move the curve to the right, and five squares sit their mean farther along the axis. Each draw in the sum is a standard normal, and the draws are independent. The count of squares is why the two panels are not the same reference. The <em class="key-term">critical value</em> is the cutoff on the chi-square curve.</p>
 <p class="book-label">Key points</p>
 <ul class="connection-formulae">
 <li><span class="connection-formula-line">$$\chi^2_\nu = Z_1^2 + \cdots + Z_\nu^2$$</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
@@ -511,83 +548,13 @@
 <img src="stills/chi-square-df5.png" width="1860" height="828" alt="">
 </span>
 </span>
-<span class="book-still-title"><span class="book-still-name">Figure 2.3.4. Chi-Square Distribution. (a) One square. (b) Five squares.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
-</button>
-</div>
-<p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 11</p>
-<ol class="book-check"><li>A chi-square value is a sum of what, and what do the degrees of freedom count?</li><li>Why is this a sampling story about a variance, rather than about a mean?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-11">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-11">Suggested answers are at the end of the book.</a></span></p>
-<div class="book-bridge">
-<p class="book-label">What’s next?</p>
-<p>The chi-square curve, like the curve of sample means, is what repeated draws produce. A confidence interval is computed from one draw, yet the percentage on it still refers to that repetition: the share of such intervals that cover a value held fixed. Each interval is one shot at that fixed target.</p>
-</div>
-</section>
-<section class="book-demo" id="demo-target-analogy-confidence-intervals" data-book-section>
-<h3>Target Analogy of Confidence Intervals</h3>
-<p class="book-subhead">A percentage for the procedure</p>
-<p class="book-label">Why</p>
-<p>Sample means have a sampling curve, and so does a chi-square. A confidence interval is a range computed from a sample. In the target analogy the unknown value stays fixed and each interval is a shot, so the stated percentage describes the procedure over many samples — not the chance that this one interval covers that value (Neyman, 1937). The analogy is used because it is easy to hear a percentage as a probability for the interval in hand. The percentage belongs to the repetition, the same idea as the pile of means.</p>
-<p class="book-label">How</p>
-<p>Each interval is the sample mean plus and minus a cutoff times the standard error. A new sample builds a new interval around its own mean, so the shot moves even though the target does not. The cutoff is the one that matches the percentage named for the procedure. Most of those shots cross the fixed value. The ones that miss are the share the percentage did not promise.</p>
-<p class="book-label">Key points</p>
-<ul class="connection-formulae">
-<li><span class="connection-formula-line">$$\mathrm{CI} = \bar{X} \pm z^* \cdot \frac{\sigma}{\sqrt{n}}$$</span><span class="connection-gloss-line">an interval around the sample mean.</span><span class="connection-symbols-line">X̄ is that mean, z* the normal cutoff for the stated percentage, σ the population standard deviation, and n the sample size.</span></li>
-<li><span class="connection-formula-line">coverage $\approx 1 - \alpha$ over repeated samples</span><span class="connection-gloss-line">the share of repeated intervals that hit the fixed value.</span><span class="connection-symbols-line">α is the share that miss.</span></li>
-</ul>
-<p class="book-label">Look</p>
-<p>The figure draws many intervals from repeated samples, each a shot at one fixed value. Most cross that value. A few, in red, miss it. The percentage is the share that cross it, taken over the repetition, not a probability attached to any one of the shots. Open the live demonstration from the figure and try a wider range, or a less skilled shooter, and watch how many intervals miss the fixed value.</p>
-<div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/target_analogy_confidence_intervals.html">
-<span class="book-still-media">
-<img src="stills/confidence-intervals.png" width="1084" height="1655" alt="">
-<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
-</span>
-<span class="book-still-title"><span class="book-still-name">Target Analogy of Confidence Intervals</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+<span class="book-still-title"><span class="book-still-name">Figure 2.4.1. Chi-Square Distribution. (a) One square. (b) Five squares.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
 <p class="book-check-title">Check 12</p>
-<ol class="book-check"><li>In the target analogy, what stays fixed, and what is recomputed for each sample?</li><li>The stated percentage is not the chance that this one interval covers the value. What does it describe?</li></ol>
+<ol class="book-check"><li>A chi-square value is a sum of what, and what do the degrees of freedom count?</li><li>Why is this a sampling story about a variance, rather than about a mean?</li></ol>
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-12">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-12">Suggested answers are at the end of the book.</a></span></p>
-<div class="book-bridge">
-<p class="book-label">What’s next?</p>
-<p>The interval earns a percentage for the procedure, the share of repeated shots that cover a value held fixed. That still leaves the chi-square curve as a sampling shape rather than a test. The next section returns to that curve and asks whether one sum of squared gaps sits far enough out to doubt the model behind the counts.</p>
-</div>
-</section>
-<a class="book-selftest" id="self-test-sampling-distributions-and-intervals" href="../statistics/sampling_distributions_and_intervals_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: Sampling distributions and intervals</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
-</section>
-<section class="book-section" id="from-chi-square-to-goodness-of-fit" data-book-section>
-<h2>From chi-square to goodness-of-fit</h2>
-<p>This section is for the chi-square curve, the <em class="key-term">goodness-of-fit</em> test that uses it, and the same formula read as a <em class="key-term">test of independence</em>. By the end you can read that curve as a sum of squared standard normals, see the sum as squared distance from a bullseye, follow a count from a z score to Pearson’s statistic, test observed counts against the counts a known model expects, and tell that reading from one whose expected counts come from the sample margins.</p>
-<section class="book-demo" id="demo-chi-square-distribution-2" data-book-section>
-<h3>Chi-Square Distribution, Recalled</h3>
-<p class="book-subhead">A sum of squares, and its curve</p>
-<p class="book-label">Why</p>
-<p>The sampling section left the chi-square curve as what repeated squares produce. This is the same curve as in the sampling section. A sum of squared count residuals can sit on that curve. The mark is still one draw from the sampling distribution. Goodness-of-fit will keep a mark like that and ask whether it sits past the cutoff. The recall is here so the test has a curve to judge a mark against, not only a formula.</p>
-<p class="book-label">How</p>
-<p>Square independent standard normals and add them, and the degrees of freedom are how many squares went in (Pearson, 1900). One square spikes at zero, and further squares move the curve to the right. The <em class="key-term">critical value</em> is the cutoff on the chi-square curve. A mark to the right of that cutoff is the draw a later test will call surprising. This return stops short of that comparison and only puts the mark on the curve.</p>
-<p class="book-label">Key points</p>
-<ul class="connection-formulae">
-<li><span class="connection-formula-line">$$\chi^2_\nu = Z_1^2 + \cdots + Z_\nu^2$$</span><span class="connection-gloss-line">a chi-square value is this sum of squared standard normals.</span><span class="connection-symbols-line">ν is how many squares, and each Z is one standard normal.</span></li>
-<li><span class="connection-formula-line">$$Z_i \sim N(0, 1),\ \text{independent}$$</span><span class="connection-gloss-line">each draw is a standard normal, and the draws are independent.</span><span class="connection-symbols-line">Zᵢ is one draw, and N(0, 1) has mean 0 and variance 1.</span></li>
-<li><span class="connection-formula-line">$\nu =$ number of squared normals</span></li>
-</ul>
-<p class="book-label">Look</p>
-<p>The figure returns the chi-square curve for one square, and marks one sum of squared count residuals on it. The mark is a single draw from the sampling distribution. It is not yet set against a critical value, so the picture recalls the curve without yet asking whether the counts are surprising. Open the live demonstration from the figure and try observed and expected counts, then one draw, and watch that one sum land on the curve.</p>
-<div class="book-figure">
-<button type="button" class="book-still" data-demo="../statistics/chi_square_distribution.html">
-<span class="book-still-media">
-<img src="stills/chi-square-counts.png" width="1860" height="828" alt="">
-<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
-</span>
-<span class="book-still-title"><span class="book-still-name">Chi-Square Distribution, Recalled</span><span class="book-still-arrow" aria-hidden="true"></span></span>
-</button>
-</div>
-<p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 13</p>
-<ol class="book-check"><li>On this return to the curve, what does the number of squares decide?</li><li>A mark on the curve is one draw. What question has that mark not yet answered?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-13">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-13">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Each square on that curve comes from a standard normal, so every axis has spread 1. An axis with its own spread turns the sum of squares into squared distance from a bullseye, longer along the wide axis. Dividing each axis by its spread brings the distance back to the standard chi-square.</p>
@@ -627,9 +594,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 14</p>
+<p class="book-check-title">Check 13</p>
 <ol class="book-check"><li>When the axes do not share a spread, what happens to squared distance from the centre?</li><li>What brings that distance back to a standard chi-square?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-14">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-14">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-13">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-13">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Squared distance started from normals. A count from a coin or a die is turned into one of those normals first: the gap between the observed count and np, divided by the binomial spread, is a z. Squaring that z, and adding across categories, builds the same χ² from counts.</p>
@@ -673,9 +640,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 15</p>
+<p class="book-check-title">Check 14</p>
 <ol class="book-check"><li>Before a count is squared into this statistic, how is it turned into a z?</li><li>With two categories, why is there one degree of freedom rather than two?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-15">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-15">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-14">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-14">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Repeated draws already drop $\sum \frac{(O - E)^2}{E}$ onto the chi-square curve. Goodness-of-fit keeps one of those sums and asks whether it sits past a critical value on the same curve. Past that value, the counts are surprising if the model behind the expected counts is true.</p>
@@ -716,9 +683,9 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 16</p>
+<p class="book-check-title">Check 15</p>
 <ol class="book-check"><li>In a goodness-of-fit test, where do the expected counts come from?</li><li>What are you entitled to say when the statistic falls past the critical value?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-16">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-16">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-15">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-15">Suggested answers are at the end of the book.</a></span></p>
 <div class="book-bridge">
 <p class="book-label">What’s next?</p>
 <p>Pearson’s χ² compares counts in bins whose expected counts come from a known model. That reading is earned: a sum past the critical value is surprising if the model is true. The question left open is the other source of those expected counts. The next step keeps that sum and changes the source of the expected counts: the sample’s own margins.</p>
@@ -759,15 +726,15 @@
 </button>
 </div>
 <p class="book-label">Check your understanding</p>
-<p class="book-check-title">Check 17</p>
+<p class="book-check-title">Check 16</p>
 <ol class="book-check"><li>The sum has the same form in both readings. What changes?</li><li>For the same 2×2 table, why does a test of independence have fewer degrees of freedom than goodness-of-fit?</li></ol>
-<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-17">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-17">Suggested answers are at the end of the book.</a></span></p>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-2-16">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-2-16">Suggested answers are at the end of the book.</a></span></p>
 </section>
 <a class="book-selftest" id="self-test-from-chi-square-to-goodness-of-fit" href="../statistics/from_chi_square_to_goodness_of_fit_review.html?learn=1"><span class="book-selftest-label"><span class="book-selftest-mark" aria-hidden="true">🔖</span><span class="book-selftest-name">Self-test: From chi-square to goodness-of-fit</span></span><span class="book-still-arrow" aria-hidden="true"></span></a>
 </section>
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
-<p>You can now build a claim in levels: a parameter you do not compute from the sample, a distribution of the numbers the process produces, and an inference that uses the sample to speak about the parameter. A discrete probability sits on a bar, a continuous probability is an area, and the cumulative curve is the running total of either. A normal curve is one model in that family, fixed by a center and a spread, and other counts meet it as a special case, a sum, or a limit. Repeated means settle toward that curve, one spoonful can be judged against a recipe target, a chi-square is a sum of squared standard normals, and a confidence interval’s percentage is the long-run coverage of the procedure. The same chi-square then reads a table two ways, and the difference is where the expected counts come from.</p>
+<p>You can now build a claim in levels: a parameter you do not compute from the sample, a distribution of the numbers the process produces, and an inference that uses the sample to speak about the parameter. A discrete probability sits on a bar, a continuous probability is an area, and the cumulative curve is the running total of either. A normal curve is one model in that family, fixed by a center and a spread, and other counts meet it as a special case, a sum, or a limit. Repeated means settle toward that curve, one spoonful can be judged against a recipe target, and a confidence interval’s percentage is the long-run coverage of the procedure. A chi-square is a sum of squared standard normals. The same chi-square then reads a table two ways, and the difference is where the expected counts come from.</p>
 <p>When you are ready, move toward Chapter 3 on comparing means: a heavier-tailed reference once the spread is estimated from the data, and the same question carried past two groups. The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">

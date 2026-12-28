@@ -106,7 +106,6 @@
                         ["demo", "demo-central-limit-theorem", "Central Limit Theorem (CLT)"],
                         ["demo", "demo-horowitz-1974-simulation-CLT", "Horowitz (1974) CLT Simulation"],
                         ["demo", "demo-tasting-soup", "A soup analogy of statistical inference"],
-                        ["demo", "demo-chi-square-distribution", "Chi-Square Distribution"],
                         ["demo", "demo-target-analogy-confidence-intervals", "Target Analogy of Confidence Intervals"],
                         ["selftest", "self-test-sampling-distributions-and-intervals", "Self-test: Sampling distributions and intervals"]
                     ]
@@ -115,7 +114,7 @@
                     id: "from-chi-square-to-goodness-of-fit",
                     title: "From chi-square to goodness-of-fit",
                     items: [
-                        ["demo", "demo-chi-square-distribution-2", "Chi-Square Distribution, Recalled"],
+                        ["demo", "demo-chi-square-distribution", "Chi-Square Distribution"],
                         ["demo", "demo-chi-square-squared-distance", "Chi-Square as Squared Distance"],
                         ["demo", "demo-binomial-counts-to-chi-square", "From Binomial Counts to Chi-Square"],
                         ["demo", "demo-chi-square-goodness-of-fit", "Pearson’s χ² Goodness-of-Fit"],
