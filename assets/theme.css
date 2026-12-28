@@ -98,6 +98,9 @@ html.dark {
 }
 
 .viz-theme-switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin: 0;
     padding: 0.28rem 0.7rem;
     border: 0;
@@ -108,6 +111,14 @@ html.dark {
     font: inherit;
     line-height: 1.2;
     cursor: pointer;
+}
+
+.viz-theme-switch-compact {
+    display: none;
+}
+
+.viz-theme-switch-icon {
+    display: block;
 }
 
 .viz-theme-switch button:focus {
@@ -155,6 +166,83 @@ html.viz-embed .viz-theme-switch {
         min-height: 2.75rem;
         padding-left: 0.7rem;
         padding-right: 0.7rem;
+    }
+}
+
+/* Phone portrait: keep the library menu and the theme switch on one
+   line. Compact labels stay named Auto / Light / Dark. Tablet and
+   desktop keep the full Auto / Light / Dark words. */
+@media screen and (max-width: 640px) {
+    .viz-theme-switch-full {
+        display: none;
+    }
+
+    .viz-theme-switch-compact {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0.85rem;
+    }
+
+    .viz-theme-switch {
+        gap: 0.06rem;
+        padding: 0.08rem;
+        font-size: 0.72rem;
+    }
+
+    .viz-theme-switch button {
+        min-width: 2rem;
+        min-height: 2.25rem;
+        padding: 0.2rem 0.3rem;
+    }
+
+    .viz-topbar nav {
+        flex-wrap: nowrap;
+        gap: 0.3rem 0.4rem;
+        min-width: 0;
+    }
+
+    .demo-topbar,
+    .demo-teach-bar {
+        flex-wrap: nowrap;
+        gap: 0.22rem;
+    }
+
+    .demo-topbar > *,
+    .demo-teach-bar > * {
+        flex: 0 0 auto;
+    }
+
+    .demo-topbar > .demo-back,
+    .demo-teach-bar > .demo-back {
+        min-height: 2.25rem;
+        padding: 0.32rem 0.45rem;
+        border-radius: 3rem !important;
+        font-size: 0 !important;
+    }
+
+    .demo-topbar > .demo-back::after,
+    .demo-teach-bar > .demo-back::after {
+        content: "← Back";
+        font-size: 0.75rem;
+        font-weight: bold;
+        letter-spacing: 0.01em;
+        line-height: 1.2;
+        color: inherit;
+    }
+
+    .demo-topbar .viz-mode-switch button,
+    .demo-teach-bar .viz-mode-switch button {
+        min-height: 2.25rem;
+        padding-left: 0.32rem;
+        padding-right: 0.32rem;
+    }
+
+    .demo-topbar > .demo-embed,
+    .demo-teach-bar > .demo-embed {
+        min-height: 2.25rem;
+        padding-left: 0.38rem;
+        padding-right: 0.38rem;
     }
 }
 
