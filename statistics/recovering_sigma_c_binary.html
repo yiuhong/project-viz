@@ -289,7 +289,7 @@
         <section class="demo-card" id="transformCard" hidden>
           <h2>From S-curve to straight line</h2>
           <p class="note">Raw $p$ is squeezed between 0 and 1, so it compresses near the floor and ceiling: equal steps in physical weight difference $D$ produce unequal steps in $p$, and precision $h$ and bias $c$ stay tangled nonlinearly inside the S-curve.</p>
-          <p class="note">Transforming $p$ into $t = hD + hc$ unbends that S-curve into a straight line with a constant slope $h$ and an additive shift $hc$. Equal steps in $D$ now give equal steps in $t$, which lets Tab 3 separate noise $\sigma$ and bias $c$ by simple addition and subtraction.</p>
+          <p class="note">Transforming $p$ into $t = hD + hc$ unbends that S-curve into a straight line with a constant slope $h$ and an additive shift $hc$. Equal steps in $D$ now give equal steps in $t$, which lets you separate noise $\sigma$ and bias $c$ by simple addition and subtraction.</p>
           <canvas class="plot transform" id="transformPlot" width="960" height="520" aria-label="S-curve for p and straight line for t"></canvas>
           <p class="plot-caption">The upper plot is the S-curve $p = \Phi((D + c)/\sigma)$. The lower plot is the straight line $t = h(D + c)$. Both stay live with $D$, $\sigma$, and $c$.</p>
           <ul class="legend" id="transformLegend"></ul>
