@@ -125,9 +125,14 @@
     text-decoration: none !important;
 }
 
-.demo-back:hover {
-    background: #000000 !important;
-    color: #ffffff !important;
+/* Hover inversion applies only for a fine pointer that can hover.
+   A phone tap leaves :hover stuck, so those colors stay off on a
+   coarse pointer. See docs/button-conventions.md. */
+@media (hover: hover) and (pointer: fine) {
+    .demo-back:hover {
+        background: #000000 !important;
+        color: #ffffff !important;
+    }
 }
 
 .demo-btn,
@@ -154,12 +159,6 @@
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.demo-btn:hover,
-.demo-chip:hover {
-    background: #000000 !important;
-    color: #ffffff !important;
-}
-
 .demo-btn-primary,
 .demo-chip.is-active,
 .demo-btn.is-active {
@@ -168,12 +167,20 @@
     color: #ffffff !important;
 }
 
-/* .demo-btn-primary is a command and inverts on hover.
-   .demo-chip.is-active and .demo-btn.is-active are the current
-   mode and stay black. See docs/button-conventions.md. */
-.demo-btn-primary:hover {
-    background: #ffffff !important;
-    color: #000000 !important;
+@media (hover: hover) and (pointer: fine) {
+    .demo-btn:hover,
+    .demo-chip:hover {
+        background: #000000 !important;
+        color: #ffffff !important;
+    }
+
+    /* .demo-btn-primary is a command and inverts on hover.
+       .demo-chip.is-active and .demo-btn.is-active are the current
+       mode and stay black. See docs/button-conventions.md. */
+    .demo-btn-primary:hover {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
 }
 
 .demo-chip.is-active:hover,
@@ -253,11 +260,13 @@
     pointer-events: none;
 }
 
-.demo-tab:hover {
-    background: #000000;
-    color: #ffffff;
-    border-color: transparent;
-    border-bottom-color: #000000;
+@media (hover: hover) and (pointer: fine) {
+    .demo-tab:hover {
+        background: #000000;
+        color: #ffffff;
+        border-color: transparent;
+        border-bottom-color: #000000;
+    }
 }
 
 .demo-tab[aria-selected="true"],
@@ -547,11 +556,13 @@ html.dark .demo-chip {
     color: #eceef1 !important;
 }
 
-html.dark .demo-back:hover,
-html.dark .demo-btn:hover,
-html.dark .demo-chip:hover {
-    background: #eceef1 !important;
-    color: #1c1e22 !important;
+@media (hover: hover) and (pointer: fine) {
+    html.dark .demo-back:hover,
+    html.dark .demo-btn:hover,
+    html.dark .demo-chip:hover {
+        background: #eceef1 !important;
+        color: #1c1e22 !important;
+    }
 }
 
 html.dark .demo-chip.is-active,
@@ -571,7 +582,14 @@ html.dark .demo-btn-primary {
     color: #eceef1 !important;
 }
 
-html.dark .demo-btn-primary:hover,
+@media (hover: hover) and (pointer: fine) {
+    html.dark .demo-btn-primary:hover {
+        background: #eceef1 !important;
+        border-color: #eceef1 !important;
+        color: #1c1e22 !important;
+    }
+}
+
 html.dark .demo-btn-primary:focus-visible {
     background: #eceef1 !important;
     border-color: #eceef1 !important;
@@ -610,7 +628,14 @@ html.dark .demo-tab:not(:last-child)::after {
     background: #c5cdd8;
 }
 
-html.dark .demo-tab:hover,
+@media (hover: hover) and (pointer: fine) {
+    html.dark .demo-tab:hover {
+        background: #eceef1;
+        color: #1c1e22;
+        border-bottom-color: #c5cdd8;
+    }
+}
+
 html.dark .demo-tab[aria-selected="true"],
 html.dark .demo-tab[aria-selected="true"]:hover,
 html.dark .demo-tab[aria-selected="true"]:focus,

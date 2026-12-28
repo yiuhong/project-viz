@@ -32,6 +32,8 @@ An unselected `.demo-chip` may turn black on hover. A plain `.demo-btn` may turn
 
 A primary command uses `.demo-btn-primary` and may invert on hover: white fill, black text. In dark mode that hover is the light fill with charcoal text. Draw a sample and Reset are primary commands when they carry that class. Auto, while it is running and the label is Stop, keeps `.demo-btn-primary`. Leave that hover alone.
 
+Those hover colors apply only for a fine pointer that can hover, inside `@media (hover: hover) and (pointer: fine)` in [`assets/stats-demo-theme.css`](../assets/stats-demo-theme.css). A phone tap leaves `:hover` stuck, so a coarse pointer keeps the resting fill. Keyboard `:focus-visible` stays outside that query. Selected chips, active buttons, and the selected tab keep their selected fill on hover and focus.
+
 A click-or-tap action that is not a clearly prominent command stays white at rest. [Actions](#actions) is that rule.
 
 ## Section tabs
