@@ -154,7 +154,7 @@
           <div id="note1" hidden>
             <p>Raw $p$ already mixes precision $h$, physical weight difference $D$, and bias $c$, and it traps all three inside an S-curve bounded by 0 and 1. To separate those three sources, Fechner transformed $p$ into $t$, a measure of perceived difference across trials, based on the assumption of normally distributed noise. This transformation is analogous to the statistical transformation from a $p$-value to a $z$-score. It unbends the S-curve into a straight line, and it does not need $\sigma$ or $h$ beforehand.</p>
           </div>
-          <p id="note2" hidden>One order cannot separate precision from bias. Counterbalancing uses Order 1, where the bias helps, and Order 2, where the bias hurts. The two orders cancel $c$. Dividing by the known physical weight difference $D$ recovers $\sigma$ and $h$, and the half-difference recovers $c$, both in grams.</p>
+          <p id="note2" hidden>One hand cannot separate precision from bias. If the right hand tends to feel weights as heavier by $c$ grams, placing the comparison weight in the right hand adds $+c$ to the perceived difference, while placing it in the left hand subtracts $c$. The two hands cancel $c$. Transforming each hand’s proportion correct into $t$, then using the known weight difference $D$, recovers $h$, $\sigma$, and $c$.</p>
         </div>
         <p class="howto" data-teach="essential" id="howto">Lift the weights. Each comparison ends as heavier or lighter.</p>
 
@@ -254,7 +254,7 @@
           <div class="controls-bar" id="recoverControls" hidden>
             <div class="ctrl-row">
               <div class="ctl">
-                <label for="nSlider">Trials per order $n$ <output id="nOut">24</output></label>
+                <label for="nSlider">Trials per hand $n$ <output id="nOut">24</output></label>
                 <input id="nSlider" type="range" min="8" max="200" step="1" value="24">
                 <div class="ends"><span>8</span><span>200</span></div>
               </div>
@@ -286,33 +286,19 @@
         </section>
 
         <section class="demo-card" id="recoverCard" hidden>
-          <h2>Counterbalanced recovery</h2>
-          <ul class="eq-list">
-            <li>$z_1 = \Phi^{-1}(p_1) = (D + c)/\sigma$</li>
-            <li>$z_2 = \Phi^{-1}(p_2) = (D - c)/\sigma$</li>
-            <li>$\bar{z} = (z_1 + z_2)/2 = D/\sigma \implies \sigma = D/\bar{z}$ (grams)</li>
-            <li>$(z_1 - z_2)/2 = c/\sigma \implies c = \sigma \cdot (z_1 - z_2)/2 = D \cdot (z_1 - z_2)/(z_1 + z_2)$ (grams)</li>
-          </ul>
-          <dl class="symbols" id="recoverLegend">
-            <div><dt>$p_1, p_2$</dt><dd>heavier proportions, Orders 1 and 2</dd></div>
-            <div><dt>$z_1, z_2$</dt><dd>inverse-normal scores of $p_1$ and $p_2$</dd></div>
-            <div><dt>$\bar{z}$</dt><dd>mean of $z_1$ and $z_2$</dd></div>
-            <div><dt>$\Phi^{-1}$</dt><dd>inverse standard normal</dd></div>
-            <div><dt>$D$</dt><dd>known weight difference, grams</dd></div>
-            <div><dt>$\sigma$</dt><dd>difference SD, grams</dd></div>
-            <div><dt>$c$</dt><dd>order or hand bias, grams</dd></div>
-          </dl>
-          <p class="note">(Here $\sigma$ is the SD of the difference score; if each single weight carries independent noise $\sigma_X$, then $\sigma = \sigma_X\sqrt{2}$ and SDT’s $d' = D/\sigma_X = \bar{z}\sqrt{2}$.)</p>
+          <h2>Right hand and left hand</h2>
+          <p class="note">Comparison in the right hand uses $+c$, with proportion correct $p_R$ and score $t_R$. Comparison in the left hand uses $-c$, with proportion correct $p_L$ and score $t_L$.</p>
+          <p class="note">(Here $\sigma$ is the SD of the difference score; if each single weight carries independent noise $\sigma_X$, then $\sigma = \sigma_X\sqrt{2}$ and SDT’s $d' = D/\sigma_X = t_R + t_L$.)</p>
           <dl class="symbols">
             <div><dt>$\sigma_X$</dt><dd>noise SD of one weight, grams</dd></div>
             <div><dt>$d'$</dt><dd>SDT sensitivity, $D/\sigma_X$</dd></div>
           </dl>
-          <p class="note" id="ceilingNote">A small sample makes $p$ jump from one draw to the next, so the recovered $\sigma$ and $c$ jump too. If either order gives $p = 1.00$ or $p = 0.00$, then $\Phi^{-1}(1) = +\infty$ or $\Phi^{-1}(0) = -\infty$, and that sample cannot recover $\sigma$ or $c$.</p>
+          <p class="note" id="ceilingNote">A small sample makes $p$ jump from one draw to the next, so the recovered $\sigma$ and $c$ jump too. If either hand gives $p = 1.00$ or $p = 0.00$, then $\Phi^{-1}(1) = +\infty$ or $\Phi^{-1}(0) = -\infty$, and that sample cannot recover $\sigma$ or $c$.</p>
         </section>
 
         <section class="demo-card" id="conclusionCard" data-teach="detail" hidden>
           <h2>Conclusion</h2>
-          <p class="stage-note">Transforming $p$ into $t$ or $z$ does not solve the problem by itself. It only puts $h$, $D$, and $c$ on a straight line. Counterbalancing the two orders, then dividing by the known weight difference $D$, is what pulls precision and bias apart, back into grams.</p>
+          <p class="stage-note">Transforming $p$ into $t$ does not solve the problem by itself. It only puts $h$, $D$, and $c$ on a straight line. Counterbalancing the two hands, then using the known weight difference $D$, is what pulls precision and bias apart, back into grams.</p>
         </section>
 
         <section class="demo-card" data-teach="detail" id="sourcesCard">
@@ -911,8 +897,8 @@
     var box = { l: 52, r: w - 16, t: 36, b: h - 48 };
     axisBox(ctx, box, "", "proportion correct p");
     drawTicksY(ctx, box, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
-    var labels = ["Order 1", "Order 2"];
-    var values = sample ? [sample.p1, sample.p2] : [Phi((state.D + state.c) / state.sigma), Phi((state.D - state.c) / state.sigma)];
+    var labels = ["Right hand", "Left hand"];
+    var values = sample ? [sample.pR, sample.pL] : [Phi((state.D + state.c) / state.sigma), Phi((state.D - state.c) / state.sigma)];
     var colors = [viz("group-a"), viz("group-b")];
     values.forEach(function (p, i) {
       var cx = box.l + (box.r - box.l) * (i === 0 ? 0.32 : 0.68);
@@ -925,7 +911,7 @@
       ctx.fillStyle = ink();
       ctx.font = "12px Arial, Helvetica, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(labels[i] + "  p = " + fmt(p, 3), cx, box.b + 18);
+      ctx.fillText(labels[i] + "  p_" + (i === 0 ? "R" : "L") + " = " + fmt(p, 3), cx, box.b + 18);
     });
     ctx.fillStyle = mutedInk();
     ctx.font = "12px Arial, Helvetica, sans-serif";
@@ -937,19 +923,19 @@
       rows = [
         ["True σ", fmt(state.sigma, 1) + " g"],
         ["True c", signedFmt(state.c, 1) + " g"],
-        ["Model p1", fmt(values[0], 3)],
-        ["Model p2", fmt(values[1], 3)],
+        ["Model p_R", fmt(values[0], 3)],
+        ["Model p_L", fmt(values[1], 3)],
         ["Recovered σ", "—"],
         ["Recovered c", "—"],
-        ["z1", "—"],
-        ["z2", "—"]
+        ["t_R", "—"],
+        ["t_L", "—"]
       ];
     } else if (sample.broken) {
       rows = [
-        ["Observed p1", fmt(sample.p1, 3)],
-        ["Observed p2", fmt(sample.p2, 3)],
-        ["z1", sample.z1 === Infinity ? "+∞" : (sample.z1 === -Infinity ? "−∞" : fmt(sample.z1, 2))],
-        ["z2", sample.z2 === Infinity ? "+∞" : (sample.z2 === -Infinity ? "−∞" : fmt(sample.z2, 2))],
+        ["Observed p_R", fmt(sample.pR, 3)],
+        ["Observed p_L", fmt(sample.pL, 3)],
+        ["t_R", sample.tR === Infinity ? "+∞" : (sample.tR === -Infinity ? "−∞" : fmt(sample.tR, 2))],
+        ["t_L", sample.tL === Infinity ? "+∞" : (sample.tL === -Infinity ? "−∞" : fmt(sample.tL, 2))],
         ["Recovered σ", "cannot recover"],
         ["Recovered c", "cannot recover"],
         ["True σ", fmt(state.sigma, 1) + " g"],
@@ -957,10 +943,10 @@
       ];
     } else {
       rows = [
-        ["Observed p1", fmt(sample.p1, 3)],
-        ["Observed p2", fmt(sample.p2, 3)],
-        ["z1", fmt(sample.z1, 2)],
-        ["z2", fmt(sample.z2, 2)],
+        ["Observed p_R", fmt(sample.pR, 3)],
+        ["Observed p_L", fmt(sample.pL, 3)],
+        ["t_R", fmt(sample.tR, 2)],
+        ["t_L", fmt(sample.tL, 2)],
         ["Recovered σ", fmt(sample.sigmaHat, 1) + " g"],
         ["Recovered c", signedFmt(sample.cHat, 1) + " g"],
         ["True σ", fmt(state.sigma, 1) + " g"],
@@ -969,14 +955,14 @@
     }
     setReadouts(rows);
     setLegend([
-      { color: viz("group-a"), label: "Order 1, bias helps" },
-      { color: viz("group-b"), label: "Order 2, bias hurts" }
+      { color: viz("group-a"), label: "Right hand, +c" },
+      { color: viz("group-b"), label: "Left hand, −c" }
     ]);
     var note = $("ceilingNote");
     if (sample && sample.broken) {
-      note.textContent = "This sample hit p = 1.00 or p = 0.00 on at least one order. Φ⁻¹(1) = +∞ and Φ⁻¹(0) = −∞, so σ and c cannot be recovered from these calls. A larger n, or a weight difference that is not far above the noise, usually leaves both proportions inside (0, 1).";
+      note.textContent = "This sample hit p = 1.00 or p = 0.00 on at least one hand. Φ⁻¹(1) = +∞ and Φ⁻¹(0) = −∞, so σ and c cannot be recovered from these calls. A larger n, or a weight difference that is not far above the noise, usually leaves both proportions inside (0, 1).";
     } else {
-      note.textContent = "A small sample makes p jump from one draw to the next, so the recovered σ and c jump too. If either order gives p = 1.00 or p = 0.00, then Φ⁻¹(1) = +∞ or Φ⁻¹(0) = −∞, and that sample cannot recover σ or c.";
+      note.textContent = "A small sample makes p jump from one draw to the next, so the recovered σ and c jump too. If either hand gives p = 1.00 or p = 0.00, then Φ⁻¹(1) = +∞ or Φ⁻¹(0) = −∞, and that sample cannot recover σ or c.";
     }
   }
 
@@ -1091,25 +1077,30 @@
 
   function simulateSample() {
     var n = state.n;
-    function run(order) {
+    function run(handSign) {
       var r = 0;
-      var bias = order === 1 ? state.c : -state.c;
+      var bias = handSign * state.c;
       for (var i = 0; i < n; i++) {
         var perceived = state.D + bias + state.sigma * randn();
         if (perceived > 0) r += 1;
       }
       return r / n;
     }
-    var p1 = run(1);
-    var p2 = run(2);
-    var z1 = signedZ(p1);
-    var z2 = signedZ(p2);
-    var broken = !isFinite(z1) || !isFinite(z2) || (z1 + z2) === 0;
-    var zbar = (z1 + z2) / 2;
+    function scoreT(p) {
+      var z = signedZ(p);
+      return isFinite(z) ? z / Math.SQRT2 : z;
+    }
+    var pR = run(1);
+    var pL = run(-1);
+    var tR = scoreT(pR);
+    var tL = scoreT(pL);
+    var tSum = tR + tL;
+    var broken = !isFinite(tR) || !isFinite(tL) || tSum === 0;
     state.sample = {
-      p1: p1, p2: p2, z1: z1, z2: z2, broken: broken,
-      sigmaHat: broken ? NaN : state.D / zbar,
-      cHat: broken ? NaN : state.D * (z1 - z2) / (z1 + z2)
+      pR: pR, pL: pL, tR: tR, tL: tL, broken: broken,
+      hHat: broken ? NaN : tSum / (2 * state.D),
+      sigmaHat: broken ? NaN : state.D * Math.SQRT2 / tSum,
+      cHat: broken ? NaN : state.D * (tR - tL) / tSum
     };
     updatePluggedFormulas();
     draw();
@@ -1190,49 +1181,55 @@
       ];
     } else {
       var sample = state.sample;
-      var z1;
-      var z2;
-      var zbar;
+      var tR;
+      var tL;
       var sigmaHat;
       var cHat;
       var hHat;
       if (sample) {
         sampleLabel = true;
         $("pluggedTitle").textContent = "Current sample values plugged in";
-        z1 = sample.z1;
-        z2 = sample.z2;
+        tR = sample.tR;
+        tL = sample.tL;
         if (sample.broken) {
           lines = [
-            "\\sigma = " + dTex + "/\\bar{z}\\quad\\text{cannot recover}",
-            "h = 1/(\\sigma\\sqrt{2})\\quad\\text{cannot recover}",
-            "c = " + dTex + " \\cdot (z_1 - z_2)/(z_1 + z_2)\\quad\\text{cannot recover}"
+            "t_R = " + texNum(tR, 2),
+            "t_L = " + texNum(tL, 2),
+            "h = \\frac{t_R + t_L}{2D}\\quad\\text{cannot recover}",
+            "\\sigma = \\frac{D\\sqrt{2}}{t_R + t_L}\\quad\\text{cannot recover}",
+            "c = D\\,\\frac{t_R - t_L}{t_R + t_L}\\quad\\text{cannot recover}"
           ];
           $("pluggedLabel").hidden = !sampleLabel;
-          $("pluggedFormula").setAttribute("data-lines", "3");
+          $("pluggedFormula").setAttribute("data-lines", "5");
           $("pluggedValues").innerHTML = pluggedLines(lines);
           renderPluggedMath();
           return;
         }
-        zbar = (z1 + z2) / 2;
         sigmaHat = sample.sigmaHat;
         cHat = sample.cHat;
+        hHat = sample.hHat;
       } else {
-        z1 = (state.D + state.c) / state.sigma;
-        z2 = (state.D - state.c) / state.sigma;
-        zbar = (z1 + z2) / 2;
-        sigmaHat = zbar === 0 ? NaN : state.D / zbar;
-        cHat = (z1 + z2) === 0 ? NaN : state.D * (z1 - z2) / (z1 + z2);
+        var hTrue = 1 / (state.sigma * Math.SQRT2);
+        tR = hTrue * (state.D + state.c);
+        tL = hTrue * (state.D - state.c);
+        var tSum = tR + tL;
+        hHat = tSum === 0 ? NaN : tSum / (2 * state.D);
+        sigmaHat = tSum === 0 ? NaN : state.D * Math.SQRT2 / tSum;
+        cHat = tSum === 0 ? NaN : state.D * (tR - tL) / tSum;
       }
-      hHat = isFinite(sigmaHat) && sigmaHat !== 0 ? 1 / (sigmaHat * Math.SQRT2) : NaN;
-      var zbarTex = texDenom(zbar, 2);
+      var tRTex = texNum(tR, 2);
+      var tLTex = texNum(tL, 2);
+      var tSumTex = texSum(tR, tL, 2);
+      var tDiffTex = texDiff(tR, tL, 2);
       var sigHatTex = isFinite(sigmaHat) ? texNum(sigmaHat, 1) : "\\text{undefined}";
       var hHatTex = isFinite(hHat) ? texNum(hHat, 3) : "\\text{undefined}";
       var cHatTex = isFinite(cHat) ? texNum(cHat, 1) : "\\text{undefined}";
-      var sigInH = isFinite(sigmaHat) ? texDenom(sigmaHat, 1) : "\\sigma";
       lines = [
-        "\\sigma = " + dTex + "/" + zbarTex + " = " + sigHatTex,
-        "h = 1/(" + sigInH + "\\sqrt{2}) = " + hHatTex,
-        "c = " + dTex + " \\cdot (" + texDiff(z1, z2, 2) + ")/(" + texSum(z1, z2, 2) + ") = " + cHatTex
+        "t_R = " + tRTex,
+        "t_L = " + tLTex,
+        "h = \\frac{" + tSumTex + "}{2\\cdot " + dTex + "} = " + hHatTex,
+        "\\sigma = \\frac{" + dTex + "\\sqrt{2}}{" + tSumTex + "} = " + sigHatTex,
+        "c = " + dTex + "\\,\\frac{" + tDiffTex + "}{" + tSumTex + "} = " + cHatTex
       ];
     }
     $("pluggedLabel").hidden = !sampleLabel;
@@ -1329,7 +1326,7 @@
     var stageTitles = [
       "",
       "Bell curve, S-curve, and straight line",
-      "Counterbalanced sample"
+      "Right hand and left hand"
     ];
     var formulas = [
       [
@@ -1344,9 +1341,10 @@
         { caption: "Transform $p$ into $t$ to unwrap $\\Phi$ and decompose linearly:", lines: ["$t = \\Phi^{-1}(p)/\\sqrt{2} = h(D + c) = hD + hc$"] }
       ],
       [
-        "$\\sigma = D/\\bar{z}$",
-        "$h = 1/(\\sigma\\sqrt{2})$",
-        "$c = D \\cdot (z_1 - z_2)/(z_1 + z_2)$"
+        { caption: "Transform each hand’s proportion correct into $t$:", lines: ["$t_R = \\Phi^{-1}(p_R)/\\sqrt{2} = h(D + c)$", "$t_L = \\Phi^{-1}(p_L)/\\sqrt{2} = h(D - c)$"] },
+        { caption: "Add the two equations so the hand bias $c$ cancels, and solve for precision $h$:", lines: ["$t_R + t_L = h(D + c) + h(D - c) = 2hD$", "$h = \\frac{t_R + t_L}{2D}$"] },
+        { caption: "Derive the noise SD $\\sigma$ from $h = 1/(\\sigma\\sqrt{2})$:", lines: ["$\\frac{1}{\\sigma\\sqrt{2}} = \\frac{t_R + t_L}{2D}$", "$\\sigma = \\frac{2D}{(t_R + t_L)\\sqrt{2}} = \\frac{D\\sqrt{2}}{t_R + t_L}$"] },
+        { caption: "Subtract the two equations to isolate the hand bias $c$:", lines: ["$t_R - t_L = h(D + c) - h(D - c) = 2hc$", "$c = \\frac{t_R - t_L}{2h} = D\\,\\frac{t_R - t_L}{t_R + t_L}$"] }
       ]
     ];
     var legends = [
@@ -1372,24 +1370,26 @@
         ["$\\sigma$", "SD of the perceived difference, grams"]
       ],
       [
+        ["$p_R$", "proportion correct, comparison in the right hand"],
+        ["$p_L$", "proportion correct, comparison in the left hand"],
+        ["$t_R$", "right-hand score, $\\Phi^{-1}(p_R)/\\sqrt{2}$"],
+        ["$t_L$", "left-hand score, $\\Phi^{-1}(p_L)/\\sqrt{2}$"],
+        ["$h$", "sensory precision"],
         ["$\\sigma$", "SD of the perceived difference, grams"],
-        ["$h$", "precision recovered from $\\sigma$"],
+        ["$c$", "hand bias, grams"],
         ["$D$", "known weight difference, grams"],
-        ["$\\bar{z}$", "mean of $z_1$ and $z_2$"],
-        ["$c$", "order or spatial bias, grams"],
-        ["$z_1$", "Order 1 score"],
-        ["$z_2$", "Order 2 score"]
+        ["$\\Phi^{-1}$", "inverse standard normal"]
       ]
     ];
     var howtos = [
       "Lift the weights. Each comparison ends as heavier or lighter.",
       "Change D, σ, or c, and move the probe p. The S-curve and the straight t line stay paired.",
-      "Set the true D, σ, c, and n, then simulate a sample. The two orders recover σ, h, and c."
+      "Set the true D, σ, c, and n, then simulate a sample. The two hands recover σ, h, and c."
     ];
     var captions = [
       "The bell is the distribution of Y*, centered at D + c. The shaded sides are the heavier and lighter calls.",
       "The top plot is the bell curve, split at 0 g into the proportion correct p and the wrong-trial tail 1 − p. The middle plot is the bounded S-curve for p. The lower plot is the straight line for t.",
-      "Each bar is one counterbalanced order. Simulate to replace the model proportions with a sample."
+      "Each bar is one hand. Simulate to replace the model proportions with a sample."
     ];
     $("formulaTitle").textContent = titles[step];
     $("stageCardTitle").textContent = stageTitles[step];
