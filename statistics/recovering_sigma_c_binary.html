@@ -61,6 +61,22 @@
     .plugged-stack[data-lines="4"] { min-height: 7.2em; }
     .plugged-stack[data-lines="5"] { min-height: 8.8em; }
     .plugged-stack[data-lines="6"] { min-height: 10.4em; }
+    .symbol-box {
+      margin: 0;
+      padding: 10px 12px 8px;
+      background: var(--theme-subtle, #f6f6f6);
+      border: 1px solid var(--theme-border-soft, #dedede);
+      border-radius: 6px;
+      color: var(--theme-ink, #000000);
+    }
+    .symbol-box-label {
+      margin: 0 0 6px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--theme-muted, #555555);
+    }
     .symbols {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -225,7 +241,10 @@
             <p class="formula">$\hat{p} = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}(Y_i^* > 0)$</p>
             <p class="formula">$p = P(Y^* > 0)$</p>
           </div>
-          <dl class="symbols" id="symbolLegend"></dl>
+          <div class="symbol-box" id="symbolBox">
+            <p class="symbol-box-label">Symbols</p>
+            <dl class="symbols" id="symbolLegend"></dl>
+          </div>
           <div id="fechnerNote" data-teach="detail" hidden>
             <p class="note">Fechner used Gauss’s precision ruler and read his score backward from Encke’s error-integral table, his <em>Fundamentaltabelle</em>. Every formula stays identical, scaled by $\sqrt{2}$.</p>
           </div>
@@ -998,7 +1017,7 @@
     if (node && parent) parent.appendChild(node);
   }
   function placeSharedNodes(step) {
-    ["formula", "symbolLegend", "fechnerNote"].forEach(function (id) {
+    ["formula", "symbolBox", "fechnerNote"].forEach(function (id) {
       moveNode($(id), $("formulaCard"));
     });
     moveNode($("pluggedFormula"), $("pluggedCard"));
