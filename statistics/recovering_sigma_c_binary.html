@@ -270,18 +270,18 @@
           <h2>It is a z-score in reverse!</h2>
           <p class="note">Fechner’s psychophysical method uses the exact same normal bell-curve geometry as converting a score to a $z$-score and its tail area—just solved in reverse to uncover an unknown spread ($\sigma$ or $h$) instead of a tail area.</p>
           <h3>How the variables match up</h3>
-          <p class="note">Using $D = 6\,\mathrm{g}$, hidden $\sigma = 12\,\mathrm{g}$, unbiased $c = 0$:</p>
+          <p class="note" id="zSetup">Using $D = 12\,\mathrm{g}$, $\sigma = 10.0\,\mathrm{g}$, $c = +4\,\mathrm{g}$, mean $D + c = +16\,\mathrm{g}$:</p>
           <ul class="match-list">
-            <li><strong>Mean $\leftrightarrow D$ ($+6\,\mathrm{g}$)</strong>: The center of the perceived-difference curve (shifted to $D + c$ when constant bias is present).</li>
+            <li id="zMean"><strong>Mean $\leftrightarrow D + c$ ($12 + 4 = +16\,\mathrm{g}$)</strong>: The center of the perceived-difference curve.</li>
             <li><strong>Score $\leftrightarrow 0\,\mathrm{g}$ cutoff</strong>: The “feels identical” boundary being located relative to the mean.</li>
-            <li><strong>SD $\leftrightarrow \sigma$ ($12\,\mathrm{g}$)</strong>: The unknown internal noise width (Fechner’s table uses the modulus $1/h = \sigma\sqrt{2} \approx 16.97\,\mathrm{g}$, or precision $h \approx 0.0589\,\mathrm{g}^{-1}$).</li>
-            <li><strong>$z$-score $\leftrightarrow z = (0 - D)/\sigma = -0.50$</strong>: Signed distance in SDs from the mean down to the $0\,\mathrm{g}$ cutoff (Fechner’s positive $t = hD \approx 0.3536$ measures this distance in $\sigma\sqrt{2}$ moduli, so $\Phi^{-1}(p) = t\sqrt{2} = 0.50$).</li>
-            <li><strong>Tail area $\leftrightarrow 1 - p$ ($30.9\%$)</strong>: The wrong-trial tail below the $0\,\mathrm{g}$ cutoff; the observer’s observed proportion correct $p = r/N$ ($69.1\%$) is the area above it.</li>
+            <li id="zSd"><strong>SD $\leftrightarrow \sigma$ ($10.0\,\mathrm{g}$)</strong>: The unknown internal noise width (Fechner’s table uses the modulus $1/h = \sigma\sqrt{2} = 14.14\,\mathrm{g}$, or precision $h = 0.071\,\mathrm{g}^{-1}$).</li>
+            <li id="zScoreLine"><strong>$z$-score $\leftrightarrow z = (0 - (D + c))/\sigma = -1.60$</strong>: Signed distance in SDs from the mean down to the $0\,\mathrm{g}$ cutoff (Fechner’s $t = h(D + c) = 1.13$ measures this distance in $\sigma\sqrt{2}$ moduli, so $\Phi^{-1}(p) = t\sqrt{2} = 1.60$).</li>
+            <li id="zTail"><strong>Tail area $\leftrightarrow 1 - p$ ($5.5\%$)</strong>: The wrong-trial tail below the $0\,\mathrm{g}$ cutoff; the proportion correct $p = 94.5\%$ is the area above it.</li>
           </ul>
           <h3>What flips between the two workflows</h3>
           <ul class="match-list">
             <li><strong>Standard $z$-score (forward)</strong>: Known score, mean, and SD $\longrightarrow$ compute $z$ $\longrightarrow$ look up the tail area.</li>
-            <li><strong>Fechner (backward)</strong>: Known proportion correct $p = r/N$ $\longrightarrow$ look up $z$ (or $t$) $\longrightarrow$ match it against known score $= 0\,\mathrm{g}$ and mean $= D$ $\longrightarrow$ solve for the unknown $\sigma = D/\Phi^{-1}(p)$ or $h = t/D$.</li>
+            <li id="zBackward"><strong>Fechner (backward)</strong>: Known proportion correct $p$ $\longrightarrow$ look up $z$ (or $t$) $\longrightarrow$ match it against known score $= 0\,\mathrm{g}$ and mean $= D + c$ $\longrightarrow$ solve for the unknown $\sigma = (D + c)/\Phi^{-1}(p)$ or $h = t/(D + c)$.</li>
           </ul>
           <p class="note">In short: a standard $z$-score calculation starts with the curve’s scale to ask “How far out is this score, and how much area lies beyond it?”—Fechner starts with how often the observer passes the $0\,\mathrm{g}$ line to ask “How wide must the hidden noise curve be?”</p>
         </section>
@@ -397,7 +397,11 @@
     return x > 0 ? val : -val;
   }
   function phi(z) { return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); }
-  function Phi(z) { return 0.5 * (1 + erf(z / Math.SQRT2)); }
+  function Phi(z) {
+    if (z >= 6) return 1;
+    if (z <= -6) return 0;
+    return clamp(0.5 * (1 + erf(z / Math.SQRT2)), 0, 1);
+  }
   function PhiInv(p) {
     p = clamp(p, 1e-12, 1 - 1e-12);
     var a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];
@@ -540,6 +544,65 @@
     var span = Math.max(28, 3.2 * state.sigma, Math.abs(mu) + 2.4 * state.sigma);
     return { x0: -span, x1: span };
   }
+  function curveY(box, dens, peak, labelBand) {
+    var top = box.t + labelBand;
+    var usable = Math.max(24, box.b - top);
+    return box.b - (dens / peak) * usable * 0.9;
+  }
+  function drawPill(ctx, text, x, y, align, color) {
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    var tw = ctx.measureText(text).width;
+    var left = align === "left" ? x : align === "right" ? x - tw : x - tw / 2;
+    ctx.save();
+    ctx.fillStyle = paper();
+    ctx.globalAlpha = 0.94;
+    ctx.fillRect(left - 4, y - 12, tw + 8, 16);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = axisInk();
+    ctx.lineWidth = 1;
+    ctx.strokeRect(left - 4, y - 12, tw + 8, 16);
+    ctx.restore();
+    ctx.fillStyle = color || ink();
+    ctx.textAlign = align;
+    ctx.fillText(text, x, y);
+  }
+  function drawGuideLabels(ctx, box, zeroX, meanX) {
+    var close = Math.abs(meanX - zeroX) < 118;
+    var cutoff = "0 g cutoff";
+    var mean = "Mean D + c";
+    if (!close) {
+      var cutoffAlign = zeroX < box.l + 52 ? "left" : zeroX > box.r - 52 ? "right" : "center";
+      var meanAlign = meanX < box.l + 58 ? "left" : meanX > box.r - 58 ? "right" : "center";
+      drawPill(ctx, cutoff, clamp(zeroX, box.l + 4, box.r - 4), box.t + 14, cutoffAlign, ink());
+      drawPill(ctx, mean, clamp(meanX, box.l + 4, box.r - 4), box.t + 14, meanAlign, viz("mean"));
+      return;
+    }
+    var cutoffX = clamp(zeroX - 8, box.l + 4, box.r - 4);
+    var meanXLabel = clamp(meanX + 8, box.l + 4, box.r - 4);
+    drawPill(ctx, cutoff, cutoffX, box.t + 14, "right", ink());
+    var meanY = Math.abs((meanXLabel + 36) - (cutoffX - 36)) < 78 ? box.t + 30 : box.t + 14;
+    drawPill(ctx, mean, meanXLabel, meanY, "left", viz("mean"));
+  }
+  function drawAreaLabels(ctx, box, zeroX, pNow, labelBand) {
+    var pSafe = clamp(pNow, 0, 1);
+    var wrongText = "1 − p = " + fmt((1 - pSafe) * 100, 1) + "%";
+    var rightText = "p = " + fmt(pSafe * 100, 1) + "%";
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    var leftW = zeroX - box.l;
+    var rightW = box.r - zeroX;
+    var leftNeed = ctx.measureText(wrongText).width + 16;
+    var rightNeed = ctx.measureText(rightText).width + 16;
+    if (leftW >= leftNeed) {
+      drawPill(ctx, wrongText, (box.l + zeroX) / 2, box.b - 10, "center", ink());
+    } else {
+      drawPill(ctx, wrongText, box.l + 8, box.t + labelBand + 16, "left", ink());
+    }
+    if (rightW >= rightNeed) {
+      drawPill(ctx, rightText, (zeroX + box.r) / 2, box.b - 10, "center", ink());
+    } else {
+      drawPill(ctx, rightText, box.r - 8, box.t + labelBand + 16, "right", ink());
+    }
+  }
 
   function drawHidden(ctx, w, h) {
     var heavierCol = viz("significant");
@@ -566,6 +629,7 @@
     ctx.fillText(call, w / 2, 132);
 
     var box = { l: 52, r: w - 16, t: 156, b: 300 };
+    var labelBand = 36;
     var range = feltRange();
     var x0 = range.x0, x1 = range.x1;
     var zeroX = xMap(box, 0, x0, x1);
@@ -591,7 +655,7 @@
       var yv = x0 + (x1 - x0) * i / 160;
       var dens = phi((yv - mu) / state.sigma) / state.sigma;
       var px = xMap(box, yv, x0, x1);
-      var py = yMap(box, dens / peak, 0, 1.15);
+      var py = curveY(box, dens, peak, labelBand);
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.strokeStyle = viz("mean");
@@ -607,13 +671,9 @@
     var muX = xMap(box, mu, x0, x1);
     ctx.strokeStyle = viz("mean");
     ctx.beginPath();
-    ctx.moveTo(muX, box.t + 6);
+    ctx.moveTo(muX, box.t);
     ctx.lineTo(muX, box.b);
     ctx.stroke();
-    ctx.fillStyle = viz("mean");
-    ctx.font = "12px Arial, Helvetica, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("D + c", muX, box.t + 14);
 
     var counts = countsNow();
     counts.lifts.forEach(function (item, idx) {
@@ -641,11 +701,11 @@
       ctx.fill();
       ctx.strokeStyle = axisInk();
       ctx.stroke();
-      ctx.fillStyle = ink();
-      ctx.font = "12px Arial, Helvetica, sans-serif";
-      ctx.fillText("Y*", feltX, mid - 10);
+      drawPill(ctx, "Y*", feltX, mid - 10, "center", ink());
     }
     ctx.restore();
+    drawGuideLabels(ctx, box, zeroX, muX);
+    drawAreaLabels(ctx, box, zeroX, Phi(mu / state.sigma), labelBand);
 
     var bar = { l: 52, r: w - 16, t: 348, b: h - 48 };
     axisBox(ctx, bar, "", "count");
@@ -684,11 +744,11 @@
   }
 
   function drawBell(ctx, box, mu, pNow) {
+    var labelBand = 36;
     var range = feltRange();
     var x0 = range.x0, x1 = range.x1;
     var zeroX = xMap(box, 0, x0, x1);
     var meanX = xMap(box, mu, x0, x1);
-    var wrong = 1 - pNow;
     ctx.fillStyle = rgba("null", 0.22);
     ctx.fillRect(box.l, box.t, Math.max(0, zeroX - box.l), box.b - box.t);
     ctx.fillStyle = rgba("significant", 0.22);
@@ -710,7 +770,7 @@
       var yv = x0 + (x1 - x0) * i / 180;
       var dens = phi((yv - mu) / state.sigma) / state.sigma;
       var px = xMap(box, yv, x0, x1);
-      var py = yMap(box, dens / peak, 0, 1.2);
+      var py = curveY(box, dens, peak, labelBand);
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.strokeStyle = viz("mean");
@@ -730,25 +790,8 @@
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = ink();
-    ctx.font = "12px Arial, Helvetica, sans-serif";
-    var close = Math.abs(meanX - zeroX) < 78;
-    ctx.textAlign = zeroX < box.l + 70 ? "left" : "center";
-    ctx.fillText("0 g cutoff", clamp(zeroX, box.l + 36, box.r - 36), box.t + 14);
-    ctx.textAlign = meanX > box.r - 70 ? "right" : "center";
-    ctx.fillStyle = viz("mean");
-    ctx.fillText("Mean D + c", clamp(meanX, box.l + 48, box.r - 8), close ? box.b - 8 : box.t + 28);
-
-    ctx.font = "12px Arial, Helvetica, sans-serif";
-    ctx.fillStyle = ink();
-    if (zeroX - box.l > 88) {
-      ctx.textAlign = "center";
-      ctx.fillText("1 − p = " + fmt(wrong * 100, 1) + "%", (box.l + zeroX) / 2, box.b - 10);
-    }
-    if (box.r - zeroX > 72) {
-      ctx.textAlign = "center";
-      ctx.fillText("p = " + fmt(pNow * 100, 1) + "%", (zeroX + box.r) / 2, box.b - 10);
-    }
+    drawGuideLabels(ctx, box, zeroX, meanX);
+    drawAreaLabels(ctx, box, zeroX, pNow, labelBand);
   }
 
   function drawInvert(ctx, w, h) {
@@ -760,9 +803,18 @@
     ctx.font = "12px Arial, Helvetica, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText("Bell curve   mean D + c, spread σ", 58, 16);
-    ctx.fillText("z = (0 − (D + c)) / σ = " + fmt(zSigned, 2) + "    t = h(D + c) = " + fmt(tNow, 2) + "    1 − p = " + fmt((1 - pNow) * 100, 1) + "%    p = " + fmt(pNow * 100, 1) + "%", 58, 32);
+    var pSafe = clamp(pNow, 0, 1);
+    var readout = "z = (0 − (D + c)) / σ = " + fmt(zSigned, 2) + "    t = h(D + c) = " + fmt(tNow, 2) + "    1 − p = " + fmt((1 - pSafe) * 100, 1) + "%    p = " + fmt(pSafe * 100, 1) + "%";
+    var bellTop = 44;
+    if (ctx.measureText(readout).width <= w - 70) {
+      ctx.fillText(readout, 58, 32);
+    } else {
+      ctx.fillText("z = (0 − (D + c)) / σ = " + fmt(zSigned, 2) + "    t = h(D + c) = " + fmt(tNow, 2), 58, 32);
+      ctx.fillText("1 − p = " + fmt((1 - pSafe) * 100, 1) + "%    p = " + fmt(pSafe * 100, 1) + "%", 58, 46);
+      bellTop = 58;
+    }
 
-    var bell = { l: 58, r: w - 16, t: 44, b: h * 0.34 };
+    var bell = { l: 58, r: w - 16, t: bellTop, b: Math.max(bellTop + 120, h * 0.36) };
     var top = { l: 58, r: w - 16, t: h * 0.46, b: h * 0.68 };
     var bot = { l: 58, r: w - 16, t: h * 0.78, b: h - 52 };
     drawBell(ctx, bell, mu, pNow);
@@ -993,8 +1045,10 @@
     ctx.fillStyle = paper();
     ctx.fillRect(0, 0, fit.w, fit.h);
     if (state.step === 0) drawHidden(ctx, fit.w, fit.h);
-    else if (state.step === 1) drawInvert(ctx, fit.w, fit.h);
-    else drawRecover(ctx, fit.w, fit.h);
+    else if (state.step === 1) {
+      drawInvert(ctx, fit.w, fit.h);
+      updateZScorePanel();
+    } else drawRecover(ctx, fit.w, fit.h);
   }
 
   function makeTrial() {
@@ -1191,6 +1245,59 @@
     $("pluggedFormula").setAttribute("data-lines", String(lines.length));
     $("pluggedValues").innerHTML = pluggedLines(lines);
     renderPluggedMath();
+  }
+
+  var zScoreKey = "";
+  function meanLiveTex() {
+    var mu = state.D + state.c;
+    var muTex = (mu > 0 ? "+" : "") + texNum(mu, 0);
+    if (state.c === 0) return muTex + "\\,\\mathrm{g}";
+    var op = state.c < 0 ? " - " : " + ";
+    return state.D + op + Math.abs(state.c) + " = " + muTex + "\\,\\mathrm{g}";
+  }
+  function renderZScoreMath() {
+    if (!window.renderMathInElement) return;
+    window.renderMathInElement($("ztestCard"), {
+      delimiters: [{ left: "$", right: "$", display: false }]
+    });
+  }
+  function updateZScorePanel() {
+    if (state.step !== 1) return;
+    var key = state.D + "|" + state.sigma + "|" + state.c;
+    if (key === zScoreKey && $("zSetup").querySelector(".katex")) return;
+    zScoreKey = key;
+    var mu = state.D + state.c;
+    var pNow = Phi(mu / state.sigma);
+    var zNow = (0 - mu) / state.sigma;
+    var hNow = 1 / (state.sigma * Math.SQRT2);
+    var tNow = hNow * mu;
+    var zFromP = mu === 0 ? 0 : PhiInv(pNow);
+    var dTex = texNum(state.D, 0);
+    var sigTex = texNum(state.sigma, 1);
+    var cTex = (state.c > 0 ? "+" : "") + texNum(state.c, 0);
+    var muTex = (mu > 0 ? "+" : "") + texNum(mu, 0);
+    var hTex = texNum(hNow, 3);
+    var modTex = texNum(state.sigma * Math.SQRT2, 2);
+    var zTex = texNum(zNow, 2);
+    var tTex = texNum(tNow, 2);
+    var zPTex = texNum(zFromP, 2);
+    var pPct = fmt(pNow * 100, 1);
+    var tailPct = fmt((1 - pNow) * 100, 1);
+    $("zSetup").innerHTML = "Using $D = " + dTex + "\\,\\mathrm{g}$, $\\sigma = " + sigTex + "\\,\\mathrm{g}$, $c = " + cTex + "\\,\\mathrm{g}$, mean $D + c = " + muTex + "\\,\\mathrm{g}$:";
+    $("zMean").innerHTML = "<strong>Mean $\\leftrightarrow D + c$ ($" + meanLiveTex() + "$)</strong>: The center of the perceived-difference curve.";
+    $("zSd").innerHTML = "<strong>SD $\\leftrightarrow \\sigma$ ($" + sigTex + "\\,\\mathrm{g}$)</strong>: The unknown internal noise width (Fechner’s table uses the modulus $1/h = \\sigma\\sqrt{2} = " + modTex + "\\,\\mathrm{g}$, or precision $h = " + hTex + "\\,\\mathrm{g}^{-1}$).";
+    $("zScoreLine").innerHTML = "<strong>$z$-score $\\leftrightarrow z = (0 - (D + c))/\\sigma = " + zTex + "$</strong>: Signed distance in SDs from the mean down to the $0\\,\\mathrm{g}$ cutoff (Fechner’s $t = h(D + c) = " + tTex + "$ measures this distance in $\\sigma\\sqrt{2}$ moduli, so $\\Phi^{-1}(p) = t\\sqrt{2} = " + zPTex + "$).";
+    $("zTail").innerHTML = "<strong>Tail area $\\leftrightarrow 1 - p$ ($" + tailPct + "\\%$)</strong>: The wrong-trial tail below the $0\\,\\mathrm{g}$ cutoff; the proportion correct $p = " + pPct + "\\%$ is the area above it.";
+    if (mu === 0) {
+      $("zBackward").innerHTML = "<strong>Fechner (backward)</strong>: When $D + c = 0$, $p = 50\\%$ and $z = t = 0$, so a nonzero difference is needed to solve for $\\sigma$.";
+    } else if (pNow <= 0.001 || pNow >= 0.999) {
+      $("zBackward").innerHTML = "<strong>Fechner (backward)</strong>: This comparison gives $p$ at 0 or 1, so $\\Phi^{-1}(p)$ is not finite and $\\sigma$ cannot be recovered from it. A smaller $|D + c|$ or a larger $\\sigma$ keeps $p$ inside $(0, 1)$.";
+    } else {
+      var sigmaBack = mu / zFromP;
+      var hBack = tNow / mu;
+      $("zBackward").innerHTML = "<strong>Fechner (backward)</strong>: Known proportion correct $p = " + texNum(pNow, 3) + "$ $\\longrightarrow$ look up $z = " + zPTex + "$ (or $t = " + tTex + "$) $\\longrightarrow$ match it against known score $= 0\\,\\mathrm{g}$ and mean $= D + c = " + muTex + "\\,\\mathrm{g}$ $\\longrightarrow$ solve for the unknown $\\sigma = (D + c)/\\Phi^{-1}(p) = " + texNum(sigmaBack, 1) + "\\,\\mathrm{g}$ or $h = t/(D + c) = " + texNum(hBack, 3) + "\\,\\mathrm{g}^{-1}$.";
+    }
+    renderZScoreMath();
   }
 
   function showStep(step) {
