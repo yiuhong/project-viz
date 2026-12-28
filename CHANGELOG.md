@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On a phone or other coarse pointer, tapping a statistics demonstration control such as Reset, a plain action, or a chip no longer leaves the hover fill stuck on. Those hover inversions apply only for a fine pointer that can hover. Desktop mouse hover is unchanged. Keyboard `:focus-visible` and selected-state fills stay as they were. The citation version is unchanged.
+
 - Book view’s contents menu wraps a long chapter title onto further lines, so a title such as Regression in Matrix & Summary Form is no longer clipped at the right edge of the column. The current-row marker still stays selected on hover and focus. The citation version is unchanged.
 
 - Moderation vs Mediation (`statistics/moderation_vs_mediation.html`) keeps the therapy-to-anxiety arrow pointing from X to Y when the simple slope is positive. A rising slope still colours the arrow as anxiety rising, and a near-zero slope is still a flat bar. The citation version is unchanged.
