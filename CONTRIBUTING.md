@@ -82,7 +82,7 @@ Live controls stay beside the figure or immediately above it. Do not put them un
 
 A click-or-tap action, such as Resample or Run 500 samples, is not a status control. It stays white at rest and must not look selected after a tap, or after a nearby chip is pressed. Keep the always-black primary style (`.demo-btn-primary`) for a clearly prominent command such as Reset. In dark mode a primary command stays outlined at rest, so it does not take the selected-chip fill. Do not use `.demo-btn-primary` to mean the current selection. A running command can be pressed and is still a command. Levene’s Test is a live example: Resample and Run 500 samples stay white at rest, and Reset is the primary command. Leave the shared sheet as it is. [Actions](docs/button-conventions.md#actions) is the same rule. Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
-A formula or a table may recede into a tab or a disclosure only when it is reference material. When the live equation, the plug-in arithmetic, or the sum-of-squares partition is the lesson, it stays on screen next to the figure. Variance Explained, Covariance and Correlation, and Moments keep that material in view. When that formula panel also defines the symbols, [Symbols](#symbols) is the inset box for the legend.
+A formula or a table may recede into a tab or a disclosure only when it is reference material. When the live equation, the plug-in arithmetic, or the sum-of-squares partition is the lesson, it stays on screen next to the figure. Variance Explained, Covariance and Correlation, and Moments keep that material in view. [Formulae](#formulae) is how those equations are set. When that formula panel also defines the symbols, [Symbols](#symbols) is the inset box for the legend.
 
 Name the axis, the legend, and the readout by the quantity (sample mean, SSE, frequency), not by a generic y or value. Give the plot the space you free up, with axis lines, ticks, numeric tick labels, and titled axes. For F, t, or χ², write the degrees of freedom in ordinary parentheses after the letter, for example F(2, 27). The axis title for an F plot may still be “F”; the df belong on the equation or the observed-F marker, not necessarily in the axis title. Levene’s Test is a live example: the F plot is titled F and Density, and the degrees of freedom sit on the equation and the observed-F marker. Do not require every demonstration to draw an F plot. [Rules for a new page](docs/plotting-conventions.md#rules-for-a-new-page) is the same rule.
 
@@ -127,6 +127,16 @@ Visible labels should be student-facing and complete: Scenario rather than Prese
 When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one.
 
 Show a panel only on the view that needs it. A live readout follows the current mode — do not show every alternative at once unless that comparison itself is the lesson. Levene’s Test is a live example: Procedure shows the readout for the current center, and Robustness hides it. Do not require every demonstration to adopt that layout.
+
+### Formulae
+
+Put each equation on its own line. Do not separate equations with commas.
+
+In a multi-line chained equation that keeps the same left-hand term, write that term once and align the equals signs vertically, for example with `\begin{aligned} ... &= ... \end{aligned}`. Moderation vs Mediation is a live example: a repeated left-hand term is written once, and the equals signs line up.
+
+Use proper subscripts for regression or model coefficients, for example `b_X` rather than `bX`. Keep the multiplication sign consistent within a demonstration. Do not mix the middle dot and the cross.
+
+Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
 ### Symbols
 
