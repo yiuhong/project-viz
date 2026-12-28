@@ -126,6 +126,11 @@
     .obs-try .chip-row, .obs-try .btn-row { margin-bottom: 10px; }
     .demo-card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
     #ztestCard h3 { margin: 14px 0 8px; }
+    html.viz-teach #pluggedCard > h2 + [data-teach="detail"] + .plugged-stack,
+    html.viz-teach #ztestCard > .z-match,
+    html.viz-teach #transformCard > canvas.plot {
+      margin-top: 10px;
+    }
     .match-list { margin: 0; padding-left: 1.3em; }
     .match-list li + li { margin-top: 6px; }
     .z-match {
@@ -299,7 +304,7 @@
 
         <section class="demo-card" id="pluggedCard">
           <h2 id="pluggedTitle">Current example</h2>
-          <p class="note" id="pExplain" hidden>Because $Y^*$ is normal with mean $D + c$ and SD $\sigma$, the probability that $Y^*$ falls above $0\text{ g}$ is the normal area above $0\text{ g}$. That area equals the standard normal cumulative probability $\Phi\!\left((D + c)/\sigma\right)$, the area within $(D + c)/\sigma$ standard deviations of the mean. Here $\Phi$ is the standard normal cumulative distribution function, giving the area under a standard bell curve up to that value.</p>
+          <p class="note" id="pExplain" data-teach="detail" hidden>Because $Y^*$ is normal with mean $D + c$ and SD $\sigma$, the probability that $Y^*$ falls above $0\text{ g}$ is the normal area above $0\text{ g}$. That area equals the standard normal cumulative probability $\Phi\!\left((D + c)/\sigma\right)$, the area within $(D + c)/\sigma$ standard deviations of the mean. Here $\Phi$ is the standard normal cumulative distribution function, giving the area under a standard bell curve up to that value.</p>
           <div class="plugged-stack" id="pluggedFormula" data-lines="3">
             <p class="plugged-label" id="pluggedLabel" hidden>With current sample:</p>
             <div class="formula-stack" id="pluggedValues">
@@ -330,9 +335,9 @@
 
         <section class="demo-card" id="ztestCard" hidden>
           <h2>It is a z-score in reverse!</h2>
-          <p class="note">A standard $z$-score calculation starts with a known SD to turn the distance between a score and the mean into a distance in SD units—and from there, an area (probability). Fechner runs that in reverse: he starts with the area (probability)—how often the observer passes the $0\text{ g}$ line—to recover that distance in SD units, and then matches it against the known distance between the $0\text{ g}$ cutoff and the mean perceived difference ($D$) to solve for how wide one SD ($\sigma$) must be.</p>
-          <h3>How the variables match up</h3>
-          <p class="note" id="zSetup">Using $D = 12\,\mathrm{g}$, $\sigma = 10.0\,\mathrm{g}$, $c = +4\,\mathrm{g}$, mean $D + c = +16\,\mathrm{g}$:</p>
+          <p class="note" data-teach="detail">A standard $z$-score calculation starts with a known SD to turn the distance between a score and the mean into a distance in SD units—and from there, an area (probability). Fechner runs that in reverse: he starts with the area (probability)—how often the observer passes the $0\text{ g}$ line—to recover that distance in SD units, and then matches it against the known distance between the $0\text{ g}$ cutoff and the mean perceived difference ($D$) to solve for how wide one SD ($\sigma$) must be.</p>
+          <h3 data-teach="detail">How the variables match up</h3>
+          <p class="note" id="zSetup" data-teach="detail">Using $D = 12\,\mathrm{g}$, $\sigma = 10.0\,\mathrm{g}$, $c = +4\,\mathrm{g}$, mean $D + c = +16\,\mathrm{g}$:</p>
           <table class="z-match">
             <thead>
               <tr>
@@ -363,8 +368,8 @@
               </tr>
             </tbody>
           </table>
-          <h3>What flips between the two workflows</h3>
-          <ul class="match-list">
+          <h3 data-teach="detail">What flips between the two workflows</h3>
+          <ul class="match-list" data-teach="detail">
             <li><strong>Standard $z$-score (forward)</strong>: Known score, mean, and SD $\longrightarrow$ compute $z$ $\longrightarrow$ look up the tail area.</li>
             <li id="zBackward"><strong>Fechner (backward)</strong>: Known proportion correct $p$ $\longrightarrow$ look up $z$ (or $t$) $\longrightarrow$ match it against known score $= 0\,\mathrm{g}$ and mean $= D + c$ $\longrightarrow$ solve for the unknown $\sigma = (D + c)/\Phi^{-1}(p)$ or $h = t/(D + c)$.</li>
           </ul>
@@ -372,8 +377,8 @@
 
         <section class="demo-card" id="transformCard" hidden>
           <h2>From S-curve to straight line</h2>
-          <p class="note">Raw $p$ is squeezed between 0 and 1, so it compresses near the floor and ceiling: equal steps in physical weight difference $D$ produce unequal steps in $p$, and precision $h$ and bias $c$ stay tangled nonlinearly inside the S-curve.</p>
-          <p class="note">Transforming $p$ into $t = hD + hc$ unbends that S-curve into a straight line with a constant slope $h$ and an additive shift $hc$. Equal steps in $D$ now give equal steps in $t$, which lets you separate noise $\sigma$ and bias $c$ by simple addition and subtraction.</p>
+          <p class="note" data-teach="detail">Raw $p$ is squeezed between 0 and 1, so it compresses near the floor and ceiling: equal steps in physical weight difference $D$ produce unequal steps in $p$, and precision $h$ and bias $c$ stay tangled nonlinearly inside the S-curve.</p>
+          <p class="note" data-teach="detail">Transforming $p$ into $t = hD + hc$ unbends that S-curve into a straight line with a constant slope $h$ and an additive shift $hc$. Equal steps in $D$ now give equal steps in $t$, which lets you separate noise $\sigma$ and bias $c$ by simple addition and subtraction.</p>
           <canvas class="plot transform" id="transformPlot" width="960" height="520" aria-label="S-curve for p and straight line for t"></canvas>
           <p class="plot-caption">The upper plot is the S-curve $p = \Phi((D + c)/\sigma)$. The lower plot is the straight line $t = h(D + c)$. Both stay live with $D$, $\sigma$, and $c$.</p>
           <ul class="legend" id="transformLegend"></ul>
