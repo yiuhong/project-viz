@@ -223,6 +223,8 @@ export const CHAPTERS = [
         terms: [
             { term: "dummy code", pattern: "dummy codes?", flags: "i", definition: "Dummy codes are 0 or 1 labels for group membership." },
             { term: "analysis of covariance", pattern: "analysis of covariance", flags: "i", definition: "Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes." },
+            { term: "moderator", pattern: "\\bmoderators?\\b", flags: "i", definition: "A moderator changes the direction or the strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds (Baron and Kenny, 1986; Frazier, Tix, and Barron, 2004)." },
+            { term: "simple slope", pattern: "simple slopes?", flags: "i", definition: "In the product model the simple slope of therapy on anxiety is b_X + b_XW · W: the slope at the current social support." },
         ],
         symbols: [
             ["$b_0$", "The intercept of a fitted plane. A second predictor has its own slope, b₂."],
@@ -235,6 +237,9 @@ export const CHAPTERS = [
             ["$$\\hat{Y} = b_0 + b_1 X_1 + b_2 X_2$$", "The fitted plane for two predictors. Ŷ is a fitted value, b₀ the intercept, and b₁ and b₂ the slopes on the predictors. The least-squares plane is the choice of intercept and slopes that makes the vertical gaps as small as they can be."],
             ["$$\\mathrm{SST} = \\mathrm{SSM} + \\mathrm{SSE}$$", "The same split, lifted from a line to a plane. SSM is the part the plane accounts for, the sum of squared distances from the fitted values to the mean of the outcome, and SSE is the sum of squared vertical gaps the plane does not close."],
             ["$$\\hat{Y} = b_0 + b_1 D_1 + b_2 D_2$$", "Dummy codes for three groups. D₁ and D₂ are 0 or 1, b₀ is the reference group’s mean, and each other coefficient is a difference from that mean. The fit is the same as a one-way ANOVA."],
+            ["$$Y = b_0 + b_X X + b_W W + b_{XW} X W$$", "The moderated regression. Y is the outcome, X the predictor, W the moderator, and b_XW how much the slope of X changes with W."],
+            ["$$b_X + b_{XW} W$$", "The simple slope of X at one value of W. b_X is the slope of X when W is 0, and b_XW is the interaction."],
+            ["$$a \\cdot b = c - c^{\\prime}$$", "The indirect effect, equal to the total effect minus the direct effect. a is the path from X to the mediator, b the path from the mediator to Y after X, c the total effect, and c′ the direct effect."],
         ],
     },
     {
@@ -290,7 +295,29 @@ export const CHAPTERS = [
     },
     {
         file: "book/chapter-10.html",
-        title: "Chapter 10 – Cognitive models",
+        title: "Chapter 10 – Psychophysics",
+        terms: [
+            { term: "method of constant stimuli", pattern: "method of constant stimuli", flags: "i", definition: "Fechner’s method of constant stimuli, which he called the method of right and wrong cases, repeats one comparison of a standard weight and a comparison weight, and each trial ends in that binary call (Fechner, 1860; Dzhafarov and Colonius, 2011)." },
+            { term: "precision", pattern: "\\bprecision\\b", flags: "i", definition: "Fechner’s precision h is a Gauss measure of that same noise: a larger h is a quieter sense, and h is tied to σ by a √2 scale that leaves every formula otherwise the same." },
+        ],
+        symbols: [
+            ["$D$", "The physical weight difference between the comparison weight and the standard."],
+            ["$c$", "The order or hand bias, in grams. One comparison order adds c, and the other subtracts it."],
+            ["$\\sigma$", "The spread of the trial-to-trial noise in the perceived difference."],
+            ["$h$", "Fechner’s precision. A larger h is a quieter sense. It is tied to σ by a √2 scale."],
+            ["$p$", "The proportion correct: the chance the perceived difference falls above 0 g."],
+            ["$t$", "Fechner’s transformed score, a straight line in the weight difference."],
+            ["$Y^*$", "The perceived difference on one trial: D + c plus a normal noise."],
+        ],
+        formulas: [
+            ["$$Y^* = D + c + \\Delta,\\quad \\Delta \\sim N(0, \\sigma^2)$$", "The perceived difference on one trial. Y* is that perceived difference, D the physical weight difference, c the order or hand bias, and Δ a normal noise with spread σ."],
+            ["$$p = P(Y^* > 0) = \\Phi\\left(\\frac{D + c}{\\sigma}\\right)$$", "The proportion correct: the chance the perceived difference falls above 0 g. p is that proportion, and Φ is the standard normal cumulative distribution."],
+            ["$$t = h(D + c)$$", "The transformed score, a straight line in the weight difference. t is Fechner’s measure of perceived difference across trials, and h is the precision."],
+        ],
+    },
+    {
+        file: "book/chapter-11.html",
+        title: "Chapter 11 – Cognitive models",
         terms: [
             { term: "probit", pattern: "\\bprobits?\\b", flags: "i", definition: "A probit is the inverse of the standard normal cumulative distribution." },
             { term: "criterion", pattern: "\\bcriteri(?:a|on)\\b", flags: "i", definition: "The criterion is the cutoff on the evidence axis." },

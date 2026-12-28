@@ -83,11 +83,11 @@
 <h1>Chapter 6 – Multiple Regression</h1>
 <h2 class="book-goals">Chapter learning goals</h2>
 <p class="book-goals">By the end of this chapter, you should be able to:</p>
-<ul class="book-goals"><li>Explain how ordinary least squares chooses the plane on two predictors that minimises the squared vertical gaps, and how that fit splits the total sum of squares into the part accounted for and the part left over.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA.</li></ul>
+<ul class="book-goals"><li>Explain how ordinary least squares chooses the plane on two predictors that minimises the squared vertical gaps, and how that fit splits the total sum of squares into the part accounted for and the part left over.</li><li>Show that coding a predictor as 0 or 1 turns the same linear model into an analysis of covariance, a 2×2 ANOVA, or a one-way ANOVA.</li><li>Tell a moderator from a mediator, read a simple slope at one value of the moderator, and say what mean-centering changes and what it leaves locked.</li><li>Read a Johnson-Neyman plot of regions of significance, and name three analysis choices that can hide a real interaction or invent one.</li></ul>
 </header>
 <section class="book-section" id="multiple-regression" data-book-section>
 <h2>Multiple Regression</h2>
-<p>Chapter 5 chose the line for one predictor. This chapter lifts that same least-squares split onto a plane. Two predictors fit a plane, and the total still splits into the part accounted for and the part left over. Coding a predictor as 0 or 1 turns that same linear model into an <em class="key-term">analysis of covariance</em>, a 2×2 ANOVA, or a one-way ANOVA.</p>
+<p>Chapter 5 chose the line for one predictor. This chapter lifts that same least-squares split onto a plane. Two predictors fit a plane, and the total still splits into the part accounted for and the part left over. Coding a predictor as 0 or 1 turns that same linear model into an <em class="key-term">analysis of covariance</em>, a 2×2 ANOVA, or a one-way ANOVA. A product term then lets one slope depend on a second predictor.</p>
 <section class="book-demo" id="demo-multiple-regression-sst-ssm-sse" data-book-section>
 <h3>Multiple Regression</h3>
 <p class="book-subhead">From a line to a plane</p>
@@ -162,17 +162,198 @@
 <p class="book-check-title">Check 2</p>
 <ol class="book-check"><li>Coding one predictor as 0 or 1 keeps the same equation. What does the product term then mean?</li><li>Dummy codes for three groups use two 0/1 predictors and no product. What is the intercept?</li></ol>
 <p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-6-2">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-6-2">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The product term already lets one slope depend on a second predictor. The next section asks when that third variable changes a slope, and when it instead carries an effect from the predictor to the outcome.</p>
+</div>
+</section>
+</section>
+<section class="book-section" id="moderation" data-book-section>
+<h2>Moderation</h2>
+<p>This section is for a third variable that changes a slope, and for the mistakes that hide or invent that change. By the end you can tell a <em class="key-term">moderator</em> from a mediator, read a <em class="key-term">simple slope</em> at one value of the moderator, see what mean-centering moves, mark the moderator values at which the slope is significant, and name a median split, a noisy product, and a curve that can look like moderation.</p>
+<section class="book-demo" id="demo-moderation-vs-mediation" data-book-section>
+<h3>Moderation vs Mediation</h3>
+<p class="book-subhead">When a slope changes, or how an effect travels</p>
+<p class="book-label">Why</p>
+<p>The product term in the previous section already lets one slope depend on another predictor. That is one question a third variable can answer. A different question is whether the predictor reaches the outcome through that third variable. Using the two words as if they named the same role hides which question the analysis is answering (Baron and Kenny, 1986).</p>
+<p class="book-label">How</p>
+<p>A moderator changes the direction or the strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds (Baron and Kenny, 1986; Frazier, Tix, and Barron, 2004). In the product model the simple slope of therapy on anxiety is b_X + b_XW · W: the slope at the current social support. A mediator sits in the chain and answers how or why the predictor reaches the outcome. In the single-mediator model the indirect effect is the product a · b, and in ordinary least squares that product equals the total effect c minus the direct effect c′ (MacKinnon, Fairchild, and Fritz, 2007).</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$Y = b_0 + b_X X + b_W W + b_{XW} X W$$</span><span class="connection-gloss-line">the moderated regression.</span><span class="connection-symbols-line">Y is the outcome, X the predictor, W the moderator, and b_XW how much the slope of X changes with W.</span></li>
+<li><span class="connection-formula-line">$$b_X + b_{XW} W$$</span><span class="connection-gloss-line">the simple slope of X at one value of W.</span><span class="connection-symbols-line">b_X is the slope of X when W is 0, and b_XW is the interaction.</span></li>
+<li><span class="connection-formula-line">$$a \cdot b = c - c^{\prime}$$</span><span class="connection-gloss-line">the indirect effect, equal to the total effect minus the direct effect.</span><span class="connection-symbols-line">a is the path from X to the mediator, b the path from the mediator to Y after X, c the total effect, and c′ the direct effect.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) social support turns a valve on the therapy-to-anxiety arrow, and a dashed arrow is the main effect of support. The simple slope under the valve is the therapy slope at the current support. In (b) therapy reaches anxiety through coping skills, with path a, path b, and a dashed direct path. The indirect product a · b is the part that travels through coping. The two diagrams are two questions about one therapy example. Open the live demonstration from the figure and try a lower social support, or the mediation question, and watch the simple slope change or the indirect path carry the effect.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/moderation_vs_mediation.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Social support turns the valve">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/moderation-diagram.png" width="1039" height="601" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="Coping skills carry the effect">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/mediation-diagram.png" width="1039" height="691" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 6.2.1. Moderation vs Mediation. (a) Social support turns the valve. (b) Coping skills carry the effect.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 3</p>
+<ol class="book-check"><li>A moderator answers which kind of question about a predictor and an outcome?</li><li>In the single-mediator model, what is the indirect effect, and how is it related to the total and the direct effect?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-6-3">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-6-3">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The simple slope was read at the current support. The next page keeps that product model and asks what happens when the zero of the moderator is moved.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-moderation-mean-centering" data-book-section>
+<h3>Moderation and Mean-Centering</h3>
+<p class="book-subhead">The slope of hours at the current zero of motivation</p>
+<p class="book-label">Why</p>
+<p>A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron and Kenny, 1986). Once that product is in the equation, the coefficient on hours is easy to read as an overall effect of study. It is not. It is the slope of hours at whatever value of motivation is currently called zero. Moving that zero changes the reading of that coefficient even when the fitted surface has not moved.</p>
+<p class="book-label">How</p>
+<p>In the product model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect. Shifting that zero by a constant changes the intercept, the coefficient on X, and the tests of those lower-order coefficients, because they now refer to a different value of W. The product coefficient, its standard error, its p-value, and R² stay the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, and Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia and Kroc, 2019).</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$Y = b_0 + b_1 X + b_2 W^* + b_3 X W^*$$</span><span class="connection-gloss-line">the product model after the zero of W has been shifted.</span><span class="connection-symbols-line">W* is W minus the centering offset. b₁ is the slope of hours at the current zero of motivation.</span></li>
+<li><span class="connection-formula-line">$$b_3,\ \mathrm{SE}(b_3),\ p,\ R^2 \text{ stay locked}$$</span><span class="connection-gloss-line">the interaction and the fit do not move when the zero of W moves.</span><span class="connection-symbols-line">b₃ is the product coefficient. The intercept and b₁ do move.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) exam score is plotted against hours of study, with points coloured by prior motivation and simple-slope lines at low, mean, and high motivation. The dotted line is the slope of hours where motivation is currently zero, here the raw score 0. In (b) the same points and the same three simple slopes stay put, and the dotted line now sits at the mean of motivation. The fan of slopes is the interaction. The dotted line is only the slope at the current zero. Open the live demonstration from the figure and try mean-centering, or a high motivation zero, and watch which line is highlighted while the fan of slopes stays put.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/moderation_mean_centering.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="Raw motivation, zero at 0">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/centering-raw.png" width="1429" height="1050" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="Mean-centered motivation">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/centering-mean.png" width="1429" height="1050" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 6.2.2. Moderation and Mean-Centering. (a) Raw motivation, zero at 0. (b) Mean-centered motivation.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 4</p>
+<ol class="book-check"><li>In a product model, what does the coefficient on hours mean?</li><li>When the zero of motivation is moved, which numbers stay locked?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-6-4">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-6-4">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The simple slope was one line at one value of the moderator. The next page draws that slope at every value of a continuous moderator, and marks where the slope is significant.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-moderation-johnson-neyman" data-book-section>
+<h3>Moderation: Simple Slopes and Johnson-Neyman</h3>
+<p class="book-subhead">Where the slope of hours is significant</p>
+<p class="book-label">Why</p>
+<p>A product coefficient says that the slope of hours changes with prior knowledge. It does not say at which knowledge the slope of hours is distinguishable from zero. Testing that slope at the mean and at one standard deviation either side is convenient, and those three points are still a choice. A continuous moderator has a whole range, and the question is which part of that range the slope is significant on.</p>
+<p class="book-label">How</p>
+<p>In the product model, the simple slope of X at a chosen W is b₁ + b₃ W. Its standard error uses the variances of b₁ and b₃ and their covariance from the least-squares covariance matrix (Bauer and Curran, 2005; Preacher, Curran, and Bauer, 2006). Pick-a-point tests that slope at a few values of W, often the mean and ±1 SD. Those values are convenient and arbitrary. The Johnson-Neyman technique instead solves for the W values at which the 95% interval for the slope crosses zero, so the regions of significance are read from the moderator rather than from three chosen points.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">$$b_1 + b_3 W$$</span><span class="connection-gloss-line">the simple slope of X at one value of W.</span><span class="connection-symbols-line">b₁ is the slope of X when W is 0, and b₃ is the interaction.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{SE}(b_1 + b_3 W)$$</span><span class="connection-gloss-line">the standard error of that simple slope.</span><span class="connection-symbols-line">The standard error uses Var(b₁), Var(b₃), and Cov(b₁, b₃).</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) exam score is plotted against hours of study at the current prior knowledge, with a simple-slope line through the points near that knowledge. The line is the slope of hours at that one W. In (b) the simple slope of hours is plotted against prior knowledge, with a 95% band. The band crosses zero at the Johnson-Neyman cutoff, and the shaded side is the region where the slope is significant. A pick-a-point test would look at three chosen knowledge values. The plot keeps every knowledge value. Open the live demonstration from the figure and try another slice of knowledge, or the pick-a-point overlay, and watch the simple slope and the significance region.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/moderation_johnson_neyman.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="The simple slope at the current knowledge">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/jn-slice.png" width="1145" height="727" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="The Johnson-Neyman plot">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/jn-plot.png" width="2508" height="860" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 6.2.3. Moderation: Simple Slopes and Johnson-Neyman. (a) The simple slope at the current knowledge. (b) The Johnson-Neyman plot.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 5</p>
+<ol class="book-check"><li>What is the simple slope of X at a chosen W?</li><li>What does the Johnson-Neyman technique solve for, that pick-a-point does not?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-6-5">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-6-5">Suggested answers are at the end of the book.</a></span></p>
+<div class="book-bridge">
+<p class="book-label">What’s next?</p>
+<p>The regions of significance assumed a continuous moderator, a product measured with some reliability, and a linear interaction. The last page shows three analysis choices that can hide a real interaction or invent one.</p>
+</div>
+</section>
+<section class="book-demo" id="demo-moderation-pitfalls-lab" data-book-section>
+<h3>Moderation Pitfalls Lab</h3>
+<p class="book-subhead">A split, a noisy product, and a curve</p>
+<p class="book-label">Why</p>
+<p>A moderation test asks whether the slope of X changes with W. Three common analysis choices can hide a real interaction or invent one. A median split throws away distances on W. A product of two noisy scores is noisier than either score. A curve in X can look like an interaction when X and W move together. Each of those choices can change the conclusion without changing the question.</p>
+<p class="book-label">How</p>
+<p>MacCallum, Zhang, Preacher, and Rucker (2002) show that a median split discards individual differences and usually costs effect size and power. McClelland and Judd (1993) show that interaction tests depend on the residual variance of the product, and that field designs often have far less of that variance than a crossover experiment. Busemeyer and Jones (1983) show that when the latent predictors are uncorrelated, the reliability of the product is the product of the two reliabilities, so measurement error hits the interaction harder than either main effect. Lubinski and Humphreys (1990) show that a product term can look significant when a quadratic trend is the better description, especially when the predictors are correlated.</p>
+<p class="book-label">Key points</p>
+<ul class="connection-formulae">
+<li><span class="connection-formula-line">median split: $W$ becomes Low or High</span><span class="connection-gloss-line">the continuous moderator is collapsed into two groups.</span><span class="connection-symbols-line">Distances among people on W are thrown away.</span></li>
+<li><span class="connection-formula-line">$$\mathrm{reliability}(X W) = \mathrm{reliability}(X) \times \mathrm{reliability}(W)$$</span><span class="connection-gloss-line">when the latent predictors are uncorrelated, the product is less reliable than either score.</span><span class="connection-symbols-line">Two scales at 0.70 multiply to 0.49.</span></li>
+<li><span class="connection-formula-line">$$Y = b_0 + b_1 X + b_2 X^2 + e$$</span><span class="connection-gloss-line">a curve in X, with no true interaction.</span><span class="connection-symbols-line">If W moves with X, a linear product can stand in for the missing X² until the quadratic terms enter the model.</span></li>
+</ul>
+<p class="book-label">Look</p>
+<p>In (a) the outcome is plotted against the moderator after a median split, so the points collapse into a Low W column and a High W column. The distances among people on W are gone. In (b) the outcome is plotted against the predictor, and the generating curve is quadratic. Point colour shows the moderator. A linear interaction can pick up that curve when the predictor and the moderator move together. Open the live demonstration from the figure and try restoring continuous W, or adding the quadratic terms, and watch the interaction test change.</p>
+<div class="book-figure">
+<button type="button" class="book-still book-still-panels" data-demo="../statistics/moderation_pitfalls_lab.html">
+<span class="book-still-open" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+<span class="book-panel" data-panel="a" data-panel-label="A median split of the moderator">
+<span class="book-panel-tag">(a)</span>
+<span class="book-still-media">
+<img src="stills/pitfalls-split.png" width="2508" height="720" alt="">
+</span>
+</span>
+<span class="book-panel" data-panel="b" data-panel-label="A curve that can look like moderation">
+<span class="book-panel-tag">(b)</span>
+<span class="book-still-media">
+<img src="stills/pitfalls-curve.png" width="1392" height="720" alt="">
+</span>
+</span>
+<span class="book-still-title"><span class="book-still-name">Figure 6.2.4. Moderation Pitfalls Lab. (a) A median split of the moderator. (b) A curve that can look like moderation.</span><span class="book-still-arrow" aria-hidden="true"></span></span>
+</button>
+</div>
+<p class="book-label">Check your understanding</p>
+<p class="book-check-title">Check 6</p>
+<ol class="book-check"><li>What does a median split throw away, and what does that usually cost?</li><li>When the latent predictors are uncorrelated, how is the reliability of the product related to the two reliabilities?</li></ol>
+<p class="book-check-pointer"><span class="book-only"><a href="suggested-answers.html#check-6-6">Suggested answers are at the end of the book.</a></span><span class="pdf-only" hidden><a href="#check-6-6">Suggested answers are at the end of the book.</a></span></p>
 </section>
 </section>
 <section class="book-section" id="chapter-wrap" data-book-section>
 <h2>Chapter wrap</h2>
-<p>You can now say how ordinary least squares chooses the plane that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. Coding a predictor as 0 or 1 turns the linear fit into a comparison of group means.</p>
+<p>You can now say how ordinary least squares chooses the plane that makes the squared vertical gaps as small as they can be, and splits the total into the part accounted for and the part left over. Coding a predictor as 0 or 1 turns the linear fit into a comparison of group means. A moderator changes a slope, and a mediator carries an effect. The coefficient on a predictor is the slope at the current zero of the moderator, and mean-centering moves that reading without moving the interaction. A Johnson-Neyman plot marks the moderator values at which the simple slope is significant. A median split, a noisy product, and a curve that travels with the moderator can hide a real interaction or invent one.</p>
 <p>When you are ready, move toward Chapter 7: the same line written as one matrix equation, read from a covariance matrix, and drawn from the summaries alone. The live demonstrations remain there when you want to move a control yourself.</p>
 </section>
 <section class="book-references">
 <h2 id="references" data-book-section>References</h2>
 <ul class="book-ref-list">
+<li>Baron, R. M., &amp; Kenny, D. A. (1986). The moderator–mediator variable distinction in social psychological research: Conceptual, strategic, and statistical considerations. <em>Journal of Personality and Social Psychology, 51</em>(6), 1173–1182. https://doi.org/<wbr>10.1037/<wbr>0022-3514.51.6.1173</li>
+<li>Bauer, D. J., &amp; Curran, P. J. (2005). Probing interactions in fixed and multilevel regression: Inferential and graphical techniques. <em>Multivariate Behavioral Research, 40</em>(3), 373–400. https://doi.org/<wbr>10.1207/<wbr>s15327906mbr4003_5</li>
+<li>Busemeyer, J. R., &amp; Jones, L. E. (1983). Analysis of multiplicative combination rules when the causal variables are measured with error. <em>Psychological Bulletin, 93</em>(3), 549–562. https://doi.org/<wbr>10.1037/<wbr>0033-2909.93.3.549</li>
 <li>Faraway, J. J. (2002). <em>Practical regression and ANOVA using R</em>. https://julianfaraway.github.io/<wbr>faraway/<wbr>PRA/<wbr>pra.pdf</li>
+<li>Frazier, P. A., Tix, A. P., &amp; Barron, K. E. (2004). Testing moderator and mediator effects in counseling psychology research. <em>Journal of Counseling Psychology, 51</em>(1), 115–134. https://doi.org/<wbr>10.1037/<wbr>0022-0167.51.1.115</li>
+<li>Iacobucci, D., Schneider, M. J., Popovich, D. L., &amp; Bakamitsos, G. A. (2016). Mean centering helps alleviate “micro” but not “macro” multicollinearity. <em>Behavior Research Methods, 48</em>(4), 1308–1317. https://doi.org/<wbr>10.3758/<wbr>s13428-015-0624-x</li>
+<li>Lubinski, D., &amp; Humphreys, L. G. (1990). Assessing spurious “moderator effects”: Illustrated substantively with the hypothesized (“synergistic”) relation between spatial and mathematical ability. <em>Psychological Bulletin, 107</em>(3), 385–393. https://doi.org/<wbr>10.1037/<wbr>0033-2909.107.3.385</li>
+<li>MacCallum, R. C., Zhang, S., Preacher, K. J., &amp; Rucker, D. D. (2002). On the practice of dichotomization of quantitative variables. <em>Psychological Methods, 7</em>(1), 19–40. https://doi.org/<wbr>10.1037/<wbr>1082-989X.7.1.19</li>
+<li>MacKinnon, D. P., Fairchild, A. J., &amp; Fritz, M. S. (2007). Mediation analysis. <em>Annual Review of Psychology, 58</em>, 593–614. https://doi.org/<wbr>10.1146/<wbr>annurev.psych.58.110405.085542</li>
+<li>McClelland, G. H., &amp; Judd, C. M. (1993). Statistical difficulties of detecting interactions and moderator effects. <em>Psychological Bulletin, 114</em>(2), 376–390. https://doi.org/<wbr>10.1037/<wbr>0033-2909.114.2.376</li>
+<li>Olvera Astivia, O. L., &amp; Kroc, E. (2019). Centering in multiple regression does not always reduce multicollinearity: How to tell when your estimates will not benefit from centering. <em>Educational and Psychological Measurement, 79</em>(5), 813–826. https://doi.org/<wbr>10.1177/<wbr>0013164418817801</li>
+<li>Preacher, K. J., Curran, P. J., &amp; Bauer, D. J. (2006). Computational tools for probing interactions in multiple linear regression, multilevel modeling, and latent curve analysis. <em>Journal of Educational and Behavioral Statistics, 31</em>(4), 437–448. https://doi.org/<wbr>10.3102/<wbr>10769986031004437</li>
 </ul>
 </section>
     </article>
