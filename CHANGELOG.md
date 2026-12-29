@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- On a phone (`max-width: 640px`), opening a live demonstration in Book view hides the site top bar, the Table of contents strip, the pinned footer, and the pane title. Back, Teach | Learn, and Fullscreen stay on one slim bar, and the demonstration fills the rest of the window. Back restores the chapter, the site chrome, and the scroll position. Tablet and desktop keep the stacked chrome. The citation version is unchanged.
+- On a phone (`max-width: 640px`), opening a live demonstration in Book view hides the site top bar, the Table of contents strip, the pinned footer, and the pane title. Back, Teach | Learn, and Fullscreen stay on one slim bar, and the demonstration fills the rest of the window. Those three controls share one outer height, including on a tablet and a wide screen. Back restores the chapter, the site chrome, and the scroll position. Tablet and desktop keep the stacked chrome. The citation version is unchanged.
 
 - On a phone (`max-width: 640px`), opening Catalog while a demonstration is open, or opening Book view’s table of contents, covers the window under the top bar at full width. The same control, a pick, or Escape closes it. From 641px the open list stays a side panel about 16–22rem wide, so the demonstration or chapter stays beside it. The citation version is unchanged.
 

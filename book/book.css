@@ -979,9 +979,29 @@ body.book-page .book-doc-pane .viz-pane-stage iframe {
     background-image: none !important;
 }
 
+/* Back, Teach | Learn, and Fullscreen share one outer height in the
+   demonstration bar. The switch used to grow past those buttons
+   because its inner targets kept their own min-height plus the pill
+   padding and border. */
 body.book-page .book-doc-pane .viz-mode-switch {
     align-self: center;
+    box-sizing: border-box;
+    height: 44px;
+    min-height: 44px;
     margin: 0;
+    padding: 2px;
+    align-items: stretch;
+}
+
+body.book-page .book-doc-pane .viz-mode-switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 0;
+    height: auto;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 body.book-page .book-doc-pane .book-back,
@@ -990,6 +1010,8 @@ body.book-page .book-doc-pane .book-exit {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    box-sizing: border-box;
+    height: 44px !important;
     min-height: 44px;
 }
 
@@ -1303,21 +1325,23 @@ body.book-page #footer {
     body.book-page.is-book-demo .book-doc-pane .book-back,
     body.book-page.is-book-demo .book-doc-pane .book-fullscreen,
     body.book-page.is-book-demo .book-doc-pane .book-exit {
-        min-height: 2.25rem;
+        height: 36px !important;
+        min-height: 36px;
         padding-left: 0.45rem !important;
         padding-right: 0.45rem !important;
     }
 
     body.book-page.is-book-demo .book-doc-pane .viz-mode-switch {
-        min-height: 0;
-        padding: 0.1rem;
+        height: 36px;
+        min-height: 36px;
+        padding: 2px;
     }
 
     body.book-page.is-book-demo .book-doc-pane .viz-mode-switch button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 2.25rem;
+        min-height: 0;
         padding-left: 0.45rem;
         padding-right: 0.45rem;
     }
