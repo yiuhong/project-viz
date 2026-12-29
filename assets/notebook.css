@@ -221,7 +221,7 @@ html.viz-notebook body.viz-app .viz-rail::before {
 /* The open Catalog rail is a column: the back button, then the list.
  * The margin line is painted on the rail, not as a flex item. */
 
-@media screen and (min-width: 737px) {
+@media screen and (min-width: 641px) {
     html.viz-notebook body.viz-app[data-viz-page="catalog"].is-demo-open .viz-rail::before {
         position: absolute;
         top: 0;

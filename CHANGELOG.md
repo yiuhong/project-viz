@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On a phone (`max-width: 640px`), opening Catalog while a demonstration is open, or opening Book view’s table of contents, covers the window under the top bar at full width. The same control, a pick, or Escape closes it. From 641px the open list stays a side panel about 16–22rem wide, so the demonstration or chapter stays beside it. The citation version is unchanged.
+
 - On a phone-width screen, the shared top bar keeps Home, Catalog, Book view, About, and the Auto / Light / Dark switch on one line. The theme switch uses compact A / sun / moon labels, About Yiu Hong shortens to About, and a demonstration opened on its own keeps Back, Teach / Learn, Embed, and the theme switch on one line. Tablet and desktop keep the full labels. The selected theme chip stays filled on hover and focus. The citation version is unchanged.
 
 - On a phone or other coarse pointer, tapping a statistics demonstration control such as Reset, a plain action, or a chip no longer leaves the hover fill stuck on. Those hover inversions apply only for a fine pointer that can hover. Desktop mouse hover is unchanged. Keyboard `:focus-visible` and selected-state fills stay as they were. The citation version is unchanged.
