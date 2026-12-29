@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Book view and the draft PDF move Kapteyn’s Skew Machine from 1.2 Shape and pictures to 2.2 Counts, arrivals, and the board, as 2.2.4, after the Galton Board. The remaining 1.2 demonstrations, figures, and Checks are renumbered, and the 2.2 Self-test is now 2.2.5. Kapteyn (1916) moves with the section. The catalog order, the live demonstration pages, and the citation version are unchanged.
+
 - Book view and the draft PDF move Chi-Square Distribution from 2.3 Sampling distributions and intervals to 2.4 From chi-square to goodness-of-fit, as 2.4.1. Target Analogy of Confidence Intervals is now 2.3.4. The Chi-Square Distribution, Recalled stub is removed. Section 2.3 no longer teaches chi-square, and 2.4 opens on the distribution itself. The catalog order, the live demonstration pages, and the citation version are unchanged.
 
 - Book view and the draft PDF fold the six catalog demonstrations that were not yet in the book. Chapter 2 adds A soup analogy of statistical inference after Horowitz (1974) CLT Simulation. Chapter 6 adds section 6.2, Moderation: Moderation vs Mediation, Moderation and Mean-Centering, Moderation: Simple Slopes and Johnson-Neyman, and Moderation Pitfalls Lab. Chapter 10 is Psychophysics, with From binary decisions to proportion correct to precision, and it opens Part 2. Cognitive models moves to Chapter 11. All 66 catalog demonstrations are in Book view and in the draft PDF. The citation version is unchanged.
