@@ -1013,7 +1013,9 @@
     }
 
     /* One pane for the chapter column. A still opens it across
-       article.book-doc. The top bar and the contents stay. The chapter
+       article.book-doc. On a tablet and on a wide screen the top bar
+       and the contents stay. A phone hides that chrome so the
+       demonstration fills the window under one slim bar. The chapter
        text is hidden until Back. The address is not given a demo query.
        Fullscreen is the browser API on this pane. A refusal hides the
        top bar and the contents instead. Leaving that cover returns to

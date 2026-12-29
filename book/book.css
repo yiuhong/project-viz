@@ -2,8 +2,8 @@
  * Book view. One scrolling document on a phone and on a wide screen.
  * The side menu is the table of contents on the introduction and on
  * each chapter, and it stays on screen while the page scrolls. A live
- * demonstration fills the chapter column. It fills the screen only
- * when Fullscreen is on.
+ * demonstration fills the chapter column. On a phone it fills the
+ * window under one slim bar. Fullscreen still covers the window.
  *
  * iPhone Safari enlarges text on its own when a phone is turned
  * sideways. The chapter column is then as wide as that short screen,
@@ -993,8 +993,10 @@ body.book-page .book-doc-pane .book-exit {
     min-height: 44px;
 }
 
-/* The title is the only item that can shrink. On a narrow column it
-   takes its own line so Back, Teach, Learn, and Fullscreen stay put. */
+/* The title is the only item that can shrink. On a tablet column it
+   takes its own line so Back, Teach, Learn, and Fullscreen stay put.
+   A phone hides that title while the demonstration is open, so this
+   wrap is the tablet fallback. */
 @media (max-width: 640px) {
     body.book-page .book-doc-pane .viz-pane-chrome {
         flex-wrap: wrap;
@@ -1007,8 +1009,10 @@ body.book-page .book-doc-pane .book-exit {
     }
 }
 
-/* The demonstration fills the chapter column. The top bar, the
-   contents, and the footer stay. The chapter text does not. */
+/* The demonstration fills the chapter column. On a tablet and on a
+   wide screen the top bar, the contents, and the footer stay. The
+   chapter text does not. A phone hides that chrome; see the 640px
+   block below. */
 body.book-page.is-book-demo .book-doc {
     display: flex;
     flex-direction: column;
@@ -1103,9 +1107,11 @@ body.book-page.is-immersive .book-doc-pane {
 }
 
 /* The compact bar itself is shared with Home, Cite, and Licenses
-   (shell.css). It stays while a demonstration is in the column.
-   The in-page cover, used when Fullscreen is refused, is a fixed
-   layer, so this bar is hidden with the top bar for that cover. */
+   (shell.css). It stays while a demonstration is in the column on a
+   tablet and on a wide screen. A phone hides it with the top bar
+   while that demonstration is open. The in-page cover, used when
+   Fullscreen is refused, is a fixed layer, so this bar is hidden
+   with the top bar for that cover. */
 body.book-page #footer {
     position: relative;
     z-index: 0;
@@ -1247,5 +1253,83 @@ body.book-page #footer {
 
     body.book-page.is-book-demo .book-menu:not(.is-collapsed) {
         max-height: none;
+    }
+}
+
+/* Phone: an open demonstration takes the window. The site top bar,
+   the Table of contents strip, and the footer hide, and the pane
+   title hides because the demonstration already shows that name.
+   Back, Teach | Learn, and Fullscreen stay on one slim bar. Back
+   restores the chapter, including the scroll position. Tablet and
+   desktop keep the stacked chrome. */
+@media (max-width: 640px) {
+    body.book-page.is-book-demo .viz-topbar,
+    body.book-page.is-book-demo .book-menu,
+    body.book-page.is-book-demo #footer {
+        display: none;
+    }
+
+    body.book-page.is-book-demo:not(.is-immersive) {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    body.book-page.is-book-demo .book-shell,
+    body.book-page.is-book-demo .book-doc,
+    body.book-page.is-book-demo .book-doc-pane {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    body.book-page.is-book-demo .book-doc-pane .book-pane-title {
+        display: none;
+    }
+
+    body.book-page.is-book-demo .book-doc-pane .viz-pane-chrome {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.35rem;
+        box-sizing: border-box;
+        min-height: 44px;
+        height: 44px;
+        padding: 0 0.4rem;
+        row-gap: 0;
+    }
+
+    body.book-page.is-book-demo .book-doc-pane .book-back,
+    body.book-page.is-book-demo .book-doc-pane .book-fullscreen,
+    body.book-page.is-book-demo .book-doc-pane .book-exit {
+        min-height: 2.25rem;
+        padding-left: 0.45rem !important;
+        padding-right: 0.45rem !important;
+    }
+
+    body.book-page.is-book-demo .book-doc-pane .viz-mode-switch {
+        min-height: 0;
+        padding: 0.1rem;
+    }
+
+    body.book-page.is-book-demo .book-doc-pane .viz-mode-switch button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.25rem;
+        padding-left: 0.45rem;
+        padding-right: 0.45rem;
+    }
+
+    body.book-page.is-book-demo .book-doc-pane .viz-pane-stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    body.book-page.is-book-demo .book-doc-pane .viz-pane-stage iframe {
+        width: 100%;
+        height: 100%;
     }
 }
