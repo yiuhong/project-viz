@@ -53,7 +53,6 @@
                     title: "Shape and pictures",
                     items: [
                         ["demo", "demo-skewed-distribution", "Skewed Distribution"],
-                        ["demo", "demo-kapteyn-skew-machine", "Kapteyn’s Skew Machine"],
                         ["demo", "demo-boxplot-histogram", "Boxplot and Histogram"],
                         ["demo", "demo-boxplot-outliers", "Boxplot and Outliers"],
                         ["demo", "demo-kde-plots", "Kernel Density Estimate (KDE)"],
@@ -96,6 +95,7 @@
                         ["demo", "demo-binomial-bernoulli", "Binomial Distribution & Bernoulli Process"],
                         ["demo", "demo-poisson-point-process", "Poisson Distribution & Poisson Point Process"],
                         ["demo", "demo-galton-board", "Galton Board"],
+                        ["demo", "demo-kapteyn-skew-machine", "Kapteyn’s Skew Machine"],
                         ["selftest", "self-test-counts-arrivals-and-the-board", "Self-test: Counts, arrivals, and the board"]
                     ]
                 },

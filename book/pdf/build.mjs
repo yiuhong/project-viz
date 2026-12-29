@@ -228,7 +228,7 @@ function answersBlocks() {
     if (blocks.some((block) => block.html.includes("key-term"))) {
         throw new Error("Suggested answers italicises a glossary term");
     }
-    const counts = [10, 16, 13, 3, 2, 6, 3, 1, 8, 2, 4];
+    const counts = [9, 17, 13, 3, 2, 6, 3, 1, 8, 2, 4];
     counts.forEach((count, chapterIndex) => {
         const chapter = chapterIndex + 1;
         const file = readFileSync(path.join(ROOT, `book/chapter-${chapter}.html`), "utf8");
@@ -252,7 +252,7 @@ function answersBlocks() {
 }
 
 function expectedCheckAnchors() {
-    const counts = [10, 16, 13, 3, 2, 6, 3, 1, 8, 2, 4];
+    const counts = [9, 17, 13, 3, 2, 6, 3, 1, 8, 2, 4];
     const ids = [];
     counts.forEach((count, chapterIndex) => {
         const chapter = chapterIndex + 1;
