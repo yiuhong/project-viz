@@ -98,10 +98,18 @@
                     if (topbarHeight > 0) document.documentElement.style.setProperty("--catalog-menu-top", topbarHeight + "px");
                 }
                 var narrow = window.matchMedia("(max-width: 959px)").matches;
+                var phone = window.matchMedia("(max-width: 640px)").matches;
                 var deep = document.documentElement.classList.contains("viz-deep-demo");
                 var rail = document.getElementById("viz-rail");
                 var button = document.getElementById("catalog-menu-toggle");
-                if (!narrow || deep || !rail || !button) return;
+                if (!rail || !button) return;
+                if (deep && phone) {
+                    rail.classList.add("is-collapsed");
+                    button.setAttribute("aria-expanded", "false");
+                    button.setAttribute("aria-label", "Show catalog");
+                    return;
+                }
+                if (!narrow || deep) return;
                 document.body.classList.add("is-catalog-document");
                 rail.classList.add("is-collapsed");
                 button.setAttribute("aria-expanded", "false");

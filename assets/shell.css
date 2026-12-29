@@ -204,7 +204,7 @@ button.catalog-rail-back {
  * band and the demo list scrolls beneath it. A sticky control inside
  * the same scrollport would cover later rows. */
 
-@media screen and (min-width: 737px) {
+@media screen and (min-width: 641px) {
     body.viz-app[data-viz-page="catalog"].is-demo-open .viz-rail {
         display: flex;
         flex-direction: column;
@@ -1130,6 +1130,14 @@ body.viz-app #footer ul.menu > li {
         grid-template-columns: minmax(11.25rem, 24%) minmax(0, 1fr);
     }
 
+    body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-workspace {
+        grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    }
+
+    body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-workspace:has(.viz-rail.is-collapsed) {
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+
     body.viz-app button.catalog-rail-back {
         padding-left: 0.45rem !important;
         padding-right: 0.45rem !important;
@@ -1265,6 +1273,53 @@ body.viz-app #footer ul.menu > li {
     }
 }
 
+/* Catalog demonstration on a phone: keep the Catalog bar, and let an
+   open list cover the window. Guided Tracks still hides its rail. */
+@media screen and (max-width: 640px) {
+    body.viz-app[data-viz-page="catalog"].is-demo-open .viz-workspace {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    body.viz-app[data-viz-page="catalog"].is-demo-open .viz-rail {
+        display: flex;
+        flex: 0 0 auto;
+        height: auto;
+        border-right: 0;
+    }
+
+    body.viz-app[data-viz-page="catalog"].is-demo-open .viz-pane {
+        display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+    }
+}
+
+/* Tablet from 641px: a Catalog demonstration keeps a side rail, even
+   inside the older 736px phone shell. */
+@media screen and (min-width: 641px) and (max-width: 736px) {
+    body.viz-app[data-viz-page="catalog"].is-demo-open .viz-workspace {
+        display: grid;
+        grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    }
+
+    body.viz-app[data-viz-page="catalog"].is-demo-open .viz-workspace:has(.viz-rail.is-collapsed) {
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+
+    body.viz-app[data-viz-page="catalog"].is-demo-open .viz-rail,
+    body.viz-app[data-viz-page="catalog"].is-demo-open .viz-pane {
+        display: flex;
+        height: 100%;
+    }
+
+    body.viz-app[data-viz-page="catalog"].is-demo-open #footer {
+        display: block;
+    }
+}
+
 /* Phone portrait: keep Home, Catalog, Book view, About, and the
    theme switch on one line. Tablet keeps the 736px phone-shell
    spacing and the full About Yiu Hong label. */
@@ -1356,8 +1411,18 @@ body.viz-app #footer ul.menu > li {
 }
 
 /* The Book view contents column uses this same measure from 960px
-   (book/book.css). Catalog keeps the narrower percentage rail below
-   that, where the grid still needs the room. */
+   (book/book.css). From 641px a Catalog demonstration uses that
+   same 16–22rem rail, so titles are not crushed on a tablet. */
+@media screen and (min-width: 641px) {
+    body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-workspace {
+        grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    }
+
+    body.viz-app[data-viz-page="catalog"]:not(.is-catalog-document) .viz-workspace:has(.viz-rail.is-collapsed) {
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+}
+
 @media screen and (min-width: 960px) {
     body.viz-app[data-viz-page="catalog"] .viz-workspace {
         grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);

@@ -1167,3 +1167,85 @@ body.book-page #footer {
     padding-left: 1.75em;
     text-indent: -1.75em;
 }
+
+/* Phone: an open table of contents covers the chapter or the open
+   demonstration at full width, under the top bar. The same control
+   closes it. The 42dvh split is gone, so the demonstration is not
+   left in a crushed strip under the list. */
+@media (max-width: 640px) {
+    body.book-page.is-book-contents-open {
+        overflow: hidden;
+    }
+
+    body.book-page.is-book-contents-open .book-menu:not(.is-collapsed),
+    body.book-page.is-book-demo .book-menu:not(.is-collapsed) {
+        position: fixed;
+        top: var(--book-menu-top, 4rem);
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 18;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        max-height: none;
+        overflow: hidden;
+    }
+
+    body.book-page.is-book-contents-open .book-menu:not(.is-collapsed) #book-menu-panel,
+    body.book-page.is-book-demo .book-menu:not(.is-collapsed) #book-menu-panel {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+}
+
+/* Tablet: keep the chapter or demonstration visible beside a
+   16–22rem contents column, the same measure as the wide screen. */
+@media (min-width: 641px) and (max-width: 959px) {
+    body.book-page.is-book-contents-open .book-shell {
+        display: grid;
+        grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+        align-items: start;
+    }
+
+    body.book-page.is-book-contents-open .book-menu:not(.is-collapsed) {
+        position: sticky;
+        top: var(--book-menu-top, 4rem);
+        display: flex;
+        flex-direction: column;
+        width: auto;
+        height: calc(100dvh - var(--book-menu-top, 4rem));
+        max-height: calc(100dvh - var(--book-menu-top, 4rem));
+        overflow: hidden;
+        border-right: 1px solid #000000;
+        border-bottom: 0;
+    }
+
+    body.book-page.is-book-contents-open .book-menu:not(.is-collapsed) #book-menu-panel {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    body.book-page.is-book-demo.is-book-contents-open .book-shell {
+        display: grid;
+        grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+        align-items: stretch;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    body.book-page.is-book-demo.is-book-contents-open .book-menu {
+        position: relative;
+        top: auto;
+        height: auto;
+        max-height: none;
+    }
+
+    body.book-page.is-book-demo .book-menu:not(.is-collapsed) {
+        max-height: none;
+    }
+}

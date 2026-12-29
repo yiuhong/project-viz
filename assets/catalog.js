@@ -24,6 +24,7 @@
     var browse = document.getElementById("catalog-browse");
     var menuButton = document.getElementById("catalog-menu-toggle");
     var menuWide = window.matchMedia("(min-width: 960px)");
+    var menuPhone = window.matchMedia("(max-width: 640px)");
     var menuChosen = false;
     var menuOpen = false;
     var documentScroll = 0;
@@ -734,6 +735,7 @@
         rail.classList.toggle("is-collapsed", !open);
         menuButton.setAttribute("aria-expanded", open ? "true" : "false");
         menuButton.setAttribute("aria-label", open ? "Hide catalog" : "Show catalog");
+        document.body.classList.toggle("is-catalog-drawer-open", !!(demoOpen && open && menuPhone.matches));
     }
 
     function revealMenuMessage() {
@@ -981,6 +983,9 @@
     if (rail) {
         rail.addEventListener("click", function (event) {
             if (menuWide.matches) return;
+            /* A tablet or desktop side rail stays open beside the
+               demonstration. The phone overlay closes after a pick. */
+            if (demoOpen && !menuPhone.matches) return;
             var link = event.target && event.target.closest ? event.target.closest("a") : null;
             if (!link || !rail.contains(link)) return;
             menuChosen = true;
@@ -995,15 +1000,34 @@
         });
     }
 
+    document.addEventListener("keydown", function (event) {
+        if (!event || event.key !== "Escape") return;
+        if (!demoOpen || !menuPhone.matches) return;
+        if (!rail || rail.classList.contains("is-collapsed")) return;
+        if (document.body.classList.contains("is-expanded")
+            || document.body.classList.contains("is-immersive")
+            || document.fullscreenElement) return;
+        event.preventDefault();
+        menuChosen = true;
+        menuOpen = false;
+        applyMenu();
+        if (menuButton) menuButton.focus();
+    });
+
+    function onMenuViewportChange() {
+        if (!ready || failed) {
+            document.body.classList.toggle("is-catalog-document", !menuWide.matches && !demoOpen);
+            applyMenu();
+            return;
+        }
+        syncDocumentMode();
+    }
+
     if (menuWide.addEventListener) {
-        menuWide.addEventListener("change", function () {
-            if (!ready || failed) {
-                document.body.classList.toggle("is-catalog-document", !menuWide.matches);
-                applyMenu();
-                return;
-            }
-            syncDocumentMode();
-        });
+        menuWide.addEventListener("change", onMenuViewportChange);
+    }
+    if (menuPhone.addEventListener) {
+        menuPhone.addEventListener("change", onMenuViewportChange);
     }
 
     try {

@@ -788,6 +788,7 @@
         var menuPanel = document.getElementById("book-menu-panel");
         var menuShell = document.querySelector(".book-shell");
         var menuWide = window.matchMedia("(min-width: 960px)");
+        var menuPhone = window.matchMedia("(max-width: 640px)");
         var menuChosen = false;
 
         function setMenu(open) {
@@ -796,6 +797,7 @@
             if (menuShell) menuShell.classList.toggle("is-menu-collapsed", !open);
             menuButton.setAttribute("aria-expanded", open ? "true" : "false");
             menuButton.setAttribute("aria-label", open ? "Hide table of contents" : "Show table of contents");
+            document.body.classList.toggle("is-book-contents-open", !!open);
             if (open) window.requestAnimationFrame(revealCurrentChapter);
         }
 
@@ -822,8 +824,21 @@
             }
             menu.addEventListener("click", function (event) {
                 var link = event.target.closest && event.target.closest("a[href^='#']");
-                if (!link || menuWide.matches) return;
+                if (!link || !menuPhone.matches) return;
                 setMenu(false);
+            });
+            document.addEventListener("keydown", function (event) {
+                if (!event || event.key !== "Escape") return;
+                if (!menu || menu.classList.contains("is-collapsed")) return;
+                if (menuWide.matches) return;
+                if (document.body.classList.contains("is-immersive")
+                    || document.fullscreenElement
+                    || document.webkitFullscreenElement) return;
+                event.preventDefault();
+                if (event.stopPropagation) event.stopPropagation();
+                menuChosen = true;
+                setMenu(false);
+                menuButton.focus();
             });
         }
 
@@ -1498,6 +1513,9 @@
         function onEscape(event) {
             if (!event || event.key !== "Escape") return;
             if (!document.body.classList.contains("is-book-demo")) return;
+            var contents = document.querySelector(".book-menu");
+            if (contents && !contents.classList.contains("is-collapsed")
+                && !window.matchMedia("(min-width: 960px)").matches) return;
             if (paneCovered()) {
                 event.preventDefault();
                 if (event.stopPropagation) event.stopPropagation();
