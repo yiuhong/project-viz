@@ -215,7 +215,7 @@
 
     .scene-label.axis-x { color: var(--viz-group-a); }
     .scene-label.axis-w { color: var(--viz-group-b); }
-    .scene-label.axis-y { color: var(--viz-ink); }
+    .scene-label.axis-y { color: var(--viz-median); }
 
     .scene-label.feat {
       color: var(--viz-ink);
@@ -238,7 +238,7 @@
 
     .axis-legend .leg-x { color: var(--viz-group-a); }
     .axis-legend .leg-w { color: var(--viz-group-b); }
-    .axis-legend .leg-y { color: var(--viz-ink); }
+    .axis-legend .leg-y { color: var(--viz-median); }
 
     svg.plot {
       width: 100%;
@@ -760,7 +760,7 @@ function rebuildAxes(){
   clearGroup(axes);
   addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(8.4,0,0), viz("--viz-group-a"));
   addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,8.4), viz("--viz-group-b"));
-  addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,6.4,0), vizInk());
+  addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,6.4,0), viz("--viz-median"));
 }
 function applySceneTheme(){
   const paper=vizPaper();
