@@ -110,6 +110,7 @@
 .demo-back {
     display: inline-flex;
     align-items: center;
+    box-sizing: border-box;
     margin: 0;
     padding: 0.5em 1em;
     border: 1px solid #000000 !important;
@@ -123,6 +124,14 @@
     letter-spacing: 0.01em;
     line-height: 1.35;
     text-decoration: none !important;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+    .demo-topbar > .demo-back,
+    .demo-teach-bar > .demo-back {
+        height: 2.75rem;
+        min-height: 2.75rem;
+    }
 }
 
 /* Hover inversion applies only for a fine pointer that can hover.
@@ -713,6 +722,7 @@ html.dark body.demo-page svg[id] {
 
     .demo-topbar > .demo-back,
     .demo-teach-bar > .demo-back {
+        height: 2.25rem;
         min-height: 2.25rem;
         padding: 0.32rem 0.45rem;
         border-radius: 3rem !important;
