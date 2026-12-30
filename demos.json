@@ -440,6 +440,15 @@
               "tags": [
                 "Simulation"
               ]
+            },
+            {
+              "href": "statistics/fechner_ruler_calibration.html",
+              "title": "Fechner’s Method: Ruler Calibration",
+              "description": "Several weight gaps turn Fechner’s two order curves into parallel lines on the t or z ruler, then check flat recovered noise, extreme-tail error bars, and a weighted probit calibration.",
+              "keywords": "Fechner psychophysics method of constant stimuli ruler calibration precision h noise sigma order bias Müller-Urban weights probit IRLS goodness of fit",
+              "tags": [
+                "Simulation"
+              ]
             }
           ]
         },

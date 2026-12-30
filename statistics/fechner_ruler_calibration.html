@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../assets/theme.js"></script>
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>Fechner’s Method: Ruler Calibration</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/fechner_ruler_calibration.html">
+    <meta name="description" content="Several weight gaps turn Fechner’s two order curves into parallel lines on the t or z ruler, then check flat recovered noise, extreme-tail error bars, and a weighted probit calibration.">
+    <meta property="og:title" content="Fechner’s Method: Ruler Calibration">
+    <meta property="og:description" content="Several weight gaps turn Fechner’s two order curves into parallel lines on the t or z ruler, then check flat recovered noise, extreme-tail error bars, and a weighted probit calibration.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/fechner_ruler_calibration.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Fechner’s Method: Ruler Calibration">
+    <meta name="twitter:description" content="Several weight gaps turn Fechner’s two order curves into parallel lines on the t or z ruler, then check flat recovered noise, extreme-tail error bars, and a weighted probit calibration.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/fechner_ruler_calibration.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+  <style>
+    body.demo-page { margin: 0; overflow-x: clip; line-height: 1.45; }
+    .page { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 16px 16px 36px; }
+    .page *, .page *::before, .page *::after { box-sizing: border-box; }
+    .page .katex, .page .katex * { box-sizing: content-box; }
+    html.viz-embedded .demo-topbar { display: none; }
+    .flow { display: flex; flex-direction: column; }
+    .flow > * + * { margin-top: 16px; }
+    .page-head.demo-header { margin: 0; }
+    .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
+    .page-head h2 { margin: 12px 0 6px; font-size: 1.02rem; line-height: 1.3; color: #ffffff; }
+    .lede, .note, .howto, .stage-note, .teach-note { margin: 0; font-size: 0.98rem; }
+    .stage-note p { margin: 0; }
+    .stage-note p + p { margin-top: 8px; }
+    .page a { color: #000000; }
+    .demo-header a { color: #ffffff; }
+    .page .demo-tablist { margin: 0; }
+    .stage-panel { display: flex; flex-direction: column; gap: 16px; }
+    .demo-card { margin: 0; padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; }
+    .demo-card > * + * { margin-top: 10px; }
+    .demo-card h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+    .formula { margin: 0; overflow-wrap: anywhere; max-width: 100%; }
+    .formula .katex { max-width: 100%; }
+    .formula .katex-display { margin: 0; }
+    .formula-stack { display: flex; flex-direction: column; }
+    .formula-stack .formula + .formula { margin-top: 6px; }
+    .formula-caption { margin: 10px 0 0; font-size: 0.86rem; }
+    .formula-stack > .formula-caption:first-child { margin-top: 0; }
+    .formula-caption + .formula { margin-top: 2px; }
+    .symbol-box {
+      margin: 16px 0 0;
+      padding: 10px 12px 8px;
+      background: var(--theme-subtle, #f6f6f6);
+      border: 1px solid var(--theme-border-soft, #dedede);
+      border-radius: 6px;
+      color: var(--theme-ink, #000000);
+    }
+    .symbol-box-label {
+      margin: 0 0 6px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--theme-muted, #555555);
+    }
+    .symbols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      font-size: 0.86rem;
+    }
+    .symbols div { display: flex; min-width: 0; align-items: baseline; padding: 2px 9px 2px 0; }
+    .symbols dt { margin: 0 8px 0 0; font-weight: bold; flex: 0 0 auto; min-width: 5.2em; }
+    .symbols dd { margin: 0; }
+    .plot-wrap { position: relative; min-width: 0; }
+    canvas.plot { display: block; width: 100%; height: 380px; background: var(--viz-paper, #ffffff); touch-action: manipulation; }
+    canvas.plot.tall { height: 520px; }
+    canvas.plot.split { height: 560px; }
+    .plot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .controls-bar { display: flex; flex-direction: column; }
+    .controls-bar > * + * { margin-top: 10px; }
+    .ctrl-row, .btn-row, .chip-row { display: flex; flex-wrap: wrap; align-items: center; }
+    .ctrl-row > *, .btn-row > *, .chip-row > * { margin: 4px 12px 4px 0; }
+    .ctl { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; }
+    .ctl > * + * { margin-top: 2px; }
+    .ctl label { font-weight: bold; font-size: 0.95rem; display: flex; justify-content: space-between; }
+    .ctl label output { margin-left: 8px; }
+    .ctl output { font-variant-numeric: tabular-nums; }
+    .ends { display: flex; justify-content: space-between; font-size: 0.78rem; margin-top: -2px; }
+    .readouts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      font-variant-numeric: tabular-nums;
+    }
+    .readouts div { min-width: 0; padding: 4px 12px 4px 0; }
+    .readouts strong { display: block; font-size: 0.78rem; }
+    .legend { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 0.82rem; }
+    .legend li { display: inline-flex; align-items: center; margin: 4px 14px 4px 0; }
+    .legend .swatch, .legend .swatch-line { margin-right: 6px; }
+    .swatch { width: 14px; height: 14px; border: 1px solid var(--theme-ink, #000000); display: inline-block; }
+    .swatch-line { width: 18px; height: 0; border-top: 2.5px solid var(--theme-ink, #000000); }
+    .swatch-a { background: var(--viz-group-a); }
+    .swatch-c { background: var(--viz-group-c); }
+    .swatch-b { background: var(--viz-group-b); }
+    .line-a { border-top-color: var(--viz-group-a); }
+    .line-c { border-top-color: var(--viz-group-c); }
+    .line-ink { border-top-color: var(--viz-ink, #000000); }
+    .line-med { border-top-color: var(--viz-median); border-top-style: dashed; }
+    .line-b { border-top-color: var(--viz-group-b); }
+    .nav-row { display: flex; flex-wrap: wrap; }
+    .nav-row > * { margin: 4px 12px 4px 0; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--theme-ink, #000000);
+    }
+    .data-table th, .data-table td {
+      border: 1px solid var(--theme-border-soft, #dedede);
+      padding: 5px 6px;
+      text-align: right;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .data-table th { background: var(--theme-subtle, #f6f6f6); font-weight: bold; text-align: center; }
+    .data-table td:first-child, .data-table th:first-child { text-align: center; }
+    .data-table tbody tr { cursor: pointer; }
+    .data-table tbody tr.is-hot { background: var(--theme-subtle, #f6f6f6); }
+    .verdict {
+      display: inline-block;
+      padding: 6px 10px;
+      border: 1px solid var(--theme-border-soft, #dedede);
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .verdict.is-ok { background: var(--viz-significant-soft, #e6f4ef); color: var(--theme-ink, #000000); }
+    .verdict.is-bad { background: var(--viz-null-soft, #f8e8eb); color: var(--theme-ink, #000000); }
+    .verdict.is-mid { background: var(--viz-mean-soft, #f8e8e8); color: var(--theme-ink, #000000); }
+    .fit-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .fit-card {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--theme-border-soft, #dedede);
+      background: var(--theme-subtle, #f6f6f6);
+    }
+    .fit-card strong { display: block; margin-bottom: 4px; }
+    .tooltip {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      background: var(--theme-paper, #ffffff);
+      color: var(--theme-ink, #000000);
+      border: 1px solid var(--theme-border-soft, #dedede);
+      max-width: 240px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid var(--theme-border-soft, #dedede);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--theme-subtle, #f6f6f6);
+    }
+    .ref-list { margin: 0; padding: 0; list-style: none; }
+    .ref-list li { margin: 0 0 0.55em; padding-left: 2em; text-indent: -2em; }
+    .ref-list li:last-child { margin-bottom: 0; }
+    .ref-list a { overflow-wrap: anywhere; }
+    html.dark .page a { color: #eceef1 !important; }
+    html.dark .swatch { border-color: #c5cdd8; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      canvas.plot { height: 320px; }
+      canvas.plot.tall { height: 520px; }
+      canvas.plot.split { height: 640px; }
+      .plot-pair { grid-template-columns: 1fr; }
+      .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .symbols { grid-template-columns: 1fr; }
+      .fit-cards { grid-template-columns: 1fr; }
+      .data-table { font-size: 0.74rem; }
+      .data-table th, .data-table td { padding: 4px 3px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+  <link rel="stylesheet" href="../assets/theme-overrides.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+    <div class="flow">
+      <header class="page-head demo-header">
+        <h1>Fechner’s Method: Ruler Calibration</h1>
+        <div data-teach="detail">
+          <h2>Context</h2>
+          <p class="lede">Fechner’s method of constant stimuli records a proportion correct at each weight difference. One gap can recover sensory noise $\sigma$ and order bias $c$, but two observed proportions cannot tell a Gaussian psychometric curve from another curve that happens to pass through the same pair.</p>
+          <h2>What this demonstration does</h2>
+          <p class="lede">This page lets you watch one gap recover $\sigma$ and $c$ with no leftover degrees of freedom, then add gaps, unbend the two order curves onto Fechner’s $t$ ruler or the modern $z$ ruler, check whether recovered $\sigma$ stays flat, see why extreme tails explode after the transform, and compare unweighted and weighted fits with a goodness-of-fit verdict.</p>
+          <p class="note"><a href="recovering_sigma_c_binary.html">From binary decisions to proportion correct to precision</a> recovers $\sigma$ and $c$ from one gap. This page calibrates the same ruler across several gaps.</p>
+        </div>
+      </header>
+
+      <div class="demo-tablist" role="tablist" aria-label="Calibration steps" data-teach="essential">
+        <button type="button" class="demo-tab" role="tab" id="tab-0" data-step="0" aria-selected="true" aria-controls="stage">One gap</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-1" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Several gaps</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-2" data-step="2" aria-selected="false" aria-controls="stage" tabindex="-1">Parallel lines</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-3" data-step="3" aria-selected="false" aria-controls="stage" tabindex="-1">Flatness check</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-4" data-step="4" aria-selected="false" aria-controls="stage" tabindex="-1">Extreme tails</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-5" data-step="5" aria-selected="false" aria-controls="stage" tabindex="-1">Weighted fit</button>
+      </div>
+
+      <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
+        <div class="stage-note" data-teach="detail" id="stageNote"></div>
+        <p class="howto" data-teach="essential" id="howto">Move the sliders. Hover a point to read the linked table.</p>
+        <div class="nav-row" data-teach="essential">
+          <button type="button" class="demo-btn" id="prevStep">Previous step</button>
+          <button type="button" class="demo-btn" id="nextStep">Next step</button>
+        </div>
+
+        <section class="demo-card" data-teach="essential">
+          <h2>Controls</h2>
+          <div class="controls-bar">
+            <div class="chip-row" role="group" aria-label="Ruler">
+              <button type="button" class="demo-chip is-active" id="chipT" aria-pressed="true">Fechner $t$</button>
+              <button type="button" class="demo-chip" id="chipZ" aria-pressed="false">Modern $z$</button>
+            </div>
+            <div class="chip-row" role="group" aria-label="Data source">
+              <button type="button" class="demo-chip is-active" id="chipExact" aria-pressed="true">Exact $p$</button>
+              <button type="button" class="demo-chip" id="chipSim" aria-pressed="false">Simulated trials</button>
+              <button type="button" class="demo-btn" id="resample">Resample</button>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctl">
+                <label for="nSlider">Trials per order $n$ <output id="nOut">100</output></label>
+                <input id="nSlider" type="range" min="10" max="500" step="10" value="100">
+                <div class="ends"><span>10</span><span>500</span></div>
+              </div>
+              <div class="ctl">
+                <label for="sigmaSlider">Noise $\sigma$ <output id="sigmaOut">12 g</output></label>
+                <input id="sigmaSlider" type="range" min="6" max="24" step="0.5" value="12">
+                <div class="ends"><span>6 g</span><span>24 g</span></div>
+              </div>
+              <div class="ctl">
+                <label for="cSlider">Order bias $c$ <output id="cOut">4 g</output></label>
+                <input id="cSlider" type="range" min="0" max="8" step="0.5" value="4">
+                <div class="ends"><span>0 g</span><span>8 g</span></div>
+              </div>
+            </div>
+            <div class="chip-row" role="group" aria-label="True data-generating process">
+              <button type="button" class="demo-chip is-active" data-dgp="gauss" aria-pressed="true">Equal-variance Gaussian</button>
+              <button type="button" class="demo-chip" data-dgp="lapse" aria-pressed="false">Attention lapses</button>
+              <button type="button" class="demo-chip" data-dgp="t3" aria-pressed="false">Heavy-tailed $t_3$</button>
+              <button type="button" class="demo-chip" data-dgp="grow" aria-pressed="false">Growing noise</button>
+            </div>
+            <div class="ctrl-row" id="lambdaRow" hidden>
+              <div class="ctl">
+                <label for="lambdaSlider">Lapse rate $\lambda$ <output id="lambdaOut">0.10</output></label>
+                <input id="lambdaSlider" type="range" min="0" max="0.25" step="0.01" value="0.10">
+                <div class="ends"><span>0</span><span>0.25</span></div>
+              </div>
+            </div>
+            <div class="ctrl-row" id="growRow" hidden>
+              <div class="ctl">
+                <label for="growSlider">Noise growth $k_{\text{grow}}$ <output id="growOut">0.35</output></label>
+                <input id="growSlider" type="range" min="0" max="0.8" step="0.01" value="0.35">
+                <div class="ends"><span>0</span><span>0.80</span></div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="demo-btn" id="toggle24" aria-pressed="false">Include $D = 24\,\mathrm{g}$</button>
+              <button type="button" class="demo-btn" id="ghostBtn" aria-pressed="false">Alternate hidden curve</button>
+              <button type="button" class="demo-btn demo-btn-primary" id="resetBtn">Reset</button>
+            </div>
+            <div class="ctrl-row" id="morphRow" hidden>
+              <div class="ctl">
+                <label for="morphSlider">Morph from raw p to the linear ruler <output id="morphOut">0%</output></label>
+                <input id="morphSlider" type="range" min="0" max="100" step="1" value="0">
+                <div class="ends"><span>0% raw $p$</span><span>100% linear</span></div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="demo-btn" id="playBtn">Play</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="demo-card" data-teach="essential">
+          <h2 id="figureTitle">One gap, two orders</h2>
+          <div class="plot-wrap" id="plotWrap">
+            <canvas class="plot" id="plot" width="960" height="380" aria-label="Calibration figure"></canvas>
+            <div class="tooltip" id="tooltip" hidden></div>
+          </div>
+          <div class="plot-pair" id="tailPair" hidden>
+            <div class="plot-wrap">
+              <canvas class="plot" id="plotP" width="480" height="320" aria-label="Wilson error bars on proportion correct"></canvas>
+            </div>
+            <div class="plot-wrap">
+              <canvas class="plot" id="plotT" width="480" height="320" aria-label="Transformed error bars"></canvas>
+            </div>
+          </div>
+          <p class="note" id="dropPill" hidden></p>
+          <ul class="legend" id="legend"></ul>
+          <div class="readouts" id="readouts"></div>
+        </section>
+
+        <section class="demo-card" data-teach="essential" id="formulaCard">
+          <h2>Live formulae</h2>
+          <div class="formula-stack" id="formulaLive"></div>
+          <div class="symbol-box">
+            <p class="symbol-box-label">Symbols</p>
+            <dl class="symbols">
+              <div><dt>$P$</dt><dd>standard weight, $300\,\mathrm{g}$</dd></div>
+              <div><dt>$D$</dt><dd>weight gap, in grams</dd></div>
+              <div><dt>$c$</dt><dd>order bias, in grams</dd></div>
+              <div><dt>$\sigma$</dt><dd>sensory noise SD, in grams</dd></div>
+              <div><dt>$h$</dt><dd>Fechner precision, $1/(\sigma\sqrt{2})$</dd></div>
+              <div><dt>$p_1, p_2$</dt><dd>proportion correct, orders 1 and 2</dd></div>
+              <div><dt>$t$</dt><dd>Fechner score, $\Phi^{-1}(p)/\sqrt{2}$</dd></div>
+              <div><dt>$z$</dt><dd>modern probit score, $\Phi^{-1}(p)$</dd></div>
+              <div><dt>$w_{\mathrm{MU}}$</dt><dd>Müller–Urban weight, $1$ at $p = 0.5$</dd></div>
+              <div><dt>$w_{\mathrm{Fisher}}$</dt><dd>Fisher probit weight, $\phi(z)^2 / [p(1-p)]$</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="demo-card" data-teach="essential" id="fitCard" hidden>
+          <h2>Fit comparison</h2>
+          <div class="fit-cards" id="fitCards"></div>
+          <p id="verdictBadge" class="verdict is-mid">Goodness of fit</p>
+          <p class="note" id="weightNote">Müller–Urban weight $w_{\mathrm{MU}}(p) = e^{-2t^2}/[4p(1-p)]$ equals $(\pi/2)\,w_{\mathrm{Fisher}}(p)$, with $w_{\mathrm{Fisher}}(p) = \phi(z)^2/[p(1-p)]$. Both peak at $p = 0.5$.</p>
+        </section>
+
+        <section class="demo-card" data-teach="essential">
+          <h2>Linked table</h2>
+          <table class="data-table" id="dataTable">
+            <thead>
+              <tr>
+                <th>$D$</th>
+                <th>Order 1</th>
+                <th>Order 2</th>
+                <th id="avgHead">Avg $\bar{t}$</th>
+                <th>$\hat{\sigma}_i$</th>
+                <th>$\hat{h}_i$</th>
+                <th>$w_{\mathrm{MU}}$</th>
+              </tr>
+            </thead>
+            <tbody id="dataBody"></tbody>
+          </table>
+        </section>
+
+        <section class="demo-card" data-teach="detail" aria-label="References">
+          <h2>References</h2>
+          <ul class="ref-list">
+            <li>Fechner, G. T. (1860). <em>Elemente der Psychophysik</em> (Vol. 1). Breitkopf und Härtel. <a href="https://doi.org/10.3931/e-rara-10879">https://doi.org/10.3931/e-rara-10879</a></li>
+            <li>Finney, D. J., &amp; Stevens, W. L. (1948). A table for the calculation of working probits and weights in probit analysis. <em>Biometrika, 35</em>(1–2), 191–201. <a href="https://doi.org/10.1093/biomet/35.1-2.191">https://doi.org/10.1093/biomet/35.1-2.191</a></li>
+            <li>Urban, F. M. (1910). The method of constant stimuli and its generalizations. <em>Psychological Review, 17</em>(4), 229–259. <a href="https://doi.org/10.1037/h0074515">https://doi.org/10.1037/h0074515</a></li>
+            <li>Wichmann, F. A., &amp; Hill, N. J. (2001). The psychometric function: I. Fitting, sampling, and goodness of fit. <em>Perception &amp; Psychophysics, 63</em>(8), 1293–1313. <a href="https://doi.org/10.3758/BF03194544">https://doi.org/10.3758/BF03194544</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+  <script>
+(function () {
+  "use strict";
+
+  var P_STD = 300;
+  var BASE_GAPS = [2, 4, 6, 8, 12, 16];
+  var NOTES = [
+    "One gap $D = 6\\,\\mathrm{g}$ gives two proportions, one for each order. Under a Gaussian model those two numbers recover $\\sigma$ and $c$ exactly, with $df = 2 - 2 = 0$. The same two points can also sit on a non-Gaussian curve.",
+    "Several gaps trace two S-curves, one for each order. Order 2 falls below $50\\%$ when $D < c$. Averaging the two raw proportions pulls accuracy toward $50\\%$ and sits below the unbiased curve $\\Phi(D/\\sigma)$.",
+    "Fechner’s $t = \\Phi^{-1}(p)/\\sqrt{2}$, or the modern $z = \\Phi^{-1}(p)$, unbends each S-curve into a straight line. The two orders stay parallel, separated by $2hc$ or $2c/\\sigma$, and their average runs through the origin.",
+    "If the Gaussian model is right, recovered $\\hat{\\sigma}_i = D_i / \\bar{z}_i$ stays flat across gaps. Lapses, heavy tails, or noise that grows with $D$ tilt or bend that recovered ruler.",
+    "A finite trial count turns each proportion into a binomial count. Wilson intervals on raw $p$ are widest near $50\\%$. After the $t$ or $z$ transform the same intervals explode near $0\\%$ and $100\\%$, and a $0/n$ or $n/n$ count is infinite.",
+    "Unweighted least squares treats every finite transformed point equally. The Müller–Urban weight, equivalent to the Fisher probit weight, down-weights the extreme tails. Iteratively reweighted probit fitting is the matching maximum-likelihood calibration."
+  ];
+  var HOWTO = [
+    "Toggle the hidden curve. One gap cannot tell the two models apart.",
+    "Watch the 50% line. Include D = 24 g to stretch the S-curves.",
+    "Play the morph, or scrub from raw p to the linear ruler.",
+    "Switch the true process. A flat recovered noise is the calibration check.",
+    "Resample the binomial counts. Boundary hits are pinned as arrows.",
+    "Compare unweighted and weighted fits, then read the verdict."
+  ];
+  var TITLES = [
+    "One gap, two orders",
+    "Several gaps on the $p$ scale",
+    "Unbending the S-curves",
+    "Flatness of recovered noise",
+    "Extreme-tail trap",
+    "Weighted fit and verdict"
+  ];
+
+  var state = {
+    step: 0,
+    ruler: "t",
+    simulated: false,
+    n: 100,
+    sigma: 12,
+    c: 4,
+    dgp: "gauss",
+    lambda: 0.10,
+    kgrow: 0.35,
+    include24: false,
+    ghost: false,
+    morph: 0,
+    playing: false,
+    seed: 1860,
+    hot: -1,
+    visitedTail: false,
+    playTs: 0
+  };
+
+  function viz(token) { return window.statsViz ? statsViz.color(token) : "#000000"; }
+  function rgba(token, a) { return window.statsViz ? statsViz.rgba(token, a) : "rgba(0,0,0," + a + ")"; }
+  function paper() { return window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff"; }
+  function ink() { return window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"; }
+  function axisInk() { return window.statsViz && statsViz.axis ? statsViz.axis() : "#000000"; }
+  function mutedInk() { return window.statsViz && statsViz.muted ? statsViz.muted() : "#000000"; }
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    return Number(v).toFixed(d).replace("-", "−");
+  }
+  function pct(v) { return isFinite(v) ? fmt(100 * v, 1) + "%" : "—"; }
+
+  function erf(x) {
+    if (x === 0) return 0;
+    var ax = Math.abs(x);
+    if (ax > 6) return x > 0 ? 1 : -1;
+    var t = 1 / (1 + 0.3275911 * ax);
+    var poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+    var val = 1 - poly * Math.exp(-ax * ax);
+    return x > 0 ? val : -val;
+  }
+  function phi(z) { return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); }
+  function Phi(z) {
+    if (z >= 8) return 1;
+    if (z <= -8) return 0;
+    return clamp(0.5 * (1 + erf(z / Math.SQRT2)), 0, 1);
+  }
+  function PhiInv(p) {
+    p = clamp(p, 1e-12, 1 - 1e-12);
+    var a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];
+    var b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+    var c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+    var d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+    var plow = 0.02425, phigh = 1 - plow, q, r, x;
+    if (p < plow) {
+      q = Math.sqrt(-2 * Math.log(p));
+      x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    } else if (p > phigh) {
+      q = Math.sqrt(-2 * Math.log(1 - p));
+      x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    } else {
+      q = p - 0.5;
+      r = q * q;
+      x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+        (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    }
+    var e = Phi(x) - p;
+    var u = e * Math.sqrt(2 * Math.PI) * Math.exp(0.5 * x * x);
+    return x - u / (1 + 0.5 * x * u);
+  }
+  function t3Cdf(x) {
+    return 0.5 + (1 / Math.PI) * ((x * Math.sqrt(3)) / (x * x + 3) + Math.atan(x / Math.sqrt(3)));
+  }
+  function hFromSigma(sig) { return 1 / (sig * Math.SQRT2); }
+  function scoreFromP(p) {
+    if (!(p > 0) || !(p < 1)) return p <= 0 ? -Infinity : Infinity;
+    var z = PhiInv(p);
+    return state.ruler === "t" ? z / Math.SQRT2 : z;
+  }
+  function zFromP(p) {
+    if (!(p > 0) || !(p < 1)) return p <= 0 ? -Infinity : Infinity;
+    return PhiInv(p);
+  }
+
+  function gaps() {
+    if (state.step === 0) return [6];
+    var g = BASE_GAPS.slice();
+    if (state.include24) g.push(24);
+    return g;
+  }
+  function sigmaAt(D) {
+    return state.dgp === "grow" ? state.sigma + state.kgrow * D : state.sigma;
+  }
+  function gaussP(u, D) { return Phi(u / sigmaAt(D)); }
+  function dgpP(u, D) {
+    var sig = sigmaAt(D);
+    if (state.dgp === "t3") return clamp(t3Cdf(Math.sqrt(3) * u / sig), 1e-12, 1 - 1e-12);
+    var p = gaussP(u, D);
+    if (state.dgp === "lapse") p = state.lambda / 2 + (1 - state.lambda) * p;
+    return clamp(p, 1e-12, 1 - 1e-12);
+  }
+  function trueP(order, D) {
+    var u = order === 1 ? D + state.c : D - state.c;
+    return dgpP(u, D);
+  }
+  function ghostCurve(order, D) {
+    var p6 = trueP(order, 6);
+    var u = order === 1 ? D + state.c : D - state.c;
+    var u6 = order === 1 ? 6 + state.c : 6 - state.c;
+    var p = clamp(p6, 1e-6, 1 - 1e-6);
+    var s = Math.abs(u6) < 1e-9 ? 4 : -u6 / Math.log(1 / p - 1);
+    if (!isFinite(s) || Math.abs(s) < 1e-6) s = 4;
+    var wild = 0.38 * s;
+    var pWild = 1 / (1 + Math.exp(-u / wild));
+    var pWild6 = 1 / (1 + Math.exp(-u6 / wild));
+    var wiggle = 0.14 * Math.sin((D - 6) / 1.55);
+    return clamp(p6 + (pWild - pWild6) + wiggle, 0.03, 0.97);
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function binom(n, p, rng) {
+    var r = 0, i;
+    for (i = 0; i < n; i++) if (rng() < p) r += 1;
+    return r;
+  }
+  function hashKey() {
+    return [state.seed, state.n, state.sigma, state.c, state.dgp, state.lambda, state.kgrow, state.include24, state.step].join("|");
+  }
+  var simCache = { key: "", rows: null };
+  function observedRows() {
+    var gs = gaps();
+    var key = hashKey();
+    if (state.simulated && simCache.key === key && simCache.rows) return simCache.rows;
+    var rng = mulberry32(state.seed + 17 * state.n + Math.round(state.sigma * 10) + Math.round(state.c * 10));
+    var rows = gs.map(function (D) {
+      var p1t = trueP(1, D), p2t = trueP(2, D);
+      var r1 = state.simulated ? binom(state.n, p1t, rng) : state.n * p1t;
+      var r2 = state.simulated ? binom(state.n, p2t, rng) : state.n * p2t;
+      var p1 = r1 / state.n, p2 = r2 / state.n;
+      return { D: D, p1t: p1t, p2t: p2t, r1: r1, r2: r2, p1: p1, p2: p2 };
+    });
+    if (state.simulated) { simCache.key = key; simCache.rows = rows; }
+    return rows;
+  }
+
+  function finiteScore(p) {
+    var s = scoreFromP(p);
+    return isFinite(s) ? s : null;
+  }
+  function rowStats(row) {
+    var t1 = finiteScore(row.p1), t2 = finiteScore(row.p2);
+    var z1 = zFromP(row.p1), z2 = zFromP(row.p2);
+    var avg = (t1 !== null && t2 !== null) ? 0.5 * (t1 + t2) : null;
+    var zavg = (isFinite(z1) && isFinite(z2)) ? 0.5 * (z1 + z2) : null;
+    var sig = (zavg && Math.abs(zavg) > 1e-9) ? row.D / zavg : null;
+    var h = (avg !== null && row.D !== 0) ? (state.ruler === "t" ? avg / row.D : avg / (row.D * Math.SQRT2)) : null;
+    var pbar = 0.5 * (row.p1 + row.p2);
+    return { t1: t1, t2: t2, z1: z1, z2: z2, avg: avg, zavg: zavg, sig: sig, h: h, w: muWeight(pbar) };
+  }
+  function muWeight(p) {
+    p = clamp(p, 1e-12, 1 - 1e-12);
+    var z = PhiInv(p);
+    var t = z / Math.SQRT2;
+    return Math.exp(-2 * t * t) / (4 * p * (1 - p));
+  }
+
+  function solve2(a11, a12, a22, b1, b2) {
+    var det = a11 * a22 - a12 * a12;
+    if (!isFinite(det) || Math.abs(det) < 1e-14) return null;
+    return { x: (a22 * b1 - a12 * b2) / det, y: (a11 * b2 - a12 * b1) / det };
+  }
+  function fitOLS(rows) {
+    var a11 = 0, a12 = 0, a22 = 0, b1 = 0, b2 = 0, used = 0, dropped = 0;
+    rows.forEach(function (row) {
+      [[1, row.p1], [-1, row.p2]].forEach(function (pair) {
+        var y = scoreFromP(pair[1]);
+        if (!isFinite(y)) { dropped += 1; return; }
+        var D = row.D, s = pair[0];
+        a11 += D * D; a12 += D * s; a22 += 1;
+        b1 += D * y; b2 += s * y; used += 1;
+      });
+    });
+    var sol = solve2(a11, a12, a22, b1, b2);
+    if (!sol || used < 2) return { ok: false, dropped: dropped, used: used };
+    var slope = sol.x, interceptOrder = sol.y;
+    var h, sig, cHat;
+    if (state.ruler === "t") {
+      h = slope;
+      sig = h !== 0 ? 1 / (h * Math.SQRT2) : Infinity;
+      cHat = h !== 0 ? interceptOrder / h : 0;
+    } else {
+      sig = slope !== 0 ? 1 / slope : Infinity;
+      h = isFinite(sig) ? hFromSigma(sig) : 0;
+      cHat = interceptOrder * sig;
+    }
+    return { ok: true, slope: slope, interceptOrder: interceptOrder, h: h, sigma: sig, c: cHat, dropped: dropped, used: used };
+  }
+  function fitIRLS(rows) {
+    var ols = fitOLS(rows);
+    var bD = ols.ok ? (state.ruler === "t" ? ols.slope * Math.SQRT2 : ols.slope) : 1 / state.sigma;
+    var bS = ols.ok ? (state.ruler === "t" ? ols.interceptOrder * Math.SQRT2 : ols.interceptOrder) : state.c / state.sigma;
+    var iter, i;
+    for (iter = 0; iter < 14; iter++) {
+      var a11 = 0, a12 = 0, a22 = 0, r1 = 0, r2 = 0;
+      rows.forEach(function (row) {
+        [[1, row.p1], [-1, row.p2]].forEach(function (pair) {
+          var s = pair[0], pObs = clamp(pair[1], 1e-12, 1 - 1e-12);
+          var eta = bD * row.D + bS * s;
+          var p = clamp(Phi(eta), 1e-12, 1 - 1e-12);
+          var dens = Math.max(phi(eta), 1e-12);
+          var zWork = eta + (pObs - p) / dens;
+          var w = state.n * dens * dens / (p * (1 - p));
+          if (!isFinite(w) || w <= 0) w = 1e-12;
+          a11 += w * row.D * row.D; a12 += w * row.D * s; a22 += w;
+          r1 += w * row.D * zWork; r2 += w * s * zWork;
+        });
+      });
+      var sol = solve2(a11, a12, a22, r1, r2);
+      if (!sol) break;
+      bD = sol.x; bS = sol.y;
+    }
+    var sig = bD !== 0 ? 1 / bD : Infinity;
+    var h = isFinite(sig) ? hFromSigma(sig) : 0;
+    var cHat = bS * sig;
+    return { ok: isFinite(sig), bD: bD, bS: bS, h: h, sigma: sig, c: cHat };
+  }
+  function fittedP(fit, order, D) {
+    var s = order === 1 ? 1 : -1;
+    return clamp(Phi(fit.bD * D + fit.bS * s), 1e-12, 1 - 1e-12);
+  }
+
+  function logGamma(z) {
+    var cof = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    var x = z, y = z, tmp = x + 5.5;
+    tmp -= (x + 0.5) * Math.log(tmp);
+    var ser = 1.000000000190015, j;
+    for (j = 0; j < 6; j++) { y += 1; ser += cof[j] / y; }
+    return -tmp + Math.log(2.5066282746310005 * ser / x);
+  }
+  function gammaP(a, x) {
+    if (x <= 0) return 0;
+    if (x < a + 1) {
+      var ap = a, sum = 1 / a, del = sum, n;
+      for (n = 1; n <= 200; n++) {
+        ap += 1; del *= x / ap; sum += del;
+        if (Math.abs(del) < Math.abs(sum) * 1e-14) break;
+      }
+      return sum * Math.exp(-x + a * Math.log(x) - logGamma(a));
+    }
+    return 1 - gammaQcf(a, x);
+  }
+  function gammaQcf(a, x) {
+    var b = x + 1 - a, c = 1 / 1e-30, d = 1 / b, h = d, i, an;
+    for (i = 1; i <= 200; i++) {
+      an = -i * (i - a);
+      b += 2;
+      d = an * d + b; if (Math.abs(d) < 1e-30) d = 1e-30;
+      c = b + an / c; if (Math.abs(c) < 1e-30) c = 1e-30;
+      d = 1 / d; h *= d * c;
+      if (Math.abs(d * c - 1) < 1e-14) break;
+    }
+    return Math.exp(-x + a * Math.log(x) - logGamma(a)) * h;
+  }
+  function chiSquareSf(chi, df) {
+    if (!(df > 0) || !isFinite(chi) || chi < 0) return NaN;
+    if (chi === 0) return 1;
+    var a = df / 2, x = chi / 2;
+    if (x < a + 1) return clamp(1 - gammaP(a, x), 0, 1);
+    return clamp(gammaQcf(a, x), 0, 1);
+  }
+  function pearsonChi(rows, fit) {
+    var chi = 0;
+    rows.forEach(function (row) {
+      [[1, row.r1], [2, row.r2]].forEach(function (pair) {
+        var p = fittedP(fit, pair[0], row.D);
+        var exp = state.n * p;
+        var v = state.n * p * (1 - p);
+        if (v < 1e-12) v = 1e-12;
+        var d = pair[1] - exp;
+        chi += d * d / v;
+      });
+    });
+    var df = 2 * rows.length - 2;
+    return { chi: chi, df: df, p: chiSquareSf(chi, df) };
+  }
+
+  function wilson(r, n) {
+    var z = 1.959963984540054;
+    var p = r / n, z2 = z * z;
+    var den = 1 + z2 / n;
+    var center = (p + z2 / (2 * n)) / den;
+    var marg = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / den;
+    return { lo: clamp(center - marg, 0, 1), hi: clamp(center + marg, 0, 1) };
+  }
+
+  function fitCanvas(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width));
+    var h = Math.max(1, Math.round(rect.height));
+    var tw = Math.round(w * dpr), th = Math.round(h * dpr);
+    if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = paper();
+    ctx.fillRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function xMap(box, v, x0, x1) { return box.l + (v - x0) / (x1 - x0) * (box.r - box.l); }
+  function yMap(box, v, y0, y1) { return box.b - (v - y0) / (y1 - y0) * (box.b - box.t); }
+  function axisBox(ctx, box, xlabel, ylabel) {
+    ctx.strokeStyle = axisInk();
+    ctx.lineWidth = 1.25;
+    ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    if (xlabel) ctx.fillText(xlabel, (box.l + box.r) / 2, box.b + 28);
+    if (ylabel) {
+      ctx.save();
+      ctx.translate(16, (box.t + box.b) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(ylabel, 0, 0);
+      ctx.restore();
+    }
+  }
+  function drawTicksX(ctx, box, x0, x1, ticks) {
+    ctx.fillStyle = mutedInk();
+    ctx.strokeStyle = axisInk();
+    ctx.font = "11px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ticks.forEach(function (tick) {
+      var x = xMap(box, tick, x0, x1);
+      ctx.beginPath(); ctx.moveTo(x, box.b); ctx.lineTo(x, box.b + 4); ctx.stroke();
+      ctx.fillText(String(tick).replace("-", "−"), x, box.b + 16);
+    });
+  }
+  function drawTicksY(ctx, box, y0, y1, ticks, digits) {
+    ctx.fillStyle = mutedInk();
+    ctx.strokeStyle = axisInk();
+    ctx.font = "11px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "right";
+    ticks.forEach(function (tick) {
+      var yy = yMap(box, tick, y0, y1);
+      ctx.beginPath(); ctx.moveTo(box.l - 4, yy); ctx.lineTo(box.l, yy); ctx.stroke();
+      ctx.fillText(fmt(tick, digits), box.l - 6, yy + 4);
+    });
+  }
+  function niceTicks(a, b, n) {
+    var span = b - a, step = span / n, mag = Math.pow(10, Math.floor(Math.log(step) / Math.LN10));
+    var err = step / mag, nice = err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1;
+    step = nice * mag;
+    var t0 = Math.ceil(a / step) * step, out = [], v;
+    for (v = t0; v <= b + 1e-9; v += step) out.push(Number(v.toFixed(8)));
+    return out;
+  }
+  function strokeCurve(ctx, box, x0, x1, y0, y1, fn, color, dash) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.clip();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    if (dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+    ctx.beginPath();
+    var i, D, y, started = false;
+    for (i = 0; i <= 160; i++) {
+      D = x0 + (x1 - x0) * i / 160;
+      y = fn(D);
+      if (!isFinite(y)) { started = false; continue; }
+      var X = xMap(box, D, x0, x1), Y = yMap(box, y, y0, y1);
+      if (!started) { ctx.moveTo(X, Y); started = true; } else ctx.lineTo(X, Y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawPoint(ctx, x, y, color, hot, r) {
+    ctx.beginPath();
+    ctx.fillStyle = color;
+    ctx.arc(x, y, hot ? r + 2 : r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = ink();
+    ctx.lineWidth = hot ? 2 : 1;
+    ctx.stroke();
+  }
+  function drawInf(ctx, x, yEdge, up, color) {
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    if (up) { ctx.moveTo(x, yEdge); ctx.lineTo(x - 6, yEdge + 10); ctx.lineTo(x + 6, yEdge + 10); }
+    else { ctx.moveTo(x, yEdge); ctx.lineTo(x - 6, yEdge - 10); ctx.lineTo(x + 6, yEdge - 10); }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = ink();
+    ctx.font = "11px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(up ? "→ +∞" : "→ −∞", x, up ? yEdge + 22 : yEdge - 14);
+  }
+
+  var hitPoints = [];
+  var hitCanvas = null;
+  function remember(x, y, row, order, label) { hitPoints.push({ x: x, y: y, row: row, order: order, label: label, canvas: hitCanvas }); }
+
+  function xDomain() {
+    var gs = gaps();
+    var maxD = gs[gs.length - 1];
+    return { x0: 0, x1: Math.max(18, maxD + 2) };
+  }
+
+  function drawTab1(ctx, w, h) {
+    var box = { l: 64, t: 18, r: w - 16, b: h - 42 };
+    var xd = { x0: 0, x1: 18 };
+    axisBox(ctx, box, "Weight gap D (g)", "Proportion correct p");
+    drawTicksX(ctx, box, xd.x0, xd.x1, [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]);
+    drawTicksY(ctx, box, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
+    var y50 = yMap(box, 0.5, 0, 1);
+    ctx.strokeStyle = axisInk(); ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(box.l, y50); ctx.lineTo(box.r, y50); ctx.stroke(); ctx.setLineDash([]);
+    strokeCurve(ctx, box, xd.x0, xd.x1, 0, 1, function (D) { return trueP(1, D); }, viz("group-a"));
+    strokeCurve(ctx, box, xd.x0, xd.x1, 0, 1, function (D) { return trueP(2, D); }, viz("group-c"));
+    if (state.ghost) {
+      strokeCurve(ctx, box, xd.x0, xd.x1, 0, 1, function (D) { return ghostCurve(1, D); }, viz("group-a"), [6, 4]);
+      strokeCurve(ctx, box, xd.x0, xd.x1, 0, 1, function (D) { return ghostCurve(2, D); }, viz("group-c"), [6, 4]);
+    }
+    var rows = observedRows();
+    rows.forEach(function (row, i) {
+      var x = xMap(box, row.D, xd.x0, xd.x1);
+      var y1 = yMap(box, row.p1, 0, 1), y2 = yMap(box, row.p2, 0, 1);
+      drawPoint(ctx, x, y1, viz("group-a"), state.hot === i, 5);
+      drawPoint(ctx, x, y2, viz("group-c"), state.hot === i, 5);
+      remember(x, y1, i, 1, "Order 1");
+      remember(x, y2, i, 2, "Order 2");
+    });
+  }
+
+  function drawTab2(ctx, w, h) {
+    var box = { l: 64, t: 18, r: w - 16, b: h - 42 };
+    var xd = xDomain();
+    axisBox(ctx, box, "Weight gap D (g)", "Proportion correct p");
+    drawTicksX(ctx, box, xd.x0, xd.x1, niceTicks(xd.x0, xd.x1, 6));
+    drawTicksY(ctx, box, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
+    var y50 = yMap(box, 0.5, 0, 1);
+    ctx.strokeStyle = axisInk(); ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(box.l, y50); ctx.lineTo(box.r, y50); ctx.stroke(); ctx.setLineDash([]);
+    strokeCurve(ctx, box, xd.x0, xd.x1, 0, 1, function (D) { return trueP(1, D); }, viz("group-a"));
+    strokeCurve(ctx, box, xd.x0, xd.x1, 0, 1, function (D) { return trueP(2, D); }, viz("group-c"));
+    strokeCurve(ctx, box, xd.x0, xd.x1, 0, 1, function (D) { return 0.5 * (trueP(1, D) + trueP(2, D)); }, viz("median"), [6, 4]);
+    strokeCurve(ctx, box, xd.x0, xd.x1, 0, 1, function (D) { return Phi(D / state.sigma); }, ink());
+    observedRows().forEach(function (row, i) {
+      var x = xMap(box, row.D, xd.x0, xd.x1);
+      var y1 = yMap(box, row.p1, 0, 1), y2 = yMap(box, row.p2, 0, 1);
+      drawPoint(ctx, x, y1, viz("group-a"), state.hot === i, 4.5);
+      drawPoint(ctx, x, y2, viz("group-c"), state.hot === i, 4.5);
+      remember(x, y1, i, 1, "Order 1");
+      remember(x, y2, i, 2, "Order 2");
+    });
+  }
+
+  function morphValue(p, Dscore) {
+    var a = state.morph / 100;
+    return (1 - a) * p + a * Dscore;
+  }
+  function drawTab3(ctx, w, h) {
+    var box = { l: 68, t: 18, r: w - 16, b: h - 42 };
+    var xd = xDomain();
+    var a = state.morph / 100;
+    var scoreMax = state.ruler === "t" ? 1.6 : 2.4;
+    var scoreMin = state.ruler === "t" ? -0.6 : -0.9;
+    var y0 = (1 - a) * 0 + a * scoreMin;
+    var y1 = (1 - a) * 1 + a * scoreMax;
+    var ylab = a < 0.98 ? (a < 0.02 ? "Proportion correct p" : "Morph from p to the linear ruler") : (state.ruler === "t" ? "Fechner t" : "Modern z");
+    axisBox(ctx, box, "Weight gap D (g)", ylab);
+    drawTicksX(ctx, box, xd.x0, xd.x1, niceTicks(xd.x0, xd.x1, 6));
+    drawTicksY(ctx, box, y0, y1, niceTicks(y0, y1, 5), a < 0.5 ? 2 : 2);
+    function curve(order) {
+      return function (D) {
+        var p = trueP(order, D);
+        var sc = scoreFromP(p);
+        if (!isFinite(sc)) sc = p >= 0.5 ? scoreMax : scoreMin;
+        return morphValue(p, sc);
+      };
+    }
+    strokeCurve(ctx, box, xd.x0, xd.x1, y0, y1, curve(1), viz("group-a"));
+    strokeCurve(ctx, box, xd.x0, xd.x1, y0, y1, curve(2), viz("group-c"));
+    strokeCurve(ctx, box, xd.x0, xd.x1, y0, y1, function (D) {
+      var p1 = trueP(1, D), p2 = trueP(2, D);
+      var s1 = scoreFromP(p1), s2 = scoreFromP(p2);
+      if (!isFinite(s1) || !isFinite(s2)) return morphValue(0.5 * (p1 + p2), 0);
+      return morphValue(0.5 * (p1 + p2), 0.5 * (s1 + s2));
+    }, ink());
+    observedRows().forEach(function (row, i) {
+      var x = xMap(box, row.D, xd.x0, xd.x1);
+      var s1 = scoreFromP(row.p1), s2 = scoreFromP(row.p2);
+      var v1 = morphValue(row.p1, isFinite(s1) ? s1 : (row.p1 >= 0.5 ? scoreMax : scoreMin));
+      var v2 = morphValue(row.p2, isFinite(s2) ? s2 : (row.p2 >= 0.5 ? scoreMax : scoreMin));
+      var yy1 = yMap(box, v1, y0, y1), yy2 = yMap(box, v2, y0, y1);
+      drawPoint(ctx, x, yy1, viz("group-a"), state.hot === i, 4.5);
+      drawPoint(ctx, x, yy2, viz("group-c"), state.hot === i, 4.5);
+      remember(x, yy1, i, 1, "Order 1");
+      remember(x, yy2, i, 2, "Order 2");
+    });
+  }
+
+  function drawTab4(ctx, w, h) {
+    var top = { l: 70, t: 18, r: w - 16, b: h * 0.52 };
+    var bot = { l: 70, t: h * 0.58, r: w - 16, b: h - 42 };
+    var xd = xDomain();
+    var rows = observedRows();
+    var ols = fitOLS(rows);
+    var scores = [];
+    rows.forEach(function (row) {
+      var s1 = scoreFromP(row.p1), s2 = scoreFromP(row.p2);
+      if (isFinite(s1)) scores.push(s1);
+      if (isFinite(s2)) scores.push(s2);
+    });
+    var yMin = Math.min.apply(null, scores.concat([state.ruler === "t" ? -0.4 : -0.6]));
+    var yMax = Math.max.apply(null, scores.concat([state.ruler === "t" ? 1.2 : 1.8]));
+    yMin -= 0.15; yMax += 0.15;
+    axisBox(ctx, top, "", state.ruler === "t" ? "Fechner t" : "Modern z");
+    drawTicksX(ctx, top, xd.x0, xd.x1, niceTicks(xd.x0, xd.x1, 6));
+    drawTicksY(ctx, top, yMin, yMax, niceTicks(yMin, yMax, 4), 2);
+    if (ols.ok) {
+      strokeCurve(ctx, top, xd.x0, xd.x1, yMin, yMax, function (D) { return ols.slope * D + ols.interceptOrder; }, viz("group-a"));
+      strokeCurve(ctx, top, xd.x0, xd.x1, yMin, yMax, function (D) { return ols.slope * D - ols.interceptOrder; }, viz("group-c"));
+      strokeCurve(ctx, top, xd.x0, xd.x1, yMin, yMax, function (D) { return ols.slope * D; }, ink());
+    }
+    rows.forEach(function (row, i) {
+      var x = xMap(top, row.D, xd.x0, xd.x1);
+      [[1, row.p1, viz("group-a")], [2, row.p2, viz("group-c")]].forEach(function (trip) {
+        var yv = scoreFromP(trip[1]);
+        if (!isFinite(yv)) {
+          drawInf(ctx, x, yv > 0 ? top.t : top.b, yv > 0, trip[2]);
+          return;
+        }
+        var yy = yMap(top, yv, yMin, yMax);
+        if (ols.ok) {
+          var fitY = ols.slope * row.D + (trip[0] === 1 ? ols.interceptOrder : -ols.interceptOrder);
+          ctx.strokeStyle = mutedInk();
+          ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x, yMap(top, fitY, yMin, yMax)); ctx.stroke();
+        }
+        drawPoint(ctx, x, yy, trip[2], state.hot === i, 4.5);
+        remember(x, yy, i, trip[0], trip[0] === 1 ? "Order 1" : "Order 2");
+      });
+    });
+    var rec = rows.map(function (row) { return rowStats(row).sig; }).filter(function (v) { return v !== null && isFinite(v); });
+    var sMin = Math.min.apply(null, rec.concat([state.sigma])) - 2;
+    var sMax = Math.max.apply(null, rec.concat([state.sigma])) + 2;
+    if (!(sMax > sMin)) { sMin = 0; sMax = 24; }
+    axisBox(ctx, bot, "Weight gap D (g)", "Recovered noise σ̂ᵢ (g)");
+    drawTicksX(ctx, bot, xd.x0, xd.x1, niceTicks(xd.x0, xd.x1, 6));
+    drawTicksY(ctx, bot, sMin, sMax, niceTicks(sMin, sMax, 4), 1);
+    var pooled = ols.ok && isFinite(ols.sigma) ? ols.sigma : state.sigma;
+    ctx.strokeStyle = ink(); ctx.setLineDash([5, 4]);
+    var yp = yMap(bot, pooled, sMin, sMax);
+    ctx.beginPath(); ctx.moveTo(bot.l, yp); ctx.lineTo(bot.r, yp); ctx.stroke(); ctx.setLineDash([]);
+    rows.forEach(function (row, i) {
+      var st = rowStats(row);
+      if (st.sig === null || !isFinite(st.sig)) return;
+      var x = xMap(bot, row.D, xd.x0, xd.x1);
+      var yy = yMap(bot, st.sig, sMin, sMax);
+      drawPoint(ctx, x, yy, viz("group-b"), state.hot === i, 4.5);
+      remember(x, yy, i, 0, "Recovered σ");
+    });
+  }
+
+  function drawTailP(ctx, w, h) {
+    var box = { l: 64, t: 16, r: w - 12, b: h - 40 };
+    var xd = xDomain();
+    axisBox(ctx, box, "Weight gap D (g)", "Proportion correct p");
+    drawTicksX(ctx, box, xd.x0, xd.x1, niceTicks(xd.x0, xd.x1, 5));
+    drawTicksY(ctx, box, 0, 1, [0, 0.5, 1], 1);
+    observedRows().forEach(function (row, i) {
+      [[1, row.r1, row.p1, viz("group-a")], [2, row.r2, row.p2, viz("group-c")]].forEach(function (q) {
+        var ci = wilson(q[1], state.n);
+        var x = xMap(box, row.D + (q[0] === 1 ? -0.25 : 0.25), xd.x0, xd.x1);
+        ctx.strokeStyle = q[3];
+        ctx.beginPath();
+        ctx.moveTo(x, yMap(box, ci.lo, 0, 1));
+        ctx.lineTo(x, yMap(box, ci.hi, 0, 1));
+        ctx.stroke();
+        var yy = yMap(box, q[2], 0, 1);
+        drawPoint(ctx, x, yy, q[3], state.hot === i, 4);
+        remember(x, yy, i, q[0], q[0] === 1 ? "Order 1" : "Order 2");
+      });
+    });
+  }
+  function drawTailT(ctx, w, h) {
+    var box = { l: 68, t: 16, r: w - 12, b: h - 40 };
+    var xd = xDomain();
+    var y0 = state.ruler === "t" ? -2.2 : -3.2;
+    var y1 = state.ruler === "t" ? 2.2 : 3.2;
+    axisBox(ctx, box, "Weight gap D (g)", state.ruler === "t" ? "Fechner t" : "Modern z");
+    drawTicksX(ctx, box, xd.x0, xd.x1, niceTicks(xd.x0, xd.x1, 5));
+    drawTicksY(ctx, box, y0, y1, niceTicks(y0, y1, 4), 1);
+    var rows = observedRows();
+    var ols = fitOLS(rows);
+    if (ols.ok) {
+      strokeCurve(ctx, box, xd.x0, xd.x1, y0, y1, function (D) { return ols.slope * D + ols.interceptOrder; }, viz("median"), [6, 4]);
+      strokeCurve(ctx, box, xd.x0, xd.x1, y0, y1, function (D) { return ols.slope * D - ols.interceptOrder; }, viz("median"), [6, 4]);
+    }
+    rows.forEach(function (row, i) {
+      [[1, row.r1, row.p1, viz("group-a")], [2, row.r2, row.p2, viz("group-c")]].forEach(function (q) {
+        var x = xMap(box, row.D + (q[0] === 1 ? -0.25 : 0.25), xd.x0, xd.x1);
+        if (q[1] <= 0) { drawInf(ctx, x, box.b, false, q[3]); return; }
+        if (q[1] >= state.n) { drawInf(ctx, x, box.t, true, q[3]); return; }
+        var ci = wilson(q[1], state.n);
+        var lo = scoreFromP(Math.max(ci.lo, 1e-12));
+        var hi = scoreFromP(Math.min(ci.hi, 1 - 1e-12));
+        if (!isFinite(lo)) lo = y0;
+        if (!isFinite(hi)) hi = y1;
+        ctx.strokeStyle = q[3];
+        ctx.beginPath();
+        ctx.moveTo(x, yMap(box, clamp(lo, y0, y1), y0, y1));
+        ctx.lineTo(x, yMap(box, clamp(hi, y0, y1), y0, y1));
+        ctx.stroke();
+        var yv = scoreFromP(q[2]);
+        var yy = yMap(box, clamp(yv, y0, y1), y0, y1);
+        drawPoint(ctx, x, yy, q[3], state.hot === i, 4);
+        remember(x, yy, i, q[0], q[0] === 1 ? "Order 1" : "Order 2");
+      });
+    });
+    $("dropPill").hidden = false;
+    $("dropPill").innerHTML = "<span class=\"pill\">Unweighted OLS dropped " + ols.dropped + " boundary point" + (ols.dropped === 1 ? "" : "s") + "</span>";
+  }
+
+  function drawTab6(ctx, w, h) {
+    var top = { l: 70, t: 18, r: w - 16, b: h * 0.52 };
+    var bot = { l: 70, t: h * 0.58, r: w - 16, b: h - 42 };
+    var xd = xDomain();
+    var rows = observedRows();
+    var ols = fitOLS(rows);
+    var irls = fitIRLS(rows);
+    var y0 = state.ruler === "t" ? -0.8 : -1.2;
+    var y1 = state.ruler === "t" ? 1.8 : 2.6;
+    axisBox(ctx, top, "", state.ruler === "t" ? "Fechner t" : "Modern z");
+    drawTicksX(ctx, top, xd.x0, xd.x1, niceTicks(xd.x0, xd.x1, 6));
+    drawTicksY(ctx, top, y0, y1, niceTicks(y0, y1, 4), 1);
+    var trueSlope = state.ruler === "t" ? hFromSigma(state.sigma) : 1 / state.sigma;
+    var trueInt = state.ruler === "t" ? hFromSigma(state.sigma) * state.c : state.c / state.sigma;
+    strokeCurve(ctx, top, xd.x0, xd.x1, y0, y1, function (D) { return trueSlope * D + trueInt; }, ink());
+    strokeCurve(ctx, top, xd.x0, xd.x1, y0, y1, function (D) { return trueSlope * D - trueInt; }, ink());
+    if (ols.ok) {
+      strokeCurve(ctx, top, xd.x0, xd.x1, y0, y1, function (D) { return ols.slope * D + ols.interceptOrder; }, viz("median"), [6, 4]);
+      strokeCurve(ctx, top, xd.x0, xd.x1, y0, y1, function (D) { return ols.slope * D - ols.interceptOrder; }, viz("median"), [6, 4]);
+    }
+    if (irls.ok) {
+      var wSlope = state.ruler === "t" ? irls.bD / Math.SQRT2 : irls.bD;
+      var wInt = state.ruler === "t" ? irls.bS / Math.SQRT2 : irls.bS;
+      strokeCurve(ctx, top, xd.x0, xd.x1, y0, y1, function (D) { return wSlope * D + wInt; }, viz("group-b"));
+      strokeCurve(ctx, top, xd.x0, xd.x1, y0, y1, function (D) { return wSlope * D - wInt; }, viz("group-b"));
+    }
+    rows.forEach(function (row, i) {
+      [[1, row.p1, viz("group-a")], [2, row.p2, viz("group-c")]].forEach(function (q) {
+        var yv = scoreFromP(q[1]);
+        var x = xMap(top, row.D, xd.x0, xd.x1);
+        if (!isFinite(yv)) { drawInf(ctx, x, yv > 0 ? top.t : top.b, yv > 0, q[2]); return; }
+        var ww = muWeight(q[1]);
+        var rad = 3 + 6 * Math.sqrt(clamp(ww, 0, 1.4));
+        var yy = yMap(top, yv, y0, y1);
+        drawPoint(ctx, x, yy, q[2], state.hot === i, rad);
+        remember(x, yy, i, q[0], q[0] === 1 ? "Order 1" : "Order 2");
+      });
+    });
+    axisBox(ctx, bot, "Observed proportion p", "Müller–Urban weight");
+    drawTicksX(ctx, bot, 0, 1, [0, 0.25, 0.5, 0.75, 1]);
+    drawTicksY(ctx, bot, 0, 1.15, [0, 0.5, 1], 1);
+    var bins = 21, b;
+    for (b = 0; b < bins; b++) {
+      var p = (b + 0.5) / bins;
+      var ww = muWeight(p);
+      var x0 = xMap(bot, b / bins, 0, 1), x1 = xMap(bot, (b + 1) / bins, 0, 1);
+      var yb = yMap(bot, 0, 0, 1.15), yt = yMap(bot, ww, 0, 1.15);
+      ctx.fillStyle = rgba("group-b", 0.75);
+      ctx.fillRect(x0 + 1, yt, Math.max(1, x1 - x0 - 2), yb - yt);
+    }
+  }
+
+  function legendItems() {
+    if (state.step === 0) {
+      var items = [
+        { cls: "swatch-line line-a", label: "Order 1, P first" },
+        { cls: "swatch-line line-c", label: "Order 2, P+D first" }
+      ];
+      if (state.ghost) items.push({ cls: "swatch-line line-a", label: "Hidden curves through the same two points" });
+      return items;
+    }
+    if (state.step === 1) {
+      return [
+        { cls: "swatch-line line-a", label: "Order 1 p₁(D)" },
+        { cls: "swatch-line line-c", label: "Order 2 p₂(D)" },
+        { cls: "swatch-line line-med", label: "Raw average ½(p₁+p₂)" },
+        { cls: "swatch-line line-ink", label: "Unbiased Φ(D/σ)" }
+      ];
+    }
+    if (state.step === 2) {
+      return [
+        { cls: "swatch-line line-a", label: "Order 1" },
+        { cls: "swatch-line line-c", label: "Order 2" },
+        { cls: "swatch-line line-ink", label: "Average line" }
+      ];
+    }
+    if (state.step === 3) {
+      return [
+        { cls: "swatch-line line-a", label: "Fitted order 1" },
+        { cls: "swatch-line line-c", label: "Fitted order 2" },
+        { cls: "swatch-line line-ink", label: "Pooled recovered σ" }
+      ];
+    }
+    if (state.step === 4) {
+      return [
+        { cls: "swatch swatch-a", label: "Order 1" },
+        { cls: "swatch swatch-c", label: "Order 2" },
+        { cls: "swatch-line line-med", label: "Unweighted OLS" }
+      ];
+    }
+    return [
+      { cls: "swatch-line line-ink", label: "True line" },
+      { cls: "swatch-line line-med", label: "Unweighted OLS" },
+      { cls: "swatch-line line-b", label: "Weighted IRLS probit" }
+    ];
+  }
+
+  function renderMath(el) {
+    if (!window.renderMathInElement || !el) return;
+    window.renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }] });
+  }
+
+  function updateFormula() {
+    var h = hFromSigma(state.sigma);
+    var rows = observedRows();
+    var html = "";
+    html += "<p class=\"formula\">$h = 1/(\\sigma\\sqrt{2})$</p>";
+    html += "<p class=\"formula\">$t = \\Phi^{-1}(p)/\\sqrt{2}$</p>";
+    html += "<p class=\"formula\">$z = \\Phi^{-1}(p)$</p>";
+    if (state.step === 0 && rows[0]) {
+      var r = rows[0];
+      html += "<p class=\"formula\">$\\begin{aligned} p_1 &= \\Phi((D + c)/\\sigma) \\\\ &= " + fmt(r.p1, 3) + " \\end{aligned}$</p>";
+      html += "<p class=\"formula\">$\\begin{aligned} p_2 &= \\Phi((D - c)/\\sigma) \\\\ &= " + fmt(r.p2, 3) + " \\end{aligned}$</p>";
+      var st = rowStats(r);
+      html += "<p class=\"formula\">$\\begin{aligned} \\hat{\\sigma} &= D / \\bar{z} \\\\ &= " + fmt(st.sig, 2) + "\\,\\mathrm{g} \\end{aligned}$</p>";
+      var cHat = (isFinite(st.z1) && isFinite(st.z2) && st.sig) ? 0.5 * (st.z1 - st.z2) * st.sig : NaN;
+      html += "<p class=\"formula\">$\\begin{aligned} \\hat{c} &= \\tfrac{1}{2}(z_1 - z_2)\\hat{\\sigma} \\\\ &= " + fmt(cHat, 2) + "\\,\\mathrm{g} \\end{aligned}$</p>";
+      html += "<p class=\"formula\">$df = 2 - 2 = 0$</p>";
+    } else if (state.step === 2) {
+      if (state.ruler === "t") {
+        html += "<p class=\"formula\">$t_1 = hD + hc$</p>";
+        html += "<p class=\"formula\">$t_2 = hD - hc$</p>";
+        html += "<p class=\"formula\">$\\bar{t}(D) = hD$</p>";
+      } else {
+        html += "<p class=\"formula\">$z_1 = (D + c)/\\sigma$</p>";
+        html += "<p class=\"formula\">$z_2 = (D - c)/\\sigma$</p>";
+        html += "<p class=\"formula\">$\\bar{z}(D) = D/\\sigma$</p>";
+      }
+    } else if (state.step === 5) {
+      html += "<p class=\"formula\">$w_{\\mathrm{MU}}(p) = e^{-2t^2}/[4p(1-p)]$</p>";
+      html += "<p class=\"formula\">$w_{\\mathrm{Fisher}}(p) = \\phi(z)^2/[p(1-p)]$</p>";
+      html += "<p class=\"formula\">$w_{\\mathrm{MU}}(p) = (\\pi/2)\\,w_{\\mathrm{Fisher}}(p)$</p>";
+    } else {
+      html += "<p class=\"formula\">$p_1 = \\Phi((D + c)/\\sigma)$</p>";
+      html += "<p class=\"formula\">$p_2 = \\Phi((D - c)/\\sigma)$</p>";
+    }
+    html += "<p class=\"formula-caption\">Current $h = " + fmt(h, 4) + "\\,\\mathrm{g}^{-1}$, $\\sigma = " + fmt(state.sigma, 1) + "\\,\\mathrm{g}$, $c = " + fmt(state.c, 1) + "\\,\\mathrm{g}$.</p>";
+    $("formulaLive").innerHTML = html;
+    renderMath($("formulaLive"));
+  }
+
+  function updateReadouts() {
+    var rows = observedRows();
+    var ols = fitOLS(rows);
+    var html = "";
+    html += "<div><strong>True σ</strong>" + fmt(state.sigma, 2) + " g</div>";
+    html += "<div><strong>True c</strong>" + fmt(state.c, 2) + " g</div>";
+    html += "<div><strong>True h</strong>" + fmt(hFromSigma(state.sigma), 4) + " g⁻¹</div>";
+    html += "<div><strong>Gaps k</strong>" + rows.length + "</div>";
+    if (ols.ok) {
+      html += "<div><strong>OLS σ̂</strong>" + fmt(ols.sigma, 2) + " g</div>";
+      html += "<div><strong>OLS ĉ</strong>" + fmt(ols.c, 2) + " g</div>";
+      html += "<div><strong>OLS ĥ</strong>" + fmt(ols.h, 4) + " g⁻¹</div>";
+      html += "<div><strong>df</strong>" + (2 * rows.length - 2) + "</div>";
+    }
+    $("readouts").innerHTML = html;
+  }
+
+  function updateFit() {
+    var card = $("fitCard");
+    if (state.step !== 5) { card.hidden = true; return; }
+    card.hidden = false;
+    var rows = observedRows();
+    var ols = fitOLS(rows);
+    var irls = fitIRLS(rows);
+    var gof = irls.ok ? pearsonChi(rows, irls) : { chi: NaN, df: 2 * rows.length - 2, p: NaN };
+    $("fitCards").innerHTML =
+      "<div class=\"fit-card\"><strong>True</strong>ĥ " + fmt(hFromSigma(state.sigma), 4) + "<br>σ̂ " + fmt(state.sigma, 2) + " g<br>ĉ " + fmt(state.c, 2) + " g</div>" +
+      "<div class=\"fit-card\"><strong>Unweighted OLS</strong>ĥ " + fmt(ols.h, 4) + "<br>σ̂ " + fmt(ols.sigma, 2) + " g<br>ĉ " + fmt(ols.c, 2) + " g</div>" +
+      "<div class=\"fit-card\"><strong>Weighted IRLS probit</strong>ĥ " + fmt(irls.h, 4) + "<br>σ̂ " + fmt(irls.sigma, 2) + " g<br>ĉ " + fmt(irls.c, 2) + " g</div>";
+    var ok = isFinite(gof.p) && gof.p >= 0.05;
+    var badge = $("verdictBadge");
+    badge.className = "verdict " + (ok ? "is-ok" : "is-bad");
+    badge.textContent = (ok ? "Calibrated" : "Miscalibrated") + " · Pearson χ²(" + gof.df + ") = " + fmt(gof.chi, 2) + ", p = " + fmt(gof.p, 3);
+  }
+
+  function updateTable() {
+    $("avgHead").innerHTML = state.ruler === "t" ? "Avg $\\bar{t}$" : "Avg $\\bar{z}$";
+    renderMath($("avgHead"));
+    var body = $("dataBody");
+    body.innerHTML = "";
+    observedRows().forEach(function (row, i) {
+      var st = rowStats(row);
+      var tr = document.createElement("tr");
+      if (state.hot === i) tr.className = "is-hot";
+      tr.innerHTML = "<td>" + row.D + "</td><td>" + pct(row.p1) + "</td><td>" + pct(row.p2) + "</td><td>" +
+        (st.avg === null ? "—" : fmt(st.avg, 3)) + "</td><td>" + (st.sig === null ? "—" : fmt(st.sig, 2)) +
+        "</td><td>" + (st.h === null ? "—" : fmt(st.h, 4)) + "</td><td>" + fmt(st.w, 3) + "</td>";
+      tr.addEventListener("mouseenter", function () { state.hot = i; draw(); });
+      tr.addEventListener("mouseleave", function () { state.hot = -1; draw(); });
+      tr.addEventListener("click", function () { state.hot = i; draw(); });
+      body.appendChild(tr);
+    });
+  }
+
+  function draw() {
+    hitPoints = [];
+    $("dropPill").hidden = state.step !== 4;
+    $("plot").hidden = state.step === 4;
+    $("tailPair").hidden = state.step !== 4;
+    $("plot").classList.toggle("tall", state.step === 3 || state.step === 5);
+    $("plot").classList.toggle("split", false);
+    if (state.step === 4) {
+      hitCanvas = $("plotP");
+      var a = fitCanvas($("plotP"));
+      drawTailP(a.ctx, a.w, a.h);
+      hitCanvas = $("plotT");
+      var b = fitCanvas($("plotT"));
+      drawTailT(b.ctx, b.w, b.h);
+    } else {
+      hitCanvas = $("plot");
+      var fit = fitCanvas($("plot"));
+      if (state.step === 0) drawTab1(fit.ctx, fit.w, fit.h);
+      else if (state.step === 1) drawTab2(fit.ctx, fit.w, fit.h);
+      else if (state.step === 2) drawTab3(fit.ctx, fit.w, fit.h);
+      else if (state.step === 3) drawTab4(fit.ctx, fit.w, fit.h);
+      else drawTab6(fit.ctx, fit.w, fit.h);
+    }
+    $("legend").innerHTML = legendItems().map(function (item) {
+      return "<li><span class=\"" + item.cls + "\"></span>" + item.label + "</li>";
+    }).join("");
+    updateReadouts();
+    updateFormula();
+    updateFit();
+    updateTable();
+  }
+
+  function setChip(onId, offId, on) {
+    $(onId).classList.toggle("is-active", on);
+    $(onId).setAttribute("aria-pressed", on ? "true" : "false");
+    $(offId).classList.toggle("is-active", !on);
+    $(offId).setAttribute("aria-pressed", on ? "false" : "true");
+  }
+  function syncControls() {
+    $("nOut").textContent = String(state.n);
+    $("sigmaOut").textContent = fmt(state.sigma, 1) + " g";
+    $("cOut").textContent = fmt(state.c, 1) + " g";
+    $("lambdaOut").textContent = fmt(state.lambda, 2);
+    $("growOut").textContent = fmt(state.kgrow, 2);
+    $("morphOut").textContent = Math.round(state.morph) + "%";
+    $("nSlider").value = String(state.n);
+    $("sigmaSlider").value = String(state.sigma);
+    $("cSlider").value = String(state.c);
+    $("lambdaSlider").value = String(state.lambda);
+    $("growSlider").value = String(state.kgrow);
+    $("morphSlider").value = String(state.morph);
+    setChip("chipT", "chipZ", state.ruler === "t");
+    setChip("chipExact", "chipSim", !state.simulated);
+    $("lambdaRow").hidden = state.dgp !== "lapse";
+    $("growRow").hidden = state.dgp !== "grow";
+    $("morphRow").hidden = state.step !== 2;
+    $("ghostBtn").hidden = state.step !== 0;
+    $("ghostBtn").classList.toggle("is-active", state.ghost);
+    $("ghostBtn").setAttribute("aria-pressed", state.ghost ? "true" : "false");
+    $("toggle24").classList.toggle("is-active", state.include24);
+    $("toggle24").setAttribute("aria-pressed", state.include24 ? "true" : "false");
+    $("toggle24").hidden = state.step === 0;
+    $("playBtn").textContent = state.playing ? "Pause" : "Play";
+    document.querySelectorAll("[data-dgp]").forEach(function (btn) {
+      var on = btn.getAttribute("data-dgp") === state.dgp;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $("prevStep").disabled = state.step === 0;
+    $("nextStep").disabled = state.step === 5;
+  }
+
+  function showStep(step) {
+    state.step = clamp(step, 0, 5);
+    if (state.step === 4 && !state.visitedTail) {
+      state.visitedTail = true;
+      state.include24 = true;
+      state.simulated = true;
+    }
+    if (state.step !== 2) { state.playing = false; }
+    $("stage").setAttribute("aria-labelledby", "tab-" + state.step);
+    document.querySelectorAll(".demo-tab").forEach(function (tab) {
+      var on = Number(tab.getAttribute("data-step")) === state.step;
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+    });
+    $("stageNote").innerHTML = "<p>" + NOTES[state.step] + "</p>";
+    $("howto").textContent = HOWTO[state.step];
+    $("figureTitle").innerHTML = TITLES[state.step];
+    renderMath($("stageNote"));
+    renderMath($("figureTitle"));
+    syncControls();
+    draw();
+  }
+
+  function resetAll() {
+    state.step = 0;
+    state.ruler = "t";
+    state.simulated = false;
+    state.n = 100;
+    state.sigma = 12;
+    state.c = 4;
+    state.dgp = "gauss";
+    state.lambda = 0.10;
+    state.kgrow = 0.35;
+    state.include24 = false;
+    state.ghost = false;
+    state.morph = 0;
+    state.playing = false;
+    state.seed = 1860;
+    state.hot = -1;
+    state.visitedTail = false;
+    simCache.key = "";
+    showStep(0);
+  }
+
+  function nearest(canvas, ev) {
+    var rect = canvas.getBoundingClientRect();
+    var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+    var best = null, bestD = 18;
+    hitPoints.forEach(function (pt) {
+      if (pt.canvas !== canvas) return;
+      var d = Math.hypot(pt.x - x, pt.y - y);
+      if (d < bestD) { bestD = d; best = pt; }
+    });
+    return best;
+  }
+  function bindHover(canvas) {
+    canvas.addEventListener("pointermove", function (ev) {
+      var hit = nearest(canvas, ev);
+      var tip = $("tooltip");
+      var wrap = canvas.parentNode;
+      if (tip.parentNode !== wrap) wrap.appendChild(tip);
+      if (!hit) { tip.hidden = true; if (state.hot !== -1) { state.hot = -1; draw(); } return; }
+      var changed = state.hot !== hit.row;
+      state.hot = hit.row;
+      var row = observedRows()[hit.row];
+      tip.hidden = false;
+      tip.style.left = Math.min(canvas.clientWidth - 160, hit.x + 12) + "px";
+      tip.style.top = Math.max(8, hit.y - 28) + "px";
+      tip.textContent = "D = " + row.D + " g · " + hit.label + " · p₁ " + pct(row.p1) + " · p₂ " + pct(row.p2);
+      if (changed) draw();
+    });
+    canvas.addEventListener("pointerleave", function () {
+      $("tooltip").hidden = true;
+      state.hot = -1;
+      draw();
+    });
+  }
+
+  $("chipT").addEventListener("click", function () { state.ruler = "t"; syncControls(); draw(); });
+  $("chipZ").addEventListener("click", function () { state.ruler = "z"; syncControls(); draw(); });
+  $("chipExact").addEventListener("click", function () { state.simulated = false; simCache.key = ""; syncControls(); draw(); });
+  $("chipSim").addEventListener("click", function () { state.simulated = true; simCache.key = ""; syncControls(); draw(); });
+  $("resample").addEventListener("click", function () { state.seed += 1; state.simulated = true; simCache.key = ""; syncControls(); draw(); });
+  $("nSlider").addEventListener("input", function () { state.n = Number(this.value); simCache.key = ""; syncControls(); draw(); });
+  $("sigmaSlider").addEventListener("input", function () { state.sigma = Number(this.value); simCache.key = ""; syncControls(); draw(); });
+  $("cSlider").addEventListener("input", function () { state.c = Number(this.value); simCache.key = ""; syncControls(); draw(); });
+  $("lambdaSlider").addEventListener("input", function () { state.lambda = Number(this.value); simCache.key = ""; syncControls(); draw(); });
+  $("growSlider").addEventListener("input", function () { state.kgrow = Number(this.value); simCache.key = ""; syncControls(); draw(); });
+  $("morphSlider").addEventListener("input", function () { state.morph = Number(this.value); syncControls(); draw(); });
+  $("toggle24").addEventListener("click", function () { state.include24 = !state.include24; simCache.key = ""; syncControls(); draw(); });
+  $("ghostBtn").addEventListener("click", function () { state.ghost = !state.ghost; syncControls(); draw(); });
+  $("resetBtn").addEventListener("click", resetAll);
+  $("prevStep").addEventListener("click", function () { showStep(state.step - 1); });
+  $("nextStep").addEventListener("click", function () { showStep(state.step + 1); });
+  $("playBtn").addEventListener("click", function () {
+    state.playing = !state.playing;
+    state.playTs = 0;
+    if (state.playing && state.morph >= 100) state.morph = 0;
+    syncControls();
+    if (state.playing) window.requestAnimationFrame(tick);
+  });
+  document.querySelectorAll("[data-dgp]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.dgp = btn.getAttribute("data-dgp");
+      simCache.key = "";
+      syncControls();
+      draw();
+    });
+  });
+  document.querySelectorAll(".demo-tab").forEach(function (tab) {
+    tab.addEventListener("click", function () { showStep(Number(tab.getAttribute("data-step"))); });
+    tab.addEventListener("keydown", function (ev) {
+      var next = state.step;
+      if (ev.key === "ArrowRight") next = Math.min(5, state.step + 1);
+      if (ev.key === "ArrowLeft") next = Math.max(0, state.step - 1);
+      if (next !== state.step) { ev.preventDefault(); showStep(next); $("tab-" + next).focus(); }
+    });
+  });
+
+  function tick(ts) {
+    if (state.playing && state.step === 2) {
+      if (!state.playTs) state.playTs = ts;
+      var dt = ts - state.playTs;
+      state.playTs = ts;
+      state.morph = Math.min(100, state.morph + dt * 0.04);
+      if (state.morph >= 100) state.playing = false;
+      syncControls();
+      draw();
+    }
+    if (state.playing && state.step === 2) window.requestAnimationFrame(tick);
+  }
+
+  bindHover($("plot"));
+  bindHover($("plotP"));
+  bindHover($("plotT"));
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { draw(); });
+    ro.observe($("plot"));
+    ro.observe($("plotP"));
+    ro.observe($("plotT"));
+  } else {
+    window.addEventListener("resize", draw);
+  }
+  window.addEventListener("vizthemechange", draw);
+  window.requestAnimationFrame(tick);
+  showStep(0);
+})();
+  </script>
+  <script src="../assets/theme-redraw.js"></script>
+</body>
+</html>
