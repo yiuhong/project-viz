@@ -350,13 +350,14 @@
     }
 
     .symbol-box {
-      margin: 16px 0 0;
+      margin: 0;
       padding: 10px 12px 8px;
       background: var(--theme-subtle, #f6f6f6);
       border: 1px solid var(--theme-border-soft, #dedede);
       border-radius: 6px;
       color: var(--theme-ink, #000000);
     }
+
 
     .symbol-box-label {
       margin: 0 0 6px;
@@ -601,29 +602,41 @@
       </div>
 
       <div class="tab-panel" id="panel-formulae" role="tabpanel" aria-labelledby="tab-formulae" hidden>
-      <section class="demo-card" data-teach="essential" aria-labelledby="formulaTitle">
-        <h2 id="formulaTitle">Formulae</h2>
-        <div class="formula-stack" id="formulaStack">
-          <p class="formula-caption">Model and simple slope</p>
+      <section class="demo-card" data-teach="essential" aria-labelledby="formulaModelTitle">
+        <h2 id="formulaModelTitle">Model and simple slope</h2>
+        <div class="formula-stack">
           <p class="formula-note">Grouping terms by $X$ turns the product model into a straight line whose intercept and slope both depend on $W$. $b_1$ is the slope of $X$ only when $W = 0$, and $b_3$ is how much that slope shifts per unit of $W$.</p>
           <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
           <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
-          <p class="formula-caption">Standard error and 95% confidence interval</p>
+        </div>
+      </section>
+
+      <section class="demo-card" data-teach="essential" aria-labelledby="formulaSeTitle">
+        <h2 id="formulaSeTitle">Standard error and 95% confidence intervals</h2>
+        <div class="formula-stack">
           <p class="formula-note">Because $\text{slope}(W)$ combines $b_1$ and $b_3$, its uncertainty depends on both their variances and their covariance, so the band is narrowest near the mean of $W$ and wider toward the extremes. The 2D slice band uses the full 4-coefficient covariance matrix for $\hat{Y}(X, W)$.</p>
           <p class="formula">$$\begin{aligned} \operatorname{SE}(W)^2 &amp;= \operatorname{Var}(b_1) + 2W\operatorname{Cov}(b_1, b_3) \\ &amp;\quad + W^2\operatorname{Var}(b_3) \end{aligned}$$</p>
           <p class="formula">$$\operatorname{SE}(W) = \sqrt{\operatorname{SE}(W)^2}$$</p>
           <p class="formula">$$\begin{aligned} \text{95\% CI}(W) &amp;= \text{slope}(W) \\ &amp;\quad \pm t_{\text{crit}}\,\operatorname{SE}(W) \end{aligned}$$</p>
           <p class="formula">$$\begin{aligned} \text{95\% CI}(\hat{Y}) &amp;= \hat{Y}(X, W) \\ &amp;\quad \pm t_{\text{crit}}\sqrt{\mathbf{v}^\top \widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})\,\mathbf{v}} \end{aligned}$$</p>
           <p class="formula">$$\mathbf{v} = [1,\, X,\, W,\, XW]^\top$$</p>
-          <p class="formula-caption">Johnson–Neyman cutoffs</p>
+        </div>
+      </section>
+
+      <section class="demo-card" data-teach="essential" aria-labelledby="formulaJnTitle">
+        <h2 id="formulaJnTitle">Johnson–Neyman significance regions</h2>
+        <div class="formula-stack">
           <p class="formula-note">Instead of testing only arbitrary pick-a-point values of $W$, the Johnson–Neyman method sets the 95% CI boundary equal to zero and solves the resulting quadratic for the exact $W$ cutoff or cutoffs where the simple slope crosses significance.</p>
           <p class="formula">$$\text{slope}(W)^2 = t_{\text{crit}}^2\,\operatorname{SE}(W)^2$$</p>
           <p class="formula">$$aW^2 + bW + c = 0$$</p>
           <p class="formula">$$\begin{aligned} a &amp;= b_3^2 - t_{\text{crit}}^2\operatorname{Var}(b_3) \\ b &amp;= 2\bigl(b_1 b_3 - t_{\text{crit}}^2\operatorname{Cov}(b_1, b_3)\bigr) \\ c &amp;= b_1^2 - t_{\text{crit}}^2\operatorname{Var}(b_1) \end{aligned}$$</p>
           <p class="formula">$$W_{\text{JN}} = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$</p>
         </div>
+      </section>
+
+      <section class="demo-card" data-teach="essential" aria-labelledby="symbolTitle">
         <div class="symbol-box" id="symbolBox">
-          <p class="symbol-box-label">Symbols</p>
+          <p class="symbol-box-label" id="symbolTitle">Symbols</p>
           <dl class="symbols">
             <div><dt>$Y$</dt><dd>exam score</dd></div>
             <div><dt>$X$</dt><dd>hours of study</dd></div>
