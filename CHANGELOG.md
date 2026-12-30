@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts “Drag to rotate. The translucent plane is the current W.” on its own line under Fitted regression surface, and names the first scenario chip One J-N Boundary. Two J-N Boundaries (Crossover) is unchanged. The citation version is unchanged.
+- Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts “Drag to rotate. The translucent plane is the current W.” on its own line under Fitted regression surface, and names the first scenario chip One J-N Boundary. Two J-N Boundaries (Crossover) is unchanged. Model settings and Formulae now write the generating model with the error term `Y = b₀ + b₁X + b₂W + b₃XW + ε` and `ε ~ 𝒩(0, σ²)`, each on its own line, and the Noise slider is labelled Noise (Error SD, σ). The live fitted equation under the Johnson–Neyman plot stays `Ŷ = …`. The citation version is unchanged.
 
 - CONTRIBUTING.md asks demonstrations not to chain separate formulas or live fitted equations on one line with middle dots (`·`) or commas. Each formula starts on a new line, and trailing sample info such as `N = …, df = …` sits on its own line. The rule applies on a new public catalog demonstration and when an existing page is next touched. The citation version is unchanged.
 

@@ -534,7 +534,8 @@
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="modelTitle">
         <h2 id="modelTitle">Model settings</h2>
         <div class="formula-stack">
-          <p class="formula">$$\hat{Y} = b_0 + b_1 X + b_2 W + b_3 XW$$</p>
+          <p class="formula">$$Y = b_0 + b_1 X + b_2 W + b_3 XW + \varepsilon$$</p>
+          <p class="formula">$$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$</p>
           <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
         </div>
         <div class="ctrl-row">
@@ -563,7 +564,7 @@
             <div class="ends"><span>−0.80</span><span>+0.80</span></div>
           </div>
           <div class="ctl">
-            <label for="sSD"><span>Noise (Error SD)</span> <output id="oSD"></output></label>
+            <label for="sSD"><span>Noise (Error SD, σ)</span> <output id="oSD"></output></label>
             <input type="range" id="sSD" min="1.5" max="8" step="0.1" value="4.4">
             <div class="ends"><span>1.5</span><span>8.0</span></div>
           </div>
@@ -655,6 +656,8 @@
         <h2 id="formulaModelTitle">Model and simple slope</h2>
         <div class="formula-stack">
           <p class="formula-note">Grouping terms by $X$ turns the product model into a straight line whose intercept and slope both depend on $W$. $b_1$ is the slope of $X$ only when $W = 0$, and $b_3$ is how much that slope shifts per unit of $W$.</p>
+          <p class="formula">$$Y = b_0 + b_1 X + b_2 W + b_3 XW + \varepsilon$$</p>
+          <p class="formula">$$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$</p>
           <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
           <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
         </div>
@@ -662,6 +665,7 @@
           <p class="symbol-box-label">Symbols</p>
           <dl class="symbols">
             <div><dt>$Y$</dt><dd>exam score</dd></div>
+            <div><dt>$\hat{Y}$</dt><dd>predicted exam score on the fitted regression surface</dd></div>
             <div><dt>$X$</dt><dd>hours of study</dd></div>
             <div><dt>$W$</dt><dd>prior knowledge</dd></div>
             <div><dt>$b_0$</dt><dd>intercept: predicted $Y$ when $X = 0$ and $W = 0$</dd></div>
@@ -669,6 +673,8 @@
             <div><dt>$b_2$</dt><dd>simple slope of $W$ when $X = 0$</dd></div>
             <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
             <div><dt>$\text{slope}(W)$</dt><dd>simple slope of $X$ at the current $W$, equal to $b_1 + b_3 W$</dd></div>
+            <div><dt>$\varepsilon$</dt><dd>random error term, $\varepsilon \sim \mathcal{N}(0, \sigma^2)$</dd></div>
+            <div><dt>$\sigma$</dt><dd>error standard deviation, controlled by the Noise slider</dd></div>
           </dl>
         </div>
       </section>
