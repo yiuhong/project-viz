@@ -317,8 +317,40 @@
       gap: 16px;
     }
 
-    .tab-panel[hidden] {
+    .tab-panel[hidden],
+    .demo-card[hidden] {
       display: none;
+    }
+
+    .pick-legend {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    .pick-legend div {
+      min-width: 0;
+    }
+
+    .pick-swatch {
+      display: inline-block;
+      width: 1.6rem;
+      height: 0;
+      border-top: 2.5px solid currentColor;
+      vertical-align: 0.2em;
+      margin-right: 6px;
+    }
+
+    .pick-swatch.dash { border-top-style: dashed; }
+    .pick-swatch.dot { border-top-style: dotted; }
+
+    .pick-legend .lvl-m1 { color: var(--viz-group-a); }
+    .pick-legend .lvl-mean { color: var(--viz-total); }
+    .pick-legend .lvl-p1 { color: var(--viz-group-c); }
+
+    .pick-legend strong {
+      color: var(--viz-ink);
     }
 
     .formula-note {
@@ -453,6 +485,10 @@
       .symbols {
         grid-template-columns: 1fr;
       }
+
+      .pick-legend {
+        grid-template-columns: 1fr;
+      }
     }
   
         /* viz-dark-page-overrides */
@@ -480,7 +516,7 @@
         <p class="note" data-teach="detail"><a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b<sub>1</sub> is the slope of X only at the current zero of W. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
       </header>
 
-      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, and Noise. Overlay Pick-a-Point to drop the −1 SD, mean, and +1 SD pins on the Johnson-Neyman plot.</p>
+      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, and Noise. Overlay Pick-a-Point adds the −1 SD, Mean, and +1 SD pins on the Johnson–Neyman plot and reveals the Pick-a-Point scatter plot.</p>
 
       <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
         <button type="button" class="demo-tab" role="tab" id="tab-explorer" aria-selected="true" aria-controls="panel-explorer" tabindex="0">Explorer</button>
@@ -598,6 +634,12 @@
           <div><strong>J-N cutoff(s)</strong><span id="rJN"></span></div>
           <div><strong>t critical, df = 146</strong><span id="rTcrit"></span></div>
         </div>
+      </section>
+
+      <section class="demo-card" id="pickPanel" data-teach="essential" aria-labelledby="pickTitle" hidden>
+        <h2 id="pickTitle">Pick-a-Point simple slopes</h2>
+        <div class="pick-legend" id="pickLegend" aria-live="polite"></div>
+        <svg class="plot" id="pickPlot" viewBox="0 0 1120 380" role="img" aria-label="Scatter plot of exam score on hours of study, with simple-slope lines at W equal to minus 1 SD, the mean, and plus 1 SD"></svg>
       </section>
       </div>
 
@@ -1078,6 +1120,7 @@ function refreshExplorer(){
   if(fit){
     drawSlice(fit);
     drawJN(fit);
+    syncPickPanel();
   }
 }
 
@@ -1386,6 +1429,90 @@ function setPresetActive(name){
   });
 }
 
+function pickLevel(w){
+  let best=PICKS[0];
+  PICKS.forEach(p=>{
+    if(Math.abs(w-p.w)<Math.abs(w-best.w)) best=p;
+  });
+  return best.key;
+}
+
+function pickStyle(key){
+  if(key==="m1") return {color:viz("--viz-group-a"), dash:"8 5"};
+  if(key==="p1") return {color:viz("--viz-group-c"), dash:"2 4"};
+  return {color:viz("--viz-total"), dash:null};
+}
+
+function syncPickPanel(){
+  const panel=$("pickPanel");
+  if(!panel) return;
+  panel.hidden=!state.pick;
+  if(state.pick && fit) drawPick(fit);
+}
+
+function drawPick(fit){
+  const svg=d3.select("#pickPlot");
+  svg.selectAll("*").remove();
+  const W=1120, H=380;
+  const m={t:18, r:18, b:48, l:58};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
+  const x=d3.scaleLinear().domain([0,10]).range([0,iw]);
+  const yVals=fit.y.slice();
+  PICKS.forEach(p=>{
+    for(let i=0;i<=20;i++){
+      const xv=10*i/20;
+      yVals.push(fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*p.w + fit.beta[3]*xv*p.w);
+    }
+  });
+  const y=d3.scaleLinear().domain([d3.min(yVals)-3, d3.max(yVals)+3]).nice().range([ih,0]);
+  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(8));
+  g.append("g").call(d3.axisLeft(y).ticks(6));
+  paintPlotAxes(g);
+  g.append("text").attr("x", iw/2).attr("y", ih+40).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).text("Hours of study (X)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -44).attr("text-anchor","middle").attr("fill", viz("--viz-median")).text("Exam score (Y)");
+
+  g.selectAll("circle.pt").data(people).enter().append("circle")
+    .attr("class","pt")
+    .attr("cx", d=>x(d.x))
+    .attr("cy", (d,i)=>y(fit.y[i]))
+    .attr("r", 3.2)
+    .attr("fill", d=>pickStyle(pickLevel(d.w)).color)
+    .attr("opacity", 0.55);
+
+  const line=d3.line().x(d=>x(d.x)).y(d=>y(d.y));
+  PICKS.forEach(p=>{
+    const style=pickStyle(p.key);
+    const pts=[];
+    for(let i=0;i<=40;i++){
+      const xv=10*i/40;
+      pts.push({x:xv, y: fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*p.w + fit.beta[3]*xv*p.w});
+    }
+    const path=g.append("path").datum(pts).attr("fill","none")
+      .attr("stroke", style.color).attr("stroke-width", 2.6).attr("d", line);
+    if(style.dash) path.attr("stroke-dasharray", style.dash);
+  });
+
+  const legend=$("pickLegend");
+  legend.innerHTML="";
+  PICKS.forEach(p=>{
+    const s=slopeAt(fit, p.w);
+    const style=pickStyle(p.key);
+    const row=document.createElement("div");
+    const sw=document.createElement("i");
+    sw.className="pick-swatch"+(p.key==="m1"?" dash":p.key==="p1"?" dot":"");
+    sw.style.color=style.color;
+    const strong=document.createElement("strong");
+    strong.textContent=p.label;
+    row.appendChild(sw);
+    row.appendChild(strong);
+    const detail=document.createElement("span");
+    detail.innerHTML=" W = "+fmt(p.w,2)+" &nbsp; <i>b</i> = "+fmt(s.slope,3)+" &nbsp; "+(s.sig?"sig.":"ns");
+    row.appendChild(detail);
+    legend.appendChild(row);
+  });
+}
+
 function redraw(full){
   if(full){
     fit=fitModel();
@@ -1395,6 +1522,7 @@ function redraw(full){
   }
   drawSlice(fit);
   drawJN(fit);
+  syncPickPanel();
   updateReadouts(fit);
 }
 
@@ -1430,6 +1558,7 @@ $("sW").addEventListener("input", ()=>{
 $("chkPick").addEventListener("change", ()=>{
   state.pick=$("chkPick").checked;
   drawJN(fit);
+  syncPickPanel();
 });
 document.querySelectorAll("#scenarioGroup .demo-chip").forEach(btn=>{
   btn.addEventListener("click", ()=>applyPreset(btn.getAttribute("data-preset")));
@@ -1490,10 +1619,11 @@ window.JNDemo={
   fitModel, slopeAt, jnRoots, getFit:()=>fit,
   setW(w){ state.w=clamp(w, W_MIN, W_MAX); $("sW").value=String(state.w); redraw(false); },
   applyPreset,
-  setPick(on){ state.pick=!!on; $("chkPick").checked=!!on; drawJN(fit); },
+  setPick(on){ state.pick=!!on; $("chkPick").checked=!!on; drawJN(fit); syncPickPanel(); },
   play(){ if(!state.playing) $("btnPlay").click(); },
   pause(){ if(state.playing) $("btnPlay").click(); }
 };
+window.__demo=window.JNDemo;
 
 applySceneTheme();
 resize3d();
