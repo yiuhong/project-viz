@@ -90,6 +90,7 @@
 
     .hint {
       display: block;
+      margin: 0;
       font-weight: normal;
       font-size: 0.88rem;
     }
@@ -97,7 +98,7 @@
     .controls-panel {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .ctrl-row {
@@ -592,7 +593,8 @@
 
       <main class="stage">
         <section class="demo-card" data-teach="essential" aria-labelledby="surfTitle">
-          <h2 id="surfTitle">Fitted regression surface <span class="hint">Drag to rotate. The translucent plane is the current W.</span></h2>
+          <h2 id="surfTitle">Fitted regression surface</h2>
+          <p class="hint">Drag to rotate. The translucent plane is the current W.</p>
           <div class="plot-box">
             <canvas id="threeCanvas" role="img" aria-label="Rotatable 3D regression surface of exam score on study hours and prior knowledge, with a vertical slice at the current W. Axes: hours of study (X), prior knowledge (W), exam score (Y)."></canvas>
             <div class="scene-labels" id="sceneLabels" aria-hidden="true">
