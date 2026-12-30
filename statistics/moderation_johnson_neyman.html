@@ -311,6 +311,21 @@
       gap: 8px;
     }
 
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .formula-note {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
     .formula-caption {
       margin: 10px 0 0;
       font-size: 0.86rem;
@@ -466,47 +481,19 @@
 
       <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, and Noise. Overlay Pick-a-Point to drop the −1 SD, mean, and +1 SD pins on the Johnson-Neyman plot.</p>
 
-      <section class="demo-card" data-teach="essential" aria-labelledby="formulaTitle">
-        <h2 id="formulaTitle">Formulae</h2>
-        <div class="formula-stack" id="formulaStack">
-          <p class="formula-caption">Model and simple slope</p>
-          <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
+      <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+        <button type="button" class="demo-tab" role="tab" id="tab-explorer" aria-selected="true" aria-controls="panel-explorer" tabindex="0">Explorer</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-formulae" aria-selected="false" aria-controls="panel-formulae" tabindex="-1">Formulae</button>
+      </div>
+
+      <div class="tab-panel" id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
+      <section class="demo-card" data-teach="essential" aria-labelledby="modelTitle">
+        <h2 id="modelTitle">Model</h2>
+        <div class="formula-stack">
+          <p class="formula">$$\hat{Y} = b_0 + b_1 X + b_2 W + b_3 XW$$</p>
           <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
-          <p class="formula-caption">Standard error and 95% confidence interval</p>
-          <p class="formula">$$\begin{aligned} \operatorname{SE}(W)^2 &amp;= \operatorname{Var}(b_1) + 2W\operatorname{Cov}(b_1, b_3) \\ &amp;\quad + W^2\operatorname{Var}(b_3) \end{aligned}$$</p>
-          <p class="formula">$$\operatorname{SE}(W) = \sqrt{\operatorname{SE}(W)^2}$$</p>
-          <p class="formula">$$\begin{aligned} \text{95\% CI}(W) &amp;= \text{slope}(W) \\ &amp;\quad \pm t_{\text{crit}}\,\operatorname{SE}(W) \end{aligned}$$</p>
-          <p class="formula">$$\begin{aligned} \text{95\% CI}(\hat{Y}) &amp;= \hat{Y}(X, W) \\ &amp;\quad \pm t_{\text{crit}}\sqrt{\mathbf{v}^\top \widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})\,\mathbf{v}} \end{aligned}$$</p>
-          <p class="formula">$$\mathbf{v} = [1,\, X,\, W,\, XW]^\top$$</p>
-          <p class="formula-caption">Johnson–Neyman cutoffs</p>
-          <p class="formula">$$\text{slope}(W)^2 = t_{\text{crit}}^2\,\operatorname{SE}(W)^2$$</p>
-          <p class="formula">$$aW^2 + bW + c = 0$$</p>
-          <p class="formula">$$\begin{aligned} a &amp;= b_3^2 - t_{\text{crit}}^2\operatorname{Var}(b_3) \\ b &amp;= 2\bigl(b_1 b_3 - t_{\text{crit}}^2\operatorname{Cov}(b_1, b_3)\bigr) \\ c &amp;= b_1^2 - t_{\text{crit}}^2\operatorname{Var}(b_1) \end{aligned}$$</p>
-          <p class="formula">$$W_{\text{JN}} = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$</p>
         </div>
-        <div class="symbol-box" id="symbolBox">
-          <p class="symbol-box-label">Symbols</p>
-          <dl class="symbols">
-            <div><dt>$Y$</dt><dd>exam score</dd></div>
-            <div><dt>$X$</dt><dd>hours of study</dd></div>
-            <div><dt>$W$</dt><dd>prior knowledge</dd></div>
-            <div><dt>$b_0$</dt><dd>intercept: predicted $Y$ when $X = 0$ and $W = 0$</dd></div>
-            <div><dt>$b_1$</dt><dd>simple slope of $X$ when $W = 0$</dd></div>
-            <div><dt>$b_2$</dt><dd>simple slope of $W$ when $X = 0$</dd></div>
-            <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
-            <div><dt>$\text{slope}(W)$</dt><dd>simple slope of $X$ at the current $W$, equal to $b_1 + b_3 W$</dd></div>
-            <div><dt>$\operatorname{SE}(W)$</dt><dd>standard error of the simple slope at $W$</dd></div>
-            <div><dt>$\operatorname{SE}(W)^2$</dt><dd>estimated variance of the simple slope at $W$</dd></div>
-            <div><dt>$\operatorname{Var}(b_1)$</dt><dd>estimated variance of $b_1$ from the OLS coefficient covariance matrix</dd></div>
-            <div><dt>$\operatorname{Var}(b_3)$</dt><dd>estimated variance of $b_3$ from the OLS coefficient covariance matrix</dd></div>
-            <div><dt>$\operatorname{Cov}(b_1, b_3)$</dt><dd>estimated covariance of $b_1$ and $b_3$ from the OLS coefficient covariance matrix</dd></div>
-            <div><dt>$\widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})$</dt><dd>OLS covariance matrix of the fitted coefficients</dd></div>
-            <div><dt>$t_{\text{crit}}$</dt><dd>two-tailed critical $t$ for $\alpha = .05$ and $\text{df} = N - 4$</dd></div>
-            <div><dt>$\mathbf{v}$</dt><dd>predictor row $[1,\, X,\, W,\, XW]^\top$ used for the fitted-value standard error</dd></div>
-            <div><dt>$a$, $b$, $c$</dt><dd>quadratic coefficients of the Johnson–Neyman equation</dd></div>
-            <div><dt>$W_{\text{JN}}$</dt><dd>Johnson–Neyman cutoff value or values of $W$ where the 95% CI meets zero</dd></div>
-          </dl>
-        </div>
+        <p class="formula-note">See the Formulae tab for SE, 95% CI, and Johnson–Neyman cutoffs.</p>
       </section>
 
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
@@ -611,6 +598,55 @@
           <div><strong>t critical, df = 146</strong><span id="rTcrit"></span></div>
         </div>
       </section>
+      </div>
+
+      <div class="tab-panel" id="panel-formulae" role="tabpanel" aria-labelledby="tab-formulae" hidden>
+      <section class="demo-card" data-teach="essential" aria-labelledby="formulaTitle">
+        <h2 id="formulaTitle">Formulae</h2>
+        <div class="formula-stack" id="formulaStack">
+          <p class="formula-caption">Model and simple slope</p>
+          <p class="formula-note">Grouping terms by $X$ turns the product model into a straight line whose intercept and slope both depend on $W$. $b_1$ is the slope of $X$ only when $W = 0$, and $b_3$ is how much that slope shifts per unit of $W$.</p>
+          <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
+          <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
+          <p class="formula-caption">Standard error and 95% confidence interval</p>
+          <p class="formula-note">Because $\text{slope}(W)$ combines $b_1$ and $b_3$, its uncertainty depends on both their variances and their covariance, so the band is narrowest near the mean of $W$ and wider toward the extremes. The 2D slice band uses the full 4-coefficient covariance matrix for $\hat{Y}(X, W)$.</p>
+          <p class="formula">$$\begin{aligned} \operatorname{SE}(W)^2 &amp;= \operatorname{Var}(b_1) + 2W\operatorname{Cov}(b_1, b_3) \\ &amp;\quad + W^2\operatorname{Var}(b_3) \end{aligned}$$</p>
+          <p class="formula">$$\operatorname{SE}(W) = \sqrt{\operatorname{SE}(W)^2}$$</p>
+          <p class="formula">$$\begin{aligned} \text{95\% CI}(W) &amp;= \text{slope}(W) \\ &amp;\quad \pm t_{\text{crit}}\,\operatorname{SE}(W) \end{aligned}$$</p>
+          <p class="formula">$$\begin{aligned} \text{95\% CI}(\hat{Y}) &amp;= \hat{Y}(X, W) \\ &amp;\quad \pm t_{\text{crit}}\sqrt{\mathbf{v}^\top \widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})\,\mathbf{v}} \end{aligned}$$</p>
+          <p class="formula">$$\mathbf{v} = [1,\, X,\, W,\, XW]^\top$$</p>
+          <p class="formula-caption">Johnson–Neyman cutoffs</p>
+          <p class="formula-note">Instead of testing only arbitrary pick-a-point values of $W$, the Johnson–Neyman method sets the 95% CI boundary equal to zero and solves the resulting quadratic for the exact $W$ cutoff or cutoffs where the simple slope crosses significance.</p>
+          <p class="formula">$$\text{slope}(W)^2 = t_{\text{crit}}^2\,\operatorname{SE}(W)^2$$</p>
+          <p class="formula">$$aW^2 + bW + c = 0$$</p>
+          <p class="formula">$$\begin{aligned} a &amp;= b_3^2 - t_{\text{crit}}^2\operatorname{Var}(b_3) \\ b &amp;= 2\bigl(b_1 b_3 - t_{\text{crit}}^2\operatorname{Cov}(b_1, b_3)\bigr) \\ c &amp;= b_1^2 - t_{\text{crit}}^2\operatorname{Var}(b_1) \end{aligned}$$</p>
+          <p class="formula">$$W_{\text{JN}} = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$</p>
+        </div>
+        <div class="symbol-box" id="symbolBox">
+          <p class="symbol-box-label">Symbols</p>
+          <dl class="symbols">
+            <div><dt>$Y$</dt><dd>exam score</dd></div>
+            <div><dt>$X$</dt><dd>hours of study</dd></div>
+            <div><dt>$W$</dt><dd>prior knowledge</dd></div>
+            <div><dt>$b_0$</dt><dd>intercept: predicted $Y$ when $X = 0$ and $W = 0$</dd></div>
+            <div><dt>$b_1$</dt><dd>simple slope of $X$ when $W = 0$</dd></div>
+            <div><dt>$b_2$</dt><dd>simple slope of $W$ when $X = 0$</dd></div>
+            <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
+            <div><dt>$\text{slope}(W)$</dt><dd>simple slope of $X$ at the current $W$, equal to $b_1 + b_3 W$</dd></div>
+            <div><dt>$\operatorname{SE}(W)$</dt><dd>standard error of the simple slope at $W$</dd></div>
+            <div><dt>$\operatorname{SE}(W)^2$</dt><dd>estimated variance of the simple slope at $W$</dd></div>
+            <div><dt>$\operatorname{Var}(b_1)$</dt><dd>estimated variance of $b_1$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\operatorname{Var}(b_3)$</dt><dd>estimated variance of $b_3$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\operatorname{Cov}(b_1, b_3)$</dt><dd>estimated covariance of $b_1$ and $b_3$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})$</dt><dd>OLS covariance matrix of the fitted coefficients</dd></div>
+            <div><dt>$t_{\text{crit}}$</dt><dd>two-tailed critical $t$ for $\alpha = .05$ and $\text{df} = N - 4$</dd></div>
+            <div><dt>$\mathbf{v}$</dt><dd>predictor row $[1,\, X,\, W,\, XW]^\top$ used for the fitted-value standard error</dd></div>
+            <div><dt>$a$, $b$, $c$</dt><dd>quadratic coefficients of the Johnson–Neyman equation</dd></div>
+            <div><dt>$W_{\text{JN}}$</dt><dd>Johnson–Neyman cutoff value or values of $W$ where the 95% CI meets zero</dd></div>
+          </dl>
+        </div>
+      </section>
+      </div>
 
       <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
         <h2 id="teachTitle">Simple slopes, pick-a-point, and regions of significance</h2>
@@ -1013,11 +1049,46 @@ function updateSlicePlane(fit){
 
 function resize3d(){
   const box=canvas3d.parentElement;
-  const w=Math.max(box.clientWidth, 240);
-  const h=Math.max(box.clientHeight, 280);
+  if(!box || box.clientWidth < 2 || box.clientHeight < 2) return;
+  const w=box.clientWidth;
+  const h=box.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
+}
+
+function refreshExplorer(){
+  resize3d();
+  controls.update();
+  renderer.render(scene, camera);
+  updateSceneLabels();
+  if(fit){
+    drawSlice(fit);
+    drawJN(fit);
+  }
+}
+
+function setSectionTab(name){
+  const explorer=name==="explorer";
+  const tabs=[$("tab-explorer"), $("tab-formulae")];
+  tabs.forEach(tab=>{
+    const on=tab.id===(explorer ? "tab-explorer" : "tab-formulae");
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+    tab.tabIndex=on ? 0 : -1;
+  });
+  $("panel-explorer").hidden=!explorer;
+  $("panel-formulae").hidden=explorer;
+  if(explorer){
+    requestAnimationFrame(()=>{
+      refreshExplorer();
+      requestAnimationFrame(refreshExplorer);
+    });
+  }else if(window.renderMathInElement){
+    renderMathInElement($("panel-formulae"), {delimiters:[
+      {left:"$$", right:"$$", display:true},
+      {left:"$", right:"$", display:false}
+    ]});
+  }
 }
 
 function fittedAt(model, x, w){
@@ -1381,6 +1452,24 @@ $("btnPlay").addEventListener("click", ()=>{
 
 window.addEventListener("resize", ()=>{
   resize3d();
+});
+
+$("tab-explorer").addEventListener("click", ()=>setSectionTab("explorer"));
+$("tab-formulae").addEventListener("click", ()=>setSectionTab("formulae"));
+[$("tab-explorer"), $("tab-formulae")].forEach(tab=>{
+  tab.addEventListener("keydown", event=>{
+    const keys=["ArrowRight","ArrowLeft","Home","End"];
+    if(keys.indexOf(event.key)===-1) return;
+    event.preventDefault();
+    const list=[$("tab-explorer"), $("tab-formulae")];
+    let index=list.indexOf(tab);
+    if(event.key==="Home") index=0;
+    else if(event.key==="End") index=list.length-1;
+    else if(event.key==="ArrowRight") index=(index+1)%list.length;
+    else index=(index-1+list.length)%list.length;
+    setSectionTab(index===0 ? "explorer" : "formulae");
+    list[index].focus();
+  });
 });
 
 window.JNDemo={
