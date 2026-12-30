@@ -995,12 +995,12 @@ function hexToRgb(hex){
 /* ---------- 3D surface ---------- */
 THREE.ColorManagement.enabled = false;
 const canvas3d=$("threeCanvas");
-const renderer=new THREE.WebGLRenderer({canvas:canvas3d, antialias:true, alpha:false});
+const renderer=new THREE.WebGLRenderer({canvas:canvas3d, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(vizPaper());
-renderer.setClearColor(vizPaper(), 1);
+scene.background=null;
+renderer.setClearColor(0x000000, 0);
 const camera=new THREE.PerspectiveCamera(42, 1, 0.1, 100);
 camera.position.set(11.2, 7.4, 11.6);
 const controls=new THREE.OrbitControls(camera, renderer.domElement);
@@ -1029,11 +1029,8 @@ function rebuildAxes(){
   addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,6.4,0), viz("--viz-median"));
 }
 function applySceneTheme(){
-  const paper=vizPaper();
-  scene.background=new THREE.Color(paper);
-  renderer.setClearColor(paper, 1);
-  canvas3d.style.backgroundColor=paper;
-  if(canvas3d.parentElement) canvas3d.parentElement.style.backgroundColor=paper;
+  scene.background=null;
+  renderer.setClearColor(0x000000, 0);
   rebuildAxes();
   renderer.render(scene, camera);
 }
