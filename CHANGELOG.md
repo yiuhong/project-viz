@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts “Drag to rotate. The translucent plane is the current W.” on its own line under Fitted regression surface, and names the first scenario chip One J-N Boundary. Two J-N Boundaries (Crossover) is unchanged. Model settings and Formulae now write the generating model with the error term `Y = b₀ + b₁X + b₂W + b₃XW + ε` and `ε ~ 𝒩(0, σ²)`, each on its own line. The fourth slider is labelled `σ, error SD (noise)`, matching the other Model settings sliders, and the how-to line and Symbols box use the same σ wording. The live fitted equation under the Johnson–Neyman plot stays `Ŷ = …`. The citation version is unchanged.
+
 - CONTRIBUTING.md asks demonstrations not to chain separate formulas or live fitted equations on one line with middle dots (`·`) or commas. Each formula starts on a new line, and trailing sample info such as `N = …, df = …` sits on its own line. The rule applies on a new public catalog demonstration and when an existing page is next touched. The citation version is unchanged.
 
 - Book view and the draft PDF move Kapteyn’s Skew Machine from 1.2 Shape and pictures to 2.2 Counts, arrivals, and the board, as 2.2.4, after the Galton Board. The remaining 1.2 demonstrations, figures, and Checks are renumbered, and the 2.2 Self-test is now 2.2.5. Kapteyn (1916) moves with the section. The catalog order, the live demonstration pages, and the citation version are unchanged.

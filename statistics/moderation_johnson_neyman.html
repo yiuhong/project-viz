@@ -89,6 +89,7 @@
     }
 
     .hint {
+      display: block;
       font-weight: normal;
       font-size: 0.88rem;
     }
@@ -522,7 +523,7 @@
         <p class="note" data-teach="detail"><a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b<sub>1</sub> is the slope of X only at the current zero of W. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
       </header>
 
-      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, and Noise. Overlay Pick-a-Point adds the −1 SD, Mean, and +1 SD pins on the Johnson–Neyman plot and reveals the Pick-a-Point scatter plot.</p>
+      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, and σ. Overlay Pick-a-Point adds the −1 SD, Mean, and +1 SD pins on the Johnson–Neyman plot and reveals the Pick-a-Point scatter plot.</p>
 
       <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
         <button type="button" class="demo-tab" role="tab" id="tab-explorer" aria-selected="true" aria-controls="panel-explorer" tabindex="0">Explorer</button>
@@ -533,13 +534,14 @@
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="modelTitle">
         <h2 id="modelTitle">Model settings</h2>
         <div class="formula-stack">
-          <p class="formula">$$\hat{Y} = b_0 + b_1 X + b_2 W + b_3 XW$$</p>
+          <p class="formula">$$Y = b_0 + b_1 X + b_2 W + b_3 XW + \varepsilon$$</p>
+          <p class="formula">$$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$</p>
           <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
         </div>
         <div class="ctrl-row">
           <span class="lbl" id="scenarioLabel">Scenario:</span>
           <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
-            <button type="button" class="demo-chip is-active" data-preset="classic" aria-pressed="true">One J-N Boundary (Classic)</button>
+            <button type="button" class="demo-chip is-active" data-preset="classic" aria-pressed="true">One J-N Boundary</button>
             <button type="button" class="demo-chip" data-preset="crossover" aria-pressed="false">Two J-N Boundaries (Crossover)</button>
             <button type="button" class="demo-chip" data-preset="always" aria-pressed="false">Always Significant</button>
             <button type="button" class="demo-chip" data-preset="ns" aria-pressed="false">Non-Significant Interaction</button>
@@ -562,7 +564,7 @@
             <div class="ends"><span>−0.80</span><span>+0.80</span></div>
           </div>
           <div class="ctl">
-            <label for="sSD"><span>Noise (Error SD)</span> <output id="oSD"></output></label>
+            <label for="sSD"><span>σ, error SD (noise)</span> <output id="oSD"></output></label>
             <input type="range" id="sSD" min="1.5" max="8" step="0.1" value="4.4">
             <div class="ends"><span>1.5</span><span>8.0</span></div>
           </div>
@@ -654,6 +656,8 @@
         <h2 id="formulaModelTitle">Model and simple slope</h2>
         <div class="formula-stack">
           <p class="formula-note">Grouping terms by $X$ turns the product model into a straight line whose intercept and slope both depend on $W$. $b_1$ is the slope of $X$ only when $W = 0$, and $b_3$ is how much that slope shifts per unit of $W$.</p>
+          <p class="formula">$$Y = b_0 + b_1 X + b_2 W + b_3 XW + \varepsilon$$</p>
+          <p class="formula">$$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$</p>
           <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
           <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
         </div>
@@ -661,6 +665,7 @@
           <p class="symbol-box-label">Symbols</p>
           <dl class="symbols">
             <div><dt>$Y$</dt><dd>exam score</dd></div>
+            <div><dt>$\hat{Y}$</dt><dd>predicted exam score on the fitted regression surface</dd></div>
             <div><dt>$X$</dt><dd>hours of study</dd></div>
             <div><dt>$W$</dt><dd>prior knowledge</dd></div>
             <div><dt>$b_0$</dt><dd>intercept: predicted $Y$ when $X = 0$ and $W = 0$</dd></div>
@@ -668,6 +673,8 @@
             <div><dt>$b_2$</dt><dd>simple slope of $W$ when $X = 0$</dd></div>
             <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
             <div><dt>$\text{slope}(W)$</dt><dd>simple slope of $X$ at the current $W$, equal to $b_1 + b_3 W$</dd></div>
+            <div><dt>$\varepsilon$</dt><dd>random error term, $\varepsilon \sim \mathcal{N}(0, \sigma^2)$</dd></div>
+            <div><dt>$\sigma$</dt><dd>error SD (noise)</dd></div>
           </dl>
         </div>
       </section>
