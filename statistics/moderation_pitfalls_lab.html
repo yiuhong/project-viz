@@ -99,15 +99,21 @@
     }
 
     .hint {
+      display: block;
+      margin: 0;
       font-weight: normal;
       font-size: 0.88rem;
+    }
+
+    .hint:empty {
+      display: none;
     }
 
     .controls-panel,
     .readout-panel {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .ctrl-row {
@@ -289,6 +295,7 @@
 
     .badge-fp {
       display: inline-block;
+      margin: 0;
       background: var(--viz-null);
       color: #ffffff;
       font-weight: bold;
@@ -306,7 +313,7 @@
     }
 
     .refs h2 {
-      margin: 0 0 8px;
+      margin: 0;
       font-size: 1rem;
     }
 
@@ -501,7 +508,8 @@
 
         <main class="stage">
           <section class="demo-card" data-teach="essential" aria-labelledby="powPlotTitle">
-            <h2 id="powPlotTitle">Power vs N <span class="hint">Horizontal line is 80% power. α = .05, two-sided.</span></h2>
+            <h2 id="powPlotTitle">Power vs N</h2>
+            <p class="hint">Horizontal line is 80% power. α = .05, two-sided.</p>
             <div class="plot-box">
               <canvas class="plot" id="powerCanvas" role="img" aria-label="Power against sample size N for a main effect, a crossover interaction, and an attenuated ordinal interaction."></canvas>
             </div>

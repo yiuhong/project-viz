@@ -61,8 +61,6 @@ export const CHAPTERS = [
             ["$$\\mathrm{skew} = \\frac{1}{n} \\sum \\left(\\frac{x_i - \\bar{x}}{\\sigma}\\right)^3$$", "The average cubed deviation, after each deviation has been scaled by the spread. The value is positive when the long tail is on the right. That tail pulls the mean toward itself, so the mean, the median, and the mode sit in different places."],
             ["$$\\mathrm{IQR} = Q_3 - Q_1$$", "The interquartile range, the width of the middle half. About a quarter of the sorted values sit at or below the first quartile, and about three quarters at or below the third."],
             ["$$\\hat{f}(x) = \\frac{1}{nh} \\sum K\\left(\\frac{x - x_i}{h}\\right)$$", "The smooth density at a place x on the axis: an average of a kernel placed on every point. A histogram’s bars move when the bin edges move; the kernel density follows the same pile without those cuts. xᵢ is one point, n is how many points there are, h is the bandwidth, K is the kernel, and Σ adds the kernels."],
-            ["$$x = r^{s}$$", "The size after s proportional splits on Kapteyn’s board. r is the growth factor. Each right split multiplies the size by r, and s is how many right splits the grain took. Equal steps do not multiply, and that pile is symmetric."],
-            ["$$\\ln x = s \\ln r$$", "The same proportional splits, added on a log axis. The pile of those logs is symmetric when the linear pile is skew."],
         ],
     },
     {
@@ -115,6 +113,8 @@ export const CHAPTERS = [
             ["$$P(X = k) = \\binom{n}{k} p^k (1 - p)^{n - k}$$", "The chance of exactly k successes in n trials. Each trial has two outcomes, the same chance p of success, and no memory of the trials before it. C(n, k) is the number of ways to place those k successes among the n trials."],
             ["$$N(t) \\sim \\mathrm{Poisson}(\\lambda t)$$", "The number of arrivals in a window of length t. A Poisson process fixes that stretch of time and counts arrivals that have no memory of one another. λ is the rate, arrivals per unit of time."],
             ["$$P(N(t) = k) = \\frac{e^{-\\lambda t}(\\lambda t)^k}{k!}$$", "The chance of exactly k arrivals in the window. λt is the mean count, e is the exponential base, and k! is k factorial, the product 1 × 2 × … × k, with 0! = 1."],
+            ["$$x = r^{s}$$", "The size after s proportional splits on Kapteyn’s board. r is the growth factor. Each right split multiplies the size by r, and s is how many right splits the grain took. Equal steps do not multiply, and that pile is symmetric."],
+            ["$$\\ln x = s \\ln r$$", "The same proportional splits, added on a log axis. The pile of those logs is symmetric when the linear pile is skew."],
             ["$$\\mathrm{SE} = \\frac{\\sigma}{\\sqrt{n}}$$", "The standard error: how widely sample means spread. σ is the population standard deviation and n is the sample size. A larger sample pulls the means in more tightly. With one real sample, that spread is estimated by $s/\\sqrt{n}$."],
             ["$$\\bar{X} \\approx N\\left(\\mu, \\frac{\\sigma^2}{n}\\right) \\text{ for large } n$$", "For a large sample, the distribution of the sample mean is about a normal curve, whatever shape the raw observations had. X̄ is that mean, μ and σ are the population mean and standard deviation, and N(mean, variance) names a normal curve. This is the central limit theorem’s statement about means."],
             ["$$\\chi^2_\\nu = Z_1^2 + \\cdots + Z_\\nu^2$$", "A chi-square value is a sum of squared standard normals. ν is how many squares are added, and each Z is one standard normal, drawn independently from a curve with mean 0 and variance 1. The sum is the usual sampling model for a variance."],
@@ -197,46 +197,84 @@ export const CHAPTERS = [
     },
     {
         file: "book/chapter-5.html",
-        title: "Chapter 5 – Regression",
+        title: "Chapter 5 – Simple Linear Regression",
         terms: [
             { term: "ordinary least squares", pattern: "ordinary least squares", flags: "i", definition: "Ordinary least squares chooses the intercept and the slope that make the squared vertical gaps as small as they can be (Diez, Barr, and Çetinkaya-Rundel, 2012)." },
             { term: "intercept", pattern: "\\bintercepts?\\b", flags: "i", definition: "The intercept is the outcome the line gives when the predictor is 0." },
-            { term: "dummy code", pattern: "dummy codes?", flags: "i", definition: "Dummy codes are 0 or 1 labels for group membership." },
             { term: "error sum of squares", pattern: "error sum of squares", flags: "i", definition: "The error sum of squares is the smallest sum of squared vertical gaps between the outcomes and the line." },
-            { term: "analysis of covariance", pattern: "analysis of covariance", flags: "i", definition: "Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes." },
-            { term: "odds", pattern: "(?<!log-)\\bodds\\b", flags: "i", definition: "Odds compare the chance of making the shot with the chance of missing it." },
-            { term: "log-odds", pattern: "log-odds", definition: "The log-odds are the natural log of the odds." },
         ],
         symbols: [
-            ["$b_0$", "The intercept of a fitted line or plane. For one predictor it is the intercept that accompanies the least-squares slope."],
-            ["$b_1$", "The slope on a predictor: how the outcome changes with that predictor. A second predictor has its own slope, b₂."],
+            ["$b_0$", "The intercept of a fitted line. For one predictor it is the intercept that accompanies the least-squares slope."],
+            ["$b_1$", "The slope on a predictor: how the outcome changes with that predictor."],
             ["$\\mathrm{SST}$", "The total sum of squares. For an outcome it is the sum of squared deviations from the mean of that outcome."],
             ["$\\mathrm{SSR}$", "The regression sum of squares: the part of the total that a fitted line accounts for."],
-            ["$\\mathrm{SSE}$", "The error sum of squares: the sum of squared vertical gaps that the line or the plane does not close. The least-squares fit makes this sum as small as it can be."],
-            ["$\\mathrm{SSM}$", "The model sum of squares for a plane: squared distances from the fitted values to the mean of the outcome, the part the plane accounts for."],
-            ["$X$", "The design matrix for a line with an intercept. One column is a 1 for every row, so the intercept has a column, and the next column is the predictor."],
-            ["$\\beta$", "The coefficient vector: the intercept and the slope, or the intercept and one slope for each predictor. $\\hat{\\beta}$ is the vector that makes the squared vertical gaps as small as they can be."],
-            ["$\\varepsilon$", "The column of residuals, the vertical gaps the line does not close. One entry is one row’s gap."],
-            ["$p$", "The probability that a shot goes in. Odds are that probability divided by one minus it, and the fitted probability stays between 0 and 1."],
+            ["$\\mathrm{SSE}$", "The error sum of squares: the sum of squared vertical gaps that the line does not close. The least-squares fit makes this sum as small as it can be."],
         ],
         formulas: [
             ["$$\\hat{\\beta}_1 = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2}$$", "The slope that makes the squared vertical gaps as small as they can be. xᵢ and yᵢ are one pair, and x̄ and ȳ are the two means. The intercept that goes with this slope is ȳ − β̂₁ x̄."],
             ["$$\\text{offspring deviate} \\approx \\tfrac{2}{3} \\times \\text{mid-parent deviate}$$", "Galton’s ratio for heights. The height-deviate of the offspring is, on the average, two-thirds of the height-deviate of the mid-parent, toward a level of mediocrity of 68¼ inches. A deviate is height minus that level. The teaching sample uses fathers and sons with a slope near that fraction."],
             ["$$\\mathrm{SST} = \\mathrm{SSR} + \\mathrm{SSE}$$", "The total sum of squares splits into the part the line accounts for and the part left over. SSR is the regression sum of squares and SSE is the error sum of squares, the minimum of the squared vertical gaps."],
             ["$$R^2 = \\frac{\\mathrm{SSR}}{\\mathrm{SST}}$$", "The share of the total that the line accounts for. It is the proportion of variance in the outcome that the straight line explains."],
+        ],
+    },
+    {
+        file: "book/chapter-6.html",
+        title: "Chapter 6 – Multiple Regression",
+        terms: [
+            { term: "dummy code", pattern: "dummy codes?", flags: "i", definition: "Dummy codes are 0 or 1 labels for group membership." },
+            { term: "analysis of covariance", pattern: "analysis of covariance", flags: "i", definition: "Coding one predictor as 0 or 1 turns the same equation into an analysis of covariance: one slope for each group, and b₃ is the difference between those slopes." },
+            { term: "moderator", pattern: "\\bmoderators?\\b", flags: "i", definition: "A moderator changes the direction or the strength of the relation between a predictor and an outcome, so it answers when or for whom the relation holds (Baron and Kenny, 1986; Frazier, Tix, and Barron, 2004)." },
+            { term: "simple slope", pattern: "simple slopes?", flags: "i", definition: "In the product model the simple slope of therapy on anxiety is b_X + b_XW · W: the slope at the current social support." },
+        ],
+        symbols: [
+            ["$b_0$", "The intercept of a fitted plane. A second predictor has its own slope, b₂."],
+            ["$b_1$", "The slope on a predictor: how the outcome changes with that predictor. A second predictor has its own slope, b₂."],
+            ["$\\mathrm{SST}$", "The total sum of squares. For an outcome it is the sum of squared deviations from the mean of that outcome."],
+            ["$\\mathrm{SSE}$", "The error sum of squares: the sum of squared vertical gaps that the plane does not close. The least-squares fit makes this sum as small as it can be."],
+            ["$\\mathrm{SSM}$", "The model sum of squares for a plane: squared distances from the fitted values to the mean of the outcome, the part the plane accounts for."],
+        ],
+        formulas: [
             ["$$\\hat{Y} = b_0 + b_1 X_1 + b_2 X_2$$", "The fitted plane for two predictors. Ŷ is a fitted value, b₀ the intercept, and b₁ and b₂ the slopes on the predictors. The least-squares plane is the choice of intercept and slopes that makes the vertical gaps as small as they can be."],
             ["$$\\mathrm{SST} = \\mathrm{SSM} + \\mathrm{SSE}$$", "The same split, lifted from a line to a plane. SSM is the part the plane accounts for, the sum of squared distances from the fitted values to the mean of the outcome, and SSE is the sum of squared vertical gaps the plane does not close."],
             ["$$\\hat{Y} = b_0 + b_1 D_1 + b_2 D_2$$", "Dummy codes for three groups. D₁ and D₂ are 0 or 1, b₀ is the reference group’s mean, and each other coefficient is a difference from that mean. The fit is the same as a one-way ANOVA."],
+            ["$$Y = b_0 + b_X X + b_W W + b_{XW} X W$$", "The moderated regression. Y is the outcome, X the predictor, W the moderator, and b_XW how much the slope of X changes with W."],
+            ["$$b_X + b_{XW} W$$", "The simple slope of X at one value of W. b_X is the slope of X when W is 0, and b_XW is the interaction."],
+            ["$$a \\cdot b = c - c^{\\prime}$$", "The indirect effect, equal to the total effect minus the direct effect. a is the path from X to the mediator, b the path from the mediator to Y after X, c the total effect, and c′ the direct effect."],
+        ],
+    },
+    {
+        file: "book/chapter-7.html",
+        title: "Chapter 7 – Regression in Matrix & Summary Form",
+        terms: [],
+        symbols: [
+            ["$X$", "The design matrix for a line with an intercept. One column is a 1 for every row, so the intercept has a column, and the next column is the predictor."],
+            ["$\\beta$", "The coefficient vector: the intercept and the slope, or the intercept and one slope for each predictor. $\\hat{\\beta}$ is the vector that makes the squared vertical gaps as small as they can be."],
+            ["$\\varepsilon$", "The column of residuals, the vertical gaps the line does not close. One entry is one row’s gap."],
+        ],
+        formulas: [
             ["$$y = X\\beta + \\varepsilon$$", "One equation per row, stacked. y is the column of outcomes, X the design matrix, β the intercept and the slopes, and ε the column of residuals. The normal equation $\\hat{\\beta} = (X^{\\mathrm{T}} X)^{-1} X^{\\mathrm{T}} y$ chooses the coefficient vector that makes the squared gaps as small as they can be."],
             ["$$\\hat{\\beta}_1 = \\frac{\\mathrm{Cov}(x, y)}{\\mathrm{Var}(x)} = \\frac{\\mathrm{SS}_{xy}}{\\mathrm{SS}_{xx}}$$", "The slope from the covariance of the predictor and the outcome, divided by the variance of the predictor. The sums of squares are those entries times n − 1, so the factor cancels and the slope is unchanged."],
             ["$$\\hat{\\beta}_1 = r\\frac{s_y}{s_x}$$", "The same slope from the summaries alone: the correlation times the spread of the outcome, divided by the spread of the predictor. The sample size does not move this slope. It changes the width of the band around the mean outcome."],
+        ],
+    },
+    {
+        file: "book/chapter-8.html",
+        title: "Chapter 8 – Logistic Regression",
+        terms: [
+            { term: "odds", pattern: "(?<!log-)\\bodds\\b", flags: "i", definition: "Odds compare the chance of making the shot with the chance of missing it." },
+            { term: "log-odds", pattern: "log-odds", definition: "The log-odds are the natural log of the odds." },
+        ],
+        symbols: [
+            ["$p$", "The probability that a shot goes in. Odds are that probability divided by one minus it, and the fitted probability stays between 0 and 1."],
+        ],
+        formulas: [
             ["$$\\mathrm{odds} = \\frac{p}{1 - p}$$", "Odds compare the chance of the event with the chance it does not happen. p is the probability. Odds are never negative. The log of the odds can be negative or positive, so a straight line can fit it, and the probability read back from that line stays between 0 and 1."],
             ["$$p = \\frac{1}{1 + e^{-(\\beta_0 + \\beta_1 x)}}$$", "The fitted log-odds read back as a probability. β₀ + β₁ x is the straight line in the log-odds, e is the base of the natural log, and p stays between 0 and 1. One extra unit of x multiplies the odds by e to the power β₁."],
         ],
     },
     {
-        file: "book/chapter-6.html",
-        title: "Chapter 6 – Assumption tests",
+        file: "book/chapter-9.html",
+        title: "Chapter 9 – Assumption tests",
         terms: [
             { term: "Kolmogorov–Smirnov test", pattern: "Kolmogorov–Smirnov tests?", flags: "i", definition: "The Kolmogorov–Smirnov test takes D as the largest vertical gap between a sample’s step curve and the curve it is compared with (Massey, 1951)." },
         ],
@@ -256,8 +294,30 @@ export const CHAPTERS = [
         ],
     },
     {
-        file: "book/chapter-7.html",
-        title: "Chapter 7 – Cognitive models",
+        file: "book/chapter-10.html",
+        title: "Chapter 10 – Psychophysics",
+        terms: [
+            { term: "method of constant stimuli", pattern: "method of constant stimuli", flags: "i", definition: "Fechner’s method of constant stimuli, which he called the method of right and wrong cases, repeats one comparison of a standard weight and a comparison weight, and each trial ends in that binary call (Fechner, 1860; Dzhafarov and Colonius, 2011)." },
+            { term: "precision", pattern: "\\bprecision\\b", flags: "i", definition: "Fechner’s precision h is a Gauss measure of that same noise: a larger h is a quieter sense, and h is tied to σ by a √2 scale that leaves every formula otherwise the same." },
+        ],
+        symbols: [
+            ["$D$", "The physical weight difference between the comparison weight and the standard."],
+            ["$c$", "The order or hand bias, in grams. One comparison order adds c, and the other subtracts it."],
+            ["$\\sigma$", "The spread of the trial-to-trial noise in the perceived difference."],
+            ["$h$", "Fechner’s precision. A larger h is a quieter sense. It is tied to σ by a √2 scale."],
+            ["$p$", "The proportion correct: the chance the perceived difference falls above 0 g."],
+            ["$t$", "Fechner’s transformed score, a straight line in the weight difference."],
+            ["$Y^*$", "The perceived difference on one trial: D + c plus a normal noise."],
+        ],
+        formulas: [
+            ["$$Y^* = D + c + \\Delta,\\quad \\Delta \\sim N(0, \\sigma^2)$$", "The perceived difference on one trial. Y* is that perceived difference, D the physical weight difference, c the order or hand bias, and Δ a normal noise with spread σ."],
+            ["$$p = P(Y^* > 0) = \\Phi\\left(\\frac{D + c}{\\sigma}\\right)$$", "The proportion correct: the chance the perceived difference falls above 0 g. p is that proportion, and Φ is the standard normal cumulative distribution."],
+            ["$$t = h(D + c)$$", "The transformed score, a straight line in the weight difference. t is Fechner’s measure of perceived difference across trials, and h is the precision."],
+        ],
+    },
+    {
+        file: "book/chapter-11.html",
+        title: "Chapter 11 – Cognitive models",
         terms: [
             { term: "probit", pattern: "\\bprobits?\\b", flags: "i", definition: "A probit is the inverse of the standard normal cumulative distribution." },
             { term: "criterion", pattern: "\\bcriteri(?:a|on)\\b", flags: "i", definition: "The criterion is the cutoff on the evidence axis." },
@@ -329,6 +389,7 @@ export function backMatterBlocks() {
         html: "<p>Selected terms, grouped under the chapter that introduces them, in that chapter’s wording.</p>",
     });
     for (const chapter of CHAPTERS) {
+        if (!chapter.terms.length) continue;
         push(blocks, {
             kind: "h2",
             keep: true,

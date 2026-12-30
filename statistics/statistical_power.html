@@ -72,10 +72,20 @@
     
         /* viz-dark-page-overrides */
         html.dark .toggle-checkbox:checked { border-color: #4a5160 !important; }
+
+        .demo-card h2 { margin-bottom: 10px; }
+        .demo-card.flex.flex-col.gap-6 { gap: 10px; }
+        .flex.flex-wrap.justify-between.items-center.mb-4 { margin-bottom: 10px; }
+
 </style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
+    <style>
+        body.demo-page .demo-card.flex.flex-col.gap-6 { gap: 10px; }
+        body.demo-page .demo-card.flex.flex-col.gap-6 > h2 { margin-bottom: 0; }
+        body.demo-page .demo-card h2 { margin-bottom: 10px; }
+    </style>
 </head>
 <body class="demo-page p-6 md:p-10">
     <div class="max-w-6xl mx-auto w-full">

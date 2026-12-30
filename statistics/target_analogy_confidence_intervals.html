@@ -172,10 +172,18 @@
         html.dark .multiplier-btn { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
         html.dark .shooter-btn { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
         html.dark .shooter-btn.active { border-color: #4a5160 !important; }
+
+        h2, h3 { margin-bottom: 10px; }
+
 </style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
+    <style>
+        body.demo-page h2, body.demo-page h3 { margin-bottom: 10px; }
+        body.demo-page .demo-card > .bg-slate-50.border-b { padding-bottom: 9px; }
+        body.demo-page .demo-card > .bg-slate-50.border-b h3 { margin-bottom: 0; }
+    </style>
 </head>
 <body class="demo-page p-4 md:p-6 h-screen flex flex-col overflow-hidden">
 <div class="target-shell max-w-[1600px] mx-auto w-full h-full flex flex-col">
@@ -203,7 +211,7 @@
         <div class="target-steps lg:col-span-3 flex flex-col gap-3 overflow-y-auto pr-1 pb-4">
             
             <div class="viz-soft-se rounded-xl p-3 border viz-border-se">
-                <h3 class="font-bold viz-ink-se mb-1 text-sm">Shooter Skill (Standard Error)</h3>
+                <h3 class="font-bold viz-ink-se mb-2.5 text-sm">Shooter Skill (Standard Error)</h3>
                 <div class="flex gap-1 justify-center mt-2">
                     <button class="shooter-btn" data-skill="0.5">Good</button>
                     <button class="shooter-btn active" data-skill="1.0">Avg</button>
@@ -212,7 +220,7 @@
             </div>
 
             <div class="demo-panel rounded-xl p-3">
-                <h3 class="font-bold mb-1 text-sm">Range (Multiplier)</h3>
+                <h3 class="font-bold mb-2.5 text-sm">Range (Multiplier)</h3>
                 <div class="flex gap-1 justify-center mt-2">
                     <button class="multiplier-btn active" data-mult="1">68% (1 SE)</button>
                     <button class="multiplier-btn" data-mult="1.96">95% (1.96 SE)</button>
@@ -222,7 +230,7 @@
 
             <!-- Step 1 -->
             <div class="step-card active" id="step1" onclick="setMode(1)">
-                <h2 class="text-lg font-bold mb-1 text-slate-800">1. Multiple shots (samples)</h2>
+                <h2 class="text-lg font-bold mb-2.5 text-slate-800">1. Multiple shots (samples)</h2>
                 <div class="text-xs text-slate-600 space-y-1">
                     <p data-teach="detail">We see the True Mean (<span class="viz-ink-mean">Red Center</span>) casting a range that traps predictable sample means (<span class="viz-ink-group-a">Blue Dots</span>).</p>
                     <p class="font-semibold viz-ink-se mt-2 viz-soft-se p-1.5 rounded border viz-border-se" data-teach="detail">Note: This purple circle is the Margin of Error from the Standard Error (SE). It shows the sampling spread around the blue sample means, not a Confidence Interval.</p>
@@ -231,7 +239,7 @@
 
             <!-- Step 2 -->
             <div class="step-card" id="step2" onclick="setMode(2)">
-                <h2 class="text-lg font-bold mb-1 text-slate-800">2. One shot (sample)</h2>
+                <h2 class="text-lg font-bold mb-2.5 text-slate-800">2. One shot (sample)</h2>
                 <div class="text-xs text-slate-600 space-y-1">
                     <p data-teach="detail">You only get one sample. We reverse it: Draw the range around the single dart. Does it capture the invisible center?</p>
                     <p class="font-semibold text-slate-700 mt-2 bg-slate-50 p-1.5 rounded border border-slate-200" data-teach="essential">Click on any dot or line in either graph to select it and test if its confidence interval captures the true mean!</p>
@@ -240,7 +248,7 @@
 
             <!-- Step 3 -->
             <div class="step-card" id="step3" onclick="setMode(3)">
-                <h2 class="text-lg font-bold mb-1 text-slate-800">3. The Long Run</h2>
+                <h2 class="text-lg font-bold mb-2.5 text-slate-800">3. The Long Run</h2>
                 <div class="text-xs text-slate-600 space-y-1">
                     <p data-teach="essential">Drawing ranges around all 100 samples. <strong class="viz-ink-significant">Green ranges</strong> succeed. <strong class="viz-ink-null">Red ranges</strong> fail.</p>
                 </div>

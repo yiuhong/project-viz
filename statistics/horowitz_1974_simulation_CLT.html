@@ -100,7 +100,11 @@
             z-index: 10;
         }
 
-    </style>
+    
+        .demo-card h2, .demo-card h3 { margin-bottom: 10px; }
+        .flex.justify-between.items-center.mb-4 { margin-bottom: 10px; }
+
+</style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
@@ -147,7 +151,7 @@
             </div>
 
             <div class="demo-card p-5 flex flex-col items-center justify-between">
-                <h2 class="text-lg font-bold w-full mb-4">Current Sample ($n=10$)</h2>
+                <h2 class="text-lg font-bold w-full mb-2.5">Current Sample ($n=10$)</h2>
                 
                 <div class="w-full flex-grow flex flex-col items-center justify-center space-y-6">
                     <div id="sample-display" class="flex flex-wrap justify-center min-h-[80px] w-full viz-soft-group-a rounded-lg p-4 border viz-border-group-a">
@@ -223,7 +227,7 @@
         </div>
         
         <div class="demo-card demo-prose mt-8 p-6" data-teach="detail">
-            <h3 class="text-lg font-bold mb-2">What the readouts are</h3>
+            <h3 class="text-lg font-bold mb-2.5">What the readouts are</h3>
             <p class="text-slate-600 text-sm leading-relaxed" data-teach="detail">
                 Draw samples of 10. The mean of the means should sit near 50, and their spread near $15.8 / \sqrt{10}$. Each sample also reports $s / \sqrt{n}$; the average of those estimates is shown next to that spread.
             </p>

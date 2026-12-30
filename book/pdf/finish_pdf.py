@@ -188,13 +188,17 @@ def main():
         "dest-chapter-1": "Chapter 1",
         "dest-part-statistics": "Statistics",
         "dest-part-psychostatistics": "Psychostatistics",
-        "dest-chapter-7": "Cognitive models",
+        "dest-chapter-10": "Psychophysics",
+        "dest-chapter-11": "Cognitive models",
         "dest-section-1-1": "Center and spread",
         "dest-demo-1-1-1": "Mean, Median, and Mode",
-        "fig-2-3-3": "Chi-Square Distribution",
-        "fig-5-1-8": "One binary predictor",
-        "fig-5-1-4": "rows hidden",
-        "fig-7-1-1": "Signal Detection Theory",
+        "fig-2-3-3": "soup analogy",
+        "fig-2-4-1": "Chi-Square Distribution",
+        "fig-6-1-2": "One binary predictor",
+        "fig-6-2-1": "Social support turns the valve",
+        "fig-7-1-3": "rows hidden",
+        "fig-10-1-1": "binary decisions",
+        "fig-11-1-1": "Signal Detection Theory",
         "dest-introduction": "Introduction",
         "dest-answers": "Suggested answers",
         "check-1": "household income",
@@ -222,7 +226,8 @@ def main():
               "About the author", "Introduction",
               "Chapter 1 – Describing data", "1.1 Center and spread", "4.1 Association",
               "Part 1 – Statistics", "Part 2 – Psychostatistics",
-              "Chapter 7 – Cognitive models",
+              "Chapter 10 – Psychophysics",
+              "Chapter 11 – Cognitive models",
               "Glossary", "Notation and formulas", "Suggested answers"]
     for title in needed:
         if title not in titles:
@@ -234,8 +239,8 @@ def main():
         raise SystemExit(f"Outline order around the preface is {titles[pivot:pivot + 4]}")
     if titles[pivot + 4] != "Part 1 – Statistics":
         raise SystemExit(f"Outline does not open the chapters with Part 1 – Statistics ({titles[pivot + 4]!r})")
-    if "Part 2 – Psychostatistics" not in titles or "Chapter 7 – Cognitive models" not in titles:
-        raise SystemExit("Outline is missing Psychostatistics or Chapter 7")
+    if "Part 2 – Psychostatistics" not in titles or "Chapter 10 – Psychophysics" not in titles or "Chapter 11 – Cognitive models" not in titles:
+        raise SystemExit("Outline is missing Psychostatistics, Chapter 10, or Chapter 11")
     ack_index = page_index(check, named(check, "dest-acknowledgements"))
     ack_page = check.pages[ack_index]
     ack_text = page_prose(ack_page)

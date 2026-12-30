@@ -62,7 +62,7 @@ Page-specific thumb colors are fine. Do not override that hit box back to a thin
 
 These are general chrome rules, not a strict template. Do not rebuild an existing demonstration so it looks like Multiple Regression and ANOVA Equivalence. Apply the rules on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply them. Do not require every demonstration to adopt a Levene-specific layout.
 
-[Chrome](#chrome) covers section tabs, the black intro panel, the 16px gap between cards, concise panel copy, the References name for a references panel, which panel a view shows, and the wording of a visible label. Apply these on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the library in order to apply them.
+[Chrome](#chrome) covers section tabs, the black intro panel, the 16px gap between cards, the 10px gap from a panel heading to its first body line, concise panel copy, the References name for a references panel, which panel a view shows, and the wording of a visible label. Apply these on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the library in order to apply them.
 
 [Shell](#shell) covers the notebook sheet and the statistics theme. [Range sliders](#range-sliders) is the 44px standard. That section is also where a new demonstration loads the matching shared theme and keeps `class="demo-page"` on `body`.
 
@@ -82,7 +82,7 @@ Live controls stay beside the figure or immediately above it. Do not put them un
 
 A click-or-tap action, such as Resample or Run 500 samples, is not a status control. It stays white at rest and must not look selected after a tap, or after a nearby chip is pressed. Keep the always-black primary style (`.demo-btn-primary`) for a clearly prominent command such as Reset. In dark mode a primary command stays outlined at rest, so it does not take the selected-chip fill. Do not use `.demo-btn-primary` to mean the current selection. A running command can be pressed and is still a command. Levene’s Test is a live example: Resample and Run 500 samples stay white at rest, and Reset is the primary command. Leave the shared sheet as it is. [Actions](docs/button-conventions.md#actions) is the same rule. Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
-A formula or a table may recede into a tab or a disclosure only when it is reference material. When the live equation, the plug-in arithmetic, or the sum-of-squares partition is the lesson, it stays on screen next to the figure. Variance Explained, Covariance and Correlation, and Moments keep that material in view.
+A formula or a table may recede into a tab or a disclosure only when it is reference material. When the live equation, the plug-in arithmetic, or the sum-of-squares partition is the lesson, it stays on screen next to the figure. Variance Explained, Covariance and Correlation, and Moments keep that material in view. [Formulae](#formulae) is how those equations are set. When that formula panel also defines the symbols, [Symbols](#symbols) is the inset box for the legend.
 
 Name the axis, the legend, and the readout by the quantity (sample mean, SSE, frequency), not by a generic y or value. Give the plot the space you free up, with axis lines, ticks, numeric tick labels, and titled axes. For F, t, or χ², write the degrees of freedom in ordinary parentheses after the letter, for example F(2, 27). The axis title for an F plot may still be “F”; the df belong on the equation or the observed-F marker, not necessarily in the axis title. Levene’s Test is a live example: the F plot is titled F and Density, and the degrees of freedom sit on the equation and the observed-F marker. Do not require every demonstration to draw an F plot. [Rules for a new page](docs/plotting-conventions.md#rules-for-a-new-page) is the same rule.
 
@@ -101,6 +101,7 @@ Use this list when you compose a new demonstration, and when you next touch an e
 - No scrollbar inside a panel. The content wraps or fits in the card. A formula in a note fits in that panel without a scrollbar. On a stacked phone or a narrow window, the page is the vertical scroller. The locked-viewport cases later in this section still stand: a desktop inspector may scroll when the page is locked to the viewport. The plot is not also a vertical scroller. Never put a scrollbar over a canvas.
 - A graph must not prevent scrolling the page. The whole plot can scroll the page; only dragging a data point, or the same kind of direct move, should capture the gesture. Levene’s Test is a live example: the plot scrolls the page, and dragging a point moves that point.
 - Neighbouring panels and cards do not touch. Leave a clear, consistent gap between them, and keep them aligned. Use a 16px gap, the spacing on Galton’s Regression to the Mean, not a one-off.
+- Inside a panel or card (`.demo-card`), keep a consistent 10px vertical gap between the panel heading (`<h2>` / `<h3>`) and its first line of body text or subtitle/hint. Use `gap: 10px` on a flex-column card, or `margin-bottom: 10px` on the heading. Do not nest a subtitle/hint `<span>` inside the `<h2>` where it collapses that gap to 0px. Put a panel subtitle/hint in its own `<p>` sibling after `<h2>` so every panel shares the same 10px heading-to-body rhythm.
 - Avoid panels that are very dense with text. Do not set a numeric word limit. Include a mainly-text panel only when it is necessary and the information is essential, such as a formula or other important information needed to understand the figure. Do not break one long text into several small text panels. Shorten the copy, or drop what is not essential. Splitting a long passage across multiple text-only panels is not an acceptable fix for density. Do not invent copy. A sourced essential teaching note may be tightened; it must not be shredded into a row of small text panels, and it must not be dropped if it is essential.
 - Visible labels should be student-facing and complete: Scenario rather than Preset, Procedure rather than Stages, “Run 500 samples” rather than “Run 500.” Chip labels may stay short; sentences on the page can be fuller. Levene’s Test is a live example.
 - When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one.
@@ -112,13 +113,15 @@ A pure explorer may still have a short intro. [Intro](#intro) is that paragraph.
 
 ### Chrome
 
-Section tabs, the intro panel, the gap between cards, the length of panel copy, the name of a references panel, which panel a view shows, and the wording of a visible label are general chrome, not a required layout. Do not require every demonstration to have section tabs. Do not require every demonstration to have a references panel. Do not rebuild a page so it looks like Multiple Regression and ANOVA Equivalence, or like any other demonstration. Apply these rules on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply them.
+Section tabs, the intro panel, the gap between cards, the gap from a panel heading to its first body line, the length of panel copy, the name of a references panel, which panel a view shows, and the wording of a visible label are general chrome, not a required layout. Do not require every demonstration to have section tabs. Do not require every demonstration to have a references panel. Do not rebuild a page so it looks like Multiple Regression and ANOVA Equivalence, or like any other demonstration. Apply these rules on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply them.
 
 When a demonstration has intra-page section tabs, use `.demo-tablist` and `.demo-tab` from [`assets/stats-demo-theme.css`](assets/stats-demo-theme.css). Galton’s Regression to the Mean already uses that treatment. The rail is light `#f6f6f6`. The tabs sit on one shared 1px black baseline. There is no box around each tab. A 1px black vertical bar sits only between neighbouring tabs, with space so the bar does not melt into the selected tab. The selected tab is filled black with white text, and it keeps that look on hover and on focus. It does not invert. An unselected tab may turn black on hover. Keyboard focus is a separate 2px black outline, offset 3px. Use tab semantics: `role="tablist"` on the rail, `role="tab"` and `aria-selected` on each tab, and `role="tabpanel"` on the panel it controls. Option chips — Scenario, units, and other mode chips — stay `.demo-chip`. They do not pick up tab chrome. [Button conventions](docs/button-conventions.md#section-tabs) records the same states.
 
 The visible Learn intro, the lede or short teaching paragraph shown in default Learn before any drawer is opened, sits in a black panel with white text. Use the shared `.demo-header` class. Mean, Median, and Mode, Ordinary Least Squares, and Galton Board already use that class. Do not paint the panel with a one-off colour. Links in the panel stay readable on the black. [Intro](#intro) is what that lede says. The panel does not change that copy standard.
 
 Neighbouring panels and cards do not touch. Leave a clear, consistent gap between them, and keep them aligned. Use a 16px gap, the spacing on Galton’s Regression to the Mean, not a one-off.
+
+Inside a panel or card (`.demo-card`), the vertical spacing between the panel heading (`<h2>` / `<h3>`) and its first line of body text or subtitle/hint is a consistent 10px. Use `gap: 10px` on a flex-column card, or `margin-bottom: 10px` on the heading. Do not nest a subtitle/hint `<span>` inside the `<h2>` where it collapses that gap to 0px. Put a panel subtitle/hint in its own `<p>` sibling after `<h2>` so every panel shares the same 10px heading-to-body rhythm. Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
 Avoid panels that are very dense with text. Do not set a numeric word limit. Include a mainly-text panel only when it is necessary and the information is essential, such as a formula or other important information needed to understand the figure. Do not break one long text into several small text panels. Shorten the copy, or drop what is not essential. Splitting a long passage across multiple text-only panels is not an acceptable fix for density. Do not invent copy. A sourced essential teaching note may be tightened; it must not be shredded into a row of small text panels, and it must not be dropped if it is essential. A panel, including a formula in a note, fits without a scrollbar.
 
@@ -127,6 +130,26 @@ Visible labels should be student-facing and complete: Scenario rather than Prese
 When a demonstration has a references panel, the visible heading is References. Do not require every demonstration to have one.
 
 Show a panel only on the view that needs it. A live readout follows the current mode — do not show every alternative at once unless that comparison itself is the lesson. Levene’s Test is a live example: Procedure shows the readout for the current center, and Robustness hides it. Do not require every demonstration to adopt that layout.
+
+### Formulae
+
+Put each equation on its own line. Do not separate equations with commas.
+
+Do not chain separate formulas or live fitted equations on one line with middle dots (`·`) or commas. Start a new line for each formula, and place trailing sample info such as `N = …, df = …` on its own line.
+
+In a multi-line chained equation that keeps the same left-hand term, write that term once and align the equals signs vertically, for example with `\begin{aligned} ... &= ... \end{aligned}`. Moderation vs Mediation is a live example: a repeated left-hand term is written once, and the equals signs line up.
+
+Use proper subscripts for regression or model coefficients, for example `b_X` rather than `bX`. Keep the multiplication sign consistent within a demonstration. Do not mix the middle dot and the cross.
+
+Apply this on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
+
+### Symbols
+
+When a formula panel includes a symbol legend alongside the equations, place that legend inside a softly tinted inset box with a subtle **Symbols** label, directly under the general formulae. Keep the box in the same formula panel, so the equations and the symbol definitions stay paired without blurring together. This is a design option. Do not require every demonstration to have a symbol legend, and do not split the legend into a separate panel.
+
+Paint the inset with the shared adaptive theme tokens: `--theme-subtle` for the surface, `--theme-border-soft` for the border, and `--theme-ink` for the text. The box then stays distinct and high-contrast in light mode and in dark mode. On a narrow phone the definitions stack in one column. Do not invent a one-off fill.
+
+Apply this on a new public catalog demonstration, and when you next touch an existing page that already shows a symbol legend with its formulae. Do not restyle the current library in order to apply it.
 
 ### Intro
 

@@ -98,6 +98,9 @@ html.dark {
 }
 
 .viz-theme-switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin: 0;
     padding: 0.28rem 0.7rem;
     border: 0;
@@ -108,6 +111,14 @@ html.dark {
     font: inherit;
     line-height: 1.2;
     cursor: pointer;
+}
+
+.viz-theme-switch-compact {
+    display: none;
+}
+
+.viz-theme-switch-icon {
+    display: block;
 }
 
 .viz-theme-switch button:focus {
@@ -145,9 +156,28 @@ html.viz-embed .viz-theme-switch {
 }
 
 .demo-topbar > .viz-theme-switch,
-.demo-teach-bar > .viz-theme-switch {
+.demo-teach-bar > .viz-theme-switch,
+body.demo-page .viz-theme-switch {
     align-self: center;
+    box-sizing: border-box;
+    height: 2.125rem;
+    min-height: 2.125rem;
+    align-items: stretch;
+}
+
+.demo-topbar > .viz-theme-switch,
+.demo-teach-bar > .viz-theme-switch {
     margin-left: auto;
+}
+
+.demo-topbar .viz-theme-switch button,
+.demo-teach-bar .viz-theme-switch button,
+body.demo-page .viz-theme-switch button {
+    box-sizing: border-box;
+    min-height: 0;
+    align-self: stretch;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 @media (max-width: 768px), (pointer: coarse) {
@@ -155,6 +185,124 @@ html.viz-embed .viz-theme-switch {
         min-height: 2.75rem;
         padding-left: 0.7rem;
         padding-right: 0.7rem;
+    }
+
+    .demo-topbar > .viz-theme-switch,
+    .demo-teach-bar > .viz-theme-switch,
+    body.demo-page .viz-theme-switch {
+        height: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .demo-topbar .viz-theme-switch button,
+    .demo-teach-bar .viz-theme-switch button,
+    body.demo-page .viz-theme-switch button {
+        min-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+}
+
+/* Phone portrait: keep the library menu and the theme switch on one
+   line. Compact labels stay named Auto / Light / Dark. Tablet and
+   desktop keep the full Auto / Light / Dark words. */
+@media screen and (max-width: 640px) {
+    .viz-theme-switch-full {
+        display: none;
+    }
+
+    .viz-theme-switch-compact {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0.85rem;
+    }
+
+    .viz-theme-switch {
+        gap: 0.06rem;
+        padding: 0.08rem;
+        font-size: 0.72rem;
+    }
+
+    .viz-theme-switch button {
+        min-width: 2rem;
+        min-height: 2.25rem;
+        padding: 0.2rem 0.3rem;
+    }
+
+    .demo-topbar > .viz-theme-switch,
+    .demo-teach-bar > .viz-theme-switch,
+    body.demo-page .viz-theme-switch {
+        height: 2.25rem;
+        min-height: 2.25rem;
+    }
+
+    .demo-topbar .viz-theme-switch button,
+    .demo-teach-bar .viz-theme-switch button,
+    body.demo-page .viz-theme-switch button {
+        min-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .viz-topbar nav {
+        flex-wrap: nowrap;
+        gap: 0.3rem 0.4rem;
+        min-width: 0;
+    }
+
+    .demo-topbar,
+    .demo-teach-bar {
+        flex-wrap: nowrap;
+        gap: 0.22rem;
+    }
+
+    .demo-topbar > *,
+    .demo-teach-bar > * {
+        flex: 0 0 auto;
+    }
+
+    .demo-topbar > .demo-back,
+    .demo-teach-bar > .demo-back {
+        min-height: 2.25rem;
+        padding: 0.32rem 0.45rem;
+        border-radius: 3rem !important;
+        font-size: 0 !important;
+    }
+
+    .demo-topbar > .demo-back::after,
+    .demo-teach-bar > .demo-back::after {
+        content: "← Back";
+        font-size: 0.75rem;
+        font-weight: bold;
+        letter-spacing: 0.01em;
+        line-height: 1.2;
+        color: inherit;
+    }
+
+    .demo-topbar > .demo-back,
+    .demo-teach-bar > .demo-back,
+    .demo-topbar > .demo-teach,
+    .demo-teach-bar > .demo-teach,
+    .demo-topbar > .demo-embed,
+    .demo-teach-bar > .demo-embed {
+        height: 2.25rem;
+        min-height: 2.25rem;
+    }
+
+    .demo-topbar .viz-mode-switch button,
+    .demo-teach-bar .viz-mode-switch button {
+        min-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        padding-left: 0.32rem;
+        padding-right: 0.32rem;
+    }
+
+    .demo-topbar > .demo-embed,
+    .demo-teach-bar > .demo-embed {
+        padding-left: 0.38rem;
+        padding-right: 0.38rem;
     }
 }
 
@@ -164,7 +312,7 @@ html.viz-embed .viz-theme-switch {
 
 html.dark,
 html.dark body {
-    background: var(--theme-paper) !important;
+    background-color: var(--theme-paper) !important;
     color: var(--theme-ink) !important;
 }
 
@@ -217,8 +365,50 @@ html.dark .viz-rail,
 html.dark .viz-pane,
 html.dark .viz-pane-chrome,
 html.dark .viz-pane-stage {
-    background: var(--theme-subtle) !important;
+    background-color: var(--theme-subtle) !important;
     color: var(--theme-ink) !important;
+}
+
+/* Notebook sheets keep graph paper on html.dark.viz-notebook.
+   Wrappers stay clear so that sheet shows through. The top bar
+   stays solid paper so the ruler ticks read along its bottom edge.
+   The pane stage, cards, and iframes stay plain charcoal. */
+html.dark.viz-notebook body.viz-home,
+html.dark.viz-notebook body.viz-home #wrapper,
+html.dark.viz-notebook body.viz-home #intro,
+html.dark.viz-notebook body.viz-home #colophon,
+html.dark.viz-notebook body.viz-home .viz-section,
+html.dark.viz-notebook body.viz-home .inner,
+html.dark.viz-notebook body.viz-app,
+html.dark.viz-notebook body.viz-app .viz-workspace,
+html.dark.viz-notebook body.viz-app .viz-rail,
+html.dark.viz-notebook body.viz-app .viz-pane,
+html.dark.viz-notebook body.viz-app .viz-pane-chrome {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+html.dark.viz-notebook .viz-topbar,
+html.dark.viz-notebook body.book-page button.book-menu-toggle {
+    background-color: var(--theme-paper) !important;
+    background-image: none !important;
+}
+
+html.dark.viz-notebook body.viz-app .viz-pane-stage,
+html.dark.viz-notebook body.viz-app .viz-pane-stage iframe,
+html.dark.viz-notebook body.book-page .book-doc {
+    background-color: var(--theme-paper) !important;
+    background-image: none !important;
+}
+
+html.dark.viz-notebook body.viz-home #footer,
+html.dark.viz-notebook body.viz-home #footer .inner,
+html.dark.viz-notebook body.book-page #footer,
+html.dark.viz-notebook body.book-page #footer .inner,
+html.dark.viz-notebook body.viz-app #footer.viz-section,
+html.dark.viz-notebook body.viz-app #footer .inner {
+    background-color: var(--theme-paper) !important;
+    background-image: none !important;
 }
 
 html.dark .viz-topbar {
@@ -357,7 +547,7 @@ html.dark body.book-page,
 html.dark .book-menu,
 html.dark .book-doc,
 html.dark button.book-menu-toggle {
-    background: var(--theme-paper);
+    background-color: var(--theme-paper);
     color: var(--theme-ink);
 }
 

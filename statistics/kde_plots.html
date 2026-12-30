@@ -259,10 +259,19 @@
         html.dark .kde-app aside > div { border-color: #4a5160 !important; }
         html.dark .kde-app aside :is(.bg-white, html.dark .border-indigo-100, html.dark .border-slate-200, html.dark .border-indigo-200) { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
         html.dark .kde-app select { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+
+        h2, h3 { margin-bottom: 10px; }
+        .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 10px; }
+
 </style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
+    <style>
+        body.demo-page h2, body.demo-page h3 { margin-bottom: 10px; }
+        body.demo-page .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 10px; }
+        body.demo-page h2 + p, body.demo-page h3 + p { margin-top: 0; }
+    </style>
 </head>
 <body class="demo-page kde-app min-h-screen flex flex-col lg:h-screen lg:overflow-hidden p-3 md:p-4 gap-3">
 

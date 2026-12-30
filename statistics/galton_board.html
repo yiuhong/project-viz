@@ -69,10 +69,20 @@
                 padding: 0.7rem;
             }
         }
-    </style>
+    
+        .demo-card h2 { margin-bottom: 10px; }
+        .demo-card.flex.flex-col.gap-3 { gap: 10px; }
+        .demo-card.space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 10px; }
+
+</style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
+    <style>
+        body.demo-page .demo-card h2 { margin-bottom: 10px; }
+        body.demo-page .demo-card.flex.flex-col.gap-3 { gap: 10px; }
+        body.demo-page .demo-card.flex.flex-col.gap-3 > h2 { margin-bottom: 0; }
+    </style>
 </head>
 <body class="demo-page min-h-screen p-4 md:p-8">
 
@@ -140,7 +150,7 @@
 
         <div class="lg:col-span-5 flex flex-col justify-start gap-3 w-full">
             <div class="demo-card p-4">
-                <h2 class="text-xs font-bold uppercase tracking-wider mb-3 flex items-center justify-between">
+                <h2 class="text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center justify-between">
                     <span>Statistics</span>
                     <span id="activeBallsBadge" class="demo-value text-[11px]">0 active</span>
                 </h2>

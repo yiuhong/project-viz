@@ -21,7 +21,7 @@
         psychostatistics: {
             id: "part-psychostatistics",
             title: "Part 2 – Psychostatistics",
-            file: "chapter-7.html"
+            file: "chapter-10.html"
         }
     };
 
@@ -53,7 +53,6 @@
                     title: "Shape and pictures",
                     items: [
                         ["demo", "demo-skewed-distribution", "Skewed Distribution"],
-                        ["demo", "demo-kapteyn-skew-machine", "Kapteyn’s Skew Machine"],
                         ["demo", "demo-boxplot-histogram", "Boxplot and Histogram"],
                         ["demo", "demo-boxplot-outliers", "Boxplot and Outliers"],
                         ["demo", "demo-kde-plots", "Kernel Density Estimate (KDE)"],
@@ -96,6 +95,7 @@
                         ["demo", "demo-binomial-bernoulli", "Binomial Distribution & Bernoulli Process"],
                         ["demo", "demo-poisson-point-process", "Poisson Distribution & Poisson Point Process"],
                         ["demo", "demo-galton-board", "Galton Board"],
+                        ["demo", "demo-kapteyn-skew-machine", "Kapteyn’s Skew Machine"],
                         ["selftest", "self-test-counts-arrivals-and-the-board", "Self-test: Counts, arrivals, and the board"]
                     ]
                 },
@@ -105,7 +105,7 @@
                     items: [
                         ["demo", "demo-central-limit-theorem", "Central Limit Theorem (CLT)"],
                         ["demo", "demo-horowitz-1974-simulation-CLT", "Horowitz (1974) CLT Simulation"],
-                        ["demo", "demo-chi-square-distribution", "Chi-Square Distribution"],
+                        ["demo", "demo-tasting-soup", "A soup analogy of statistical inference"],
                         ["demo", "demo-target-analogy-confidence-intervals", "Target Analogy of Confidence Intervals"],
                         ["selftest", "self-test-sampling-distributions-and-intervals", "Self-test: Sampling distributions and intervals"]
                     ]
@@ -114,7 +114,7 @@
                     id: "from-chi-square-to-goodness-of-fit",
                     title: "From chi-square to goodness-of-fit",
                     items: [
-                        ["demo", "demo-chi-square-distribution-2", "Chi-Square Distribution, Recalled"],
+                        ["demo", "demo-chi-square-distribution", "Chi-Square Distribution"],
                         ["demo", "demo-chi-square-squared-distance", "Chi-Square as Squared Distance"],
                         ["demo", "demo-binomial-counts-to-chi-square", "From Binomial Counts to Chi-Square"],
                         ["demo", "demo-chi-square-goodness-of-fit", "Pearson’s χ² Goodness-of-Fit"],
@@ -189,22 +189,16 @@
         },
         {
             file: "chapter-5.html",
-            id: "regression",
-            title: "Chapter 5 – Regression",
+            id: "simple-linear-regression",
+            title: "Chapter 5 – Simple Linear Regression",
             part: "statistics",
             sections: [
                 {
-                    id: "fitting-a-line-and-a-plane",
-                    title: "Fitting a line and a plane",
+                    id: "simple-linear-regression",
+                    title: "Simple Linear Regression",
                     items: [
                         ["demo", "demo-ols-simple-linear-regression", "Ordinary Least Squares (OLS)"],
-                        ["demo", "demo-regression-data-to-matrices", "Linear Regression in Matrix Form"],
-                        ["demo", "demo-matrix-partitioning-variation", "Partitioning variation with variance-covariance matrix"],
-                        ["demo", "demo-regression-without-raw-data", "Regression Without Raw Data: Power and Pitfalls"],
-                        ["demo", "demo-galton-regression-to-the-mean", "Galton’s Regression to the Mean"],
-                        ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
-                        ["demo", "demo-logistic-regression", "Logistic Regression"],
-                        ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"]
+                        ["demo", "demo-galton-regression-to-the-mean", "Galton’s Regression to the Mean"]
                     ]
                 }
             ],
@@ -212,8 +206,69 @@
         },
         {
             file: "chapter-6.html",
+            id: "multiple-regression",
+            title: "Chapter 6 – Multiple Regression",
+            part: "statistics",
+            sections: [
+                {
+                    id: "multiple-regression",
+                    title: "Multiple Regression",
+                    items: [
+                        ["demo", "demo-multiple-regression-sst-ssm-sse", "Multiple Regression"],
+                        ["demo", "demo-multiple-regression-anova-equivalence", "Multiple Regression and ANOVA Equivalence"]
+                    ]
+                },
+                {
+                    id: "moderation",
+                    title: "Moderation",
+                    items: [
+                        ["demo", "demo-moderation-vs-mediation", "Moderation vs Mediation"],
+                        ["demo", "demo-moderation-mean-centering", "Moderation and Mean-Centering"],
+                        ["demo", "demo-moderation-johnson-neyman", "Moderation: Simple Slopes and Johnson-Neyman"],
+                        ["demo", "demo-moderation-pitfalls-lab", "Moderation Pitfalls Lab"]
+                    ]
+                }
+            ],
+            references: "references"
+        },
+        {
+            file: "chapter-7.html",
+            id: "regression-matrix-summary",
+            title: "Chapter 7 – Regression in Matrix & Summary Form",
+            part: "statistics",
+            sections: [
+                {
+                    id: "regression-matrix-summary",
+                    title: "Regression in Matrix & Summary Form",
+                    items: [
+                        ["demo", "demo-regression-data-to-matrices", "Linear Regression in Matrix Form"],
+                        ["demo", "demo-matrix-partitioning-variation", "Partitioning variation with variance-covariance matrix"],
+                        ["demo", "demo-regression-without-raw-data", "Regression Without Raw Data: Power and Pitfalls"]
+                    ]
+                }
+            ],
+            references: "references"
+        },
+        {
+            file: "chapter-8.html",
+            id: "logistic-regression",
+            title: "Chapter 8 – Logistic Regression",
+            part: "statistics",
+            sections: [
+                {
+                    id: "logistic-regression",
+                    title: "Logistic Regression",
+                    items: [
+                        ["demo", "demo-logistic-regression", "Logistic Regression"]
+                    ]
+                }
+            ],
+            references: "references"
+        },
+        {
+            file: "chapter-9.html",
             id: "assumption-tests",
-            title: "Chapter 6 – Assumption tests",
+            title: "Chapter 9 – Assumption tests",
             part: "statistics",
             sections: [
                 {
@@ -242,9 +297,25 @@
             references: "references"
         },
         {
-            file: "chapter-7.html",
+            file: "chapter-10.html",
+            id: "psychophysics",
+            title: "Chapter 10 – Psychophysics",
+            part: "psychostatistics",
+            sections: [
+                {
+                    id: "from-binary-decisions-to-precision",
+                    title: "From binary decisions to precision",
+                    items: [
+                        ["demo", "demo-recovering-sigma-c-binary", "From binary decisions to proportion correct to precision"]
+                    ]
+                }
+            ],
+            references: "references"
+        },
+        {
+            file: "chapter-11.html",
             id: "cognitive-models",
-            title: "Chapter 7 – Cognitive models",
+            title: "Chapter 11 – Cognitive models",
             part: "psychostatistics",
             sections: [
                 {
@@ -308,24 +379,53 @@
                 },
                 {
                     id: "answers-chapter-5",
-                    title: "Chapter 5 – Regression",
+                    title: "Chapter 5 – Simple Linear Regression",
                     sections: [
-                        ["answers-5-1", "5.1 Fitting a line and a plane"]
+                        ["answers-5-1", "5.1 Simple Linear Regression"]
                     ]
                 },
                 {
                     id: "answers-chapter-6",
-                    title: "Chapter 6 – Assumption tests",
+                    title: "Chapter 6 – Multiple Regression",
                     sections: [
-                        ["answers-6-1", "6.1 Normality and fit"],
-                        ["answers-6-2", "6.2 Conditions for an F"]
+                        ["answers-6-1", "6.1 Multiple Regression"],
+                        ["answers-6-2", "6.2 Moderation"]
                     ]
                 },
                 {
                     id: "answers-chapter-7",
-                    title: "Chapter 7 – Cognitive models",
+                    title: "Chapter 7 – Regression in Matrix & Summary Form",
                     sections: [
-                        ["answers-7-1", "7.1 Signal detection"]
+                        ["answers-7-1", "7.1 Regression in Matrix & Summary Form"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-8",
+                    title: "Chapter 8 – Logistic Regression",
+                    sections: [
+                        ["answers-8-1", "8.1 Logistic Regression"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-9",
+                    title: "Chapter 9 – Assumption tests",
+                    sections: [
+                        ["answers-9-1", "9.1 Normality and fit"],
+                        ["answers-9-2", "9.2 Conditions for an F"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-10",
+                    title: "Chapter 10 – Psychophysics",
+                    sections: [
+                        ["answers-10-1", "10.1 From binary decisions to precision"]
+                    ]
+                },
+                {
+                    id: "answers-chapter-11",
+                    title: "Chapter 11 – Cognitive models",
+                    sections: [
+                        ["answers-11-1", "11.1 Signal detection"]
                     ]
                 }
             ]
@@ -660,8 +760,8 @@
     var contentsPanel = document.getElementById("book-menu-panel");
     if (contentsPanel) renderContents(contentsPanel);
 
-    /* The top bar wraps on a narrow phone and grows with the notebook
-       ruler. The contents bar sticks just under that measured height. */
+    /* The top bar grows with the notebook ruler. The contents bar
+       sticks just under that measured height. */
     function syncMenuTop() {
         var topbar = document.querySelector(".viz-topbar");
         if (!topbar) return;
@@ -688,6 +788,7 @@
         var menuPanel = document.getElementById("book-menu-panel");
         var menuShell = document.querySelector(".book-shell");
         var menuWide = window.matchMedia("(min-width: 960px)");
+        var menuPhone = window.matchMedia("(max-width: 640px)");
         var menuChosen = false;
 
         function setMenu(open) {
@@ -696,6 +797,7 @@
             if (menuShell) menuShell.classList.toggle("is-menu-collapsed", !open);
             menuButton.setAttribute("aria-expanded", open ? "true" : "false");
             menuButton.setAttribute("aria-label", open ? "Hide table of contents" : "Show table of contents");
+            document.body.classList.toggle("is-book-contents-open", !!open);
             if (open) window.requestAnimationFrame(revealCurrentChapter);
         }
 
@@ -722,8 +824,21 @@
             }
             menu.addEventListener("click", function (event) {
                 var link = event.target.closest && event.target.closest("a[href^='#']");
-                if (!link || menuWide.matches) return;
+                if (!link || !menuPhone.matches) return;
                 setMenu(false);
+            });
+            document.addEventListener("keydown", function (event) {
+                if (!event || event.key !== "Escape") return;
+                if (!menu || menu.classList.contains("is-collapsed")) return;
+                if (menuWide.matches) return;
+                if (document.body.classList.contains("is-immersive")
+                    || document.fullscreenElement
+                    || document.webkitFullscreenElement) return;
+                event.preventDefault();
+                if (event.stopPropagation) event.stopPropagation();
+                menuChosen = true;
+                setMenu(false);
+                menuButton.focus();
             });
         }
 
@@ -898,7 +1013,9 @@
     }
 
     /* One pane for the chapter column. A still opens it across
-       article.book-doc. The top bar and the contents stay. The chapter
+       article.book-doc. On a tablet and on a wide screen the top bar
+       and the contents stay. A phone hides that chrome so the
+       demonstration fills the window under one slim bar. The chapter
        text is hidden until Back. The address is not given a demo query.
        Fullscreen is the browser API on this pane. A refusal hides the
        top bar and the contents instead. Leaving that cover returns to
@@ -1398,6 +1515,9 @@
         function onEscape(event) {
             if (!event || event.key !== "Escape") return;
             if (!document.body.classList.contains("is-book-demo")) return;
+            var contents = document.querySelector(".book-menu");
+            if (contents && !contents.classList.contains("is-collapsed")
+                && !window.matchMedia("(min-width: 960px)").matches) return;
             if (paneCovered()) {
                 event.preventDefault();
                 if (event.stopPropagation) event.stopPropagation();

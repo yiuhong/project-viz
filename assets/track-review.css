@@ -38,7 +38,6 @@ body.demo-page {
 
 .demo-topbar > .demo-back {
     box-sizing: border-box;
-    min-height: 44px;
     max-width: 100%;
 }
 

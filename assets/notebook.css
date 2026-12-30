@@ -221,7 +221,7 @@ html.viz-notebook body.viz-app .viz-rail::before {
 /* The open Catalog rail is a column: the back button, then the list.
  * The margin line is painted on the rail, not as a flex item. */
 
-@media screen and (min-width: 737px) {
+@media screen and (min-width: 641px) {
     html.viz-notebook body.viz-app[data-viz-page="catalog"].is-demo-open .viz-rail::before {
         position: absolute;
         top: 0;
@@ -335,17 +335,24 @@ html.viz-notebook body.viz-app .viz-pane:-webkit-full-screen .viz-pane-chrome {
 }
 
 html.dark.viz-notebook {
-    --notebook-paper: #1c1e22;
-    --notebook-ink: rgba(126, 168, 214, 0.16);
-    --notebook-margin: rgba(214, 128, 128, 0.78);
-    --notebook-tick: rgba(236, 238, 241, 0.22);
-    --notebook-tick-strong: rgba(236, 238, 241, 0.42);
+    --notebook-paper: var(--theme-paper, #1c1e22);
+    --notebook-ink: rgba(130, 170, 220, 0.14);
+    --notebook-margin: rgba(214, 102, 102, 0.55);
+    --notebook-tick: rgba(236, 238, 241, 0.18);
+    --notebook-tick-strong: rgba(236, 238, 241, 0.36);
+}
+
+html.dark.viz-notebook .viz-topbar,
+html.dark.viz-notebook body.book-page button.book-menu-toggle {
+    background-color: var(--notebook-paper) !important;
+    background-image: none !important;
 }
 
 html.dark.viz-notebook body.book-page .book-still,
 html.dark.viz-notebook body.book-page .book-still-media,
 html.dark.viz-notebook body.book-page .book-still img {
     background-color: var(--theme-still, #f4f5f7) !important;
+    background-image: none !important;
 }
 
 html.dark.viz-notebook body.book-page .book-figure .book-live,
@@ -353,6 +360,7 @@ html.dark.viz-notebook body.book-page .book-figure .viz-pane,
 html.dark.viz-notebook body.book-page .book-figure iframe,
 html.dark.viz-notebook body.book-page .connection-note {
     background-color: var(--theme-paper, #1c1e22) !important;
+    background-image: none !important;
 }
 
 html.dark.viz-notebook body.viz-app .viz-pane-stage,
@@ -360,6 +368,7 @@ html.dark.viz-notebook body.viz-app .viz-pane-stage iframe,
 html.dark.viz-notebook body.viz-app .viz-pane:fullscreen,
 html.dark.viz-notebook body.viz-app .viz-pane:-webkit-full-screen {
     background-color: var(--theme-paper, #1c1e22) !important;
+    background-image: none !important;
 }
 
 @media (forced-colors: active) {

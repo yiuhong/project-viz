@@ -151,13 +151,17 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 8px 16px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .figure-head h2,
     .note-card h2 {
       font-size: 1rem;
       margin: 0;
+    }
+
+    .note-card h2 {
+      margin: 0 0 10px;
     }
 
     .howto {
@@ -628,6 +632,11 @@
         html.dark .plot { background: #22262c !important; background-color: #22262c !important; }
         html.dark .mini-field input { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
         html.dark .custom-panel textarea { background: #22262c !important; background-color: #22262c !important; color: #eceef1 !important; border-color: #4a5160 !important; }
+
+    @media (max-width: 860px) {
+      .figure-head, .legend { margin-bottom: 10px; }
+    }
+
 </style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">

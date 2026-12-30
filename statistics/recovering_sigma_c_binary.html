@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../assets/theme.js"></script>
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml">
+  <title>From binary decisions to proportion correct to precision</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
+    <meta name="description" content="Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.">
+    <meta property="og:title" content="From binary decisions to proportion correct to precision">
+    <meta property="og:description" content="Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="From binary decisions to proportion correct to precision">
+    <meta name="twitter:description" content="Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/recovering_sigma_c_binary.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+  <style>
+    body.demo-page { margin: 0; overflow-x: clip; line-height: 1.45; }
+    .page { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 16px 16px 36px; }
+    .page *, .page *::before, .page *::after { box-sizing: border-box; }
+    .page .katex, .page .katex * { box-sizing: content-box; }
+    html.viz-embedded .demo-topbar { display: none; }
+    .flow { display: flex; flex-direction: column; }
+    .flow > * + * { margin-top: 16px; }
+    .page-head.demo-header { margin: 0; }
+    .page-head h1 { font-size: 1.55rem; line-height: 1.25; }
+    .lede, .note, .howto, .stage-note, .teach-note { margin: 0; font-size: 0.98rem; }
+    .stage-note p { margin: 0; }
+    .stage-note p + p { margin-top: 8px; }
+    .page a { color: #000000; }
+    .demo-header a { color: #ffffff; }
+    .page .demo-tablist { margin: 0; }
+    .stage-panel { display: flex; flex-direction: column; gap: 16px; }
+    .demo-card { margin: 0; padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; }
+    .demo-card > * + * { margin-top: 10px; }
+    .demo-card h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+    .formula { margin: 0; overflow-wrap: anywhere; max-width: 100%; }
+    .formula .katex { max-width: 100%; }
+    .formula .katex-display { margin: 0; }
+    .formula-stack { display: flex; flex-direction: column; }
+    .formula-stack .formula + .formula { margin-top: 6px; }
+    .formula-caption { margin: 10px 0 0; font-size: 0.86rem; }
+    .formula-stack > .formula-caption:first-child { margin-top: 8px; }
+    .formula-caption + .formula { margin-top: 2px; }
+    .plugged-stack { display: flex; flex-direction: column; min-height: 5.6em; }
+    .plugged-label { margin: 0 0 4px; font-size: 0.82rem; }
+    .plugged-stack .formula { font-variant-numeric: tabular-nums; }
+    .plugged-stack[data-lines="3"] { min-height: 6.4em; }
+    .plugged-stack[data-lines="4"] { min-height: 7.2em; }
+    .plugged-stack[data-lines="5"] { min-height: 8.8em; }
+    .plugged-stack[data-lines="6"] { min-height: 10.4em; }
+    .symbol-box {
+      margin: 16px 0 0;
+      padding: 10px 12px 8px;
+      background: var(--theme-subtle, #f6f6f6);
+      border: 1px solid var(--theme-border-soft, #dedede);
+      border-radius: 6px;
+      color: var(--theme-ink, #000000);
+    }
+    .symbol-box-label {
+      margin: 0 0 6px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--theme-muted, #555555);
+    }
+    .symbols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      font-size: 0.86rem;
+    }
+    .symbols div { display: flex; min-width: 0; align-items: baseline; padding: 2px 9px 2px 0; }
+    .symbols dt { margin: 0 8px 0 0; font-weight: bold; flex: 0 0 auto; min-width: 5.2em; }
+    .symbols dd { margin: 0; }
+    .plot-caption { margin: 0; font-size: 0.92rem; }
+    canvas.plot { display: block; width: 100%; height: 360px; background: #ffffff; touch-action: manipulation; }
+    canvas.plot.lift { height: 560px; }
+    canvas.plot.tall { height: 440px; }
+    canvas.plot.bell { height: 420px; }
+    canvas.plot.transform { height: 520px; }
+    .controls-bar { display: flex; flex-direction: column; }
+    .controls-bar > * + * { margin-top: 10px; }
+    .ctrl-row, .btn-row, .chip-row { display: flex; flex-wrap: wrap; align-items: center; }
+    .ctrl-row > *, .btn-row > *, .chip-row > * { margin: 4px 12px 4px 0; }
+    .ctl { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; }
+    .ctl > * + * { margin-top: 2px; }
+    .ctl label { font-weight: bold; font-size: 0.95rem; display: flex; justify-content: space-between; }
+    .ctl label output { margin-left: 8px; }
+    .ctl output { font-variant-numeric: tabular-nums; }
+    .ends { display: flex; justify-content: space-between; font-size: 0.78rem; margin-top: -2px; }
+    .readouts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      font-variant-numeric: tabular-nums;
+    }
+    .readouts div { min-width: 0; padding: 4px 12px 4px 0; }
+    .readouts strong { display: block; font-size: 0.78rem; }
+    .readouts sub { font-size: 0.72em; }
+    .legend { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 0.82rem; }
+    .legend li { display: inline-flex; align-items: center; margin: 4px 14px 4px 0; }
+    .legend .swatch, .legend .swatch-line { margin-right: 6px; }
+    .swatch { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
+    .swatch-line { width: 18px; height: 0; border-top: 2.5px solid #000000; }
+    .eq-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+    .eq-list li + li { margin-top: 8px; }
+    .obs-list { margin: 0; padding-left: 1.3em; }
+    .obs-list li + li { margin-top: 6px; }
+    .obs-block { display: flex; flex-direction: column; }
+    .obs-block > * + * { margin-top: 8px; }
+    .obs-try { display: flex; flex-wrap: wrap; align-items: flex-end; }
+    .obs-try > * { margin: 4px 12px 4px 0; }
+    .obs-try .ctl { flex: 1 1 220px; }
+    .obs-try .chip-row, .obs-try .btn-row { margin-bottom: 10px; }
+    .demo-card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+    .demo-card h3 + * { margin-top: 10px; }
+    .demo-card h2 { margin: 0; }
+    #ztestCard h3 { margin: 14px 0 0; }
+    html.viz-teach #pluggedCard > h2 + [data-teach="detail"] + .plugged-stack,
+    html.viz-teach #ztestCard > .z-match,
+    html.viz-teach #transformCard > canvas.plot {
+      margin-top: 10px;
+    }
+    .match-list { margin: 0; padding-left: 1.3em; }
+    .match-list li + li { margin-top: 6px; }
+    .z-match {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 0.86rem;
+      color: var(--theme-ink, #000000);
+    }
+    .z-match th, .z-match td {
+      border: 1px solid var(--theme-border-soft, #dedede);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .z-match th {
+      background: var(--theme-subtle, #f6f6f6);
+      font-weight: bold;
+    }
+    .z-match thead th:first-child,
+    .z-match tbody th { width: 30%; }
+    .z-match thead th:last-child,
+    .z-match tbody td { width: 70%; }
+    .z-match tbody th { background: transparent; }
+    .z-match .katex { font-size: 1em; }
+    .cue {
+      display: inline-block;
+      width: 16px;
+      height: 0;
+      margin: 0 6px 0 0;
+      vertical-align: middle;
+      border-top: 2.5px solid var(--viz-mean, #dc2626);
+    }
+    .cue-score { border-top-style: dashed; border-top-color: var(--viz-axis, #334155); }
+    .cue-sd { border-top-color: var(--viz-median, #6d28d9); }
+    .cue-z { border-top-color: var(--viz-group-c, #b45309); }
+    .cue-tail {
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--viz-null, #9f1239);
+      background: var(--viz-null-mid, #f3d5db);
+    }
+    .ref-list { margin: 0; padding: 0; list-style: none; }
+    .ref-list li { margin: 0 0 0.55em; padding-left: 2em; text-indent: -2em; }
+    .ref-list li:last-child { margin-bottom: 0; }
+    .ref-list a { overflow-wrap: anywhere; }
+    html.dark .page a { color: #eceef1 !important; }
+    html.dark canvas.plot { background: #22262c; }
+    html.dark .swatch { border-color: #c5cdd8; }
+    html.dark .swatch-line { border-top-color: #c5cdd8; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      canvas.plot { height: 320px; }
+      canvas.plot.tall { height: 368px; }
+      canvas.plot.lift { height: 540px; }
+      canvas.plot.bell { height: 380px; }
+      canvas.plot.transform { height: 480px; }
+      .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .symbols { grid-template-columns: 1fr; }
+      .z-match { font-size: 0.8rem; }
+      .z-match th, .z-match td { padding: 5px 6px; }
+    }
+  
+    .demo-card > h2 + .ref-list { margin-top: 10px; }
+
+</style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+  <link rel="stylesheet" href="../assets/theme-overrides.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+    <div class="flow">
+      <header class="page-head demo-header">
+        <h1>From binary decisions to proportion correct to precision</h1>
+        <p class="lede" data-teach="detail">Fechner ran repeated weight-comparison trials by the method of constant stimuli, which he called the method of right and wrong cases, and each comparison ended in a simple binary call, heavier or lighter. This page lets you run those comparisons, see how the resulting proportion correct is transformed, and recover sensory precision and order bias in grams.</p>
+        <p class="note" data-teach="detail"><a href="probit-regression.html">Probit Regression</a> fits a pass or a fail with the standard normal curve. <a href="sdt-as-regression.html">Signal Detection Theory as Probit Regression</a> writes a yes or no as the same link. <a href="logistic-regression.html">Logistic Regression</a> reads a binary outcome as log-odds. <a href="fechner_ruler_calibration.html">Fechner’s Method: Ruler Calibration</a> repeats the same comparison across several gaps and checks whether the recovered ruler stays flat.</p>
+      </header>
+
+      <div class="demo-tablist" role="tablist" aria-label="Sections">
+        <button type="button" class="demo-tab" role="tab" id="tab-0" data-step="0" aria-selected="true" aria-controls="stage">The weighting experiment</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-1" data-step="1" aria-selected="false" aria-controls="stage" tabindex="-1">Transforming p into t</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-2" data-step="2" aria-selected="false" aria-controls="stage" tabindex="-1">Recovering σ and c</button>
+      </div>
+
+      <div class="stage-panel" id="stage" role="tabpanel" aria-labelledby="tab-0">
+        <div class="stage-note" data-teach="detail" id="stageNote">
+          <p id="note0">Fechner’s method of constant stimuli, which he called the method of right and wrong cases, repeats one comparison: a fixed standard weight against a comparison weight. Lift the two weights first. Each trial ends in a simple call, heavier or lighter.</p>
+          <div id="note1" hidden>
+            <p>Proportion correct, $p$, mixes precision $h$, physical weight difference $D$, and bias $c$, and it traps all three inside an S-curve bounded by 0 and 1. To separate those three sources, Fechner transformed $p$ into $t$, a measure of perceived difference across trials, based on the assumption of normally distributed noise. This transformation is analogous to the statistical transformation from a $p$-value to a $z$-score. It unbends the S-curve into a straight line, and it does not need $\sigma$ or $h$ beforehand.</p>
+          </div>
+          <p id="note2" hidden>One hand cannot separate precision from bias. If the right hand tends to feel weights as heavier by $c$ grams, placing the comparison weight in the right hand adds $+c$ to the perceived difference, while placing it in the left hand subtracts $c$. The two hands cancel $c$. Transforming each hand’s proportion correct into $t$, then using the known weight difference $D$, recovers $h$, $\sigma$, and $c$.</p>
+        </div>
+        <p class="howto" data-teach="essential" id="howto">Lift the weights. Each comparison ends as heavier or lighter.</p>
+
+        <section class="demo-card" id="experimentCard">
+          <h2>The weighting experiment</h2>
+          <div class="controls-bar" id="liftControls">
+            <div class="btn-row">
+              <button type="button" class="demo-btn" id="liftOnce">Lift once</button>
+              <button type="button" class="demo-btn" id="liftMany">Lift 20 times</button>
+              <button type="button" class="demo-btn" id="autoLift">Auto-lift</button>
+              <button type="button" class="demo-btn demo-btn-primary" id="resetLift">Reset</button>
+            </div>
+          </div>
+          <canvas class="plot lift" id="plot" width="960" height="560" aria-label="The weighting experiment, inverse normal, or recovered noise and bias"></canvas>
+          <p class="plot-caption" id="plotCaption">The bell is the distribution of $Y^*$, centered at $D + c$. The shaded sides are the heavier and lighter calls.</p>
+          <div class="readouts" id="readouts"></div>
+          <ul class="legend" id="legend"></ul>
+        </section>
+
+        <section class="demo-card" id="observationsCard">
+          <h2>Fechner’s observations</h2>
+          <div class="obs-block">
+            <p class="note">1. Making the physical weight difference $D$ larger changes $p$.</p>
+            <div class="obs-try" id="obsDSlot">
+              <div class="ctl" id="ctlD">
+                <label for="dSlider">Weight difference $D$ <output id="dOut">12 g</output></label>
+                <input id="dSlider" type="range" min="4" max="24" step="1" value="12">
+                <div class="ends"><span>4 g</span><span>24 g</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="obs-block">
+            <p class="note">2. Keeping the exact same weights and only flipping order or hands changes $p$.</p>
+            <div class="obs-try" id="obsOrderSlot">
+              <div class="ctl" id="ctlC">
+                <label for="cSlider">Bias $c$ <output id="cOut">+4 g</output></label>
+                <input id="cSlider" type="range" min="-10" max="10" step="1" value="4">
+                <div class="ends"><span>−10 g</span><span>+10 g</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="obs-block">
+            <p class="note">3. Keeping $D$, order, and hands completely identical across repeated trials still does not give $p = 100\%$ or $0\%$, suggesting trial-by-trial noise.</p>
+            <div class="obs-try" id="obsSigmaSlot">
+              <div class="ctl" id="ctlSigma">
+                <label for="sigmaSlider">Noise $\sigma$ <output id="sigmaOut">10 g</output></label>
+                <input id="sigmaSlider" type="range" min="4" max="20" step="0.5" value="10">
+                <div class="ends"><span>4 g</span><span>20 g</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="note">Together, these observations support the idea that $p$ is influenced by different sources, showing the need for a decomposition through transformation.</p>
+        </section>
+
+        <div class="controls-bar" id="sharedControls" hidden>
+          <div class="ctrl-row" id="sliderRow"></div>
+        </div>
+
+        <section class="demo-card" id="formulaCard">
+          <h2 id="formulaTitle">Relevant formulae</h2>
+          <div class="formula-stack" id="formula">
+            <p class="formula-caption">The perceived difference on one trial combines the true weight difference, the order or hand bias, and normal trial-to-trial noise:</p>
+            <p class="formula">$Y^* = D + c + \Delta$</p>
+            <p class="formula">$\Delta \sim \mathcal{N}(0, \sigma^2)$</p>
+            <p class="formula-caption">The proportion correct is the probability that one trial’s perceived difference exceeds $0\,\mathrm{g}$:</p>
+            <p class="formula">$p = P(Y^* > 0)$</p>
+          </div>
+          <div class="symbol-box" id="symbolBox">
+            <p class="symbol-box-label">Symbols</p>
+            <dl class="symbols" id="symbolLegend"></dl>
+          </div>
+          <div id="fechnerNote" data-teach="detail" hidden>
+            <p class="note">Fechner used Gauss’s precision ruler and read his score backward from Encke’s error-integral table, his <em>Fundamentaltabelle</em>. Every formula stays identical, scaled by $\sqrt{2}$.</p>
+          </div>
+        </section>
+
+        <section class="demo-card" id="pluggedCard">
+          <h2 id="pluggedTitle">Current example</h2>
+          <p class="note" id="pExplain" data-teach="detail" hidden>Because $Y^*$ is normal with mean $D + c$ and SD $\sigma$, the probability that $Y^*$ falls above $0\text{ g}$ is the normal area above $0\text{ g}$. That area equals the standard normal cumulative probability $\Phi\!\left((D + c)/\sigma\right)$, the area within $(D + c)/\sigma$ standard deviations of the mean. Here $\Phi$ is the standard normal cumulative distribution function, giving the area under a standard bell curve up to that value.</p>
+          <div class="plugged-stack" id="pluggedFormula" data-lines="3">
+            <p class="plugged-label" id="pluggedLabel" hidden>With current sample:</p>
+            <div class="formula-stack" id="pluggedValues">
+              <p class="formula">$\begin{aligned} Y^* &amp;= 12 + 4 + \Delta \\ &amp;= 16 + \Delta \end{aligned}$</p>
+              <p class="formula">$\Delta \sim \mathcal{N}(0, 10.0^2)$</p>
+              <p class="formula">$\begin{aligned} p &amp;= P(Y^* &gt; 0) \\ &amp;= P(\Delta &gt; -16) \\ &amp;= \Phi\!\left((12 + 4)/10.0\right) \\ &amp;= \Phi(1.60) \\ &amp;= 0.945 \end{aligned}$</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="demo-card" id="bellStageCard" hidden>
+          <h2>Calculating t from p</h2>
+          <canvas class="plot bell" id="bellPlot" width="960" height="420" aria-label="Bell curve for calculating t from p"></canvas>
+          <p class="plot-caption" id="bellCaption">The bell curve is split at 0 g into the wrong-trial tail 1 − p and the proportion correct p.</p>
+          <div class="readouts" id="bellReadouts"></div>
+          <ul class="legend" id="bellLegend"></ul>
+        </section>
+
+        <section class="demo-card" id="sharedStageCard" hidden>
+          <h2 id="stageCardTitle">Bell curve, S-curve, and straight line</h2>
+          <div class="controls-bar" id="recoverControls" hidden>
+            <div class="btn-row">
+              <button type="button" class="demo-btn" id="simulate">Simulate sample</button>
+              <button type="button" class="demo-btn demo-btn-primary" id="resetRecover">Reset</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="demo-card" id="ztestCard" hidden>
+          <h2>It is a z-score in reverse!</h2>
+          <p class="note" data-teach="detail">A standard $z$-score calculation starts with a known SD to turn the distance between a score and the mean into a distance in SD units—and from there, an area (probability). Fechner runs that in reverse: he starts with the area (probability)—how often the observer passes the $0\text{ g}$ line—to recover that distance in SD units, and then matches it against the known distance between the $0\text{ g}$ cutoff and the mean perceived difference ($D$) to solve for how wide one SD ($\sigma$) must be.</p>
+          <h3 data-teach="detail">How the variables match up</h3>
+          <p class="note" id="zSetup" data-teach="detail">Using $D = 12\,\mathrm{g}$, $\sigma = 10.0\,\mathrm{g}$, $c = +4\,\mathrm{g}$, mean $D + c = +16\,\mathrm{g}$:</p>
+          <table class="z-match">
+            <thead>
+              <tr>
+                <th scope="col">Standard $z$-score</th>
+                <th scope="col">Fechner’s experiment</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><span class="cue cue-mean" aria-hidden="true"></span>Mean</th>
+                <td id="zMean">$D + c$ ($12 + 4 = +16\,\mathrm{g}$), the center of the perceived-difference curve.</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="cue cue-score" aria-hidden="true"></span>Score</th>
+                <td>$0\,\mathrm{g}$ cutoff, the “feels identical” boundary.</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="cue cue-sd" aria-hidden="true"></span>SD</th>
+                <td id="zSd">$\sigma$ ($10.0\,\mathrm{g}$), the noise width. Fechner’s modulus is $1/h = \sigma\sqrt{2} = 14.14\,\mathrm{g}$, and $h = 0.071\,\mathrm{g}^{-1}$.</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="cue cue-z" aria-hidden="true"></span>$z$-score</th>
+                <td id="zScoreLine">$z = (0 - (D + c))/\sigma = -1.60$, the signed distance from the mean to the $0\,\mathrm{g}$ cutoff. Fechner’s $t = h(D + c) = 1.13$, so $\Phi^{-1}(p) = t\sqrt{2} = 1.60$.</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="cue cue-tail" aria-hidden="true"></span>Tail area</th>
+                <td id="zTail">$1 - p$ ($5.5\%$), the wrong-trial tail below $0\,\mathrm{g}$. The proportion correct is $p = 94.5\%$.</td>
+              </tr>
+            </tbody>
+          </table>
+          <h3 data-teach="detail">What flips between the two workflows</h3>
+          <ul class="match-list" data-teach="detail">
+            <li><strong>Standard $z$-score (forward)</strong>: Known score, mean, and SD $\longrightarrow$ compute $z$ $\longrightarrow$ look up the tail area.</li>
+            <li id="zBackward"><strong>Fechner (backward)</strong>: Known proportion correct $p$ $\longrightarrow$ look up $z$ (or $t$) $\longrightarrow$ match it against known score $= 0\,\mathrm{g}$ and mean $= D + c$ $\longrightarrow$ solve for the unknown $\sigma = (D + c)/\Phi^{-1}(p)$ or $h = t/(D + c)$.</li>
+          </ul>
+        </section>
+
+        <section class="demo-card" id="transformCard" hidden>
+          <h2>From S-curve to straight line</h2>
+          <p class="note" data-teach="detail">Raw $p$ is squeezed between 0 and 1, so it compresses near the floor and ceiling: equal steps in physical weight difference $D$ produce unequal steps in $p$, and precision $h$ and bias $c$ stay tangled nonlinearly inside the S-curve.</p>
+          <p class="note" data-teach="detail">Transforming $p$ into $t = hD + hc$ unbends that S-curve into a straight line with a constant slope $h$ and an additive shift $hc$. Equal steps in $D$ now give equal steps in $t$, which lets you separate noise $\sigma$ and bias $c$ by simple addition and subtraction.</p>
+          <canvas class="plot transform" id="transformPlot" width="960" height="520" aria-label="S-curve for p and straight line for t"></canvas>
+          <p class="plot-caption">The upper plot is the S-curve $p = \Phi((D + c)/\sigma)$. The lower plot is the straight line $t = h(D + c)$. Both stay live with $D$, $\sigma$, and $c$.</p>
+          <ul class="legend" id="transformLegend"></ul>
+        </section>
+
+        <section class="demo-card" data-teach="detail" aria-label="References">
+          <h2>References</h2>
+          <ul class="ref-list">
+            <li>Dzhafarov, E. N., &amp; Colonius, H. (2011). The Fechnerian idea. <em>The American Journal of Psychology, 124</em>(2), 127–140. <a href="https://doi.org/10.5406/amerjpsyc.124.2.0127">https://doi.org/10.5406/amerjpsyc.124.2.0127</a></li>
+            <li>Fechner, G. T. (1860). <em>Elemente der Psychophysik</em> (Vol. 1). Breitkopf und Härtel. <a href="https://doi.org/10.3931/e-rara-10879">https://doi.org/10.3931/e-rara-10879</a></li>
+            <li>Hellström, Å. (2003). Comparison is not just subtraction: Effects of time- and space-order on subjective stimulus difference. <em>Perception &amp; Psychophysics, 65</em>(8), 1161–1177. <a href="https://doi.org/10.3758/BF03194842">https://doi.org/10.3758/BF03194842</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+  <script>
+(function () {
+  "use strict";
+
+  var P_STD = 300;
+  var LIFT_SECONDS = 2.4;
+  var LIFT_BATCH_SECONDS = 0.84;
+  var LIFT_JUDGE_AT = 0.5;
+  var TRIALS_PER_HAND = 100;
+
+  var state = {
+    step: 0,
+    D: 12,
+    sigma: 10,
+    c: 4,
+    trials: [],
+    liftAnim: null,
+    auto: false,
+    batchLeft: 0,
+    sample: null,
+    lastTs: 0
+  };
+
+  function viz(token) { return window.statsViz ? statsViz.color(token) : "#000000"; }
+  function rgba(token, a) { return window.statsViz ? statsViz.rgba(token, a) : "rgba(0,0,0," + a + ")"; }
+  function darkTheme() { return document.documentElement.classList.contains("dark"); }
+  function ink() { return darkTheme() && window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"; }
+  function paper() { return darkTheme() && window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff"; }
+  function axisInk() { return darkTheme() && window.statsViz && statsViz.axis ? statsViz.axis() : "#000000"; }
+  function mutedInk() { return darkTheme() && window.statsViz && statsViz.muted ? statsViz.muted() : "#000000"; }
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmt(v, d) {
+    if (!isFinite(v)) return "—";
+    return Number(v).toFixed(d).replace("-", "−");
+  }
+  function signedFmt(v, d) {
+    if (!isFinite(v)) return "—";
+    var text = fmt(v, d);
+    return v > 0 ? "+" + text : text;
+  }
+  function signedZ(p) {
+    if (p <= 0) return -Infinity;
+    if (p >= 1) return Infinity;
+    return PhiInv(p);
+  }
+
+  function erf(x) {
+    if (x === 0) return 0;
+    var ax = Math.abs(x);
+    if (ax > 6) return x > 0 ? 1 : -1;
+    var t = 1 / (1 + 0.3275911 * ax);
+    var poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+    var val = 1 - poly * Math.exp(-ax * ax);
+    return x > 0 ? val : -val;
+  }
+  function phi(z) { return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); }
+  function Phi(z) {
+    if (z >= 8) return 1;
+    if (z <= -8) return 0;
+    return clamp(0.5 * (1 + erf(z / Math.SQRT2)), 0, 1);
+  }
+  function PhiInv(p) {
+    p = clamp(p, 1e-12, 1 - 1e-12);
+    var a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];
+    var b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+    var c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+    var d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+    var plow = 0.02425, phigh = 1 - plow, q, r, x;
+    if (p < plow) {
+      q = Math.sqrt(-2 * Math.log(p));
+      x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    } else if (p > phigh) {
+      q = Math.sqrt(-2 * Math.log(1 - p));
+      x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+        ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+    } else {
+      q = p - 0.5;
+      r = q * q;
+      x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+        (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+    }
+    var e = Phi(x) - p;
+    var u = e * Math.sqrt(2 * Math.PI) * Math.exp(0.5 * x * x);
+    return x - u / (1 + 0.5 * x * u);
+  }
+  function randn() {
+    var u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function signedBias() { return state.c; }
+  function center() { return state.D + signedBias(); }
+  function modelP() { return Phi(center() / state.sigma); }
+  function modelZ() { return center() / state.sigma; }
+
+  function fitCanvas(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width));
+    var h = Math.max(1, Math.round(rect.height));
+    var tw = Math.round(w * dpr);
+    var th = Math.round(h * dpr);
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+    }
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function xMap(box, v, x0, x1) { return box.l + (v - x0) / (x1 - x0) * (box.r - box.l); }
+  function yMap(box, v, y0, y1) { return box.b - (v - y0) / (y1 - y0) * (box.b - box.t); }
+
+  function axisBox(ctx, box, xlabel, ylabel) {
+    ctx.strokeStyle = axisInk();
+    ctx.lineWidth = 1.25;
+    ctx.strokeRect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    if (xlabel) ctx.fillText(xlabel, (box.l + box.r) / 2, box.b + 28);
+    if (ylabel) {
+      ctx.save();
+      ctx.translate(14, (box.t + box.b) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(ylabel, 0, 0);
+      ctx.restore();
+    }
+  }
+  function drawTicksX(ctx, box, x0, x1, ticks) {
+    ctx.fillStyle = mutedInk();
+    ctx.strokeStyle = axisInk();
+    ctx.font = "11px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ticks.forEach(function (tick) {
+      var x = xMap(box, tick, x0, x1);
+      ctx.beginPath();
+      ctx.moveTo(x, box.b);
+      ctx.lineTo(x, box.b + 4);
+      ctx.stroke();
+      ctx.fillText(String(tick).replace("-", "−"), x, box.b + 16);
+    });
+  }
+  function drawTicksY(ctx, box, y0, y1, ticks, digits) {
+    ctx.fillStyle = mutedInk();
+    ctx.strokeStyle = axisInk();
+    ctx.font = "11px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "right";
+    ticks.forEach(function (tick) {
+      var yy = yMap(box, tick, y0, y1);
+      ctx.beginPath();
+      ctx.moveTo(box.l - 4, yy);
+      ctx.lineTo(box.l, yy);
+      ctx.stroke();
+      ctx.fillText(fmt(tick, digits), box.l - 6, yy + 4);
+    });
+  }
+
+  function conditionTrials() {
+    return state.trials.filter(function (item) {
+      return item.D === state.D && item.sigma === state.sigma && item.c === state.c;
+    });
+  }
+  function countsNow() {
+    var lifts = conditionTrials();
+    var r = 0;
+    lifts.forEach(function (item) { if (item.heavier) r += 1; });
+    return { n: lifts.length, r: r, p: lifts.length ? r / lifts.length : null, lifts: lifts };
+  }
+  function shownTrial() {
+    var lift = state.liftAnim;
+    if (lift && lift.t >= LIFT_JUDGE_AT) return lift.trial;
+    var lifts = conditionTrials();
+    return lifts.length ? lifts[lifts.length - 1] : null;
+  }
+
+  function drawWeight(ctx, x, yy, grams, fill, lifted) {
+    var h = 28 + Math.max(0, grams - 280) * 0.18;
+    var top = lifted ? yy - 18 : yy;
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = axisInk();
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 22, top);
+    ctx.lineTo(x + 22, top);
+    ctx.lineTo(x + 28, top + h);
+    ctx.lineTo(x - 28, top + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(Math.round(grams) + " g", x, top + h + 16);
+  }
+
+  function feltRange() {
+    var mu = center();
+    var span = Math.max(28, 3.2 * state.sigma, Math.abs(mu) + 2.4 * state.sigma);
+    return { x0: -span, x1: span };
+  }
+  function curveY(box, dens, peak, labelBand) {
+    var top = box.t + labelBand;
+    var usable = Math.max(24, box.b - top);
+    return box.b - (dens / peak) * usable * 0.9;
+  }
+  function drawPill(ctx, text, x, y, align, color) {
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    var tw = ctx.measureText(text).width;
+    var left = align === "left" ? x : align === "right" ? x - tw : x - tw / 2;
+    ctx.save();
+    ctx.fillStyle = paper();
+    ctx.globalAlpha = 0.94;
+    ctx.fillRect(left - 4, y - 12, tw + 8, 16);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = axisInk();
+    ctx.lineWidth = 1;
+    ctx.strokeRect(left - 4, y - 12, tw + 8, 16);
+    ctx.restore();
+    ctx.fillStyle = color || ink();
+    ctx.textAlign = align;
+    ctx.fillText(text, x, y);
+  }
+  function drawGuideLabels(ctx, box, zeroX, meanX) {
+    var close = Math.abs(meanX - zeroX) < 118;
+    var cutoff = "0 g cutoff";
+    var mean = "Mean D + c";
+    if (!close) {
+      var cutoffAlign = zeroX < box.l + 52 ? "left" : zeroX > box.r - 52 ? "right" : "center";
+      var meanAlign = meanX < box.l + 58 ? "left" : meanX > box.r - 58 ? "right" : "center";
+      drawPill(ctx, cutoff, clamp(zeroX, box.l + 4, box.r - 4), box.t + 14, cutoffAlign, ink());
+      drawPill(ctx, mean, clamp(meanX, box.l + 4, box.r - 4), box.t + 14, meanAlign, viz("mean"));
+      return;
+    }
+    var cutoffX = clamp(zeroX - 8, box.l + 4, box.r - 4);
+    var meanXLabel = clamp(meanX + 8, box.l + 4, box.r - 4);
+    drawPill(ctx, cutoff, cutoffX, box.t + 14, "right", ink());
+    var meanY = Math.abs((meanXLabel + 36) - (cutoffX - 36)) < 78 ? box.t + 30 : box.t + 14;
+    drawPill(ctx, mean, meanXLabel, meanY, "left", viz("mean"));
+  }
+  function drawAreaLabels(ctx, box, zeroX, pNow, labelBand) {
+    var pSafe = clamp(pNow, 0, 1);
+    var wrongText = "1 − p = " + fmt((1 - pSafe) * 100, 1) + "%";
+    var rightText = "p = " + fmt(pSafe * 100, 1) + "%";
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    var leftW = zeroX - box.l;
+    var rightW = box.r - zeroX;
+    var leftNeed = ctx.measureText(wrongText).width + 16;
+    var rightNeed = ctx.measureText(rightText).width + 16;
+    if (leftW >= leftNeed) {
+      drawPill(ctx, wrongText, (box.l + zeroX) / 2, box.b - 10, "center", ink());
+    } else {
+      drawPill(ctx, wrongText, box.l + 8, box.t + labelBand + 16, "left", ink());
+    }
+    if (rightW >= rightNeed) {
+      drawPill(ctx, rightText, (zeroX + box.r) / 2, box.b - 10, "center", ink());
+    } else {
+      drawPill(ctx, rightText, box.r - 8, box.t + labelBand + 16, "right", ink());
+    }
+  }
+
+  function drawHidden(ctx, w, h) {
+    var heavierCol = viz("significant");
+    var lighterCol = viz("null");
+    var lift = state.liftAnim;
+    var phase = lift ? lift.t : 0;
+    var leftUp = lift && phase < 0.28;
+    var rightUp = lift && phase >= 0.28 && phase < LIFT_JUDGE_AT;
+    drawWeight(ctx, w * 0.28, 58, P_STD, viz("group-a"), leftUp);
+    drawWeight(ctx, w * 0.72, 58, P_STD + state.D, viz("group-b"), rightUp);
+    ctx.fillStyle = ink();
+    ctx.font = "13px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Standard 300 g", w * 0.28, 24);
+    ctx.fillText("Comparison 300 + D", w * 0.72, 24);
+    var trial = shownTrial();
+    var call = "Lift the two weights";
+    var judged = null;
+    if (lift && phase >= LIFT_JUDGE_AT) judged = lift.trial.heavier;
+    else if (trial) judged = trial.heavier;
+    if (judged !== null) call = judged ? "Call: Heavier" : "Call: Lighter";
+    ctx.font = "bold 16px Arial, Helvetica, sans-serif";
+    ctx.fillStyle = judged === null ? ink() : (judged ? heavierCol : lighterCol);
+    ctx.fillText(call, w / 2, 132);
+
+    var box = { l: 52, r: w - 16, t: 156, b: 300 };
+    var labelBand = 36;
+    var range = feltRange();
+    var x0 = range.x0, x1 = range.x1;
+    var zeroX = xMap(box, 0, x0, x1);
+    ctx.fillStyle = rgba("null", 0.14);
+    ctx.fillRect(box.l, box.t, Math.max(0, zeroX - box.l), box.b - box.t);
+    ctx.fillStyle = rgba("significant", 0.14);
+    ctx.fillRect(zeroX, box.t, Math.max(0, box.r - zeroX), box.b - box.t);
+    axisBox(ctx, box, "Within-trial perceived difference Y* (g)", "density");
+    var step = (x1 - x0) > 80 ? 20 : 10;
+    var ticks = [];
+    var tick = Math.ceil(x0 / step) * step;
+    while (tick <= x1) { ticks.push(tick); tick += step; }
+    drawTicksX(ctx, box, x0, x1, ticks);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.clip();
+    var mu = center();
+    var peak = phi(0) / state.sigma;
+    ctx.beginPath();
+    for (var i = 0; i <= 160; i++) {
+      var yv = x0 + (x1 - x0) * i / 160;
+      var dens = phi((yv - mu) / state.sigma) / state.sigma;
+      var px = xMap(box, yv, x0, x1);
+      var py = curveY(box, dens, peak, labelBand);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = viz("mean");
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = axisInk();
+    ctx.beginPath();
+    ctx.moveTo(zeroX, box.t);
+    ctx.lineTo(zeroX, box.b);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    var muX = xMap(box, mu, x0, x1);
+    ctx.strokeStyle = viz("mean");
+    ctx.beginPath();
+    ctx.moveTo(muX, box.t);
+    ctx.lineTo(muX, box.b);
+    ctx.stroke();
+
+    var counts = countsNow();
+    counts.lifts.forEach(function (item, idx) {
+      if (trial && item === trial && lift) return;
+      var x = xMap(box, item.perceived, x0, x1);
+      var yy = (box.t + box.b) / 2 + ((idx % 5) - 2) * 6;
+      ctx.fillStyle = item.heavier ? heavierCol : lighterCol;
+      ctx.beginPath();
+      ctx.arc(x, yy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    if (trial && (!lift || phase >= LIFT_JUDGE_AT)) {
+      var feltX = clamp(xMap(box, trial.perceived, x0, x1), box.l + 8, box.r - 8);
+      var mid = (box.t + box.b) / 2;
+      ctx.strokeStyle = viz("residual");
+      ctx.fillStyle = viz("residual");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(muX, mid);
+      ctx.lineTo(feltX, mid);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(feltX, mid, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = trial.heavier ? heavierCol : lighterCol;
+      ctx.fill();
+      ctx.strokeStyle = axisInk();
+      ctx.stroke();
+      drawPill(ctx, "Y*", feltX, mid - 10, "center", ink());
+    }
+    ctx.restore();
+    drawGuideLabels(ctx, box, zeroX, muX);
+    drawAreaLabels(ctx, box, zeroX, Phi(mu / state.sigma), labelBand);
+
+    var bar = { l: 52, r: w - 16, t: 348, b: h - 48 };
+    axisBox(ctx, bar, "", "count");
+    var maxCount = Math.max(4, counts.n);
+    var barW = Math.min(90, (bar.r - bar.l) * 0.22);
+    var lighterN = counts.n - counts.r;
+    [[lighterN, lighterCol, "Lighter", 0.32], [counts.r, heavierCol, "Heavier", 0.68]].forEach(function (row) {
+      var cx = bar.l + (bar.r - bar.l) * row[3];
+      var top = yMap(bar, row[0], 0, maxCount * 1.15);
+      ctx.fillStyle = row[1];
+      ctx.fillRect(cx - barW / 2, top, barW, bar.b - top);
+      ctx.strokeStyle = axisInk();
+      ctx.strokeRect(cx - barW / 2, top, barW, bar.b - top);
+      ctx.fillStyle = ink();
+      ctx.font = "12px Arial, Helvetica, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(row[0]), cx, Math.max(bar.t + 12, top - 6));
+      ctx.fillText(row[2], cx, bar.b + 16);
+    });
+
+    setReadouts([
+      ["Weight difference D", fmt(state.D, 0) + " g"],
+      ["Bias c", signedFmt(state.c, 0) + " g"],
+      ["Noise Δ", trial ? signedFmt(trial.delta, 1) + " g" : "—"],
+      ["Within-trial Y*", trial ? signedFmt(trial.perceived, 1) + " g" : "—"],
+      ["Trials n", String(counts.n)],
+      ["Correct r", String(counts.r)],
+      ["Proportion correct p", counts.n ? fmt(counts.p, 3) : "—"]
+    ]);
+    setLegend([
+      { color: lighterCol, label: "Lighter, Y* ≤ 0" },
+      { color: heavierCol, label: "Heavier, Y* > 0" },
+      { color: viz("mean"), label: "Center D + c", line: true },
+      { color: viz("residual"), label: "This trial’s noise shift", line: true }
+    ]);
+  }
+
+  function drawBell(ctx, box, mu, pNow) {
+    var labelBand = 36;
+    var range = feltRange();
+    var x0 = range.x0, x1 = range.x1;
+    var zeroX = xMap(box, 0, x0, x1);
+    var meanX = xMap(box, mu, x0, x1);
+    ctx.fillStyle = rgba("null", 0.22);
+    ctx.fillRect(box.l, box.t, Math.max(0, zeroX - box.l), box.b - box.t);
+    ctx.fillStyle = rgba("significant", 0.22);
+    ctx.fillRect(zeroX, box.t, Math.max(0, box.r - zeroX), box.b - box.t);
+    axisBox(ctx, box, "Within-trial perceived difference (g)", "");
+    var step = (x1 - x0) > 80 ? 20 : 10;
+    var ticks = [];
+    var tick = Math.ceil(x0 / step) * step;
+    while (tick <= x1) { ticks.push(tick); tick += step; }
+    drawTicksX(ctx, box, x0, x1, ticks);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t);
+    ctx.clip();
+    var peak = phi(0) / state.sigma;
+    ctx.beginPath();
+    for (var i = 0; i <= 180; i++) {
+      var yv = x0 + (x1 - x0) * i / 180;
+      var dens = phi((yv - mu) / state.sigma) / state.sigma;
+      var px = xMap(box, yv, x0, x1);
+      var py = curveY(box, dens, peak, labelBand);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = viz("mean");
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = axisInk();
+    ctx.beginPath();
+    ctx.moveTo(zeroX, box.t);
+    ctx.lineTo(zeroX, box.b);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = viz("mean");
+    ctx.beginPath();
+    ctx.moveTo(meanX, box.t);
+    ctx.lineTo(meanX, box.b);
+    ctx.stroke();
+    ctx.restore();
+
+    drawGuideLabels(ctx, box, zeroX, meanX);
+    drawAreaLabels(ctx, box, zeroX, pNow, labelBand);
+    drawBellMatchCues(ctx, box, mu, x0, x1, meanX, zeroX, labelBand);
+  }
+  function drawBracket(ctx, x1, x2, y, color, label, arrows) {
+    var left = Math.min(x1, x2);
+    var right = Math.max(x1, x2);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(left, y - 5);
+    ctx.lineTo(left, y + 5);
+    ctx.moveTo(right, y - 5);
+    ctx.lineTo(right, y + 5);
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    if (arrows && right - left > 14) {
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + 6, y - 3.5);
+      ctx.lineTo(left + 6, y + 3.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(right, y);
+      ctx.lineTo(right - 6, y - 3.5);
+      ctx.lineTo(right - 6, y + 3.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    drawPill(ctx, label, (left + right) / 2, y - 11, "center", color);
+  }
+  function drawBellMatchCues(ctx, box, mu, x0, x1, meanX, zeroX, labelBand) {
+    var peak = phi(0) / state.sigma;
+    var sdEnd = mu + state.sigma;
+    var sdX = xMap(box, sdEnd, x0, x1);
+    if (sdX > box.r - 10) {
+      sdEnd = mu - state.sigma;
+      sdX = xMap(box, sdEnd, x0, x1);
+    }
+    sdX = clamp(sdX, box.l + 4, box.r - 4);
+    var meanClamped = clamp(meanX, box.l + 4, box.r - 4);
+    var zeroClamped = clamp(zeroX, box.l + 4, box.r - 4);
+    var sdY = curveY(box, phi(1) / state.sigma, peak, labelBand);
+    sdY = clamp(sdY, box.t + labelBand + 24, box.b - 64);
+    var zY = box.b - 42;
+    if (zY - sdY < 26) zY = Math.min(box.b - 36, sdY + 28);
+    drawBracket(ctx, meanClamped, sdX, sdY, viz("median"), "σ", false);
+    if (Math.abs(meanClamped - zeroClamped) < 22) {
+      var zLabelX = meanClamped + 12;
+      var zAlign = "left";
+      if (zLabelX > box.r - 22) {
+        zLabelX = meanClamped - 12;
+        zAlign = "right";
+      }
+      drawPill(ctx, "z", zLabelX, zY, zAlign, viz("group-c"));
+    } else {
+      drawBracket(ctx, zeroClamped, meanClamped, zY, viz("group-c"), "z", true);
+    }
+  }
+
+  function invertState() {
+    var mu = state.D + state.c;
+    var pNow = Phi(mu / state.sigma);
+    return {
+      mu: mu,
+      pNow: pNow,
+      zNow: mu / state.sigma,
+      zSigned: (0 - mu) / state.sigma,
+      tNow: mu / (state.sigma * Math.SQRT2)
+    };
+  }
+  function drawBellPanel(ctx, w, h) {
+    var inv = invertState();
+    var pSafe = clamp(inv.pNow, 0, 1);
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Bell curve   mean D + c, spread σ", 58, 16);
+    var readout = "z = (0 − (D + c)) / σ = " + fmt(inv.zSigned, 2) + "    t = h(D + c) = " + fmt(inv.tNow, 2) + "    1 − p = " + fmt((1 - pSafe) * 100, 1) + "%    p = " + fmt(pSafe * 100, 1) + "%";
+    var bellTop = 44;
+    if (ctx.measureText(readout).width <= w - 70) {
+      ctx.fillText(readout, 58, 32);
+    } else {
+      ctx.fillText("z = (0 − (D + c)) / σ = " + fmt(inv.zSigned, 2) + "    t = h(D + c) = " + fmt(inv.tNow, 2), 58, 32);
+      ctx.fillText("1 − p = " + fmt((1 - pSafe) * 100, 1) + "%    p = " + fmt(pSafe * 100, 1) + "%", 58, 46);
+      bellTop = 58;
+    }
+    drawBell(ctx, { l: 58, r: w - 16, t: bellTop, b: h - 48 }, inv.mu, inv.pNow);
+    $("bellReadouts").innerHTML = [
+      ["p", fmt(inv.pNow, 3)],
+      ["t", fmt(inv.tNow, 2)],
+      ["z", fmt(inv.zNow, 2)],
+      ["Weight difference D", fmt(state.D, 0) + " g"],
+      ["Precision h", fmt(1 / (state.sigma * Math.SQRT2), 3)]
+    ].map(function (row) {
+      return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
+    }).join("");
+    $("bellLegend").innerHTML = [
+      { color: viz("mean"), label: "Mean D + c", line: true },
+      { color: viz("axis"), label: "0 g cutoff", line: true, dash: true },
+      { color: viz("median"), label: "SD σ", line: true },
+      { color: viz("group-c"), label: "z-score", line: true },
+      { color: viz("null"), label: "Wrong-trial tail, 1 − p" },
+      { color: viz("significant"), label: "Proportion correct p" }
+    ].map(function (item) {
+      var mark = item.line
+        ? '<span class="swatch-line" style="border-top-color:' + item.color + (item.dash ? ";border-top-style:dashed" : "") + '"></span>'
+        : '<span class="swatch" style="background:' + item.color + '"></span>';
+      return "<li>" + mark + item.label + "</li>";
+    }).join("");
+  }
+  function drawTransformPanel(ctx, w, h) {
+    var inv = invertState();
+    var d0 = -28, d1 = 28;
+    var top = { l: 58, r: w - 16, t: 28, b: h * 0.46 };
+    var bot = { l: 58, r: w - 16, t: h * 0.62, b: h - 52 };
+    axisBox(ctx, top, "", "");
+    axisBox(ctx, bot, "Weight difference D (g)", "");
+    drawTicksX(ctx, top, d0, d1, [-24, -12, 0, 12, 24]);
+    drawTicksX(ctx, bot, d0, d1, [-24, -12, 0, 12, 24]);
+    drawTicksY(ctx, top, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
+    drawTicksY(ctx, bot, -3, 3, [-3, -1.5, 0, 1.5, 3], 1);
+    ctx.fillStyle = ink();
+    ctx.font = "12px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("S-curve   p = Φ((D + c) / σ)", top.l, top.t - 8);
+    ctx.fillText("Unbent line   t = h(D + c)", bot.l, bot.t - 10);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(top.l, top.t, top.r - top.l, top.b - top.t);
+    ctx.clip();
+    ctx.strokeStyle = viz("group-a");
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var i = 0; i <= 180; i++) {
+      var D = d0 + (d1 - d0) * i / 180;
+      var p = Phi((D + state.c) / state.sigma);
+      var x = xMap(top, D, d0, d1);
+      var yy = yMap(top, p, 0, 1);
+      if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(bot.l, bot.t, bot.r - bot.l, bot.b - bot.t);
+    ctx.clip();
+    ctx.strokeStyle = viz("group-a");
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var j = 0; j <= 180; j++) {
+      var Dj = d0 + (d1 - d0) * j / 180;
+      var tScore = ((Dj + state.c) / state.sigma) / Math.SQRT2;
+      var xj = xMap(bot, Dj, d0, d1);
+      var yj = yMap(bot, clamp(tScore, -3, 3), -3, 3);
+      if (j === 0) ctx.moveTo(xj, yj); else ctx.lineTo(xj, yj);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = viz("mean");
+    ctx.beginPath();
+    ctx.arc(xMap(top, state.D, d0, d1), yMap(top, inv.pNow, 0, 1), 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(xMap(bot, state.D, d0, d1), yMap(bot, clamp(inv.tNow, -3, 3), -3, 3), 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    $("transformLegend").innerHTML = [
+      { color: viz("group-a"), label: "S-curve and straight line, D + c", line: true },
+      { color: viz("mean"), label: "Current weight difference" }
+    ].map(function (item) {
+      var mark = item.line
+        ? '<span class="swatch-line" style="border-top-color:' + item.color + '"></span>'
+        : '<span class="swatch" style="background:' + item.color + '"></span>';
+      return "<li>" + mark + item.label + "</li>";
+    }).join("");
+  }
+
+  function drawRecover(ctx, w, h) {
+    var sample = state.sample;
+    var narrow = w < 420;
+    var title = sample ? "Observed proportions from the simulated sample" : "Model proportions before a sample is drawn";
+    ctx.font = (narrow ? "13px" : "14px") + " Arial, Helvetica, sans-serif";
+    var titleLines = wrapCanvasText(ctx, title, Math.max(40, w - (narrow ? 58 : 64)));
+    var titleTop = 18;
+    var titleStep = narrow ? 16 : 18;
+    var box = {
+      l: narrow ? 46 : 52,
+      r: w - (narrow ? 12 : 16),
+      t: titleTop + titleLines.length * titleStep + 8,
+      b: h - (narrow ? 62 : 66)
+    };
+    axisBox(ctx, box, "", "proportion correct p");
+    drawTicksY(ctx, box, 0, 1, [0, 0.25, 0.5, 0.75, 1], 2);
+    var labels = ["Right hand", "Left hand"];
+    var values = sample ? [sample.pR, sample.pL] : [Phi((state.D + state.c) / state.sigma), Phi((state.D - state.c) / state.sigma)];
+    var colors = [viz("group-a"), viz("group-b")];
+    var plotW = box.r - box.l;
+    values.forEach(function (p, i) {
+      var cx = box.l + plotW * (i === 0 ? 0.28 : 0.72);
+      var barW = Math.min(narrow ? 56 : 80, plotW * (narrow ? 0.22 : 0.18));
+      var top = yMap(box, p, 0, 1);
+      ctx.fillStyle = colors[i];
+      ctx.fillRect(cx - barW / 2, top, barW, box.b - top);
+      ctx.strokeStyle = axisInk();
+      ctx.strokeRect(cx - barW / 2, top, barW, box.b - top);
+      drawHandBarLabel(ctx, labels[i], !!sample, i === 0 ? "R" : "L", fmt(p, 3), cx, box.b + 20, narrow);
+    });
+    ctx.fillStyle = ink();
+    ctx.font = (narrow ? "13px" : "14px") + " Arial, Helvetica, sans-serif";
+    ctx.textAlign = "left";
+    titleLines.forEach(function (line, i) {
+      ctx.fillText(line, narrow ? 46 : 52, titleTop + i * titleStep);
+    });
+
+    var rows;
+    if (!sample) {
+      rows = [
+        ["True σ", fmt(state.sigma, 1) + " g"],
+        ["True c", signedFmt(state.c, 1) + " g"],
+        ["p<sub>R</sub>", fmt(values[0], 3)],
+        ["p<sub>L</sub>", fmt(values[1], 3)],
+        ["Recovered σ", "—"],
+        ["Recovered c", "—"],
+        ["t<sub>R</sub>", "—"],
+        ["t<sub>L</sub>", "—"]
+      ];
+    } else if (sample.broken) {
+      rows = [
+        ["p<sub>R</sub>", fmt(sample.pR, 3)],
+        ["p<sub>L</sub>", fmt(sample.pL, 3)],
+        ["t<sub>R</sub>", sample.tR === Infinity ? "+∞" : (sample.tR === -Infinity ? "−∞" : fmt(sample.tR, 2))],
+        ["t<sub>L</sub>", sample.tL === Infinity ? "+∞" : (sample.tL === -Infinity ? "−∞" : fmt(sample.tL, 2))],
+        ["Recovered σ", "cannot recover"],
+        ["Recovered c", "cannot recover"],
+        ["True σ", fmt(state.sigma, 1) + " g"],
+        ["True c", signedFmt(state.c, 1) + " g"]
+      ];
+    } else {
+      rows = [
+        ["p<sub>R</sub>", fmt(sample.pR, 3)],
+        ["p<sub>L</sub>", fmt(sample.pL, 3)],
+        ["t<sub>R</sub>", fmt(sample.tR, 2)],
+        ["t<sub>L</sub>", fmt(sample.tL, 2)],
+        ["Recovered σ", fmt(sample.sigmaHat, 1) + " g"],
+        ["Recovered c", signedFmt(sample.cHat, 1) + " g"],
+        ["True σ", fmt(state.sigma, 1) + " g"],
+        ["True c", signedFmt(state.c, 1) + " g"]
+      ];
+    }
+    setReadouts(rows);
+    setLegend([
+      { color: viz("group-a"), label: "Right hand, +c" },
+      { color: viz("group-b"), label: "Left hand, −c" }
+    ]);
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth) {
+    var words = text.split(" ");
+    var lines = [];
+    var current = "";
+    words.forEach(function (word) {
+      var next = current ? current + " " + word : word;
+      if (current && ctx.measureText(next).width > maxWidth) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = next;
+      }
+    });
+    if (current) lines.push(current);
+    return lines;
+  }
+  function drawHandBarLabel(ctx, hand, hat, sub, value, cx, y, narrow) {
+    var size = narrow ? 13 : 14;
+    var subSize = narrow ? 10 : 11;
+    ctx.fillStyle = ink();
+    ctx.font = "bold " + size + "px Arial, Helvetica, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(hand, cx, y);
+    var pText = "p";
+    var eq = " = " + value;
+    ctx.font = size + "px Arial, Helvetica, sans-serif";
+    var pW = ctx.measureText(pText).width;
+    var eqW = ctx.measureText(eq).width;
+    ctx.font = subSize + "px Arial, Helvetica, sans-serif";
+    var subW = ctx.measureText(sub).width;
+    var x = cx - (pW + subW + eqW) / 2;
+    var valueY = y + (narrow ? 18 : 20);
+    ctx.textAlign = "left";
+    ctx.font = size + "px Arial, Helvetica, sans-serif";
+    ctx.fillText(pText, x, valueY);
+    ctx.font = subSize + "px Arial, Helvetica, sans-serif";
+    ctx.fillText(sub, x + pW, valueY + 3);
+    ctx.font = size + "px Arial, Helvetica, sans-serif";
+    ctx.fillText(eq, x + pW + subW, valueY);
+  }
+  function setReadouts(rows) {
+    $("readouts").innerHTML = rows.map(function (row) {
+      return "<div><strong>" + row[0] + "</strong>" + row[1] + "</div>";
+    }).join("");
+  }
+  function moveNode(node, parent) {
+    if (node && parent) parent.appendChild(node);
+  }
+  function placeSharedNodes(step) {
+    ["formula", "symbolBox", "fechnerNote"].forEach(function (id) {
+      moveNode($(id), $("formulaCard"));
+    });
+    moveNode($("pluggedFormula"), $("pluggedCard"));
+    if (step === 0) {
+      ["liftControls", "plot", "plotCaption", "readouts", "legend"].forEach(function (id) {
+        moveNode($(id), $("experimentCard"));
+      });
+      $("sharedControls").hidden = true;
+      moveNode($("ctlD"), $("obsDSlot"));
+      moveNode($("ctlC"), $("obsOrderSlot"));
+      moveNode($("ctlSigma"), $("obsSigmaSlot"));
+      return;
+    }
+    $("sharedControls").hidden = false;
+    ["ctlD", "ctlSigma", "ctlC"].forEach(function (id) {
+      moveNode($(id), $("sliderRow"));
+    });
+    if (step === 1) {
+      moveNode($("sharedControls"), $("bellStageCard"));
+      $("bellStageCard").insertBefore($("sharedControls"), $("bellPlot"));
+      return;
+    }
+    var card = $("sharedStageCard");
+    [
+      "stageCardTitle", "sharedControls", "recoverControls",
+      "plot", "plotCaption", "readouts", "legend"
+    ].forEach(function (id) {
+      moveNode($(id), card);
+    });
+  }
+  function syncLiftButtons() {
+    var label = state.auto ? "Stop" : "Auto-lift";
+    $("autoLift").textContent = label;
+    $("autoLift").classList.toggle("demo-btn-primary", state.auto);
+  }
+  function setLegend(items) {
+    $("legend").innerHTML = items.map(function (item) {
+      var mark = item.line
+        ? '<span class="swatch-line" style="border-top-color:' + item.color + '"></span>'
+        : '<span class="swatch" style="background:' + item.color + '"></span>';
+      return "<li>" + mark + item.label + "</li>";
+    }).join("");
+  }
+
+  function paintCanvas(canvas, painter) {
+    var fit = fitCanvas(canvas);
+    var ctx = fit.ctx;
+    ctx.fillStyle = paper();
+    ctx.fillRect(0, 0, fit.w, fit.h);
+    painter(ctx, fit.w, fit.h);
+  }
+  function draw() {
+    if (state.step === 1) {
+      paintCanvas($("bellPlot"), drawBellPanel);
+      paintCanvas($("transformPlot"), drawTransformPanel);
+      updateZScorePanel();
+      return;
+    }
+    var canvas = $("plot");
+    canvas.classList.toggle("lift", state.step === 0);
+    canvas.classList.toggle("tall", state.step === 2);
+    paintCanvas(canvas, function (ctx, w, h) {
+      if (state.step === 0) drawHidden(ctx, w, h);
+      else drawRecover(ctx, w, h);
+    });
+  }
+
+  function makeTrial() {
+    var delta = state.sigma * randn();
+    var perceived = center() + delta;
+    return {
+      D: state.D, sigma: state.sigma, c: state.c,
+      delta: delta, perceived: perceived, heavier: perceived > 0
+    };
+  }
+  function startLift(batch) {
+    if (state.liftAnim) return;
+    var trial = makeTrial();
+    state.liftAnim = { t: 0, trial: trial, seconds: batch ? LIFT_BATCH_SECONDS : LIFT_SECONDS, committed: false };
+    state.batchLeft = batch ? 19 : 0;
+    requestAnimationFrame(tick);
+  }
+  function commitTrial(trial) {
+    state.trials.push(trial);
+    if (state.step === 0) updatePluggedFormulas();
+  }
+  function tick(ts) {
+    if (!state.lastTs) state.lastTs = ts;
+    var dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+    state.lastTs = ts;
+    if (state.liftAnim) {
+      state.liftAnim.t += dt / state.liftAnim.seconds;
+      if (!state.liftAnim.committed && state.liftAnim.t >= LIFT_JUDGE_AT) {
+        commitTrial(state.liftAnim.trial);
+        state.liftAnim.committed = true;
+      }
+      if (state.liftAnim.t >= 1) {
+        state.liftAnim = null;
+        if (state.batchLeft > 0) {
+          state.batchLeft -= 1;
+          startLift(true);
+        } else if (state.auto) {
+          startLift(false);
+        }
+      }
+      draw();
+      if (state.liftAnim || state.auto || state.batchLeft > 0) requestAnimationFrame(tick);
+      else state.lastTs = 0;
+    }
+  }
+
+  function simulateSample() {
+    var n = TRIALS_PER_HAND;
+    function run(handSign) {
+      var r = 0;
+      var bias = handSign * state.c;
+      for (var i = 0; i < n; i++) {
+        var perceived = state.D + bias + state.sigma * randn();
+        if (perceived > 0) r += 1;
+      }
+      return r / n;
+    }
+    function scoreT(p) {
+      var z = signedZ(p);
+      return isFinite(z) ? z / Math.SQRT2 : z;
+    }
+    var pR = run(1);
+    var pL = run(-1);
+    var tR = scoreT(pR);
+    var tL = scoreT(pL);
+    var tSum = tR + tL;
+    var broken = !isFinite(tR) || !isFinite(tL) || tSum === 0;
+    state.sample = {
+      pR: pR, pL: pL, tR: tR, tL: tL, broken: broken,
+      hHat: broken ? NaN : tSum / (2 * state.D),
+      sigmaHat: broken ? NaN : state.D * Math.SQRT2 / tSum,
+      cHat: broken ? NaN : state.D * (tR - tL) / tSum
+    };
+    updatePluggedFormulas();
+    $("plotCaption").textContent = "Each bar is one hand, from a sample of 100 trials per hand.";
+    draw();
+  }
+
+  function syncOutputs() {
+    $("dOut").textContent = state.D + " g";
+    $("sigmaOut").textContent = fmt(state.sigma, 1) + " g";
+    $("cOut").textContent = signedFmt(state.c, 0) + " g";
+    updatePluggedFormulas();
+  }
+
+  function texNum(v, d) {
+    if (!isFinite(v)) return v > 0 ? "\\infty" : "-\\infty";
+    return Number(v).toFixed(d);
+  }
+  function texPlusMinus(signed, d) {
+    var mag = Math.abs(signed);
+    return (signed < 0 ? " - " : " + ") + texNum(mag, d);
+  }
+  function texSum(a, b, d) {
+    return texNum(a, d) + texPlusMinus(b, d);
+  }
+  function texDiff(a, b, d) {
+    return texNum(a, d) + texPlusMinus(-b, d);
+  }
+  function texDenom(v, d) {
+    var text = texNum(v, d);
+    return v < 0 ? "(" + text + ")" : text;
+  }
+  function alignedEq(lhs, steps) {
+    var rows = [lhs + " &= " + steps[0]];
+    for (var i = 1; i < steps.length; i++) rows.push("&= " + steps[i]);
+    return "\\begin{aligned} " + rows.join(" \\\\ ") + " \\end{aligned}";
+  }
+  function pluggedLines(lines) {
+    return lines.map(function (line) {
+      return "<p class=\"formula\">$" + line + "$</p>";
+    }).join("");
+  }
+  function renderPluggedMath() {
+    if (!window.renderMathInElement) return;
+    window.renderMathInElement($("pluggedFormula"), {
+      delimiters: [{ left: "$", right: "$", display: false }]
+    });
+  }
+  function updatePluggedFormulas() {
+    var hVal = 1 / (state.sigma * Math.SQRT2);
+    var signedC = signedBias();
+    var absC = Math.abs(state.c);
+    var centerVal = state.D + signedC;
+    var pVal = Phi(centerVal / state.sigma);
+    var tVal = centerVal * hVal;
+    var dTex = texNum(state.D, 0);
+    var sigTex = texNum(state.sigma, 1);
+    var cTex = texNum(absC, 0);
+    var hTex = texNum(hVal, 3);
+    var pTex = texNum(pVal, 3);
+    var tTex = texNum(tVal, 2);
+    var centerExpr = dTex + texPlusMinus(signedC, 0);
+    var biasTerm = (signedC < 0 ? " - " : " + ") + hTex + "(" + cTex + ")";
+    var lines;
+    var sampleLabel = false;
+    $("pluggedTitle").textContent = "Current example";
+    if ($("pExplain")) $("pExplain").hidden = state.step !== 0;
+    if (state.step === 0) {
+      var counts = countsNow();
+      var zTex = texNum(centerVal / state.sigma, 2);
+      var deltaCut = texNum(-centerVal, 0);
+      lines = [
+        alignedEq("Y^*", [centerExpr + " + \\Delta", texNum(centerVal, 0) + " + \\Delta"]),
+        "\\Delta \\sim \\mathcal{N}(0, " + sigTex + "^2)",
+        alignedEq("p", [
+          "P(Y^* > 0)",
+          "P(\\Delta > " + deltaCut + ")",
+          "\\Phi\\!\\left((" + centerExpr + ")/" + sigTex + "\\right)",
+          "\\Phi(" + zTex + ")",
+          pTex
+        ])
+      ];
+      if (counts.n) {
+        lines.push(alignedEq("\\text{Observed } p", [
+          counts.r + "/" + counts.n,
+          texNum(counts.p, 3)
+        ]));
+      }
+    } else if (state.step === 1) {
+      lines = [
+        alignedEq("p", ["\\Phi((" + centerExpr + ")/" + sigTex + ")", pTex]),
+        alignedEq("h", ["1/(" + sigTex + "\\sqrt{2})", hTex]),
+        alignedEq("p", ["\\Phi(" + hTex + "\\sqrt{2}\\,(" + centerExpr + "))", pTex]),
+        alignedEq("t", [
+          "\\Phi^{-1}(" + pTex + ")/\\sqrt{2}",
+          hTex + "(" + dTex + ")" + biasTerm,
+          tTex
+        ])
+      ];
+    } else {
+      var sample = state.sample;
+      var tR;
+      var tL;
+      var sigmaHat;
+      var cHat;
+      var hHat;
+      if (sample) {
+        sampleLabel = true;
+        $("pluggedTitle").textContent = "Current example";
+        tR = sample.tR;
+        tL = sample.tL;
+        if (sample.broken) {
+          lines = [
+            "t_R = " + texNum(tR, 2),
+            "t_L = " + texNum(tL, 2),
+            "h = \\frac{t_R + t_L}{2D}\\quad\\text{cannot recover}",
+            "\\sigma = \\frac{D\\sqrt{2}}{t_R + t_L}\\quad\\text{cannot recover}",
+            "c = D\\,\\frac{t_R - t_L}{t_R + t_L}\\quad\\text{cannot recover}"
+          ];
+          $("pluggedLabel").hidden = !sampleLabel;
+          $("pluggedFormula").setAttribute("data-lines", "5");
+          $("pluggedValues").innerHTML = pluggedLines(lines);
+          renderPluggedMath();
+          return;
+        }
+        sigmaHat = sample.sigmaHat;
+        cHat = sample.cHat;
+        hHat = sample.hHat;
+      } else {
+        var hTrue = 1 / (state.sigma * Math.SQRT2);
+        tR = hTrue * (state.D + state.c);
+        tL = hTrue * (state.D - state.c);
+        var tSum = tR + tL;
+        hHat = tSum === 0 ? NaN : tSum / (2 * state.D);
+        sigmaHat = tSum === 0 ? NaN : state.D * Math.SQRT2 / tSum;
+        cHat = tSum === 0 ? NaN : state.D * (tR - tL) / tSum;
+      }
+      var tRTex = texNum(tR, 2);
+      var tLTex = texNum(tL, 2);
+      var tSumTex = texSum(tR, tL, 2);
+      var tDiffTex = texDiff(tR, tL, 2);
+      var sigHatTex = isFinite(sigmaHat) ? texNum(sigmaHat, 1) : "\\text{undefined}";
+      var hHatTex = isFinite(hHat) ? texNum(hHat, 3) : "\\text{undefined}";
+      var cHatTex = isFinite(cHat) ? texNum(cHat, 1) : "\\text{undefined}";
+      lines = [
+        "t_R = " + tRTex,
+        "t_L = " + tLTex,
+        alignedEq("h", ["\\frac{" + tSumTex + "}{2\\cdot " + dTex + "}", hHatTex]),
+        alignedEq("\\sigma", ["\\frac{" + dTex + "\\sqrt{2}}{" + tSumTex + "}", sigHatTex]),
+        alignedEq("c", [dTex + "\\,\\frac{" + tDiffTex + "}{" + tSumTex + "}", cHatTex])
+      ];
+    }
+    $("pluggedLabel").hidden = !sampleLabel;
+    $("pluggedFormula").setAttribute("data-lines", String(lines.length));
+    $("pluggedValues").innerHTML = pluggedLines(lines);
+    renderPluggedMath();
+  }
+
+  var zScoreKey = "";
+  function meanLiveTex() {
+    var mu = state.D + state.c;
+    var muTex = (mu > 0 ? "+" : "") + texNum(mu, 0);
+    if (state.c === 0) return muTex + "\\,\\mathrm{g}";
+    var op = state.c < 0 ? " - " : " + ";
+    return state.D + op + Math.abs(state.c) + " = " + muTex + "\\,\\mathrm{g}";
+  }
+  function renderZScoreMath() {
+    if (!window.renderMathInElement) return;
+    window.renderMathInElement($("ztestCard"), {
+      delimiters: [{ left: "$", right: "$", display: false }]
+    });
+  }
+  function updateZScorePanel() {
+    if (state.step !== 1) return;
+    var key = state.D + "|" + state.sigma + "|" + state.c;
+    if (key === zScoreKey && $("zSetup").querySelector(".katex")) return;
+    zScoreKey = key;
+    var mu = state.D + state.c;
+    var pNow = Phi(mu / state.sigma);
+    var zNow = (0 - mu) / state.sigma;
+    var hNow = 1 / (state.sigma * Math.SQRT2);
+    var tNow = hNow * mu;
+    var zFromP = mu === 0 ? 0 : PhiInv(pNow);
+    var dTex = texNum(state.D, 0);
+    var sigTex = texNum(state.sigma, 1);
+    var cTex = (state.c > 0 ? "+" : "") + texNum(state.c, 0);
+    var muTex = (mu > 0 ? "+" : "") + texNum(mu, 0);
+    var hTex = texNum(hNow, 3);
+    var modTex = texNum(state.sigma * Math.SQRT2, 2);
+    var zTex = texNum(zNow, 2);
+    var tTex = texNum(tNow, 2);
+    var zPTex = texNum(zFromP, 2);
+    var pPct = fmt(pNow * 100, 1);
+    var tailPct = fmt((1 - pNow) * 100, 1);
+    $("zSetup").innerHTML = "Using $D = " + dTex + "\\,\\mathrm{g}$, $\\sigma = " + sigTex + "\\,\\mathrm{g}$, $c = " + cTex + "\\,\\mathrm{g}$, mean $D + c = " + muTex + "\\,\\mathrm{g}$:";
+    $("zMean").innerHTML = "$D + c$ ($" + meanLiveTex() + "$), the center of the perceived-difference curve.";
+    $("zSd").innerHTML = "$\\sigma$ ($" + sigTex + "\\,\\mathrm{g}$), the noise width. Fechner’s modulus is $1/h = \\sigma\\sqrt{2} = " + modTex + "\\,\\mathrm{g}$, and $h = " + hTex + "\\,\\mathrm{g}^{-1}$.";
+    $("zScoreLine").innerHTML = "$z = (0 - (D + c))/\\sigma = " + zTex + "$, the signed distance from the mean to the $0\\,\\mathrm{g}$ cutoff. Fechner’s $t = h(D + c) = " + tTex + "$, so $\\Phi^{-1}(p) = t\\sqrt{2} = " + zPTex + "$.";
+    $("zTail").innerHTML = "$1 - p$ ($" + tailPct + "\\%$), the wrong-trial tail below $0\\,\\mathrm{g}$. The proportion correct is $p = " + pPct + "\\%$.";
+    if (mu === 0) {
+      $("zBackward").innerHTML = "<strong>Fechner (backward)</strong>: When $D + c = 0$, $p = 50\\%$ and $z = t = 0$, so a nonzero difference is needed to solve for $\\sigma$.";
+    } else if (pNow <= 0.001 || pNow >= 0.999) {
+      $("zBackward").innerHTML = "<strong>Fechner (backward)</strong>: This comparison gives $p$ at 0 or 1, so $\\Phi^{-1}(p)$ is not finite and $\\sigma$ cannot be recovered from it. A smaller $|D + c|$ or a larger $\\sigma$ keeps $p$ inside $(0, 1)$.";
+    } else {
+      var sigmaBack = mu / zFromP;
+      var hBack = tNow / mu;
+      $("zBackward").innerHTML = "<strong>Fechner (backward)</strong>: Known proportion correct $p = " + texNum(pNow, 3) + "$ $\\longrightarrow$ look up $z = " + zPTex + "$ (or $t = " + tTex + "$) $\\longrightarrow$ match it against known score $= 0\\,\\mathrm{g}$ and mean $= D + c = " + muTex + "\\,\\mathrm{g}$ $\\longrightarrow$ solve for the unknown $\\sigma = (D + c)/\\Phi^{-1}(p) = " + texNum(sigmaBack, 1) + "\\,\\mathrm{g}$ or $h = t/(D + c) = " + texNum(hBack, 3) + "\\,\\mathrm{g}^{-1}$.";
+    }
+    renderZScoreMath();
+  }
+
+  function showStep(step) {
+    state.step = step;
+    state.auto = false;
+    state.batchLeft = 0;
+    state.liftAnim = null;
+    syncLiftButtons();
+    for (var i = 0; i < 3; i++) {
+      var tab = $("tab-" + i);
+      tab.setAttribute("aria-selected", i === step ? "true" : "false");
+      tab.tabIndex = i === step ? 0 : -1;
+      $("note" + i).hidden = i !== step;
+    }
+    $("stage").setAttribute("aria-labelledby", "tab-" + step);
+    $("experimentCard").hidden = step !== 0;
+    $("formulaCard").hidden = false;
+    $("pluggedCard").hidden = false;
+    $("bellStageCard").hidden = step !== 1;
+    $("transformCard").hidden = step !== 1;
+    $("sharedStageCard").hidden = step !== 2;
+    $("liftControls").hidden = step !== 0;
+    $("recoverControls").hidden = step !== 2;
+    $("observationsCard").hidden = step !== 0;
+    placeSharedNodes(step);
+    $("ztestCard").hidden = step !== 1;
+    $("fechnerNote").hidden = step !== 1;
+    var titles = [
+      "Relevant formulae",
+      "Transforming p into t",
+      "Recovering σ and c"
+    ];
+    var stageTitles = [
+      "",
+      "Bell curve, S-curve, and straight line",
+      "Right hand and left hand"
+    ];
+    var formulas = [
+      [
+        { caption: "The perceived difference on one trial combines the true weight difference, the order or hand bias, and normal trial-to-trial noise:", lines: ["$Y^* = D + c + \\Delta$", "$\\Delta \\sim \\mathcal{N}(0, \\sigma^2)$"] },
+        { caption: "The proportion correct is the probability that one trial’s perceived difference exceeds $0\\,\\mathrm{g}$:", lines: ["$p = P(Y^* > 0)$"] }
+      ],
+      [
+        { caption: "Proportion correct mixes all three sources inside $\\Phi$:", lines: ["$p = \\Phi\\!\\left((D + c)/\\sigma\\right)$"] },
+        { caption: "Define sensory precision $h$, the inverse of noise $\\sigma$ scaled by $\\sqrt{2}$:", lines: ["$h = 1/(\\sigma\\sqrt{2})$", "$p = \\Phi\\!\\left(h\\sqrt{2}\\,(D + c)\\right)$"] },
+        { caption: "Transform $p$ into $t$ to unwrap $\\Phi$ and decompose linearly:", lines: ["$\\begin{aligned} t &amp;= \\Phi^{-1}(p)/\\sqrt{2} \\\\ &amp;= h(D + c) \\\\ &amp;= hD + hc \\end{aligned}$"] }
+      ],
+      [
+        { caption: "Transform each hand’s proportion correct into $t$:", lines: ["$\\begin{aligned} t_R &amp;= \\Phi^{-1}(p_R)/\\sqrt{2} \\\\ &amp;= h(D + c) \\end{aligned}$", "$\\begin{aligned} t_L &amp;= \\Phi^{-1}(p_L)/\\sqrt{2} \\\\ &amp;= h(D - c) \\end{aligned}$"] },
+        { caption: "Add the two equations so the hand bias $c$ cancels, and solve for precision $h$:", lines: ["$\\begin{aligned} t_R + t_L &amp;= h(D + c) + h(D - c) \\\\ &amp;= 2hD \\end{aligned}$", "$h = \\frac{t_R + t_L}{2D}$"] },
+        { caption: "Derive the noise SD $\\sigma$ from $h = 1/(\\sigma\\sqrt{2})$:", lines: ["$\\frac{1}{\\sigma\\sqrt{2}} = \\frac{t_R + t_L}{2D}$", "$\\begin{aligned} \\sigma &amp;= \\frac{2D}{(t_R + t_L)\\sqrt{2}} \\\\ &amp;= \\frac{D\\sqrt{2}}{t_R + t_L} \\end{aligned}$"] },
+        { caption: "Subtract the two equations to isolate the hand bias $c$:", lines: ["$\\begin{aligned} t_R - t_L &amp;= h(D + c) - h(D - c) \\\\ &amp;= 2hc \\end{aligned}$", "$\\begin{aligned} c &amp;= \\frac{t_R - t_L}{2h} \\\\ &amp;= D\\,\\frac{t_R - t_L}{t_R + t_L} \\end{aligned}$"] }
+      ]
+    ];
+    var legends = [
+      [
+        ["$Y^*$", "within-trial perceived difference, grams"],
+        ["$D$", "physical difference, grams"],
+        ["$c$", "order or spatial bias, grams"],
+        ["$\\Delta$", "trial-to-trial noise, grams"],
+        ["$\\sigma$", "SD of $Y^*$, grams"],
+        ["$p$", "probability of a correct heavier call"]
+      ],
+      [
+        ["$p$", "proportion correct"],
+        ["$t$", "perceived difference across trials"],
+        ["$h$", "sensory precision"],
+        ["$D$", "physical difference, grams"],
+        ["$c$", "order or spatial bias, grams"],
+        ["$\\Phi$", "standard normal CDF"],
+        ["$\\Phi^{-1}$", "inverse standard normal"],
+        ["$\\sigma$", "SD of the perceived difference, grams"]
+      ],
+      [
+        ["$p_R$", "proportion correct, comparison in the right hand"],
+        ["$p_L$", "proportion correct, comparison in the left hand"],
+        ["$t_R$", "right-hand score, $\\Phi^{-1}(p_R)/\\sqrt{2}$"],
+        ["$t_L$", "left-hand score, $\\Phi^{-1}(p_L)/\\sqrt{2}$"],
+        ["$h$", "sensory precision"],
+        ["$\\sigma$", "SD of the perceived difference, grams"],
+        ["$c$", "hand bias, grams"],
+        ["$D$", "known weight difference, grams"],
+        ["$\\Phi^{-1}$", "inverse standard normal"]
+      ]
+    ];
+    var howtos = [
+      "Lift the weights. Each comparison ends as heavier or lighter.",
+      "Change D, σ, or c. The bell curve calculates t from p, and the S-curve and the straight t line stay paired.",
+      "Set the true D, σ, and c, then simulate a sample. The two hands recover σ, h, and c."
+    ];
+    var captions = [
+      "The bell is the distribution of Y*, centered at D + c. The shaded sides are the heavier and lighter calls.",
+      "Change D, σ, or c. The bell curve, the S-curve for p, and the straight line for t stay paired.",
+      "Each bar is one hand. Simulate to replace the model proportions with a sample."
+    ];
+    $("formulaTitle").textContent = titles[step];
+    $("stageCardTitle").textContent = stageTitles[step];
+    $("formula").innerHTML = formulas[step].map(function (item) {
+      if (typeof item === "string") return "<p class=\"formula\">" + item + "</p>";
+      return "<p class=\"formula-caption\">" + item.caption + "</p>" + item.lines.map(function (line) {
+        return "<p class=\"formula\">" + line + "</p>";
+      }).join("");
+    }).join("");
+    $("symbolLegend").innerHTML = legends[step].map(function (row) {
+      return "<div><dt>" + row[0] + "</dt><dd>" + row[1] + "</dd></div>";
+    }).join("");
+    $("howto").textContent = howtos[step];
+    $("plotCaption").textContent = step === 2 && state.sample
+      ? "Each bar is one hand, from a sample of 100 trials per hand."
+      : captions[step];
+    if (window.renderMathInElement) {
+      var mathOpts = { delimiters: [{ left: "$", right: "$", display: false }] };
+      window.renderMathInElement($("formula"), mathOpts);
+      window.renderMathInElement($("symbolLegend"), mathOpts);
+      if (state.step === 0) window.renderMathInElement($("pExplain"), mathOpts);
+    }
+    updatePluggedFormulas();
+    draw();
+  }
+
+  function bindSlider(id, key, parse) {
+    $(id).addEventListener("input", function () {
+      state[key] = parse(this.value);
+      state.sample = null;
+      syncOutputs();
+      draw();
+    });
+  }
+
+  bindSlider("dSlider", "D", function (v) { return Number(v); });
+  bindSlider("sigmaSlider", "sigma", function (v) { return Number(v); });
+  bindSlider("cSlider", "c", function (v) { return Number(v); });
+  function stopAutoLift() {
+    state.auto = false;
+    syncLiftButtons();
+  }
+  function resetLiftTrials() {
+    state.trials = [];
+    state.liftAnim = null;
+    state.auto = false;
+    state.batchLeft = 0;
+    syncLiftButtons();
+    updatePluggedFormulas();
+    draw();
+  }
+  function toggleAutoLift() {
+    state.auto = !state.auto;
+    syncLiftButtons();
+    if (state.auto && !state.liftAnim) startLift(false);
+  }
+  $("liftOnce").addEventListener("click", function () { stopAutoLift(); startLift(false); });
+  $("liftMany").addEventListener("click", function () { stopAutoLift(); startLift(true); });
+  $("autoLift").addEventListener("click", toggleAutoLift);
+  $("resetLift").addEventListener("click", resetLiftTrials);
+  $("simulate").addEventListener("click", simulateSample);
+  $("resetRecover").addEventListener("click", function () {
+    state.D = 12; state.sigma = 10; state.c = 4; state.sample = null;
+    $("dSlider").value = "12";
+    $("sigmaSlider").value = "10";
+    $("cSlider").value = "4";
+    $("plotCaption").textContent = "Each bar is one hand. Simulate to replace the model proportions with a sample.";
+    syncOutputs();
+    updatePluggedFormulas();
+    draw();
+  });
+
+  document.querySelectorAll(".demo-tab").forEach(function (tab) {
+    tab.addEventListener("click", function () { showStep(Number(tab.getAttribute("data-step"))); });
+    tab.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      event.stopPropagation();
+      var next = state.step + (event.key === "ArrowRight" ? 1 : -1);
+      if (next < 0) next = 2;
+      if (next > 2) next = 0;
+      showStep(next);
+      $("tab-" + next).focus();
+    });
+  });
+
+  window.addEventListener("resize", draw);
+  window.addEventListener("vizthemechange", draw);
+  syncOutputs();
+  showStep(0);
+})();
+  </script>
+  <script src="../assets/theme-redraw.js"></script>
+</body>
+</html>
