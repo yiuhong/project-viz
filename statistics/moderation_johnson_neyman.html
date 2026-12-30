@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="../assets/stats-demo-theme.css">
   <link rel="stylesheet" href="../assets/stats-viz-theme.css">
   <script src="../assets/stats-viz-theme.js"></script>
-  <script src="../assets/vendor-loader.js" data-libs="d3,three,orbit-controls"></script>
+  <script src="../assets/vendor-loader.js" data-libs="d3,katex,three,orbit-controls" data-katex-auto="dollars"></script>
   <style>
     body.demo-page {
       margin: 0;
@@ -305,6 +305,60 @@
       font-size: 0.88rem;
     }
 
+    .formula-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .formula {
+      margin: 0;
+      overflow-x: auto;
+    }
+
+    .symbol-box {
+      margin: 16px 0 0;
+      padding: 10px 12px 8px;
+      background: var(--theme-subtle, #f6f6f6);
+      border: 1px solid var(--theme-border-soft, #dedede);
+      border-radius: 6px;
+      color: var(--theme-ink, #000000);
+    }
+
+    .symbol-box-label {
+      margin: 0 0 6px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--theme-muted, #555555);
+    }
+
+    .symbols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      font-size: 0.86rem;
+    }
+
+    .symbols div {
+      display: flex;
+      min-width: 0;
+      align-items: baseline;
+      padding: 2px 9px 2px 0;
+    }
+
+    .symbols dt {
+      margin: 0 8px 0 0;
+      font-weight: bold;
+      flex: 0 0 auto;
+      min-width: 6.4em;
+    }
+
+    .symbols dd {
+      margin: 0;
+    }
+
     .refs h2 {
       margin: 0 0 8px;
       font-size: 1rem;
@@ -361,6 +415,10 @@
       .scene-label {
         font-size: 11px;
       }
+
+      .symbols {
+        grid-template-columns: 1fr;
+      }
     }
   
         /* viz-dark-page-overrides */
@@ -385,10 +443,31 @@
       <header class="demo-header">
         <h1>Moderation: Simple Slopes and Johnson-Neyman</h1>
         <p class="lede" data-teach="detail">When two continuous predictors interact, the slope of X is not one number: it changes with W. This page fits that product model on a teaching sample, draws the regression surface, and lets you slice it at any W. The same slice is a simple-slope line, and the Johnson-Neyman plot shows every W at which that slope’s 95% confidence interval excludes zero.</p>
-        <p class="note" data-teach="detail"><a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b1 is the slope of X only at the current zero of W. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
+        <p class="note" data-teach="detail"><a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b<sub>1</sub> is the slope of X only at the current zero of W. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
       </header>
 
-      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b1, b2, b3, and Noise. Overlay Pick-a-Point to drop the −1 SD, mean, and +1 SD pins on the Johnson-Neyman plot.</p>
+      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, and Noise. Overlay Pick-a-Point to drop the −1 SD, mean, and +1 SD pins on the Johnson-Neyman plot.</p>
+
+      <section class="demo-card" data-teach="essential" aria-labelledby="formulaTitle">
+        <h2 id="formulaTitle">Formulae</h2>
+        <div class="formula-stack" id="formulaStack">
+          <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
+          <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
+        </div>
+        <div class="symbol-box" id="symbolBox">
+          <p class="symbol-box-label">Symbols</p>
+          <dl class="symbols">
+            <div><dt>$Y$</dt><dd>exam score</dd></div>
+            <div><dt>$X$</dt><dd>hours of study</dd></div>
+            <div><dt>$W$</dt><dd>prior knowledge</dd></div>
+            <div><dt>$b_0$</dt><dd>intercept: predicted $Y$ when $X = 0$ and $W = 0$</dd></div>
+            <div><dt>$b_1$</dt><dd>simple slope of $X$ when $W = 0$</dd></div>
+            <div><dt>$b_2$</dt><dd>simple slope of $W$ when $X = 0$</dd></div>
+            <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
+            <div><dt>$b_1 + b_3 W$</dt><dd>simple slope of $X$ at the current $W$</dd></div>
+          </dl>
+        </div>
+      </section>
 
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
         <h2 id="ctrlTitle">Slice, scenario, and generating coefficients</h2>
@@ -417,17 +496,17 @@
         </div>
         <div class="coef-grid">
           <div class="ctl">
-            <label for="sB1"><span>b1, slope of X at W = 0</span> <output id="oB1"></output></label>
+            <label for="sB1"><span>b<sub>1</sub>, slope of X at W = 0</span> <output id="oB1"></output></label>
             <input type="range" id="sB1" min="-3" max="4" step="0.05" value="-1">
             <div class="ends"><span>−3</span><span>+4</span></div>
           </div>
           <div class="ctl">
-            <label for="sB2"><span>b2, slope of W at X = 0</span> <output id="oB2"></output></label>
+            <label for="sB2"><span>b<sub>2</sub>, slope of W at X = 0</span> <output id="oB2"></output></label>
             <input type="range" id="sB2" min="-2" max="3" step="0.05" value="1.2">
             <div class="ends"><span>−2</span><span>+3</span></div>
           </div>
           <div class="ctl">
-            <label for="sB3"><span>b3, interaction X × W</span> <output id="oB3"></output></label>
+            <label for="sB3"><span>b<sub>3</sub>, interaction X × W</span> <output id="oB3"></output></label>
             <input type="range" id="sB3" min="-0.8" max="0.8" step="0.01" value="0.25">
             <div class="ends"><span>−0.80</span><span>+0.80</span></div>
           </div>
@@ -486,8 +565,8 @@
         </div>
         <div class="eq" id="eqBox" aria-live="polite"></div>
         <div class="readout" aria-live="polite">
-          <div><strong>Fitted b3</strong><span id="rB3"></span></div>
-          <div><strong>p for b3</strong><span id="rB3p"></span></div>
+          <div><strong>Fitted b<sub>3</sub></strong><span id="rB3"></span></div>
+          <div><strong>p for b<sub>3</sub></strong><span id="rB3p"></span></div>
           <div><strong>J-N cutoff(s)</strong><span id="rJN"></span></div>
           <div><strong>t critical, df = 146</strong><span id="rTcrit"></span></div>
         </div>
@@ -495,7 +574,7 @@
 
       <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
         <h2 id="teachTitle">Simple slopes, pick-a-point, and regions of significance</h2>
-        <p class="teach-note">In the product model, the simple slope of X at a chosen W is b1 + b3 W. Its standard error uses Var(b1), Var(b3), and Cov(b1, b3) from the OLS covariance matrix (Bauer &amp; Curran, 2005; Preacher, Curran, &amp; Bauer, 2006). Pick-a-point tests that slope at a few values of W, often the mean and ±1 SD. Those values are convenient and arbitrary. The Johnson-Neyman technique instead solves for the W values at which the 95% interval for the slope crosses zero, so the regions of significance are read from the moderator rather than from three chosen points. A 95% interval here uses the t critical value for residual df = N − 4. The people on this page are a teaching sample, not a classroom study.</p>
+        <p class="teach-note">In the product model, the simple slope of X at a chosen W is b<sub>1</sub> + b<sub>3</sub> W. Its standard error uses Var(b<sub>1</sub>), Var(b<sub>3</sub>), and Cov(b<sub>1</sub>, b<sub>3</sub>) from the OLS covariance matrix (Bauer &amp; Curran, 2005; Preacher, Curran, &amp; Bauer, 2006). Pick-a-point tests that slope at a few values of W, often the mean and ±1 SD. Those values are convenient and arbitrary. The Johnson-Neyman technique instead solves for the W values at which the 95% interval for the slope crosses zero, so the regions of significance are read from the moderator rather than from three chosen points. A 95% interval here uses the t critical value for residual df = N − 4. The people on this page are a teaching sample, not a classroom study.</p>
       </section>
 
       <section class="demo-card refs" data-teach="detail" aria-label="References">
