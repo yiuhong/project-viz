@@ -132,6 +132,8 @@ Show a panel only on the view that needs it. A live readout follows the current 
 
 Put each equation on its own line. Do not separate equations with commas.
 
+Do not chain separate formulas or live fitted equations on one line with middle dots (`·`) or commas. Start a new line for each formula, and place trailing sample info such as `N = …, df = …` on its own line.
+
 In a multi-line chained equation that keeps the same left-hand term, write that term once and align the equals signs vertically, for example with `\begin{aligned} ... &= ... \end{aligned}`. Moderation vs Mediation is a live example: a repeated left-hand term is written once, and the equals signs line up.
 
 Use proper subscripts for regression or model coefficients, for example `b_X` rather than `bX`. Keep the multiplication sign consistent within a demonstration. Do not mix the middle dot and the cross.

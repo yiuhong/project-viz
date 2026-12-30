@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="../assets/stats-demo-theme.css">
   <link rel="stylesheet" href="../assets/stats-viz-theme.css">
   <script src="../assets/stats-viz-theme.js"></script>
-  <script src="../assets/vendor-loader.js" data-libs="d3,three,orbit-controls"></script>
+  <script src="../assets/vendor-loader.js" data-libs="d3,katex,three,orbit-controls" data-katex-auto="dollars"></script>
   <style>
     body.demo-page {
       margin: 0;
@@ -173,7 +173,8 @@
       position: relative;
       width: 100%;
       min-height: 360px;
-      background: #ffffff;
+      background: var(--viz-paper, #ffffff);
+      overflow: hidden;
     }
 
     #threeCanvas {
@@ -181,7 +182,50 @@
       width: 100%;
       height: 360px;
       touch-action: none;
-      background: #ffffff;
+      background: var(--viz-paper, #ffffff);
+    }
+
+    .scene-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .scene-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      margin: 0;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.15;
+      white-space: nowrap;
+      pointer-events: none;
+      text-shadow:
+        0 0 3px var(--viz-paper),
+        0 0 3px var(--viz-paper),
+        0 0 6px var(--viz-paper);
+    }
+
+    .scene-label[hidden] {
+      display: none;
+    }
+
+    .scene-label.axis-x { color: var(--viz-group-a); }
+    .scene-label.axis-w { color: var(--viz-group-b); }
+    .scene-label.axis-y { color: var(--viz-median); }
+
+    .scene-label.feat {
+      color: var(--viz-ink);
+      background: color-mix(in srgb, var(--viz-paper) 84%, transparent);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .scene-label.feat-surface {
+      color: var(--viz-explained);
     }
 
     .axis-legend {
@@ -189,13 +233,18 @@
       flex-wrap: wrap;
       gap: 8px 14px;
       font-size: 0.86rem;
+      font-weight: 700;
     }
+
+    .axis-legend .leg-x { color: var(--viz-group-a); }
+    .axis-legend .leg-w { color: var(--viz-group-b); }
+    .axis-legend .leg-y { color: var(--viz-median); }
 
     svg.plot {
       width: 100%;
       height: auto;
       display: block;
-      background: #ffffff;
+      background: var(--viz-paper, #ffffff);
     }
 
     .readout {
@@ -225,6 +274,7 @@
       padding: 8px 10px;
       font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
+      white-space: pre-line;
     }
 
     .jn-legend {
@@ -246,6 +296,136 @@
     .swatch.sig { background: var(--viz-group-b-mid); }
     .swatch.ns { background: var(--viz-total-mid); }
     .swatch.band { background: var(--viz-group-a-mid); }
+    .swatch.slice-line { background: var(--viz-explained); }
+    .swatch.slice-band { background: var(--viz-explained-mid); }
+
+    .slice-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.88rem;
+    }
+
+    .formula-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel[hidden],
+    .demo-card[hidden] {
+      display: none;
+    }
+
+    .pick-legend {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    .pick-legend div {
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .pick-swatch {
+      display: inline-block;
+      width: 1.6rem;
+      height: 0;
+      border-top: 2.5px solid currentColor;
+      vertical-align: 0.2em;
+      margin-right: 6px;
+    }
+
+    .pick-swatch.dash { border-top-style: dashed; }
+    .pick-swatch.dot { border-top-style: dotted; }
+
+    .pick-legend .lvl-m1 { color: var(--viz-group-a); }
+    .pick-legend .lvl-mean { color: var(--viz-total); }
+    .pick-legend .lvl-p1 { color: var(--viz-group-c); }
+
+    .pick-legend strong {
+      color: var(--viz-ink);
+    }
+
+    .formula-note {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .formula-caption {
+      margin: 10px 0 0;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .formula-stack > .formula-caption:first-child {
+      margin-top: 0;
+    }
+
+    .formula {
+      margin: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .formula .katex-display {
+      margin: 0.35em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .symbol-box {
+      margin: 4px 0 0;
+      padding: 10px 12px 8px;
+      background: var(--theme-subtle, #f6f6f6);
+      border: 1px solid var(--theme-border-soft, #dedede);
+      border-radius: 6px;
+      color: var(--theme-ink, #000000);
+    }
+
+
+    .symbol-box-label {
+      margin: 0 0 6px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--theme-muted, #555555);
+    }
+
+    .symbols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      font-size: 0.86rem;
+    }
+
+    .symbols div {
+      display: flex;
+      min-width: 0;
+      align-items: baseline;
+      padding: 2px 9px 2px 0;
+    }
+
+    .symbols dt {
+      margin: 0 8px 0 0;
+      font-weight: bold;
+      flex: 0 0 auto;
+      min-width: 7.6em;
+    }
+
+    .symbols dd {
+      margin: 0;
+    }
 
     .refs h2 {
       margin: 0 0 8px;
@@ -285,6 +465,10 @@
         min-height: 300px;
         height: 300px;
       }
+
+      .scene-label {
+        font-size: 11px;
+      }
     }
 
     @media (max-width: 640px) {
@@ -295,6 +479,22 @@
       .demo-chip {
         flex: 1 1 auto;
       }
+
+      .scene-label {
+        font-size: 11px;
+      }
+
+      .symbols {
+        grid-template-columns: 1fr;
+      }
+
+      .pick-legend {
+        grid-template-columns: 1fr;
+      }
+
+      .pick-legend div {
+        white-space: normal;
+      }
     }
   
         /* viz-dark-page-overrides */
@@ -304,6 +504,7 @@
         html.dark .readout div { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
         html.dark .eq { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
         html.dark .swatch { border-color: #4a5160 !important; }
+        html.dark .scene-label.feat { background: color-mix(in srgb, #22262c 84%, transparent); }
 </style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
@@ -318,13 +519,59 @@
       <header class="demo-header">
         <h1>Moderation: Simple Slopes and Johnson-Neyman</h1>
         <p class="lede" data-teach="detail">When two continuous predictors interact, the slope of X is not one number: it changes with W. This page fits that product model on a teaching sample, draws the regression surface, and lets you slice it at any W. The same slice is a simple-slope line, and the Johnson-Neyman plot shows every W at which that slope’s 95% confidence interval excludes zero.</p>
-        <p class="note" data-teach="detail"><a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b1 is the slope of X only at the current zero of W. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
+        <p class="note" data-teach="detail"><a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b<sub>1</sub> is the slope of X only at the current zero of W. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
       </header>
 
-      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b1, b2, b3, and Noise. Overlay Pick-a-Point to drop the −1 SD, mean, and +1 SD pins on the Johnson-Neyman plot.</p>
+      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, and Noise. Overlay Pick-a-Point adds the −1 SD, Mean, and +1 SD pins on the Johnson–Neyman plot and reveals the Pick-a-Point scatter plot.</p>
+
+      <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+        <button type="button" class="demo-tab" role="tab" id="tab-explorer" aria-selected="true" aria-controls="panel-explorer" tabindex="0">Explorer</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-formulae" aria-selected="false" aria-controls="panel-formulae" tabindex="-1">Formulae</button>
+      </div>
+
+      <div class="tab-panel" id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
+      <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="modelTitle">
+        <h2 id="modelTitle">Model settings</h2>
+        <div class="formula-stack">
+          <p class="formula">$$\hat{Y} = b_0 + b_1 X + b_2 W + b_3 XW$$</p>
+          <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
+        </div>
+        <div class="ctrl-row">
+          <span class="lbl" id="scenarioLabel">Scenario:</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
+            <button type="button" class="demo-chip is-active" data-preset="classic" aria-pressed="true">One J-N Boundary (Classic)</button>
+            <button type="button" class="demo-chip" data-preset="crossover" aria-pressed="false">Two J-N Boundaries (Crossover)</button>
+            <button type="button" class="demo-chip" data-preset="always" aria-pressed="false">Always Significant</button>
+            <button type="button" class="demo-chip" data-preset="ns" aria-pressed="false">Non-Significant Interaction</button>
+          </div>
+        </div>
+        <div class="coef-grid">
+          <div class="ctl">
+            <label for="sB1"><span>b<sub>1</sub>, slope of X at W = 0</span> <output id="oB1"></output></label>
+            <input type="range" id="sB1" min="-3" max="4" step="0.05" value="-1">
+            <div class="ends"><span>−3</span><span>+4</span></div>
+          </div>
+          <div class="ctl">
+            <label for="sB2"><span>b<sub>2</sub>, slope of W at X = 0</span> <output id="oB2"></output></label>
+            <input type="range" id="sB2" min="-2" max="3" step="0.05" value="1.2">
+            <div class="ends"><span>−2</span><span>+3</span></div>
+          </div>
+          <div class="ctl">
+            <label for="sB3"><span>b<sub>3</sub>, interaction X × W</span> <output id="oB3"></output></label>
+            <input type="range" id="sB3" min="-0.8" max="0.8" step="0.01" value="0.25">
+            <div class="ends"><span>−0.80</span><span>+0.80</span></div>
+          </div>
+          <div class="ctl">
+            <label for="sSD"><span>Noise (Error SD)</span> <output id="oSD"></output></label>
+            <input type="range" id="sSD" min="1.5" max="8" step="0.1" value="4.4">
+            <div class="ends"><span>1.5</span><span>8.0</span></div>
+          </div>
+        </div>
+      </section>
 
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
-        <h2 id="ctrlTitle">Slice, scenario, and generating coefficients</h2>
+        <h2 id="ctrlTitle">Slice</h2>
+        <p class="note" data-teach="detail">A slice holds prior knowledge (W) fixed at one value and cuts vertically through the 3D regression surface. That cut reveals the straight-line simple slope of hours of study (X) predicting exam score (Y) at that level of W.</p>
         <div class="slice-block">
           <div class="ctl">
             <label for="sW"><span>Slice at W =</span> <output id="oW"></output></label>
@@ -339,55 +586,36 @@
           <input type="checkbox" id="chkPick">
           Overlay Pick-a-Point (−1 SD, Mean, +1 SD)
         </label>
-        <div class="ctrl-row">
-          <span class="lbl" id="scenarioLabel">Scenario:</span>
-          <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
-            <button type="button" class="demo-chip is-active" data-preset="classic" aria-pressed="true">1 J-N Cutoff (Classic)</button>
-            <button type="button" class="demo-chip" data-preset="crossover" aria-pressed="false">2 J-N Cutoffs (Crossover)</button>
-            <button type="button" class="demo-chip" data-preset="always" aria-pressed="false">Always Significant</button>
-            <button type="button" class="demo-chip" data-preset="ns" aria-pressed="false">Non-Significant Interaction</button>
-          </div>
-        </div>
-        <div class="coef-grid">
-          <div class="ctl">
-            <label for="sB1"><span>b1, slope of X at W = 0</span> <output id="oB1"></output></label>
-            <input type="range" id="sB1" min="-3" max="4" step="0.05" value="-1">
-            <div class="ends"><span>−3</span><span>+4</span></div>
-          </div>
-          <div class="ctl">
-            <label for="sB2"><span>b2, slope of W at X = 0</span> <output id="oB2"></output></label>
-            <input type="range" id="sB2" min="-2" max="3" step="0.05" value="1.2">
-            <div class="ends"><span>−2</span><span>+3</span></div>
-          </div>
-          <div class="ctl">
-            <label for="sB3"><span>b3, interaction X × W</span> <output id="oB3"></output></label>
-            <input type="range" id="sB3" min="-0.8" max="0.8" step="0.01" value="0.25">
-            <div class="ends"><span>−0.80</span><span>+0.80</span></div>
-          </div>
-          <div class="ctl">
-            <label for="sSD"><span>Noise (Error SD)</span> <output id="oSD"></output></label>
-            <input type="range" id="sSD" min="1.5" max="8" step="0.1" value="4.4">
-            <div class="ends"><span>1.5</span><span>8.0</span></div>
-          </div>
-        </div>
       </section>
 
       <main class="stage">
         <section class="demo-card" data-teach="essential" aria-labelledby="surfTitle">
           <h2 id="surfTitle">Fitted regression surface <span class="hint">Drag to rotate. The translucent plane is the current W.</span></h2>
           <div class="plot-box">
-            <canvas id="threeCanvas" role="img" aria-label="Rotatable 3D regression surface of exam score on study hours and prior knowledge, with a vertical slice at the current W"></canvas>
+            <canvas id="threeCanvas" role="img" aria-label="Rotatable 3D regression surface of exam score on study hours and prior knowledge, with a vertical slice at the current W. Axes: hours of study (X), prior knowledge (W), exam score (Y)."></canvas>
+            <div class="scene-labels" id="sceneLabels" aria-hidden="true">
+              <div class="scene-label axis-x" id="lblX">Hours of study (X)</div>
+              <div class="scene-label axis-w" id="lblW">Prior knowledge (W)</div>
+              <div class="scene-label axis-y" id="lblY">Exam score (Y)</div>
+              <div class="scene-label feat feat-surface" id="lblSurf">Fitted surface</div>
+              <div class="scene-label feat" id="lblSlope">Simple slope</div>
+              <div class="scene-label feat" id="lblPlane">Slice at W</div>
+            </div>
           </div>
           <div class="axis-legend">
-            <span>X: hours of study</span>
-            <span>W: prior knowledge</span>
-            <span>Y: exam score</span>
+            <span class="leg-x">X: hours of study</span>
+            <span class="leg-w">W: prior knowledge</span>
+            <span class="leg-y">Y: exam score</span>
           </div>
         </section>
 
         <section class="demo-card" data-teach="essential" aria-labelledby="sliceTitle">
           <h2 id="sliceTitle">Simple-slope slice at the current W</h2>
-          <svg class="plot" id="slicePlot" viewBox="0 0 560 340" role="img" aria-label="Simple slope of exam score on hours of study at the current prior knowledge"></svg>
+          <svg class="plot" id="slicePlot" viewBox="0 0 560 340" role="img" aria-label="Simple slope of exam score on hours of study at the current prior knowledge, with a 95 percent pointwise confidence band around the fitted line"></svg>
+          <div class="slice-legend">
+            <span><i class="swatch slice-line"></i>Simple slope</span>
+            <span><i class="swatch slice-band"></i>95% confidence band</span>
+          </div>
           <div class="readout" aria-live="polite">
             <div><strong>Simple slope of X</strong><span id="rSlope"></span></div>
             <div><strong>SE of the slope</strong><span id="rSE"></span></div>
@@ -407,16 +635,90 @@
         </div>
         <div class="eq" id="eqBox" aria-live="polite"></div>
         <div class="readout" aria-live="polite">
-          <div><strong>Fitted b3</strong><span id="rB3"></span></div>
-          <div><strong>p for b3</strong><span id="rB3p"></span></div>
-          <div><strong>J-N cutoff(s)</strong><span id="rJN"></span></div>
+          <div><strong>Fitted b<sub>3</sub></strong><span id="rB3"></span></div>
+          <div><strong>p for b<sub>3</sub></strong><span id="rB3p"></span></div>
+          <div><strong>J-N boundaries</strong><span id="rJN"></span></div>
           <div><strong>t critical, df = 146</strong><span id="rTcrit"></span></div>
         </div>
       </section>
 
+      <section class="demo-card" id="pickPanel" data-teach="essential" aria-labelledby="pickTitle" hidden>
+        <h2 id="pickTitle">Pick-a-Point simple slopes</h2>
+        <div class="pick-legend" id="pickLegend" aria-live="polite"></div>
+        <svg class="plot" id="pickPlot" viewBox="0 0 1120 392" role="img" aria-label="Scatter plot of exam score on hours of study, with simple-slope lines and 95 percent confidence bands at W equal to minus 1 SD, the mean, and plus 1 SD"></svg>
+      </section>
+      </div>
+
+      <div class="tab-panel" id="panel-formulae" role="tabpanel" aria-labelledby="tab-formulae" hidden>
+      <section class="demo-card" data-teach="essential" aria-labelledby="formulaModelTitle">
+        <h2 id="formulaModelTitle">Model and simple slope</h2>
+        <div class="formula-stack">
+          <p class="formula-note">Grouping terms by $X$ turns the product model into a straight line whose intercept and slope both depend on $W$. $b_1$ is the slope of $X$ only when $W = 0$, and $b_3$ is how much that slope shifts per unit of $W$.</p>
+          <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
+          <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
+        </div>
+        <div class="symbol-box">
+          <p class="symbol-box-label">Symbols</p>
+          <dl class="symbols">
+            <div><dt>$Y$</dt><dd>exam score</dd></div>
+            <div><dt>$X$</dt><dd>hours of study</dd></div>
+            <div><dt>$W$</dt><dd>prior knowledge</dd></div>
+            <div><dt>$b_0$</dt><dd>intercept: predicted $Y$ when $X = 0$ and $W = 0$</dd></div>
+            <div><dt>$b_1$</dt><dd>simple slope of $X$ when $W = 0$</dd></div>
+            <div><dt>$b_2$</dt><dd>simple slope of $W$ when $X = 0$</dd></div>
+            <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
+            <div><dt>$\text{slope}(W)$</dt><dd>simple slope of $X$ at the current $W$, equal to $b_1 + b_3 W$</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="demo-card" data-teach="essential" aria-labelledby="formulaSeTitle">
+        <h2 id="formulaSeTitle">Standard error and 95% confidence intervals</h2>
+        <div class="formula-stack">
+          <p class="formula-note">Because $\text{slope}(W)$ combines $b_1$ and $b_3$, its uncertainty depends on both their variances and their covariance, so the band is narrowest near the mean of $W$ and wider toward the extremes. The 2D slice band uses the full 4-coefficient covariance matrix for $\hat{Y}(X, W)$.</p>
+          <p class="formula">$$\begin{aligned} \operatorname{SE}(W)^2 &amp;= \operatorname{Var}(b_1) + 2W\operatorname{Cov}(b_1, b_3) \\ &amp;\quad + W^2\operatorname{Var}(b_3) \end{aligned}$$</p>
+          <p class="formula">$$\operatorname{SE}(W) = \sqrt{\operatorname{SE}(W)^2}$$</p>
+          <p class="formula">$$\begin{aligned} \text{95\% CI}(W) &amp;= \text{slope}(W) \\ &amp;\quad \pm t_{\text{crit}}\,\operatorname{SE}(W) \end{aligned}$$</p>
+          <p class="formula">$$\begin{aligned} \text{95\% CI}(\hat{Y}) &amp;= \hat{Y}(X, W) \\ &amp;\quad \pm t_{\text{crit}}\sqrt{\mathbf{v}^\top \widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})\,\mathbf{v}} \end{aligned}$$</p>
+          <p class="formula">$$\mathbf{v} = [1,\, X,\, W,\, XW]^\top$$</p>
+        </div>
+        <div class="symbol-box">
+          <p class="symbol-box-label">Symbols</p>
+          <dl class="symbols">
+            <div><dt>$\operatorname{SE}(W)$</dt><dd>standard error of the simple slope at $W$</dd></div>
+            <div><dt>$\operatorname{SE}(W)^2$</dt><dd>estimated variance of the simple slope at $W$</dd></div>
+            <div><dt>$\operatorname{Var}(b_1)$</dt><dd>estimated variance of $b_1$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\operatorname{Var}(b_3)$</dt><dd>estimated variance of $b_3$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\operatorname{Cov}(b_1, b_3)$</dt><dd>estimated covariance of $b_1$ and $b_3$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})$</dt><dd>OLS covariance matrix of the fitted coefficients</dd></div>
+            <div><dt>$t_{\text{crit}}$</dt><dd>two-tailed critical $t$ for $\alpha = .05$ and $\text{df} = N - 4$</dd></div>
+            <div><dt>$\mathbf{v}$</dt><dd>predictor row $[1,\, X,\, W,\, XW]^\top$ used for the fitted-value standard error</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="demo-card" data-teach="essential" aria-labelledby="formulaJnTitle">
+        <h2 id="formulaJnTitle">Johnson–Neyman significance regions</h2>
+        <div class="formula-stack">
+          <p class="formula-note">Instead of testing only arbitrary pick-a-point values of $W$, the Johnson–Neyman method sets the 95% CI boundary equal to zero and solves the resulting quadratic for the exact $W$ boundary or boundaries where the simple slope crosses significance.</p>
+          <p class="formula">$$\text{slope}(W)^2 = t_{\text{crit}}^2\,\operatorname{SE}(W)^2$$</p>
+          <p class="formula">$$aW^2 + bW + c = 0$$</p>
+          <p class="formula">$$\begin{aligned} a &amp;= b_3^2 - t_{\text{crit}}^2\operatorname{Var}(b_3) \\ b &amp;= 2\bigl(b_1 b_3 - t_{\text{crit}}^2\operatorname{Cov}(b_1, b_3)\bigr) \\ c &amp;= b_1^2 - t_{\text{crit}}^2\operatorname{Var}(b_1) \end{aligned}$$</p>
+          <p class="formula">$$W_{\text{JN}} = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$</p>
+        </div>
+        <div class="symbol-box">
+          <p class="symbol-box-label">Symbols</p>
+          <dl class="symbols">
+            <div><dt>$a$, $b$, $c$</dt><dd>quadratic coefficients of the Johnson–Neyman equation</dd></div>
+            <div><dt>$W_{\text{JN}}$</dt><dd>Johnson–Neyman boundary value or values of $W$ where the 95% CI meets zero</dd></div>
+          </dl>
+        </div>
+      </section>
+      </div>
+
       <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
         <h2 id="teachTitle">Simple slopes, pick-a-point, and regions of significance</h2>
-        <p class="teach-note">In the product model, the simple slope of X at a chosen W is b1 + b3 W. Its standard error uses Var(b1), Var(b3), and Cov(b1, b3) from the OLS covariance matrix (Bauer &amp; Curran, 2005; Preacher, Curran, &amp; Bauer, 2006). Pick-a-point tests that slope at a few values of W, often the mean and ±1 SD. Those values are convenient and arbitrary. The Johnson-Neyman technique instead solves for the W values at which the 95% interval for the slope crosses zero, so the regions of significance are read from the moderator rather than from three chosen points. A 95% interval here uses the t critical value for residual df = N − 4. The people on this page are a teaching sample, not a classroom study.</p>
+        <p class="teach-note">In the product model, the simple slope of X at a chosen W is b<sub>1</sub> + b<sub>3</sub> W. Its standard error uses Var(b<sub>1</sub>), Var(b<sub>3</sub>), and Cov(b<sub>1</sub>, b<sub>3</sub>) from the OLS covariance matrix (Bauer &amp; Curran, 2005; Preacher, Curran, &amp; Bauer, 2006). Pick-a-point tests that slope at a few values of W, often the mean and ±1 SD. Those values are convenient and arbitrary. The Johnson-Neyman technique instead solves for the W values at which the 95% interval for the slope crosses zero, so the regions of significance are read from the moderator rather than from three chosen points. A 95% interval here uses the t critical value for residual df = N − 4. The people on this page are a teaching sample, not a classroom study.</p>
       </section>
 
       <section class="demo-card refs" data-teach="detail" aria-label="References">
@@ -447,6 +749,28 @@ function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sq
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const MINUS="\u2212";
 function viz(token){ return window.statsViz ? statsViz.color(token) : "#000000"; }
+function vizPaper(){
+  if(window.statsViz && statsViz.paper){
+    try{ return statsViz.paper(); }catch(err){}
+  }
+  return document.documentElement.classList.contains("dark") ? "#22262c" : "#ffffff";
+}
+function vizInk(){
+  if(window.statsViz && statsViz.ink){
+    try{ return statsViz.ink(); }catch(err){}
+  }
+  return document.documentElement.classList.contains("dark") ? "#eceef1" : "#000000";
+}
+function phonePlot(){ return window.innerWidth <= 640; }
+function plotBox(svg, deskW, deskH, phoneH){
+  if(!phonePlot()){
+    svg.attr("viewBox", "0 0 "+deskW+" "+deskH);
+    return {W:deskW, H:deskH, tick:11, title:12, xTicks:null};
+  }
+  const W=Math.max(Math.round(svg.node().clientWidth || 360), 280);
+  svg.attr("viewBox", "0 0 "+W+" "+phoneH);
+  return {W:W, H:phoneH, tick:12, title:12, xTicks:5};
+}
 
 const N=150;
 const DF=N-4;
@@ -604,6 +928,15 @@ function fitModel(){
   return fit;
 }
 
+function meanSE(fit, x, w){
+  const v=[1, x, w, x*w];
+  let q=0;
+  for(let i=0;i<4;i++){
+    for(let j=0;j<4;j++) q += v[i]*fit.cov[i][j]*v[j];
+  }
+  return Math.sqrt(Math.max(q, 0));
+}
+
 function slopeAt(fit, w){
   const b1=fit.beta[1], b3=fit.beta[3];
   const slope=b1 + b3*w;
@@ -661,13 +994,14 @@ function hexToRgb(hex){
 /* ---------- 3D surface ---------- */
 THREE.ColorManagement.enabled = false;
 const canvas3d=$("threeCanvas");
-const renderer=new THREE.WebGLRenderer({canvas:canvas3d, antialias:true, alpha:false});
+const renderer=new THREE.WebGLRenderer({canvas:canvas3d, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0xffffff);
+scene.background=null;
+renderer.setClearColor(0x000000, 0);
 const camera=new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-camera.position.set(11.2, 7.4, 11.6);
+camera.position.set(12.6, 8.3, 13.1);
 const controls=new THREE.OrbitControls(camera, renderer.domElement);
 controls.target.set(4.0, 2.8, 4.0);
 controls.enableDamping=true;
@@ -687,9 +1021,18 @@ function addAxis(from, to, color){
   const geo=new THREE.BufferGeometry().setFromPoints([from, to]);
   axes.add(new THREE.Line(geo, new THREE.LineBasicMaterial({color:color})));
 }
-addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(8.4,0,0), 0x2563eb);
-addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,8.4), 0x0f766e);
-addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,6.4,0), 0x000000);
+function rebuildAxes(){
+  clearGroup(axes);
+  addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(8.4,0,0), viz("--viz-group-a"));
+  addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,8.4), viz("--viz-group-b"));
+  addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,6.4,0), viz("--viz-median"));
+}
+function applySceneTheme(){
+  scene.background=null;
+  renderer.setClearColor(0x000000, 0);
+  rebuildAxes();
+  renderer.render(scene, camera);
+}
 
 let yLo=0, yHi=100;
 function mapX(x){ return x*0.8; }
@@ -786,7 +1129,7 @@ function updateSlicePlane(fit){
   }
   const line=new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(linePts),
-    new THREE.LineBasicMaterial({color:0x000000})
+    new THREE.LineBasicMaterial({color:vizInk()})
   );
   line.name="sliceLine";
   dyn.add(line);
@@ -794,38 +1137,201 @@ function updateSlicePlane(fit){
 
 function resize3d(){
   const box=canvas3d.parentElement;
-  const w=Math.max(box.clientWidth, 240);
-  const h=Math.max(box.clientHeight, 280);
+  if(!box || box.clientWidth < 2 || box.clientHeight < 2) return;
+  const w=box.clientWidth;
+  const h=box.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
 }
 
+function refreshExplorer(){
+  resize3d();
+  controls.update();
+  renderer.render(scene, camera);
+  updateSceneLabels();
+  if(fit){
+    drawSlice(fit);
+    drawJN(fit);
+    syncPickPanel();
+  }
+}
+
+function setSectionTab(name){
+  const explorer=name==="explorer";
+  const tabs=[$("tab-explorer"), $("tab-formulae")];
+  tabs.forEach(tab=>{
+    const on=tab.id===(explorer ? "tab-explorer" : "tab-formulae");
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+    tab.tabIndex=on ? 0 : -1;
+  });
+  $("panel-explorer").hidden=!explorer;
+  $("panel-formulae").hidden=explorer;
+  if(explorer){
+    requestAnimationFrame(()=>{
+      refreshExplorer();
+      requestAnimationFrame(refreshExplorer);
+    });
+  }else if(window.renderMathInElement){
+    renderMathInElement($("panel-formulae"), {delimiters:[
+      {left:"$$", right:"$$", display:true},
+      {left:"$", right:"$", display:false}
+    ]});
+  }
+}
+
+function fittedAt(model, x, w){
+  return model.beta[0] + model.beta[1]*x + model.beta[2]*w + model.beta[3]*x*w;
+}
+
+function clampLabel(p, boxW, boxH, pad){
+  const hw=p.w/2, hh=p.h/2;
+  p.x=clamp(p.x, hw+pad, Math.max(hw+pad, boxW-hw-pad));
+  p.y=clamp(p.y, hh+pad, Math.max(hh+pad, boxH-hh-pad));
+}
+
+function resolveLabelCollisions(items, boxW, boxH){
+  const pad=5;
+  items.forEach(p=>clampLabel(p, boxW, boxH, pad));
+  for(let n=0;n<12;n++){
+    let moved=false;
+    for(let i=0;i<items.length;i++){
+      for(let j=i+1;j<items.length;j++){
+        const a=items[i], b=items[j];
+        const dx=b.x-a.x, dy=b.y-a.y;
+        const ox=(a.w+b.w)/2 + 4 - Math.abs(dx);
+        const oy=(a.h+b.h)/2 + 3 - Math.abs(dy);
+        if(ox>0 && oy>0){
+          if(oy<=ox){
+            const push=oy/2 + 0.4;
+            if(dy>=0){ a.y-=push; b.y+=push; }
+            else { a.y+=push; b.y-=push; }
+          }else{
+            const push=ox/2 + 0.4;
+            if(dx>=0){ a.x-=push; b.x+=push; }
+            else { a.x+=push; b.x-=push; }
+          }
+          moved=true;
+        }
+      }
+    }
+    items.forEach(p=>clampLabel(p, boxW, boxH, pad));
+    if(!moved) break;
+  }
+}
+
+function projectLabel(el, vec, boxW, boxH){
+  const proj=vec.clone().project(camera);
+  if(proj.z<-1 || proj.z>1){
+    el.hidden=true;
+    return null;
+  }
+  el.hidden=false;
+  return {
+    el:el,
+    x:(proj.x*0.5+0.5)*boxW,
+    y:(-proj.y*0.5+0.5)*boxH,
+    w:0,
+    h:0
+  };
+}
+
+function updateSceneLabels(){
+  const box=canvas3d.parentElement;
+  const boxW=box.clientWidth;
+  const boxH=box.clientHeight;
+  if(!(boxW>1 && boxH>1) || !fit) return;
+
+  const slopeEl=$("lblSlope");
+  const planeEl=$("lblPlane");
+  slopeEl.textContent="Simple slope at W = "+fmt(state.w,2);
+  planeEl.textContent="Slice at W = "+fmt(state.w,2);
+
+  const farW=state.w>5 ? 1.8 : 8.2;
+  const surfX=8.0;
+  const surfY=fittedAt(fit, surfX, farW);
+  const slopeX=7.2;
+  const slopeY=fittedAt(fit, slopeX, state.w);
+
+  const anchors=[
+    {el:$("lblX"), vec:new THREE.Vector3(8.95, 0.28, -0.22)},
+    {el:$("lblW"), vec:new THREE.Vector3(-0.28, 0.28, 8.95)},
+    {el:$("lblY"), vec:new THREE.Vector3(-0.32, 6.78, 0.12)},
+    {el:$("lblSurf"), vec:new THREE.Vector3(mapX(surfX), mapY(surfY)+0.42, mapW(farW))},
+    {el:slopeEl, vec:new THREE.Vector3(mapX(slopeX), mapY(slopeY)+0.46, mapW(state.w))},
+    {el:planeEl, vec:new THREE.Vector3(mapX(1.5), Math.max(mapY(yHi), 0.5)+0.32, mapW(state.w))}
+  ];
+
+  const placed=[];
+  anchors.forEach(a=>{
+    const p=projectLabel(a.el, a.vec, boxW, boxH);
+    if(p) placed.push(p);
+  });
+  placed.forEach(p=>{
+    const r=p.el.getBoundingClientRect();
+    p.w=Math.max(r.width, 8);
+    p.h=Math.max(r.height, 8);
+  });
+  resolveLabelCollisions(placed, boxW, boxH);
+  placed.forEach(p=>{
+    p.el.style.transform="translate("+p.x.toFixed(1)+"px,"+p.y.toFixed(1)+"px) translate(-50%, -50%)";
+  });
+}
+
 function tick3d(){
   controls.update();
   renderer.render(scene, camera);
+  updateSceneLabels();
   requestAnimationFrame(tick3d);
 }
 
 /* ---------- 2D plots ---------- */
+function paintPlotAxes(g, tick){
+  const ink=vizInk();
+  g.selectAll(".tick text").attr("fill", ink).attr("font-size", tick || 11);
+  g.selectAll(".tick line, .domain").attr("stroke", ink);
+}
+
 function drawSlice(fit){
   const svg=d3.select("#slicePlot");
   svg.selectAll("*").remove();
-  const W=560, H=340;
-  const m={t:18, r:16, b:46, l:54};
+  const box=plotBox(svg, 560, 340, 260);
+  const W=box.W, H=box.H;
+  const m=phonePlot() ? {t:16, r:12, b:44, l:48} : {t:18, r:16, b:46, l:54};
   const iw=W-m.l-m.r, ih=H-m.t-m.b;
   const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
   const x=d3.scaleLinear().domain([0,10]).range([0,iw]);
-  const yVals=fit.y.slice();
-  for(let i=0;i<=20;i++){
-    const xv=10*i/20;
-    yVals.push(fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*state.w + fit.beta[3]*xv*state.w);
+  const pts=[];
+  for(let i=0;i<=40;i++){
+    const xv=10*i/40;
+    const yhat=fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*state.w + fit.beta[3]*xv*state.w;
+    const half=TCRIT*meanSE(fit, xv, state.w);
+    pts.push({x:xv, y:yhat, lo:yhat-half, hi:yhat+half});
   }
+  const yVals=fit.y.slice();
+  pts.forEach(d=>{ yVals.push(d.y, d.lo, d.hi); });
   const y=d3.scaleLinear().domain([d3.min(yVals)-3, d3.max(yVals)+3]).nice().range([ih,0]);
-  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(6));
-  g.append("g").call(d3.axisLeft(y).ticks(6));
-  g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("Hours of study (X)");
-  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -40).attr("text-anchor","middle").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("Exam score (Y)");
+  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(box.xTicks || 6));
+  g.append("g").call(d3.axisLeft(y).ticks(phonePlot() ? 5 : 6));
+  paintPlotAxes(g, box.tick);
+  g.append("text").attr("x", iw/2).attr("y", ih+36).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).attr("font-size", box.title).text("Hours of study (X)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", phonePlot() ? -36 : -40).attr("text-anchor","middle").attr("fill", viz("--viz-median")).attr("font-size", box.title).text("Exam score (Y)");
+
+  const clipId="sliceClip";
+  g.append("clipPath").attr("id", clipId).append("rect").attr("width", iw).attr("height", ih);
+  const band=g.append("g").attr("clip-path", "url(#"+clipId+")");
+  const area=d3.area().x(d=>x(d.x)).y0(d=>y(d.lo)).y1(d=>y(d.hi));
+  band.append("path").datum(pts).attr("d", area)
+    .attr("fill", viz("--viz-explained"))
+    .attr("fill-opacity", 0.18)
+    .attr("stroke", "none");
+  const edge=d3.line().x(d=>x(d.x));
+  band.append("path").datum(pts).attr("fill","none")
+    .attr("stroke", viz("--viz-explained")).attr("stroke-width", 1).attr("stroke-dasharray", "4 3")
+    .attr("d", edge.y(d=>y(d.lo)));
+  band.append("path").datum(pts).attr("fill","none")
+    .attr("stroke", viz("--viz-explained")).attr("stroke-width", 1).attr("stroke-dasharray", "4 3")
+    .attr("d", edge.y(d=>y(d.hi)));
 
   g.selectAll("circle.pt").data(people).enter().append("circle")
     .attr("class","pt")
@@ -836,19 +1342,15 @@ function drawSlice(fit){
     .attr("opacity", d=> Math.abs(d.w-state.w)<0.55 ? 0.95 : 0.22);
 
   const line=d3.line().x(d=>x(d.x)).y(d=>y(d.y));
-  const pts=[];
-  for(let i=0;i<=40;i++){
-    const xv=10*i/40;
-    pts.push({x:xv, y: fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*state.w + fit.beta[3]*xv*state.w});
-  }
   g.append("path").datum(pts).attr("fill","none").attr("stroke", viz("--viz-explained")).attr("stroke-width", 2.6).attr("d", line);
 }
 
 function drawJN(fit){
   const svg=d3.select("#jnPlot");
   svg.selectAll("*").remove();
-  const W=1120, H=360;
-  const m={t:22, r:18, b:48, l:58};
+  const box=plotBox(svg, 1120, 360, 260);
+  const W=box.W, H=box.H;
+  const m=phonePlot() ? {t:20, r:12, b:46, l:50} : {t:22, r:18, b:48, l:58};
   const iw=W-m.l-m.r, ih=H-m.t-m.b;
   const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
   const w0=0.2, w1=9.8;
@@ -884,7 +1386,7 @@ function drawJN(fit){
   const line=d3.line().x(d=>xs(d.w)).y(d=>ys(d.slope));
   g.append("path").datum(samples).attr("d", line).attr("fill","none").attr("stroke", viz("--viz-explained")).attr("stroke-width", 2.4);
   g.append("line").attr("x1",0).attr("x2",iw).attr("y1", ys(0)).attr("y2", ys(0))
-    .attr("stroke","#000").attr("stroke-dasharray","5 4").attr("stroke-width", 1.4);
+    .attr("stroke", vizInk()).attr("stroke-dasharray","5 4").attr("stroke-width", 1.4);
 
   const roots=jnRoots(fit).roots.filter(r=>r>=w0-1e-9 && r<=w1+1e-9);
   roots.forEach(r=>{
@@ -915,10 +1417,11 @@ function drawJN(fit){
     });
   }
 
-  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(xs).ticks(8));
-  g.append("g").call(d3.axisLeft(ys).ticks(6));
-  g.append("text").attr("x", iw/2).attr("y", ih+40).attr("text-anchor","middle").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("Prior knowledge (W)");
-  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -44).attr("text-anchor","middle").attr("fill", (window.statsViz && statsViz.ink ? statsViz.ink() : "#000000")).text("Simple slope of X");
+  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(xs).ticks(box.xTicks || 8));
+  g.append("g").call(d3.axisLeft(ys).ticks(phonePlot() ? 5 : 6));
+  paintPlotAxes(g, box.tick);
+  g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill", viz("--viz-group-b")).attr("font-size", box.title).text("Prior knowledge (W)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", phonePlot() ? -38 : -44).attr("text-anchor","middle").attr("fill", vizInk()).attr("font-size", box.title).text("Simple slope of X");
 }
 
 function updateReadouts(fit){
@@ -939,8 +1442,8 @@ function updateReadouts(fit){
   $("rTcrit").textContent=fmt(TCRIT,3);
   $("eqBox").textContent=
     "Ŷ = "+fmt(fit.beta[0],2)+signedTerm(fit.beta[1],2,"X")+signedTerm(fit.beta[2],2,"W")+signedTerm(fit.beta[3],2,"(X × W)")
-    +"    ·    slope(W) = "+fmt(fit.beta[1],3)+signedTerm(fit.beta[3],3,"W")
-    +"    ·    N = 150, df = 146";
+    +"\nslope(W) = "+fmt(fit.beta[1],3)+signedTerm(fit.beta[3],3,"W")
+    +"\nN = 150, df = 146";
 }
 
 let fit=fitModel();
@@ -961,6 +1464,102 @@ function setPresetActive(name){
   });
 }
 
+function pickLevel(w){
+  let best=PICKS[0];
+  PICKS.forEach(p=>{
+    if(Math.abs(w-p.w)<Math.abs(w-best.w)) best=p;
+  });
+  return best.key;
+}
+
+function pickStyle(key){
+  if(key==="m1") return {color:viz("--viz-group-a"), dash:"8 5"};
+  if(key==="p1") return {color:viz("--viz-group-c"), dash:"2 4"};
+  return {color:viz("--viz-total"), dash:null};
+}
+
+function syncPickPanel(){
+  const panel=$("pickPanel");
+  if(!panel) return;
+  panel.hidden=!state.pick;
+  if(state.pick && fit) drawPick(fit);
+}
+
+function drawPick(fit){
+  const svg=d3.select("#pickPlot");
+  svg.selectAll("*").remove();
+  const box=plotBox(svg, 1120, 392, 280);
+  const W=box.W, H=box.H;
+  const m=phonePlot() ? {t:16, r:12, b:46, l:48} : {t:18, r:18, b:52, l:58};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
+  const x=d3.scaleLinear().domain([0,10]).range([0,iw]);
+  const bands=PICKS.map(p=>{
+    const pts=[];
+    for(let i=0;i<=40;i++){
+      const xv=10*i/40;
+      const yhat=fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*p.w + fit.beta[3]*xv*p.w;
+      const half=TCRIT*meanSE(fit, xv, p.w);
+      pts.push({x:xv, y:yhat, lo:yhat-half, hi:yhat+half});
+    }
+    return {pick:p, pts:pts, style:pickStyle(p.key)};
+  });
+  const yVals=fit.y.slice();
+  bands.forEach(band=>band.pts.forEach(d=>{ yVals.push(d.y, d.lo, d.hi); }));
+  const y=d3.scaleLinear().domain([d3.min(yVals)-3, d3.max(yVals)+3]).nice().range([ih,0]);
+  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(box.xTicks || 8));
+  g.append("g").call(d3.axisLeft(y).ticks(phonePlot() ? 5 : 6));
+  paintPlotAxes(g, box.tick);
+  g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).attr("font-size", box.title).text("Hours of study (X)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", phonePlot() ? -36 : -44).attr("text-anchor","middle").attr("fill", viz("--viz-median")).attr("font-size", box.title).text("Exam score (Y)");
+
+  const clipId="pickClip";
+  g.append("clipPath").attr("id", clipId).append("rect").attr("width", iw).attr("height", ih);
+  const bandLayer=g.append("g").attr("clip-path", "url(#"+clipId+")");
+  const area=d3.area().x(d=>x(d.x)).y0(d=>y(d.lo)).y1(d=>y(d.hi));
+  const bandOpacity=document.documentElement.classList.contains("dark") ? 0.18 : 0.14;
+  bands.forEach(band=>{
+    bandLayer.append("path").datum(band.pts).attr("d", area)
+      .attr("fill", band.style.color)
+      .attr("fill-opacity", bandOpacity)
+      .attr("stroke", "none");
+  });
+
+  g.selectAll("circle.pt").data(people).enter().append("circle")
+    .attr("class","pt")
+    .attr("cx", d=>x(d.x))
+    .attr("cy", (d,i)=>y(fit.y[i]))
+    .attr("r", 3.2)
+    .attr("fill", d=>pickStyle(pickLevel(d.w)).color)
+    .attr("opacity", 0.55);
+
+  const line=d3.line().x(d=>x(d.x)).y(d=>y(d.y));
+  bands.forEach(band=>{
+    const path=g.append("path").datum(band.pts).attr("fill","none")
+      .attr("stroke", band.style.color).attr("stroke-width", 2.6).attr("d", line);
+    if(band.style.dash) path.attr("stroke-dasharray", band.style.dash);
+  });
+
+  const legend=$("pickLegend");
+  legend.innerHTML="";
+  PICKS.forEach(p=>{
+    const s=slopeAt(fit, p.w);
+    const style=pickStyle(p.key);
+    const row=document.createElement("div");
+    const sw=document.createElement("i");
+    sw.className="pick-swatch"+(p.key==="m1"?" dash":p.key==="p1"?" dot":"");
+    sw.style.color=style.color;
+    const strong=document.createElement("strong");
+    strong.textContent=p.label;
+    row.appendChild(sw);
+    row.appendChild(strong);
+    const detail=document.createElement("span");
+    detail.innerHTML=" W = "+fmt(p.w,2)+" &nbsp; <i>b</i> = "+fmt(s.slope,2)+" ["+fmt(s.lo,2)+", "+fmt(s.hi,2)+"] &nbsp; "+(s.sig?"sig.":"ns");
+    row.appendChild(detail);
+    legend.appendChild(row);
+  });
+}
+
 function redraw(full){
   if(full){
     fit=fitModel();
@@ -970,6 +1569,7 @@ function redraw(full){
   }
   drawSlice(fit);
   drawJN(fit);
+  syncPickPanel();
   updateReadouts(fit);
 }
 
@@ -1005,6 +1605,7 @@ $("sW").addEventListener("input", ()=>{
 $("chkPick").addEventListener("change", ()=>{
   state.pick=$("chkPick").checked;
   drawJN(fit);
+  syncPickPanel();
 });
 document.querySelectorAll("#scenarioGroup .demo-chip").forEach(btn=>{
   btn.addEventListener("click", ()=>applyPreset(btn.getAttribute("data-preset")));
@@ -1040,6 +1641,29 @@ $("btnPlay").addEventListener("click", ()=>{
 
 window.addEventListener("resize", ()=>{
   resize3d();
+  if(fit){
+    drawSlice(fit);
+    drawJN(fit);
+    if(state.pick) drawPick(fit);
+  }
+});
+
+$("tab-explorer").addEventListener("click", ()=>setSectionTab("explorer"));
+$("tab-formulae").addEventListener("click", ()=>setSectionTab("formulae"));
+[$("tab-explorer"), $("tab-formulae")].forEach(tab=>{
+  tab.addEventListener("keydown", event=>{
+    const keys=["ArrowRight","ArrowLeft","Home","End"];
+    if(keys.indexOf(event.key)===-1) return;
+    event.preventDefault();
+    const list=[$("tab-explorer"), $("tab-formulae")];
+    let index=list.indexOf(tab);
+    if(event.key==="Home") index=0;
+    else if(event.key==="End") index=list.length-1;
+    else if(event.key==="ArrowRight") index=(index+1)%list.length;
+    else index=(index-1+list.length)%list.length;
+    setSectionTab(index===0 ? "explorer" : "formulae");
+    list[index].focus();
+  });
 });
 
 window.JNDemo={
@@ -1047,30 +1671,24 @@ window.JNDemo={
   fitModel, slopeAt, jnRoots, getFit:()=>fit,
   setW(w){ state.w=clamp(w, W_MIN, W_MAX); $("sW").value=String(state.w); redraw(false); },
   applyPreset,
-  setPick(on){ state.pick=!!on; $("chkPick").checked=!!on; drawJN(fit); },
+  setPick(on){ state.pick=!!on; $("chkPick").checked=!!on; drawJN(fit); syncPickPanel(); },
   play(){ if(!state.playing) $("btnPlay").click(); },
   pause(){ if(state.playing) $("btnPlay").click(); }
 };
+window.__demo=window.JNDemo;
 
+applySceneTheme();
 resize3d();
 redraw(true);
 tick3d();
 
-      window.addEventListener("vizthemechange", function () {
-        if (typeof render === "function") { try { render(); } catch (err) {} }
-        if (typeof renderAll === "function") { try { renderAll(); } catch (err) {} }
-        if (typeof drawAllCharts === "function") { try { drawAllCharts(); } catch (err) {} }
-        if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
-        if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
-        if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
-        if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
-        if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
-        if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
-        if (typeof updateVisuals === "function") { try { updateVisuals(); } catch (err) {} }
-        if (typeof paintScatter === "function") { try { paintScatter(); } catch (err) {} }
-        if (typeof drawPopulationChart === "function") { try { drawPopulationChart(); } catch (err) {} }
-        if (typeof updateSamplingDistChart === "function") { try { updateSamplingDistChart(false); } catch (err) {} }
-      });
+window.addEventListener("vizthemechange", function () {
+  applySceneTheme();
+  redraw(true);
+});
+new MutationObserver(function () {
+  applySceneTheme();
+}).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
 })();
   </script>
     <script src="../assets/theme-redraw.js"></script>
