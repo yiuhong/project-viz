@@ -154,9 +154,19 @@
         html.dark body.demo-page [class*="text-slate"], html.dark body.demo-page [class*="text-white"] { color: #eceef1 !important; }
         html.dark body.demo-page section.demo-card { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
         html.dark #distributionChart, html.dark .demo-page canvas { background: #22262c !important; background-color: #22262c !important; }
+
+        h2 + p { margin-top: 10px; }
+
 </style>
     <link rel="stylesheet" href="../assets/tailwind.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
+    <style>
+        body.demo-page h2 + p { margin-top: 10px; }
+        body.demo-page .demo-card > .flex.flex-col.sm\:flex-row.sm\:items-center.justify-between.gap-2.mb-3,
+        body.demo-page .demo-card > div > .flex.flex-col.sm\:flex-row.sm\:items-center.justify-between.gap-2.mb-2 {
+            margin-bottom: 10px;
+        }
+    </style>
 </head>
 <body class="demo-page min-h-screen pb-12">
   <div class="demo-top">

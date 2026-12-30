@@ -169,6 +169,9 @@
     
         /* viz-dark-page-overrides */
         html.dark body.demo-page .norm-nav { background: #22262c !important; background-color: #22262c !important; }
+
+        .step-content h2 { margin-bottom: 10px; }
+
 </style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
@@ -200,7 +203,7 @@
                 
                 <!-- Step 1 -->
                 <div id="step-1" class="step-content active">
-                    <h2 class="text-lg font-bold mb-3">1. Exponential Growth</h2>
+                    <h2 class="text-lg font-bold mb-2.5">1. Exponential Growth</h2>
                     <p class="text-slate-600 text-sm mb-4" data-teach="detail">
                         Before building a bell curve, let's look at basic exponential growth: $e^x$. As $x$ gets larger, the value shoots up to infinity. This doesn't work for probabilities, which must be finite!
                     </p>
@@ -209,7 +212,7 @@
 
                 <!-- Step 2 -->
                 <div id="step-2" class="step-content">
-                    <h2 class="text-lg font-bold mb-3">2. Exponential Decay</h2>
+                    <h2 class="text-lg font-bold mb-2.5">2. Exponential Decay</h2>
                     <p class="text-slate-600 text-sm mb-4" data-teach="detail">
                         What if we make the exponent negative? The function $e^{-x}$ decays beautifully to zero on the right, but it explodes to infinity on the left! We need a function that decays on <em>both</em> sides.
                     </p>
@@ -218,7 +221,7 @@
 
                 <!-- Step 3 -->
                 <div id="step-3" class="step-content">
-                    <h2 class="text-lg font-bold mb-3">3. Distance from the Center</h2>
+                    <h2 class="text-lg font-bold mb-2.5">3. Distance from the Center</h2>
                     <p class="text-slate-600 text-sm mb-4" data-teach="detail">
                         To fix the infinite growth, we want a shape that is highest at the center ($x=0$) and drops off as we move away in either direction. 
                         By raising Euler's number to a negative absolute distance ($-|x|$), we get a peak at 1 that shrinks symmetrically.
@@ -231,7 +234,7 @@
 
                 <!-- Step 4 -->
                 <div id="step-4" class="step-content">
-                    <h2 class="text-lg font-bold mb-3">4. The Smooth Bell Shape</h2>
+                    <h2 class="text-lg font-bold mb-2.5">4. The Smooth Bell Shape</h2>
                     <p class="text-slate-600 text-sm mb-4" data-teach="detail">
                         By replacing the absolute distance with a <strong>squared</strong> distance ($x^2$), the sharp peak becomes beautifully smooth and rounded—creating the foundation of the famous "bell" shape.
                     </p>
@@ -243,7 +246,7 @@
 
                 <!-- Step 5 -->
                 <div id="step-5" class="step-content">
-                    <h2 class="text-lg font-bold mb-3">5. The "1/2" Math Trick</h2>
+                    <h2 class="text-lg font-bold mb-2.5">5. The "1/2" Math Trick</h2>
                     <p class="text-slate-600 text-sm mb-4" data-teach="detail">
                         To fix the awkward fraction, we add a $1/2$ into the exponent. Why? In calculus, the derivative of $\frac{1}{2}x^2$ is simply $x$. 
                     </p>
@@ -255,7 +258,7 @@
 
                 <!-- Step 6 -->
                 <div id="step-6" class="step-content">
-                    <h2 class="text-lg font-bold mb-3">6. Adding Spread ($\sigma$)</h2>
+                    <h2 class="text-lg font-bold mb-2.5">6. Adding Spread ($\sigma$)</h2>
                     <p class="text-slate-600 text-sm mb-4" data-teach="detail">
                         Not all data is tightly clustered. We introduce a variable $\sigma$ (sigma), known as the <strong>Standard Deviation</strong>, to control how spread out the bell curve is.
                     </p>
@@ -267,7 +270,7 @@
 
                 <!-- Step 7 -->
                 <div id="step-7" class="step-content">
-                    <h2 class="text-lg font-bold mb-3">7. Shifting the Center ($\mu$)</h2>
+                    <h2 class="text-lg font-bold mb-2.5">7. Shifting the Center ($\mu$)</h2>
                     <p class="text-slate-600 text-sm mb-4" data-teach="detail">
                         Data doesn't always center around zero. We introduce $\mu$ (mu), the <strong>Mean</strong>, to shift the entire curve left or right.
                     </p>
@@ -279,7 +282,7 @@
 
                 <!-- Step 8 -->
                 <div id="step-8" class="step-content">
-                    <h2 class="text-lg font-bold mb-3">8. Normalization (Area = 1)</h2>
+                    <h2 class="text-lg font-bold mb-2.5">8. Normalization (Area = 1)</h2>
                     <p class="text-slate-600 text-sm mb-4" data-teach="detail">
                         A true <em>probability</em> distribution must have a total area under the curve equal to 1 (representing 100% probability). 
                     </p>

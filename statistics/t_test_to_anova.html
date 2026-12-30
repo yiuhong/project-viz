@@ -77,6 +77,9 @@
         /* viz-dark-page-overrides */
         html.dark .slider { background: #22262c !important; background-color: #22262c !important; }
         html.dark .slider::-webkit-slider-thumb { border-color: #4a5160 !important; }
+
+        .demo-panel.space-y-5 > h3 + * { margin-top: 10px !important; }
+
 </style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
@@ -357,7 +360,7 @@
 
         <!-- The Core Lesson -->
         <div class="demo-header mt-4 text-center">
-            <h2 class="text-2xl font-bold mb-4">Linear vs Squared</h2>
+            <h2 class="text-2xl font-bold mb-2.5">Linear vs Squared</h2>
             <p class="text-slate-300 max-w-4xl mx-auto text-lg mb-6 leading-relaxed" data-teach="detail">
                 The core difference between a T-Test and ANOVA is a simple shift in scale. A T-Test compares <strong>linear units</strong> (raw mean differences), while ANOVA compares <strong>squared units</strong> (variances). Because they measure the exact same underlying reality, calculating the ratio of Signal to Noise using either method yields the exact same statistical truth!
             </p>

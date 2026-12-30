@@ -33,6 +33,12 @@
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
+<style>
+
+        .demo-card h2, .demo-card h3 { margin-bottom: 10px; }
+        .demo-card h3 + p { margin-top: 0; }
+
+</style>
 </head>
 <body class="demo-page min-h-screen p-4 md:p-8">
 
@@ -52,7 +58,7 @@
         </header>
 
         <div class="demo-card demo-prose p-6">
-            <h2 class="font-bold text-lg mb-2">The Standard Error (SE)</h2>
+            <h2 class="font-bold text-lg mb-2.5">The Standard Error (SE)</h2>
             <p class="text-sm leading-relaxed mb-3" data-teach="detail">
                 The spread of that pile is the standard error. Raise $n$ and the pile gets narrower. This simulation uses the population $\sigma$.
             </p>
@@ -63,7 +69,7 @@
 
         <!-- Interactive Controls Section -->
         <div class="demo-card p-6">
-            <h2 class="text-xl font-bold mb-6">Simulation Parameters</h2>
+            <h2 class="text-xl font-bold mb-2.5">Simulation Parameters</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 
                 <!-- Distribution Selector -->

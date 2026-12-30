@@ -108,8 +108,14 @@
     }
 
     .hint {
+      display: block;
+      margin: 0;
       font-weight: normal;
       font-size: 0.88rem;
+    }
+
+    .hint:empty {
+      display: none;
     }
 
     svg.diagram {
@@ -369,7 +375,7 @@
     }
 
     .refs h2 {
-      margin: 0 0 8px;
+      margin: 0;
     }
 
     .ref-list {
@@ -592,7 +598,8 @@
         </section>
 
         <section class="demo-card" data-teach="essential" aria-labelledby="rightTitle">
-          <h2 id="rightTitle"><span id="rightHeading">Anxiety across therapy time, by social support</span> <span class="hint" id="rightHint">Thick line = current support level</span></h2>
+          <h2 id="rightTitle"><span id="rightHeading">Anxiety across therapy time, by social support</span></h2>
+          <p class="hint" id="rightHint">Thick line = current support level</p>
           <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of anxiety score against therapy time"></canvas></div>
           <div class="path-plots" id="pathPlots" hidden>
             <div class="path-plot">
