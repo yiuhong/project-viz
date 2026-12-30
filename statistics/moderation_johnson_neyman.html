@@ -295,6 +295,15 @@
     .swatch.sig { background: var(--viz-group-b-mid); }
     .swatch.ns { background: var(--viz-total-mid); }
     .swatch.band { background: var(--viz-group-a-mid); }
+    .swatch.slice-line { background: var(--viz-explained); }
+    .swatch.slice-band { background: var(--viz-explained-mid); }
+
+    .slice-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.88rem;
+    }
 
     .refs h2 {
       margin: 0 0 8px;
@@ -453,7 +462,11 @@
 
         <section class="demo-card" data-teach="essential" aria-labelledby="sliceTitle">
           <h2 id="sliceTitle">Simple-slope slice at the current W</h2>
-          <svg class="plot" id="slicePlot" viewBox="0 0 560 340" role="img" aria-label="Simple slope of exam score on hours of study at the current prior knowledge"></svg>
+          <svg class="plot" id="slicePlot" viewBox="0 0 560 340" role="img" aria-label="Simple slope of exam score on hours of study at the current prior knowledge, with a 95 percent pointwise confidence band around the fitted line"></svg>
+          <div class="slice-legend">
+            <span><i class="swatch slice-line"></i>Simple slope</span>
+            <span><i class="swatch slice-band"></i>95% confidence band</span>
+          </div>
           <div class="readout" aria-live="polite">
             <div><strong>Simple slope of X</strong><span id="rSlope"></span></div>
             <div><strong>SE of the slope</strong><span id="rSE"></span></div>
@@ -670,6 +683,15 @@ function fitModel(){
   const fit=ols(X,y);
   fit.y=y;
   return fit;
+}
+
+function meanSE(fit, x, w){
+  const v=[1, x, w, x*w];
+  let q=0;
+  for(let i=0;i<4;i++){
+    for(let j=0;j<4;j++) q += v[i]*fit.cov[i][j]*v[j];
+  }
+  return Math.sqrt(Math.max(q, 0));
 }
 
 function slopeAt(fit, w){
@@ -999,17 +1021,37 @@ function drawSlice(fit){
   const iw=W-m.l-m.r, ih=H-m.t-m.b;
   const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
   const x=d3.scaleLinear().domain([0,10]).range([0,iw]);
-  const yVals=fit.y.slice();
-  for(let i=0;i<=20;i++){
-    const xv=10*i/20;
-    yVals.push(fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*state.w + fit.beta[3]*xv*state.w);
+  const pts=[];
+  for(let i=0;i<=40;i++){
+    const xv=10*i/40;
+    const yhat=fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*state.w + fit.beta[3]*xv*state.w;
+    const half=TCRIT*meanSE(fit, xv, state.w);
+    pts.push({x:xv, y:yhat, lo:yhat-half, hi:yhat+half});
   }
+  const yVals=fit.y.slice();
+  pts.forEach(d=>{ yVals.push(d.y, d.lo, d.hi); });
   const y=d3.scaleLinear().domain([d3.min(yVals)-3, d3.max(yVals)+3]).nice().range([ih,0]);
   g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(6));
   g.append("g").call(d3.axisLeft(y).ticks(6));
   paintPlotAxes(g);
   g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).text("Hours of study (X)");
-  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -40).attr("text-anchor","middle").attr("fill", vizInk()).text("Exam score (Y)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -40).attr("text-anchor","middle").attr("fill", viz("--viz-median")).text("Exam score (Y)");
+
+  const clipId="sliceClip";
+  g.append("clipPath").attr("id", clipId).append("rect").attr("width", iw).attr("height", ih);
+  const band=g.append("g").attr("clip-path", "url(#"+clipId+")");
+  const area=d3.area().x(d=>x(d.x)).y0(d=>y(d.lo)).y1(d=>y(d.hi));
+  band.append("path").datum(pts).attr("d", area)
+    .attr("fill", viz("--viz-explained"))
+    .attr("fill-opacity", 0.18)
+    .attr("stroke", "none");
+  const edge=d3.line().x(d=>x(d.x));
+  band.append("path").datum(pts).attr("fill","none")
+    .attr("stroke", viz("--viz-explained")).attr("stroke-width", 1).attr("stroke-dasharray", "4 3")
+    .attr("d", edge.y(d=>y(d.lo)));
+  band.append("path").datum(pts).attr("fill","none")
+    .attr("stroke", viz("--viz-explained")).attr("stroke-width", 1).attr("stroke-dasharray", "4 3")
+    .attr("d", edge.y(d=>y(d.hi)));
 
   g.selectAll("circle.pt").data(people).enter().append("circle")
     .attr("class","pt")
@@ -1020,11 +1062,6 @@ function drawSlice(fit){
     .attr("opacity", d=> Math.abs(d.w-state.w)<0.55 ? 0.95 : 0.22);
 
   const line=d3.line().x(d=>x(d.x)).y(d=>y(d.y));
-  const pts=[];
-  for(let i=0;i<=40;i++){
-    const xv=10*i/40;
-    pts.push({x:xv, y: fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*state.w + fit.beta[3]*xv*state.w});
-  }
   g.append("path").datum(pts).attr("fill","none").attr("stroke", viz("--viz-explained")).attr("stroke-width", 2.6).attr("d", line);
 }
 
