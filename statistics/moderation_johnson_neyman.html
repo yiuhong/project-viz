@@ -523,7 +523,7 @@
         <p class="note" data-teach="detail"><a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b<sub>1</sub> is the slope of X only at the current zero of W. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
       </header>
 
-      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, and Noise. Overlay Pick-a-Point adds the −1 SD, Mean, and +1 SD pins on the Johnson–Neyman plot and reveals the Pick-a-Point scatter plot.</p>
+      <p class="howto" data-teach="essential">Drag Slice at W, or press Play to sweep the slice. Choose a scenario, or move b<sub>1</sub>, b<sub>2</sub>, b<sub>3</sub>, and σ. Overlay Pick-a-Point adds the −1 SD, Mean, and +1 SD pins on the Johnson–Neyman plot and reveals the Pick-a-Point scatter plot.</p>
 
       <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
         <button type="button" class="demo-tab" role="tab" id="tab-explorer" aria-selected="true" aria-controls="panel-explorer" tabindex="0">Explorer</button>
@@ -564,7 +564,7 @@
             <div class="ends"><span>−0.80</span><span>+0.80</span></div>
           </div>
           <div class="ctl">
-            <label for="sSD"><span>Noise (Error SD, σ)</span> <output id="oSD"></output></label>
+            <label for="sSD"><span>σ, error SD (noise)</span> <output id="oSD"></output></label>
             <input type="range" id="sSD" min="1.5" max="8" step="0.1" value="4.4">
             <div class="ends"><span>1.5</span><span>8.0</span></div>
           </div>
@@ -674,7 +674,7 @@
             <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
             <div><dt>$\text{slope}(W)$</dt><dd>simple slope of $X$ at the current $W$, equal to $b_1 + b_3 W$</dd></div>
             <div><dt>$\varepsilon$</dt><dd>random error term, $\varepsilon \sim \mathcal{N}(0, \sigma^2)$</dd></div>
-            <div><dt>$\sigma$</dt><dd>error standard deviation, controlled by the Noise slider</dd></div>
+            <div><dt>$\sigma$</dt><dd>error SD (noise)</dd></div>
           </dl>
         </div>
       </section>
