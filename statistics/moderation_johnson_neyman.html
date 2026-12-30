@@ -311,9 +311,27 @@
       gap: 8px;
     }
 
+    .formula-caption {
+      margin: 10px 0 0;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .formula-stack > .formula-caption:first-child {
+      margin-top: 0;
+    }
+
     .formula {
       margin: 0;
+      max-width: 100%;
       overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .formula .katex-display {
+      margin: 0.35em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
     }
 
     .symbol-box {
@@ -352,7 +370,7 @@
       margin: 0 8px 0 0;
       font-weight: bold;
       flex: 0 0 auto;
-      min-width: 6.4em;
+      min-width: 7.6em;
     }
 
     .symbols dd {
@@ -451,8 +469,20 @@
       <section class="demo-card" data-teach="essential" aria-labelledby="formulaTitle">
         <h2 id="formulaTitle">Formulae</h2>
         <div class="formula-stack" id="formulaStack">
+          <p class="formula-caption">Model and simple slope</p>
           <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
           <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
+          <p class="formula-caption">Standard error and 95% confidence interval</p>
+          <p class="formula">$$\begin{aligned} \operatorname{SE}(W)^2 &amp;= \operatorname{Var}(b_1) + 2W\operatorname{Cov}(b_1, b_3) \\ &amp;\quad + W^2\operatorname{Var}(b_3) \end{aligned}$$</p>
+          <p class="formula">$$\operatorname{SE}(W) = \sqrt{\operatorname{SE}(W)^2}$$</p>
+          <p class="formula">$$\begin{aligned} \text{95\% CI}(W) &amp;= \text{slope}(W) \\ &amp;\quad \pm t_{\text{crit}}\,\operatorname{SE}(W) \end{aligned}$$</p>
+          <p class="formula">$$\begin{aligned} \text{95\% CI}(\hat{Y}) &amp;= \hat{Y}(X, W) \\ &amp;\quad \pm t_{\text{crit}}\sqrt{\mathbf{v}^\top \widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})\,\mathbf{v}} \end{aligned}$$</p>
+          <p class="formula">$$\mathbf{v} = [1,\, X,\, W,\, XW]^\top$$</p>
+          <p class="formula-caption">Johnson–Neyman cutoffs</p>
+          <p class="formula">$$\text{slope}(W)^2 = t_{\text{crit}}^2\,\operatorname{SE}(W)^2$$</p>
+          <p class="formula">$$aW^2 + bW + c = 0$$</p>
+          <p class="formula">$$\begin{aligned} a &amp;= b_3^2 - t_{\text{crit}}^2\operatorname{Var}(b_3) \\ b &amp;= 2\bigl(b_1 b_3 - t_{\text{crit}}^2\operatorname{Cov}(b_1, b_3)\bigr) \\ c &amp;= b_1^2 - t_{\text{crit}}^2\operatorname{Var}(b_1) \end{aligned}$$</p>
+          <p class="formula">$$W_{\text{JN}} = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$</p>
         </div>
         <div class="symbol-box" id="symbolBox">
           <p class="symbol-box-label">Symbols</p>
@@ -464,7 +494,17 @@
             <div><dt>$b_1$</dt><dd>simple slope of $X$ when $W = 0$</dd></div>
             <div><dt>$b_2$</dt><dd>simple slope of $W$ when $X = 0$</dd></div>
             <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
-            <div><dt>$b_1 + b_3 W$</dt><dd>simple slope of $X$ at the current $W$</dd></div>
+            <div><dt>$\text{slope}(W)$</dt><dd>simple slope of $X$ at the current $W$, equal to $b_1 + b_3 W$</dd></div>
+            <div><dt>$\operatorname{SE}(W)$</dt><dd>standard error of the simple slope at $W$</dd></div>
+            <div><dt>$\operatorname{SE}(W)^2$</dt><dd>estimated variance of the simple slope at $W$</dd></div>
+            <div><dt>$\operatorname{Var}(b_1)$</dt><dd>estimated variance of $b_1$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\operatorname{Var}(b_3)$</dt><dd>estimated variance of $b_3$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\operatorname{Cov}(b_1, b_3)$</dt><dd>estimated covariance of $b_1$ and $b_3$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})$</dt><dd>OLS covariance matrix of the fitted coefficients</dd></div>
+            <div><dt>$t_{\text{crit}}$</dt><dd>two-tailed critical $t$ for $\alpha = .05$ and $\text{df} = N - 4$</dd></div>
+            <div><dt>$\mathbf{v}$</dt><dd>predictor row $[1,\, X,\, W,\, XW]^\top$ used for the fitted-value standard error</dd></div>
+            <div><dt>$a$, $b$, $c$</dt><dd>quadratic coefficients of the Johnson–Neyman equation</dd></div>
+            <div><dt>$W_{\text{JN}}$</dt><dd>Johnson–Neyman cutoff value or values of $W$ where the 95% CI meets zero</dd></div>
           </dl>
         </div>
       </section>
