@@ -1060,10 +1060,10 @@ function equationHTML(fit){
   const raw=Math.abs(state.c)<1e-9;
   const wName=raw ? "W" : "W*";
   const wLab=" "+wName;
-  const live='<span class="c-b0">'+fmt(b[0],3)+"</span>"+
-    term(b[1], " X", "c-b1")+
+  const live='<span class="c-b0">'+fmt(b[0],3)+"</span> "+
+    term(b[1], " X", "c-b1")+" "+
     term(b[2], wLab, "c-b2")+
-    (fit.additive ? "" : term(b[3], " (X × "+wName+")", "c-b3"));
+    (fit.additive ? "" : " "+term(b[3], " (X × "+wName+")", "c-b3"));
   const general=fit.additive
     ? eqLine("Y", "b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + e")
     : eqLine("Y", "b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + b<sub>3</sub> (X × W*) + e");
