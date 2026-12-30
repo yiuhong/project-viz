@@ -109,7 +109,18 @@
         .deriv-step.is-current { border-left-color: #000000; }
         .deriv-step h3 { margin: 0 0 4px; font-size: 0.82rem; }
         .deriv-cue { margin: 2px 0 0; font-size: 0.82rem; line-height: 1.35; color: #333333; }
-        .symbol-key-title { margin: 12px 0 6px; font-size: 0.78rem; font-weight: bold; }
+        .symbol-box {
+            margin: 16px 0 0; padding: 10px 12px 8px;
+            background: var(--theme-subtle, #f6f6f6);
+            border: 1px solid var(--theme-border-soft, #dedede);
+            border-radius: 6px;
+            color: var(--theme-ink, #000000);
+        }
+        .symbol-key-title {
+            margin: 0 0 6px; font-size: 0.72rem; font-weight: bold;
+            letter-spacing: 0.04em; text-transform: uppercase;
+            color: var(--theme-muted, #555555);
+        }
         .symbol-key {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
             gap: 4px 16px; margin: 0; padding: 0; list-style: none;
@@ -169,6 +180,7 @@
             .plot canvas { height: 240px; }
             .eq { font-size: 0.82rem; }
             .demo-chip { max-width: 100%; }
+            .symbol-key { grid-template-columns: minmax(0, 1fr); }
         }
     </style>
     <link rel="stylesheet" href="../assets/site-oer-footer.css">
@@ -286,8 +298,10 @@
                     </div>
                     <ol id="deriv-steps"></ol>
                 </div>
-                <p class="symbol-key-title" id="symbol-key-title">Symbols</p>
-                <ul class="symbol-key" id="symbol-key" aria-labelledby="symbol-key-title"></ul>
+                <div class="symbol-box">
+                    <p class="symbol-key-title" id="symbol-key-title">Symbols</p>
+                    <ul class="symbol-key" id="symbol-key" aria-labelledby="symbol-key-title"></ul>
+                </div>
                 <p class="plain" id="eq-plain"></p>
             </section>
 
