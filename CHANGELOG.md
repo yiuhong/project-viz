@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) splits Explorer controls into a Slice panel and a Model settings panel, with the usual 16px gap. Slice keeps the Learn-only note, the W slider, Play, and Overlay Pick-a-Point. Model settings holds the compact product-model reminder above the scenario presets and the b₁, b₂, b₃, and Noise sliders. Teach still hides the slice note. The citation version is unchanged.
+- Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts Model settings above Slice on Explorer, with the usual 16px gap. Model settings holds the compact product-model reminder above the scenario presets and the b₁, b₂, b₃, and Noise sliders. Slice keeps the Learn-only note, the W slider, Play, and Overlay Pick-a-Point. Teach still hides the slice note. The citation version is unchanged.
 
 - Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) titles the controls panel Slice and model controls. In Learn, a short note under that heading says a slice holds prior knowledge (W) fixed and cuts the 3D surface, revealing the simple slope of hours of study (X) predicting exam score (Y). Teach hides that note. The citation version is unchanged.
 

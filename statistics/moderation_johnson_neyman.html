@@ -529,25 +529,6 @@
       </div>
 
       <div class="tab-panel" id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
-      <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
-        <h2 id="ctrlTitle">Slice</h2>
-        <p class="note" data-teach="detail">A slice holds prior knowledge (W) fixed at one value and cuts vertically through the 3D regression surface. That cut reveals the straight-line simple slope of hours of study (X) predicting exam score (Y) at that level of W.</p>
-        <div class="slice-block">
-          <div class="ctl">
-            <label for="sW"><span>Slice at W =</span> <output id="oW"></output></label>
-            <input type="range" id="sW" min="0.2" max="9.8" step="0.01" value="5.20">
-            <div class="ends"><span>0.2</span><span>9.8</span></div>
-          </div>
-          <div class="ctrl-row">
-            <button type="button" class="demo-btn" id="btnPlay">Play</button>
-          </div>
-        </div>
-        <label class="check-row" for="chkPick">
-          <input type="checkbox" id="chkPick">
-          Overlay Pick-a-Point (−1 SD, Mean, +1 SD)
-        </label>
-      </section>
-
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="modelTitle">
         <h2 id="modelTitle">Model settings</h2>
         <div class="formula-stack">
@@ -586,6 +567,25 @@
             <div class="ends"><span>1.5</span><span>8.0</span></div>
           </div>
         </div>
+      </section>
+
+      <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
+        <h2 id="ctrlTitle">Slice</h2>
+        <p class="note" data-teach="detail">A slice holds prior knowledge (W) fixed at one value and cuts vertically through the 3D regression surface. That cut reveals the straight-line simple slope of hours of study (X) predicting exam score (Y) at that level of W.</p>
+        <div class="slice-block">
+          <div class="ctl">
+            <label for="sW"><span>Slice at W =</span> <output id="oW"></output></label>
+            <input type="range" id="sW" min="0.2" max="9.8" step="0.01" value="5.20">
+            <div class="ends"><span>0.2</span><span>9.8</span></div>
+          </div>
+          <div class="ctrl-row">
+            <button type="button" class="demo-btn" id="btnPlay">Play</button>
+          </div>
+        </div>
+        <label class="check-row" for="chkPick">
+          <input type="checkbox" id="chkPick">
+          Overlay Pick-a-Point (−1 SD, Mean, +1 SD)
+        </label>
       </section>
 
       <main class="stage">
