@@ -539,8 +539,8 @@
         <div class="ctrl-row">
           <span class="lbl" id="scenarioLabel">Scenario:</span>
           <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
-            <button type="button" class="demo-chip is-active" data-preset="classic" aria-pressed="true">One J-N Cutoff (Classic)</button>
-            <button type="button" class="demo-chip" data-preset="crossover" aria-pressed="false">Two J-N Cutoffs (Crossover)</button>
+            <button type="button" class="demo-chip is-active" data-preset="classic" aria-pressed="true">One J-N Boundary (Classic)</button>
+            <button type="button" class="demo-chip" data-preset="crossover" aria-pressed="false">Two J-N Boundaries (Crossover)</button>
             <button type="button" class="demo-chip" data-preset="always" aria-pressed="false">Always Significant</button>
             <button type="button" class="demo-chip" data-preset="ns" aria-pressed="false">Non-Significant Interaction</button>
           </div>
@@ -637,7 +637,7 @@
         <div class="readout" aria-live="polite">
           <div><strong>Fitted b<sub>3</sub></strong><span id="rB3"></span></div>
           <div><strong>p for b<sub>3</sub></strong><span id="rB3p"></span></div>
-          <div><strong>J-N cutoff(s)</strong><span id="rJN"></span></div>
+          <div><strong>J-N boundaries</strong><span id="rJN"></span></div>
           <div><strong>t critical, df = 146</strong><span id="rTcrit"></span></div>
         </div>
       </section>
@@ -700,7 +700,7 @@
       <section class="demo-card" data-teach="essential" aria-labelledby="formulaJnTitle">
         <h2 id="formulaJnTitle">Johnson–Neyman significance regions</h2>
         <div class="formula-stack">
-          <p class="formula-note">Instead of testing only arbitrary pick-a-point values of $W$, the Johnson–Neyman method sets the 95% CI boundary equal to zero and solves the resulting quadratic for the exact $W$ cutoff or cutoffs where the simple slope crosses significance.</p>
+          <p class="formula-note">Instead of testing only arbitrary pick-a-point values of $W$, the Johnson–Neyman method sets the 95% CI boundary equal to zero and solves the resulting quadratic for the exact $W$ boundary or boundaries where the simple slope crosses significance.</p>
           <p class="formula">$$\text{slope}(W)^2 = t_{\text{crit}}^2\,\operatorname{SE}(W)^2$$</p>
           <p class="formula">$$aW^2 + bW + c = 0$$</p>
           <p class="formula">$$\begin{aligned} a &amp;= b_3^2 - t_{\text{crit}}^2\operatorname{Var}(b_3) \\ b &amp;= 2\bigl(b_1 b_3 - t_{\text{crit}}^2\operatorname{Cov}(b_1, b_3)\bigr) \\ c &amp;= b_1^2 - t_{\text{crit}}^2\operatorname{Var}(b_1) \end{aligned}$$</p>
@@ -710,7 +710,7 @@
           <p class="symbol-box-label">Symbols</p>
           <dl class="symbols">
             <div><dt>$a$, $b$, $c$</dt><dd>quadratic coefficients of the Johnson–Neyman equation</dd></div>
-            <div><dt>$W_{\text{JN}}$</dt><dd>Johnson–Neyman cutoff value or values of $W$ where the 95% CI meets zero</dd></div>
+            <div><dt>$W_{\text{JN}}$</dt><dd>Johnson–Neyman boundary value or values of $W$ where the 95% CI meets zero</dd></div>
           </dl>
         </div>
       </section>
