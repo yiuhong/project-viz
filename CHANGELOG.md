@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) clears the 3D canvas to transparent, so the plot well paints `#ffffff` in light mode and `#22262c` in dark mode behind the surface. Theme switches still rebuild the axes and redraw at once. The citation version is unchanged.
 
+- Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) pulls the 3D camera back a little so the axis labels and the translucent slice plane have more room from the edges on desktop and phone. The citation version is unchanged.
+
 - Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts the live fitted equation, the simple slope, and `N = 150, df = 146` on separate lines under the Johnson–Neyman plot. The citation version is unchanged.
 
 - Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts Model settings above Slice on Explorer, with the usual 16px gap. Model settings holds the compact product-model reminder above the scenario presets and the b₁, b₂, b₃, and Noise sliders. Slice keeps the Learn-only note, the W slider, Play, and Overlay Pick-a-Point. Teach still hides the slice note. The citation version is unchanged.
