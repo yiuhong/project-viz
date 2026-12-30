@@ -529,17 +529,8 @@
       </div>
 
       <div class="tab-panel" id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer">
-      <section class="demo-card" data-teach="essential" aria-labelledby="modelTitle">
-        <h2 id="modelTitle">Model</h2>
-        <div class="formula-stack">
-          <p class="formula">$$\hat{Y} = b_0 + b_1 X + b_2 W + b_3 XW$$</p>
-          <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
-        </div>
-        <p class="formula-note">See the Formulae tab for SE, 95% CI, and Johnson–Neyman cutoffs.</p>
-      </section>
-
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
-        <h2 id="ctrlTitle">Slice and model controls</h2>
+        <h2 id="ctrlTitle">Slice</h2>
         <p class="note" data-teach="detail">A slice holds prior knowledge (W) fixed at one value and cuts vertically through the 3D regression surface. That cut reveals the straight-line simple slope of hours of study (X) predicting exam score (Y) at that level of W.</p>
         <div class="slice-block">
           <div class="ctl">
@@ -555,6 +546,15 @@
           <input type="checkbox" id="chkPick">
           Overlay Pick-a-Point (−1 SD, Mean, +1 SD)
         </label>
+      </section>
+
+      <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="modelTitle">
+        <h2 id="modelTitle">Model settings</h2>
+        <div class="formula-stack">
+          <p class="formula">$$\hat{Y} = b_0 + b_1 X + b_2 W + b_3 XW$$</p>
+          <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
+        </div>
+        <p class="formula-note">See the Formulae tab for SE, 95% CI, and Johnson–Neyman cutoffs.</p>
         <div class="ctrl-row">
           <span class="lbl" id="scenarioLabel">Scenario:</span>
           <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
