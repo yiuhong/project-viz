@@ -173,7 +173,7 @@
       position: relative;
       width: 100%;
       min-height: 360px;
-      background: #ffffff;
+      background: var(--viz-paper, #ffffff);
       overflow: hidden;
     }
 
@@ -182,7 +182,7 @@
       width: 100%;
       height: 360px;
       touch-action: none;
-      background: #ffffff;
+      background: var(--viz-paper, #ffffff);
     }
 
     .scene-labels {
@@ -244,7 +244,7 @@
       width: 100%;
       height: auto;
       display: block;
-      background: #ffffff;
+      background: var(--viz-paper, #ffffff);
     }
 
     .readout {
@@ -384,7 +384,7 @@
     }
 
     .symbol-box {
-      margin: 0;
+      margin: 4px 0 0;
       padding: 10px 12px 8px;
       background: var(--theme-subtle, #f6f6f6);
       border: 1px solid var(--theme-border-soft, #dedede);
@@ -658,6 +658,19 @@
           <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
           <p class="formula">$$\text{slope}(W) = b_1 + b_3 W$$</p>
         </div>
+        <div class="symbol-box">
+          <p class="symbol-box-label">Symbols</p>
+          <dl class="symbols">
+            <div><dt>$Y$</dt><dd>exam score</dd></div>
+            <div><dt>$X$</dt><dd>hours of study</dd></div>
+            <div><dt>$W$</dt><dd>prior knowledge</dd></div>
+            <div><dt>$b_0$</dt><dd>intercept: predicted $Y$ when $X = 0$ and $W = 0$</dd></div>
+            <div><dt>$b_1$</dt><dd>simple slope of $X$ when $W = 0$</dd></div>
+            <div><dt>$b_2$</dt><dd>simple slope of $W$ when $X = 0$</dd></div>
+            <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
+            <div><dt>$\text{slope}(W)$</dt><dd>simple slope of $X$ at the current $W$, equal to $b_1 + b_3 W$</dd></div>
+          </dl>
+        </div>
       </section>
 
       <section class="demo-card" data-teach="essential" aria-labelledby="formulaSeTitle">
@@ -670,6 +683,19 @@
           <p class="formula">$$\begin{aligned} \text{95\% CI}(\hat{Y}) &amp;= \hat{Y}(X, W) \\ &amp;\quad \pm t_{\text{crit}}\sqrt{\mathbf{v}^\top \widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})\,\mathbf{v}} \end{aligned}$$</p>
           <p class="formula">$$\mathbf{v} = [1,\, X,\, W,\, XW]^\top$$</p>
         </div>
+        <div class="symbol-box">
+          <p class="symbol-box-label">Symbols</p>
+          <dl class="symbols">
+            <div><dt>$\operatorname{SE}(W)$</dt><dd>standard error of the simple slope at $W$</dd></div>
+            <div><dt>$\operatorname{SE}(W)^2$</dt><dd>estimated variance of the simple slope at $W$</dd></div>
+            <div><dt>$\operatorname{Var}(b_1)$</dt><dd>estimated variance of $b_1$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\operatorname{Var}(b_3)$</dt><dd>estimated variance of $b_3$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\operatorname{Cov}(b_1, b_3)$</dt><dd>estimated covariance of $b_1$ and $b_3$ from the OLS coefficient covariance matrix</dd></div>
+            <div><dt>$\widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})$</dt><dd>OLS covariance matrix of the fitted coefficients</dd></div>
+            <div><dt>$t_{\text{crit}}$</dt><dd>two-tailed critical $t$ for $\alpha = .05$ and $\text{df} = N - 4$</dd></div>
+            <div><dt>$\mathbf{v}$</dt><dd>predictor row $[1,\, X,\, W,\, XW]^\top$ used for the fitted-value standard error</dd></div>
+          </dl>
+        </div>
       </section>
 
       <section class="demo-card" data-teach="essential" aria-labelledby="formulaJnTitle">
@@ -681,28 +707,9 @@
           <p class="formula">$$\begin{aligned} a &amp;= b_3^2 - t_{\text{crit}}^2\operatorname{Var}(b_3) \\ b &amp;= 2\bigl(b_1 b_3 - t_{\text{crit}}^2\operatorname{Cov}(b_1, b_3)\bigr) \\ c &amp;= b_1^2 - t_{\text{crit}}^2\operatorname{Var}(b_1) \end{aligned}$$</p>
           <p class="formula">$$W_{\text{JN}} = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$</p>
         </div>
-      </section>
-
-      <section class="demo-card" data-teach="essential" aria-labelledby="symbolTitle">
-        <div class="symbol-box" id="symbolBox">
-          <p class="symbol-box-label" id="symbolTitle">Symbols</p>
+        <div class="symbol-box">
+          <p class="symbol-box-label">Symbols</p>
           <dl class="symbols">
-            <div><dt>$Y$</dt><dd>exam score</dd></div>
-            <div><dt>$X$</dt><dd>hours of study</dd></div>
-            <div><dt>$W$</dt><dd>prior knowledge</dd></div>
-            <div><dt>$b_0$</dt><dd>intercept: predicted $Y$ when $X = 0$ and $W = 0$</dd></div>
-            <div><dt>$b_1$</dt><dd>simple slope of $X$ when $W = 0$</dd></div>
-            <div><dt>$b_2$</dt><dd>simple slope of $W$ when $X = 0$</dd></div>
-            <div><dt>$b_3$</dt><dd>interaction: how much the slope of $X$ changes for a 1-unit increase in $W$</dd></div>
-            <div><dt>$\text{slope}(W)$</dt><dd>simple slope of $X$ at the current $W$, equal to $b_1 + b_3 W$</dd></div>
-            <div><dt>$\operatorname{SE}(W)$</dt><dd>standard error of the simple slope at $W$</dd></div>
-            <div><dt>$\operatorname{SE}(W)^2$</dt><dd>estimated variance of the simple slope at $W$</dd></div>
-            <div><dt>$\operatorname{Var}(b_1)$</dt><dd>estimated variance of $b_1$ from the OLS coefficient covariance matrix</dd></div>
-            <div><dt>$\operatorname{Var}(b_3)$</dt><dd>estimated variance of $b_3$ from the OLS coefficient covariance matrix</dd></div>
-            <div><dt>$\operatorname{Cov}(b_1, b_3)$</dt><dd>estimated covariance of $b_1$ and $b_3$ from the OLS coefficient covariance matrix</dd></div>
-            <div><dt>$\widehat{\operatorname{Cov}}(\hat{\boldsymbol{\beta}})$</dt><dd>OLS covariance matrix of the fitted coefficients</dd></div>
-            <div><dt>$t_{\text{crit}}$</dt><dd>two-tailed critical $t$ for $\alpha = .05$ and $\text{df} = N - 4$</dd></div>
-            <div><dt>$\mathbf{v}$</dt><dd>predictor row $[1,\, X,\, W,\, XW]^\top$ used for the fitted-value standard error</dd></div>
             <div><dt>$a$, $b$, $c$</dt><dd>quadratic coefficients of the Johnson–Neyman equation</dd></div>
             <div><dt>$W_{\text{JN}}$</dt><dd>Johnson–Neyman cutoff value or values of $W$ where the 95% CI meets zero</dd></div>
           </dl>
@@ -743,8 +750,28 @@ function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sq
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const MINUS="\u2212";
 function viz(token){ return window.statsViz ? statsViz.color(token) : "#000000"; }
-function vizPaper(){ return window.statsViz && statsViz.paper ? statsViz.paper() : "#ffffff"; }
-function vizInk(){ return window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"; }
+function vizPaper(){
+  if(window.statsViz && statsViz.paper){
+    try{ return statsViz.paper(); }catch(err){}
+  }
+  return document.documentElement.classList.contains("dark") ? "#22262c" : "#ffffff";
+}
+function vizInk(){
+  if(window.statsViz && statsViz.ink){
+    try{ return statsViz.ink(); }catch(err){}
+  }
+  return document.documentElement.classList.contains("dark") ? "#eceef1" : "#000000";
+}
+function phonePlot(){ return window.innerWidth <= 640; }
+function plotBox(svg, deskW, deskH, phoneH){
+  if(!phonePlot()){
+    svg.attr("viewBox", "0 0 "+deskW+" "+deskH);
+    return {W:deskW, H:deskH, tick:11, title:12, xTicks:null};
+  }
+  const W=Math.max(Math.round(svg.node().clientWidth || 360), 280);
+  svg.attr("viewBox", "0 0 "+W+" "+phoneH);
+  return {W:W, H:phoneH, tick:12, title:12, xTicks:5};
+}
 
 const N=150;
 const DF=N-4;
@@ -1005,7 +1032,10 @@ function applySceneTheme(){
   const paper=vizPaper();
   scene.background=new THREE.Color(paper);
   renderer.setClearColor(paper, 1);
+  canvas3d.style.backgroundColor=paper;
+  if(canvas3d.parentElement) canvas3d.parentElement.style.backgroundColor=paper;
   rebuildAxes();
+  renderer.render(scene, camera);
 }
 
 let yLo=0, yHi=100;
@@ -1260,17 +1290,18 @@ function tick3d(){
 }
 
 /* ---------- 2D plots ---------- */
-function paintPlotAxes(g){
+function paintPlotAxes(g, tick){
   const ink=vizInk();
-  g.selectAll(".tick text").attr("fill", ink);
+  g.selectAll(".tick text").attr("fill", ink).attr("font-size", tick || 11);
   g.selectAll(".tick line, .domain").attr("stroke", ink);
 }
 
 function drawSlice(fit){
   const svg=d3.select("#slicePlot");
   svg.selectAll("*").remove();
-  const W=560, H=340;
-  const m={t:18, r:16, b:46, l:54};
+  const box=plotBox(svg, 560, 340, 260);
+  const W=box.W, H=box.H;
+  const m=phonePlot() ? {t:16, r:12, b:44, l:48} : {t:18, r:16, b:46, l:54};
   const iw=W-m.l-m.r, ih=H-m.t-m.b;
   const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
   const x=d3.scaleLinear().domain([0,10]).range([0,iw]);
@@ -1284,11 +1315,11 @@ function drawSlice(fit){
   const yVals=fit.y.slice();
   pts.forEach(d=>{ yVals.push(d.y, d.lo, d.hi); });
   const y=d3.scaleLinear().domain([d3.min(yVals)-3, d3.max(yVals)+3]).nice().range([ih,0]);
-  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(6));
-  g.append("g").call(d3.axisLeft(y).ticks(6));
-  paintPlotAxes(g);
-  g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).text("Hours of study (X)");
-  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -40).attr("text-anchor","middle").attr("fill", viz("--viz-median")).text("Exam score (Y)");
+  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(box.xTicks || 6));
+  g.append("g").call(d3.axisLeft(y).ticks(phonePlot() ? 5 : 6));
+  paintPlotAxes(g, box.tick);
+  g.append("text").attr("x", iw/2).attr("y", ih+36).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).attr("font-size", box.title).text("Hours of study (X)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", phonePlot() ? -36 : -40).attr("text-anchor","middle").attr("fill", viz("--viz-median")).attr("font-size", box.title).text("Exam score (Y)");
 
   const clipId="sliceClip";
   g.append("clipPath").attr("id", clipId).append("rect").attr("width", iw).attr("height", ih);
@@ -1321,8 +1352,9 @@ function drawSlice(fit){
 function drawJN(fit){
   const svg=d3.select("#jnPlot");
   svg.selectAll("*").remove();
-  const W=1120, H=360;
-  const m={t:22, r:18, b:48, l:58};
+  const box=plotBox(svg, 1120, 360, 260);
+  const W=box.W, H=box.H;
+  const m=phonePlot() ? {t:20, r:12, b:46, l:50} : {t:22, r:18, b:48, l:58};
   const iw=W-m.l-m.r, ih=H-m.t-m.b;
   const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
   const w0=0.2, w1=9.8;
@@ -1389,11 +1421,11 @@ function drawJN(fit){
     });
   }
 
-  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(xs).ticks(8));
-  g.append("g").call(d3.axisLeft(ys).ticks(6));
-  paintPlotAxes(g);
-  g.append("text").attr("x", iw/2).attr("y", ih+40).attr("text-anchor","middle").attr("fill", viz("--viz-group-b")).text("Prior knowledge (W)");
-  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -44).attr("text-anchor","middle").attr("fill", vizInk()).text("Simple slope of X");
+  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(xs).ticks(box.xTicks || 8));
+  g.append("g").call(d3.axisLeft(ys).ticks(phonePlot() ? 5 : 6));
+  paintPlotAxes(g, box.tick);
+  g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill", viz("--viz-group-b")).attr("font-size", box.title).text("Prior knowledge (W)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", phonePlot() ? -38 : -44).attr("text-anchor","middle").attr("fill", vizInk()).attr("font-size", box.title).text("Simple slope of X");
 }
 
 function updateReadouts(fit){
@@ -1460,8 +1492,9 @@ function syncPickPanel(){
 function drawPick(fit){
   const svg=d3.select("#pickPlot");
   svg.selectAll("*").remove();
-  const W=1120, H=392;
-  const m={t:18, r:18, b:52, l:58};
+  const box=plotBox(svg, 1120, 392, 280);
+  const W=box.W, H=box.H;
+  const m=phonePlot() ? {t:16, r:12, b:46, l:48} : {t:18, r:18, b:52, l:58};
   const iw=W-m.l-m.r, ih=H-m.t-m.b;
   const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
   const x=d3.scaleLinear().domain([0,10]).range([0,iw]);
@@ -1478,11 +1511,11 @@ function drawPick(fit){
   const yVals=fit.y.slice();
   bands.forEach(band=>band.pts.forEach(d=>{ yVals.push(d.y, d.lo, d.hi); }));
   const y=d3.scaleLinear().domain([d3.min(yVals)-3, d3.max(yVals)+3]).nice().range([ih,0]);
-  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(8));
-  g.append("g").call(d3.axisLeft(y).ticks(6));
-  paintPlotAxes(g);
-  g.append("text").attr("x", iw/2).attr("y", ih+42).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).text("Hours of study (X)");
-  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -44).attr("text-anchor","middle").attr("fill", viz("--viz-median")).text("Exam score (Y)");
+  g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(box.xTicks || 8));
+  g.append("g").call(d3.axisLeft(y).ticks(phonePlot() ? 5 : 6));
+  paintPlotAxes(g, box.tick);
+  g.append("text").attr("x", iw/2).attr("y", ih+38).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).attr("font-size", box.title).text("Hours of study (X)");
+  g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", phonePlot() ? -36 : -44).attr("text-anchor","middle").attr("fill", viz("--viz-median")).attr("font-size", box.title).text("Exam score (Y)");
 
   const clipId="pickClip";
   g.append("clipPath").attr("id", clipId).append("rect").attr("width", iw).attr("height", ih);
@@ -1612,6 +1645,11 @@ $("btnPlay").addEventListener("click", ()=>{
 
 window.addEventListener("resize", ()=>{
   resize3d();
+  if(fit){
+    drawSlice(fit);
+    drawJN(fit);
+    if(state.pick) drawPick(fit);
+  }
 });
 
 $("tab-explorer").addEventListener("click", ()=>setSectionTab("explorer"));
@@ -1652,6 +1690,9 @@ window.addEventListener("vizthemechange", function () {
   applySceneTheme();
   redraw(true);
 });
+new MutationObserver(function () {
+  applySceneTheme();
+}).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
 })();
   </script>
     <script src="../assets/theme-redraw.js"></script>
