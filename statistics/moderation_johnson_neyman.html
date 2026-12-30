@@ -274,6 +274,7 @@
       padding: 8px 10px;
       font-size: 0.95rem;
       font-variant-numeric: tabular-nums;
+      white-space: pre-line;
     }
 
     .jn-legend {
@@ -1413,8 +1414,8 @@ function updateReadouts(fit){
   $("rTcrit").textContent=fmt(TCRIT,3);
   $("eqBox").textContent=
     "Ŷ = "+fmt(fit.beta[0],2)+signedTerm(fit.beta[1],2,"X")+signedTerm(fit.beta[2],2,"W")+signedTerm(fit.beta[3],2,"(X × W)")
-    +"    ·    slope(W) = "+fmt(fit.beta[1],3)+signedTerm(fit.beta[3],3,"W")
-    +"    ·    N = 150, df = 146";
+    +"\nslope(W) = "+fmt(fit.beta[1],3)+signedTerm(fit.beta[3],3,"W")
+    +"\nN = 150, df = 146";
 }
 
 let fit=fitModel();

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- CONTRIBUTING.md asks demonstrations not to chain separate formulas or live fitted equations on one line with middle dots (`·`) or commas. Each formula starts on a new line, and trailing sample info such as `N = …, df = …` sits on its own line. The rule applies on a new public catalog demonstration and when an existing page is next touched. The citation version is unchanged.
+
 - Book view and the draft PDF move Kapteyn’s Skew Machine from 1.2 Shape and pictures to 2.2 Counts, arrivals, and the board, as 2.2.4, after the Galton Board. The remaining 1.2 demonstrations, figures, and Checks are renumbered, and the 2.2 Self-test is now 2.2.5. Kapteyn (1916) moves with the section. The catalog order, the live demonstration pages, and the citation version are unchanged.
 
 - Book view and the draft PDF move Chi-Square Distribution from 2.3 Sampling distributions and intervals to 2.4 From chi-square to goodness-of-fit, as 2.4.1. Target Analogy of Confidence Intervals is now 2.3.4. The Chi-Square Distribution, Recalled stub is removed. Section 2.3 no longer teaches chi-square, and 2.4 opens on the distribution itself. The catalog order, the live demonstration pages, and the citation version are unchanged.
@@ -18,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The catalog splits Regression into Simple Linear Regression, Multiple Regression, Regression in Matrix & Summary Form, Moderation, and Logistic Regression. Simple Linear Regression lists Ordinary Least Squares (OLS) and Galton’s Regression to the Mean. Multiple Regression lists Multiple Regression and Multiple Regression and ANOVA Equivalence. Regression in Matrix & Summary Form lists Linear Regression in Matrix Form, Partitioning variation with variance-covariance matrix, and Regression Without Raw Data: Power and Pitfalls. Moderation lists Moderation vs Mediation, Moderation and Mean-Centering, Moderation: Simple Slopes and Johnson-Neyman, and Moderation Pitfalls Lab. Logistic Regression lists Logistic Regression. Probit Regression stays under Statistical power. Book view and the draft PDF match those groups for the demonstrations already in the book: Chapter 5 is Simple Linear Regression, Chapter 6 is Multiple Regression, Chapter 7 is Regression in Matrix & Summary Form, and Chapter 8 is Logistic Regression. Assumption tests is Chapter 9, and Cognitive models is Chapter 10. Probit Regression stays in Chapter 10 with signal detection. The four moderation demonstrations stay in the catalog and are not yet Book view chapters. The citation version is unchanged. A later unreleased change folds those four moderation demonstrations into Chapter 6, adds Chapter 10 Psychophysics, and moves Cognitive models to Chapter 11.
 
 ### Fixed
+
+- Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts the live fitted equation, the simple slope, and `N = 150, df = 146` on separate lines under the Johnson–Neyman plot. The citation version is unchanged.
 
 - Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts Model settings above Slice on Explorer, with the usual 16px gap. Model settings holds the compact product-model reminder above the scenario presets and the b₁, b₂, b₃, and Noise sliders. Slice keeps the Learn-only note, the W slider, Play, and Overlay Pick-a-Point. Teach still hides the slice note. The citation version is unchanged.
 
