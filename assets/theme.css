@@ -156,9 +156,28 @@ html.viz-embed .viz-theme-switch {
 }
 
 .demo-topbar > .viz-theme-switch,
-.demo-teach-bar > .viz-theme-switch {
+.demo-teach-bar > .viz-theme-switch,
+body.demo-page .viz-theme-switch {
     align-self: center;
+    box-sizing: border-box;
+    height: 2.125rem;
+    min-height: 2.125rem;
+    align-items: stretch;
+}
+
+.demo-topbar > .viz-theme-switch,
+.demo-teach-bar > .viz-theme-switch {
     margin-left: auto;
+}
+
+.demo-topbar .viz-theme-switch button,
+.demo-teach-bar .viz-theme-switch button,
+body.demo-page .viz-theme-switch button {
+    box-sizing: border-box;
+    min-height: 0;
+    align-self: stretch;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 @media (max-width: 768px), (pointer: coarse) {
@@ -166,6 +185,21 @@ html.viz-embed .viz-theme-switch {
         min-height: 2.75rem;
         padding-left: 0.7rem;
         padding-right: 0.7rem;
+    }
+
+    .demo-topbar > .viz-theme-switch,
+    .demo-teach-bar > .viz-theme-switch,
+    body.demo-page .viz-theme-switch {
+        height: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .demo-topbar .viz-theme-switch button,
+    .demo-teach-bar .viz-theme-switch button,
+    body.demo-page .viz-theme-switch button {
+        min-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
     }
 }
 
@@ -194,6 +228,21 @@ html.viz-embed .viz-theme-switch {
         min-width: 2rem;
         min-height: 2.25rem;
         padding: 0.2rem 0.3rem;
+    }
+
+    .demo-topbar > .viz-theme-switch,
+    .demo-teach-bar > .viz-theme-switch,
+    body.demo-page .viz-theme-switch {
+        height: 2.25rem;
+        min-height: 2.25rem;
+    }
+
+    .demo-topbar .viz-theme-switch button,
+    .demo-teach-bar .viz-theme-switch button,
+    body.demo-page .viz-theme-switch button {
+        min-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
     }
 
     .viz-topbar nav {
@@ -231,16 +280,27 @@ html.viz-embed .viz-theme-switch {
         color: inherit;
     }
 
+    .demo-topbar > .demo-back,
+    .demo-teach-bar > .demo-back,
+    .demo-topbar > .demo-teach,
+    .demo-teach-bar > .demo-teach,
+    .demo-topbar > .demo-embed,
+    .demo-teach-bar > .demo-embed {
+        height: 2.25rem;
+        min-height: 2.25rem;
+    }
+
     .demo-topbar .viz-mode-switch button,
     .demo-teach-bar .viz-mode-switch button {
-        min-height: 2.25rem;
+        min-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
         padding-left: 0.32rem;
         padding-right: 0.32rem;
     }
 
     .demo-topbar > .demo-embed,
     .demo-teach-bar > .demo-embed {
-        min-height: 2.25rem;
         padding-left: 0.38rem;
         padding-right: 0.38rem;
     }

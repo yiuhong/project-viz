@@ -132,18 +132,53 @@ html.viz-teach .lede:not([data-teach="essential"]) {
     gap: 0.65rem;
 }
 
+/* Back, Teach | Learn, Embed, and Auto | Light | Dark share one
+   outer height. The two switches used to grow past the single pills
+   because their inner targets kept a min-height plus the pill
+   padding and border. Height sits on the outer outline. Inner
+   buttons stretch inside that outline. */
 .demo-teach-bar > .demo-back,
 .demo-teach-bar > .demo-teach,
 .demo-teach-bar > .demo-embed,
 .demo-topbar > .demo-back,
 .demo-topbar > .demo-teach,
 .demo-topbar > .demo-embed,
-.demo-back + .demo-teach {
+.demo-back + .demo-teach,
+.demo-topbar > .viz-theme-switch,
+.demo-teach-bar > .viz-theme-switch,
+body.demo-page .viz-theme-switch {
     align-self: center;
     box-sizing: border-box;
+    height: 2.125rem;
     min-height: 2.125rem;
     margin-top: 0 !important;
     margin-bottom: 0 !important;
+}
+
+.demo-teach-bar > .demo-teach,
+.demo-topbar > .demo-teach,
+.demo-back + .demo-teach,
+.demo-topbar > .viz-theme-switch,
+.demo-teach-bar > .viz-theme-switch,
+body.demo-page .viz-theme-switch {
+    align-items: stretch;
+}
+
+.demo-topbar .viz-mode-switch button,
+.demo-teach-bar .viz-mode-switch button,
+.demo-back + .demo-teach button,
+.demo-topbar .viz-theme-switch button,
+.demo-teach-bar .viz-theme-switch button,
+body.demo-page .viz-theme-switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 0;
+    height: auto;
+    align-self: stretch;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 .demo-teach-bar > .demo-teach,
@@ -264,27 +299,75 @@ html:not(.viz-teach) .viz-mode-switch [data-viz-teach-choice="teach"] {
         padding-right: 0.85rem;
     }
 
+    .demo-topbar > .demo-back,
+    .demo-teach-bar > .demo-back,
+    .demo-topbar > .demo-teach,
+    .demo-teach-bar > .demo-teach,
+    .demo-back + .demo-teach,
+    .demo-topbar > .demo-embed,
+    .demo-teach-bar > .demo-embed,
+    .demo-topbar > .viz-theme-switch,
+    .demo-teach-bar > .viz-theme-switch,
+    body.demo-page .viz-theme-switch {
+        height: 2.75rem;
+        min-height: 2.75rem;
+    }
+
     .demo-topbar > .demo-embed,
     .demo-teach-bar > .demo-embed {
-        min-height: 2.75rem;
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+    }
+
+    .demo-topbar .viz-mode-switch button,
+    .demo-teach-bar .viz-mode-switch button,
+    .demo-back + .demo-teach button,
+    .demo-topbar .viz-theme-switch button,
+    .demo-teach-bar .viz-theme-switch button,
+    body.demo-page .viz-theme-switch button {
+        min-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .demo-topbar .viz-mode-switch button,
+    .demo-teach-bar .viz-mode-switch button,
+    .demo-back + .demo-teach button {
         padding-left: 0.85rem;
         padding-right: 0.85rem;
     }
 }
 
 /* Phone portrait: keep Back, Teach / Learn, Embed, and the theme
-   switch on one line. Tablet keeps the 44px coarse-pointer targets. */
+   switch on one line. Tablet keeps the 44px coarse-pointer targets.
+   Outer outlines stay 36px, matching Back and Embed. */
 @media screen and (max-width: 640px) {
-    .demo-topbar .viz-mode-switch button,
-    .demo-teach-bar .viz-mode-switch button {
+    .demo-topbar > .demo-back,
+    .demo-teach-bar > .demo-back,
+    .demo-topbar > .demo-teach,
+    .demo-teach-bar > .demo-teach,
+    .demo-back + .demo-teach,
+    .demo-topbar > .demo-embed,
+    .demo-teach-bar > .demo-embed,
+    .demo-topbar > .viz-theme-switch,
+    .demo-teach-bar > .viz-theme-switch,
+    body.demo-page .viz-theme-switch {
+        height: 2.25rem;
         min-height: 2.25rem;
+    }
+
+    .demo-topbar .viz-mode-switch button,
+    .demo-teach-bar .viz-mode-switch button,
+    .demo-back + .demo-teach button {
+        min-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
         padding-left: 0.32rem;
         padding-right: 0.32rem;
     }
 
     .demo-topbar > .demo-embed,
     .demo-teach-bar > .demo-embed {
-        min-height: 2.25rem;
         padding-left: 0.38rem;
         padding-right: 0.38rem;
     }
