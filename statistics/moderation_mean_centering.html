@@ -50,6 +50,10 @@
       display: none;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     .stack {
       display: flex;
       flex-direction: column;
@@ -78,13 +82,51 @@
     }
 
     .eq {
-      font-size: 1.18rem;
+      display: grid;
+      grid-template-columns: max-content auto minmax(0, 1fr);
+      column-gap: 0.45em;
+      row-gap: 4px;
+      align-items: baseline;
+      font-size: 1.08rem;
       font-weight: bold;
       font-variant-numeric: tabular-nums;
       line-height: 1.45;
     }
 
-    .eq .term {
+    .eq .eq-line {
+      display: contents;
+    }
+
+    .eq .eq-kicker,
+    .eq .eq-span {
+      grid-column: 1 / -1;
+    }
+
+    .eq .eq-kicker {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .eq .eq-example {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #000000;
+    }
+
+    .eq .eq-lhs {
+      text-align: left;
+    }
+
+    .eq .eq-rhs {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .eq .term,
+    .eq .eq-term {
       white-space: nowrap;
     }
 
@@ -401,7 +443,7 @@
       }
 
       .eq {
-        font-size: 1.02rem;
+        font-size: 0.95rem;
       }
 
       table.ols {
@@ -421,6 +463,7 @@
         html.dark .changed { color: #eceef1 !important; }
         html.dark .tracker { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
         html.dark .track-box { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
+        html.dark .eq .eq-example { border-top-color: #4a5160 !important; }
 </style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
@@ -434,11 +477,11 @@
     <div class="stack">
       <header class="demo-header">
         <h1>Moderation and Mean-Centering</h1>
-        <p class="lede" data-teach="detail">In a moderated regression the slope of one predictor depends on a second predictor, so the coefficient on X is not a single overall effect. This page fits exam score from hours of study and prior motivation, draws the simple slopes, and lets you shift the zero of motivation so you can see which OLS numbers move and which stay locked.</p>
+        <p class="lede" data-teach="detail">In a moderated regression the slope of one predictor depends on a second predictor, so the coefficient on X is not a single overall effect. This page fits exam score from hours of study and prior motivation, draws the fitted lines, and lets you shift the zero of motivation. Switch between the moderation model, which includes the product term, and the additive model, which does not, to see which OLS numbers move and which stay locked.</p>
         <p class="note" data-teach="detail"><a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect. <a href="moderation_johnson_neyman.html">Moderation: Simple Slopes and Johnson-Neyman</a> slices the same product surface and marks the W values at which the slope of X is significant. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="multiple_regression_anova_equivalence.html">Multiple Regression and ANOVA Equivalence</a> already draws an interaction as a change in slope.</p>
       </header>
 
-      <p class="howto" data-teach="essential">Choose a scenario, then drag the centering offset or snap to raw score, the mean, or +1 SD. The highlighted line is the slope of study hours at the current zero of motivation.</p>
+      <p class="howto" data-teach="essential" id="howto">Choose the fitted model and a scenario, then drag the centering offset or snap to raw score, the mean, or +1 SD. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.</p>
       <p class="stage-note" data-teach="detail" id="stageNote">The four scenarios change the generating interaction. Parallel lines mean motivation does not change the study-hour slope. Enhancing, buffering, and crossover change that slope in different directions.</p>
 
       <section class="demo-card eq-panel" data-teach="essential" aria-labelledby="eqTitle">
@@ -451,7 +494,14 @@
       </div>
 
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
-        <h2 id="ctrlTitle">Scenario and centering</h2>
+        <h2 id="ctrlTitle">Model, scenario, and centering</h2>
+        <div class="ctrl-row">
+          <span class="lbl" id="modelLabel">Model:</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="modelLabel" id="modelGroup">
+            <button type="button" class="demo-chip is-active" data-model="moderation" aria-pressed="true">Moderation model</button>
+            <button type="button" class="demo-chip" data-model="additive" aria-pressed="false">Additive model</button>
+          </div>
+        </div>
         <div class="ctrl-row">
           <span class="lbl" id="scenarioLabel">Scenario:</span>
           <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
@@ -482,7 +532,7 @@
         <section class="demo-card" data-teach="essential" aria-labelledby="plotTitle">
           <h2 id="plotTitle">Exam score against hours of study</h2>
           <p class="hint">Points coloured by prior motivation</p>
-          <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of exam score against hours of study, with simple-slope lines"></canvas></div>
+          <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of exam score against hours of study, with fitted lines at three motivation values"></canvas></div>
           <div class="w-legend" aria-hidden="true">
             <div class="w-bar"><span class="w-zero" id="wZeroMark"></span></div>
             <div class="w-scale"><span>W = 0</span><span>Prior motivation</span><span>W = 7</span></div>
@@ -528,7 +578,7 @@
                 <td id="p2"></td>
                 <td id="vif2"></td>
               </tr>
-              <tr>
+              <tr id="xwRow">
                 <td id="xwTerm">X × W</td>
                 <td id="b3" class="locked"></td>
                 <td id="se3" class="locked"></td>
@@ -540,7 +590,7 @@
           </table>
           <div class="fit-meta">
             <div>R² <span id="r2" class="locked"></span></div>
-            <div>N = 120 · df = 116</div>
+            <div id="fitNdf">N = 120<br>df = 116</div>
           </div>
           <div class="tracker" id="tracker" aria-live="polite">
             <h3>Centering-invariance tracker</h3>
@@ -562,7 +612,7 @@
 
       <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
         <h2 id="teachTitle">What centering does, and what it does not do</h2>
-        <p class="teach-note">A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the product model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect (Kam &amp; Franzese, 2007). Shifting that zero by a constant changes b0, b1, and the tests of those lower-order coefficients, because they now refer to a different value of W. The product coefficient, its standard error, its p-value, and R² stay the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.</p>
+        <p class="teach-note" id="teachNote">A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the moderation model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect (Kam &amp; Franzese, 2007). Shifting that zero by a constant changes b<sub>0</sub>, b<sub>1</sub>, and the tests of those lower-order coefficients, because they now refer to a different value of W. The product coefficient, its standard error, its p-value, and R² stay the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.</p>
       </section>
 
       <section class="demo-card refs" data-teach="detail" aria-label="References">
@@ -583,10 +633,12 @@
 (function () {
 "use strict";
 
-/* Y = b0 + b1 X + b2 W* + b3 (X W*) + e, with W* = W - c.
-   Exact OLS is recomputed whenever the scenario or c changes.
+/* Moderation model: Y = b0 + b1 X + b2 W* + b3 (X × W*) + e, with W* = W - c.
+   Additive model: Y = b0 + b1 X + b2 W* + e.
+   Exact OLS is recomputed whenever the model, the scenario, or c changes.
    X and W stay fixed. Residuals stay fixed. Only the generating
-   coefficients change with the scenario. */
+   coefficients change with the scenario. The additive fit is the
+   additive OLS of the same sample, not a moderation fit with b3 forced to 0. */
 
 function mulberry32(seed){return function(){let t=seed+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
@@ -611,7 +663,8 @@ const PRESETS={
   crossover:{b0:18,b1:5.8,b2:8.4,b3:-1.45,sd:5.8}
 };
 
-const state={preset:"parallel", c:0};
+const state={model:"moderation", preset:"parallel", c:0};
+function isAdditive(){ return state.model==="additive"; }
 const $=id=>document.getElementById(id);
 const reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let drawnC=0;
@@ -720,10 +773,10 @@ function studentP(t, df){
   return ibeta(df/2, 0.5, x);
 }
 
-function design(c){
+function design(c, additive){
   return people.map(p=>{
     const ws=p.w-c;
-    return [1, p.x, ws, p.x*ws];
+    return additive ? [1, p.x, ws] : [1, p.x, ws, p.x*ws];
   });
 }
 
@@ -743,18 +796,19 @@ function vifFor(cols){
   });
 }
 
-function fitModel(c){
+function fitModel(c, model){
+  const additive=(model||state.model)==="additive";
   const y=currentY();
-  const X=design(c);
+  const X=design(c, additive);
   const fit=ols(X,y);
-  const cols=[
-    people.map(p=>p.x),
-    people.map(p=>p.w-c),
-    people.map(p=>(p.w-c)*p.x)
-  ];
+  const cols=additive
+    ? [people.map(p=>p.x), people.map(p=>p.w-c)]
+    : [people.map(p=>p.x), people.map(p=>p.w-c), people.map(p=>(p.w-c)*p.x)];
   fit.vif=vifFor(cols);
   fit.y=y;
   fit.c=c;
+  fit.model=additive?"additive":"moderation";
+  fit.additive=additive;
   return fit;
 }
 
@@ -808,10 +862,12 @@ function yRange(fit){
 }
 
 function slopeAt(fit, wRaw){
+  if(fit.additive) return fit.beta[1];
   return fit.beta[1] + fit.beta[3]*(wRaw - fit.c);
 }
 function lineAt(fit, wRaw, x){
   const ws=wRaw-fit.c;
+  if(fit.additive) return fit.beta[0] + fit.beta[1]*x + fit.beta[2]*ws;
   return fit.beta[0] + fit.beta[1]*x + fit.beta[2]*ws + fit.beta[3]*x*ws;
 }
 
@@ -928,29 +984,35 @@ function setCell(id, text, changed, locked){
 function almost(a,b){ return Math.abs(a-b)<5e-7; }
 
 function renderTable(fit, flash){
+  const additive=!!fit.additive;
+  $("xwRow").hidden=additive;
   const keys=[
     ["b0", fit.beta[0], 3, false],
     ["se0", fit.se[0], 3, false],
     ["t0", fit.t[0], 2, false],
     ["p0", fit.p[0], 3, false],
-    ["b1", fit.beta[1], 3, false],
-    ["se1", fit.se[1], 3, false],
-    ["t1", fit.t[1], 2, false],
-    ["p1", fit.p[1], 3, false],
-    ["vif1", fit.vif[0], 2, false],
-    ["b2", fit.beta[2], 3, false],
-    ["se2", fit.se[2], 3, false],
-    ["t2", fit.t[2], 2, false],
-    ["p2", fit.p[2], 3, false],
-    ["vif2", fit.vif[1], 2, false],
-    ["b3", fit.beta[3], 3, true],
-    ["se3", fit.se[3], 3, true],
-    ["t3", fit.t[3], 2, true],
-    ["p3", fit.p[3], 3, true],
-    ["vif3", fit.vif[2], 2, false],
+    ["b1", fit.beta[1], 3, additive],
+    ["se1", fit.se[1], 3, additive],
+    ["t1", fit.t[1], 2, additive],
+    ["p1", fit.p[1], 3, additive],
+    ["vif1", fit.vif[0], 2, additive],
+    ["b2", fit.beta[2], 3, additive],
+    ["se2", fit.se[2], 3, additive],
+    ["t2", fit.t[2], 2, additive],
+    ["p2", fit.p[2], 3, additive],
+    ["vif2", fit.vif[1], 2, additive],
     ["r2", fit.r2, 3, true]
   ];
-  const prev=prevFit;
+  if(!additive){
+    keys.push(
+      ["b3", fit.beta[3], 3, true],
+      ["se3", fit.se[3], 3, true],
+      ["t3", fit.t[3], 2, true],
+      ["p3", fit.p[3], 3, true],
+      ["vif3", fit.vif[2], 2, false]
+    );
+  }
+  const prev=prevFit && prevFit.model===fit.model ? prevFit : null;
   keys.forEach(([id, val, d, locked])=>{
     const text = /^p[0-3]$/.test(id) ? fmtP(val) : fmt(val, d);
     let changed=false;
@@ -969,6 +1031,7 @@ function renderTable(fit, flash){
   const raw = Math.abs(state.c)<1e-9;
   $("wTerm").textContent = raw ? "W, motivation" : "W*, motivation";
   $("xwTerm").textContent = raw ? "X × W" : "X × W*";
+  $("fitNdf").innerHTML = "N = 120<br>df = "+fit.df;
   if(flash){
     flashUntil=performance.now()+1100;
     fadeUntil=0;
@@ -984,17 +1047,31 @@ function dropFlash(){
   document.querySelectorAll(".changed").forEach(el=>el.classList.remove("changed","fade"));
 }
 
+function eqLine(lhs, rhs){
+  return '<div class="eq-line"><span class="eq-lhs">'+lhs+'</span><span class="eq-eq">=</span><span class="eq-rhs">'+rhs+'</span></div>';
+}
+
 function equationHTML(fit){
   const b=fit.beta;
   const term=(coef, label, cls)=>{
     const sign=coef<0 ? " "+MINUS+" " : " + ";
     return '<span class="term">'+sign+'<span class="'+cls+'">'+Math.abs(coef).toFixed(3)+"</span>"+label+"</span>";
   };
-  const wLab = Math.abs(state.c)<1e-9 ? " W" : " W*";
-  return '<span class="c-b0">'+fmt(b[0],3)+"</span>"+
+  const raw=Math.abs(state.c)<1e-9;
+  const wName=raw ? "W" : "W*";
+  const wLab=" "+wName;
+  const live='<span class="c-b0">'+fmt(b[0],3)+"</span>"+
     term(b[1], " X", "c-b1")+
     term(b[2], wLab, "c-b2")+
-    term(b[3], " X"+wLab.replace(" ", "·"), "c-b3");
+    (fit.additive ? "" : term(b[3], " (X × "+wName+")", "c-b3"));
+  const general=fit.additive
+    ? eqLine("Y", "b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + e")
+    : eqLine("Y", "b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + b<sub>3</sub> (X × W*) + e");
+  return '<div class="eq-kicker">Fitted model</div>'+
+    general+
+    eqLine("W*", "W − c")+
+    '<div class="eq-kicker eq-example">This sample</div>'+
+    eqLine("Exam score", live);
 }
 
 function snapValue(name){
@@ -1018,26 +1095,42 @@ function setChipActive(group, match){
 }
 
 function updateTracker(fit){
-  const rawFit = fitModel(0);
-  $("trackerLead").textContent = Math.abs(state.c)<1e-9
-    ? "Raw score: b1 is the slope of hours when W = 0. Move c to see which OLS numbers change."
-    : "Now c = "+fmt(state.c,2)+", so b1 is the slope of hours when W = "+fmt(state.c,2)+". Compare with the raw-score fit of the same sample.";
+  const rawFit = fitModel(0, fit.model);
+  const rawC = Math.abs(state.c)<1e-9;
+  if(fit.additive){
+    $("trackerLead").textContent = rawC
+      ? "Raw score: in the additive model, b₁ is the slope of hours at every value of W. Move c to see which OLS numbers change."
+      : "Now c = "+fmt(state.c,2)+", so W* = W − "+fmt(state.c,2)+". In the additive model, b₁ and b₂ stay the same. Compare with the raw-score fit of the same sample.";
+    $("lockedList").innerHTML =
+      "<li>b₁ = "+fmt(fit.beta[1],3)+"</li>"+
+      "<li>b₂ = "+fmt(fit.beta[2],3)+"</li>"+
+      "<li>R² = "+fmt(fit.r2,3)+"</li>"+
+      "<li>fitted values</li>";
+    const moved = [];
+    if(!almost(fit.beta[0], rawFit.beta[0])) moved.push("<li>b₀ = "+fmt(fit.beta[0],3)+"</li>");
+    $("movedList").innerHTML = moved.length ? moved.join("") : "<li>None. c is still the raw score.</li>";
+    $("trackerVif").textContent = "When only W is centered in the additive model, the slopes stay "+fmt(fit.beta[1],3)+" and "+fmt(fit.beta[2],3)+". The intercept is the number that moves.";
+    return;
+  }
+  $("trackerLead").textContent = rawC
+    ? "Raw score: b₁ is the slope of hours when W = 0. Move c to see which OLS numbers change."
+    : "Now c = "+fmt(state.c,2)+", so b₁ is the slope of hours when W = "+fmt(state.c,2)+". Compare with the raw-score fit of the same sample.";
   $("lockedList").innerHTML =
-    "<li>b3 = "+fmt(fit.beta[3],3)+"</li>"+
-    "<li>SE(b3) = "+fmt(fit.se[3],3)+"</li>"+
-    "<li>p(b3) = "+fmtP(fit.p[3])+"</li>"+
+    "<li>b₃ = "+fmt(fit.beta[3],3)+"</li>"+
+    "<li>SE(b₃) = "+fmt(fit.se[3],3)+"</li>"+
+    "<li>p(b₃) = "+fmtP(fit.p[3])+"</li>"+
     "<li>R² = "+fmt(fit.r2,3)+"</li>";
   const moved = [];
   const add = (label, now, raw, d, pval) => {
     if(!almost(now, raw)) moved.push("<li>"+label+" = "+(pval?fmtP(now):fmt(now,d))+"</li>");
   };
-  add("b0", fit.beta[0], rawFit.beta[0], 3, false);
-  add("b1", fit.beta[1], rawFit.beta[1], 3, false);
-  add("SE(b1)", fit.se[1], rawFit.se[1], 3, false);
-  add("p(b1)", fit.p[1], rawFit.p[1], 3, true);
+  add("b₀", fit.beta[0], rawFit.beta[0], 3, false);
+  add("b₁", fit.beta[1], rawFit.beta[1], 3, false);
+  add("SE(b₁)", fit.se[1], rawFit.se[1], 3, false);
+  add("p(b₁)", fit.p[1], rawFit.p[1], 3, true);
   add("VIF X", fit.vif[0], rawFit.vif[0], 2, false);
   add("VIF W", fit.vif[1], rawFit.vif[1], 2, false);
-  add("VIF X×W", fit.vif[2], rawFit.vif[2], 2, false);
+  add("VIF X × W", fit.vif[2], rawFit.vif[2], 2, false);
   $("movedList").innerHTML = moved.length ? moved.join("") : "<li>None. c is still the raw score.</li>";
   const vifWSame = almost(fit.vif[1], rawFit.vif[1]);
   $("trackerVif").textContent = vifWSame
@@ -1046,27 +1139,46 @@ function updateTracker(fit){
 }
 
 function updateCopy(fit){
-  $("eqBox").innerHTML="Exam score = "+equationHTML(fit);
-  $("b1Callout").textContent="Right now, b1 = "+fmt(fit.beta[1],3)+" is the slope of X ONLY when W = "+fmt(state.c,2)+".";
+  $("eqBox").innerHTML=equationHTML(fit);
+  $("howto").textContent = fit.additive
+    ? "Choose the fitted model and a scenario, then drag the centering offset or snap to raw score, the mean, or +1 SD. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
+    : "Choose the fitted model and a scenario, then drag the centering offset or snap to raw score, the mean, or +1 SD. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.";
+  $("b1Callout").textContent = fit.additive
+    ? "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of X at every value of W. Centering W does not change that slope."
+    : "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of X ONLY when W = "+fmt(state.c,2)+".";
   const outside = state.c<W_MIN-1e-9 || state.c>W_MAX+1e-9;
   const zero = fmt(state.c,2);
-  $("zeroNote").textContent = outside
-    ? "Where W = "+zero+" is the light dashed line. That zero is outside the observed motivation scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
-    : "Where W = "+zero+" is the light dashed line. That is the motivation value at which b1 is measured. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
+  if(fit.additive){
+    $("zeroNote").textContent = outside
+      ? "Where W = "+zero+" is the light dashed line. That zero is outside the observed motivation scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. In the additive model the fitted lines stay parallel. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
+      : "Where W = "+zero+" is the light dashed line. In the additive model that line has the same slope as the other fitted lines. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
+  } else {
+    $("zeroNote").textContent = outside
+      ? "Where W = "+zero+" is the light dashed line. That zero is outside the observed motivation scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
+      : "Where W = "+zero+" is the light dashed line. That is the motivation value at which b₁ is measured. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
+  }
   updateTracker(fit);
-  $("stageNote").textContent = state.preset==="parallel"
-    ? "This scenario has no interaction, so the three motivation lines stay parallel. Centering still moves b1, because b1 is the slope at the current zero of W."
-    : state.preset==="enhancing"
-    ? "This scenario is enhancing: the study-hour slope grows as prior motivation rises, so the lines fan out."
-    : state.preset==="buffering"
-    ? "This scenario is buffering: the study-hour slope shrinks as prior motivation rises, so the high-motivation line is flatter."
-    : "This scenario is antagonistic: the study-hour slope changes sign across motivation, so the lines cross.";
+  $("teachNote").innerHTML = fit.additive
+    ? "In the additive model, exam score is Y = b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + e, with W* = W − c. Centering W changes the intercept b<sub>0</sub>. The slopes b<sub>1</sub> and b<sub>2</sub> stay the same, and so do the fitted values and R². Here b<sub>1</sub> is the slope of hours at every value of motivation. The No Interaction (Parallel) scenario still generates a sample for the moderation model, which keeps the product term; it is not the additive model. The people on this page are a teaching sample, not a classroom study."
+    : "A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the moderation model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect (Kam &amp; Franzese, 2007). Shifting that zero by a constant changes b<sub>0</sub>, b<sub>1</sub>, and the tests of those lower-order coefficients, because they now refer to a different value of W. The product coefficient, its standard error, its p-value, and R² stay the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.";
+  if(fit.additive){
+    $("stageNote").textContent = "The scenario still generates the sample. The additive model fits hours and motivation without a product term, so the three fitted lines stay parallel even when the sample has an interaction. The No Interaction (Parallel) scenario is not this additive fit: that scenario still uses the moderation model.";
+  } else {
+    $("stageNote").textContent = state.preset==="parallel"
+      ? "This scenario has no interaction, so the three motivation lines stay parallel. The moderation model still includes the product term. Centering still moves b₁, because b₁ is the slope at the current zero of W."
+      : state.preset==="enhancing"
+      ? "This scenario is enhancing: the study-hour slope grows as prior motivation rises, so the lines fan out."
+      : state.preset==="buffering"
+      ? "This scenario is buffering: the study-hour slope shrinks as prior motivation rises, so the high-motivation line is flatter."
+      : "This scenario is antagonistic: the study-hour slope changes sign across motivation, so the lines cross.";
+  }
 }
 
 function render(opts){
   const flash=opts && opts.flash;
   $("sC").value=String(state.c);
   $("oC").textContent=fmt(state.c,2);
+  setChipActive($("modelGroup"), btn=>btn.dataset.model===state.model);
   setChipActive($("scenarioGroup"), btn=>btn.dataset.preset===state.preset);
   const snap=currentSnap();
   setChipActive($("snapGroup"), btn=>btn.dataset.snap===snap);
@@ -1101,6 +1213,12 @@ function tick(ts){
   requestAnimationFrame(tick);
 }
 
+$("modelGroup").querySelectorAll(".demo-chip").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    state.model=btn.dataset.model;
+    render({flash:false});
+  });
+});
 $("scenarioGroup").querySelectorAll(".demo-chip").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     state.preset=btn.dataset.preset;
@@ -1124,7 +1242,7 @@ requestAnimationFrame(tick);
 
 window.__demo={
   state, people, PRESETS, W_MEAN, W_SD, W_MIN, W_MAX,
-  fitModel, currentY, snapValue
+  fitModel, currentY, snapValue, isAdditive
 };
 
       window.addEventListener("vizthemechange", function () {
