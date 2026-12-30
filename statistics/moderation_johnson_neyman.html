@@ -331,6 +331,7 @@
 
     .pick-legend div {
       min-width: 0;
+      white-space: nowrap;
     }
 
     .pick-swatch {
@@ -489,6 +490,10 @@
       .pick-legend {
         grid-template-columns: 1fr;
       }
+
+      .pick-legend div {
+        white-space: normal;
+      }
     }
   
         /* viz-dark-page-overrides */
@@ -639,7 +644,7 @@
       <section class="demo-card" id="pickPanel" data-teach="essential" aria-labelledby="pickTitle" hidden>
         <h2 id="pickTitle">Pick-a-Point simple slopes</h2>
         <div class="pick-legend" id="pickLegend" aria-live="polite"></div>
-        <svg class="plot" id="pickPlot" viewBox="0 0 1120 380" role="img" aria-label="Scatter plot of exam score on hours of study, with simple-slope lines at W equal to minus 1 SD, the mean, and plus 1 SD"></svg>
+        <svg class="plot" id="pickPlot" viewBox="0 0 1120 392" role="img" aria-label="Scatter plot of exam score on hours of study, with simple-slope lines and 95 percent confidence bands at W equal to minus 1 SD, the mean, and plus 1 SD"></svg>
       </section>
       </div>
 
@@ -1453,24 +1458,41 @@ function syncPickPanel(){
 function drawPick(fit){
   const svg=d3.select("#pickPlot");
   svg.selectAll("*").remove();
-  const W=1120, H=380;
-  const m={t:18, r:18, b:48, l:58};
+  const W=1120, H=392;
+  const m={t:18, r:18, b:52, l:58};
   const iw=W-m.l-m.r, ih=H-m.t-m.b;
   const g=svg.append("g").attr("transform","translate("+m.l+","+m.t+")");
   const x=d3.scaleLinear().domain([0,10]).range([0,iw]);
-  const yVals=fit.y.slice();
-  PICKS.forEach(p=>{
-    for(let i=0;i<=20;i++){
-      const xv=10*i/20;
-      yVals.push(fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*p.w + fit.beta[3]*xv*p.w);
+  const bands=PICKS.map(p=>{
+    const pts=[];
+    for(let i=0;i<=40;i++){
+      const xv=10*i/40;
+      const yhat=fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*p.w + fit.beta[3]*xv*p.w;
+      const half=TCRIT*meanSE(fit, xv, p.w);
+      pts.push({x:xv, y:yhat, lo:yhat-half, hi:yhat+half});
     }
+    return {pick:p, pts:pts, style:pickStyle(p.key)};
   });
+  const yVals=fit.y.slice();
+  bands.forEach(band=>band.pts.forEach(d=>{ yVals.push(d.y, d.lo, d.hi); }));
   const y=d3.scaleLinear().domain([d3.min(yVals)-3, d3.max(yVals)+3]).nice().range([ih,0]);
   g.append("g").attr("transform","translate(0,"+ih+")").call(d3.axisBottom(x).ticks(8));
   g.append("g").call(d3.axisLeft(y).ticks(6));
   paintPlotAxes(g);
-  g.append("text").attr("x", iw/2).attr("y", ih+40).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).text("Hours of study (X)");
+  g.append("text").attr("x", iw/2).attr("y", ih+42).attr("text-anchor","middle").attr("fill", viz("--viz-group-a")).text("Hours of study (X)");
   g.append("text").attr("transform","rotate(-90)").attr("x", -ih/2).attr("y", -44).attr("text-anchor","middle").attr("fill", viz("--viz-median")).text("Exam score (Y)");
+
+  const clipId="pickClip";
+  g.append("clipPath").attr("id", clipId).append("rect").attr("width", iw).attr("height", ih);
+  const bandLayer=g.append("g").attr("clip-path", "url(#"+clipId+")");
+  const area=d3.area().x(d=>x(d.x)).y0(d=>y(d.lo)).y1(d=>y(d.hi));
+  const bandOpacity=document.documentElement.classList.contains("dark") ? 0.18 : 0.14;
+  bands.forEach(band=>{
+    bandLayer.append("path").datum(band.pts).attr("d", area)
+      .attr("fill", band.style.color)
+      .attr("fill-opacity", bandOpacity)
+      .attr("stroke", "none");
+  });
 
   g.selectAll("circle.pt").data(people).enter().append("circle")
     .attr("class","pt")
@@ -1481,16 +1503,10 @@ function drawPick(fit){
     .attr("opacity", 0.55);
 
   const line=d3.line().x(d=>x(d.x)).y(d=>y(d.y));
-  PICKS.forEach(p=>{
-    const style=pickStyle(p.key);
-    const pts=[];
-    for(let i=0;i<=40;i++){
-      const xv=10*i/40;
-      pts.push({x:xv, y: fit.beta[0] + fit.beta[1]*xv + fit.beta[2]*p.w + fit.beta[3]*xv*p.w});
-    }
-    const path=g.append("path").datum(pts).attr("fill","none")
-      .attr("stroke", style.color).attr("stroke-width", 2.6).attr("d", line);
-    if(style.dash) path.attr("stroke-dasharray", style.dash);
+  bands.forEach(band=>{
+    const path=g.append("path").datum(band.pts).attr("fill","none")
+      .attr("stroke", band.style.color).attr("stroke-width", 2.6).attr("d", line);
+    if(band.style.dash) path.attr("stroke-dasharray", band.style.dash);
   });
 
   const legend=$("pickLegend");
@@ -1507,7 +1523,7 @@ function drawPick(fit){
     row.appendChild(sw);
     row.appendChild(strong);
     const detail=document.createElement("span");
-    detail.innerHTML=" W = "+fmt(p.w,2)+" &nbsp; <i>b</i> = "+fmt(s.slope,3)+" &nbsp; "+(s.sig?"sig.":"ns");
+    detail.innerHTML=" W = "+fmt(p.w,2)+" &nbsp; <i>b</i> = "+fmt(s.slope,2)+" ["+fmt(s.lo,2)+", "+fmt(s.hi,2)+"] &nbsp; "+(s.sig?"sig.":"ns");
     row.appendChild(detail);
     legend.appendChild(row);
   });
