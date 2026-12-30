@@ -519,7 +519,7 @@
     <div class="stack">
       <header class="demo-header">
         <h1>Moderation: Simple Slopes and Johnson-Neyman</h1>
-        <p class="lede" data-teach="detail">When two continuous predictors interact, the slope of X is not one number: it changes with W. This page fits that product model on a teaching sample, draws the regression surface, and lets you slice it at any W. The same slice is a simple-slope line, and the Johnson-Neyman plot shows every W at which that slope’s 95% confidence interval excludes zero.</p>
+        <p class="lede" data-teach="detail">When two continuous predictors interact, the slope of X is not one number: it changes with W. This page fits that moderation model on a teaching sample, draws the regression surface, and lets you slice it at any W. The same slice is a simple-slope line, and the Johnson-Neyman plot shows every W at which that slope’s 95% confidence interval excludes zero.</p>
         <p class="note" data-teach="detail"><a href="moderation_mean_centering.html">Moderation and Mean-Centering</a> shows that b<sub>1</sub> is the slope of X only at the current zero of W. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect.</p>
       </header>
 
@@ -655,7 +655,7 @@
       <section class="demo-card" data-teach="essential" aria-labelledby="formulaModelTitle">
         <h2 id="formulaModelTitle">Model and simple slope</h2>
         <div class="formula-stack">
-          <p class="formula-note">Grouping terms by $X$ turns the product model into a straight line whose intercept and slope both depend on $W$. $b_1$ is the slope of $X$ only when $W = 0$, and $b_3$ is how much that slope shifts per unit of $W$.</p>
+          <p class="formula-note">Grouping terms by $X$ turns the moderation model into a straight line whose intercept and slope both depend on $W$. $b_1$ is the slope of $X$ only when $W = 0$, and $b_3$ is how much that slope shifts per unit of $W$.</p>
           <p class="formula">$$Y = b_0 + b_1 X + b_2 W + b_3 XW + \varepsilon$$</p>
           <p class="formula">$$\varepsilon \sim \mathcal{N}(0, \sigma^2)$$</p>
           <p class="formula">$$\begin{aligned} \hat{Y} &amp;= b_0 + b_1 X + b_2 W + b_3 XW \\ &amp;= (b_0 + b_2 W) + (b_1 + b_3 W) X \end{aligned}$$</p>
@@ -725,7 +725,7 @@
 
       <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
         <h2 id="teachTitle">Simple slopes, pick-a-point, and regions of significance</h2>
-        <p class="teach-note">In the product model, the simple slope of X at a chosen W is b<sub>1</sub> + b<sub>3</sub> W. Its standard error uses Var(b<sub>1</sub>), Var(b<sub>3</sub>), and Cov(b<sub>1</sub>, b<sub>3</sub>) from the OLS covariance matrix (Bauer &amp; Curran, 2005; Preacher, Curran, &amp; Bauer, 2006). Pick-a-point tests that slope at a few values of W, often the mean and ±1 SD. Those values are convenient and arbitrary. The Johnson-Neyman technique instead solves for the W values at which the 95% interval for the slope crosses zero, so the regions of significance are read from the moderator rather than from three chosen points. A 95% interval here uses the t critical value for residual df = N − 4. The people on this page are a teaching sample, not a classroom study.</p>
+        <p class="teach-note">In the moderation model, the simple slope of X at a chosen W is b<sub>1</sub> + b<sub>3</sub> W. Its standard error uses Var(b<sub>1</sub>), Var(b<sub>3</sub>), and Cov(b<sub>1</sub>, b<sub>3</sub>) from the OLS covariance matrix (Bauer &amp; Curran, 2005; Preacher, Curran, &amp; Bauer, 2006). Pick-a-point tests that slope at a few values of W, often the mean and ±1 SD. Those values are convenient and arbitrary. The Johnson-Neyman technique instead solves for the W values at which the 95% interval for the slope crosses zero, so the regions of significance are read from the moderator rather than from three chosen points. A 95% interval here uses the t critical value for residual df = N − 4.</p>
       </section>
 
       <section class="demo-card refs" data-teach="detail" aria-label="References">
