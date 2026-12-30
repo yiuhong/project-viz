@@ -144,10 +144,21 @@
                 min-height: 44px;
             }
         }
-    </style>
+    
+        .demo-card h2 { margin-bottom: 10px; }
+        .flex.justify-between.items-center.mb-3,
+        .flex.justify-between.items-center.mb-4 { margin-bottom: 10px; }
+
+</style>
 <link rel="stylesheet" href="../assets/site-oer-footer.css">
     <link rel="stylesheet" href="../assets/tailwind.css">
     <link rel="stylesheet" href="../assets/theme-overrides.css">
+    <style>
+        body.demo-page .demo-card h2 { margin-bottom: 10px; }
+        body.demo-page .flex.justify-between.items-center.mb-3,
+        body.demo-page .flex.justify-between.items-center.mb-4 { margin-bottom: 10px; }
+        body.demo-page .flex.justify-between.items-center.mb-3 > h2 { margin-bottom: 0; }
+    </style>
 </head>
 <body class="demo-page min-h-screen p-4 md:p-8 flex flex-col items-center">
     <div class="max-w-7xl w-full">
@@ -211,7 +222,7 @@
 
             <!-- Middle Column: The Sampling Process -->
             <div class="demo-card p-5 flex flex-col items-center justify-between">
-                <h2 class="text-lg font-bold w-full mb-2">Current Sample ($n=10$ pairs)</h2>
+                <h2 class="text-lg font-bold w-full mb-2.5">Current Sample ($n=10$ pairs)</h2>
                 
                 <div class="w-full flex-grow flex flex-col items-center justify-center space-y-4">
                     <div class="w-full">

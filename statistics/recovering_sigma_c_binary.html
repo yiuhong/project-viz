@@ -127,7 +127,9 @@
     .obs-try .ctl { flex: 1 1 220px; }
     .obs-try .chip-row, .obs-try .btn-row { margin-bottom: 10px; }
     .demo-card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
-    #ztestCard h3 { margin: 14px 0 8px; }
+    .demo-card h3 + * { margin-top: 10px; }
+    .demo-card h2 { margin: 0; }
+    #ztestCard h3 { margin: 14px 0 0; }
     html.viz-teach #pluggedCard > h2 + [data-teach="detail"] + .plugged-stack,
     html.viz-teach #ztestCard > .z-match,
     html.viz-teach #transformCard > canvas.plot {
@@ -197,7 +199,10 @@
       .z-match { font-size: 0.8rem; }
       .z-match th, .z-match td { padding: 5px 6px; }
     }
-  </style>
+  
+    .demo-card > h2 + .ref-list { margin-top: 10px; }
+
+</style>
   <link rel="stylesheet" href="../assets/site-oer-footer.css">
   <link rel="stylesheet" href="../assets/theme-overrides.css">
 </head>
