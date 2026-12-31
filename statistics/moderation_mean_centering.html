@@ -502,7 +502,7 @@
             <button type="button" class="demo-chip" data-model="additive" aria-pressed="false">Additive model</button>
           </div>
         </div>
-        <div class="ctrl-row">
+        <div class="ctrl-row" id="scenarioRow">
           <span class="lbl" id="scenarioLabel">Scenario:</span>
           <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
             <button type="button" class="demo-chip is-active" data-preset="parallel" aria-pressed="true">No Interaction (Parallel)</button>
@@ -1141,7 +1141,7 @@ function updateTracker(fit){
 function updateCopy(fit){
   $("eqBox").innerHTML=equationHTML(fit);
   $("howto").textContent = fit.additive
-    ? "Choose the fitted model and a scenario, then drag the centering offset or snap to raw score, the mean, or +1 SD. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
+    ? "Choose the fitted model, then drag the centering offset or snap to raw score, the mean, or +1 SD. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
     : "Choose the fitted model and a scenario, then drag the centering offset or snap to raw score, the mean, or +1 SD. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.";
   $("b1Callout").textContent = fit.additive
     ? "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of X at every value of W. Centering W does not change that slope."
@@ -1159,11 +1159,12 @@ function updateCopy(fit){
   }
   updateTracker(fit);
   $("teachNote").innerHTML = fit.additive
-    ? "In the additive model, exam score is Y = b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + e, with W* = W − c. Centering W changes the intercept b<sub>0</sub>. The slopes b<sub>1</sub> and b<sub>2</sub> stay the same, and so do the fitted values and R². Here b<sub>1</sub> is the slope of hours at every value of motivation. The No Interaction (Parallel) scenario still generates a sample for the moderation model, which keeps the product term; it is not the additive model. The people on this page are a teaching sample, not a classroom study."
+    ? "In the additive model, exam score is Y = b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + e, with W* = W − c. Centering W changes the intercept b<sub>0</sub>. The slopes b<sub>1</sub> and b<sub>2</sub> stay the same, and so do the fitted values and R². Here b<sub>1</sub> is the slope of hours at every value of motivation. The people on this page are a teaching sample, not a classroom study."
     : "A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the moderation model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect (Kam &amp; Franzese, 2007). Shifting that zero by a constant changes b<sub>0</sub>, b<sub>1</sub>, and the tests of those lower-order coefficients, because they now refer to a different value of W. The product coefficient, its standard error, its p-value, and R² stay the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.";
-  if(fit.additive){
-    $("stageNote").textContent = "The scenario still generates the sample. The additive model fits hours and motivation without a product term, so the three fitted lines stay parallel even when the sample has an interaction. The No Interaction (Parallel) scenario is not this additive fit: that scenario still uses the moderation model.";
-  } else {
+  $("scenarioRow").hidden = !!fit.additive;
+  $("ctrlTitle").textContent = fit.additive ? "Model and centering" : "Model, scenario, and centering";
+  $("stageNote").hidden = !!fit.additive;
+  if(!fit.additive){
     $("stageNote").textContent = state.preset==="parallel"
       ? "This scenario has no interaction, so the three motivation lines stay parallel. The moderation model still includes the product term. Centering still moves b₁, because b₁ is the slope at the current zero of W."
       : state.preset==="enhancing"
