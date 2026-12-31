@@ -284,6 +284,8 @@
 
     table.ols {
       width: 100%;
+      max-width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
       font-variant-numeric: tabular-nums;
       font-size: 0.92rem;
@@ -299,7 +301,9 @@
 
     table.ols th:first-child,
     table.ols td:first-child {
+      width: 28%;
       text-align: left;
+      white-space: normal;
     }
 
     table.ols th {
@@ -345,6 +349,8 @@
 
     .ols-card {
       height: 100%;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .tracker {
@@ -447,12 +453,17 @@
       }
 
       table.ols {
-        font-size: 0.82rem;
+        font-size: 0.74rem;
       }
 
       table.ols th,
       table.ols td {
-        padding: 5px 3px;
+        padding: 4px 2px;
+        white-space: normal;
+      }
+
+      table.ols th {
+        font-size: 0.7rem;
       }
     }
   
@@ -540,7 +551,7 @@
         </section>
 
         <section class="demo-card ols-card" data-teach="essential" aria-labelledby="olsTitle">
-          <h2 id="olsTitle">Ordinary least squares</h2>
+          <h2 id="olsTitle">Regression output</h2>
           <table class="ols" id="olsTable">
             <thead>
               <tr>
