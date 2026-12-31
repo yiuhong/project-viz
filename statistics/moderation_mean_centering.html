@@ -266,6 +266,29 @@
       text-align: center;
     }
 
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+
+    .check input {
+      width: 1.1rem;
+      height: 1.1rem;
+      margin: 0.15rem 0 0;
+      flex: 0 0 auto;
+      accent-color: #000000;
+    }
+
     .w-bar {
       position: relative;
       height: 16px;
@@ -556,6 +579,12 @@
           </div>
         </div>
         <div class="center-block">
+          <div class="check-list" role="group" aria-labelledby="meanCenterLabel">
+            <span class="lbl" id="meanCenterLabel">Mean-center:</span>
+            <label class="check"><input type="checkbox" id="cX"> Mean-center X (hours of study)</label>
+            <label class="check"><input type="checkbox" id="cW"> Mean-center W (prior motivation)</label>
+            <label class="check"><input type="checkbox" id="cY"> Mean-center Y (exam score)</label>
+          </div>
           <div class="ctl">
             <label for="sC"><span>Centering offset c, so W* = W − c</span> <output id="oC"></output></label>
             <input type="range" id="sC" min="0" max="7" step="0.01" value="0">
@@ -608,7 +637,7 @@
                 <td>—</td>
               </tr>
               <tr>
-                <td>X, hours</td>
+                <td id="xTerm">X, hours</td>
                 <td id="b1"></td>
                 <td id="se1"></td>
                 <td id="t1"></td>
@@ -646,7 +675,7 @@
                 <ul id="lockedList"></ul>
               </div>
               <div class="track-box">
-                <strong>Moves with c</strong>
+                <strong>Moves</strong>
                 <ul id="movedList"></ul>
               </div>
             </div>
@@ -708,7 +737,7 @@ const PRESETS={
   crossover:{b0:18,b1:5.8,b2:8.4,b3:-1.45,sd:5.8}
 };
 
-const state={model:"moderation", preset:"parallel", c:0};
+const state={model:"moderation", preset:"parallel", c:0, centerX:false, centerY:false};
 function isAdditive(){ return state.model==="additive"; }
 const $=id=>document.getElementById(id);
 const reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -723,6 +752,11 @@ const W_MEAN=mean(people.map(p=>p.w));
 const W_SD=sd(people.map(p=>p.w));
 const W_MIN=Math.min.apply(null, people.map(p=>p.w));
 const W_MAX=Math.max.apply(null, people.map(p=>p.w));
+const X_MEAN=mean(people.map(p=>p.x));
+const X_MIN=Math.min.apply(null, people.map(p=>p.x));
+const X_MAX=Math.max.apply(null, people.map(p=>p.x));
+function wMeanCentered(){ return Math.abs(state.c-W_MEAN)<0.015; }
+function xStar(x, centerX){ return (centerX==null?state.centerX:centerX) ? x-X_MEAN : x; }
 
 function currentY(){
   const p=PRESETS[state.preset];
@@ -818,10 +852,11 @@ function studentP(t, df){
   return ibeta(df/2, 0.5, x);
 }
 
-function design(c, additive){
+function design(c, additive, centerX){
   return people.map(p=>{
+    const xs=xStar(p.x, centerX);
     const ws=p.w-c;
-    return additive ? [1, p.x, ws] : [1, p.x, ws, p.x*ws];
+    return additive ? [1, xs, ws] : [1, xs, ws, xs*ws];
   });
 }
 
@@ -841,17 +876,27 @@ function vifFor(cols){
   });
 }
 
-function fitModel(c, model){
+function fitModel(c, model, center){
   const additive=(model||state.model)==="additive";
-  const y=currentY();
-  const X=design(c, additive);
+  const centerX=center && "centerX" in center ? center.centerX : state.centerX;
+  const centerY=center && "centerY" in center ? center.centerY : state.centerY;
+  const yRaw=currentY();
+  const yMean=mean(yRaw);
+  const y=centerY ? yRaw.map(v=>v-yMean) : yRaw;
+  const X=design(c, additive, centerX);
   const fit=ols(X,y);
+  const xs=people.map(p=>xStar(p.x, centerX));
+  const ws=people.map(p=>p.w-c);
   const cols=additive
-    ? [people.map(p=>p.x), people.map(p=>p.w-c)]
-    : [people.map(p=>p.x), people.map(p=>p.w-c), people.map(p=>(p.w-c)*p.x)];
+    ? [xs, ws]
+    : [xs, ws, people.map((p,i)=>xs[i]*ws[i])];
   fit.vif=vifFor(cols);
   fit.y=y;
+  fit.yRaw=yRaw;
+  fit.yMean=yMean;
   fit.c=c;
+  fit.centerX=!!centerX;
+  fit.centerY=!!centerY;
   fit.model=additive?"additive":"moderation";
   fit.additive=additive;
   return fit;
@@ -910,10 +955,11 @@ function slopeAt(fit, wRaw){
   if(fit.additive) return fit.beta[1];
   return fit.beta[1] + fit.beta[3]*(wRaw - fit.c);
 }
-function lineAt(fit, wRaw, x){
+function lineAt(fit, wRaw, xRaw){
+  const xs=fit.centerX ? xRaw-X_MEAN : xRaw;
   const ws=wRaw-fit.c;
-  if(fit.additive) return fit.beta[0] + fit.beta[1]*x + fit.beta[2]*ws;
-  return fit.beta[0] + fit.beta[1]*x + fit.beta[2]*ws + fit.beta[3]*x*ws;
+  if(fit.additive) return fit.beta[0] + fit.beta[1]*xs + fit.beta[2]*ws;
+  return fit.beta[0] + fit.beta[1]*xs + fit.beta[2]*ws + fit.beta[3]*xs*ws;
 }
 
 function drawPlot(fit){
@@ -924,7 +970,10 @@ function drawPlot(fit){
   const m={l:narrow?50:64, r:narrow?12:18, t:legendH+6, b:narrow?54:62};
   const pw=w-m.l-m.r, ph=h-m.t-m.b;
   const yr=yRange(fit);
-  const X=x=>m.l+pw*(x-1)/9;
+  const xLo=fit.centerX ? X_MIN-X_MEAN-0.4 : 1;
+  const xHi=fit.centerX ? X_MAX-X_MEAN+0.4 : 10;
+  const xPlot=x=>fit.centerX ? x-X_MEAN : x;
+  const X=x=>m.l+pw*(xPlot(x)-xLo)/(xHi-xLo);
   const Y=y=>m.t+ph*(1-(y-yr.lo)/(yr.hi-yr.lo));
 
   ctx.font=fs+"px Arial, Helvetica, sans-serif";
@@ -936,19 +985,23 @@ function drawPlot(fit){
     ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.textAlign="right"; ctx.textBaseline="middle";
     ctx.fillText(String(Math.round(yv)), m.l-8, Y(yv));
   }
-  for(let x=1;x<=10;x++){
+  const xTicks=fit.centerX
+    ? [-4,-2,0,2,4].filter(v=>v>=xLo-0.01 && v<=xHi+0.01)
+    : [1,2,3,4,5,6,7,8,9,10];
+  xTicks.forEach(xv=>{
+    const rawX=fit.centerX ? xv+X_MEAN : xv;
     ctx.strokeStyle="#e2e8f0";
-    ctx.beginPath(); ctx.moveTo(X(x), m.t); ctx.lineTo(X(x), m.t+ph); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(rawX), m.t); ctx.lineTo(X(rawX), m.t+ph); ctx.stroke();
     ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.textAlign="center"; ctx.textBaseline="top";
-    ctx.fillText(String(x), X(x), m.t+ph+8);
-  }
+    ctx.fillText(fit.centerX ? fmt(xv,0) : String(xv), X(rawX), m.t+ph+8);
+  });
   ctx.strokeStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(m.l,m.t); ctx.lineTo(m.l,m.t+ph); ctx.lineTo(m.l+pw,m.t+ph); ctx.stroke();
   ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.font="700 "+(fs+1)+"px Arial, Helvetica, sans-serif";
   ctx.textAlign="center"; ctx.textBaseline="bottom";
-  ctx.fillText("Hours of Study (1 to 10)", m.l+pw/2, h-4);
+  ctx.fillText(fit.centerX ? "Hours of study, mean-centered (X*)" : "Hours of Study (1 to 10)", m.l+pw/2, h-4);
   ctx.save(); ctx.translate(narrow?14:18, m.t+ph/2); ctx.rotate(-Math.PI/2); ctx.textBaseline="middle";
-  ctx.fillText("Exam Score", 0, 0); ctx.restore();
+  ctx.fillText(fit.centerY ? "Exam score, mean-centered (Y*)" : "Exam Score", 0, 0); ctx.restore();
 
   ctx.save();
   ctx.beginPath(); ctx.rect(m.l, m.t-2, pw, ph+2); ctx.clip();
@@ -965,8 +1018,8 @@ function drawPlot(fit){
   function strokeLine(wRaw, color, dash, lw){
     ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.setLineDash(dash||[]);
     ctx.beginPath();
-    ctx.moveTo(X(1), Y(lineAt(fit, wRaw, 1)));
-    ctx.lineTo(X(10), Y(lineAt(fit, wRaw, 10)));
+    ctx.moveTo(X(X_MIN), Y(lineAt(fit, wRaw, X_MIN)));
+    ctx.lineTo(X(X_MAX), Y(lineAt(fit, wRaw, X_MAX)));
     ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -1073,9 +1126,11 @@ function renderTable(fit, flash){
     setCell(id, text, changed, locked);
     if(!changed) $(id).classList.remove("changed","fade");
   });
-  const raw = Math.abs(state.c)<1e-9;
-  $("wTerm").textContent = raw ? "W, motivation" : "W*, motivation";
-  $("xwTerm").textContent = raw ? "X × W" : "X × W*";
+  const xName=fit.centerX ? "X*" : "X";
+  const wName=Math.abs(state.c)<1e-9 ? "W" : "W*";
+  $("xTerm").textContent = xName+", hours";
+  $("wTerm").textContent = wName+", motivation";
+  $("xwTerm").textContent = xName+" × "+wName;
   $("fitNdf").innerHTML = "N = 120<br>df = "+fit.df;
   if(flash){
     flashUntil=performance.now()+1100;
@@ -1102,21 +1157,26 @@ function equationHTML(fit){
     const sign=coef<0 ? " "+MINUS+" " : " + ";
     return '<span class="term">'+sign+'<span class="'+cls+'">'+Math.abs(coef).toFixed(3)+"</span>"+label+"</span>";
   };
-  const raw=Math.abs(state.c)<1e-9;
-  const wName=raw ? "W" : "W*";
-  const wLab=" "+wName;
+  const xName=fit.centerX ? "X*" : "X";
+  const wShifted=Math.abs(state.c)>=1e-9;
+  const wName=wShifted ? "W*" : "W";
+  const yName=fit.centerY ? "Y*" : "Y";
   const live='<span class="c-b0">'+fmt(b[0],3)+"</span> "+
-    term(b[1], " X", "c-b1")+" "+
-    term(b[2], wLab, "c-b2")+
-    (fit.additive ? "" : " "+term(b[3], " (X × "+wName+")", "c-b3"));
+    term(b[1], " "+xName, "c-b1")+" "+
+    term(b[2], " "+wName, "c-b2")+
+    (fit.additive ? "" : " "+term(b[3], " ("+xName+" × "+wName+")", "c-b3"));
   const general=fit.additive
-    ? eqLine("Y", "b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + e")
-    : eqLine("Y", "b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + b<sub>3</sub> (X × W*) + e");
+    ? eqLine(yName, "b<sub>0</sub> + b<sub>1</sub> "+xName+" + b<sub>2</sub> "+wName+" + e")
+    : eqLine(yName, "b<sub>0</sub> + b<sub>1</sub> "+xName+" + b<sub>2</sub> "+wName+" + b<sub>3</sub> ("+xName+" × "+wName+") + e");
+  let defs="";
+  if(fit.centerX) defs += eqLine("X*", "X − "+fmt(X_MEAN,2));
+  if(wShifted) defs += eqLine("W*", "W − "+fmt(state.c,2));
+  if(fit.centerY) defs += eqLine("Y*", "Y − "+fmt(fit.yMean,2));
   return '<div class="eq-kicker">Fitted model</div>'+
     general+
-    eqLine("W*", "W − c")+
+    defs+
     '<div class="eq-kicker eq-example">This sample</div>'+
-    eqLine("Exam score", live);
+    eqLine(fit.centerY ? "Exam score, Y*" : "Exam score", live);
 }
 
 function snapValue(name){
@@ -1138,57 +1198,62 @@ function setChipActive(group, match){
 }
 
 function updateTracker(fit){
-  const rawFit = fitModel(0, fit.model);
-  const rawC = Math.abs(state.c)<1e-9;
+  const rawFit = fitModel(0, fit.model, {centerX:false, centerY:false});
+  const none = !fit.centerX && !fit.centerY && Math.abs(state.c)<1e-9;
+  const xName = fit.centerX ? "X*" : "X";
+  const wName = Math.abs(state.c)<1e-9 ? "W" : "W*";
   if(fit.additive){
-    $("trackerLead").textContent = rawC
-      ? "Raw score: in the additive model, b₁ is the slope of hours at every value of W. Move c to see which OLS numbers change."
-      : "Now c = "+fmt(state.c,2)+", so W* = W − "+fmt(state.c,2)+". In the additive model, b₁ and b₂ stay the same. Compare with the raw-score fit of the same sample.";
+    $("trackerLead").textContent = none
+      ? "Nothing is centered. In the additive model, b₁ is the slope of hours at every value of W. Mean-center X, W, or Y, or move c, to see which OLS numbers change."
+      : "Compare with the uncentered fit of the same sample. In the additive model, centering changes the intercept. The slopes stay the same.";
     $("lockedList").innerHTML =
       "<li>b₁ = "+fmt(fit.beta[1],3)+"</li>"+
       "<li>b₂ = "+fmt(fit.beta[2],3)+"</li>"+
       "<li>R² = "+fmt(fit.r2,3)+"</li>"+
-      "<li>fitted values</li>";
+      (fit.centerY ? "" : "<li>fitted values</li>");
     const moved = [];
     if(!almost(fit.beta[0], rawFit.beta[0])) moved.push("<li>b₀ = "+fmt(fit.beta[0],3)+"</li>");
-    $("movedList").innerHTML = moved.length ? moved.join("") : "<li>None. c is still the raw score.</li>";
-    $("trackerVif").textContent = "When only W is centered in the additive model, the slopes stay "+fmt(fit.beta[1],3)+" and "+fmt(fit.beta[2],3)+". The intercept is the number that moves.";
+    if(fit.centerY) moved.push("<li>Y* and the fitted values, shifted by mean Y</li>");
+    $("movedList").innerHTML = moved.length ? moved.join("") : "<li>None. Nothing is centered.</li>";
+    $("trackerVif").textContent = "In the additive model, the slopes stay "+fmt(fit.beta[1],3)+" and "+fmt(fit.beta[2],3)+" when X, W, or Y is mean-centered. The intercept is the number that moves.";
     return;
   }
-  $("trackerLead").textContent = rawC
-    ? "Raw score: b₁ is the slope of hours when W = 0. Move c to see which OLS numbers change."
-    : "Now c = "+fmt(state.c,2)+", so b₁ is the slope of hours when W = "+fmt(state.c,2)+". Compare with the raw-score fit of the same sample.";
-  $("lockedList").innerHTML =
-    "<li>b₃ = "+fmt(fit.beta[3],3)+"</li>"+
-    "<li>SE(b₃) = "+fmt(fit.se[3],3)+"</li>"+
-    "<li>p(b₃) = "+fmtP(fit.p[3])+"</li>"+
-    "<li>R² = "+fmt(fit.r2,3)+"</li>";
+  $("trackerLead").textContent = none
+    ? "Nothing is centered. b₁ is the slope of hours when W = 0. Mean-center X, W, or Y, or move c, to see which OLS numbers change."
+    : "Now the zero of "+xName+" is "+(fit.centerX?"mean X":"0")+" and the zero of "+wName+" is W = "+fmt(state.c,2)+". Compare with the uncentered fit of the same sample.";
+  const locked = [
+    "<li>b₃ = "+fmt(fit.beta[3],3)+"</li>",
+    "<li>SE(b₃) = "+fmt(fit.se[3],3)+"</li>",
+    "<li>p(b₃) = "+fmtP(fit.p[3])+"</li>",
+    "<li>R² = "+fmt(fit.r2,3)+"</li>"
+  ];
+  if(almost(fit.beta[1], rawFit.beta[1])) locked.push("<li>b₁ = "+fmt(fit.beta[1],3)+"</li>");
+  if(almost(fit.beta[2], rawFit.beta[2])) locked.push("<li>b₂ = "+fmt(fit.beta[2],3)+"</li>");
+  $("lockedList").innerHTML = locked.join("");
   const moved = [];
   const add = (label, now, raw, d, pval) => {
     if(!almost(now, raw)) moved.push("<li>"+label+" = "+(pval?fmtP(now):fmt(now,d))+"</li>");
   };
   add("b₀", fit.beta[0], rawFit.beta[0], 3, false);
   add("b₁", fit.beta[1], rawFit.beta[1], 3, false);
+  add("b₂", fit.beta[2], rawFit.beta[2], 3, false);
   add("SE(b₁)", fit.se[1], rawFit.se[1], 3, false);
   add("p(b₁)", fit.p[1], rawFit.p[1], 3, true);
-  add("VIF X", fit.vif[0], rawFit.vif[0], 2, false);
-  add("VIF W", fit.vif[1], rawFit.vif[1], 2, false);
-  add("VIF X × W", fit.vif[2], rawFit.vif[2], 2, false);
-  $("movedList").innerHTML = moved.length ? moved.join("") : "<li>None. c is still the raw score.</li>";
-  const vifWSame = almost(fit.vif[1], rawFit.vif[1]);
-  $("trackerVif").textContent = vifWSame
-    ? "On this sample, VIF for motivation stays "+fmt(fit.vif[1],2)+" when only W is shifted. VIF for hours and for the product term can still change."
-    : "VIF for motivation is "+fmt(fit.vif[1],2)+" at this centering.";
+  if(fit.centerY) moved.push("<li>Y* and the fitted values, shifted by mean Y</li>");
+  $("movedList").innerHTML = moved.length ? moved.join("") : "<li>None. Nothing is centered.</li>";
+  $("trackerVif").textContent = "Centering W changes b₁, the slope of X at the current zero of W. Centering X changes b₂, the slope of W at the current zero of X. The interaction stays "+fmt(fit.beta[3],3)+".";
 }
 
 function updateCopy(fit){
   $("eqBox").innerHTML=equationHTML(fit);
   $("howto").textContent = fit.additive
-    ? "Choose the fitted model, then drag the centering offset or snap to raw score or the mean. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
-    : "Choose the fitted model and a scenario, then drag the centering offset or snap to raw score or the mean. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.";
+    ? "Choose the fitted model, then mean-center X, W, or Y, or drag the W centering offset. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
+    : "Choose the fitted model and a scenario, then mean-center X, W, or Y, or drag the W centering offset. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.";
+  $("plotTitle").textContent = (fit.centerY ? "Mean-centered exam score" : "Exam score")+" against "+(fit.centerX ? "mean-centered hours of study" : "hours of study");
+  const xName = fit.centerX ? "X*" : "X";
   $("b1Callout").textContent = fit.additive
-    ? "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of X at every value of W. Centering W does not change that slope."
-    : "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of X ONLY when W = "+fmt(state.c,2)+".";
+    ? "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of "+xName+" at every value of W. Centering does not change that slope."
+    : "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of "+xName+" ONLY when W = "+fmt(state.c,2)+".";
   const outside = state.c<W_MIN-1e-9 || state.c>W_MAX+1e-9;
   const zero = fmt(state.c,2);
   $("wKeyNote").textContent = "The vertical mark is the current zero of prior motivation (W) = "+zero+", the same value as the light dashed line.";
@@ -1203,8 +1268,8 @@ function updateCopy(fit){
   }
   updateTracker(fit);
   $("teachNote").innerHTML = fit.additive
-    ? "In the additive model, exam score is Y = b<sub>0</sub> + b<sub>1</sub> X + b<sub>2</sub> W* + e, with W* = W − c. Centering W changes the intercept b<sub>0</sub>. The slopes b<sub>1</sub> and b<sub>2</sub> stay the same, and so do the fitted values and R². Here b<sub>1</sub> is the slope of hours at every value of motivation. The people on this page are a teaching sample, not a classroom study."
-    : "A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the moderation model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect (Kam &amp; Franzese, 2007). Shifting that zero by a constant changes b<sub>0</sub>, b<sub>1</sub>, and the tests of those lower-order coefficients, because they now refer to a different value of W. The product coefficient, its standard error, its p-value, and R² stay the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.";
+    ? "Any predictor can be mean-centered, and the outcome can be mean-centered too. In the additive model, centering X, W, both, or Y changes the intercept b<sub>0</sub>. The slopes b<sub>1</sub> and b<sub>2</sub> stay the same. Fitted values stay the same when only predictors are centered. Centering Y shifts the outcome and the intercept by the mean of Y. Here b<sub>1</sub> is the slope of hours at every value of motivation. The people on this page are a teaching sample, not a classroom study."
+    : "A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the moderation model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect (Kam &amp; Franzese, 2007). Centering W changes b<sub>1</sub>, the slope of X at the current zero of W. Centering X changes b<sub>2</sub>, the slope of W at the current zero of X. Centering both makes b<sub>1</sub> the slope of X at mean W, and b<sub>2</sub> the slope of W at mean X. The interaction coefficient stays the same. Centering Y changes the intercept and leaves the slopes and the interaction unchanged. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.";
   $("scenarioRow").hidden = !!fit.additive;
   $("ctrlTitle").textContent = fit.additive ? "Model and centering" : "Model, scenario, and centering";
   $("stageNote").hidden = !!fit.additive;
@@ -1223,6 +1288,9 @@ function render(opts){
   const flash=opts && opts.flash;
   $("sC").value=String(state.c);
   $("oC").textContent=fmt(state.c,2);
+  $("cX").checked=!!state.centerX;
+  $("cY").checked=!!state.centerY;
+  $("cW").checked=wMeanCentered();
   setChipActive($("modelGroup"), btn=>btn.dataset.model===state.model);
   setChipActive($("scenarioGroup"), btn=>btn.dataset.preset===state.preset);
   const snap=currentSnap();
@@ -1280,13 +1348,25 @@ $("sC").addEventListener("input", e=>{
   state.c=Number(e.target.value);
   render({flash:true});
 });
+$("cX").addEventListener("change", e=>{
+  state.centerX=e.target.checked;
+  render({flash:true});
+});
+$("cY").addEventListener("change", e=>{
+  state.centerY=e.target.checked;
+  render({flash:true});
+});
+$("cW").addEventListener("change", e=>{
+  state.c=e.target.checked ? W_MEAN : 0;
+  render({flash:true});
+});
 window.addEventListener("resize", ()=>{ if(canvas._fit) drawPlot(canvas._fit); });
 
 render({flash:false});
 requestAnimationFrame(tick);
 
 window.__demo={
-  state, people, PRESETS, W_MEAN, W_SD, W_MIN, W_MAX,
+  state, people, PRESETS, W_MEAN, W_SD, W_MIN, W_MAX, X_MEAN, X_MIN, X_MAX,
   fitModel, currentY, snapValue, isAdditive
 };
 
