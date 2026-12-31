@@ -481,7 +481,7 @@
         <p class="note" data-teach="detail"><a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect. <a href="moderation_johnson_neyman.html">Moderation: Simple Slopes and Johnson-Neyman</a> slices the same product surface and marks the W values at which the slope of X is significant. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="multiple_regression_anova_equivalence.html">Multiple Regression and ANOVA Equivalence</a> already draws an interaction as a change in slope.</p>
       </header>
 
-      <p class="howto" data-teach="essential" id="howto">Choose the fitted model and a scenario, then drag the centering offset or snap to raw score, the mean, or +1 SD. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.</p>
+      <p class="howto" data-teach="essential" id="howto">Choose the fitted model and a scenario, then drag the centering offset or snap to raw score or the mean. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.</p>
       <p class="stage-note" data-teach="detail" id="stageNote">The four scenarios change the generating interaction. Parallel lines mean motivation does not change the study-hour slope. Enhancing, buffering, and crossover change that slope in different directions.</p>
 
       <section class="demo-card eq-panel" data-teach="essential" aria-labelledby="eqTitle">
@@ -522,7 +522,6 @@
             <div class="demo-chip-group" role="group" aria-labelledby="snapLabel" id="snapGroup">
               <button type="button" class="demo-chip is-active" data-snap="raw" aria-pressed="true">Raw Score (c = 0)</button>
               <button type="button" class="demo-chip" data-snap="mean" aria-pressed="false">Mean-Centered (c = Mean W)</button>
-              <button type="button" class="demo-chip" data-snap="high" aria-pressed="false">High W (c = +1 SD)</button>
             </div>
           </div>
         </div>
@@ -1076,13 +1075,11 @@ function equationHTML(fit){
 
 function snapValue(name){
   if(name==="raw") return 0;
-  if(name==="mean") return W_MEAN;
-  return W_MEAN+W_SD;
+  return W_MEAN;
 }
 function currentSnap(){
   if(Math.abs(state.c-0)<0.015) return "raw";
   if(Math.abs(state.c-W_MEAN)<0.015) return "mean";
-  if(Math.abs(state.c-(W_MEAN+W_SD))<0.015) return "high";
   return "";
 }
 
@@ -1141,8 +1138,8 @@ function updateTracker(fit){
 function updateCopy(fit){
   $("eqBox").innerHTML=equationHTML(fit);
   $("howto").textContent = fit.additive
-    ? "Choose the fitted model, then drag the centering offset or snap to raw score, the mean, or +1 SD. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
-    : "Choose the fitted model and a scenario, then drag the centering offset or snap to raw score, the mean, or +1 SD. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.";
+    ? "Choose the fitted model, then drag the centering offset or snap to raw score or the mean. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
+    : "Choose the fitted model and a scenario, then drag the centering offset or snap to raw score or the mean. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.";
   $("b1Callout").textContent = fit.additive
     ? "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of X at every value of W. Centering W does not change that slope."
     : "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of X ONLY when W = "+fmt(state.c,2)+".";
