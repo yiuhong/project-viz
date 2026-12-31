@@ -254,6 +254,18 @@
       gap: 4px;
     }
 
+    .w-key-title,
+    .w-key-note {
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    #modelGroup .demo-chip {
+      white-space: normal;
+      max-width: 100%;
+      text-align: center;
+    }
+
     .w-bar {
       position: relative;
       height: 16px;
@@ -530,8 +542,8 @@
         <div class="ctrl-row">
           <span class="lbl" id="modelLabel">Model:</span>
           <div class="demo-chip-group" role="group" aria-labelledby="modelLabel" id="modelGroup">
+            <button type="button" class="demo-chip" data-model="additive" aria-pressed="false">Additive model (model without moderation)</button>
             <button type="button" class="demo-chip is-active" data-model="moderation" aria-pressed="true">Moderation model</button>
-            <button type="button" class="demo-chip" data-model="additive" aria-pressed="false">Additive model</button>
           </div>
         </div>
         <div class="ctrl-row" id="scenarioRow">
@@ -562,11 +574,13 @@
       <main class="stage">
         <section class="demo-card" data-teach="essential" aria-labelledby="plotTitle">
           <h2 id="plotTitle">Exam score against hours of study</h2>
-          <p class="hint">Points coloured by prior motivation</p>
-          <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of exam score against hours of study, with fitted lines at three motivation values"></canvas></div>
-          <div class="w-legend" aria-hidden="true">
+          <p class="hint">Points coloured by prior motivation (W)</p>
+          <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of exam score against hours of study, with points coloured by prior motivation (W) and fitted lines at three values of W"></canvas></div>
+          <div class="w-legend">
+            <p class="w-key-title">Point colour by prior motivation (W)</p>
             <div class="w-bar"><span class="w-zero" id="wZeroMark"></span></div>
-            <div class="w-scale"><span>W = 0</span><span>Prior motivation</span><span>W = 7</span></div>
+            <div class="w-scale"><span>W = 0</span><span>W = 7</span></div>
+            <p class="w-key-note" id="wKeyNote">The vertical mark is the current zero of prior motivation (W), the same value as the light dashed line.</p>
           </div>
           <p class="zero-note" id="zeroNote"></p>
         </section>
@@ -964,7 +978,7 @@ function drawPlot(fit){
   ctx.restore();
 
   ctx.font="600 "+(narrow?12:14)+"px Arial, Helvetica, sans-serif";
-    const zeroLab = "Where W = "+fmt(fit.c,2);
+    const zeroLab = "W = "+fmt(fit.c,2)+", current zero";
     const items=[
     [viz("--viz-group-a"), [10,6], "W = −1 SD"],
     [viz("--viz-total"), [3,5], "W = mean"],
@@ -1177,14 +1191,15 @@ function updateCopy(fit){
     : "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of X ONLY when W = "+fmt(state.c,2)+".";
   const outside = state.c<W_MIN-1e-9 || state.c>W_MAX+1e-9;
   const zero = fmt(state.c,2);
+  $("wKeyNote").textContent = "The vertical mark is the current zero of prior motivation (W) = "+zero+", the same value as the light dashed line.";
   if(fit.additive){
     $("zeroNote").textContent = outside
-      ? "Where W = "+zero+" is the light dashed line. That zero is outside the observed motivation scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. In the additive model the fitted lines stay parallel. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
-      : "Where W = "+zero+" is the light dashed line. In the additive model that line has the same slope as the other fitted lines. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
+      ? "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". That zero is outside the observed scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. In the additive model the fitted lines stay parallel. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
+      : "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". In the additive model that line has the same slope as the other fitted lines. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
   } else {
     $("zeroNote").textContent = outside
-      ? "Where W = "+zero+" is the light dashed line. That zero is outside the observed motivation scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
-      : "Where W = "+zero+" is the light dashed line. That is the motivation value at which b₁ is measured. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
+      ? "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". That zero is outside the observed scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
+      : "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". That is the value of W at which b₁ is measured. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
   }
   updateTracker(fit);
   $("teachNote").innerHTML = fit.additive
