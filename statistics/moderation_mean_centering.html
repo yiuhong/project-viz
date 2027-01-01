@@ -13,14 +13,14 @@
   <title>Moderation and Mean-Centering</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/moderation_mean_centering.html">
-    <meta name="description" content="A moderated regression of exam score on study hours and prior motivation. Simple slopes and a centering slider show that b1 is the slope of hours only at the current zero of motivation, while the interaction stays put.">
+    <meta name="description" content="A regression of exam score on study hours and prior motivation. Mean-centering shows that, in the moderation model, b1 is the slope of hours at the current zero of motivation, while the interaction stays put.">
     <meta property="og:title" content="Moderation and Mean-Centering">
-    <meta property="og:description" content="A moderated regression of exam score on study hours and prior motivation. Simple slopes and a centering slider show that b1 is the slope of hours only at the current zero of motivation, while the interaction stays put.">
+    <meta property="og:description" content="A regression of exam score on study hours and prior motivation. Mean-centering shows that, in the moderation model, b1 is the slope of hours at the current zero of motivation, while the interaction stays put.">
     <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_mean_centering.html">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Moderation and Mean-Centering">
-    <meta name="twitter:description" content="A moderated regression of exam score on study hours and prior motivation. Simple slopes and a centering slider show that b1 is the slope of hours only at the current zero of motivation, while the interaction stays put.">
+    <meta name="twitter:description" content="A regression of exam score on study hours and prior motivation. Mean-centering shows that, in the moderation model, b1 is the slope of hours at the current zero of motivation, while the interaction stays put.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/moderation_mean_centering.html">
     <!-- /site-share -->
   <link rel="stylesheet" href="../assets/stats-demo-theme.css">
@@ -562,8 +562,8 @@
         <p class="note" data-teach="detail"><a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect. <a href="moderation_johnson_neyman.html">Moderation: Simple Slopes and Johnson-Neyman</a> slices the same product surface and marks the W values at which the slope of X is significant. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="multiple_regression_anova_equivalence.html">Multiple Regression and ANOVA Equivalence</a> already draws an interaction as a change in slope.</p>
       </header>
 
-      <p class="howto" data-teach="essential" id="howto">Choose the fitted model and a scenario, then drag the centering offset or snap to raw score or the mean. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.</p>
-      <p class="stage-note" data-teach="detail" id="stageNote">The four scenarios change the generating interaction. Parallel lines mean motivation does not change the study-hour slope. Enhancing, buffering, and crossover change that slope in different directions.</p>
+      <p class="howto" data-teach="essential" id="howto">Choose the fitted model, then mean-center X, W, or Y. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation.</p>
+      <p class="stage-note" data-teach="detail" id="stageNote" hidden>The four scenarios change the generating interaction. Parallel lines mean motivation does not change the study-hour slope. Enhancing, buffering, and crossover change that slope in different directions.</p>
 
       <section class="demo-card eq-panel" data-teach="essential" aria-labelledby="eqTitle">
         <h2 id="eqTitle">Fitted equation</h2>
@@ -575,15 +575,15 @@
       </div>
 
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
-        <h2 id="ctrlTitle">Model, scenario, and centering</h2>
+        <h2 id="ctrlTitle">Model and centering</h2>
         <div class="ctrl-row">
           <span class="lbl" id="modelLabel">Model:</span>
           <div class="demo-chip-group" role="group" aria-labelledby="modelLabel" id="modelGroup">
-            <button type="button" class="demo-chip" data-model="additive" aria-pressed="false">Additive model (model without moderation)</button>
-            <button type="button" class="demo-chip is-active" data-model="moderation" aria-pressed="true">Moderation model</button>
+            <button type="button" class="demo-chip is-active" data-model="additive" aria-pressed="true">Additive model (model without moderation)</button>
+            <button type="button" class="demo-chip" data-model="moderation" aria-pressed="false">Moderation model</button>
           </div>
         </div>
-        <div class="ctrl-row" id="scenarioRow">
+        <div class="ctrl-row" id="scenarioRow" hidden>
           <span class="lbl" id="scenarioLabel">Scenario:</span>
           <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
             <button type="button" class="demo-chip is-active" data-preset="parallel" aria-pressed="true">No Interaction (Parallel)</button>
@@ -598,18 +598,6 @@
             <label class="check"><input type="checkbox" id="cX"> Mean-center X (hours of study)</label>
             <label class="check"><input type="checkbox" id="cW"> Mean-center W (prior motivation)</label>
             <label class="check"><input type="checkbox" id="cY"> Mean-center Y (exam score)</label>
-          </div>
-          <div class="ctl">
-            <label for="sC"><span>Centering offset c, so W* = W − c</span> <output id="oC"></output></label>
-            <input type="range" id="sC" min="0" max="7" step="0.01" value="0">
-            <div class="ends"><span>0 (raw score)</span><span>7</span></div>
-          </div>
-          <div class="ctrl-row">
-            <span class="lbl" id="snapLabel">Centering:</span>
-            <div class="demo-chip-group" role="group" aria-labelledby="snapLabel" id="snapGroup">
-              <button type="button" class="demo-chip is-active" data-snap="raw" aria-pressed="true">Raw Score (c = 0)</button>
-              <button type="button" class="demo-chip" data-snap="mean" aria-pressed="false">Mean-Centered (c = Mean W)</button>
-            </div>
           </div>
         </div>
       </section>
@@ -751,7 +739,7 @@ const PRESETS={
   crossover:{b0:18,b1:5.8,b2:8.4,b3:-1.45,sd:5.8}
 };
 
-const state={model:"moderation", preset:"parallel", c:0, centerX:false, centerY:false};
+const state={model:"additive", preset:"parallel", c:0, centerX:false, centerW:false, centerY:false};
 function isAdditive(){ return state.model==="additive"; }
 const $=id=>document.getElementById(id);
 const reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -769,7 +757,8 @@ const W_MAX=Math.max.apply(null, people.map(p=>p.w));
 const X_MEAN=mean(people.map(p=>p.x));
 const X_MIN=Math.min.apply(null, people.map(p=>p.x));
 const X_MAX=Math.max.apply(null, people.map(p=>p.x));
-function wMeanCentered(){ return Math.abs(state.c-W_MEAN)<0.015; }
+function wMeanCentered(){ return !!state.centerW; }
+function wZero(){ return state.centerW ? W_MEAN : 0; }
 function xStar(x, centerX){ return (centerX==null?state.centerX:centerX) ? x-X_MEAN : x; }
 
 function currentY(){
@@ -1197,16 +1186,6 @@ function equationHTML(fit){
     eqLine(fit.centerY ? "Exam score, Y*" : "Exam score", live);
 }
 
-function snapValue(name){
-  if(name==="raw") return 0;
-  return W_MEAN;
-}
-function currentSnap(){
-  if(Math.abs(state.c-0)<0.015) return "raw";
-  if(Math.abs(state.c-W_MEAN)<0.015) return "mean";
-  return "";
-}
-
 function setChipActive(group, match){
   group.querySelectorAll(".demo-chip").forEach(btn=>{
     const on=match(btn);
@@ -1222,7 +1201,7 @@ function updateTracker(fit){
   const wName = Math.abs(state.c)<1e-9 ? "W" : "W*";
   if(fit.additive){
     $("trackerLead").textContent = none
-      ? "Nothing is centered. In the additive model, b₁ is the slope of hours at every value of W. Mean-center X, W, or Y, or move c, to see which OLS numbers change."
+      ? "Nothing is centered. In the additive model, b₁ is the slope of hours at every value of W. Mean-center X, W, or Y to see which OLS numbers change."
       : "Compare with the uncentered fit of the same sample. In the additive model, centering changes the intercept. The slopes stay the same.";
     $("lockedList").innerHTML =
       "<li>b₁ = "+fmt(fit.beta[1],3)+"</li>"+
@@ -1237,7 +1216,7 @@ function updateTracker(fit){
     return;
   }
   $("trackerLead").textContent = none
-    ? "Nothing is centered. b₁ is the slope of hours when W = 0. Mean-center X, W, or Y, or move c, to see which OLS numbers change."
+    ? "Nothing is centered. b₁ is the slope of hours when W = 0. Mean-center X, W, or Y to see which OLS numbers change."
     : "Now the zero of "+xName+" is "+(fit.centerX?"mean X":"0")+" and the zero of "+wName+" is W = "+fmt(state.c,2)+". Compare with the uncentered fit of the same sample.";
   const locked = [
     "<li>b₃ = "+fmt(fit.beta[3],3)+"</li>",
@@ -1284,8 +1263,8 @@ function zeroNoteText(additive, c){
 function updateCopy(fit){
   $("eqBox").innerHTML=equationHTML(fit);
   $("howto").textContent = fit.additive
-    ? "Choose the fitted model, then mean-center X, W, or Y, or drag the W centering offset. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
-    : "Choose the fitted model and a scenario, then mean-center X, W, or Y, or drag the W centering offset. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.";
+    ? "Choose the fitted model, then mean-center X, W, or Y. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
+    : "Choose the fitted model and a scenario, then mean-center X, W, or Y. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.";
   $("plotTitle").textContent = plotTitleText(fit.centerX, fit.centerY);
   const xName = fit.centerX ? "X*" : "X";
   $("b1Callout").textContent = fit.additive
@@ -1340,7 +1319,7 @@ function lockEqPanel(){
   (document.querySelector(".page") || document.body).appendChild(clone);
   const models=["moderation","additive"];
   const presets=Object.keys(PRESETS);
-  const cVals=[0,0.5,1,1.5,2,2.5,3,3.5,W_MEAN,4.5,5,5.5,6,6.5,7];
+  const cVals=[0, W_MEAN];
   let maxH=0;
   try{
     models.forEach(model=>{
@@ -1409,7 +1388,7 @@ function lockPlotChrome(){
     plotTitleText(false,true),
     plotTitleText(true,true)
   ];
-  const cVals=[0, W_MEAN, 7];
+  const cVals=[0, W_MEAN];
   const keyNotes=cVals.map(wKeyNoteText);
   const zeroNotes=[];
   [false,true].forEach(additive=>{
@@ -1422,15 +1401,12 @@ function lockPlotChrome(){
 
 function render(opts){
   const flash=opts && opts.flash;
-  $("sC").value=String(state.c);
-  $("oC").textContent=fmt(state.c,2);
+  state.c=wZero();
   $("cX").checked=!!state.centerX;
   $("cY").checked=!!state.centerY;
   $("cW").checked=wMeanCentered();
   setChipActive($("modelGroup"), btn=>btn.dataset.model===state.model);
   setChipActive($("scenarioGroup"), btn=>btn.dataset.preset===state.preset);
-  const snap=currentSnap();
-  setChipActive($("snapGroup"), btn=>btn.dataset.snap===snap);
   const fit=fitModel(state.c);
   updateCopy(fit);
   renderTable(fit, flash);
@@ -1474,16 +1450,6 @@ $("scenarioGroup").querySelectorAll(".demo-chip").forEach(btn=>{
     render({flash:false});
   });
 });
-$("snapGroup").querySelectorAll(".demo-chip").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
-    state.c=snapValue(btn.dataset.snap);
-    render({flash:true});
-  });
-});
-$("sC").addEventListener("input", e=>{
-  state.c=Number(e.target.value);
-  render({flash:true});
-});
 $("cX").addEventListener("change", e=>{
   state.centerX=e.target.checked;
   render({flash:true});
@@ -1493,7 +1459,8 @@ $("cY").addEventListener("change", e=>{
   render({flash:true});
 });
 $("cW").addEventListener("change", e=>{
-  state.c=e.target.checked ? W_MEAN : 0;
+  state.centerW=e.target.checked;
+  state.c=wZero();
   render({flash:true});
 });
 function relockLayout(){
@@ -1513,7 +1480,7 @@ requestAnimationFrame(tick);
 
 window.__demo={
   state, people, PRESETS, W_MEAN, W_SD, W_MIN, W_MAX, X_MEAN, X_MIN, X_MAX,
-  fitModel, currentY, snapValue, isAdditive
+  fitModel, currentY, isAdditive
 };
 
       window.addEventListener("vizthemechange", function () {
