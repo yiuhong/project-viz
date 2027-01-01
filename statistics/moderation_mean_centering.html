@@ -502,9 +502,21 @@
       white-space: nowrap;
     }
 
+    table.ols th:not(:first-child),
+    table.ols td:not(:first-child) {
+      position: relative;
+      padding-right: calc(6px + 4px + 0.85em);
+    }
+
+    table.ols col.ols-term { width: 24%; }
+    table.ols col.ols-b { width: 17%; }
+    table.ols col.ols-se { width: 14.5%; }
+    table.ols col.ols-t { width: 15%; }
+    table.ols col.ols-p { width: 15.5%; }
+    table.ols col.ols-vif { width: 14%; }
+
     table.ols th:first-child,
     table.ols td:first-child {
-      width: 26%;
       text-align: left;
       white-space: normal;
     }
@@ -527,12 +539,21 @@
       padding: 8px 10px;
     }
 
-    .lock {
-      display: inline-block;
+    .lock-slot {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      display: block;
       width: 0.85em;
       height: 0.85em;
-      margin-left: 4px;
-      vertical-align: -0.08em;
+      margin: 0;
+      transform: translateY(-50%);
+    }
+
+    .lock {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .locked {
@@ -677,6 +698,15 @@
         padding: 4px 1px;
       }
 
+      table.ols th:not(:first-child),
+      table.ols td:not(:first-child) {
+        padding-right: calc(1px + 4px + 0.85em);
+      }
+
+      table.ols .lock-slot {
+        right: 1px;
+      }
+
       table.ols th {
         font-size: 0.68rem;
       }
@@ -692,15 +722,22 @@
         padding: 4px 1px;
       }
 
-      table.ols th:first-child,
-      table.ols td:first-child {
-        width: 22%;
+      table.ols th:not(:first-child),
+      table.ols td:not(:first-child) {
+        padding-right: calc(1px + 1px + 0.7em);
       }
 
-      table.ols .lock {
+      table.ols col.ols-term { width: 22%; }
+      table.ols col.ols-b { width: 18%; }
+      table.ols col.ols-se { width: 15%; }
+      table.ols col.ols-t { width: 15%; }
+      table.ols col.ols-p { width: 16%; }
+      table.ols col.ols-vif { width: 14%; }
+
+      table.ols .lock-slot {
+        right: 1px;
         width: 0.7em;
         height: 0.7em;
-        margin-left: 1px;
       }
     }
   
@@ -789,14 +826,22 @@
         <section class="demo-card ols-card" data-teach="essential" aria-labelledby="olsTitle">
           <h2 id="olsTitle">Regression output</h2>
           <table class="ols" id="olsTable">
+            <colgroup>
+              <col class="ols-term">
+              <col class="ols-b">
+              <col class="ols-se">
+              <col class="ols-t">
+              <col class="ols-p">
+              <col class="ols-vif">
+            </colgroup>
             <thead>
               <tr>
                 <th>Term</th>
-                <th>b</th>
-                <th>SE</th>
-                <th>t</th>
-                <th>p</th>
-                <th>VIF</th>
+                <th>b<span class="lock-slot" aria-hidden="true"></span></th>
+                <th>SE<span class="lock-slot" aria-hidden="true"></span></th>
+                <th>t<span class="lock-slot" aria-hidden="true"></span></th>
+                <th>p<span class="lock-slot" aria-hidden="true"></span></th>
+                <th>VIF<span class="lock-slot" aria-hidden="true"></span></th>
               </tr>
             </thead>
             <tbody>
@@ -806,7 +851,7 @@
                 <td id="se0"></td>
                 <td id="t0"></td>
                 <td id="p0"></td>
-                <td>—</td>
+                <td>—<span class="lock-slot" aria-hidden="true"></span></td>
               </tr>
               <tr>
                 <td id="xTerm">X, hours</td>
@@ -856,6 +901,27 @@
         </section>
       </main>
 
+      <section class="demo-card view3d-card" data-teach="essential" aria-labelledby="view3dTitle">
+        <h2 id="view3dTitle">3D view</h2>
+        <p class="hint">Drag to rotate. The translucent plane is the slice at the current zero of prior motivation (W), the same value as the light dashed line.</p>
+        <div class="view3d-box">
+          <canvas id="threeCanvas" role="img" aria-label="Rotatable 3D view of exam score on hours of study and prior motivation, with the fitted surface and a slice at the current zero of W. Axes: hours of study (X), prior motivation (W), exam score (Y)."></canvas>
+          <div class="scene-labels" id="sceneLabels" aria-hidden="true">
+            <div class="scene-label axis-x" id="lblX">Hours of study (X)</div>
+            <div class="scene-label axis-w" id="lblW">Prior motivation (W)</div>
+            <div class="scene-label axis-y" id="lblY">Exam score (Y)</div>
+            <div class="scene-label feat feat-surface" id="lblSurf">Fitted surface</div>
+            <div class="scene-label feat" id="lblSlice">Slice at current zero of W</div>
+          </div>
+        </div>
+        <div class="axis-legend">
+          <span class="leg-x" id="legX">X: hours of study</span>
+          <span class="leg-w" id="legW">W: prior motivation</span>
+          <span class="leg-y" id="legY">Y: exam score</span>
+        </div>
+        <p class="slice-note" id="sliceNote"></p>
+      </section>
+
       <section class="demo-card" data-teach="detail" aria-labelledby="whyTitle">
         <h2 id="whyTitle">Why some coefficients change with mean-centering</h2>
         <p class="why-note">In the moderation model, the coefficient on X is the slope of X when W is zero, and the coefficient on W is the slope of W when X is zero. If that zero is outside the observed scores, those coefficients, their standard errors, and their p-values describe a point the data do not cover.</p>
@@ -882,6 +948,7 @@
         <p class="why-note">The interaction coefficient, its standard error, and its p-value stay the same. Centering only shifts the point of evaluation for the conditional slopes.</p>
         <p class="why-note">In the additive model there is no interaction, so mean-centering changes the intercept, not the slopes or their tests.</p>
         <p class="why-note">Why it matters for moderation: lower-order coefficients are conditional slopes at the other variable’s zero. Centering makes that zero the mean, a point inside the data. Centering is not required for the interaction test itself.</p>
+        <p class="why-note" id="whyModelNote">Any predictor can be mean-centered, and the outcome can be mean-centered too. Fitted values stay the same when only predictors are centered. Centering Y shifts the outcome and the intercept by the mean of Y. The people on this page are a teaching sample, not a classroom study.</p>
         <div class="symbol-box">
           <p class="symbol-box-label">Symbols</p>
           <dl class="symbols">
@@ -895,32 +962,6 @@
             <div><dt>t</dt><dd>coefficient divided by its standard error</dd></div>
           </dl>
         </div>
-      </section>
-
-      <section class="demo-card view3d-card" data-teach="essential" aria-labelledby="view3dTitle">
-        <h2 id="view3dTitle">3D view</h2>
-        <p class="hint">Drag to rotate. The translucent plane is the slice at the current zero of prior motivation (W), the same value as the light dashed line.</p>
-        <div class="view3d-box">
-          <canvas id="threeCanvas" role="img" aria-label="Rotatable 3D view of exam score on hours of study and prior motivation, with the fitted surface and a slice at the current zero of W. Axes: hours of study (X), prior motivation (W), exam score (Y)."></canvas>
-          <div class="scene-labels" id="sceneLabels" aria-hidden="true">
-            <div class="scene-label axis-x" id="lblX">Hours of study (X)</div>
-            <div class="scene-label axis-w" id="lblW">Prior motivation (W)</div>
-            <div class="scene-label axis-y" id="lblY">Exam score (Y)</div>
-            <div class="scene-label feat feat-surface" id="lblSurf">Fitted surface</div>
-            <div class="scene-label feat" id="lblSlice">Slice at current zero of W</div>
-          </div>
-        </div>
-        <div class="axis-legend">
-          <span class="leg-x" id="legX">X: hours of study</span>
-          <span class="leg-w" id="legW">W: prior motivation</span>
-          <span class="leg-y" id="legY">Y: exam score</span>
-        </div>
-        <p class="slice-note" id="sliceNote"></p>
-      </section>
-
-      <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
-        <h2 id="teachTitle">What centering does, and what it does not do</h2>
-        <p class="teach-note" id="teachNote">A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the moderation model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect (Kam &amp; Franzese, 2007). Shifting that zero by a constant changes b<sub>0</sub>, b<sub>1</sub>, and the tests of those lower-order coefficients, because they now refer to a different value of W. The product coefficient, its standard error, its p-value, and R² stay the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.</p>
       </section>
 
       <section class="demo-card refs" data-teach="detail" aria-label="References">
@@ -1305,9 +1346,13 @@ function lockSvg(){
   return '<svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1" fill="#0d4626"/><path d="M5 7 V5 a3 3 0 0 1 6 0 v2" fill="none" stroke="#0d4626" stroke-width="1.6"/></svg>';
 }
 
+function lockSlot(locked){
+  return '<span class="lock-slot" aria-hidden="true">'+(locked?lockSvg():"")+"</span>";
+}
+
 function setCell(id, text, changed, locked){
   const el=$(id);
-  el.innerHTML=text+(locked?lockSvg():"");
+  el.innerHTML=text+lockSlot(locked);
   el.classList.toggle("locked", !!locked);
   if(changed){
     el.classList.remove("fade");
@@ -1502,9 +1547,9 @@ function updateCopy(fit){
   $("wKeyNote").textContent = wKeyNoteText(state.c);
   $("zeroNote").textContent = zeroNoteText(fit.additive, state.c);
   updateTracker(fit);
-  $("teachNote").innerHTML = fit.additive
-    ? "Any predictor can be mean-centered, and the outcome can be mean-centered too. In the additive model, centering X, W, both, or Y changes the intercept b<sub>0</sub>. The slopes b<sub>1</sub> and b<sub>2</sub> stay the same. Fitted values stay the same when only predictors are centered. Centering Y shifts the outcome and the intercept by the mean of Y. Here b<sub>1</sub> is the slope of hours at every value of motivation. The people on this page are a teaching sample, not a classroom study."
-    : "A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the moderation model, the coefficient on X is the slope of X when the moderator equals zero, not an overall main effect (Kam &amp; Franzese, 2007). Centering W changes b<sub>1</sub>, the slope of X at the current zero of W. Centering X changes b<sub>2</sub>, the slope of W at the current zero of X. Centering both makes b<sub>1</sub> the slope of X at mean W, and b<sub>2</sub> the slope of W at mean X. The interaction coefficient stays the same. Centering Y changes the intercept and leaves the slopes and the interaction unchanged. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.";
+  $("whyModelNote").innerHTML = fit.additive
+    ? "Any predictor can be mean-centered, and the outcome can be mean-centered too. Fitted values stay the same when only predictors are centered. Centering Y shifts the outcome and the intercept by the mean of Y. The people on this page are a teaching sample, not a classroom study."
+    : "A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the moderation model, the coefficient on X is not an overall main effect (Kam &amp; Franzese, 2007). Centering W changes b<sub>1</sub>, the slope of X at the current zero of W. Centering X changes b<sub>2</sub>, the slope of W at the current zero of X. Centering both makes b<sub>1</sub> the slope of X at mean W, and b<sub>2</sub> the slope of W at mean X. Centering Y changes the intercept and leaves the slopes and the interaction unchanged. R² stays the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019). The people on this page are a teaching sample, not a classroom study.";
   $("scenarioRow").hidden = !!fit.additive;
   $("ctrlTitle").textContent = fit.additive ? "Model and centering" : "Model, scenario, and centering";
   $("stageNote").hidden = !!fit.additive;
