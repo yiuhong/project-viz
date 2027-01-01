@@ -75,9 +75,88 @@
     .note,
     .howto,
     .teach-note,
+    .why-note,
     .stage-note {
       margin: 0;
       font-size: 0.98rem;
+    }
+
+    .why-formula {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .why-eq {
+      display: grid;
+      grid-template-columns: max-content auto minmax(0, 1fr);
+      column-gap: 0.45em;
+      row-gap: 2px;
+      align-items: baseline;
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .why-eq .why-lhs {
+      text-align: left;
+    }
+
+    .why-eq .why-rhs {
+      min-width: 0;
+    }
+
+    .why-eq .nowrap,
+    .why-formula .nowrap {
+      white-space: nowrap;
+    }
+
+    .symbol-box {
+      margin: 0;
+      padding: 10px 12px 8px;
+      background: var(--theme-subtle, #f6f6f6);
+      border: 1px solid var(--theme-border-soft, #dedede);
+      border-radius: 6px;
+      color: var(--theme-ink, #000000);
+    }
+
+    .symbol-box-label {
+      margin: 0 0 6px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--theme-muted, #555555);
+    }
+
+    .symbols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      font-size: 0.86rem;
+    }
+
+    .symbols div {
+      display: flex;
+      min-width: 0;
+      align-items: baseline;
+      padding: 2px 9px 2px 0;
+    }
+
+    .symbols dt {
+      margin: 0 8px 0 0;
+      font-weight: bold;
+      flex: 0 0 auto;
+      min-width: 7.2em;
+      white-space: nowrap;
+    }
+
+    .symbols dd {
+      margin: 0;
     }
 
     .eq-panel,
@@ -577,6 +656,10 @@
         padding: 12px 10px 24px;
       }
 
+      .symbols {
+        grid-template-columns: 1fr;
+      }
+
       .track-grid {
         grid-template-columns: 1fr;
       }
@@ -772,6 +855,47 @@
           </div>
         </section>
       </main>
+
+      <section class="demo-card" data-teach="detail" aria-labelledby="whyTitle">
+        <h2 id="whyTitle">Why some coefficients change with mean-centering</h2>
+        <p class="why-note">In the moderation model, the coefficient on X is the slope of X when W is zero, and the coefficient on W is the slope of W when X is zero. If that zero is outside the observed scores, those coefficients, their standard errors, and their p-values describe a point the data do not cover.</p>
+        <p class="why-note">Mean-centering moves that zero to the mean, so those lower-order coefficients become slopes at the mean.</p>
+        <p class="why-note">The slope of X at a chosen W is</p>
+        <p class="why-formula">slope(W) = b<sub>1</sub> + b<sub>3</sub> × W</p>
+        <p class="why-note">If the interaction is not zero, the slope of X differs across W, so moving the zero changes the lower-order coefficient on X. If the interaction is zero, the slope of X is the same at every W.</p>
+        <p class="why-note">The standard error is larger farther from the mean because uncertainty in the interaction is multiplied by the distance from the mean. The variance grows with the square of that distance:</p>
+        <div class="why-eq" role="math" aria-label="Variance of the slope of X at W equals Var of b1 plus 2 times W times Cov of b1 and b3 plus W squared times Var of b3">
+          <span class="why-lhs"><span class="nowrap">Var(b<sub>1</sub> + b<sub>3</sub> × W)</span></span>
+          <span>=</span>
+          <span class="why-rhs"><span class="nowrap">Var(b<sub>1</sub>)</span></span>
+          <span class="why-lhs"></span>
+          <span></span>
+          <span class="why-rhs">+ 2 × W × <span class="nowrap">Cov(b<sub>1</sub>, b<sub>3</sub>)</span></span>
+          <span class="why-lhs"></span>
+          <span></span>
+          <span class="why-rhs">+ W<sup>2</sup> × <span class="nowrap">Var(b<sub>3</sub>)</span></span>
+        </div>
+        <p class="why-note">If zero is outside the observed range, the slope at zero is an extrapolation and its standard error is usually larger.</p>
+        <p class="why-note">The t statistic is the coefficient divided by its standard error:</p>
+        <p class="why-formula">t = b / SE(b)</p>
+        <p class="why-note">The p-value is read from that t, so it can change when either the coefficient or its standard error changes.</p>
+        <p class="why-note">The interaction coefficient, its standard error, and its p-value stay the same. Centering only shifts the point of evaluation for the conditional slopes.</p>
+        <p class="why-note">In the additive model there is no interaction, so mean-centering changes the intercept, not the slopes or their tests.</p>
+        <p class="why-note">Why it matters for moderation: lower-order coefficients are conditional slopes at the other variable’s zero. Centering makes that zero the mean, a point inside the data. Centering is not required for the interaction test itself.</p>
+        <div class="symbol-box">
+          <p class="symbol-box-label">Symbols</p>
+          <dl class="symbols">
+            <div><dt>X</dt><dd>hours of study</dd></div>
+            <div><dt>W</dt><dd>prior motivation</dd></div>
+            <div><dt>b<sub>1</sub></dt><dd>slope of X when W = 0</dd></div>
+            <div><dt>b<sub>2</sub></dt><dd>slope of W when X = 0</dd></div>
+            <div><dt>b<sub>3</sub></dt><dd>interaction: how much the slope of X changes per unit of W</dd></div>
+            <div><dt>slope(W)</dt><dd>slope of X at a chosen W</dd></div>
+            <div><dt>SE(b)</dt><dd>standard error of a coefficient</dd></div>
+            <div><dt>t</dt><dd>coefficient divided by its standard error</dd></div>
+          </dl>
+        </div>
+      </section>
 
       <section class="demo-card view3d-card" data-teach="essential" aria-labelledby="view3dTitle">
         <h2 id="view3dTitle">3D view</h2>
