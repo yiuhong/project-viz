@@ -718,57 +718,59 @@
     }
 
     @media (max-width: 480px) {
+      .page {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+
       .ols-card {
-        padding-left: 8px;
-        padding-right: 8px;
+        padding-left: 4px;
+        padding-right: 4px;
       }
 
       table.ols th,
       table.ols td {
         padding: 4px 1px;
-        vertical-align: top;
+        vertical-align: middle;
       }
 
       table.ols th:not(:first-child),
       table.ols td:not(:first-child) {
-        padding-right: 2px;
+        padding-right: calc(1px + 1px + 0.65em);
       }
 
-      table.ols col.ols-term { width: 28%; }
-      table.ols col.ols-b { width: 16%; }
-      table.ols col.ols-se { width: 14%; }
-      table.ols col.ols-t { width: 14%; }
-      table.ols col.ols-p { width: 15%; }
-      table.ols col.ols-vif { width: 13%; }
+      table.ols col.ols-term { width: 22%; }
+      table.ols col.ols-b { width: 18%; }
+      table.ols col.ols-se { width: 15.5%; }
+      table.ols col.ols-t { width: 15.5%; }
+      table.ols col.ols-p { width: 16.5%; }
+      table.ols col.ols-vif { width: 12.5%; }
 
       table.ols .lock-slot {
-        position: static;
+        position: absolute;
+        right: 1px;
+        top: 50%;
         display: block;
-        width: 0.75em;
-        height: 0.75em;
-        margin: 2px 0 0 auto;
-        transform: none;
+        width: 0.65em;
+        height: 0.65em;
+        margin: 0;
+        transform: translateY(-50%);
       }
     }
 
     @media (max-width: 380px) {
-      .page {
-        padding-left: 6px;
-        padding-right: 6px;
+      html {
+        scrollbar-gutter: auto;
       }
 
-      table.ols th:not(:first-child),
-      table.ols td:not(:first-child) {
+      .page {
+        padding-left: 2px;
         padding-right: 2px;
       }
 
-      table.ols .lock-slot {
-        position: static;
-        display: block;
-        width: 0.75em;
-        height: 0.75em;
-        margin: 2px 0 0 auto;
-        transform: none;
+      .ols-card {
+        padding-left: 2px;
+        padding-right: 2px;
       }
     }
   
