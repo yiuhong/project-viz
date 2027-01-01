@@ -27,6 +27,10 @@
   <link rel="stylesheet" href="../assets/stats-viz-theme.css">
   <script src="../assets/stats-viz-theme.js"></script>
   <style>
+    html {
+      scrollbar-gutter: stable;
+    }
+
     body.demo-page {
       margin: 0;
       line-height: 1.45;
@@ -238,11 +242,16 @@
       display: none;
     }
 
+    .plot-card {
+      align-self: start;
+      justify-content: flex-start;
+    }
+
     .canvas-box {
       position: relative;
       width: 100%;
-      flex: 1 1 auto;
-      min-height: 320px;
+      flex: 0 0 auto;
+      min-height: 0;
     }
 
     canvas {
@@ -475,7 +484,7 @@
       }
 
       .canvas-box {
-        min-height: 300px;
+        min-height: 0;
       }
     }
 
@@ -606,7 +615,7 @@
       </section>
 
       <main class="stage">
-        <section class="demo-card" data-teach="essential" aria-labelledby="plotTitle">
+        <section class="demo-card plot-card" data-teach="essential" aria-labelledby="plotTitle">
           <h2 id="plotTitle">Exam score against hours of study</h2>
           <p class="hint">Points coloured by prior motivation (W)</p>
           <div class="canvas-box"><canvas id="plot" role="img" aria-label="Scatter plot of exam score against hours of study, with points coloured by prior motivation (W) and fitted lines at three values of W"></canvas></div>
@@ -948,11 +957,15 @@ function sizeCanvas(){
 }
 
 function yRange(fit){
-  const ys=fit.y;
+  const ys=fit.yRaw || fit.y;
   let lo=Math.min.apply(null, ys), hi=Math.max.apply(null, ys);
   const pad=(hi-lo)*0.12 || 8;
   lo=Math.floor((lo-pad)/5)*5;
   hi=Math.ceil((hi+pad)/5)*5;
+  if(fit.centerY){
+    lo -= fit.yMean;
+    hi -= fit.yMean;
+  }
   return {lo, hi};
 }
 
@@ -975,8 +988,8 @@ function drawPlot(fit){
   const m={l:narrow?50:64, r:narrow?12:18, t:legendH+6, b:narrow?54:62};
   const pw=w-m.l-m.r, ph=h-m.t-m.b;
   const yr=yRange(fit);
-  const xLo=fit.centerX ? X_MIN-X_MEAN-0.4 : 1;
-  const xHi=fit.centerX ? X_MAX-X_MEAN+0.4 : 10;
+  const xLo=fit.centerX ? 1-X_MEAN : 1;
+  const xHi=fit.centerX ? 10-X_MEAN : 10;
   const xPlot=x=>fit.centerX ? x-X_MEAN : x;
   const X=x=>m.l+pw*(xPlot(x)-xLo)/(xHi-xLo);
   const Y=y=>m.t+ph*(1-(y-yr.lo)/(yr.hi-yr.lo));
@@ -1249,28 +1262,37 @@ function updateTracker(fit){
   $("trackerVif").textContent = "Centering W changes b₁, the slope of X at the current zero of W. Centering X changes b₂, the slope of W at the current zero of X. The interaction stays "+fmt(fit.beta[3],3)+".";
 }
 
+function plotTitleText(centerX, centerY){
+  return (centerY ? "Mean-centered exam score" : "Exam score")+" against "+(centerX ? "mean-centered hours of study" : "hours of study");
+}
+function wKeyNoteText(c){
+  return "The vertical mark is the current zero of prior motivation (W) = "+fmt(c,2)+", the same value as the light dashed line.";
+}
+function zeroNoteText(additive, c){
+  const outside = c<W_MIN-1e-9 || c>W_MAX+1e-9;
+  const zero = fmt(c,2);
+  if(additive){
+    return outside
+      ? "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". That zero is outside the observed scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. In the additive model the fitted lines stay parallel. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
+      : "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". In the additive model that line has the same slope as the other fitted lines. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
+  }
+  return outside
+    ? "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". That zero is outside the observed scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
+    : "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". That is the value of W at which b₁ is measured. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
+}
+
 function updateCopy(fit){
   $("eqBox").innerHTML=equationHTML(fit);
   $("howto").textContent = fit.additive
     ? "Choose the fitted model, then mean-center X, W, or Y, or drag the W centering offset. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation."
     : "Choose the fitted model and a scenario, then mean-center X, W, or Y, or drag the W centering offset. In the moderation model, the light dashed line is the slope of study hours at the current zero of motivation.";
-  $("plotTitle").textContent = (fit.centerY ? "Mean-centered exam score" : "Exam score")+" against "+(fit.centerX ? "mean-centered hours of study" : "hours of study");
+  $("plotTitle").textContent = plotTitleText(fit.centerX, fit.centerY);
   const xName = fit.centerX ? "X*" : "X";
   $("b1Callout").textContent = fit.additive
     ? "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of "+xName+" at every value of W. Centering does not change that slope."
     : "Right now, b₁ = "+fmt(fit.beta[1],3)+" is the slope of "+xName+" ONLY when W = "+fmt(state.c,2)+".";
-  const outside = state.c<W_MIN-1e-9 || state.c>W_MAX+1e-9;
-  const zero = fmt(state.c,2);
-  $("wKeyNote").textContent = "The vertical mark is the current zero of prior motivation (W) = "+zero+", the same value as the light dashed line.";
-  if(fit.additive){
-    $("zeroNote").textContent = outside
-      ? "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". That zero is outside the observed scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. In the additive model the fitted lines stay parallel. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
-      : "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". In the additive model that line has the same slope as the other fitted lines. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
-  } else {
-    $("zeroNote").textContent = outside
-      ? "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". That zero is outside the observed scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the line is an extrapolation. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+"."
-      : "The light dashed line is the fitted line at the current zero of prior motivation (W) = "+zero+". That is the value of W at which b₁ is measured. Mean W = "+fmt(W_MEAN,2)+", SD = "+fmt(W_SD,2)+".";
-  }
+  $("wKeyNote").textContent = wKeyNoteText(state.c);
+  $("zeroNote").textContent = zeroNoteText(fit.additive, state.c);
   updateTracker(fit);
   $("teachNote").innerHTML = fit.additive
     ? "Any predictor can be mean-centered, and the outcome can be mean-centered too. In the additive model, centering X, W, both, or Y changes the intercept b<sub>0</sub>. The slopes b<sub>1</sub> and b<sub>2</sub> stay the same. Fitted values stay the same when only predictors are centered. Centering Y shifts the outcome and the intercept by the mean of Y. Here b<sub>1</sub> is the slope of hours at every value of motivation. The people on this page are a teaching sample, not a classroom study."
@@ -1351,6 +1373,53 @@ function lockEqPanel(){
   panel.style.minHeight=Math.ceil(maxH)+"px";
 }
 
+function measureTallestText(el, texts){
+  const width=el.getBoundingClientRect().width;
+  if(!(width>0) || !texts.length) return 0;
+  const clone=el.cloneNode(true);
+  clone.removeAttribute("id");
+  clone.style.position="absolute";
+  clone.style.left="-10000px";
+  clone.style.top="0";
+  clone.style.visibility="hidden";
+  clone.style.pointerEvents="none";
+  clone.style.width=width+"px";
+  clone.style.minHeight="0";
+  clone.style.height="auto";
+  clone.style.boxSizing="border-box";
+  (document.querySelector(".page") || document.body).appendChild(clone);
+  let maxH=0;
+  texts.forEach(text=>{
+    clone.textContent=text;
+    const h=clone.getBoundingClientRect().height;
+    if(h>maxH) maxH=h;
+  });
+  clone.remove();
+  return maxH;
+}
+
+function lockPlotChrome(){
+  const title=$("plotTitle");
+  const key=$("wKeyNote");
+  const zero=$("zeroNote");
+  if(!title || !key || !zero) return;
+  const titles=[
+    plotTitleText(false,false),
+    plotTitleText(true,false),
+    plotTitleText(false,true),
+    plotTitleText(true,true)
+  ];
+  const cVals=[0, W_MEAN, 7];
+  const keyNotes=cVals.map(wKeyNoteText);
+  const zeroNotes=[];
+  [false,true].forEach(additive=>{
+    cVals.forEach(c=>zeroNotes.push(zeroNoteText(additive, c)));
+  });
+  title.style.minHeight=Math.ceil(measureTallestText(title, titles))+"px";
+  key.style.minHeight=Math.ceil(measureTallestText(key, keyNotes))+"px";
+  zero.style.minHeight=Math.ceil(measureTallestText(zero, zeroNotes))+"px";
+}
+
 function render(opts){
   const flash=opts && opts.flash;
   $("sC").value=String(state.c);
@@ -1427,17 +1496,19 @@ $("cW").addEventListener("change", e=>{
   state.c=e.target.checked ? W_MEAN : 0;
   render({flash:true});
 });
-window.addEventListener("resize", ()=>{
+function relockLayout(){
   lockEqPanel();
+  lockPlotChrome();
   if(canvas._fit) drawPlot(canvas._fit);
-});
-if(document.fonts && document.fonts.ready){
-  document.fonts.ready.then(()=>{ lockEqPanel(); });
 }
-new MutationObserver(()=>{ lockEqPanel(); }).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
+window.addEventListener("resize", relockLayout);
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(relockLayout);
+}
+new MutationObserver(relockLayout).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
 
 render({flash:false});
-lockEqPanel();
+relockLayout();
 requestAnimationFrame(tick);
 
 window.__demo={
