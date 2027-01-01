@@ -1387,7 +1387,7 @@ function measureTallestText(el, texts){
   clone.style.minHeight="0";
   clone.style.height="auto";
   clone.style.boxSizing="border-box";
-  (document.querySelector(".page") || document.body).appendChild(clone);
+  (el.parentElement || document.querySelector(".page") || document.body).appendChild(clone);
   let maxH=0;
   texts.forEach(text=>{
     clone.textContent=text;
@@ -1415,9 +1415,9 @@ function lockPlotChrome(){
   [false,true].forEach(additive=>{
     cVals.forEach(c=>zeroNotes.push(zeroNoteText(additive, c)));
   });
-  title.style.minHeight=Math.ceil(measureTallestText(title, titles))+"px";
-  key.style.minHeight=Math.ceil(measureTallestText(key, keyNotes))+"px";
-  zero.style.minHeight=Math.ceil(measureTallestText(zero, zeroNotes))+"px";
+  title.style.minHeight=measureTallestText(title, titles)+"px";
+  key.style.minHeight=measureTallestText(key, keyNotes)+"px";
+  zero.style.minHeight=measureTallestText(zero, zeroNotes)+"px";
 }
 
 function render(opts){
