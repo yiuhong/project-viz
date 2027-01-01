@@ -1100,15 +1100,12 @@ function drawPlot(fit){
     ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.textAlign="right"; ctx.textBaseline="middle";
     ctx.fillText(String(Math.round(yv)), m.l-8, Y(yv));
   }
-  const xTicks=fit.centerX
-    ? [-4,-2,0,2,4].filter(v=>v>=xLo-0.01 && v<=xHi+0.01)
-    : [1,2,3,4,5,6,7,8,9,10];
-  xTicks.forEach(xv=>{
-    const rawX=fit.centerX ? xv+X_MEAN : xv;
+  [1,2,3,4,5,6,7,8,9,10].forEach(rawX=>{
     ctx.strokeStyle="#e2e8f0";
     ctx.beginPath(); ctx.moveTo(X(rawX), m.t); ctx.lineTo(X(rawX), m.t+ph); ctx.stroke();
     ctx.fillStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.textAlign="center"; ctx.textBaseline="top";
-    ctx.fillText(fit.centerX ? fmt(xv,0) : String(xv), X(rawX), m.t+ph+8);
+    const showTick = !narrow || !fit.centerX || rawX===1 || rawX===4 || rawX===7 || rawX===10;
+    if(showTick) ctx.fillText(fit.centerX ? fmt(rawX-X_MEAN, 2) : String(rawX), X(rawX), m.t+ph+8);
   });
   ctx.strokeStyle=(window.statsViz && statsViz.ink ? statsViz.ink() : "#000000"); ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(m.l,m.t); ctx.lineTo(m.l,m.t+ph); ctx.lineTo(m.l+pw,m.t+ph); ctx.stroke();
