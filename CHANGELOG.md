@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The Auto / Light / Dark switch leaves a little more space between the selected highlight oval and the outer outline. The inset is `0.22rem` on tablet and desktop, and `0.18rem` on a phone. Phone-width screens still show compact A, a sun icon for Light, and a moon icon for Dark. Wider screens still show Auto, Light, and Dark. The Teach | Learn toggle is unchanged. The citation version is unchanged.
+
 - Fechner’s Method: Ruler Calibration (`statistics/fechner_ruler_calibration.html`) keeps each slider symbol immediately after its name, with ordinary word spacing, and keeps the numeric output on the right. The Controls labels for Trials per order $n$, Noise $\sigma$, Order bias $c$, Lapse rate $\lambda$, and Noise growth $k_{\mathrm{grow}}$ wrap the name and symbol in one span, so KaTeX no longer splits them into separate flex items. The citation version is unchanged.
 
 - Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts a Symbols inset in each of the three Formulae panels and drops the separate Symbols panel. On a phone, the Johnson–Neyman plot, the Pick-a-Point scatter, and the simple-slope slice use a taller viewBox with 12px tick and axis labels. The 3D surface keeps a charcoal `#22262c` background in dark mode, including the first dark load and a live switch from Light to Dark. The citation version is unchanged.
