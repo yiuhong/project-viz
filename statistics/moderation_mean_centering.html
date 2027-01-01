@@ -147,7 +147,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       margin: 0;
-      font-size: 0.86rem;
+      font-size: 0.98rem;
     }
 
     .symbols div {
@@ -325,7 +325,7 @@
       display: block;
       margin: 0;
       font-weight: normal;
-      font-size: 0.88rem;
+      font-size: 0.98rem;
     }
 
     .hint:empty {
@@ -423,7 +423,7 @@
 
     .slice-note {
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.98rem;
     }
 
     .w-legend {
@@ -435,7 +435,7 @@
     .w-key-title,
     .w-key-note {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.98rem;
     }
 
     #modelGroup .demo-chip {
@@ -492,7 +492,7 @@
 
     .zero-note {
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.98rem;
     }
 
     table.ols {
@@ -501,7 +501,7 @@
       table-layout: fixed;
       border-collapse: collapse;
       font-variant-numeric: tabular-nums;
-      font-size: 0.92rem;
+      font-size: 0.98rem;
     }
 
     table.ols th,
@@ -532,7 +532,7 @@
     }
 
     table.ols th {
-      font-size: 0.82rem;
+      font-size: 0.98rem;
     }
 
     .fit-meta {
@@ -540,6 +540,7 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px 12px;
       font-variant-numeric: tabular-nums;
+      font-size: 0.98rem;
     }
 
     .fit-meta div {
@@ -597,7 +598,7 @@
       border: 1px solid #000000;
       border-radius: 4px;
       padding: 10px 12px;
-      font-size: 0.92rem;
+      font-size: 0.98rem;
     }
 
     .tracker h3 {
@@ -639,13 +640,15 @@
 
     .refs h2 {
       margin: 0;
-      font-size: 1rem;
+      font-size: 1.05rem;
+      font-weight: bold;
     }
 
     .ref-list {
       margin: 0;
       padding: 0;
       list-style: none;
+      font-size: 0.98rem;
     }
 
     .ref-list li {
@@ -699,10 +702,6 @@
         font-size: 0.95rem;
       }
 
-      table.ols {
-        font-size: 0.7rem;
-      }
-
       table.ols th,
       table.ols td {
         padding: 4px 1px;
@@ -716,38 +715,60 @@
       table.ols .lock-slot {
         right: 1px;
       }
-
-      table.ols th {
-        font-size: 0.68rem;
-      }
     }
 
-    @media (max-width: 380px) {
-      table.ols {
-        font-size: 0.66rem;
+    @media (max-width: 480px) {
+      .ols-card {
+        padding-left: 8px;
+        padding-right: 8px;
       }
 
       table.ols th,
       table.ols td {
         padding: 4px 1px;
+        vertical-align: top;
       }
 
       table.ols th:not(:first-child),
       table.ols td:not(:first-child) {
-        padding-right: calc(1px + 1px + 0.7em);
+        padding-right: 2px;
       }
 
-      table.ols col.ols-term { width: 22%; }
-      table.ols col.ols-b { width: 18%; }
-      table.ols col.ols-se { width: 15%; }
-      table.ols col.ols-t { width: 15%; }
-      table.ols col.ols-p { width: 16%; }
-      table.ols col.ols-vif { width: 14%; }
+      table.ols col.ols-term { width: 28%; }
+      table.ols col.ols-b { width: 16%; }
+      table.ols col.ols-se { width: 14%; }
+      table.ols col.ols-t { width: 14%; }
+      table.ols col.ols-p { width: 15%; }
+      table.ols col.ols-vif { width: 13%; }
 
       table.ols .lock-slot {
-        right: 1px;
-        width: 0.7em;
-        height: 0.7em;
+        position: static;
+        display: block;
+        width: 0.75em;
+        height: 0.75em;
+        margin: 2px 0 0 auto;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .page {
+        padding-left: 6px;
+        padding-right: 6px;
+      }
+
+      table.ols th:not(:first-child),
+      table.ols td:not(:first-child) {
+        padding-right: 2px;
+      }
+
+      table.ols .lock-slot {
+        position: static;
+        display: block;
+        width: 0.75em;
+        height: 0.75em;
+        margin: 2px 0 0 auto;
+        transform: none;
       }
     }
   
