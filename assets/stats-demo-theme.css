@@ -47,6 +47,142 @@
     font-family: var(--demo-font);
 }
 
+/*
+ * Catalog panel type. Headings are 1.05rem bold. Body text is 0.98rem.
+ * Body includes notes, paragraphs, lists, table text, tracker text,
+ * hints under a panel heading, slice notes, symbol definitions, and
+ * References entries. See CONTRIBUTING.md.
+ *
+ * Page title h1, the black intro lede, plot axis and tick labels,
+ * buttons, chips, tabs, and the top bar keep their own sizes.
+ * A phone width does not shrink only some panels.
+ */
+:root {
+    --demo-panel-heading-size: 1.05rem;
+    --demo-panel-body-size: 0.98rem;
+}
+
+body.demo-page h2,
+body.demo-page h3,
+body.demo-page h4,
+body.demo-page :is(.card-title, .panel-title, .section-title, .panel-header, .section-header),
+body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary {
+    font-size: var(--demo-panel-heading-size) !important;
+    font-weight: bold !important;
+}
+
+body.demo-page :is(
+    .demo-card,
+    .demo-panel,
+    .card,
+    .panel,
+    .panel-section,
+    .panel-body,
+    .section-card,
+    .inspector-panel,
+    .rule-card,
+    .slider-panel,
+    .toggles-panel,
+    .aha-card,
+    .info-panel,
+    .step-card,
+    .controls-group,
+    .container,
+    .notation-guide
+) :is(
+    p, li, td, th, dt, label, figcaption,
+    .note, .hint, .caption, .howto, .teach-note, .stage-note,
+    .slice-note, .sentence, .card-subtitle, .intuition-text,
+    .ref-list, .refs, .tracker, .legend, .zero-note, .progress,
+    .slider-label, .slider-sub, .section-label, .stat-label,
+    .example-box, .factor-toggle-label, .conn-desc
+):not(.demo-header *):not(.text-2xl):not(.text-3xl):not(.text-4xl):not(.eq):not(.kpi-val) {
+    font-size: var(--demo-panel-body-size) !important;
+}
+
+body.demo-page :is(
+    .demo-card,
+    .demo-panel,
+    .card,
+    .panel,
+    .section-card,
+    .inspector-panel,
+    .rule-card,
+    .info-panel,
+    .step-card,
+    .panel-section
+) :is(.text-xs, .text-sm, .text-base, .text-\[10px\]):not(h1):not(h2):not(h3):not(.demo-header *):not(.demo-btn):not(.demo-chip):not(.demo-tab):not(.demo-back):not(.demo-select):not(.demo-value):not([id*="axis"]):not(.absolute) {
+    font-size: var(--demo-panel-body-size) !important;
+}
+
+body.demo-page :is(.section-card, .panel, .panel-section, .card, .inspector-panel, .step-card, .controls-group, .demo-panel, .notation-guide, .rule-card, .formula-card, .pedagogy-banner) :is(span, div, strong, em, label):not(button):not(button *):not(.katex):not(.katex *):not(svg):not(svg *):not(sub):not(sup):not(.demo-btn):not(.demo-chip):not(.demo-tab):not(.demo-value):not(.stat-value):not(.kpi-val):not(.slider-val):not(.mode-pill):not(.formula-chip):not(.section-header):not(.section-header *):not(.panel-header):not(.panel-header *):not(.card-title):not(.card-title *):not(.panel-title):not(.panel-title *):not(.section-title):not(.section-title *):not(h2):not(h3) {
+    font-size: var(--demo-panel-body-size) !important;
+}
+
+body.demo-page .section-header,
+body.demo-page .section-header * {
+    font-size: var(--demo-panel-heading-size) !important;
+    font-weight: bold !important;
+}
+
+body.demo-page h2,
+body.demo-page h3,
+body.demo-page h4,
+body.demo-page :is(.card-title, .panel-title, .section-title, .panel-header, .section-header),
+body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary {
+    font-size: var(--demo-panel-heading-size) !important;
+    font-weight: bold !important;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+    body.demo-page h2,
+    body.demo-page h3,
+    body.demo-page :is(.card-title, .panel-title, .section-title, .panel-header, .section-header),
+    body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary {
+        font-size: var(--demo-panel-heading-size) !important;
+        font-weight: bold !important;
+    }
+
+    body.demo-page :is(
+        .demo-card,
+        .demo-panel,
+        .card,
+        .panel,
+        .panel-section,
+        .panel-body,
+        .section-card,
+        .inspector-panel,
+        .rule-card,
+        .slider-panel,
+        .toggles-panel,
+        .aha-card,
+        .info-panel,
+        .step-card,
+        .controls-group,
+        .container,
+        .notation-guide
+    ) :is(
+        p, li, td, th, dt, label, figcaption,
+        .note, .hint, .caption, .howto, .teach-note, .stage-note,
+        .slice-note, .sentence, .card-subtitle, .intuition-text,
+        .ref-list, .refs, .tracker, .legend, .zero-note, .progress,
+        .slider-label, .slider-sub, .section-label, .stat-label,
+        .example-box, .factor-toggle-label, .conn-desc
+    ):not(.demo-header *):not(.text-2xl):not(.text-3xl):not(.text-4xl):not(.eq):not(.kpi-val) {
+        font-size: var(--demo-panel-body-size) !important;
+    }
+
+    body.demo-page :is(.section-card, .panel, .panel-section, .card, .inspector-panel, .step-card, .controls-group, .demo-panel, .notation-guide, .rule-card, .formula-card, .pedagogy-banner) :is(span, div, strong, em, label):not(button):not(button *):not(.katex):not(.katex *):not(svg):not(svg *):not(sub):not(sup):not(.demo-btn):not(.demo-chip):not(.demo-tab):not(.demo-value):not(.stat-value):not(.kpi-val):not(.slider-val):not(.mode-pill):not(.formula-chip):not(.section-header):not(.section-header *):not(.panel-header):not(.panel-header *):not(.card-title):not(.card-title *):not(.panel-title):not(.panel-title *):not(.section-title):not(.section-title *):not(h2):not(h3) {
+        font-size: var(--demo-panel-body-size) !important;
+    }
+
+    body.demo-page .section-header,
+    body.demo-page .section-header * {
+        font-size: var(--demo-panel-heading-size) !important;
+        font-weight: bold !important;
+    }
+}
+
 .demo-panel {
     background: var(--demo-panel) !important;
     color: var(--demo-text) !important;

@@ -247,10 +247,13 @@
     .readout h2 {
       flex: 0 0 1.5rem;
       height: 1.5rem;
-      font-size: 1rem;
-      line-height: 1.5rem;
+      font-size: 1.05rem;
+      font-weight: bold;
+      line-height: 1.3;
       margin: 0 0 10px;
-      overflow: hidden;
+      overflow: visible;
+      height: auto;
+      flex: 0 0 auto;
     }
 
     .legend {
@@ -263,8 +266,10 @@
       margin: 0 0 6px;
       padding: 0;
       list-style: none;
-      font-size: 0.78rem;
-      overflow: hidden;
+      font-size: 0.98rem;
+      overflow: visible;
+      height: auto;
+      flex: 0 0 auto;
     }
 
     .legend li {
@@ -287,10 +292,10 @@
     }
 
     .caption {
-      flex: 0 0 3.2em;
-      height: 3.2em;
+      flex: 0 0 auto;
+      height: auto;
       margin-top: 6px;
-      overflow: hidden;
+      overflow: visible;
     }
 
     .plot-host {
@@ -335,7 +340,7 @@
       margin: 0 0 8px;
       padding: 6px 8px;
       border-left: 3px solid var(--viz-reference);
-      font-size: 0.95rem;
+      font-size: 0.98rem;
     }
 
     .f-host {
@@ -352,7 +357,7 @@
       flex: 0 0 auto;
       margin: 0 0 8px;
       font-variant-numeric: tabular-nums;
-      font-size: 0.88rem;
+      font-size: 0.98rem;
       align-items: baseline;
     }
 
@@ -361,7 +366,7 @@
     }
 
     .anova .h {
-      font-size: 0.75rem;
+      font-size: 0.98rem;
       font-weight: bold;
     }
 
@@ -387,7 +392,8 @@
 
     .refs h2 {
       margin: 0 0 10px;
-      font-size: 1rem;
+      font-size: 1.05rem;
+      font-weight: bold;
       line-height: 1.3;
     }
 
@@ -422,13 +428,13 @@
       }
 
       .legend {
-        flex-basis: 4.4rem;
-        height: 4.4rem;
+        flex-basis: auto;
+        height: auto;
       }
 
       .caption {
-        flex-basis: 4.8em;
-        height: 4.8em;
+        flex-basis: auto;
+        height: auto;
       }
 
       .eq {
