@@ -81,6 +81,11 @@
       margin: 0;
     }
 
+    .eq-panel {
+      justify-content: flex-start;
+      overflow: visible;
+    }
+
     .eq {
       display: grid;
       grid-template-columns: max-content auto minmax(0, 1fr);
@@ -1284,6 +1289,68 @@ function updateCopy(fit){
   }
 }
 
+function lockEqPanel(){
+  const panel=document.querySelector(".eq-panel");
+  if(!panel) return;
+  const width=panel.getBoundingClientRect().width;
+  if(!(width>0)) return;
+  const saved={
+    model:state.model,
+    preset:state.preset,
+    c:state.c,
+    centerX:state.centerX,
+    centerY:state.centerY
+  };
+  const clone=panel.cloneNode(true);
+  clone.setAttribute("aria-hidden","true");
+  clone.style.position="absolute";
+  clone.style.left="-10000px";
+  clone.style.top="0";
+  clone.style.visibility="hidden";
+  clone.style.pointerEvents="none";
+  clone.style.width=width+"px";
+  clone.style.minHeight="0";
+  clone.style.height="auto";
+  clone.style.boxSizing="border-box";
+  clone.querySelectorAll("*").forEach(el=>{ el.style.boxSizing="border-box"; });
+  const box=clone.querySelector(".eq");
+  if(box) box.removeAttribute("id");
+  (document.querySelector(".page") || document.body).appendChild(clone);
+  const models=["moderation","additive"];
+  const presets=Object.keys(PRESETS);
+  const cVals=[0,0.5,1,1.5,2,2.5,3,3.5,W_MEAN,4.5,5,5.5,6,6.5,7];
+  let maxH=0;
+  try{
+    models.forEach(model=>{
+      presets.forEach(preset=>{
+        [false,true].forEach(centerX=>{
+          [false,true].forEach(centerY=>{
+            cVals.forEach(c=>{
+              state.model=model;
+              state.preset=preset;
+              state.c=c;
+              state.centerX=centerX;
+              state.centerY=centerY;
+              const fit=fitModel(c, model, {centerX:centerX, centerY:centerY});
+              box.innerHTML=equationHTML(fit);
+              const h=clone.getBoundingClientRect().height;
+              if(h>maxH) maxH=h;
+            });
+          });
+        });
+      });
+    });
+  } finally {
+    clone.remove();
+    state.model=saved.model;
+    state.preset=saved.preset;
+    state.c=saved.c;
+    state.centerX=saved.centerX;
+    state.centerY=saved.centerY;
+  }
+  panel.style.minHeight=Math.ceil(maxH)+"px";
+}
+
 function render(opts){
   const flash=opts && opts.flash;
   $("sC").value=String(state.c);
@@ -1360,9 +1427,17 @@ $("cW").addEventListener("change", e=>{
   state.c=e.target.checked ? W_MEAN : 0;
   render({flash:true});
 });
-window.addEventListener("resize", ()=>{ if(canvas._fit) drawPlot(canvas._fit); });
+window.addEventListener("resize", ()=>{
+  lockEqPanel();
+  if(canvas._fit) drawPlot(canvas._fit);
+});
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=>{ lockEqPanel(); });
+}
+new MutationObserver(()=>{ lockEqPanel(); }).observe(document.documentElement, {attributes:true, attributeFilter:["class"]});
 
 render({flash:false});
+lockEqPanel();
 requestAnimationFrame(tick);
 
 window.__demo={
