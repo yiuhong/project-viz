@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Project Viz uses its own icon, cropped from the Viz mark in the homepage wordmark. Browser tabs no longer load the shared YHK favicon. Pages link `favicon.svg`, `favicon.ico`, an Apple touch icon, and a web app manifest with 192×192 and 512×512 icons, including maskable versions, so a saved home-screen app shows the Project Viz mark. The Capacitor shell icons use the same mark. The citation version is unchanged.
+
 - Moderation: Simple Slopes and Johnson-Neyman (`statistics/moderation_johnson_neyman.html`) puts “Drag to rotate. The translucent plane is the current W.” on its own line under Fitted regression surface, and names the first scenario chip One J-N Boundary. Two J-N Boundaries (Crossover) is unchanged. Model settings and Formulae now write the generating model with the error term `Y = b₀ + b₁X + b₂W + b₃XW + ε` and `ε ~ 𝒩(0, σ²)`, each on its own line. The fourth slider is labelled `σ, error SD (noise)`, matching the other Model settings sliders, and the how-to line and Symbols box use the same σ wording. The live fitted equation under the Johnson–Neyman plot stays `Ŷ = …`. The citation version is unchanged.
 
 - CONTRIBUTING.md asks demonstrations not to chain separate formulas or live fitted equations on one line with middle dots (`·`) or commas. Each formula starts on a new line, and trailing sample info such as `N = …, df = …` sits on its own line. The rule applies on a new public catalog demonstration and when an existing page is next touched. The citation version is unchanged.
