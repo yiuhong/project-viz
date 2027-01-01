@@ -1637,14 +1637,13 @@ const view3d = (function(){
 
     const y0=mapY(yLo), y1=mapY(yHi);
     const plane=new THREE.Mesh(
-      new THREE.PlaneGeometry(8.2, Math.max(y1-y0, 0.4)),
+      new THREE.PlaneGeometry(8, Math.max(y1-y0, 0.4)),
       new THREE.MeshBasicMaterial({
         color: new THREE.Color(viz("--viz-highlight")),
         transparent:true, opacity:0.34, side:THREE.DoubleSide, depthWrite:false
       })
     );
-    plane.rotation.y=Math.PI/2;
-    plane.position.set(4.1, (y0+y1)/2, mapW(0));
+    plane.position.set(4, (y0+y1)/2, mapW(0));
     dyn.add(plane);
 
     const linePts=[];
