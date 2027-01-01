@@ -93,7 +93,7 @@
 
     .why-formula {
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: bold;
       font-variant-numeric: tabular-nums;
       line-height: 1.45;
@@ -106,7 +106,7 @@
       row-gap: 2px;
       align-items: baseline;
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: bold;
       font-variant-numeric: tabular-nums;
       line-height: 1.45;
@@ -136,7 +136,7 @@
 
     .symbol-box-label {
       margin: 0 0 6px;
-      font-size: 0.72rem;
+      font-size: 0.98rem;
       font-weight: bold;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -186,7 +186,7 @@
       column-gap: 0.45em;
       row-gap: 4px;
       align-items: baseline;
-      font-size: 1.08rem;
+      font-size: 0.98rem;
       font-weight: bold;
       font-variant-numeric: tabular-nums;
       line-height: 1.45;
@@ -203,7 +203,7 @@
 
     .eq .eq-kicker {
       margin: 0;
-      font-size: 0.78rem;
+      font-size: 0.98rem;
       font-weight: 700;
       letter-spacing: 0.03em;
       text-transform: uppercase;
@@ -263,6 +263,7 @@
 
     .lbl {
       font-weight: bold;
+      font-size: 0.98rem;
     }
 
     .center-block {
@@ -280,7 +281,7 @@
 
     .ctl label {
       font-weight: bold;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       display: flex;
       justify-content: space-between;
       gap: 10px;
@@ -455,7 +456,7 @@
       align-items: flex-start;
       gap: 8px;
       font-weight: bold;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       line-height: 1.35;
     }
 
@@ -518,12 +519,12 @@
       padding-right: calc(6px + 4px + 0.85em);
     }
 
-    table.ols col.ols-term { width: 24%; }
-    table.ols col.ols-b { width: 17%; }
-    table.ols col.ols-se { width: 14.5%; }
-    table.ols col.ols-t { width: 15%; }
+    table.ols col.ols-term { width: 22%; }
+    table.ols col.ols-b { width: 18.5%; }
+    table.ols col.ols-se { width: 14%; }
+    table.ols col.ols-t { width: 16.5%; }
     table.ols col.ols-p { width: 15.5%; }
-    table.ols col.ols-vif { width: 14%; }
+    table.ols col.ols-vif { width: 13.5%; }
 
     table.ols th:first-child,
     table.ols td:first-child {
@@ -698,10 +699,6 @@
         grid-template-columns: 1fr;
       }
 
-      .eq {
-        font-size: 0.95rem;
-      }
-
       table.ols th,
       table.ols td {
         padding: 4px 1px;
@@ -736,33 +733,29 @@
 
       table.ols th:not(:first-child),
       table.ols td:not(:first-child) {
-        padding-right: calc(1px + 1px + 0.65em);
+        padding-right: calc(1px + 1px + 0.5em);
       }
 
-      table.ols col.ols-term { width: 22%; }
-      table.ols col.ols-b { width: 18%; }
-      table.ols col.ols-se { width: 15.5%; }
-      table.ols col.ols-t { width: 15.5%; }
-      table.ols col.ols-p { width: 16.5%; }
-      table.ols col.ols-vif { width: 12.5%; }
+      table.ols col.ols-term { width: 20.4%; }
+      table.ols col.ols-b { width: 19.1%; }
+      table.ols col.ols-se { width: 14.2%; }
+      table.ols col.ols-t { width: 16.7%; }
+      table.ols col.ols-p { width: 15.6%; }
+      table.ols col.ols-vif { width: 14%; }
 
       table.ols .lock-slot {
         position: absolute;
         right: 1px;
         top: 50%;
         display: block;
-        width: 0.65em;
-        height: 0.65em;
+        width: 0.5em;
+        height: 0.5em;
         margin: 0;
         transform: translateY(-50%);
       }
     }
 
-    @media (max-width: 380px) {
-      html {
-        scrollbar-gutter: auto;
-      }
-
+    @media (max-width: 400px) {
       .page {
         padding-left: 2px;
         padding-right: 2px;
@@ -771,6 +764,20 @@
       .ols-card {
         padding-left: 2px;
         padding-right: 2px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      html {
+        scrollbar-gutter: auto;
+      }
+
+      .ols-card {
+        overflow-x: auto;
+      }
+
+      table.ols {
+        min-width: 362px;
       }
     }
   
