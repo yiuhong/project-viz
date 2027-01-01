@@ -67,7 +67,10 @@ body.demo-page h2,
 body.demo-page h3,
 body.demo-page h4,
 body.demo-page :is(.card-title, .panel-title, .section-title, .panel-header, .section-header),
-body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary {
+body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary,
+body.demo-page .math-block > .font-bold,
+body.demo-page .viz-soft-residual > strong,
+body.demo-page .viz-soft-explained > strong {
     font-size: var(--demo-panel-heading-size) !important;
     font-weight: bold !important;
 }
@@ -88,7 +91,7 @@ body.demo-page :is(.text-xs, .text-sm, .text-base, .text-\[10px\], .text-\[11px\
     font-size: var(--demo-panel-body-size) !important;
 }
 
-body.demo-page :is(.section-card, .panel, .panel-section, .card, .inspector-panel, .step-card, .controls-group, .demo-panel, .notation-guide, .rule-card, .formula-card, .pedagogy-banner, #sidebar, #inspector-card, .inspector-grid, .map-overlay-bottom) :is(span, div, strong, em, label):not(button):not(button *):not(.katex):not(.katex *):not(svg):not(svg *):not(sub):not(sup):not(.demo-btn):not(.demo-chip):not(.demo-tab):not(.demo-value):not(.stat-value):not(.kpi-val):not(.slider-val):not(.mode-pill):not(.formula-chip):not(.section-header):not(.section-header *):not(.panel-header):not(.panel-header *):not(.card-title):not(.card-title *):not(.panel-title):not(.panel-title *):not(.section-title):not(.section-title *):not(.axis-label):not(h2):not(h3):not(h4) {
+body.demo-page :is(span, div, strong, em, i, code, output, b):not(button):not(button *):not(.demo-header):not(.demo-header *):not(.demo-topbar):not(.demo-topbar *):not(.site-oer-strip):not(.site-oer-strip *):not(.katex):not(.katex *):not(svg):not(svg *):not(sub):not(sup):not(.demo-btn):not(.demo-chip):not(.demo-tab):not(.demo-back):not(.demo-select):not(.demo-value):not(.stat-value):not(.ve-stat-value):not(.kpi-val):not(.slider-val):not(.mode-pill):not(.formula-chip):not(.text-2xl):not(.text-3xl):not(.text-4xl):not(.ends):not(.ends *):not(.slider-ends):not(.slider-ends *):not(.axis-label):not(.scene-label):not(#x-axis-labels):not(#x-axis-labels *):not(.absolute):not(h1):not(h2):not(h3):not(h4):not(.card-title):not(.panel-title):not(.section-title):not(.panel-header):not(.section-header):not(.readout dd):not(.fit-readout dd):not(.moments dd):not(.cell .count):not(.kpi strong):not(.math-block > .font-bold):not(.viz-soft-residual > strong):not(.viz-soft-explained > strong) {
     font-size: var(--demo-panel-body-size) !important;
 }
 
@@ -102,7 +105,10 @@ body.demo-page h2,
 body.demo-page h3,
 body.demo-page h4,
 body.demo-page :is(.card-title, .panel-title, .section-title, .panel-header, .section-header),
-body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary {
+body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary,
+body.demo-page .math-block > .font-bold,
+body.demo-page .viz-soft-residual > strong,
+body.demo-page .viz-soft-explained > strong {
     font-size: var(--demo-panel-heading-size) !important;
     font-weight: bold !important;
 }
@@ -112,7 +118,10 @@ body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspe
     body.demo-page h3,
     body.demo-page h4,
     body.demo-page :is(.card-title, .panel-title, .section-title, .panel-header, .section-header),
-    body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary {
+    body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary,
+    body.demo-page .math-block > .font-bold,
+    body.demo-page .viz-soft-residual > strong,
+    body.demo-page .viz-soft-explained > strong {
         font-size: var(--demo-panel-heading-size) !important;
         font-weight: bold !important;
     }
@@ -133,7 +142,7 @@ body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspe
         font-size: var(--demo-panel-body-size) !important;
     }
 
-    body.demo-page :is(.section-card, .panel, .panel-section, .card, .inspector-panel, .step-card, .controls-group, .demo-panel, .notation-guide, .rule-card, .formula-card, .pedagogy-banner, #sidebar, #inspector-card, .inspector-grid, .map-overlay-bottom) :is(span, div, strong, em, label):not(button):not(button *):not(.katex):not(.katex *):not(svg):not(svg *):not(sub):not(sup):not(.demo-btn):not(.demo-chip):not(.demo-tab):not(.demo-value):not(.stat-value):not(.kpi-val):not(.slider-val):not(.mode-pill):not(.formula-chip):not(.section-header):not(.section-header *):not(.panel-header):not(.panel-header *):not(.card-title):not(.card-title *):not(.panel-title):not(.panel-title *):not(.section-title):not(.section-title *):not(.axis-label):not(h2):not(h3):not(h4) {
+    body.demo-page :is(span, div, strong, em, i, code, output, b):not(button):not(button *):not(.demo-header):not(.demo-header *):not(.demo-topbar):not(.demo-topbar *):not(.site-oer-strip):not(.site-oer-strip *):not(.katex):not(.katex *):not(svg):not(svg *):not(sub):not(sup):not(.demo-btn):not(.demo-chip):not(.demo-tab):not(.demo-back):not(.demo-select):not(.demo-value):not(.stat-value):not(.ve-stat-value):not(.kpi-val):not(.slider-val):not(.mode-pill):not(.formula-chip):not(.text-2xl):not(.text-3xl):not(.text-4xl):not(.ends):not(.ends *):not(.slider-ends):not(.slider-ends *):not(.axis-label):not(.scene-label):not(#x-axis-labels):not(#x-axis-labels *):not(.absolute):not(h1):not(h2):not(h3):not(h4):not(.card-title):not(.panel-title):not(.section-title):not(.panel-header):not(.section-header):not(.readout dd):not(.fit-readout dd):not(.moments dd):not(.cell .count):not(.kpi strong):not(.math-block > .font-bold):not(.viz-soft-residual > strong):not(.viz-soft-explained > strong) {
         font-size: var(--demo-panel-body-size) !important;
     }
 
