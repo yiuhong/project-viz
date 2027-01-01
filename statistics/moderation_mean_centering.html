@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="../assets/stats-demo-theme.css">
   <link rel="stylesheet" href="../assets/stats-viz-theme.css">
   <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="three,orbit-controls"></script>
   <style>
     html {
       scrollbar-gutter: stable;
@@ -262,6 +263,80 @@
       background: #ffffff;
     }
 
+    .view3d-box {
+      position: relative;
+      width: 100%;
+      height: 360px;
+    }
+
+    #threeCanvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      touch-action: none;
+      background: var(--viz-paper, #ffffff);
+    }
+
+    .scene-labels {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .scene-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      margin: 0;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.15;
+      white-space: nowrap;
+      pointer-events: none;
+      text-shadow:
+        0 0 3px var(--viz-paper),
+        0 0 3px var(--viz-paper),
+        0 0 6px var(--viz-paper);
+    }
+
+    .scene-label[hidden] {
+      display: none;
+    }
+
+    .scene-label.axis-x { color: var(--viz-group-a); }
+    .scene-label.axis-w { color: var(--viz-group-b); }
+    .scene-label.axis-y { color: var(--viz-median); }
+
+    .scene-label.feat {
+      color: var(--viz-ink);
+      background: color-mix(in srgb, var(--viz-paper) 84%, transparent);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .scene-label.feat-surface {
+      color: var(--viz-explained);
+    }
+
+    .axis-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .axis-legend .leg-x { color: var(--viz-group-a); }
+    .axis-legend .leg-w { color: var(--viz-group-b); }
+    .axis-legend .leg-y { color: var(--viz-median); }
+
+    .slice-note {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
     .w-legend {
       display: flex;
       flex-direction: column;
@@ -486,6 +561,15 @@
       .canvas-box {
         min-height: 0;
       }
+
+      .view3d-box,
+      #threeCanvas {
+        height: 300px;
+      }
+
+      .scene-label {
+        font-size: 11px;
+      }
     }
 
     @media (max-width: 640px) {
@@ -539,6 +623,9 @@
   
         /* viz-dark-page-overrides */
         html.dark canvas { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .view3d-box { background: #22262c !important; background-color: #22262c !important; }
+        html.dark #threeCanvas { background: #22262c !important; background-color: #22262c !important; }
+        html.dark .scene-label.feat { background: color-mix(in srgb, #22262c 84%, transparent); }
         html.dark .w-bar { border-color: #4a5160 !important; }
         html.dark .fit-meta div { background: #22262c !important; background-color: #22262c !important; border-color: #4a5160 !important; }
         html.dark .changed { color: #eceef1 !important; }
@@ -685,6 +772,27 @@
           </div>
         </section>
       </main>
+
+      <section class="demo-card view3d-card" data-teach="essential" aria-labelledby="view3dTitle">
+        <h2 id="view3dTitle">3D view</h2>
+        <p class="hint">Drag to rotate. The translucent plane is the slice at the current zero of prior motivation (W), the same value as the light dashed line.</p>
+        <div class="view3d-box">
+          <canvas id="threeCanvas" role="img" aria-label="Rotatable 3D view of exam score on hours of study and prior motivation, with the fitted surface and a slice at the current zero of W. Axes: hours of study (X), prior motivation (W), exam score (Y)."></canvas>
+          <div class="scene-labels" id="sceneLabels" aria-hidden="true">
+            <div class="scene-label axis-x" id="lblX">Hours of study (X)</div>
+            <div class="scene-label axis-w" id="lblW">Prior motivation (W)</div>
+            <div class="scene-label axis-y" id="lblY">Exam score (Y)</div>
+            <div class="scene-label feat feat-surface" id="lblSurf">Fitted surface</div>
+            <div class="scene-label feat" id="lblSlice">Slice at current zero of W</div>
+          </div>
+        </div>
+        <div class="axis-legend">
+          <span class="leg-x" id="legX">X: hours of study</span>
+          <span class="leg-w" id="legW">W: prior motivation</span>
+          <span class="leg-y" id="legY">Y: exam score</span>
+        </div>
+        <p class="slice-note" id="sliceNote"></p>
+      </section>
 
       <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
         <h2 id="teachTitle">What centering does, and what it does not do</h2>
@@ -1399,6 +1507,256 @@ function lockPlotChrome(){
   zero.style.minHeight=measureTallestText(zero, zeroNotes)+"px";
 }
 
+const view3d = (function(){
+  if(!window.THREE || !THREE.WebGLRenderer) return null;
+  THREE.ColorManagement.enabled = false;
+  const canvas3d=$("threeCanvas");
+  const renderer=new THREE.WebGLRenderer({canvas:canvas3d, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  const scene=new THREE.Scene();
+  scene.background=null;
+  renderer.setClearColor(0x000000, 0);
+  const camera=new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(10.6, 6.9, 11.0);
+  const controls=new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(4.0, 2.7, 3.5);
+  controls.enableDamping=true;
+  controls.dampingFactor=0.08;
+  controls.maxPolarAngle=Math.PI/2 + 0.08;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.85*Math.PI));
+  const key=new THREE.DirectionalLight(0xffffff, 0.7);
+  key.position.set(10, 16, 12);
+  scene.add(key);
+  const dyn=new THREE.Group();
+  scene.add(dyn);
+  const axes=new THREE.Group();
+  scene.add(axes);
+  let yLo=0, yHi=100;
+  let xLo=1, xHi=10, wLo=0, wHi=7;
+  let currentFit=null;
+
+  function clearGroup(g){
+    while(g.children.length){
+      const obj=g.children.pop();
+      if(obj.geometry) obj.geometry.dispose();
+      if(obj.material){
+        if(Array.isArray(obj.material)) obj.material.forEach(m=>m.dispose());
+        else obj.material.dispose();
+      }
+    }
+  }
+  function addAxis(from, to, color){
+    const geo=new THREE.BufferGeometry().setFromPoints([from, to]);
+    axes.add(new THREE.Line(geo, new THREE.LineBasicMaterial({color:color})));
+  }
+  function rebuildAxes(){
+    clearGroup(axes);
+    addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(8.4,0,0), viz("--viz-group-a"));
+    addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,7.4), viz("--viz-group-b"));
+    addAxis(new THREE.Vector3(0,0,0), new THREE.Vector3(0,6.6,0), viz("--viz-median"));
+  }
+  function mapX(x){ return 8 * (x - xLo) / Math.max(xHi-xLo, 1e-6); }
+  function mapW(w){ return 7 * (w - wLo) / Math.max(wHi-wLo, 1e-6); }
+  function mapY(y){ return 6.2 * (y - yLo) / Math.max(yHi-yLo, 1e-6); }
+  function xDisp(x, fit){ return fit.centerX ? x-X_MEAN : x; }
+  function wDisp(w, fit){ return w-fit.c; }
+  function predict(fit, xD, wD){
+    return lineAt(fit, wD+fit.c, fit.centerX ? xD+X_MEAN : xD);
+  }
+  function axisCopy(fit){
+    $("lblX").textContent = fit.centerX ? "Hours (X*)" : "Hours (X)";
+    $("lblW").textContent = Math.abs(fit.c)>=1e-9 ? "Motivation (W*)" : "Motivation (W)";
+    $("lblY").textContent = fit.centerY ? "Exam score (Y*)" : "Exam score (Y)";
+    $("legX").textContent = fit.centerX ? "X*: mean-centered hours of study" : "X: hours of study";
+    $("legW").textContent = Math.abs(fit.c)>=1e-9 ? "W*: mean-centered prior motivation" : "W: prior motivation";
+    $("legY").textContent = fit.centerY ? "Y*: mean-centered exam score" : "Y: exam score";
+    $("lblSurf").textContent = fit.additive ? "Fitted plane" : "Fitted surface";
+    $("lblSlice").textContent = "Slice at W = "+fmt(fit.c,2);
+  }
+  function updateSliceNote(fit){
+    const outside = fit.c<W_MIN-1e-9 || fit.c>W_MAX+1e-9;
+    $("sliceNote").textContent = outside
+      ? "The translucent plane is the slice at the current zero of prior motivation (W) = "+fmt(fit.c,2)+". That zero is outside the observed scores ("+fmt(W_MIN,2)+" to "+fmt(W_MAX,2)+"), so the slice can sit beyond the cloud even though the fitted "+(fit.additive?"plane":"surface")+" passes through the points."
+      : "The translucent plane is the slice at the current zero of prior motivation (W) = "+fmt(fit.c,2)+", inside the observed scores. That slice is the same line as the light dashed line on the scatter plot.";
+  }
+  function rebuild(fit){
+    if(!fit) return;
+    currentFit=fit;
+    axisCopy(fit);
+    updateSliceNote(fit);
+    clearGroup(dyn);
+    xLo = fit.centerX ? 1-X_MEAN : 1;
+    xHi = fit.centerX ? 10-X_MEAN : 10;
+    wLo = 0-fit.c;
+    wHi = 7-fit.c;
+    const ys=fit.y.concat(fit.fitted);
+    for(let i=0;i<=8;i++){
+      for(let j=0;j<=8;j++){
+        ys.push(predict(fit, xLo+(xHi-xLo)*i/8, wLo+(wHi-wLo)*j/8));
+      }
+    }
+    let lo=Math.min.apply(null, ys), hi=Math.max.apply(null, ys);
+    const pad=Math.max(2.5, 0.08*(hi-lo));
+    yLo=lo-pad;
+    yHi=hi+pad;
+
+    const nx=24, nw=24;
+    const pos=[], idx=[];
+    for(let i=0;i<=nx;i++){
+      const x=xLo+(xHi-xLo)*i/nx;
+      for(let j=0;j<=nw;j++){
+        const w=wLo+(wHi-wLo)*j/nw;
+        pos.push(mapX(x), mapY(predict(fit, x, w)), mapW(w));
+      }
+    }
+    for(let i=0;i<nx;i++){
+      for(let j=0;j<nw;j++){
+        const a=i*(nw+1)+j;
+        const b=a+(nw+1);
+        idx.push(a,b,a+1, b,b+1,a+1);
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    dyn.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      color: new THREE.Color(viz("--viz-explained")),
+      transparent:true, opacity:0.78, side:THREE.DoubleSide, roughness:0.48, metalness:0.02
+    })));
+
+    const ptGeo=new THREE.SphereGeometry(0.09, 10, 8);
+    people.forEach((p,i)=>{
+      const m=new THREE.Mesh(ptGeo, new THREE.MeshStandardMaterial({
+        color:new THREE.Color(wColor(p.w)), roughness:0.4
+      }));
+      m.position.set(mapX(xDisp(p.x, fit)), mapY(fit.y[i]), mapW(wDisp(p.w, fit)));
+      dyn.add(m);
+    });
+
+    const y0=mapY(yLo), y1=mapY(yHi);
+    const plane=new THREE.Mesh(
+      new THREE.PlaneGeometry(8.2, Math.max(y1-y0, 0.4)),
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(viz("--viz-highlight")),
+        transparent:true, opacity:0.34, side:THREE.DoubleSide, depthWrite:false
+      })
+    );
+    plane.rotation.y=Math.PI/2;
+    plane.position.set(4.1, (y0+y1)/2, mapW(0));
+    dyn.add(plane);
+
+    const linePts=[];
+    for(let i=0;i<=40;i++){
+      const x=xLo+(xHi-xLo)*i/40;
+      linePts.push(new THREE.Vector3(mapX(x), mapY(predict(fit, x, 0)), mapW(0)));
+    }
+    dyn.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(linePts),
+      new THREE.LineBasicMaterial({color:viz("--viz-mean")})
+    ));
+    rebuildAxes();
+    resize();
+  }
+  function resize(){
+    const box=canvas3d.parentElement;
+    if(!box || box.clientWidth<2 || box.clientHeight<2) return;
+    renderer.setSize(box.clientWidth, box.clientHeight, false);
+    camera.aspect=box.clientWidth/box.clientHeight;
+    camera.updateProjectionMatrix();
+  }
+  function clampLabel(p, boxW, boxH, pad){
+    const hw=p.w/2, hh=p.h/2;
+    p.x=clamp(p.x, hw+pad, Math.max(hw+pad, boxW-hw-pad));
+    p.y=clamp(p.y, hh+pad, Math.max(hh+pad, boxH-hh-pad));
+  }
+  function resolveLabelCollisions(items, boxW, boxH){
+    const pad=5;
+    items.forEach(p=>clampLabel(p, boxW, boxH, pad));
+    for(let n=0;n<8;n++){
+      let moved=false;
+      for(let i=0;i<items.length;i++){
+        for(let j=i+1;j<items.length;j++){
+          const a=items[i], b=items[j];
+          const dx=b.x-a.x, dy=b.y-a.y;
+          const ox=(a.w+b.w)/2 + 4 - Math.abs(dx);
+          const oy=(a.h+b.h)/2 + 3 - Math.abs(dy);
+          if(ox>0 && oy>0){
+            if(oy<=ox){
+              const push=oy/2 + 0.4;
+              if(dy>=0){ a.y-=push; b.y+=push; }
+              else { a.y+=push; b.y-=push; }
+            }else{
+              const push=ox/2 + 0.4;
+              if(dx>=0){ a.x-=push; b.x+=push; }
+              else { a.x+=push; b.x-=push; }
+            }
+            moved=true;
+          }
+        }
+      }
+      items.forEach(p=>clampLabel(p, boxW, boxH, pad));
+      if(!moved) break;
+    }
+  }
+  function projectLabel(el, vec, boxW, boxH){
+    const proj=vec.clone().project(camera);
+    if(proj.z<-1 || proj.z>1){
+      el.hidden=true;
+      return null;
+    }
+    el.hidden=false;
+    return {el:el, x:(proj.x*0.5+0.5)*boxW, y:(-proj.y*0.5+0.5)*boxH, w:0, h:0};
+  }
+  function updateLabels(){
+    const box=canvas3d.parentElement;
+    const boxW=box.clientWidth, boxH=box.clientHeight;
+    if(!(boxW>1 && boxH>1) || !currentFit) return;
+    const surfX=xLo+(xHi-xLo)*0.78;
+    const surfW=wLo+(wHi-wLo)*0.22;
+    const anchors=[
+      {el:$("lblX"), vec:new THREE.Vector3(9.15, 0.2, -0.45)},
+      {el:$("lblW"), vec:new THREE.Vector3(-0.7, 0.2, 8.15)},
+      {el:$("lblY"), vec:new THREE.Vector3(-0.3, 6.9, 0.1)},
+      {el:$("lblSurf"), vec:new THREE.Vector3(mapX(surfX), mapY(predict(currentFit, surfX, surfW))+0.4, mapW(surfW))},
+      {el:$("lblSlice"), vec:new THREE.Vector3(mapX(xLo+(xHi-xLo)*0.18), Math.max(mapY(yHi), 0.5)+0.28, mapW(0))}
+    ];
+    const placed=[];
+    anchors.forEach(a=>{
+      const p=projectLabel(a.el, a.vec, boxW, boxH);
+      if(p) placed.push(p);
+    });
+    placed.forEach(p=>{
+      const r=p.el.getBoundingClientRect();
+      p.w=Math.max(r.width, 8);
+      p.h=Math.max(r.height, 8);
+    });
+    resolveLabelCollisions(placed, boxW, boxH);
+    placed.forEach(p=>{
+      p.el.style.transform="translate("+p.x.toFixed(1)+"px,"+p.y.toFixed(1)+"px) translate(-50%, -50%)";
+    });
+  }
+  function frame(){
+    controls.update();
+    renderer.render(scene, camera);
+    updateLabels();
+    requestAnimationFrame(frame);
+  }
+  rebuildAxes();
+  resize();
+  frame();
+  return {
+    rebuild:rebuild,
+    resize:resize,
+    theme:function(){
+      scene.background=null;
+      renderer.setClearColor(0x000000, 0);
+      if(currentFit) rebuild(currentFit);
+    }
+  };
+})();
+
 function render(opts){
   const flash=opts && opts.flash;
   state.c=wZero();
@@ -1412,6 +1770,7 @@ function render(opts){
   renderTable(fit, flash);
   if(reduceMotion) drawnC=state.c;
   drawPlot(fit);
+  if(view3d) view3d.rebuild(fit);
   prevFit=fit;
   canvas._fit=fit;
 }
@@ -1467,6 +1826,10 @@ function relockLayout(){
   lockEqPanel();
   lockPlotChrome();
   if(canvas._fit) drawPlot(canvas._fit);
+  if(view3d){
+    view3d.resize();
+    if(canvas._fit) view3d.rebuild(canvas._fit);
+  }
 }
 window.addEventListener("resize", relockLayout);
 if(document.fonts && document.fonts.ready){
@@ -1490,6 +1853,7 @@ window.__demo={
         if (typeof drawAll === "function") { try { drawAll(); } catch (err) {} }
         if (typeof drawScene === "function") { try { drawScene(); } catch (err) {} }
         if (typeof drawPlot === "function") { try { drawPlot(); } catch (err) {} }
+        if (view3d) { try { view3d.theme(); } catch (err) {} }
         if (typeof updateChart === "function") { try { updateChart(); } catch (err) {} }
         if (typeof updateCharts === "function") { try { updateCharts(); } catch (err) {} }
         if (typeof updateVisualization === "function") { try { updateVisualization(); } catch (err) {} }
