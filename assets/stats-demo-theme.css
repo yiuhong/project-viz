@@ -137,6 +137,7 @@ body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspe
 @media (max-width: 768px), (pointer: coarse) {
     body.demo-page h2,
     body.demo-page h3,
+    body.demo-page h4,
     body.demo-page :is(.card-title, .panel-title, .section-title, .panel-header, .section-header),
     body.demo-page :is(.demo-card, .demo-panel, .card, .panel, .section-card, .inspector-panel, .rule-card, .fold, .info-panel) > summary {
         font-size: var(--demo-panel-heading-size) !important;
