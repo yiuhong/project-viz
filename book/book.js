@@ -225,7 +225,7 @@
                         ["demo", "demo-moderation-vs-mediation", "Moderation vs Mediation"],
                         ["demo", "demo-moderation-mean-centering", "Moderation and Mean-Centering"],
                         ["demo", "demo-moderation-johnson-neyman", "Moderation: Simple Slopes and Johnson-Neyman"],
-                        ["demo", "demo-moderation-pitfalls-lab", "Moderation Pitfalls Lab"]
+                        ["demo", "demo-moderation-pitfalls-lab", "When a Moderation Test Misleads"]
                     ]
                 }
             ],

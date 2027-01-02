@@ -617,7 +617,7 @@
             },
             {
               "href": "statistics/moderation_pitfalls_lab.html",
-              "title": "Moderation Pitfalls Lab",
+              "title": "When a Moderation Test Misleads",
               "description": "Median splits, the cost of a product term, and a curve mistaken for moderation.",
               "keywords": "moderation interaction median split dichotomization statistical power reliability product term curvilinearity spurious moderator quadratic OLS",
               "tags": [
