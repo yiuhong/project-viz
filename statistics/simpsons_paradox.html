@@ -91,6 +91,10 @@
       gap: 10px;
     }
 
+    .demo-tablist {
+      flex-wrap: nowrap;
+    }
+
     .demo-card h2,
     .demo-card h3 {
       margin: 0;
@@ -157,10 +161,15 @@
 
     .data-table th,
     .data-table td {
-      padding: 6px 8px;
+      padding: 6px 6px;
       border-bottom: 1px solid var(--theme-border-soft, #dedede);
       text-align: left;
       vertical-align: top;
+    }
+
+    .table-wrap {
+      min-width: 0;
+      overflow: visible;
     }
 
     .data-table th {
@@ -171,6 +180,7 @@
     .data-table th.num {
       text-align: right;
       font-variant-numeric: tabular-nums;
+      white-space: normal;
     }
 
     .data-table tr.total-row td {
@@ -249,7 +259,21 @@
       margin: 0;
       font-size: 0.98rem;
       line-height: 1.45;
-      overflow-x: auto;
+    }
+
+    .eq {
+      display: grid;
+      grid-template-columns: max-content auto minmax(0, 1fr);
+      column-gap: 0.45em;
+      row-gap: 10px;
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .eq .lhs,
+    .eq .eqs {
+      font-weight: bold;
     }
 
     .symbol-box {
@@ -419,25 +443,25 @@
                 <tbody>
                   <tr>
                     <td>Mild cases</td>
-                    <td class="num" id="tdAMild">100 / 100 (100.0%)</td>
-                    <td class="num">870 / 900 (96.7%)</td>
+                    <td class="num" id="tdAMild">100 / 100<br>(100.0%)</td>
+                    <td class="num">870 / 900<br>(96.7%)</td>
                     <td>Hospital A</td>
                   </tr>
                   <tr>
                     <td>Severe cases</td>
-                    <td class="num" id="tdASevere">700 / 900 (77.8%)</td>
-                    <td class="num">30 / 100 (30.0%)</td>
+                    <td class="num" id="tdASevere">700 / 900<br>(77.8%)</td>
+                    <td class="num">30 / 100<br>(30.0%)</td>
                     <td>Hospital A</td>
                   </tr>
                   <tr class="total-row">
                     <td>Combined total</td>
-                    <td class="num" id="tdACombined">800 / 1,000 (80.0%)</td>
-                    <td class="num">900 / 1,000 (90.0%)</td>
+                    <td class="num" id="tdACombined">800 / 1,000<br>(80.0%)</td>
+                    <td class="num">900 / 1,000<br>(90.0%)</td>
                     <td id="tdOverallWinner">Hospital B</td>
                   </tr>
                 </tbody>
               </table>
-              <p class="callout" data-teach="detail">Hospital A has the higher survival rate for mild patients and for severe patients, yet loses the combined total because 90% of its admissions are severe.</p>
+              <p class="callout" id="m1Callout" data-teach="detail">Hospital A has the higher survival rate for mild patients and for severe patients, yet loses the combined total because 90% of its admissions are severe.</p>
             </div>
           </section>
         </div>
@@ -470,7 +494,14 @@
             </div>
           </div>
           <div class="formula-stack">
-            <p class="formula" id="m1LiveFormula">$$\hat{p}_A = (1 - w_S) \times 100.0\% + w_S \times 77.78\% = 80.0\%$$</p>
+            <div class="eq" id="m1LiveFormula" aria-live="polite">
+              <span class="lhs">$\hat{p}_A$</span>
+              <span class="eqs">=</span>
+              <span>$(1 - 0.90) \times 100.0\% + 0.90 \times 77.78\%$</span>
+              <span class="lhs"></span>
+              <span class="eqs">=</span>
+              <span>$80.0\%$</span>
+            </div>
             <div class="symbol-box">
               <p class="symbol-box-label">Symbols</p>
               <dl class="symbols">
@@ -686,20 +717,20 @@
                 <tbody>
                   <tr>
                     <td>Normal</td>
-                    <td class="num">810 / 900 (90.0%)</td>
-                    <td class="num">95 / 100 (95.0%)</td>
+                    <td class="num">810 / 900<br>(90.0%)</td>
+                    <td class="num">95 / 100<br>(95.0%)</td>
                     <td>Placebo</td>
                   </tr>
                   <tr>
                     <td>High</td>
-                    <td class="num">45 / 100 (45.0%)</td>
-                    <td class="num">450 / 900 (50.0%)</td>
+                    <td class="num">45 / 100<br>(45.0%)</td>
+                    <td class="num">450 / 900<br>(50.0%)</td>
                     <td>Placebo</td>
                   </tr>
                   <tr class="total-row">
                     <td>Combined trial total</td>
-                    <td class="num">855 / 1,000 (85.5%)</td>
-                    <td class="num">545 / 1,000 (54.5%)</td>
+                    <td class="num">855 / 1,000<br>(85.5%)</td>
+                    <td class="num">545 / 1,000<br>(54.5%)</td>
                     <td>Cardio drug</td>
                   </tr>
                 </tbody>
@@ -879,11 +910,7 @@
       '<rect id="rectBSevere" rx="3" />' +
       '<g id="m1AvgOverlay" style="opacity:0">' +
         '<line id="lineAvgA" x1="84" x2="314" y1="100" y2="100" stroke="' + ink + '" stroke-width="2.5" stroke-dasharray="6,4" />' +
-        '<rect id="pillAvgABg" x="142" y="80" width="114" height="22" rx="4" fill="' + ink + '" />' +
-        '<text id="txtAvgA" x="199" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + color("--viz-paper") + '">Avg: 80.0%</text>' +
         '<line id="lineAvgB" x1="366" x2="596" y1="56" y2="56" stroke="' + ink + '" stroke-width="2.5" stroke-dasharray="6,4" />' +
-        '<rect id="pillAvgBBg" x="424" y="36" width="114" height="22" rx="4" fill="' + ink + '" />' +
-        '<text id="txtAvgB" x="481" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + color("--viz-paper") + '">Avg: 90.0%</text>' +
       "</g>" +
       '<g id="m1LabelsLayer"></g>' +
       '<text x="199" y="302" text-anchor="middle" font-size="14.5" font-weight="700" fill="' + ink + '">Hospital A</text>' +
@@ -992,14 +1019,8 @@
       const yAvgB = baseY - (HOSP_B_OVERALL / 100) * plotH;
       document.getElementById("lineAvgA").setAttribute("y1", yAvgA);
       document.getElementById("lineAvgA").setAttribute("y2", yAvgA);
-      document.getElementById("pillAvgABg").setAttribute("y", yAvgA + 6);
-      document.getElementById("txtAvgA").setAttribute("y", yAvgA + 21);
-      document.getElementById("txtAvgA").textContent = "Combined: " + overallA.toFixed(1) + "%";
       document.getElementById("lineAvgB").setAttribute("y1", yAvgB);
       document.getElementById("lineAvgB").setAttribute("y2", yAvgB);
-      document.getElementById("pillAvgBBg").setAttribute("y", yAvgB + 6);
-      document.getElementById("txtAvgB").setAttribute("y", yAvgB + 21);
-      document.getElementById("txtAvgB").textContent = "Combined: 90.0%";
       labelsLayer.innerHTML =
         '<text x="' + (hospAX + wAM / 2) + '" y="' + (baseY - hAM - 7) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + fillMild + '">100%</text>' +
         '<text x="' + (hospAX + wAM + gap + wAS / 2) + '" y="' + (baseY - hAS - 7) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + fillSevere + '">77.8%</text>' +
@@ -1015,9 +1036,9 @@
       document.getElementById("btnRevealM1").hidden = true;
       const survivedTotalA = Math.round((overallA / 100) * 1000);
       const severeSavedA = Math.round(severeCountA * (700 / 900));
-      document.getElementById("tdAMild").textContent = mildCountA + " / " + mildCountA + " (100.0%)";
-      document.getElementById("tdASevere").textContent = severeSavedA + " / " + severeCountA + " (77.8%)";
-      document.getElementById("tdACombined").textContent = survivedTotalA + " / 1,000 (" + overallA.toFixed(1) + "%)";
+      document.getElementById("tdAMild").innerHTML = mildCountA + " / " + mildCountA + "<br>(100.0%)";
+      document.getElementById("tdASevere").innerHTML = severeSavedA + " / " + severeCountA + "<br>(77.8%)";
+      document.getElementById("tdACombined").innerHTML = survivedTotalA + " / 1,000<br>(" + overallA.toFixed(1) + "%)";
       document.getElementById("readoutSevereShare").textContent = state.severeSharePct + "% severe";
       document.getElementById("kpiOverallA").textContent = overallA.toFixed(1) + "%";
       const diff = overallA - HOSP_B_OVERALL;
@@ -1026,9 +1047,23 @@
       else if (diff > 0) winner = "Hospital A";
       document.getElementById("tdOverallWinner").textContent = winner;
       document.getElementById("kpiWinner").textContent = winner;
+      const callout = document.getElementById("m1Callout");
+      if (Math.abs(diff) < 0.12) {
+        callout.textContent = "Hospital A still has the higher survival rate in both arrival groups. At this severe share the combined rates tie at 90.0%.";
+      } else if (diff > 0) {
+        callout.textContent = "Hospital A still has the higher survival rate in both arrival groups, and with " + state.severeSharePct + "% severe admissions it now also leads the combined total.";
+      } else {
+        callout.textContent = "Hospital A has the higher survival rate for mild patients and for severe patients, yet loses the combined total because " + state.severeSharePct + "% of its admissions are severe.";
+      }
       const formula = document.getElementById("m1LiveFormula");
-      formula.textContent = "$$\\hat{p}_A = (1 - " + pSevereA.toFixed(2) + ") \\times 100.0\\% + " + pSevereA.toFixed(2) + " \\times 77.78\\% = " + overallA.toFixed(1) + "\\%$$";
-      typeset(formula.parentNode);
+      formula.innerHTML =
+        '<span class="lhs">$\\hat{p}_A$</span>' +
+        '<span class="eqs">=</span>' +
+        "<span>$(1 - " + pSevereA.toFixed(2) + ") \\times 100.0\\% + " + pSevereA.toFixed(2) + " \\times 77.78\\%$</span>" +
+        '<span class="lhs"></span>' +
+        '<span class="eqs">=</span>' +
+        "<span>$" + overallA.toFixed(1) + "\\%$</span>";
+      typeset(formula);
     }
   }
 
