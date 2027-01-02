@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Moderation Pitfalls Lab (`statistics/moderation_pitfalls_lab.html`) is renamed When a Moderation Test Misleads. The page title, the page heading, the catalog card, Book view, and the links from Moderation and Mean-Centering and from Moderation: Simple Slopes and Johnson-Neyman use the new name. The file name and URL stay the same. The draft PDF still lists Moderation Pitfalls Lab, because rebuilding the PDF would rewrite the outline bookmarks. The citation version is unchanged.
+
 - The browser tab icon no longer draws a square outline around the Viz mark. `favicon.svg` and `favicon.ico` keep the C1 colours, the straight z diagonals, the crop, the proportions, and the white tile. Home-screen icons, the Apple touch icon, maskable icons, native app launcher icons, and the homepage wordmark are unchanged. Book view and the PDF are unchanged. The citation version is unchanged.
 
 - The homepage wordmark, the GitHub README wordmark, the browser tab icon, and the saved-app and home-screen icons use straight diagonals on the letter z. The two z strokes run as straight lines between the same nodes. Project, the other Viz letterforms, the C1 colours, the icon crop, square tile, border, and padding are unchanged. Dark mode keeps the existing white Project word. Book view and the PDF are unchanged. The citation version is unchanged.
