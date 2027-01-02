@@ -1033,7 +1033,7 @@
           const paper = color("--viz-paper");
           function rateLabel(x, w, h, text, fill) {
             if (w >= 34) {
-              return '<text x="' + (x + w / 2) + '" y="' + (baseY - h + 16) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + paper + '">' + text + "</text>";
+              return '<text x="' + (x + w / 2) + '" y="' + (baseY - h / 2 + 4) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + paper + '">' + text + "</text>";
             }
             return '<text x="' + (x + w / 2) + '" y="' + (baseY - h - 7) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + fill + '">' + text + "</text>";
           }
