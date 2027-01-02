@@ -68,6 +68,10 @@
       gap: 16px;
     }
 
+    .stack > .demo-tablist {
+      margin: 0;
+    }
+
     .demo-header h1 {
       font-size: 1.55rem;
       line-height: 1.25;
@@ -442,12 +446,6 @@
       font-size: 0.98rem;
     }
 
-    #modelGroup .demo-chip {
-      white-space: normal;
-      max-width: 100%;
-      text-align: center;
-    }
-
     .check-list {
       display: flex;
       flex-direction: column;
@@ -499,10 +497,17 @@
       font-size: 0.98rem;
     }
 
-    table.ols {
+    .ols-table-wrap {
       width: 100%;
       max-width: 100%;
-      table-layout: fixed;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    table.ols {
+      width: max-content;
+      min-width: 100%;
+      table-layout: auto;
       border-collapse: collapse;
       font-variant-numeric: tabular-nums;
       font-size: 0.98rem;
@@ -519,20 +524,14 @@
     table.ols th:not(:first-child),
     table.ols td:not(:first-child) {
       position: relative;
-      padding-right: calc(6px + 4px + 0.85em);
+      padding-right: calc(6px + 6px + 0.85em);
     }
-
-    table.ols col.ols-term { width: 22%; }
-    table.ols col.ols-b { width: 18.5%; }
-    table.ols col.ols-se { width: 14%; }
-    table.ols col.ols-t { width: 16.5%; }
-    table.ols col.ols-p { width: 15.5%; }
-    table.ols col.ols-vif { width: 13.5%; }
 
     table.ols th:first-child,
     table.ols td:first-child {
       text-align: left;
       white-space: normal;
+      min-width: 6.4rem;
     }
 
     table.ols th {
@@ -702,91 +701,6 @@
       .track-grid {
         grid-template-columns: 1fr;
       }
-
-      table.ols th,
-      table.ols td {
-        padding: 4px 1px;
-      }
-
-      table.ols {
-        font-size: 0.98rem;
-      }
-
-      table.ols th:not(:first-child),
-      table.ols td:not(:first-child) {
-        padding-right: calc(1px + 4px + 0.85em);
-      }
-
-      table.ols .lock-slot {
-        right: 1px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .page {
-        padding-left: 4px;
-        padding-right: 4px;
-      }
-
-      .ols-card {
-        padding-left: 4px;
-        padding-right: 4px;
-      }
-
-      table.ols th,
-      table.ols td {
-        padding: 4px 1px;
-        vertical-align: middle;
-      }
-
-      table.ols th:not(:first-child),
-      table.ols td:not(:first-child) {
-        padding-right: calc(1px + 1px + 0.5em);
-      }
-
-      table.ols col.ols-term { width: 20.4%; }
-      table.ols col.ols-b { width: 19.1%; }
-      table.ols col.ols-se { width: 14.2%; }
-      table.ols col.ols-t { width: 16.7%; }
-      table.ols col.ols-p { width: 15.6%; }
-      table.ols col.ols-vif { width: 14%; }
-
-      table.ols .lock-slot {
-        position: absolute;
-        right: 1px;
-        top: 50%;
-        display: block;
-        width: 0.5em;
-        height: 0.5em;
-        margin: 0;
-        transform: translateY(-50%);
-      }
-    }
-
-    @media (max-width: 400px) {
-      .page {
-        padding-left: 2px;
-        padding-right: 2px;
-      }
-
-      .ols-card {
-        padding-left: 2px;
-        padding-right: 2px;
-      }
-    }
-
-    @media (max-width: 380px) {
-      html {
-        scrollbar-gutter: auto;
-      }
-
-      .ols-card {
-        overflow-x: auto;
-      }
-
-      table.ols {
-        min-width: 362px;
-      }
     }
   
         /* viz-dark-page-overrides */
@@ -817,6 +731,12 @@
         <p class="note" data-teach="detail"><a href="moderation_vs_mediation.html">Moderation vs Mediation</a> asks when a third variable changes a slope and when it carries an effect. <a href="moderation_johnson_neyman.html">Moderation: Simple Slopes and Johnson-Neyman</a> slices the same product surface and marks the W values at which the slope of X is significant. <a href="moderation_pitfalls_lab.html">Moderation Pitfalls Lab</a> shows a median split, the reliability cost of a product term, and a curve that can look like moderation. <a href="multiple_regression_anova_equivalence.html">Multiple Regression and ANOVA Equivalence</a> already draws an interaction as a change in slope.</p>
       </header>
 
+      <div class="demo-tablist" role="tablist" aria-label="Model" data-teach="essential">
+        <button type="button" class="demo-tab" role="tab" id="tab-additive" data-model="additive" aria-selected="true" aria-controls="model-panel" tabindex="0">Additive model (model without moderation)</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-moderation" data-model="moderation" aria-selected="false" aria-controls="model-panel" tabindex="-1">Moderation model</button>
+      </div>
+
+      <div class="stack" id="model-panel" role="tabpanel" aria-labelledby="tab-additive">
       <p class="howto" data-teach="essential" id="howto">Choose the fitted model, then mean-center X, W, or Y. In the additive model, the fitted lines stay parallel, and b₁ is the slope of study hours at every value of motivation.</p>
       <p class="stage-note" data-teach="detail" id="stageNote" hidden>The four scenarios change the generating interaction. Parallel lines mean motivation does not change the study-hour slope. Enhancing, buffering, and crossover change that slope in different directions.</p>
 
@@ -830,14 +750,7 @@
       </div>
 
       <section class="demo-card controls-panel" data-teach="essential" aria-labelledby="ctrlTitle">
-        <h2 id="ctrlTitle">Model and centering</h2>
-        <div class="ctrl-row">
-          <span class="lbl" id="modelLabel">Model:</span>
-          <div class="demo-chip-group" role="group" aria-labelledby="modelLabel" id="modelGroup">
-            <button type="button" class="demo-chip is-active" data-model="additive" aria-pressed="true">Additive model (model without moderation)</button>
-            <button type="button" class="demo-chip" data-model="moderation" aria-pressed="false">Moderation model</button>
-          </div>
-        </div>
+        <h2 id="ctrlTitle">Centering</h2>
         <div class="ctrl-row" id="scenarioRow" hidden>
           <span class="lbl" id="scenarioLabel">Scenario:</span>
           <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel" id="scenarioGroup">
@@ -873,15 +786,8 @@
 
         <section class="demo-card ols-card" data-teach="essential" aria-labelledby="olsTitle">
           <h2 id="olsTitle">Regression output</h2>
+          <div class="ols-table-wrap">
           <table class="ols" id="olsTable">
-            <colgroup>
-              <col class="ols-term">
-              <col class="ols-b">
-              <col class="ols-se">
-              <col class="ols-t">
-              <col class="ols-p">
-              <col class="ols-vif">
-            </colgroup>
             <thead>
               <tr>
                 <th>Term</th>
@@ -927,6 +833,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
           <div class="fit-meta">
             <div>R² <span id="r2" class="locked"></span></div>
             <div id="fitNdf">N = 120<br>df = 116</div>
@@ -1032,6 +939,7 @@
           <li>Olvera Astivia, O. L., &amp; Kroc, E. (2019). Centering in multiple regression does not always reduce multicollinearity: How to tell when your estimates will not benefit from centering. <em>Educational and Psychological Measurement, 79</em>(5), 813–826. <a href="https://doi.org/10.1177/0013164418817801">https://doi.org/10.1177/0013164418817801</a></li>
         </ul>
       </section>
+      </div>
     </div>
   </div>
 
@@ -1610,7 +1518,7 @@ function updateCopy(fit){
   $("whyAdditive").hidden = !fit.additive;
   $("whyModeration").hidden = !!fit.additive;
   $("scenarioRow").hidden = !!fit.additive;
-  $("ctrlTitle").textContent = fit.additive ? "Model and centering" : "Model, scenario, and centering";
+  $("ctrlTitle").textContent = fit.additive ? "Centering" : "Scenario and centering";
   $("stageNote").hidden = !!fit.additive;
   if(!fit.additive){
     $("stageNote").textContent = state.preset==="parallel"
@@ -1987,8 +1895,8 @@ function render(opts){
   $("cX").checked=!!state.centerX;
   $("cY").checked=!!state.centerY;
   $("cW").checked=wMeanCentered();
-  setChipActive($("modelGroup"), btn=>btn.dataset.model===state.model);
   setChipActive($("scenarioGroup"), btn=>btn.dataset.preset===state.preset);
+  setModelTabs();
   const fit=fitModel(state.c);
   updateCopy(fit);
   renderTable(fit, flash);
@@ -2021,10 +1929,40 @@ function tick(ts){
   requestAnimationFrame(tick);
 }
 
-$("modelGroup").querySelectorAll(".demo-chip").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
-    state.model=btn.dataset.model;
-    render({flash:false});
+function setModelTabs(){
+  const tabs=document.querySelectorAll("[data-model]");
+  tabs.forEach(tab=>{
+    const on=tab.dataset.model===state.model;
+    tab.setAttribute("aria-selected", on?"true":"false");
+    tab.tabIndex=on?0:-1;
+  });
+  $("model-panel").setAttribute("aria-labelledby", state.model==="additive"?"tab-additive":"tab-moderation");
+}
+
+function setModel(name){
+  if(state.model===name) return;
+  state.model=name;
+  setModelTabs();
+  window.requestAnimationFrame(()=>render({flash:false}));
+}
+
+const modelTabs=document.querySelectorAll(".demo-tablist [data-model]");
+modelTabs.forEach(tab=>{
+  tab.addEventListener("click", ()=>{
+    setModel(tab.dataset.model);
+  });
+  tab.addEventListener("keydown", event=>{
+    const keys=["ArrowRight","ArrowLeft","Home","End"];
+    if(keys.indexOf(event.key)===-1) return;
+    event.preventDefault();
+    const list=Array.prototype.slice.call(modelTabs);
+    let index=list.indexOf(tab);
+    if(event.key==="Home") index=0;
+    else if(event.key==="End") index=list.length-1;
+    else if(event.key==="ArrowRight") index=(index+1)%list.length;
+    else index=(index-1+list.length)%list.length;
+    list[index].focus();
+    setModel(list[index].dataset.model);
   });
 });
 $("scenarioGroup").querySelectorAll(".demo-chip").forEach(btn=>{
