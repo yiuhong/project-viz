@@ -979,11 +979,11 @@
           </div>
         </div>
         <div class="why-block" id="whyModeration" hidden>
-          <p class="why-note">In the moderation model, the coefficient on X is the slope of X when W is zero, and the coefficient on W is the slope of W when X is zero. If that zero is outside the observed scores, those coefficients, their standard errors, and their p-values describe a point the data do not cover.</p>
-          <p class="why-note">Mean-centering moves that zero to the mean, so those lower-order coefficients become slopes at the mean.</p>
+          <p class="why-note">In the moderation model, b<sub>1</sub> is the slope of X when W is zero, and b<sub>2</sub> is the slope of W when X is zero. A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986), so b<sub>1</sub> is not an overall main effect (Kam &amp; Franzese, 2007).</p>
           <p class="why-note">The slope of X at a chosen W is</p>
           <p class="why-formula">slope(W) = b<sub>1</sub> + b<sub>3</sub> × W</p>
-          <p class="why-note">If the interaction is not zero, the slope of X differs across W, so moving the zero changes the lower-order coefficient on X. If the interaction is zero, the slope of X is the same at every W.</p>
+          <p class="why-note">If the interaction is not zero, that slope differs across W, so moving the zero changes b<sub>1</sub>. If the interaction is zero, the slope of X is the same at every W.</p>
+          <p class="why-note">Mean-centering moves that zero to the mean. Centering W makes b<sub>1</sub> the slope of X at mean W, and centering X makes b<sub>2</sub> the slope of W at mean X. The mean is inside the observed scores. If the zero is outside the observed scores, those lower-order coefficients, their standard errors, and their p-values describe a point the data do not cover, and the slope at zero is an extrapolation.</p>
           <p class="why-note">The standard error is larger farther from the mean because uncertainty in the interaction is multiplied by the distance from the mean. The variance grows with the square of that distance:</p>
           <div class="why-eq" role="math" aria-label="Variance of the slope of X at W equals Var of b1 plus 2 times W times Cov of b1 and b3 plus W squared times Var of b3">
             <span class="why-lhs"><span class="nowrap">Var(b<sub>1</sub> + b<sub>3</sub> × W)</span></span>
@@ -996,13 +996,10 @@
             <span></span>
             <span class="why-rhs">+ W<sup>2</sup> × <span class="nowrap">Var(b<sub>3</sub>)</span></span>
           </div>
-          <p class="why-note">If zero is outside the observed range, the slope at zero is an extrapolation and its standard error is usually larger.</p>
           <p class="why-note">The t statistic is the coefficient divided by its standard error:</p>
           <p class="why-formula">t = b / SE(b)</p>
           <p class="why-note">The p-value is read from that t, so it can change when either the coefficient or its standard error changes.</p>
-          <p class="why-note">The interaction coefficient, its standard error, and its p-value stay the same. Centering only shifts the point of evaluation for the conditional slopes.</p>
-          <p class="why-note">Why it matters for moderation: lower-order coefficients are conditional slopes at the other variable’s zero. Centering makes that zero the mean, a point inside the data. Centering is not required for the interaction test itself.</p>
-          <p class="why-note">A moderator changes the direction or strength of the relation between a predictor and an outcome (Baron &amp; Kenny, 1986). In the moderation model, the coefficient on X is not an overall main effect (Kam &amp; Franzese, 2007). Centering W changes b<sub>1</sub>, the slope of X at the current zero of W. Centering X changes b<sub>2</sub>, the slope of W at the current zero of X. Centering both makes b<sub>1</sub> the slope of X at mean W, and b<sub>2</sub> the slope of W at mean X. Centering Y changes the intercept and leaves the slopes and the interaction unchanged. R² stays the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019).</p>
+          <p class="why-note">The interaction coefficient b<sub>3</sub>, its standard error, and its p-value stay the same. Centering only shifts the point where the conditional slopes are evaluated, and centering is not required for the interaction test itself. Centering Y changes the intercept and leaves the slopes and the interaction unchanged. R² stays the same. Mean-centering can change variance inflation factors, which track correlations among the predictors, without changing the interaction test or the fitted values (Iacobucci, Schneider, Popovich, &amp; Bakamitsos, 2016). Centering also does not always reduce those correlations (Olvera Astivia &amp; Kroc, 2019).</p>
           <div class="symbol-box">
             <p class="symbol-box-label">Symbols</p>
             <dl class="symbols">
