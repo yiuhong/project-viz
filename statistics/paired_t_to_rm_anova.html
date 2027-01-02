@@ -9,7 +9,10 @@
     <link rel="stylesheet" href="../assets/teach.css" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
   <title>From Paired t-Test to Repeated-Measures ANOVA</title>
     <!-- site-share -->
     <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/paired_t_to_rm_anova.html">
@@ -199,16 +202,16 @@
     .right-viz { container-type: inline-size; container-name: rightviz; }
     #diff-scores-unavailable svg { width: 28px; height: 28px; }
     @container rightviz (max-width: 500px) {
-      #diff-scores-unavailable { font-size: 0.68rem !important; line-height: 1.3 !important; padding: 0.4rem 0.35rem !important; }
+      #diff-scores-unavailable { font-size: 0.68rem !important; line-height: 1.45 !important; padding: 0.4rem 0.35rem !important; }
       #diff-scores-unavailable svg { margin-bottom: 0.25rem !important; }
       #diff-scores-unavailable strong { font-size: 0.82rem !important; }
     }
     @media (max-width: 520px) {
-      #diff-scores-unavailable { padding: 0.28rem 0.25rem !important; font-size: 0.62rem !important; line-height: 1.25 !important; }
+      #diff-scores-unavailable { padding: 0.28rem 0.25rem !important; font-size: 0.62rem !important; line-height: 1.45 !important; }
       #diff-scores-unavailable svg { width: 18px; height: 18px; margin-bottom: 0.2rem !important; }
       #diff-scores-unavailable strong { font-size: 0.72rem !important; }
     }
-    #pedagogical-tooltip { position: fixed; pointer-events: none; z-index: 9999; background: #0f172a; color: #f8fafc; padding: 0.55rem 0.75rem; border-radius: 8px; font-size: 0.76rem; max-width: 280px; line-height: 1.4; box-shadow: var(--shadow-md); opacity: 0; transition: opacity 0.12s ease; }
+    #pedagogical-tooltip { position: fixed; pointer-events: none; z-index: 9999; background: #0f172a; color: #f8fafc; padding: 0.55rem 0.75rem; border-radius: 8px; font-size: 0.76rem; max-width: 280px; line-height: 1.45; box-shadow: var(--shadow-md); opacity: 0; transition: opacity 0.12s ease; }
   
         /* viz-dark-page-overrides */
         html.dark .mode-switcher { background: #22262c !important; background-color: #22262c !important; }
@@ -348,7 +351,7 @@
         </div>
         <div class="svg-container right-viz">
           <svg id="right-viz-svg" viewBox="0 0 580 365" aria-label="Difference Scores and Variance Partitioning" data-teach="essential"></svg>
-          <div id="diff-scores-unavailable" style="display: none; position: absolute; left: 2.76%; top: 9.86%; width: 43.79%; height: 88.22%; box-sizing: border-box; padding: 0.65rem 0.5rem; text-align: center; color: var(--text-muted); font-size: 0.82rem; line-height: 1.4; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; z-index: 2;">
+          <div id="diff-scores-unavailable" style="display: none; position: absolute; left: 2.76%; top: 9.86%; width: 43.79%; height: 88.22%; box-sizing: border-box; padding: 0.65rem 0.5rem; text-align: center; color: var(--text-muted); font-size: 0.82rem; line-height:1.45; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; z-index: 2;">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.4rem; color: #94a3b8; flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
             <strong style="color:var(--text-main); font-size: 0.95rem;">Not Applicable</strong>
             <div style="margin-top: 0.5rem;">
@@ -388,7 +391,7 @@
         </div>
       </div>
       
-      <div id="ttest-inactive-view" style="display: none; padding: 1.25rem 1rem; text-align: center; color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+      <div id="ttest-inactive-view" style="display: none; padding: 1.25rem 1rem; text-align: center; color: var(--text-muted); font-size: 0.88rem; line-height:1.45; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.75rem; color: #94a3b8;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
         <strong style="color:var(--text-main); font-size: 0.95rem;">Not Applicable</strong>
         <div style="margin-top: 0.5rem;">
@@ -449,7 +452,7 @@
         </div>
       </div>
 
-      <div id="rosetta-inactive-verify" style="display: none; padding: 1.25rem 1rem; text-align: center; color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+      <div id="rosetta-inactive-verify" style="display: none; padding: 1.25rem 1rem; text-align: center; color: var(--text-muted); font-size: 0.88rem; line-height:1.45; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 0.75rem; color: #94a3b8;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
         <strong style="color:var(--text-main); font-size: 0.95rem;">Omnibus Test Active</strong>
         <div style="margin-top: 0.5rem;">

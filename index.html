@@ -20,7 +20,10 @@
     <meta name="twitter:description" content="A visual library for teaching and learning statistics through interactive demonstrations.">
     <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/">
     <!-- /site-share -->
-    <link rel="icon" href="https://yiuhong.github.io/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/foundation.css" />
@@ -79,6 +82,15 @@
         })();
     </script>
     <link rel="stylesheet" href="assets/theme-overrides.css">
+    <script>
+        window.__vizDeferredInstall = null;
+        window.addEventListener("beforeinstallprompt", function (event) {
+            event.preventDefault();
+            window.__vizDeferredInstall = event;
+            window.dispatchEvent(new Event("viz-installavailable"));
+        });
+    </script>
+    <script src="assets/home-install.js"></script>
 </head>
 <body class="is-preload viz-home">
 
@@ -108,7 +120,9 @@
                         <div class="home-actions">
                             <a class="home-cta is-primary" href="catalog.html">Browse the catalog</a>
                             <a class="home-cta" href="book/">Book view</a>
+                            <button type="button" class="home-cta" id="home-install" hidden>Install app</button>
                         </div>
+                        <p class="home-install-help" id="home-install-help" hidden></p>
                     </div>
 
                     <div id="hub-spine" class="home-stage" aria-roledescription="carousel" aria-label="Featured demonstrations">

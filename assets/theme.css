@@ -72,7 +72,7 @@ html.dark {
     flex: 0 0 auto;
     gap: 0.12rem;
     margin: 0 0 0 auto;
-    padding: 0.12rem;
+    padding: 0.22rem;
     border: 1px solid var(--theme-border);
     border-radius: 3em;
     background: var(--theme-chip-fill);
@@ -220,7 +220,7 @@ body.demo-page .viz-theme-switch button {
 
     .viz-theme-switch {
         gap: 0.06rem;
-        padding: 0.08rem;
+        padding: 0.18rem;
         font-size: 0.72rem;
     }
 
@@ -428,6 +428,7 @@ html.dark .viz-topbar nav a:not(.about-yiu):focus-visible {
 html.dark .viz-topbar nav a:focus-visible,
 html.dark a.about-yiu:focus-visible,
 html.dark a.home-cta:focus-visible,
+html.dark button.home-cta:focus-visible,
 html.dark a.home-open:focus-visible,
 html.dark button.filter-chip:focus-visible,
 html.dark button.home-control:focus-visible,
@@ -437,6 +438,7 @@ html.dark button.home-dot:focus-visible {
 
 html.dark a.about-yiu,
 html.dark a.home-cta,
+html.dark button.home-cta,
 html.dark a.home-open,
 html.dark button.track-rail-back,
 html.dark button.catalog-rail-back,
@@ -450,6 +452,7 @@ html.dark a.about-yiu:hover,
 html.dark a.about-yiu:focus-visible,
 html.dark a.home-cta:hover,
 html.dark a.home-cta:focus-visible,
+html.dark button.home-cta:focus-visible,
 html.dark a.home-open:hover,
 html.dark a.home-open:focus-visible,
 html.dark button.track-rail-back:hover,
@@ -470,6 +473,14 @@ html.dark a.home-cta.is-primary:focus-visible {
     background: var(--theme-chip-fill) !important;
     color: var(--theme-chip-ink) !important;
     border-color: var(--theme-border) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html.dark button.home-cta:hover {
+        background: var(--theme-selected-fill) !important;
+        border-color: var(--theme-selected-fill) !important;
+        color: var(--theme-selected-ink) !important;
+    }
 }
 
 html.dark .viz-rail {
@@ -511,6 +522,7 @@ html.dark .home-frame iframe {
 }
 
 html.dark p.home-hook,
+html.dark p.home-install-help,
 html.dark .hub-edition,
 html.dark .hub-edition a {
     color: var(--theme-ink) !important;

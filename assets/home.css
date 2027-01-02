@@ -50,16 +50,19 @@
     margin: 0 0 1.35rem 0;
 }
 
-a.home-cta {
+a.home-cta,
+button.home-cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 12.5rem;
     min-height: 3.1rem;
+    margin: 0;
     padding: 0.75rem 1.2rem;
     border: 1px solid #000000 !important;
     border-radius: 2px;
     background: #ffffff !important;
+    box-shadow: none !important;
     color: #000000 !important;
     font-size: 0.98rem;
     font-weight: bold;
@@ -67,21 +70,50 @@ a.home-cta {
     line-height: 1.2;
     text-align: center;
     text-decoration: none !important;
+    cursor: pointer;
+}
+
+button.home-cta:after {
+    display: none !important;
+    content: none !important;
 }
 
 a.home-cta:hover,
-a.home-cta:focus-visible {
+a.home-cta:focus-visible,
+button.home-cta:focus-visible {
     background: #000000 !important;
     color: #ffffff !important;
 }
 
-a.home-cta:focus {
+@media (hover: hover) and (pointer: fine) {
+    button.home-cta:hover {
+        background: #000000 !important;
+        color: #ffffff !important;
+    }
+}
+
+a.home-cta:focus,
+button.home-cta:focus {
     outline: none;
 }
 
-a.home-cta:focus-visible {
+a.home-cta:focus-visible,
+button.home-cta:focus-visible {
     outline: 2px solid #000000;
     outline-offset: 3px;
+}
+
+button.home-cta[hidden],
+.home-install-help[hidden] {
+    display: none !important;
+}
+
+p.home-install-help {
+    max-width: 36rem;
+    margin: -0.55rem 0 1.35rem 0;
+    color: #222222;
+    font-size: 0.98rem;
+    line-height: 1.45;
 }
 
 #home-stage {
@@ -421,7 +453,8 @@ a.hub-book-cover:focus-visible {
         gap: 2rem;
     }
 
-    a.home-cta {
+    a.home-cta,
+    button.home-cta {
         flex: 1 1 100%;
     }
 
