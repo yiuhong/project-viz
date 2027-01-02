@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The homepage has an Install app button beside Browse the catalog and Book view. Chrome and Edge open the browser install dialog. iPhone, iPad, and Safari on Mac show a short instruction: Share, then Add to Home Screen, or File, then Add to Dock. The button stays hidden in Firefox on the desktop, and when the site is already open as the installed app. The citation version is unchanged.
+
 ### Changed
+
+- Catalog demonstrations use one panel body line spacing. Body text in a panel, including paragraphs, notes, list items, references, table text, displayed formulae, and explanatory figure captions, uses line-height 1.45. Consecutive paragraphs and stacked formula lines use a 10px gap. References entries share a 0.55em item gap. The centering-invariance tracker on Moderation and Mean-Centering keeps its compact 2px list gap. A caption immediately under a plot or figure may keep the plot-to-caption gap. A short gloss under a large result number may keep its tighter gap. Compact readout lines may keep their tighter gap. Notes that sit in the page stack between panels keep the 16px panel gap. Panel headings, plot labels, buttons, chips, and the page title keep their own line-height. The 16px gap between panels and the 10px gap from a panel heading to its first body line stay the same. CONTRIBUTING.md, docs/button-conventions.md, and docs/plotting-conventions.md record the standard. Book view and the PDF are unchanged. The citation version is unchanged.
 
 - Project Viz uses its own icon, cropped from the Viz mark in the homepage wordmark. Browser tabs no longer load the shared YHK favicon. Pages link `favicon.svg`, `favicon.ico`, an Apple touch icon, and a web app manifest with 192×192 and 512×512 icons, including maskable versions, so a saved home-screen app shows the Project Viz mark. The Capacitor shell icons use the same mark. The citation version is unchanged.
 
