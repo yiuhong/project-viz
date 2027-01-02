@@ -83,7 +83,7 @@
         .track { height: 10px; border: 1px solid #000000; background: #ffffff; }
         .track > span { display: block; height: 100%; background: #000000; width: 0; }
         .banner { margin: 0; min-height: 1.4em; font-size: 0.92rem; font-weight: bold; }
-        .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.82rem; }
+        .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.98rem; }
         .legend li { display: inline-flex; align-items: center; gap: 6px; }
         .swatch { width: 14px; height: 14px; border: 1px solid #000000; display: inline-block; }
         .swatch.line { height: 0; border-width: 2px 0 0; width: 18px; background: transparent; }
@@ -98,18 +98,24 @@
         .kpi span { display: block; font-size: 0.72rem; font-weight: bold; }
         .kpi strong { font-size: 1.15rem; }
         .compare { display: flex; flex-direction: column; gap: 10px; }
-        .op h3 { margin: 0 0 10px; font-size: 0.82rem; }
+        .op h3 { margin: 0 0 10px; font-size: 1.05rem;
+      font-weight: bold;
+    }
         .bar-row { display: grid; grid-template-columns: 2.2rem 1fr 3rem; gap: 6px; align-items: center; font-size: 0.78rem; margin-top: 0; }
         .bar { height: 10px; border: 1px solid #000000; background: #ffffff; }
         .bar > span { display: block; height: 100%; width: 0; }
         .pair { grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 20rem); }
         .eq-grid, .shift-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
         .shift-grid { grid-template-columns: 1fr 1fr; }
-        .eq-card h3, .shift-card h3 { margin: 0; font-size: 0.78rem; }
+        .eq-card h3, .shift-card h3 { margin: 0; font-size: 1.05rem;
+      font-weight: bold;
+    }
         .eq-card .big, .shift-card .big { margin: 10px 0 4px; font-size: 1.45rem; font-weight: bold; }
         .eq-card .plug, .shift-card p { margin: 10px 0 0; font-size: 0.9rem; line-height: 1.45; overflow-wrap: anywhere; }
         .refs { margin-top: 16px; }
-        .refs h2 { margin: 0 0 10px; font-size: 1.05rem; }
+        .refs h2 { margin: 0 0 10px; font-size: 1.05rem;
+      font-weight: bold;
+    }
         .refs p { margin: 0 0 0.55em; font-size: 0.92rem; line-height: 1.45; }
         .refs p:last-child { margin-bottom: 0; }
         @media (max-width: 860px) {
