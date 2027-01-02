@@ -133,11 +133,11 @@
     .dashboard-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.25rem; align-items: stretch; }
     @media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } }
 
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem 1.25rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 0.75rem; transition: opacity 0.3s ease; }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; border-bottom: 1px solid var(--bg-subtle); padding-bottom: 0.6rem; }
-    .card-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
-    .card-subtitle { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.1rem; }
-    .drag-hint { font-size: 0.73rem; font-weight: 600; color: var(--col-between); background: var(--col-Between-bg); padding: 0.25rem 0.55rem; border-radius: 6px; white-space: nowrap; border: 1px solid var(--viz-explained-line); }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem 1.25rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 0.75rem; transition: opacity 0.3s ease; max-width: 100%; min-width: 0; }
+    .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; border-bottom: 1px solid var(--bg-subtle); padding-bottom: 0.6rem; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
+    .card-subtitle { font-size: 0.98rem; color: var(--text-muted); margin-top: 0.1rem; }
+    .drag-hint { font-size: 0.98rem; font-weight: 600; color: var(--col-between); background: var(--col-Between-bg); padding: 0.25rem 0.55rem; border-radius: 6px; white-space: normal; border: 1px solid var(--viz-explained-line); }
 
     /* SVG Canvas */
     .svg-container { width: 100%; position: relative; user-select: none; }
@@ -187,10 +187,10 @@
     .anova-table td:not(:first-child) { white-space: nowrap; }
 
     /* ANOVA Table */
-    .anova-table { width: 100%; border-collapse: collapse; font-size: 0.77rem; margin-top: 0.25rem; }
+    .anova-table { width: 100%; border-collapse: collapse; font-size: 0.98rem; margin-top: 0.25rem; }
     .anova-table th, .anova-table td { padding: 0.42rem 0.5rem; text-align: right; border-bottom: 1px solid var(--border); }
     .anova-table th:first-child, .anova-table td:first-child { text-align: left; font-weight: 600; }
-    .anova-table th { background: var(--bg-subtle); color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 0.69rem; }
+    .anova-table th { background: var(--bg-subtle); color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 0.98rem; }
     .anova-table tr.row-between td:first-child { color: var(--col-between); }
     .anova-table tr.row-subjects td:first-child { color: var(--col-subjects); }
     .anova-table tr.row-error td:first-child { color: var(--col-error); }
