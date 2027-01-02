@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The homepage has an Install app button beside Browse the catalog and Book view. Chrome and Edge open the browser install dialog. iPhone, iPad, and Safari on Mac show a short instruction: Share, then Add to Home Screen, or File, then Add to Dock. The button stays hidden in Firefox on the desktop, and when the site is already open as the installed app. The citation version is unchanged.
+
 ### Changed
 
 - Project Viz uses its own icon, cropped from the Viz mark in the homepage wordmark. Browser tabs no longer load the shared YHK favicon. Pages link `favicon.svg`, `favicon.ico`, an Apple touch icon, and a web app manifest with 192×192 and 512×512 icons, including maskable versions, so a saved home-screen app shows the Project Viz mark. The Capacitor shell icons use the same mark. The citation version is unchanged.
