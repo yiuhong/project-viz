@@ -284,6 +284,10 @@ Which drawing tool to use, which version to load, and how to upgrade one later a
 
 The public catalog is a statistics teaching collection. Demo cards live in [`demos.json`](demos.json). Concept maps live in [`families.json`](families.json). Book view lives in [`tracks.json`](tracks.json). The README lists the fields.
 
+A catalog card sits in the group that matches what the demonstration teaches. Statistical power lists Statistical Power and Power Curve. Psychophysics lists the Fechner binary-decision demonstrations. Signal detection lists Signal Detection Theory, the ROC, Signal Detection Theory as Probit Regression, SDT Model Builder, and Probit Regression. Do not list a demonstration in more than one group.
+
+A catalog card title stays readable and whole. A catalog card description is one short sentence, 18 words or fewer, so the blurb stays inside the card on a desktop grid and on a 320px phone. Keep words whole. Do not clip a card with overflow hidden, an ellipsis, or a mid-word break. Do not shrink catalog card type to fit more copy: titles stay 1.05em and bold, and descriptions stay 0.82em, the sizes already on the catalog page. Shorten the wording. The demonstration panel rule against a numeric word limit does not apply to these catalog card blurbs.
+
 Before you open a pull request, run:
 
 ```bash

@@ -93,13 +93,13 @@ Each category has:
 * `domId` — optional element id. `catalog.html#stats-category` still opens the catalog. Older home links for `cognitive-category`, `neuro-category`, and `personality-category` are not redirected.
 * `subcategories` — ordered curriculum groups. The catalog shows these groups and their cards.
 
-Each subcategory has `title`, `demos`, and an optional `group`. Subcategories with the same `group` render under one topic heading. Omit `group` for a normal subcategory. Statistics topics are flat headings. The catalog side menu, in order, is Averages and variance, Distribution shape, Normality and Q–Q plots, Probability distributions, Count distributions, Sampling distributions and intervals, Chi-square and goodness-of-fit, Kolmogorov–Smirnov, t-test, Statistical power, ANOVA, Correlation, Simple Linear Regression, Multiple Regression, Regression in Matrix & Summary Form, Moderation, and Logistic Regression.
+Each subcategory has `title`, `demos`, and an optional `group`. Subcategories with the same `group` render under one topic heading. Omit `group` for a normal subcategory. Statistics topics are flat headings. The catalog side menu, in order, is Averages and variance, Distribution shape, Normality and Q–Q plots, Probability distributions, Count distributions, Sampling distributions and intervals, Chi-square and goodness-of-fit, Kolmogorov–Smirnov, t-test, Statistical power, ANOVA, Correlation, Simple Linear Regression, Multiple Regression, Regression in Matrix & Summary Form, Moderation, Logistic Regression, Psychophysics, and Signal detection.
 
 Each demo has:
 
 * `href` — path from the site root, such as `statistics/central_limit_theorem.html`
 * `title`
-* `description` — card blurb. Write characters directly (`&`, not `&amp;`). Bare inline tags `sub`, `sup`, `em`, `strong`, `i`, `b`, and `br` are rendered (for example `SS<sub>Subjects</sub>`). Any other markup is shown as text.
+* `description` — card blurb. One short sentence, 18 words or fewer. Write characters directly (`&`, not `&amp;`). Bare inline tags `sub`, `sup`, `em`, `strong`, `i`, `b`, and `br` are rendered (for example `SS<sub>Subjects</sub>`). Any other markup is shown as text.
 * `keywords` — extra search text, the old `data-keywords` value
 * `tags` — labels such as `"Explorer"`, `"Simulation"`, or `"Walkthrough"`. A draft badge is `{ "label": "Draft", "draft": true }`.
 
