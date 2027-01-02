@@ -72,6 +72,17 @@
       margin: 0;
     }
 
+    @media (max-width: 640px) {
+      .stack > .demo-tablist {
+        flex-wrap: nowrap;
+      }
+
+      .stack > .demo-tablist .demo-tab {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
+
     .demo-header h1 {
       font-size: 1.55rem;
       line-height: 1.25;
@@ -500,14 +511,13 @@
     .ols-table-wrap {
       width: 100%;
       max-width: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: visible;
     }
 
     table.ols {
-      width: max-content;
-      min-width: 100%;
-      table-layout: auto;
+      width: 100%;
+      max-width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
       font-variant-numeric: tabular-nums;
       font-size: 0.98rem;
@@ -516,7 +526,7 @@
     table.ols th,
     table.ols td {
       border-bottom: 1px solid #000000;
-      padding: 6px 6px;
+      padding: 6px 4px;
       text-align: right;
       white-space: nowrap;
     }
@@ -524,14 +534,22 @@
     table.ols th:not(:first-child),
     table.ols td:not(:first-child) {
       position: relative;
-      padding-right: calc(6px + 6px + 0.85em);
+      padding-right: calc(4px + 4px + 0.85em);
     }
+
+    table.ols col.ols-term { width: 24%; }
+    table.ols col.ols-b { width: 18%; }
+    table.ols col.ols-se { width: 14.2%; }
+    table.ols col.ols-t { width: 16.2%; }
+    table.ols col.ols-p { width: 15.2%; }
+    table.ols col.ols-vif { width: 12.4%; }
 
     table.ols th:first-child,
     table.ols td:first-child {
       text-align: left;
       white-space: normal;
-      min-width: 6.4rem;
+      overflow-wrap: normal;
+      hyphens: manual;
     }
 
     table.ols th {
@@ -555,7 +573,7 @@
 
     .lock-slot {
       position: absolute;
-      right: 6px;
+      right: 4px;
       top: 50%;
       display: block;
       width: 0.85em;
@@ -702,6 +720,108 @@
         grid-template-columns: 1fr;
       }
     }
+
+    @media (max-width: 520px) {
+      .page {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+
+      .ols-card {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+
+      table.ols th,
+      table.ols td {
+        padding: 5px 2px;
+      }
+
+      table.ols th:not(:first-child),
+      table.ols td:not(:first-child) {
+        padding-right: calc(2px + 3px + 0.55em);
+      }
+
+      table.ols col.ols-term { width: 16.5%; }
+      table.ols col.ols-b { width: 19.6%; }
+      table.ols col.ols-se { width: 15.2%; }
+      table.ols col.ols-t { width: 17.4%; }
+      table.ols col.ols-p { width: 16.4%; }
+      table.ols col.ols-vif { width: 14.9%; }
+
+      table.ols .lock-slot,
+      .lock-slot {
+        right: 2px;
+        width: 0.55em;
+        height: 0.55em;
+      }
+    }
+
+    @media (max-width: 390px) {
+      table.ols col.ols-term { width: 15.8%; }
+      table.ols col.ols-b { width: 19.8%; }
+      table.ols col.ols-se { width: 15.4%; }
+      table.ols col.ols-t { width: 17.5%; }
+      table.ols col.ols-p { width: 16.6%; }
+      table.ols col.ols-vif { width: 14.9%; }
+    }
+
+    @media (max-width: 380px) {
+      html {
+        scrollbar-gutter: auto;
+      }
+    }
+
+    @media (max-width: 375px) {
+      .page {
+        padding-left: 2px;
+        padding-right: 2px;
+      }
+
+      .ols-card {
+        padding-left: 2px;
+        padding-right: 2px;
+      }
+
+      table.ols th,
+      table.ols td {
+        padding: 4px 1px;
+      }
+
+      table.ols th:not(:first-child),
+      table.ols td:not(:first-child) {
+        padding-right: calc(1px + 2px + 0.48em);
+      }
+
+      table.ols col.ols-term { width: 18.6%; }
+      table.ols col.ols-b { width: 19.4%; }
+      table.ols col.ols-se { width: 15.2%; }
+      table.ols col.ols-t { width: 17.2%; }
+      table.ols col.ols-p { width: 16.2%; }
+      table.ols col.ols-vif { width: 13.4%; }
+
+      table.ols .lock-slot,
+      .lock-slot {
+        right: 1px;
+        width: 0.48em;
+        height: 0.48em;
+      }
+    }
+
+    @media (max-width: 320px) {
+      table.ols th:first-child,
+      table.ols td:first-child {
+        padding-left: 0;
+        padding-right: 1px;
+      }
+
+      table.ols col.ols-term { width: 13.6%; }
+      table.ols col.ols-b { width: 19.4%; }
+      table.ols col.ols-se { width: 16.6%; }
+      table.ols col.ols-t { width: 17.3%; }
+      table.ols col.ols-p { width: 18.1%; }
+      table.ols col.ols-vif { width: 15.0%; }
+    }
   
         /* viz-dark-page-overrides */
         html.dark canvas { background: #22262c !important; background-color: #22262c !important; }
@@ -788,6 +908,14 @@
           <h2 id="olsTitle">Regression output</h2>
           <div class="ols-table-wrap">
           <table class="ols" id="olsTable">
+            <colgroup>
+              <col class="ols-term">
+              <col class="ols-b">
+              <col class="ols-se">
+              <col class="ols-t">
+              <col class="ols-p">
+              <col class="ols-vif">
+            </colgroup>
             <thead>
               <tr>
                 <th>Term</th>
@@ -800,7 +928,7 @@
             </thead>
             <tbody>
               <tr>
-                <td>Intercept</td>
+                <td>Inter&shy;cept</td>
                 <td id="b0"></td>
                 <td id="se0"></td>
                 <td id="t0"></td>
@@ -816,7 +944,7 @@
                 <td id="vif1"></td>
               </tr>
               <tr>
-                <td id="wTerm">W*, motivation</td>
+                <td id="wTerm">W*, moti&shy;vation</td>
                 <td id="b2"></td>
                 <td id="se2"></td>
                 <td id="t2"></td>
@@ -1378,7 +1506,7 @@ function renderTable(fit, flash){
   const xName=fit.centerX ? "X*" : "X";
   const wName=Math.abs(state.c)<1e-9 ? "W" : "W*";
   $("xTerm").textContent = xName+", hours";
-  $("wTerm").textContent = wName+", motivation";
+  $("wTerm").innerHTML = wName+", moti&shy;vation";
   $("xwTerm").textContent = xName+" × "+wName;
   $("fitNdf").innerHTML = "N = 120<br>df = "+fit.df;
   if(flash){
