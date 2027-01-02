@@ -103,7 +103,7 @@
             {
               "href": "statistics/shapiro_wilk_qq_regression.html",
               "title": "Shapiro–Wilk on the Q–Q Plot",
-              "description": "Ordered scores against expected normal scores. The distance from the mean splits into the part on the fitted line and the part off it, and that ratio is R² or Shapiro–Wilk W.",
+              "description": "Ordered scores against expected normal scores. W is the share of variance on the fitted line.",
               "keywords": "Shapiro-Wilk Shapiro-Francia W W' R-squared R2 Q-Q plot ANOVA sum of squares SS_reg SS_res ordered score expected normal score Blom Royston normality",
               "tags": [
                 "Explorer"
@@ -112,7 +112,7 @@
             {
               "href": "statistics/shapiro_wilk_extensions.html",
               "title": "Shapiro–Wilk: Extensions and Limitations",
-              "description": "A location-scale family is a straight line on its own Q–Q plot, and the correlation does not change with location or scale. A gamma or a t has no single set of reference scores, so the wrong shape bends the plot and lowers W′.",
+              "description": "A wrong shape bends the Q–Q plot and lowers Shapiro–Wilk W.",
               "keywords": "Shapiro-Wilk Shapiro-Francia W' W prime R-squared Q-Q plot location-scale gamma Student t shape parameter Blom Filliben pointwise envelope order statistic",
               "tags": [
                 "Explorer"
@@ -217,7 +217,7 @@
             {
               "href": "statistics/tasting_soup.html",
               "title": "A soup analogy of statistical inference",
-              "description": "Judge a pot from one spoonful: the population, the latest sample, the sampling distribution of the mean, and a z test of a recipe target.",
+              "description": "Judge a pot from one spoonful, then a z test of a recipe target.",
               "keywords": "tasting soup soup analogy statistical inference sampling population sample sampling distribution standard error hypothesis test z-score bias spoonful saltiness stirred unstirred",
               "tags": [
                 "Simulation"
@@ -249,7 +249,7 @@
             {
               "href": "statistics/chi_square_squared_distance.html",
               "title": "Chi-Square as Squared Distance",
-              "description": "Squared distance of a Gaussian dart on a rail, a board, or in space, for generalized, scaled, and standard chi-square.",
+              "description": "Squared distance of a Gaussian dart for generalized, scaled, and standard chi-square.",
               "keywords": "Chi-Square squared distance dartboard Mahalanobis generalized scaled standard degrees of freedom Gaussian bullseye",
               "tags": [
                 "Simulation"
@@ -299,7 +299,7 @@
             {
               "href": "statistics/null_distribution_of_d.html",
               "title": "The Null Distribution of D",
-              "description": "Why the null distribution of D, and its critical value, depend only on the sample size and the significance level.",
+              "description": "The null distribution of D depends only on sample size and the significance level.",
               "keywords": "Kolmogorov-Smirnov null distribution of D critical value distribution-free sample size significance level probability integral transform quantile morph sample mean",
               "tags": [
                 "Simulation"
@@ -308,7 +308,7 @@
             {
               "href": "statistics/kolmogorov_smirnov_power_and_pitfalls.html",
               "title": "Kolmogorov–Smirnov: Power and Pitfalls",
-              "description": "Why a small sample has little power, why a heavy tail barely moves D, and why the usual critical value fails when the reference is fitted from the sample or the scores are tied.",
+              "description": "Small samples, heavy tails, fitted references, and ties weaken this test.",
               "keywords": "Kolmogorov-Smirnov KS test power pinning effect heavy tails small sample estimated parameters Lilliefors parametric bootstrap discrete Likert ties critical value",
               "tags": [
                 "Simulation"
@@ -349,7 +349,7 @@
             {
               "href": "statistics/mann_whitney_u.html",
               "title": "Wilcoxon–Mann–Whitney test",
-              "description": "Ranks two samples on one line and counts the pairwise wins that make up U. Equal medians are not that count unless the two groups have the same shape.",
+              "description": "Ranks two samples and counts the pairwise wins that make U.",
               "keywords": "Mann-Whitney U Wilcoxon rank-sum stochastic dominance pairwise wins average rank ties median theta",
               "tags": [
                 "Explorer"
@@ -358,7 +358,7 @@
             {
               "href": "statistics/mann_whitney_u_p_value.html",
               "title": "Wilcoxon–Mann–Whitney test statistical inference",
-              "description": "How the Mann–Whitney U p-value is counted: exact small-sample deals, then the normal approximation, with a tie-corrected standard deviation.",
+              "description": "Counts the Mann–Whitney U p-value, then uses a tie-corrected normal approximation.",
               "keywords": "Mann-Whitney U p-value exact permutation small sample normal approximation tie-corrected standard deviation Wilcoxon rank-sum",
               "tags": [
                 "Explorer"
@@ -394,69 +394,6 @@
               "keywords": "Power Curve",
               "tags": [
                 "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/signal_detection_theory.html",
-              "title": "Signal Detection Theory (SDT)",
-              "description": "Two radar watches, a liberal cutoff and a conservative one, and the hit rate, false-alarm rate, d′, c, and β those counts imply.",
-              "keywords": "Signal detection theory SDT d-prime criterion c beta hit rate false alarm rate Hautus log-linear yes no",
-              "tags": [
-                "Simulation"
-              ]
-            },
-            {
-              "href": "statistics/signal_detection_roc.html",
-              "title": "Receiver Operating Characteristic (ROC) Curves and Decisions",
-              "description": "One sensitivity as a curve of hit rate against false-alarm rate, with unequal signal spread, a payoff cutoff, and yes/no against two-alternative forced choice.",
-              "keywords": "Receiver Operating Characteristic ROC curve AUC SDT unequal variance beta optimal payoff base rate yes no 2AFC forced choice d-prime",
-              "tags": [
-                "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/sdt-as-regression.html",
-              "title": "Signal Detection Theory as Probit Regression",
-              "description": "Yes/no signal detection is a probit regression. The stimulus code fixes the slope at d′, and the change from baseline separates a more liberal or more conservative criterion from a sensitivity change.",
-              "keywords": "Signal detection theory SDT probit regression d-prime criterion c Hautus centered coding dummy coding",
-              "tags": [
-                "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/sdt_model_builder.html",
-              "title": "SDT Model Builder",
-              "description": "Assemble Signal Detection Theory from swappable Gaussian evidence, decision, and criterion-noise blocks, then test which combination captures two preset ROC datasets.",
-              "keywords": "Signal detection theory SDT model builder EVSDT UVSDT criterion noise ROC zROC d-prime confidence ratings",
-              "tags": [
-                "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/probit-regression.html",
-              "title": "Probit Regression",
-              "description": "Four students, study hours, and pass or fail. A probit turns a linear score into a probability and finds the weights that make those four results most likely.",
-              "keywords": "probit regression binary outcome standard normal CDF likelihood maximum likelihood study hours pass fail",
-              "tags": [
-                "Explorer"
-              ]
-            },
-            {
-              "href": "statistics/recovering_sigma_c_binary.html",
-              "title": "From binary decisions to proportion correct to precision",
-              "description": "Fechner’s method of constant stimuli: the proportion correct depends on precision h, weight difference D, and bias c. Transforming p into t, then counterbalancing, recovers σ and c in grams.",
-              "keywords": "Fechner psychophysics method of constant stimuli proportion correct precision h weight difference order bias transforming p into t inverse normal Fundamentaltabelle",
-              "tags": [
-                "Simulation"
-              ]
-            },
-            {
-              "href": "statistics/fechner_ruler_calibration.html",
-              "title": "Fechner’s Method: Ruler Calibration",
-              "description": "Several weight gaps turn Fechner’s two order curves into parallel lines on the t or z ruler, then check flat recovered noise, extreme-tail error bars, and a weighted probit calibration.",
-              "keywords": "Fechner psychophysics method of constant stimuli ruler calibration precision h noise sigma order bias Müller-Urban weights probit IRLS goodness of fit",
-              "tags": [
-                "Simulation"
               ]
             }
           ]
@@ -512,7 +449,7 @@
             {
               "href": "statistics/geometric_anova_regression.html",
               "title": "Geometric ANOVA Regression",
-              "description": "Five ANOVA designs as one 3D linear model and its 2D cross-section: between-subjects planes, within-subject lines, and a mixed design.",
+              "description": "Five ANOVA designs as one 3D linear model and its 2D cross-section.",
               "keywords": "Geometric ANOVA regression linear model between-subjects within-subjects mixed repeated measures interaction residual",
               "tags": [
                 "Explorer"
@@ -530,7 +467,7 @@
             {
               "href": "statistics/levene_test.html",
               "title": "Levene’s Test",
-              "description": "Center, Fold, and Compare. A one-way ANOVA compares the group means. Levene’s test runs that ANOVA on each score’s distance from its group center, so it asks whether the spreads differ.",
+              "description": "Levene’s test runs ANOVA on distances from each group center.",
               "keywords": "Levene test Brown-Forsythe trimmed mean homogeneity of variance absolute deviation ANOVA Welch",
               "tags": [
                 "Explorer"
@@ -585,7 +522,7 @@
             {
               "href": "statistics/galton_regression_to_the_mean.html",
               "title": "Galton’s Regression to the Mean",
-              "description": "A teaching sample of father and son heights. Sons of extreme fathers land closer to the generation mean, and the spread stays put only when that pull balances a fresh error.",
+              "description": "Sons of extreme fathers land closer to the generation mean.",
               "keywords": "Galton regression to the mean father son height slope correlation teaching sample variance z-score",
               "tags": [
                 "Explorer"
@@ -599,7 +536,7 @@
             {
               "href": "statistics/multiple_regression_sst_ssm_sse.html",
               "title": "Multiple Regression",
-              "description": "A 3D partition of the total sum of squares into the part a regression plane explains and the part left as error.",
+              "description": "A 3D split of total sum of squares into explained variation and error.",
               "keywords": "Multiple regression SST SSM SSE sum of squares R-squared regression plane two predictors OLS residuals explained error",
               "tags": [
                 "Explorer"
@@ -622,7 +559,7 @@
             {
               "href": "statistics/regression-data-to-matrices.html",
               "title": "Linear Regression in Matrix Form",
-              "description": "Three students' hours and scores, stacked into the vector y and the design matrix X. The normal equation gives the best-fit coefficients, and the covariance and correlation matrices give the same slope.",
+              "description": "Three students stacked into y and X, then solved by the normal equation.",
               "keywords": "Linear regression in matrix form OLS design matrix X target vector y normal equation beta hat covariance correlation slope intercept residuals hours studied exam scores",
               "tags": [
                 "Explorer"
@@ -631,7 +568,7 @@
             {
               "href": "statistics/matrix-partitioning-variation.html",
               "title": "Partitioning variation with variance-covariance matrix",
-              "description": "A fitted line splits total variation into explained variation and error. For the same three students, n − 1 cancels, so the covariance matrix and the sum-of-squares matrix give the same slope and the same R².",
+              "description": "A fitted line splits variation, and n − 1 cancels in the slope and R².",
               "keywords": "partitioning variation sum of squares SS total SS regression SS error covariance matrix SSCP n-1 R-squared slope residuals",
               "tags": [
                 "Explorer"
@@ -640,7 +577,7 @@
             {
               "href": "statistics/regression-without-raw-data.html",
               "title": "Regression Without Raw Data: Power and Pitfalls",
-              "description": "A regression line and its 95% band, drawn from the correlation, the two spreads, the two averages, and the sample size, with the rows hidden. The variance-covariance matrix updates with those summaries, and a second tab fits a plane from two predictors. Three datasets can share that fit: a linear cloud, a curve, and a single outlier.",
+              "description": "A regression line and 95% band drawn from summaries, with the rows hidden.",
               "keywords": "regression without raw data summary statistics correlation slope intercept confidence band sample size p-value Anscombe outlier curve R-squared variance-covariance matrix two predictors plane practice problems",
               "tags": [
                 "Explorer"
@@ -654,7 +591,7 @@
             {
               "href": "statistics/moderation_vs_mediation.html",
               "title": "Moderation vs Mediation",
-              "description": "One therapy example, two questions: social support as a moderator of the therapy–anxiety link, and coping skills as a mediator of that link.",
+              "description": "Social support as a moderator, and coping as a mediator, of one therapy link.",
               "keywords": "moderation mediation moderator mediator interaction simple slopes indirect effect direct effect therapy anxiety social support coping Baron Kenny",
               "tags": [
                 "Explorer"
@@ -663,7 +600,7 @@
             {
               "href": "statistics/moderation_mean_centering.html",
               "title": "Moderation and Mean-Centering",
-              "description": "A regression of exam score on study hours and prior motivation. Mean-centering shows that, in the moderation model, b1 is the slope of hours at the current zero of motivation, while the interaction stays put.",
+              "description": "Mean-centering leaves the interaction put and sets b1 at the current zero of motivation.",
               "keywords": "moderation interaction mean centering simple slopes OLS VIF study hours prior motivation exam score product term",
               "tags": [
                 "Explorer"
@@ -672,7 +609,7 @@
             {
               "href": "statistics/moderation_johnson_neyman.html",
               "title": "Moderation: Simple Slopes and Johnson-Neyman",
-              "description": "A continuous-by-continuous moderation model drawn as a 3D regression surface. A slice at W shows the simple slope of X, and the Johnson-Neyman plot marks where that slope is significant.",
+              "description": "A 3D moderation surface, a simple slope at W, and the Johnson-Neyman region.",
               "keywords": "moderation interaction simple slopes Johnson-Neyman pick-a-point regions of significance confidence bands continuous moderator OLS",
               "tags": [
                 "Explorer"
@@ -681,7 +618,7 @@
             {
               "href": "statistics/moderation_pitfalls_lab.html",
               "title": "Moderation Pitfalls Lab",
-              "description": "Three moderation mistakes: a median split of a continuous moderator, the reliability and power cost of a product term, and a quadratic curve that a linear interaction model can mistake for moderation.",
+              "description": "Median splits, the cost of a product term, and a curve mistaken for moderation.",
               "keywords": "moderation interaction median split dichotomization statistical power reliability product term curvilinearity spurious moderator quadratic OLS",
               "tags": [
                 "Explorer"
@@ -695,8 +632,81 @@
             {
               "href": "statistics/logistic-regression.html",
               "title": "Logistic Regression",
-              "description": "Eight basketball shots from four distances to the hoop. Logistic regression describes the chance of making the shot with odds, log-odds, an S-curve, and an odds ratio for a longer shot.",
+              "description": "Logistic regression for a made or missed shot, with odds and an odds ratio.",
               "keywords": "logistic regression binomial odds log-odds odds ratio S-curve basketball shot distance hoop made missed",
+              "tags": [
+                "Explorer"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Psychophysics",
+          "demos": [
+            {
+              "href": "statistics/recovering_sigma_c_binary.html",
+              "title": "From binary decisions to proportion correct to precision",
+              "description": "Proportion correct mixes precision, weight difference, and bias; transforming p recovers σ and c.",
+              "keywords": "Fechner psychophysics method of constant stimuli proportion correct precision h weight difference order bias transforming p into t inverse normal Fundamentaltabelle",
+              "tags": [
+                "Simulation"
+              ]
+            },
+            {
+              "href": "statistics/fechner_ruler_calibration.html",
+              "title": "Fechner’s Method: Ruler Calibration",
+              "description": "Several weight gaps calibrate Fechner’s ruler and check the recovered noise.",
+              "keywords": "Fechner psychophysics method of constant stimuli ruler calibration precision h noise sigma order bias Müller-Urban weights probit IRLS goodness of fit",
+              "tags": [
+                "Simulation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Signal detection",
+          "demos": [
+            {
+              "href": "statistics/signal_detection_theory.html",
+              "title": "Signal Detection Theory (SDT)",
+              "description": "Two radar watches show hit rate, false-alarm rate, d′, c, and β.",
+              "keywords": "Signal detection theory SDT d-prime criterion c beta hit rate false alarm rate Hautus log-linear yes no",
+              "tags": [
+                "Simulation"
+              ]
+            },
+            {
+              "href": "statistics/signal_detection_roc.html",
+              "title": "Receiver Operating Characteristic (ROC) Curves and Decisions",
+              "description": "Hit rate against false-alarm rate, with a payoff cutoff and two decision tasks.",
+              "keywords": "Receiver Operating Characteristic ROC curve AUC SDT unequal variance beta optimal payoff base rate yes no 2AFC forced choice d-prime",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
+              "href": "statistics/sdt-as-regression.html",
+              "title": "Signal Detection Theory as Probit Regression",
+              "description": "Yes/no detection as a probit: slope d′, and a shift in the criterion.",
+              "keywords": "Signal detection theory SDT probit regression d-prime criterion c Hautus centered coding dummy coding",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
+              "href": "statistics/sdt_model_builder.html",
+              "title": "SDT Model Builder",
+              "description": "Swap evidence, decision, and noise blocks, then test them on ROC data.",
+              "keywords": "Signal detection theory SDT model builder EVSDT UVSDT criterion noise ROC zROC d-prime confidence ratings",
+              "tags": [
+                "Explorer"
+              ]
+            },
+            {
+              "href": "statistics/probit-regression.html",
+              "title": "Probit Regression",
+              "description": "A probit turns study hours into a pass-or-fail probability.",
+              "keywords": "probit regression binary outcome standard normal CDF likelihood maximum likelihood study hours pass fail",
               "tags": [
                 "Explorer"
               ]
