@@ -98,8 +98,16 @@ function classes(node) {
     return new Set(String(node.attrs?.class || "").split(/\s+/).filter(Boolean));
 }
 
+/* Book view still uses the live chapter HTML. The draft PDF prints the
+   chosen demonstration name, including the Chapter 6 heading, the
+   figure caption, and the list of demonstrations. The page URL stays
+   statistics/moderation_pitfalls_lab.html. */
+function pdfPrintText(value) {
+    return String(value || "").replaceAll("Moderation Pitfalls Lab", "When a Moderation Test Misleads");
+}
+
 function decode(value) {
-    return String(value || "")
+    return pdfPrintText(String(value || "")
         .replace(/<[^>]+>/g, "")
         .replace(/&nbsp;/g, " ")
         .replace(/&amp;/g, "&")
@@ -109,7 +117,7 @@ function decode(value) {
         .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
         .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
         .replace(/\s+/g, " ")
-        .trim();
+        .trim());
 }
 
 function textOf(node) {
@@ -134,9 +142,9 @@ function sliceInner(html, node) {
    does not read. A book-cover-thumb that lands in the article is
    skipped, and the introduction check rejects it in a printed block. */
 function forPrint(html) {
-    return html
+    return pdfPrintText(html
         .replace(/<span\b[^>]*\bclass="book-only"[^>]*>[\s\S]*?<\/span>/g, "")
-        .replace(/<span\b[^>]*\bclass="pdf-only"[^>]*>([\s\S]*?)<\/span>/g, "$1");
+        .replace(/<span\b[^>]*\bclass="pdf-only"[^>]*>([\s\S]*?)<\/span>/g, "$1"));
 }
 
 function findChild(node, tag, className) {
@@ -1280,15 +1288,31 @@ ${articles.join("\n")}
 </body></html>`);
 }
 
+function pagesOfDests(html) {
+    const destPage = new Map();
+    extractArticles(html).forEach((article, index) => {
+        for (const match of article.matchAll(/\bid="([^"]+)"/g)) {
+            const id = match[1];
+            if (destPage.has(id)) throw new Error(`Destination ${id} is printed on more than one page`);
+            destPage.set(id, index);
+        }
+    });
+    return destPage;
+}
+
+function outlineEntry(title, dest, destPage) {
+    const page = destPage.get(dest);
+    if (page == null) throw new Error(`No page for outline destination ${dest}`);
+    return { title, dest, page, children: [] };
+}
+
 function outlineTree(nav, destPage) {
     const items = [];
     let part = null;
     let chapter = null;
     for (const entry of nav) {
         if (entry.kind === "demo") continue;
-        const page = destPage.get(entry.dest);
-        if (page == null) throw new Error(`No page for outline destination ${entry.dest}`);
-        const item = { title: entry.title, page, children: [] };
+        const item = outlineEntry(entry.title, entry.dest, destPage);
         if (entry.kind === "back") {
             part = null;
             chapter = null;
@@ -1306,7 +1330,7 @@ function outlineTree(nav, destPage) {
             if (part) part.children.push(item);
             else items.push(item);
         } else if (chapter) {
-            chapter.children.push({ title: entry.title, page });
+            chapter.children.push(outlineEntry(entry.title, entry.dest, destPage));
         } else {
             items.push(item);
         }
@@ -1584,35 +1608,29 @@ async function main() {
             const aboutAt = front.findIndex((article) => article.includes('aria-label="About the author"'));
             if (aboutAt < 0) throw new Error("About the author page not found in front matter");
             if (aboutAt !== acknowledgementsAt + 1) throw new Error("About the author does not follow the Acknowledgements");
-            /* Outline pages are 0-based. The figure list is inserted just
-               before the preface, so the openings shift by that length.
-               The body starts after every front-matter page, including
-               the acknowledgements and about the author. */
+            /* Outline pages are 0-based and come from the printed
+               destination ids. Contents, the demonstration list, and
+               the figure list can each run to more than one page, so
+               a front-matter bookmark cannot keep a fixed index. */
             const prefaceIndex = 1 + prefaceAt + filled.length;
             const prefaceRoman = roman(prefaceIndex);
             const acknowledgementsRoman = roman(prefaceIndex + 1);
             const aboutAuthorRoman = roman(prefaceIndex + 2);
-            const bodyStart = 1 + front.length + filled.length;
-            const destPage = new Map();
-            bodyPages.forEach((page, index) => {
-                for (const block of page) {
-                    if (block.dest) destPage.set(block.dest, bodyStart + index);
-                }
-            });
+            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman, acknowledgementsRoman, aboutAuthorRoman, nav, measured.em);
+            const destPage = pagesOfDests(html);
             const outline = [
-                { title: "Title page", page: 3, children: [] },
-                { title: "Copyright", page: 4, children: [] },
-                { title: "Use of generative AI", page: 5, children: [] },
-                { title: "Contents", page: 6, children: [] },
-                { title: "List of demonstrations", page: 7, children: [] },
-                { title: "List of figures", page: 1 + prefaceAt, children: [] },
-                { title: "Preface", page: prefaceIndex, children: [] },
-                { title: "Acknowledgements", page: prefaceIndex + 1, children: [] },
-                { title: "About the author", page: prefaceIndex + 2, children: [] },
+                outlineEntry("Title page", "dest-title", destPage),
+                outlineEntry("Copyright", "dest-copyright", destPage),
+                outlineEntry("Use of generative AI", "dest-ai", destPage),
+                outlineEntry("Contents", "dest-contents", destPage),
+                outlineEntry("List of demonstrations", "dest-demos", destPage),
+                outlineEntry("List of figures", "dest-figures", destPage),
+                outlineEntry("Preface", "dest-preface", destPage),
+                outlineEntry("Acknowledgements", "dest-acknowledgements", destPage),
+                outlineEntry("About the author", "dest-about-author", destPage),
                 ...outlineTree(nav, destPage),
             ];
             await writeFile(path.join(BUILD, "outline.json"), JSON.stringify(outline));
-            const html = finalDocument(cover[0], front, filled, bodyPages, prefaceRoman, acknowledgementsRoman, aboutAuthorRoman, nav, measured.em);
             const bookPath = path.join(BUILD, "book.html");
             await writeFile(bookPath, html);
             await cdp.navigate(`${http.origin}/book/pdf/build/book.html`);
