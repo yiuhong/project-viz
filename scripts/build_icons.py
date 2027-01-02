@@ -60,8 +60,8 @@ MASKABLE_SVG = """<?xml version="1.0" encoding="UTF-8"?>
 </svg>
 """
 
-# Home-screen and app icons: same crop as the favicon, without the tile
-# border, so iOS and Android rounding does not clip a square frame.
+# Home-screen and app icons: same crop and white tile as the favicon.
+# iOS and Android rounding can clip the outer edge of the square.
 HOME_SVG = """<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="548.87 -129.68 505.03 505.03">
   <rect x="548.87" y="-129.68" width="505.03" height="505.03" fill="#ffffff"/>
