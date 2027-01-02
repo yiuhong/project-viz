@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Simpson’s Paradox (`statistics/simpsons_paradox.html`) is a catalog demonstration under Correlation. It keeps a three-part lesson: hospital survival by arrival severity, a colour-flip scatter of exercise and cholesterol risk, and a causal choice between a pre-treatment confounder and a post-treatment mediator. Book view and the PDF are unchanged. The citation version is unchanged.
+
 - The homepage has an Install app button beside Browse the catalog and Book view. Chrome and Edge open the browser install dialog. iPhone, iPad, and Safari on Mac show a short instruction: Share, then Add to Home Screen, or File, then Add to Dock. The button stays hidden in Firefox on the desktop, and when the site is already open as the installed app. The citation version is unchanged.
 
 ### Changed

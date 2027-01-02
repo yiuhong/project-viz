@@ -61,6 +61,10 @@
         {
           "href": "statistics/paired_t_to_rm_anova.html",
           "relation": "after"
+        },
+        {
+          "href": "statistics/simpsons_paradox.html",
+          "relation": "after"
         }
       ]
     }
