@@ -4,7 +4,6 @@
        Strokes and nodes are heavier than the homepage wordmark so the mark still
        reads at tab and home-screen sizes. C1 colours: V blue, i teal, z amber. -->
   <rect x="548.87" y="-129.68" width="505.03" height="505.03" fill="#ffffff"/>
-  <rect x="556.87" y="-121.68" width="489.03" height="489.03" fill="none" stroke="#000000" stroke-width="10"/>
   <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
     <path stroke="#2563eb" d="M577.27 26.49 L624.5 26.51 M787.5 26.51 L745.5 26.5 M787.5 26.51 L693.24 229.36 M675.7 179.24 L624.5 26.51 M675.7 179.24 L745.5 26.5 M645.13 229.45 L577.27 26.49 M645.13 229.45 L693.24 229.36"/>
     <path stroke="#0f766e" d="M850 75.49 L816.27 75.49 M850 75.49 L815.88 229.4 M781 229.48 L816.27 75.49 M815.88 229.4 L781 229.48"/>
