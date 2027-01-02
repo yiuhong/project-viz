@@ -504,6 +504,15 @@
               "tags": [
                 "Explorer"
               ]
+            },
+            {
+              "href": "statistics/simpsons_paradox.html",
+              "title": "Simpson’s Paradox",
+              "description": "A pooled rate or slope can reverse after a third variable is shown.",
+              "keywords": "Simpson paradox aggregation confounding confounder mediator hospital survival scatterplot regression slope Berkeley admissions",
+              "tags": [
+                "Walkthrough"
+              ]
             }
           ]
         },

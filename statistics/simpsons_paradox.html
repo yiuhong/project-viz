@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="../assets/theme.js"></script>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="../assets/theme.css">
+  <script>if(/[?&]embed=shell(?:&|$)/.test(location.search))document.documentElement.classList.add("viz-embedded");</script>
+  <script src="../assets/teach.js"></script>
+  <link rel="stylesheet" href="../assets/teach.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <title>Simpson’s Paradox</title>
+    <!-- site-share -->
+    <link rel="canonical" href="https://yiuhong.github.io/project-viz/statistics/simpsons_paradox.html">
+    <meta name="description" content="A pooled rate or slope can reverse after a third variable is shown.">
+    <meta property="og:title" content="Simpson’s Paradox">
+    <meta property="og:description" content="A pooled rate or slope can reverse after a third variable is shown.">
+    <meta property="og:url" content="https://yiuhong.github.io/project-viz/statistics/simpsons_paradox.html">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Simpson’s Paradox">
+    <meta name="twitter:description" content="A pooled rate or slope can reverse after a third variable is shown.">
+    <meta name="twitter:url" content="https://yiuhong.github.io/project-viz/statistics/simpsons_paradox.html">
+    <!-- /site-share -->
+  <link rel="stylesheet" href="../assets/stats-demo-theme.css">
+  <link rel="stylesheet" href="../assets/stats-viz-theme.css">
+  <script src="../assets/stats-viz-theme.js"></script>
+  <script src="../assets/vendor-loader.js" data-libs="katex" data-katex-auto="dollars"></script>
+  <style>
+    body.demo-page {
+      margin: 0;
+      line-height: 1.45;
+      overflow-x: clip;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    .page *,
+    .page *::before,
+    .page *::after {
+      box-sizing: border-box;
+    }
+
+    .page .katex,
+    .page .katex * {
+      box-sizing: content-box;
+    }
+
+    html.viz-embedded .demo-topbar {
+      display: none;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .demo-header h1 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    .lede,
+    .note,
+    .howto,
+    .teach-note,
+    .caption {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .demo-card {
+      margin: 0;
+      width: 100%;
+      padding: 14px 16px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .demo-card h2,
+    .demo-card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(17rem, 0.85fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .plot-card svg,
+    .dag svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .legend li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    .swatch.line {
+      height: 3px;
+      width: 18px;
+      border-radius: 0;
+    }
+
+    .caption {
+      margin-top: 0;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--theme-border-soft, #dedede);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .data-table th {
+      font-weight: bold;
+    }
+
+    .data-table td.num,
+    .data-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table tr.total-row td {
+      font-weight: bold;
+      border-top: 2px solid var(--theme-ink, #000000);
+    }
+
+    .actions,
+    .nav-row,
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi {
+      min-width: 0;
+    }
+
+    .kpi .lbl {
+      display: block;
+      font-weight: bold;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .kpi .val {
+      display: block;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.15rem;
+      line-height: 1.3;
+    }
+
+    .slider-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-weight: bold;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .slider-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: bold;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .formula-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .formula {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      overflow-x: auto;
+    }
+
+    .symbol-box {
+      margin: 4px 0 0;
+      padding: 10px 12px 8px;
+      background: var(--theme-subtle, #f6f6f6);
+      border: 1px solid var(--theme-border-soft, #dedede);
+      border-radius: 6px;
+      color: var(--theme-ink, #000000);
+    }
+
+    .symbol-box-label {
+      margin: 0 0 6px;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--theme-muted, #555555);
+    }
+
+    .symbols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .symbols div {
+      display: flex;
+      min-width: 0;
+      align-items: baseline;
+      padding: 2px 9px 2px 0;
+    }
+
+    .symbols dt {
+      margin: 0 8px 0 0;
+      font-weight: bold;
+      flex: 0 0 auto;
+    }
+
+    .symbols dd {
+      margin: 0;
+    }
+
+    .callout {
+      margin: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--theme-border-soft, #dedede);
+      background: var(--theme-subtle, #f6f6f6);
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .refs h2 {
+      margin: 0;
+    }
+
+    .ref-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ref-list li {
+      margin: 0 0 0.55em;
+      padding-left: 2em;
+      text-indent: -2em;
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .ref-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-list a {
+      overflow-wrap: anywhere;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .ink-a { color: var(--viz-group-a); }
+    .ink-b { color: var(--viz-group-b); }
+    .ink-c { color: var(--viz-group-c); }
+    .ink-mean { color: var(--viz-mean); }
+
+    @media (max-width: 860px) {
+      .stage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .kpi-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .symbols {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 12px 10px 24px;
+      }
+    }
+
+    html.dark .page a { color: #eceef1; }
+  </style>
+  <link rel="stylesheet" href="../assets/site-oer-footer.css">
+  <link rel="stylesheet" href="../assets/theme-overrides.css">
+</head>
+<body class="demo-page">
+  <div class="page">
+    <div class="demo-topbar">
+      <a class="demo-back" href="../index.html">← Project Viz</a>
+    </div>
+
+    <div class="stack">
+      <header class="demo-header">
+        <h1>Simpson’s Paradox</h1>
+        <p class="lede" data-teach="detail">A pooled association can reverse after the data are split by a third variable. This page lets you compare two hospitals on combined survival, then on arrival severity; colour a scatter of exercise and cholesterol risk by age; and decide whether to trust the pooled table or the subgroups from the causal story.</p>
+        <p class="note" data-teach="detail"><a href="covariance_and_correlation.html">Covariance and Correlation</a> is the pooled association. <a href="ols_simple_linear_regression.html">Ordinary Least Squares (OLS)</a> is the fitted slope. <a href="limitations_of_summary_statistics.html">Limitations of summary statistics</a> shows graphs that summaries hide. <a href="moderation_vs_mediation.html">Moderation vs Mediation</a> separates a third variable that changes a slope from one that carries an effect.</p>
+      </header>
+
+      <div class="demo-tablist" role="tablist" aria-label="Section" data-teach="essential">
+        <button type="button" class="demo-tab" role="tab" id="tab-hospital" aria-selected="true" aria-controls="panel-hospital" tabindex="0">Hospital choice</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-scatter" aria-selected="false" aria-controls="panel-scatter" tabindex="-1">Colour-flip scatter</button>
+        <button type="button" class="demo-tab" role="tab" id="tab-causal" aria-selected="false" aria-controls="panel-causal" tabindex="-1">Causal decision</button>
+      </div>
+
+      <p class="howto" data-teach="essential">Use the section tabs. On Hospital choice, reveal arrival severity and slide the severe share. On Colour-flip scatter, colour the points by age and slide the age gap. On Causal decision, switch the scenario.</p>
+
+      <section class="section-page stack" id="panel-hospital" role="tabpanel" aria-labelledby="tab-hospital">
+        <div class="stage">
+          <section class="demo-card plot-card" data-teach="essential" aria-labelledby="m1PlotTitle">
+            <h2 id="m1PlotTitle">Combined survival rate</h2>
+            <ul class="legend" id="m1Legend" hidden>
+              <li><span class="swatch" style="background:var(--viz-group-a)"></span> Mild cases</li>
+              <li><span class="swatch" style="background:var(--viz-group-c)"></span> Severe cases</li>
+              <li><span class="swatch line" style="background:var(--viz-ink)"></span> Combined hospital average</li>
+            </ul>
+            <svg id="m1Svg" viewBox="0 0 640 350" role="img" aria-label="Hospital A and Hospital B survival rates"></svg>
+            <p class="caption" id="m1Caption">Illustrative teaching data: 1,000 patients at Hospital A and 1,000 at Hospital B.</p>
+          </section>
+
+          <section class="demo-card" data-teach="essential" aria-labelledby="m1ReadTitle">
+            <h2 id="m1ReadTitle">The aggregate headline</h2>
+            <p class="teach-note" data-teach="detail">Looking only at combined outcomes, Hospital A saved 800 of 1,000 patients (80.0%) and Hospital B saved 900 of 1,000 (90.0%). Hospital B appears clearly better.</p>
+            <div class="actions">
+              <button type="button" class="demo-btn" id="btnRevealM1">Reveal arrival severity</button>
+              <button type="button" class="demo-btn" id="btnCollapseM1" hidden>Return to combined bars</button>
+            </div>
+            <div class="reveal stack" id="m1PhaseB" hidden>
+              <h3>Subgroup breakdown by arrival condition</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Patient group</th>
+                    <th class="num">Hospital A</th>
+                    <th class="num">Hospital B</th>
+                    <th>Higher rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Mild cases</td>
+                    <td class="num" id="tdAMild">100 / 100 (100.0%)</td>
+                    <td class="num">870 / 900 (96.7%)</td>
+                    <td>Hospital A</td>
+                  </tr>
+                  <tr>
+                    <td>Severe cases</td>
+                    <td class="num" id="tdASevere">700 / 900 (77.8%)</td>
+                    <td class="num">30 / 100 (30.0%)</td>
+                    <td>Hospital A</td>
+                  </tr>
+                  <tr class="total-row">
+                    <td>Combined total</td>
+                    <td class="num" id="tdACombined">800 / 1,000 (80.0%)</td>
+                    <td class="num">900 / 1,000 (90.0%)</td>
+                    <td id="tdOverallWinner">Hospital B</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="callout" data-teach="detail">Hospital A has the higher survival rate for mild patients and for severe patients, yet loses the combined total because 90% of its admissions are severe.</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="demo-card reveal" id="m1Sandbox" data-teach="essential" hidden aria-labelledby="m1SandTitle">
+          <h2 id="m1SandTitle">Case-mix sandbox</h2>
+          <p class="teach-note" data-teach="detail">Both hospitals keep the same within-group survival. Only Hospital A’s severe share moves. The combined winner flips near a 45% severe share, where Hospital A’s combined rate is 90.0%.</p>
+          <div class="slider-line">
+            <label class="control-label" for="sliderSevereShare">Severe patients sent to Hospital A</label>
+            <strong class="slider-val" id="readoutSevereShare">90% severe</strong>
+          </div>
+          <input type="range" id="sliderSevereShare" min="10" max="90" step="1" value="90" aria-valuemin="10" aria-valuemax="90" aria-valuenow="90">
+          <div class="slider-ends">
+            <span>10% severe</span>
+            <span>About 45% crossover</span>
+            <span>90% severe</span>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi">
+              <span class="lbl">Hospital A combined rate</span>
+              <span class="val ink-a" id="kpiOverallA">80.0%</span>
+            </div>
+            <div class="kpi">
+              <span class="lbl">Hospital B combined rate</span>
+              <span class="val ink-b">90.0%</span>
+            </div>
+            <div class="kpi">
+              <span class="lbl">Apparent overall winner</span>
+              <span class="val" id="kpiWinner">Hospital B</span>
+            </div>
+          </div>
+          <div class="formula-stack">
+            <p class="formula" id="m1LiveFormula">$$\hat{p}_A = (1 - w_S) \times 100.0\% + w_S \times 77.78\% = 80.0\%$$</p>
+            <div class="symbol-box">
+              <p class="symbol-box-label">Symbols</p>
+              <dl class="symbols">
+                <div><dt>$\hat{p}_A$</dt><dd>Hospital A’s combined survival rate</dd></div>
+                <div><dt>$w_S$</dt><dd>share of Hospital A’s patients who arrive severe</dd></div>
+                <div><dt>$100.0\%$</dt><dd>Hospital A’s mild-case survival</dd></div>
+                <div><dt>$77.78\%$</dt><dd>Hospital A’s severe-case survival</dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="section-page stack" id="panel-scatter" role="tabpanel" aria-labelledby="tab-scatter" hidden>
+        <div class="stage">
+          <section class="demo-card plot-card" data-teach="essential" aria-labelledby="m2PlotTitle">
+            <h2 id="m2PlotTitle">Exercise and cholesterol risk</h2>
+            <ul class="legend" id="m2Legend">
+              <li><span class="swatch line" style="background:var(--viz-mean)"></span> Overall regression line</li>
+              <li id="legCohorts" hidden>
+                <span class="swatch" style="background:var(--viz-group-a)"></span> Young
+                <span class="swatch" style="background:var(--viz-group-b); margin-left:8px;"></span> Middle-aged
+                <span class="swatch" style="background:var(--viz-group-c); margin-left:8px;"></span> Senior
+              </li>
+            </ul>
+            <svg id="m2Svg" viewBox="0 0 640 390" role="img" aria-label="Scatterplot of weekly exercise against cholesterol risk"></svg>
+            <p class="caption">Illustrative teaching data: 75 patients, 25 in each age group. The overall ordinary least-squares slope is <strong id="m2SlopeBadge">+0.62</strong>.</p>
+          </section>
+
+          <section class="demo-card" data-teach="essential" aria-labelledby="m2ReadTitle">
+            <h2 id="m2ReadTitle">Subgroup regression</h2>
+            <p class="teach-note" data-teach="detail">Across the combined cloud, more exercise appears associated with higher cholesterol risk. Colour the same 75 points by age group to inspect the within-cohort trends.</p>
+            <div class="actions">
+              <button type="button" class="demo-btn" id="btnToggleCohorts">Colour by age group</button>
+            </div>
+            <div class="reveal" id="m2SlopesPanel" hidden>
+              <h3>Ordinary least-squares slopes</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Group</th>
+                    <th class="num">Slope</th>
+                    <th>Direction</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="ink-a">Young ($n = 25$)</td>
+                    <td class="num" id="tdSlopeG1">−0.65</td>
+                    <td>Negative</td>
+                  </tr>
+                  <tr>
+                    <td class="ink-b">Middle-aged ($n = 25$)</td>
+                    <td class="num" id="tdSlopeG2">−0.65</td>
+                    <td>Negative</td>
+                  </tr>
+                  <tr>
+                    <td class="ink-c">Senior ($n = 25$)</td>
+                    <td class="num" id="tdSlopeG3">−0.65</td>
+                    <td>Negative</td>
+                  </tr>
+                  <tr class="total-row">
+                    <td>Combined ($n = 75$)</td>
+                    <td class="num" id="tdSlopeAll">+0.62</td>
+                    <td id="tdDirAll">Positive</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section class="demo-card reveal" id="m2SliderBox" data-teach="essential" hidden aria-labelledby="m2SandTitle">
+          <h2 id="m2SandTitle">Age baseline gap</h2>
+          <p class="teach-note" data-teach="detail">Slide the three age clouds together or apart. The within-group slopes stay negative near −0.65, while the overall line tilts from negative through flat to positive.</p>
+          <div class="slider-line">
+            <label class="control-label" for="sliderAgeOffset">Age baseline gap</label>
+            <strong class="slider-val" id="readoutAgeOffset">100%</strong>
+          </div>
+          <input type="range" id="sliderAgeOffset" min="0" max="130" step="2" value="100" aria-valuemin="0" aria-valuemax="130" aria-valuenow="100">
+          <div class="slider-ends">
+            <span>0% no age shift</span>
+            <span>About 55% flat overall</span>
+            <span>130% strong age shift</span>
+          </div>
+          <div class="formula-stack">
+            <p class="formula">$$b = \dfrac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{n}(x_i - \bar{x})^2}$$</p>
+            <div class="symbol-box">
+              <p class="symbol-box-label">Symbols</p>
+              <dl class="symbols">
+                <div><dt>$b$</dt><dd>ordinary least-squares slope of cholesterol risk on exercise</dd></div>
+                <div><dt>$x_i$</dt><dd>weekly exercise index for patient $i$</dd></div>
+                <div><dt>$y_i$</dt><dd>cholesterol risk score for patient $i$</dd></div>
+                <div><dt>$\bar{x}$, $\bar{y}$</dt><dd>sample means of exercise and risk</dd></div>
+                <div><dt>$n$</dt><dd>number of patients in the fitted group</dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="section-page stack" id="panel-causal" role="tabpanel" aria-labelledby="tab-causal" hidden>
+        <section class="demo-card" data-teach="essential" aria-labelledby="m3Title">
+          <h2 id="m3Title">Which table to trust</h2>
+          <p class="teach-note" data-teach="detail">Always splitting into subgroups is a dangerous rule. The numbers alone cannot say whether to pool or stratify. The causal direction of the third variable decides.</p>
+          <span class="control-label" id="scenarioLabel">Scenario</span>
+          <div class="demo-chip-group" role="group" aria-labelledby="scenarioLabel">
+            <button type="button" class="demo-chip is-active" id="chipConfounder" aria-pressed="true">Confounder</button>
+            <button type="button" class="demo-chip" id="chipMediator" aria-pressed="false">Mediator</button>
+          </div>
+        </section>
+
+        <div class="scenario-panel stack" id="panelConfounder">
+          <div class="stage">
+            <section class="demo-card dag" data-teach="essential" aria-labelledby="dagConfTitle">
+              <h2 id="dagConfTitle">Pre-treatment confounder</h2>
+              <p class="teach-note" data-teach="detail">Arrival severity exists before admission. It routes severe trauma to Hospital A and also lowers survival.</p>
+              <svg viewBox="0 0 560 230" role="img" aria-label="Causal diagram: arrival severity causes both hospital choice and survival">
+                <defs>
+                  <marker id="arrowA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+                  </marker>
+                </defs>
+                <rect x="175" y="16" width="210" height="54" rx="8" fill="var(--viz-group-c-soft)" stroke="var(--viz-group-c)" stroke-width="2"/>
+                <text x="280" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="var(--viz-group-c)">PRE-TREATMENT CONFOUNDER</text>
+                <text x="280" y="57" text-anchor="middle" font-size="14" font-weight="700" fill="var(--viz-ink)">Patient severity on arrival</text>
+                <rect x="24" y="152" width="185" height="56" rx="8" fill="var(--viz-group-a-soft)" stroke="var(--viz-group-a)" stroke-width="2"/>
+                <text x="116" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="var(--viz-group-a)">TREATMENT CHOICE</text>
+                <text x="116" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="var(--viz-ink)">Hospital (A vs. B)</text>
+                <rect x="351" y="152" width="185" height="56" rx="8" fill="var(--viz-group-b-soft)" stroke="var(--viz-group-b)" stroke-width="2"/>
+                <text x="443" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="var(--viz-group-b)">OUTCOME</text>
+                <text x="443" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="var(--viz-ink)">Patient survival</text>
+                <line x1="230" y1="70" x2="138" y2="146" stroke="var(--viz-group-c)" stroke-width="2.6" marker-end="url(#arrowA)" color="var(--viz-group-c)"/>
+                <text x="152" y="106" text-anchor="end" font-size="12" font-weight="600" fill="var(--viz-group-c)">Ambulance routing</text>
+                <line x1="330" y1="70" x2="422" y2="146" stroke="var(--viz-group-c)" stroke-width="2.6" marker-end="url(#arrowA)" color="var(--viz-group-c)"/>
+                <text x="408" y="106" text-anchor="start" font-size="12" font-weight="600" fill="var(--viz-group-c)">Baseline trauma risk</text>
+                <line x1="209" y1="180" x2="343" y2="180" stroke="var(--viz-group-a)" stroke-width="3" marker-end="url(#arrowA)" color="var(--viz-group-a)"/>
+                <text x="278" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--viz-group-a)">True causal effect</text>
+              </svg>
+            </section>
+            <section class="demo-card" data-teach="essential" aria-labelledby="confTableTitle">
+              <h2 id="confTableTitle">Hospital rates by severity</h2>
+              <p class="teach-note" data-teach="detail">When you choose a hospital, the relative’s condition is already fixed. Conditioning on severity blocks the confounding path.</p>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Analytic view</th>
+                    <th class="num">Hospital A</th>
+                    <th class="num">Hospital B</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Mild subgroup</td>
+                    <td class="num">100.0%</td>
+                    <td class="num">96.7%</td>
+                    <td>Unconfounded</td>
+                  </tr>
+                  <tr>
+                    <td>Severe subgroup</td>
+                    <td class="num">77.8%</td>
+                    <td class="num">30.0%</td>
+                    <td>Unconfounded</td>
+                  </tr>
+                  <tr class="total-row">
+                    <td>Combined aggregate</td>
+                    <td class="num">80.0%</td>
+                    <td class="num">90.0%</td>
+                    <td>Confounded</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="callout" data-teach="detail">When the third variable causes both treatment assignment and the outcome, adjust for that variable and decide from the subgroup rates. Pick Hospital A.</p>
+            </section>
+          </div>
+        </div>
+
+        <div class="scenario-panel stack" id="panelMediator" hidden>
+          <div class="stage">
+            <section class="demo-card dag" data-teach="essential" aria-labelledby="dagMedTitle">
+              <h2 id="dagMedTitle">Post-treatment mediator</h2>
+              <p class="teach-note" data-teach="detail">The drug saves lives because it shifts patients into normal post-treatment blood pressure, despite a small within-band penalty.</p>
+              <svg viewBox="0 0 560 230" role="img" aria-label="Causal diagram: the drug lowers blood pressure, which improves recovery">
+                <rect x="160" y="16" width="240" height="54" rx="8" fill="var(--viz-median-soft, #ede9fe)" stroke="var(--viz-median)" stroke-width="2"/>
+                <text x="280" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="var(--viz-median)">POST-TREATMENT MEDIATOR</text>
+                <text x="280" y="57" text-anchor="middle" font-size="14" font-weight="700" fill="var(--viz-ink)">Post-treatment blood pressure</text>
+                <rect x="24" y="152" width="185" height="56" rx="8" fill="var(--viz-group-a-soft)" stroke="var(--viz-group-a)" stroke-width="2"/>
+                <text x="116" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="var(--viz-group-a)">TREATMENT</text>
+                <text x="116" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="var(--viz-ink)">Cardio drug vs. placebo</text>
+                <rect x="351" y="152" width="185" height="56" rx="8" fill="var(--viz-group-b-soft)" stroke="var(--viz-group-b)" stroke-width="2"/>
+                <text x="443" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="var(--viz-group-b)">OUTCOME</text>
+                <text x="443" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="var(--viz-ink)">Patient recovery</text>
+                <line x1="138" y1="150" x2="230" y2="74" stroke="var(--viz-group-b)" stroke-width="3" marker-end="url(#arrowA)" color="var(--viz-group-b)"/>
+                <text x="155" y="106" text-anchor="end" font-size="12" font-weight="700" fill="var(--viz-group-b)">Lowers blood pressure</text>
+                <line x1="330" y1="74" x2="422" y2="150" stroke="var(--viz-group-b)" stroke-width="3" marker-end="url(#arrowA)" color="var(--viz-group-b)"/>
+                <text x="405" y="106" text-anchor="start" font-size="12" font-weight="700" fill="var(--viz-group-b)">Improves survival</text>
+                <line x1="209" y1="182" x2="343" y2="182" stroke="var(--viz-reference)" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrowA)" color="var(--viz-reference)"/>
+                <text x="278" y="200" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--viz-reference)">Minor direct side effect</text>
+              </svg>
+            </section>
+            <section class="demo-card" data-teach="essential" aria-labelledby="medTableTitle">
+              <h2 id="medTableTitle">Recovery by post-treatment blood pressure</h2>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Post-treatment blood pressure</th>
+                    <th class="num">Cardio drug</th>
+                    <th class="num">Placebo</th>
+                    <th>Apparent winner</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Normal</td>
+                    <td class="num">810 / 900 (90.0%)</td>
+                    <td class="num">95 / 100 (95.0%)</td>
+                    <td>Placebo</td>
+                  </tr>
+                  <tr>
+                    <td>High</td>
+                    <td class="num">45 / 100 (45.0%)</td>
+                    <td class="num">450 / 900 (50.0%)</td>
+                    <td>Placebo</td>
+                  </tr>
+                  <tr class="total-row">
+                    <td>Combined trial total</td>
+                    <td class="num">855 / 1,000 (85.5%)</td>
+                    <td class="num">545 / 1,000 (54.5%)</td>
+                    <td>Cardio drug</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="callout" data-teach="detail">The drug moved 900 of 1,000 patients into the normal-pressure group, against 100 on placebo. Stratifying by a post-treatment mediator blocks the mechanism that saves 310 extra lives. Trust the aggregate and give the drug.</p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <div class="nav-row">
+        <button type="button" class="demo-btn demo-btn-primary" id="btnResetDemo">Reset</button>
+      </div>
+
+      <section class="demo-card" data-teach="detail" aria-labelledby="teachTitle">
+        <h2 id="teachTitle">Reading the reversal</h2>
+        <p class="teach-note">Simpson (1951) showed that a 2 × 2 association can vanish or reverse after tables are combined, and that the sensible reading depends on the story behind the data. Çetinkaya-Rundel and Hardin (2024) define the paradox as a reversal of a two-variable association once a third variable is considered, for both categorical and numeric data. Pearl (2014) argues that the pooled table or the subgroups is the right guide according to whether the third variable is a pre-treatment confounder or a post-treatment mediator. Bickel, Hammel, and O’Connell (1975) found the same aggregate-versus-department reversal in Berkeley graduate admissions.</p>
+      </section>
+
+      <section class="demo-card refs" data-teach="detail" aria-label="References">
+        <h2>References</h2>
+        <ul class="ref-list">
+          <li>Bickel, P. J., Hammel, E. A., &amp; O’Connell, J. W. (1975). Sex bias in graduate admissions: Data from Berkeley. <em>Science, 187</em>(4175), 398–404. <a href="https://doi.org/10.1126/science.187.4175.398">https://doi.org/10.1126/science.187.4175.398</a></li>
+          <li>Çetinkaya-Rundel, M., &amp; Hardin, J. (2024). <em>Introduction to modern statistics</em> (2nd ed.). OpenIntro. <a href="https://openintro.org/book/ims/">https://openintro.org/book/ims/</a></li>
+          <li>Pearl, J. (2009). <em>Causality: Models, reasoning, and inference</em> (2nd ed.). Cambridge University Press.</li>
+          <li>Pearl, J. (2014). Comment: Understanding Simpson’s paradox. <em>The American Statistician, 68</em>(1), 8–13. <a href="https://doi.org/10.1080/00031305.2014.876829">https://doi.org/10.1080/00031305.2014.876829</a></li>
+          <li>Simpson, E. H. (1951). The interpretation of interaction in contingency tables. <em>Journal of the Royal Statistical Society: Series B (Methodological), 13</em>(2), 238–241. <a href="https://doi.org/10.1111/j.2517-6161.1951.tb00088.x">https://doi.org/10.1111/j.2517-6161.1951.tb00088.x</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script src="../assets/site-meta.js"></script>
+  <script src="../assets/site-oer-footer.js"></script>
+  <script src="../assets/theme-redraw.js"></script>
+  <script>
+(function () {
+  "use strict";
+
+  const state = {
+    section: "hospital",
+    m1Revealed: false,
+    severeSharePct: 90,
+    m2CohortsVisible: false,
+    m2OffsetPct: 100,
+    m3Scenario: "confounder"
+  };
+
+  const HOSP_A_MILD_RATE = 100.0;
+  const HOSP_A_SEVERE_RATE = 700 / 9;
+  const HOSP_B_MILD_RATE = 870 / 9;
+  const HOSP_B_SEVERE_RATE = 30.0;
+  const HOSP_B_SEVERE_SHARE = 0.10;
+  const HOSP_B_OVERALL = 90.0;
+
+  function color(token) {
+    return window.statsViz ? statsViz.color(token) : "#111111";
+  }
+
+  function typeset(node) {
+    if (window.renderMathInElement && node) {
+      renderMathInElement(node, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  }
+
+  const COHORT_META = [
+    { id: 0, name: "Young", xc: 25, yc: 35, token: "--viz-group-a" },
+    { id: 1, name: "Middle-aged", xc: 50, yc: 58, token: "--viz-group-b" },
+    { id: 2, name: "Senior", xc: 75, yc: 82, token: "--viz-group-c" }
+  ];
+
+  function buildDeterministicScatterBase() {
+    let seed = 421973;
+    function nextRand() {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    }
+    const pts = [];
+    for (let g = 0; g < COHORT_META.length; g++) {
+      const meta = COHORT_META[g];
+      for (let i = 0; i < 25; i++) {
+        const baseDx = -14 + (28 * i) / 24;
+        const jitterX = (nextRand() - 0.5) * 1.1;
+        const dx = Math.max(-14, Math.min(14, baseDx + jitterX));
+        const noiseY = (nextRand() - 0.5) * 5.2;
+        pts.push({ group: g, xc: meta.xc, ycBase: meta.yc, dx: dx, noiseY: noiseY });
+      }
+    }
+    return pts;
+  }
+
+  const BASE_SCATTER_POINTS = buildDeterministicScatterBase();
+
+  function computeOLS(points) {
+    const n = points.length;
+    let sumX = 0;
+    let sumY = 0;
+    for (let i = 0; i < n; i++) {
+      sumX += points[i].x;
+      sumY += points[i].y;
+    }
+    const meanX = sumX / n;
+    const meanY = sumY / n;
+    let num = 0;
+    let den = 0;
+    for (let i = 0; i < n; i++) {
+      const dx = points[i].x - meanX;
+      num += dx * (points[i].y - meanY);
+      den += dx * dx;
+    }
+    const slope = den === 0 ? 0 : num / den;
+    const intercept = meanY - slope * meanX;
+    return { slope: slope, intercept: intercept };
+  }
+
+  const tabs = [
+    { id: "tab-hospital", panel: "panel-hospital", key: "hospital" },
+    { id: "tab-scatter", panel: "panel-scatter", key: "scatter" },
+    { id: "tab-causal", panel: "panel-causal", key: "causal" }
+  ];
+
+  function setSection(key) {
+    state.section = key;
+    tabs.forEach(function (tab) {
+      const selected = tab.key === key;
+      const btn = document.getElementById(tab.id);
+      const panel = document.getElementById(tab.panel);
+      btn.setAttribute("aria-selected", selected ? "true" : "false");
+      btn.tabIndex = selected ? 0 : -1;
+      panel.hidden = !selected;
+    });
+  }
+
+  tabs.forEach(function (tab, index) {
+    const btn = document.getElementById(tab.id);
+    btn.addEventListener("click", function () { setSection(tab.key); });
+    btn.addEventListener("keydown", function (event) {
+      let next = index;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
+      else return;
+      event.preventDefault();
+      setSection(tabs[next].key);
+      document.getElementById(tabs[next].id).focus();
+    });
+  });
+
+  const m1Svg = document.getElementById("m1Svg");
+
+  function buildModule1SvgOnce() {
+    const padLeft = 58;
+    const padTop = 32;
+    const plotH = 240;
+    const baseY = padTop + plotH;
+    const ink = color("--viz-ink");
+    const muted = color("--viz-muted");
+    const grid = color("--viz-grid");
+    const axis = color("--viz-axis");
+    let gridHtml = "";
+    [0, 25, 50, 75, 100].forEach(function (pct) {
+      const y = baseY - (pct / 100) * plotH;
+      gridHtml += '<line x1="' + padLeft + '" y1="' + y + '" x2="616" y2="' + y + '" stroke="' + (pct === 0 ? axis : grid) + '" stroke-width="' + (pct === 0 ? 1.5 : 1) + '" />' +
+        '<text x="' + (padLeft - 10) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="' + muted + '" font-weight="600">' + pct + '%</text>';
+    });
+    m1Svg.innerHTML =
+      '<g class="grid-layer">' + gridHtml + "</g>" +
+      '<text x="16" y="' + (padTop + plotH / 2) + '" transform="rotate(-90 16 ' + (padTop + plotH / 2) + ')" text-anchor="middle" font-size="12" font-weight="700" fill="' + axis + '">Survival rate (%)</text>' +
+      '<rect id="rectAMild" rx="3" />' +
+      '<rect id="rectASevere" rx="3" />' +
+      '<rect id="rectBMild" rx="3" />' +
+      '<rect id="rectBSevere" rx="3" />' +
+      '<g id="m1AvgOverlay" style="opacity:0">' +
+        '<line id="lineAvgA" x1="84" x2="314" y1="100" y2="100" stroke="' + ink + '" stroke-width="2.5" stroke-dasharray="6,4" />' +
+        '<rect id="pillAvgABg" x="142" y="80" width="114" height="22" rx="4" fill="' + ink + '" />' +
+        '<text id="txtAvgA" x="199" y="95" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + color("--viz-paper") + '">Avg: 80.0%</text>' +
+        '<line id="lineAvgB" x1="366" x2="596" y1="56" y2="56" stroke="' + ink + '" stroke-width="2.5" stroke-dasharray="6,4" />' +
+        '<rect id="pillAvgBBg" x="424" y="36" width="114" height="22" rx="4" fill="' + ink + '" />' +
+        '<text id="txtAvgB" x="481" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + color("--viz-paper") + '">Avg: 90.0%</text>' +
+      "</g>" +
+      '<g id="m1LabelsLayer"></g>' +
+      '<text x="199" y="302" text-anchor="middle" font-size="14.5" font-weight="700" fill="' + ink + '">Hospital A</text>' +
+      '<text id="subAxisA" x="199" y="321" text-anchor="middle" font-size="12" fill="' + muted + '">800 / 1,000 survived (80.0%)</text>' +
+      '<text x="481" y="302" text-anchor="middle" font-size="14.5" font-weight="700" fill="' + ink + '">Hospital B</text>' +
+      '<text id="subAxisB" x="481" y="321" text-anchor="middle" font-size="12" fill="' + muted + '">900 / 1,000 survived (90.0%)</text>';
+  }
+
+  function renderModule1() {
+    const padTop = 32;
+    const plotH = 240;
+    const baseY = padTop + plotH;
+    const groupTotalW = 230;
+    const hospAX = 84;
+    const hospBX = 366;
+    const pSevereA = state.severeSharePct / 100;
+    const pMildA = 1 - pSevereA;
+    const overallA = pMildA * HOSP_A_MILD_RATE + pSevereA * HOSP_A_SEVERE_RATE;
+    const rectAMild = document.getElementById("rectAMild");
+    const rectASevere = document.getElementById("rectASevere");
+    const rectBMild = document.getElementById("rectBMild");
+    const rectBSevere = document.getElementById("rectBSevere");
+    const avgOverlay = document.getElementById("m1AvgOverlay");
+    const labelsLayer = document.getElementById("m1LabelsLayer");
+    const fillA = color("--viz-group-a");
+    const fillB = color("--viz-group-b");
+    const fillMild = color("--viz-group-a");
+    const fillSevere = color("--viz-group-c");
+    const ink = color("--viz-ink");
+
+    if (!state.m1Revealed) {
+      const hA = (80.0 / 100) * plotH;
+      const yA = baseY - hA;
+      const hB = (90.0 / 100) * plotH;
+      const yB = baseY - hB;
+      const barW = 140;
+      const startAX = hospAX + (groupTotalW - barW) / 2;
+      const startBX = hospBX + (groupTotalW - barW) / 2;
+      const wAM = barW * 0.10;
+      const wAS = barW * 0.90;
+      rectAMild.setAttribute("x", startAX);
+      rectAMild.setAttribute("y", yA);
+      rectAMild.setAttribute("width", wAM + 1);
+      rectAMild.setAttribute("height", hA);
+      rectAMild.setAttribute("fill", fillA);
+      rectASevere.setAttribute("x", startAX + wAM);
+      rectASevere.setAttribute("y", yA);
+      rectASevere.setAttribute("width", wAS);
+      rectASevere.setAttribute("height", hA);
+      rectASevere.setAttribute("fill", fillA);
+      const wBM = barW * 0.90;
+      const wBS = barW * 0.10;
+      rectBMild.setAttribute("x", startBX);
+      rectBMild.setAttribute("y", yB);
+      rectBMild.setAttribute("width", wBM + 1);
+      rectBMild.setAttribute("height", hB);
+      rectBMild.setAttribute("fill", fillB);
+      rectBSevere.setAttribute("x", startBX + wBM);
+      rectBSevere.setAttribute("y", yB);
+      rectBSevere.setAttribute("width", wBS);
+      rectBSevere.setAttribute("height", hB);
+      rectBSevere.setAttribute("fill", fillB);
+      avgOverlay.style.opacity = "0";
+      labelsLayer.innerHTML =
+        '<text x="' + (hospAX + groupTotalW / 2) + '" y="' + (yA - 10) + '" text-anchor="middle" font-size="16" font-weight="700" fill="' + fillA + '">80.0%</text>' +
+        '<text x="' + (hospBX + groupTotalW / 2) + '" y="' + (yB - 10) + '" text-anchor="middle" font-size="16" font-weight="700" fill="' + fillB + '">90.0%</text>';
+      document.getElementById("subAxisA").textContent = "800 / 1,000 survived (80.0%)";
+      document.getElementById("subAxisB").textContent = "900 / 1,000 survived (90.0%)";
+      document.getElementById("m1PlotTitle").textContent = "Combined survival rate";
+      document.getElementById("m1Legend").hidden = true;
+      document.getElementById("btnCollapseM1").hidden = true;
+      document.getElementById("btnRevealM1").hidden = false;
+    } else {
+      const gap = 4;
+      const usableW = groupTotalW - gap;
+      const wAM = usableW * pMildA;
+      const wAS = usableW * pSevereA;
+      const hAM = (HOSP_A_MILD_RATE / 100) * plotH;
+      const hAS = (HOSP_A_SEVERE_RATE / 100) * plotH;
+      rectAMild.setAttribute("x", hospAX);
+      rectAMild.setAttribute("y", baseY - hAM);
+      rectAMild.setAttribute("width", Math.max(wAM, 1));
+      rectAMild.setAttribute("height", hAM);
+      rectAMild.setAttribute("fill", fillMild);
+      rectASevere.setAttribute("x", hospAX + wAM + gap);
+      rectASevere.setAttribute("y", baseY - hAS);
+      rectASevere.setAttribute("width", Math.max(wAS, 1));
+      rectASevere.setAttribute("height", hAS);
+      rectASevere.setAttribute("fill", fillSevere);
+      const wBM = usableW * (1 - HOSP_B_SEVERE_SHARE);
+      const wBS = usableW * HOSP_B_SEVERE_SHARE;
+      const hBM = (HOSP_B_MILD_RATE / 100) * plotH;
+      const hBS = (HOSP_B_SEVERE_RATE / 100) * plotH;
+      rectBMild.setAttribute("x", hospBX);
+      rectBMild.setAttribute("y", baseY - hBM);
+      rectBMild.setAttribute("width", wBM);
+      rectBMild.setAttribute("height", hBM);
+      rectBMild.setAttribute("fill", fillMild);
+      rectBSevere.setAttribute("x", hospBX + wBM + gap);
+      rectBSevere.setAttribute("y", baseY - hBS);
+      rectBSevere.setAttribute("width", wBS);
+      rectBSevere.setAttribute("height", hBS);
+      rectBSevere.setAttribute("fill", fillSevere);
+      avgOverlay.style.opacity = "1";
+      const yAvgA = baseY - (overallA / 100) * plotH;
+      const yAvgB = baseY - (HOSP_B_OVERALL / 100) * plotH;
+      document.getElementById("lineAvgA").setAttribute("y1", yAvgA);
+      document.getElementById("lineAvgA").setAttribute("y2", yAvgA);
+      document.getElementById("pillAvgABg").setAttribute("y", yAvgA + 6);
+      document.getElementById("txtAvgA").setAttribute("y", yAvgA + 21);
+      document.getElementById("txtAvgA").textContent = "Combined: " + overallA.toFixed(1) + "%";
+      document.getElementById("lineAvgB").setAttribute("y1", yAvgB);
+      document.getElementById("lineAvgB").setAttribute("y2", yAvgB);
+      document.getElementById("pillAvgBBg").setAttribute("y", yAvgB + 6);
+      document.getElementById("txtAvgB").setAttribute("y", yAvgB + 21);
+      document.getElementById("txtAvgB").textContent = "Combined: 90.0%";
+      labelsLayer.innerHTML =
+        '<text x="' + (hospAX + wAM / 2) + '" y="' + (baseY - hAM - 7) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + fillMild + '">100%</text>' +
+        '<text x="' + (hospAX + wAM + gap + wAS / 2) + '" y="' + (baseY - hAS - 7) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + fillSevere + '">77.8%</text>' +
+        '<text x="' + (hospBX + wBM / 2) + '" y="' + (baseY - hBM - 7) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + fillMild + '">96.7%</text>' +
+        '<text x="' + (hospBX + wBM + gap + wBS / 2) + '" y="' + (baseY - hBS - 7) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + fillSevere + '">30%</text>';
+      const mildCountA = Math.round(1000 * pMildA);
+      const severeCountA = 1000 - mildCountA;
+      document.getElementById("subAxisA").textContent = mildCountA + " mild · " + severeCountA + " severe → " + overallA.toFixed(1) + "% combined";
+      document.getElementById("subAxisB").textContent = "900 mild · 100 severe → 90.0% combined";
+      document.getElementById("m1PlotTitle").textContent = "Width is sample size, height is survival";
+      document.getElementById("m1Legend").hidden = false;
+      document.getElementById("btnCollapseM1").hidden = false;
+      document.getElementById("btnRevealM1").hidden = true;
+      const survivedTotalA = Math.round((overallA / 100) * 1000);
+      const severeSavedA = Math.round(severeCountA * (700 / 900));
+      document.getElementById("tdAMild").textContent = mildCountA + " / " + mildCountA + " (100.0%)";
+      document.getElementById("tdASevere").textContent = severeSavedA + " / " + severeCountA + " (77.8%)";
+      document.getElementById("tdACombined").textContent = survivedTotalA + " / 1,000 (" + overallA.toFixed(1) + "%)";
+      document.getElementById("readoutSevereShare").textContent = state.severeSharePct + "% severe";
+      document.getElementById("kpiOverallA").textContent = overallA.toFixed(1) + "%";
+      const diff = overallA - HOSP_B_OVERALL;
+      let winner = "Hospital B";
+      if (Math.abs(diff) < 0.12) winner = "Tie at 90.0%";
+      else if (diff > 0) winner = "Hospital A";
+      document.getElementById("tdOverallWinner").textContent = winner;
+      document.getElementById("kpiWinner").textContent = winner;
+      const formula = document.getElementById("m1LiveFormula");
+      formula.textContent = "$$\\hat{p}_A = (1 - " + pSevereA.toFixed(2) + ") \\times 100.0\\% + " + pSevereA.toFixed(2) + " \\times 77.78\\% = " + overallA.toFixed(1) + "\\%$$";
+      typeset(formula.parentNode);
+    }
+  }
+
+  function revealM1() {
+    state.m1Revealed = true;
+    document.getElementById("m1PhaseB").hidden = false;
+    document.getElementById("m1Sandbox").hidden = false;
+    renderModule1();
+  }
+
+  document.getElementById("btnRevealM1").addEventListener("click", revealM1);
+  document.getElementById("btnCollapseM1").addEventListener("click", function () {
+    state.m1Revealed = false;
+    state.severeSharePct = 90;
+    document.getElementById("sliderSevereShare").value = "90";
+    document.getElementById("m1PhaseB").hidden = true;
+    document.getElementById("m1Sandbox").hidden = true;
+    renderModule1();
+  });
+  document.getElementById("sliderSevereShare").addEventListener("input", function (event) {
+    state.severeSharePct = Number(event.target.value);
+    event.target.setAttribute("aria-valuenow", String(state.severeSharePct));
+    if (!state.m1Revealed) revealM1();
+    else renderModule1();
+  });
+
+  const m2Svg = document.getElementById("m2Svg");
+  const M2_PAD = { left: 58, right: 26, top: 26, bottom: 48 };
+  const M2_W = 640 - M2_PAD.left - M2_PAD.right;
+  const M2_H = 390 - M2_PAD.top - M2_PAD.bottom;
+  const X_MIN = 5, X_MAX = 95, Y_MIN = 10, Y_MAX = 110;
+
+  function mapM2X(x) { return M2_PAD.left + ((x - X_MIN) / (X_MAX - X_MIN)) * M2_W; }
+  function mapM2Y(y) { return M2_PAD.top + M2_H - ((y - Y_MIN) / (Y_MAX - Y_MIN)) * M2_H; }
+
+  function buildModule2SvgOnce() {
+    const muted = color("--viz-muted");
+    const grid = color("--viz-grid");
+    const axis = color("--viz-axis");
+    const sample = color("--viz-sample");
+    let gridHtml = "";
+    [20, 40, 60, 80, 100].forEach(function (yv) {
+      const py = mapM2Y(yv);
+      gridHtml += '<line x1="' + M2_PAD.left + '" y1="' + py + '" x2="' + (640 - M2_PAD.right) + '" y2="' + py + '" stroke="' + grid + '" stroke-width="1"/>' +
+        '<text x="' + (M2_PAD.left - 8) + '" y="' + (py + 4) + '" text-anchor="end" font-size="11.5" fill="' + muted + '" font-weight="600">' + yv + "</text>";
+    });
+    [10, 30, 50, 70, 90].forEach(function (xv) {
+      const px = mapM2X(xv);
+      const basePy = M2_PAD.top + M2_H;
+      gridHtml += '<line x1="' + px + '" y1="' + M2_PAD.top + '" x2="' + px + '" y2="' + basePy + '" stroke="' + grid + '" stroke-width="1"/>' +
+        '<text x="' + px + '" y="' + (basePy + 18) + '" text-anchor="middle" font-size="11.5" fill="' + muted + '" font-weight="600">' + xv + "</text>";
+    });
+    let circles = "";
+    for (let i = 0; i < BASE_SCATTER_POINTS.length; i++) {
+      circles += '<circle id="scPt' + i + '" r="5.2" fill="' + sample + '" fill-opacity="0.78" stroke="' + color("--viz-paper") + '" stroke-width="1.2" />';
+    }
+    m2Svg.innerHTML =
+      "<g>" + gridHtml + "</g>" +
+      '<line x1="' + M2_PAD.left + '" y1="' + (M2_PAD.top + M2_H) + '" x2="' + (640 - M2_PAD.right) + '" y2="' + (M2_PAD.top + M2_H) + '" stroke="' + axis + '" stroke-width="1.5"/>' +
+      '<line x1="' + M2_PAD.left + '" y1="' + M2_PAD.top + '" x2="' + M2_PAD.left + '" y2="' + (M2_PAD.top + M2_H) + '" stroke="' + axis + '" stroke-width="1.5"/>' +
+      '<text x="' + (M2_PAD.left + M2_W / 2) + '" y="382" text-anchor="middle" font-size="13" font-weight="700" fill="' + axis + '">Weekly exercise index</text>' +
+      '<text x="16" y="' + (M2_PAD.top + M2_H / 2) + '" transform="rotate(-90 16 ' + (M2_PAD.top + M2_H / 2) + ')" text-anchor="middle" font-size="13" font-weight="700" fill="' + axis + '">Cholesterol risk score</text>' +
+      '<line id="olsOverallLine" stroke="' + color("--viz-mean") + '" stroke-width="3.2" stroke-dasharray="7,4" />' +
+      '<g id="olsCohortLines" style="opacity:0">' +
+        '<line id="olsLine0" stroke="' + color("--viz-group-a") + '" stroke-width="3.2" />' +
+        '<line id="olsLine1" stroke="' + color("--viz-group-b") + '" stroke-width="3.2" />' +
+        '<line id="olsLine2" stroke="' + color("--viz-group-c") + '" stroke-width="3.2" />' +
+      "</g>" +
+      "<g>" + circles + "</g>";
+  }
+
+  function getActiveScatterPoints() {
+    const scale = state.m2OffsetPct / 100;
+    const midYc = 58;
+    return BASE_SCATTER_POINTS.map(function (p) {
+      const ycAdjusted = midYc + (p.ycBase - midYc) * scale;
+      return { x: p.xc + p.dx, y: ycAdjusted - 0.65 * p.dx + p.noiseY, group: p.group };
+    });
+  }
+
+  function renderModule2() {
+    const pts = getActiveScatterPoints();
+    const grey = color("--viz-sample");
+    for (let i = 0; i < pts.length; i++) {
+      const c = document.getElementById("scPt" + i);
+      c.setAttribute("cx", mapM2X(pts[i].x));
+      c.setAttribute("cy", mapM2Y(pts[i].y));
+      c.setAttribute("fill", state.m2CohortsVisible ? color(COHORT_META[pts[i].group].token) : grey);
+    }
+    const overallOLS = computeOLS(pts);
+    const ox1 = 11, ox2 = 89;
+    document.getElementById("olsOverallLine").setAttribute("x1", mapM2X(ox1));
+    document.getElementById("olsOverallLine").setAttribute("y1", mapM2Y(overallOLS.intercept + overallOLS.slope * ox1));
+    document.getElementById("olsOverallLine").setAttribute("x2", mapM2X(ox2));
+    document.getElementById("olsOverallLine").setAttribute("y2", mapM2Y(overallOLS.intercept + overallOLS.slope * ox2));
+    document.getElementById("olsCohortLines").style.opacity = state.m2CohortsVisible ? "1" : "0";
+    for (let g = 0; g < 3; g++) {
+      const subPts = pts.filter(function (p) { return p.group === g; });
+      const subOLS = computeOLS(subPts);
+      const gx1 = COHORT_META[g].xc - 15;
+      const gx2 = COHORT_META[g].xc + 15;
+      const lineEl = document.getElementById("olsLine" + g);
+      lineEl.setAttribute("x1", mapM2X(gx1));
+      lineEl.setAttribute("y1", mapM2Y(subOLS.intercept + subOLS.slope * gx1));
+      lineEl.setAttribute("x2", mapM2X(gx2));
+      lineEl.setAttribute("y2", mapM2Y(subOLS.intercept + subOLS.slope * gx2));
+      document.getElementById("tdSlopeG" + (g + 1)).textContent = subOLS.slope.toFixed(2);
+    }
+    const slopeStr = (overallOLS.slope >= 0 ? "+" : "") + overallOLS.slope.toFixed(2);
+    document.getElementById("tdSlopeAll").textContent = slopeStr;
+    document.getElementById("m2SlopeBadge").textContent = slopeStr;
+    const tdDirAll = document.getElementById("tdDirAll");
+    if (overallOLS.slope > 0.05) tdDirAll.textContent = "Positive, reversed";
+    else if (overallOLS.slope < -0.05) tdDirAll.textContent = "Negative, aligned";
+    else tdDirAll.textContent = "Near zero";
+    document.getElementById("legCohorts").hidden = !state.m2CohortsVisible;
+    document.getElementById("btnToggleCohorts").textContent = state.m2CohortsVisible ? "Show combined cloud" : "Colour by age group";
+    document.getElementById("readoutAgeOffset").textContent = state.m2OffsetPct + "%";
+  }
+
+  document.getElementById("btnToggleCohorts").addEventListener("click", function () {
+    state.m2CohortsVisible = !state.m2CohortsVisible;
+    if (state.m2CohortsVisible) {
+      document.getElementById("m2SlopesPanel").hidden = false;
+      document.getElementById("m2SliderBox").hidden = false;
+    }
+    renderModule2();
+  });
+  document.getElementById("sliderAgeOffset").addEventListener("input", function (event) {
+    state.m2OffsetPct = Number(event.target.value);
+    event.target.setAttribute("aria-valuenow", String(state.m2OffsetPct));
+    renderModule2();
+  });
+
+  function setM3Scenario(scen) {
+    state.m3Scenario = scen;
+    const isConf = scen === "confounder";
+    document.getElementById("chipConfounder").classList.toggle("is-active", isConf);
+    document.getElementById("chipConfounder").setAttribute("aria-pressed", isConf ? "true" : "false");
+    document.getElementById("chipMediator").classList.toggle("is-active", !isConf);
+    document.getElementById("chipMediator").setAttribute("aria-pressed", isConf ? "false" : "true");
+    document.getElementById("panelConfounder").hidden = !isConf;
+    document.getElementById("panelMediator").hidden = isConf;
+  }
+
+  document.getElementById("chipConfounder").addEventListener("click", function () { setM3Scenario("confounder"); });
+  document.getElementById("chipMediator").addEventListener("click", function () { setM3Scenario("mediator"); });
+
+  document.getElementById("btnResetDemo").addEventListener("click", function () {
+    state.m1Revealed = false;
+    state.severeSharePct = 90;
+    state.m2CohortsVisible = false;
+    state.m2OffsetPct = 100;
+    state.m3Scenario = "confounder";
+    document.getElementById("m1PhaseB").hidden = true;
+    document.getElementById("m1Sandbox").hidden = true;
+    document.getElementById("sliderSevereShare").value = "90";
+    document.getElementById("m2SlopesPanel").hidden = true;
+    document.getElementById("m2SliderBox").hidden = true;
+    document.getElementById("sliderAgeOffset").value = "100";
+    setM3Scenario("confounder");
+    renderModule1();
+    renderModule2();
+    setSection("hospital");
+  });
+
+  function redrawAll() {
+    buildModule1SvgOnce();
+    buildModule2SvgOnce();
+    renderModule1();
+    renderModule2();
+  }
+
+  redrawAll();
+  window.addEventListener("vizthemechange", redrawAll);
+})();
+  </script>
+</body>
+</html>
