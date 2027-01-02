@@ -1457,6 +1457,7 @@ function renderTable(fit, flash){
       changed = !almost(old, val);
     }
     setCell(id, text, changed, locked);
+    if(id==="r2") $("r2").textContent = text;
     if(!changed) $(id).classList.remove("changed","fade");
   });
   const xName=fit.centerX ? "X*" : "X";
