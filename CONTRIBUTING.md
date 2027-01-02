@@ -16,6 +16,8 @@ Pull requests are welcome. Opening a pull request is not a guarantee of merge.
 
 Small corrections — a wrong label, a broken link, a clearer sentence — are the easiest to review. Keep teaching text, explanations, and figures under CC BY 4.0, and source code under MIT, as [LICENSE](LICENSE) and [LICENSE-CODE](LICENSE-CODE) describe. [license.html](license.html) lists that split.
 
+Before a draft comes back for review, follow [Revision review](#revision-review).
+
 ## Teaching source
 
 Before you add a new demonstration, name the textbook passage, classic paper, or other reputable teaching source the lesson is based on. If there is no such source, do not add the page yet.
@@ -63,6 +65,8 @@ Page-specific thumb colors are fine. Do not override that hit box back to a thin
 These are general chrome rules, not a strict template. Do not rebuild an existing demonstration so it looks like Multiple Regression and ANOVA Equivalence. Apply the rules on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply them. Do not require every demonstration to adopt a Levene-specific layout.
 
 [Chrome](#chrome) covers section tabs, the black intro panel, the 16px gap between cards, the 10px gap from a panel heading to its first body line, panel headings at 1.05rem and panel body text at 0.98rem, panel body line spacing, concise panel copy, the References name for a references panel, which panel a view shows, and the wording of a visible label. Apply these on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the library in order to apply them.
+
+[Revision review](#revision-review) is the list to use before you change a visual detail, and before a draft comes back for review.
 
 [Shell](#shell) covers the notebook sheet and the statistics theme. [Range sliders](#range-sliders) is the 44px standard. That section is also where a new demonstration loads the matching shared theme and keeps `class="demo-page"` on `body`.
 
@@ -112,6 +116,25 @@ Use this list when you compose a new demonstration, and when you next touch an e
 - Default Learn still shows a short commentary object before any drawer is opened: a visible lede or a short teaching paragraph. A long term-by-term note may start closed. That closed drawer is density inside the commentary. It is not Teach. [Intro](#intro) is what that lede has to say.
 
 A pure explorer may still have a short intro. [Intro](#intro) is that paragraph. Do not invent a long essay, a dummy note, or a bibliography so this list has something to show. The switch still ships, so the library stays consistent.
+
+### Revision review
+
+Use this list when you revise a demonstration, and before a draft comes back for review. Where a rule is already written in this file, the check points to that rule.
+
+- Before you change a visual detail, check this protocol. If it has no rule yet, write one into this file. Apply that rule as [Demo interface](#demo-interface) already requires: on a new public catalog demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
+- When one demonstration is off, check whether the other demonstrations have the same mismatch.
+- A fix is not finished if it creates a new problem.
+- Check a vertical phone, not only the desktop. Overlaps, overflow, and stacked controls often show up there.
+- Keep the content visible. Do not hide columns behind a sideways scroll inside a panel. [Interface principles](#interface-principles) already says there is no scrollbar inside a panel, and that the content wraps or fits in the card. Do not shrink panel text below the standard to make room. [Chrome](#chrome) already sets that body text at 0.98rem, and already says not to let a phone media query shrink only some panels.
+- Keep words whole. A narrow column can wrap after a comma. It should not hyphenate a word. [Chrome](#chrome) already says that if text must wrap, let it wrap.
+- Keep numbers in a column aligned, including rows with and without a lock. An icon that marks a value stays beside it with a gap, and does not sit far from the text it belongs to.
+- Use the shared controls, and keep neighbouring controls the same size. [Demo interface](#demo-interface) and [Chrome](#chrome) already name the shared chrome. When a demonstration has section tabs, [Chrome](#chrome) already asks for the standard light tab rail. Those tabs stay side by side on a phone.
+- Use space efficiently, and do not leave large empty gaps. [Chrome](#chrome) already asks neighbouring panels and cards to keep a clear, consistent 16px gap, and a 10px gap from a panel heading to its first body line.
+- When copy has been edited more than once, rewrite it as one explanation instead of leaving the earlier versions stacked. On a model tab, describe only that model. [Chrome](#chrome) already asks to shorten copy that is not essential, and not to invent copy.
+- Keep formulae consistent with [Formulae](#formulae) and [Symbols](#symbols). Those sections already ask for each formula on its own line, aligned equal signs, proper subscripts, and a symbol legend in its own tinted box.
+- Before a draft comes back for review, look at the changed page and the nearby controls on desktop and on a phone, and include the preview and screenshots. Do not present a draft that still has a known problem.
+
+Apply this when you revise a demonstration, and when you next touch an existing page. Do not restyle the current library in order to apply it.
 
 ### Chrome
 
