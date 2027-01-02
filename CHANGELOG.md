@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Moderation and Mean-Centering (`statistics/moderation_mean_centering.html`) keeps every Regression output column visible on a portrait phone, including 390, 375, 360, and 320. Each lock stays beside its number with a clear gap, including next to negative values, and the numbers stay aligned, including cells with no lock. The table does not scroll sideways inside the panel. Panel body text stays 0.98rem. The citation version is unchanged.
+- Moderation and Mean-Centering (`statistics/moderation_mean_centering.html`) keeps every Regression output column visible on a portrait phone, including 390, 375, 360, and 320. Term labels stay whole words: Intercept stays on one line, and W, motivation or W*, motivation may wrap after the comma so the next line is the whole word motivation. Each lock stays beside its number with a clear gap, including next to negative values, and the numbers stay aligned, including cells with no lock. The table does not scroll sideways inside the panel. Panel body text stays 0.98rem. The citation version is unchanged.
 
 - The Auto / Light / Dark switch leaves a little more space between the selected highlight oval and the outer outline. The inset is `0.22rem` on tablet and desktop, and `0.18rem` on a phone. Phone-width screens still show compact A, a sun icon for Light, and a moon icon for Dark. Wider screens still show Auto, Light, and Dark. The Teach | Learn toggle is unchanged. The citation version is unchanged.
 
