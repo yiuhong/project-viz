@@ -20,12 +20,33 @@
     --demo-panel: #f6f6f6;
     --demo-radius: 4px;
     --demo-font: Arial, Helvetica, sans-serif;
+    --demo-body-line-height: 1.45;
+    --demo-panel-block-gap: 10px;
+    --demo-ref-item-gap: 0.55em;
 }
 
 .demo-page {
     background: var(--demo-bg) !important;
     color: var(--demo-text) !important;
     font-family: var(--demo-font) !important;
+}
+
+/* Panel body text. Headings, plot labels, buttons, chips, and the page
+   title keep their own line-height. */
+body.demo-page :is(p, li, dd, dt, td, th, label, .note, .lede, .howto, .hint, .eq, .plug, .brief, .teach-note, .stage-note, .why-note, .why-formula, .callout, .ref-list, .explanation, .intuition-text, .sigma-note, .ve-note, .ve-notice, .ve-lead, .ve-hint, .ve-ss-blurb, .model-note, .matrix-note, .scale-note, .source-note, .fit-note, .plain, .story-banner, .formula-box, .example-box, .rule-statement, .rule-logic, .rule-refs, .why-block, .panel-subtitle, .card-subtitle, .slider-desc, .slider-sub, .drag-hint) {
+    line-height: var(--demo-body-line-height);
+}
+
+body.demo-page .ref-list > li {
+    margin-bottom: var(--demo-ref-item-gap);
+}
+
+body.demo-page .ref-list > li:last-child {
+    margin-bottom: 0;
+}
+
+body.demo-page .refs > p + p {
+    margin-top: var(--demo-ref-item-gap);
 }
 
 .demo-topbar {
