@@ -16,15 +16,45 @@ def page_index(reader, destination):
     raise SystemExit(f"Destination page for {destination.get('/Title')} is not in the file")
 
 
-def named(reader, name):
-    found = None
+def find_named(reader, name):
     for key, value in reader.named_destinations.items():
         if str(key).lstrip("/") == name:
-            found = value
-            break
+            return value
+    return None
+
+
+def named(reader, name):
+    found = find_named(reader, name)
     if found is None:
         raise SystemExit(f"Missing named destination {name}")
     return found
+
+
+def resolve_outline(reader, items):
+    resolved = []
+    for item in items:
+        dest = item.get("dest")
+        if not dest:
+            raise SystemExit(f"Outline item {item.get('title')!r} has no destination")
+        if "page" not in item:
+            raise SystemExit(f"Outline item {item['title']!r} has no page")
+        page = item["page"]
+        destination = find_named(reader, dest)
+        if destination is not None:
+            named_page = page_index(reader, destination)
+            if named_page != page:
+                raise SystemExit(
+                    f"Outline item {item['title']!r} names page {page + 1}, "
+                    f"but {dest} is on page {named_page + 1}"
+                )
+            page = named_page
+        resolved.append({
+            "title": item["title"],
+            "dest": dest,
+            "page": page,
+            "children": resolve_outline(reader, item.get("children") or []),
+        })
+    return resolved
 
 
 def add_outline(writer, items, parent=None):
@@ -122,6 +152,93 @@ def page_headed(reader, heading):
     raise SystemExit(f"No page is headed {heading}")
 
 
+def normalize_pdf_text(value):
+    raw = (value or "").replace("\u00ad", "")
+    raw = raw.translate({
+        0xFB00: "ff",
+        0xFB01: "fi",
+        0xFB02: "fl",
+        0xFB03: "ffi",
+        0xFB04: "ffl",
+    })
+    return " ".join(raw.split())
+
+
+def outline_page_matches(title, page):
+    text = normalize_pdf_text(page.extract_text() or "")
+    lines = [normalize_pdf_text(line) for line in (page.extract_text() or "").splitlines() if line.strip()]
+    if title == "Title page":
+        return "Draft version" in text and "Yiu Hong Ko" in text and "Project Viz" in text
+    if title == "Copyright":
+        return any(line.startswith("Copyright") for line in lines)
+    heading = normalize_pdf_text(title)
+    if heading not in text:
+        return False
+    if title.startswith("Chapter ") and "Chapter learning goals" not in text:
+        return False
+    if title in {"Contents", "List of demonstrations", "List of figures", "Preface",
+                 "Acknowledgements", "About the author", "Introduction", "Glossary",
+                 "Notation and formulas", "Suggested answers", "Use of generative AI"}:
+        return heading in lines[:4]
+    return True
+
+
+def walk_outline_items(items, out=None):
+    found = [] if out is None else out
+    for item in items:
+        found.append(item)
+        walk_outline_items(item.get("children") or [], found)
+    return found
+
+
+def check_outline(reader, outline):
+    items = walk_outline_items(outline)
+    titles = [item["title"] for item in items]
+    chapter_titles = [title for title in titles if title.startswith("Chapter ")]
+    if len(chapter_titles) != len(set(chapter_titles)):
+        raise SystemExit(f"Outline repeats a chapter title: {chapter_titles}")
+    if len(chapter_titles) != 11:
+        raise SystemExit(f"Outline has {len(chapter_titles)} chapter bookmarks, expected 11")
+    pdf_titles = []
+    outline_titles_from(reader.outline, pdf_titles)
+    if pdf_titles != titles:
+        raise SystemExit("Printed outline titles do not match the generated outline")
+    pdf_pages = []
+
+    def walk_pdf(entries):
+        index = 0
+        while index < len(entries):
+            item = entries[index]
+            if isinstance(item, list):
+                walk_pdf(item)
+            else:
+                pdf_pages.append(reader.get_destination_page_number(item))
+                if index + 1 < len(entries) and isinstance(entries[index + 1], list):
+                    walk_pdf(entries[index + 1])
+                    index += 1
+            index += 1
+
+    walk_pdf(reader.outline)
+    if pdf_pages != [item["page"] for item in items]:
+        raise SystemExit("Printed outline destinations do not match the generated outline")
+    for item in items:
+        page = reader.pages[item["page"]]
+        if not outline_page_matches(item["title"], page):
+            snippet = normalize_pdf_text(page.extract_text() or "")[:160]
+            raise SystemExit(
+                f"Outline item {item['title']!r} lands on page {item['page'] + 1}, "
+                f"which does not open that heading: {snippet}"
+            )
+        destination = find_named(reader, item["dest"])
+        if destination is not None:
+            dest_page = page_index(reader, destination)
+            if dest_page != item["page"]:
+                raise SystemExit(
+                    f"Outline item {item['title']!r} is on page {item['page'] + 1}, "
+                    f"but {item['dest']} is on page {dest_page + 1}"
+                )
+
+
 def page_prose(page):
     """Join visual line breaks so a sentence can be matched exactly.
 
@@ -151,6 +268,7 @@ def main():
     outline = json.loads(open(outline_path, encoding="utf-8").read())
     expected_links = json.loads(open(links_path, encoding="utf-8").read())
     reader = PdfReader(pdf_path)
+    outline = resolve_outline(reader, outline)
     writer = PdfWriter()
     writer.append(reader)
     if reader.metadata:
@@ -170,6 +288,7 @@ def main():
     uris, gotos = link_report(check)
     titles = []
     outline_titles_from(check.outline, titles)
+    check_outline(check, outline)
 
     def require_uri(url):
         count = sum(1 for item in uris if item.rstrip("/") == url.rstrip("/"))
@@ -210,6 +329,14 @@ def main():
         if snippet not in text:
             raise SystemExit(f"{name} lands on page {index + 1}, which does not contain {snippet!r}")
         landed.append(f"{name} -> page {index + 1}")
+
+    pdf_text = "\n".join(normalize_pdf_text(page.extract_text() or "") for page in check.pages)
+    if "Moderation Pitfalls Lab" in pdf_text:
+        raise SystemExit("The PDF still prints Moderation Pitfalls Lab")
+    if pdf_text.count("When a Moderation Test Misleads") < 3:
+        raise SystemExit("The PDF does not print When a Moderation Test Misleads in the list, the chapter heading, and the figure caption")
+    if "moderation_pitfalls_lab.html" not in " ".join(uris):
+        raise SystemExit("The PDF lost the moderation demonstration URL")
 
     found_uris = Counter(item.rstrip("/") for item in uris)
     wanted = Counter(item.rstrip("/") for item in expected_links)

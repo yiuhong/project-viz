@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The draft PDF outline sends each side-menu entry to the page whose heading matches that entry. List of demonstrations opens the demonstration list, not a continuation of Contents. Each chapter bookmark opens that chapter, and each chapter title appears once. The rebuilt PDF also prints When a Moderation Test Misleads in the list of demonstrations, the Chapter 6 demonstration heading, and the Figure 6.2.4 caption. The demonstration URL stays `statistics/moderation_pitfalls_lab.html`. Book view is unchanged. The citation version is unchanged.
+
 - Moderation Pitfalls Lab (`statistics/moderation_pitfalls_lab.html`) is renamed When a Moderation Test Misleads. The page title, the page heading, the catalog card, Book view, and the links from Moderation and Mean-Centering and from Moderation: Simple Slopes and Johnson-Neyman use the new name. The file name and URL stay the same. The draft PDF still lists Moderation Pitfalls Lab, because rebuilding the PDF would rewrite the outline bookmarks. The citation version is unchanged.
 
 - The browser tab icon no longer draws a square outline around the Viz mark. `favicon.svg` and `favicon.ico` keep the C1 colours, the straight z diagonals, the crop, the proportions, and the white tile. Home-screen icons, the Apple touch icon, maskable icons, native app launcher icons, and the homepage wordmark are unchanged. Book view and the PDF are unchanged. The citation version is unchanged.
