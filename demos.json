@@ -663,7 +663,7 @@
             {
               "href": "statistics/moderation_mean_centering.html",
               "title": "Moderation and Mean-Centering",
-              "description": "A moderated regression of exam score on study hours and prior motivation. Simple slopes and a centering slider show that b1 is the slope of hours only at the current zero of motivation, while the interaction stays put.",
+              "description": "A regression of exam score on study hours and prior motivation. Mean-centering shows that, in the moderation model, b1 is the slope of hours at the current zero of motivation, while the interaction stays put.",
               "keywords": "moderation interaction mean centering simple slopes OLS VIF study hours prior motivation exam score product term",
               "tags": [
                 "Explorer"
