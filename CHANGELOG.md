@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The homepage wordmark, the GitHub README wordmark, the browser tab icon, and the saved-app and home-screen icons use straight diagonals on the letter z. The two z strokes run as straight lines between the same nodes. Project, the other Viz letterforms, the C1 colours, the icon crop, square tile, border, and padding are unchanged. Dark mode keeps the existing white Project word. Book view and the PDF are unchanged. The citation version is unchanged.
+
 - The catalog lists Statistical Power and Power Curve under Statistical power. Signal Detection Theory (SDT), Receiver Operating Characteristic (ROC) Curves and Decisions, Signal Detection Theory as Probit Regression, SDT Model Builder, and Probit Regression move to Signal detection. From binary decisions to proportion correct to precision and Fechner’s Method: Ruler Calibration move to Psychophysics. Catalog card descriptions are one short sentence of 18 words or fewer, and card titles and blurbs wrap inside the card. CONTRIBUTING.md and the README record that card copy rule. Book view and the PDF are unchanged. The citation version is unchanged.
 
 - The homepage wordmark, the GitHub README wordmark, the browser tab icon, and the saved-app and home-screen icons use the C1 Viz colours. Project stays black on the light wordmark. V is blue `#2563eb`, including its connecting lines. i and the six-point asterisk are teal `#0f766e`. z is amber `#b45309`, including the z curves. Dark mode keeps the existing white Project word and uses the same C1 Viz colours. The letterforms, icon crop, square tile, border, and padding are unchanged. Book view and the PDF are unchanged. The citation version is unchanged.
